@@ -3,7 +3,15 @@
 **Aircraft models SUPERSEDED since 2026-12-22 (OD5):** the frames, snapshots and model hashes on this page (SF50 `49242e41`, PC-12 `87731cce`) predate the rebuilt
 models (SF50 `985f36f6`, PC-12 `79f52116`; `docs/phase3_models.md` 16.10). The final renders are made with the new ones (section 25).
 
-**Status 2026-12-22, fix round 7 iteration 2 (section 23):** video P taken again: its turn off 28L and its corner into the hangar row are each one even turn, the patches around
+**State 2026-12-23: both films are finished and were sent to the owner. Section 25 is the present state; read it first.** Case S, the take-off: 3,960 frames, 132 s. Case P, the
+landing: 3,227 frames, 107.6 s. The pipeline as described in sections 1 to 4, 8 and 19 is still the one in use. The rest is **history**, kept for the record:
+
+- the status paragraphs below, down to "D1";
+- lengths, camera places and the gate tables of sections 5 to 7;
+- the 6-s end card of section 9 (it stands 10 s now and says more), the test clips of section 10, "the full videos are not rendered" in section 11;
+- sections 12 to 24, the snapshots before the final renders.
+
+**History: status 2026-12-22, fix round 7 iteration 2 (section 23):** video P taken again: its turn off 28L and its corner into the hangar row are each one even turn, the patches around
 taxiway E are gone. All gates pass with no override (section 22: the yaw gate); determinism and stills re-checked. Video S was not taken again: its aircraft are unchanged on camera, its ground is not.
 
 **Status 2026-12-22, fix round 6 iteration 2 (section 21):** both snapshots taken again on the engine with the smooth height track; a second new plan gate
@@ -38,14 +46,14 @@ its detailed model itself, with gear, flaps, propeller / fan, control surfaces a
 re-scouted and re-planned on the current engine, with packs at the 120-s lookahead of decision (c), and 2-s spot clips
 were rendered at three key instants per case. Current models: SF50 `sf50.glb` **49242e41…**, PC-12 = the original
 `pc12/out/pc12.glb` **87731cce…** (OD4, `docs/phase3_models.md` section 15). The earlier test clips of section 10 show
-the models of their round (the PC-12 then was 6e349329…, a retired build). **The full videos are not rendered**: the
-orchestrator starts them after the recheck, from a new snapshot (section 11).
+the models of their round (the PC-12 then was 6e349329…, a retired build). **The full videos were not rendered then**: the
+orchestrator started them after the recheck, from a new snapshot (section 25).
 
 Before that: status after **review fix round 1** of the video pipeline (findings F1–F13; section 12 maps each finding to
 its fix). OD3 (docs/PLAN.md §6b) asks for two follow-cam videos of real recorded HWD movements: a **Cirrus SF50 Vision
 Jet take-off** (case S) and a **Pilatus PC-12 landing** (case P), on runway 28L, with the full-quality renderer (OD1) and
 the detailed models. This page describes the pipeline that makes them and the test clips that prove it. The full videos
-are not rendered yet (render time, section 7).
+were not rendered yet at that time (render time, section 7).
 
 **D1.** The videos are type-only: no registration, callsign, operator or ICAO address anywhere (overlay, file names,
 logs). The hero aircraft is chosen in the page **by rule** from a type-only replay pack (section 3); its key never leaves

@@ -325,6 +325,68 @@ def tidy(m, h=9e-4, passes=6):
     return Mesh(V[u], inv.reshape(-1, 3), m.N[u], None if m.UV is None else m.UV[u])
 
 
+def _merged(m, tol):
+    """Vertex -> representative: the first vertex within `tol` (m) that stands for itself, as the packer's weld joins them."""
+    q = cKDTree(m.V).query_pairs(tol, output_type="ndarray")
+    k = np.arange(m.nv)
+    for i, j in q[np.lexsort((q[:, 0], q[:, 1]))]:                                                      # q[:, 0] < q[:, 1]
+        if k[j] == j and k[i] == i:
+            k[j] = i
+    return k
+
+
+def _folds(T):
+    """T = corners of the triangles after the weld -> (triangles beside an edge that two of them run through in the same direction, those that the weld has left without area)."""
+    flat = (T[:, 0] == T[:, 1]) | (T[:, 1] == T[:, 2]) | (T[:, 2] == T[:, 0])
+    f = np.nonzero(~flat)[0]
+    E = np.concatenate([T[f][:, [i, (i + 1) % 3]] for i in range(3)])
+    _, g, n = np.unique(E, axis=0, return_inverse=True, return_counts=True)
+    return np.unique(np.tile(f, 3)[n[g.ravel()] > 1]), np.nonzero(flat)[0]
+
+
+def unpinched(parts, tol=3.2e-4, weld=1.2e-4, thin=6e-4):
+    """The outermost ring of a rounded tip and the thin end of a gap that runs into it: where two skins have come together within `tol` (m) they are joined, triangles that then lie back to back are taken
+    out, and slivers (lower than `thin`) that the packer's weld would leave folded as well.  Call it last, on all posed parts of a type; far shapes, the cabin and strips are left alone.  -> parts"""
+    for p in parts:
+        if p.lod == "L3" or p.group == "Interior":
+            continue
+        for mt in sorted({mt for _, mt in p.meshes}):
+            if mt == "seam" or mt.startswith("rivet"):
+                continue
+            i = next(i for i, q in enumerate(p.meshes) if q[1] == mt)                                   # all of a part's skins in one material: the packer welds them as one, too
+            m = Mesh.merge([Mesh(q.V, q.F, q.N) for q, a in p.meshes if a == mt])
+            if not any(map(len, _folds(_merged(m, weld)[m.F]))):
+                continue
+            p.meshes[:] = [q for n, q in enumerate(p.meshes) if q[1] != mt or n == i]
+            k, V, F = _merged(m, tol), m.V.copy(), m.F
+            away = np.zeros(m.nv, bool)                                                                 # joined with a vertex of the other skin: its normal points the other way
+            j = np.nonzero(k != np.arange(m.nv))[0]
+            away[j] = np.sum(m.N[j] * m.N[k[j]], axis=1) < -0.2
+            away[k[j[away[j]]]] = True
+            on = away | away[k]
+            V[on] = V[k[on]]
+            T = np.where(on, k, np.arange(m.nv))[F]
+            ok = (T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 2] != T[:, 0])
+            r = np.argmin(T, 1)
+            T = np.stack([T[np.arange(len(T)), (r + c) % 3] for c in range(3)], 1)                      # smallest corner first, the turn kept
+            turn = T[:, 1] < T[:, 2]
+            _, g = np.unique(np.stack([T[:, 0], T[:, 1:].min(1), T[:, 1:].max(1)], 1), axis=0, return_inverse=True)
+            g = g.ravel()
+            pair = (np.bincount(g, turn & ok) > 0) & (np.bincount(g, ~turn & ok) > 0)
+            F = F[ok & ~pair[g]]
+            for _ in range(12):
+                bad, flat = _folds(_merged(Mesh(V, F, m.N), weld)[F])
+                e = V[F[bad]]
+                side = np.stack([np.linalg.norm(e[:, (c + 1) % 3] - e[:, c], axis=1) for c in range(3)], 1).max(1)
+                low = np.linalg.norm(np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]), axis=1) / np.maximum(side, 1e-12)
+                bad = np.union1d(bad[low < thin], flat)
+                if not len(bad):
+                    break
+                F = np.delete(F, bad, axis=0)
+            p.meshes[i] = (Mesh(V, F, m.N), mt)
+    return parts
+
+
 def pin(surf, m, corners):
     """m with the vertex next to each of these points (u, v) moved onto it: the sharp corners of a cut line, which cut() alone would chop off by up to an edge's length.  -> Mesh"""
     UV, F = m.UV.copy(), m.F

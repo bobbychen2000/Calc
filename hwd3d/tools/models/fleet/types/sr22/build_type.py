@@ -707,6 +707,12 @@ def make_details(P, ctx, b, W, F, H, parts):
     by["wing_R"].take(wk)
     by["wing_L"].take(wk.mirrored())
     by["rudder"].take(details.wick(te(F, 3.30) - [0.012, 0, 0], L=0.13, material="strip_grey"))
+    # the white lens at the rear end of each wing tip; the app draws one white lamp aft: it stands between the two, on the trailing edge of the rudder, without a lens there
+    p = W.pf.point(float(q.aft_lens), 1.0, 0.0)
+    lens = Bag([(details.rev([(-0.060, 0.0), (-0.045, 0.0045), (-0.020, 0.0085), (0.0, 0.0100)], p, (1.0, 0, 0), 24), "livery_plan")]).take(Bag(details.nav_lamp(p, (1.0, 0, 0), "tail", r=0.0085, h=0.014).meshes))
+    by["wing_R"].take(lens)
+    by["wing_L"].take(lens.mirrored())
+    by["rudder"].take(Bag([]).lamp("tail", te(F, 2.90) + [0.030, 0, 0], "white", "[obs] the handbook names wing tip navigation lights only; [inf] one white lamp stands for the two rear ones"))
     return [fit, big]
 
 

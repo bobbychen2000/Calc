@@ -52,7 +52,7 @@ def make_body(P, ctx):
              Opening("main_bay", b.metric(lambda R: np.maximum(np.minimum(wheel.sdf(R[:, 0], np.abs(R[:, 1])), trough.sdf(R[:, 0], np.abs(R[:, 1]))), lower(R))), 0.02)]
     pc = b.skin([*deck, *cabin, *holes], step=0.16, sag=0.0010)
     fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m over the tailplane [obs]"})
-    fus.add(tidy(pc["skin"], 0.005), "livery_side").add(b.reveal(pc["nose_bay"], 0.025), "gear_bay").add(b.reveal(pc["main_bay"], 0.025), "gear_bay")
+    fus.add(tidy(pc["skin"], 0.005), "livery_side").add(b.reveal(pc["nose_bay"], 0.025), "gear_bay").add(J.rim_only(b.reveal(pc["main_bay"], 0.025), lambda x, y: np.minimum(wheel.sdf(x, y), trough.sdf(x, y))), "gear_bay")
     shield = new_part("windshield").take(*(glazing.glaze(b, o, pc[o.name]) for o in deck))
     panes = new_part("cabin_windows").take(*(glazing.glaze(b, o, pc[o.name]) for o in cabin))
     q = P.gear
@@ -114,6 +114,7 @@ def make_wing(P, ctx, b):
     ride = J.track_fairings(W, q.tracks, lambda y: np.interp(y, q.flap, q.flap_lo), ahead=0.025, behind=0.060, under=0.009)
     parts = W.build()
     J.spoiler_panels(W, lid, q.spoiler, 3)
+    J.bay_rims(W, next(p for p in parts if p.id == "wing_R"), lambda x, y: np.minimum(wheel.sdf(x, y), trough.sdf(x, y)))
     W.flap.take(ride)
     parts = J.fixed_tab(parts, "aileron_tab_R", "aileron_R")
     return W, both([q for p in parts for q in (J.fine(p, 0.170, ("gloss_black",)) if p.id == "wing_R" else [p])])
@@ -124,9 +125,7 @@ def make_tail(P, ctx, b):
     q = P.tail
     F = tail.fin(wing.Planform(q.fin, [(z, naca4c(0, 0, t)) for z, t in q.t_fin], axis="z"), body=b, tip=None, fairing=dict(foot=float(q.root[0]), height=float(q.root[1])))
     J.rudder(F, q)
-    k = grid_count(65)
-    ring = F.surf.P(np.stack([np.full(k, F.pf.s1), np.linspace(-1, 1, k)], 1))
-    F.take(Bag([(planar_cap(ring, (0, 0, 1.0)), "livery_side")]))                            # the fin is as wide as the bullet that sits on it: closed on top
+    F.take(J.fin_lid(F))                                                                      # the fin is as wide as the bullet that sits on it
     B = J.bullet_body(q)
     H = tail.stabiliser(wing.Planform(q.stab, [(y, naca4c(0, 0, float(t))) for y, t in zip((0.0, 4.45), q.t_stab)]), body=B, tip_kw=dict(zip(("length", "rake", "te"), (float(v) for v in q.stab_tip))), fairing=dict(foot=0.040, height=0.040, steps=9))
     y0, y1, xt = q.elevator_tab
@@ -274,7 +273,7 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     w, h = (0.5 * float(v) for v in P.glazing.window)
     windows = [((x, P.glazing.cabin_z, w, h, np.sqrt(w * h)), s) for x in P.glazing.cabin_x for s in (1, -1)]
     body.take(J.far_hull(b, 14, 18), glazing.far_panes(b, J.flight_deck(panes), step=0.9), J.far_windows(b, windows), J.fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), 0.008), coarse.far_surf(dorsal.surf, np.linspace(*dorsal.surf.ulim, 4), (-1.0, 0.0, 1.0)),
-              coarse.far_wing(F, ns=1, nw=5), J.fuller(coarse.far_wing(H, ns=1, nw=5), 0.008), coarse.far_body(B, 5, 6), J.far_engines(P, n, 5, 10), *J.far_pylons(P, b))
+              coarse.far_wing(F, ns=1, nw=5), J.fuller(coarse.far_wing(H, ns=1, nw=5), 0.008), J.far_hull(B, 5, 6), J.far_engines(P, n, 5, 10), *J.far_pylons(P, b))
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]
     pair = lambda p, d, wd, n: Bag().take(*(J.far_wheel(p + [0, sg * 0.5 * float(d), 0], wd, n) for sg in (-1, 1)))

@@ -1,8 +1,8 @@
-"""Livery layouts of the P28A (PA-28-181): package L's draft for types/p28a/layouts.py, pure data in the form of lib/livery.py.
-Own designs of this project [inf: design values, drawn and judged on stand-in outlines]; no factory scheme, operator livery, lettering or number.
+"""Livery layouts of the P28A (PA-28-181): pure data in the form of lib/livery.py.
+Own designs of this project [inf: design values, drawn on outlines, judged on the model]; no factory scheme, operator livery, lettering or number.
 Points are inches in LEVEL axes, FS as printed (datum 78.4 in ahead of the leading edge of the straight wing), positive aft; Z 0 = main-tyre contact with the fuselage level;
 X0, Z0 (m) shift them to the builder's own datum.  Meant for: fuselage, fin, wheel fairings and the fairings of the main legs in livery_side, wings, tailplane and struts in livery_plan, spinner in slot_accent.
-Check again on the real model: gap between the top line and the window sill, the fin's leading edge, and the pants line of "cheatline" (it follows the parked ground, seen in level axes).
+Looked at on the model in every palette of the class (build.py --liveries).
 Where two colours meet, the ribbon is painted first and the next colour laps over it: bands that only touch would let a hairline of the base colour through."""
 from lib.livery import Curve, Layer, Layout, Zone
 

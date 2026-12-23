@@ -69,7 +69,8 @@ row by row in `facts.json`. Retrieved 2026-12-22.
 ## 5. Lights and fittings
 
 One landing light behind a clear cover in the lower cowl (C4 p. 7-74) [obs; size and place inf]. Position and strobe lights in each wing tip and recognition lights in the tip's leading edge (C4 p. 7-74, C6) [obs]; drawn as one long clear
-lens with the coloured lamp outboard [inf]. A white tail light is required but none is described; it sits in the trailing part of the tip lens on many aircraft [inf], so none is drawn on the rudder. One round ice-inspection lamp a side behind
+lens with the coloured lamp outboard [inf]. The handbook names "standard wing tip navigation lights" and no light at the tail (C4 p. 7-74) [obs], so the white rear light is drawn as a
+small lens at the rear end of each wing tip [inf: shape and place]. The app draws a single white rear lamp; it shines from the rudder's trailing edge between the two, where no lens is drawn [inf]. One round ice-inspection lamp a side behind
 the firewall (C3 p. 4-7) [obs]. Porous metal panels on the leading edges of wing, tailplane and fin (C3 p. 4-36, optional equipment) [obs that they exist; drawn with them]. A half-moon strake ahead of each wing root, a stall strip on each inner
 leading edge, an L-shaped pitot under the port wing, V antenna at the fin top, whip and two flat antennas on the roof, blades on the belly, a boarding step behind each wing, a parachute cover on the crown and one baggage door on the port side
 [obs that they exist: C3, C4, C5; sizes and places inf]. Static wicks on ailerons, elevators, rudder and wing tips (C3 section 4, preflight inspection) [obs]; number not stated: two on each aileron and elevator, one on the rudder and one
@@ -100,7 +101,7 @@ The nose bowl, the cheeks over the inlets, the moulded wing tip and the wheel fa
 
 ## 9. Panes of the far levels [inf]
 
-`glass_far` in `params.py`: the colour of the opaque panes in L2 and L3, taken from the C172's (section 9 of its facts) and looked at beside L1 at the switch.
+`glass_far` in `params.py`: the colour of the opaque panes in L2 and L3, taken from the C172's (section 9 of its facts); not measured on this type.
 
 ## 10. Privacy
 

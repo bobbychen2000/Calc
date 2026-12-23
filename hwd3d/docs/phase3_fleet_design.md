@@ -3,7 +3,8 @@
 > **Before you integrate, fix or review (2026-12-23):** what is handed to you in a prompt may be cut. The full reports of all packages are written by `python3 -I out/fleet/reports/make.py` to `out/fleet/reports/*.json` (local): run it and read those of your subject to the end.
 > The one written list of open items is `docs/OPEN_ITEMS.md` (areas A, R, S and the checks W, T that your change touches): go through it, take what is yours, and name in your report the number of every item you closed (with its confirmation), left, or found new. Nothing may be dropped.
 
-Status: design, 2026-12-22. Nothing here is built yet. Audience: the agents who will write the library, the renderer part and the
+Status 2026-12-23: this is the design of 2026-12-22, and it is being built. The library, the packer and the renderer part exist; the Cessna 172 is in the app in an early file; the other eight
+types of the first wave are in work, and none has passed its review yet. What was built and how it differs: `tools/models/fleet/README.md`. Audience: the agents who write the library, the renderer part and the
 types. Goal: detailed **exterior** models of the aircraft common at Hayward at the level of the newest PC-12 and the rebuilt SF50,
 wearing generic liveries, many of them on the ramp at once, in a page that can still be published.
 
@@ -530,7 +531,7 @@ This is not a "lite" mode: one file for everyone, error below a twentieth of a p
 |---|---|
 | length, span, height, track, wheelbase, propeller or rotor diameter, tyre sizes against `facts.json` | the tolerance in the fact; default 0.5 % or 10 mm for obs values, 2 % for inf |
 | length and span against FAA ACD (fixed wing) | 2 %, as `test_models.mjs` (header item 2); a conflict between ACD and the manufacturer is recorded in `FACTS.md` and listed here |
-| **height [C3]**: against the **parked** height of the facts file, in the parked attitude (172S 2.357, 182T about 2.56, 152 about 2.24, SR22 2.71, Archer III 2.225, E55P 5.10, G-IV 7.445 m) | 1 % for obs, 3 % for inf. Not against ACD: its Cessna heights (2.713, 2.835, 2.591 m) are maxima with the nose strut compressed; a 2 % test would force models 0.3 m too tall |
+| **height [C3]**: against the **parked** height of the facts file, in the parked attitude (172S 2.357, 182T 2.544, 152 2.40 (2.24 before: the side view it came from is squeezed by 6 % in height, `types/c152/FACTS.md` section 8), SR22 2.71, Archer III 2.225, E55P 5.10, G-IV 7.445 m) | 1 % for obs, 3 % for inf. Not against ACD: its Cessna heights (2.713, 2.835, 2.591 m) are maxima with the nose strut compressed; a 2 % test would force models 0.3 m too tall |
 | wing area from the planform, where the type certificate prints it | 1 % |
 | control travels and flap settings against the certificate, sign measured from the trailing edge | 0.05 deg |
 | `fleet_index.js` frame = the packed file | 5 mm |

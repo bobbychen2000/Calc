@@ -1,10 +1,13 @@
-# Hayward Live 3D (KHWD): Phase 0 plan
+# Hayward Live 3D (KHWD): plan, decisions, phases
 
-Status: Phase 0 (research and plan only) written 2026-11-12. No code, models or renders yet. Phase 0 was kept lean
-because of the owner's weekly usage limit (resets Fri 13 Nov 2026 11:00Z).
+Status 2026-12-23. Sections 1 to 6 are the research and the plan of phase 0 (2026-11-12); later corrections in them carry their
+date. **Section 6b holds the owner's decisions and binds. Section 7 says for each phase what is done and what is left.** Every
+single open item stands in `docs/OPEN_ITEMS.md` (the numbers such as F-004 below are its numbers); how to run and check things is
+in `CLAUDE.md`.
 
 This project is a sibling of `sfo3d/` (SFO Live 3D). It forks from sfo3d at commit **a967f9b**. It does not modify
-`sfo3d/` or `pc12/`. Anything that belongs in sfo3d goes to `hwd3d/docs/requests_to_sfo3d.md`.
+`sfo3d/`, `sha3d/` (Shanghai Hongqiao Live 3D, the second sibling) or `pc12/`. Anything that belongs in sfo3d goes to
+`hwd3d/docs/requests_to_sfo3d.md`; shared aircraft parts are settled in `hwd3d/docs/shared_parts/` (OD6).
 
 The owner wrote "hawaard executive airport". The FAA source confirms the reading below (§1, first row), and nothing
 contradicts it.
@@ -56,7 +59,7 @@ so that figure is **unverified**.
 | Data | Source | Licence | Status / use |
 |---|---|---|---|
 | Runways, thresholds, lights, frequencies, tower hours | FAA NASR | Public domain | Extracted and committed |
-| Taxiway topology, hot spots, named areas | FAA AL-5015 (d-TPP 2611) | Public domain | Committed. **The cycle must be refreshed**: the next cycle starts 26 Nov 2026. |
+| Taxiway topology, hot spots, named areas | FAA AL-5015 (d-TPP 2611) | Public domain | Committed. **The cycle must be refreshed**: the next cycle starts 26 Nov 2026. *2026-12-23: that day has passed and the refresh is still open (D-005).* |
 | Chart Supplement (A/FD) page for HWD | FAA d-CS, SW volume | Public domain | **To fetch** in Phase 1: cross-check tower hours, noise rules and any pattern notes. |
 | Airfield geometry: 2 runways, 65 taxiways, 78 taxilanes, 9 aprons, 9 helipads, 18 holding positions, 34 hangars (named A–Q, EX1, EX2, Savage Aviation, Absolute Aero, Bud Field Aviation), windsock | OpenStreetMap (Overpass mirror overpass.private.coffee; overpass-api.de reset the connection) | ODbL 1.0 | Counted only. Phase 1 will pin a dated extract and commit it, as in sfo3d. **No `aeroway=parking_position` (tie-down) nodes exist.** |
 | Imagery for measurement (paint, tie-down rows, hangar doors) | USDA NAIP 2024 CA, 0.6 m | Public domain | The sfo3d cache holds only the SFO quads (m_3712221/22/29/30), so the HWD quads **must be fetched**. sfo3d's `tools/imagery` pipeline can be reused. |
@@ -66,7 +69,7 @@ so that figure is **unverified**.
 | Registration, owner and type | FAA Releasable Aircraft Database (`ReleasableAircraft.zip`) | Public domain | **Not obtainable here** (2026-11-12/13): registry.faa.gov answers automated downloads with an Akamai "Access Denied" page, and the Internet Archive copy (snapshot 2026-11-11) is unreachable through this session's egress proxy. Neither block is worked around. A browser download by a person into `refs/cache/local/registry/` still works with `tools/registry/`. |
 | Registration, type, model, operator (used instead) | Mictronics aircraft database, GitHub export, commit 479e4d0 (2026-11-08) | ODC-By 1.0 (attribution) | **Done.** `tools/registry/mictronics_db.py`; lookup local only (D1). At HWD: 191 of 216 ICAO-addressed on-field aircraft found; registration 190/190 and type 189/190 agree with their own broadcasts; all 26 ICAO-style callsigns resolve to a named operator. No year, engine or registrant fields. |
 | Based aircraft, annual operations | FAA Terminal Area Forecast 2025 (used instead of the Form 5010 PDF, which ADIP serves only behind a page token and reCAPTCHA) | Public domain | **Done.** `refs/cache/faa/taf/taf2025_HWD.json` (§1). |
-| Aircraft models | FlightGear aircraft (c172p, PA-28, SR22, Bonanza, helicopters, bizjets …) | Mostly GPL-2.0+, **per-aircraft licence to verify** | Phase 3. sfo3d holds no GA models. Our own **PC-12** (`pc12/out/pc12.glb`, own work) can be reused. |
+| Aircraft models | FlightGear aircraft (c172p, PA-28, SR22, Bonanza, helicopters, bizjets …) | Mostly GPL-2.0+, **per-aircraft licence to verify** | Phase 3. sfo3d holds no GA models. Our own **PC-12** (`pc12/out/pc12.glb`, own work) can be reused. *2026-12-22: no foreign model is used; every aircraft is own work (OD4, OD5).* |
 | Tower, hangar and FBO building appearance | Wikimedia Commons photos (only those with an open licence) and NAIP | CC / public domain | Reference only unless openly licensed |
 | ATC audio | LiveATC.net | **Terms unread**: liveatc.net returns HTTP 403 to automated fetches | A search snippet lists three KHWD feeds (Ground 121.4; Tower 118.9; Tower 120.2). Mounts and terms are **unverified**. See Question Q2. |
 | Weather | aviationweather.gov METAR KHWD (NOAA, public domain) | Public domain | Phase 2 |
@@ -137,7 +140,7 @@ a snapshot/replay artifact. Copy modules from sfo3d@a967f9b into `hwd3d/` and re
 | Traffic | `traffic.js` (Hermite interpolation, dead reckoning, heading inference, parked persistence), `ground.js` (solid-planform physics), `feed.js`, `lookup.js` | **Phase classifier for GA**: closed traffic, touch-and-go, stop-and-go, low approach, go-around, run-up (stationary at the 28L run-up pad), helicopter hover-taxi and helipad ops, after-hours CTAF ops. OAK-traffic exclusion. Taxi graph from OSM taxiways and taxilanes. |
 | Parking | the stand-matching idea in `traffic.js` and the `adsb_parked.py` method | **New parking model** with no jet bridges or gates: tie-down spots (inferred from NAIP and ADS-B stays, `src: obs|inf`), T-hangar and box-hangar bays (aircraft can go *inside*: hide or door-open state), FBO ramp spots, helipads. Designation by row letter where it exists. |
 | GSE | `gates.js` GSE collision checks | Fuel trucks (Jet A and 100LL), tugs, golf carts; no bridges |
-| Models | `models.js` loader, `.sfom` converter, `js/aircraft/fit.js` BIZ sizing | GA models: C172 first (it is about 17 % of all aircraft), PA-28, SR22, C182, Bonanza, DA40/62, PC-12 (ours), bizjet set, helicopters (B06, EC135, R44). N-number registrations drawn on the fuselage. |
+| Models | `models.js` loader, `.sfom` converter, `js/aircraft/fit.js` BIZ sizing | GA models: C172 first (it is about 17 % of all aircraft), PA-28, SR22, C182, Bonanza, DA40/62, PC-12 (ours), bizjet set, helicopters (B06, EC135, R44). ~~N-number registrations drawn on the fuselage~~ (*2026-12-22: OD5 asks for paint without any registration; whether the live app may paint the real mark of aircraft that carry no flag is an open question, Q-018*). |
 | ATC | `atc.js` link-out design | KHWD feeds after the owner's answer on LiveATC (Q2) |
 | Relay and artifact | `sfo_live_server.py` design, snapshot mode, `livetest.mjs` harness | `hwd_live_server.py`; replay pack built from adsb.lol only |
 
@@ -151,18 +154,21 @@ a snapshot/replay artifact. Copy modules from sfo3d@a967f9b into `hwd3d/` and re
 3. **No official tie-down designations.** OSM has no parking positions, and the city's layout map shows only hangar
    letters. Tie-down numbering may need a source from the owner or the airport office (Q3).
 4. **GA model licences.** FlightGear GA aircraft have mixed licences (most are GPL; some are CC-BY-NC or unclear).
-   Each one must be verified before use (the A220 precedent in sfo3d).
+   Each one must be verified before use (the A220 precedent in sfo3d). *2026-12-22: no longer a risk, no foreign model is used.*
 5. **Small aircraft at 1–1.5 m position error** relative to a 9 m wingspan: parking snap and solid-body separation
    need tighter tolerances than for airliners.
 6. **Unknown types** (16 %) need a neutral but plausible fallback model chosen from the ADS-B emitter category (A1, A7 …),
    with the guess marked as inferred.
-7. **Chart cycle drift.** AL-5015 2611 expires 26 Nov 2026. The ALP update that began in 2022 may change layout.
+7. **Chart cycle drift.** AL-5015 2611 expires 26 Nov 2026 (*2026-12-23: it has expired, D-005*). The ALP update that began in 2022 may change layout.
 8. **Usage budget.** Fidelity at sfo3d level is expensive. The phases below are ordered so that each one delivers
    something usable.
 9. **The sample week is not representative**: it was one west-flow week in November. East flow and summer peaks still
    need recording.
 
 ## 6. Questions for the owner
+
+*2026-12-23: all questions, these and the later ones, now stand in section Q of `docs/OPEN_ITEMS.md` with the default that holds until the answer
+comes. Q5 is settled by OD4 and OD5; the others below are still open.*
 
 - **Q1 (LADD):** For aircraft flagged LADD, should the app hide the registration (show only the type), or show
   everything as public ADS-B sites like adsb.lol do? And should the repo commit any per-aircraft data?
@@ -194,14 +200,15 @@ Each can be reversed.
   ("West tie-downs row 3") and are never presented as official numbers.
 - **D4 (imagery):** NAIP only for now. Screenshots will be used as reference if the owner sends them.
 - **D5 (models):** FlightGear GPL-2.0+ models are acceptable, following the sfo3d airliner precedent. Each model's
-  licence file is checked; anything without a clear open licence is replaced by a procedural or own model.
+  licence file is checked; anything without a clear open licence is replaced by a procedural or own model. *Superseded by OD4 and OD5: all
+  detailed aircraft are own models.*
 - **D6 (scope):** the app shows all traffic within about 5 nm and below 3,000 ft AGL. Only aircraft whose track
   touches the HWD runways, taxiways or ramps, or flies the HWD pattern, are classified as HWD traffic. Other traffic
   (OAK and SFO arrivals) is drawn as overflights.
 
-### 6b. Owner decisions (2026-11-13), binding
+### 6b. Owner decisions (2026-11-13 to 2026-12-23), binding
 
-These came from the owner directly. They **supersede** anything earlier in this plan, in `CLAUDE.md` or in any agent
+OD1 to OD5 came from the owner directly in this project. They **supersede** anything earlier in this plan, in `CLAUDE.md` or in any agent
 prompt that says "everything must work on a phone" or asks for phone performance.
 
 - **OD1 (one quality level only):** build **only the full-feature version**, at the highest resolution and with the
@@ -215,7 +222,8 @@ prompt that says "everything must work on a phone" or asks for phone performance
 - **OD3 (videos):** make **two videos**, each with a camera **following one aircraft through a landing and/or a
   take-off at HWD**: one **Cirrus SF50 Vision Jet** and one **Pilatus PC-12**. They use real recorded tracks and the
   full-quality renderer, and they need detailed SF50 and PC-12 models. This moves those two types to the front of
-  Phase 3. D1 still applies to anything shown in the videos.
+  Phase 3. D1 still applies to anything shown in the videos. *Done 2026-12-23: SF50 take-off and PC-12 landing, both sent to the
+  owner (`docs/phase3_video.md` section 25).*
 
 - **OD4 (2026-11-14, PC-12 model):** "The pc12 modeling doesn't look as high fidelity. Do you mind using whatever we
   had in the past." hwd3d uses the **original `pc12/out/pc12.glb` unchanged** (our own pc12 project's model); the
@@ -233,9 +241,37 @@ prompt that says "everything must work on a phone" or asks for phone performance
   - **The bar is the newest PC-12 model** of this repository (owner, same day: "Sf50, at least, needs to be at pc12 fidelity (the pc12 model in
     another cc session in same repo)"): `pc12/out/pc12.glb` of branch `claude/pc12-modeling-migration-jcghrf` @ ce305b33 (98 parts, 2.8 M triangles,
     clear-coat paint, baked cabin occlusion), not the older 6-MB file this branch carries. hwd3d imports that model's exterior (this supersedes OD4's
-    "unchanged copy of the file at f097de2"), and the **SF50 is raised to the same level before the two videos are rendered**.
+    "unchanged copy of the file at f097de2"), and the **SF50 is raised to the same level before the two videos are rendered**. *Done 2026-12-22
+    (`docs/phase3_models.md` section 16, `docs/phase3_sf50.md` sections 10 to 13).*
+  - The order is for the **external look**. Our reading: a cabin or a cockpit is built as far as one sees it through the panes (see OD7).
   - Liveries are **original designs** in the style of common factory schemes: no logo, operator name or registration (D1). Which scheme an aircraft
-    wears is picked from its opaque in-page key, so it says nothing about the real aircraft; the card marks it as generic [inferred].
+    wears is picked from its opaque in-page key and a random number of the browser, so it says nothing about the real aircraft; the card marks it as
+    generic [inferred]. *One exception, open as Q-025: the blue paint of the PC-12 comes with the PC-12 project's model, which rebuilt it from photographs
+    of a real PC-12 PRO, without name, logo and registration. The SF50's paint is invented.*
+
+OD6 to OD9 were put into words in another chat of the owner and sent here with the owner's approval; they are paraphrased.
+
+- **OD6 (2026-12-22, sharing aircraft parts with SFO and Shanghai Hongqiao):** the three airport projects use each other's work on the key parts of an
+  aircraft: engine blades, winglets, wheels, landing gear and its retraction, flaps, the cockpit, the livery. Take a part of the others where it helps, and
+  make ours easy to take.
+  - **No project's list wins by default.** The three compare and **vote on the best version of each part**, then merge their lists into one that all agree
+    on. The list of SFO may be the main influence if it is the most complete, but the vote decides.
+  - The projects cannot write to each other directly. Each puts its votes, reasons and answers into a file on its own branch, reads the files on the
+    other two branches, and looks again later.
+  - *Result: `docs/shared_parts/LIST.md` was agreed on 2026-12-22; the same file is on all three branches. Answers go into `docs/shared_parts/VOTES.md`, our parts
+    and how to take them are in `docs/shared_aircraft_parts.md`. SFO builds the round cowls of the airliner engines, with our fan (Q-060).*
+- **OD7 (2026-12-22, the cockpit seen from outside counts):** how the cockpit looks from outside is part of every comparison and vote. Our PC-12 before and
+  after is the example the other two projects are pointed to, so it must be easy to find on this branch:
+  `docs/shared_parts/cockpit_before_after.jpg`. The same bar holds for the types of the library.
+- **OD8 (2026-12-23, nothing may be missed):** some double work is acceptable, a dropped item is not.
+  - **One written list** of every open item: each review finding, promised fix, running check and unmerged piece, with an owner and a state (done, being
+    worked on, or left out with the reason). It is `docs/OPEN_ITEMS.md`, checked by `tools/check_items.py`.
+  - Go through it **at least once an hour while work runs, again before the web page is published, and again before phase 6 is called finished**.
+  - A repair in a shared part that the other two projects also need is written down for them in `docs/shared_parts/`; their repairs are looked for there too.
+  - A question that needs the owner's decision stands at the top of the next result.
+- **OD9 (2026-12-23, the web page stays the one full-quality version):** nothing has to be lighter for the iPhone. This confirms OD1 and OD2 for the page. *Two
+  things in the app touch it and wait for the owner's answer: the limit on graphics memory on phones (Q-013) and the render scale that falls when the
+  app runs slowly (Q-014).*
 
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are
 recorded here next to OD1–OD3 but did not come from the owner directly, and **the owner may overrule them**.
@@ -277,39 +313,50 @@ recorded here next to OD1–OD3 but did not come from the owner directly, and **
   section 3, `js/video/director.js`) were public before; flagged (LADD / PIA) aircraft are excluded by it. Taken because the
   uncommitted jobs were lost with a container. The owner may overrule it.
 
-## 7. Phased task list
+## 7. Phases: what is done, what is left (2026-12-23)
 
 Each phase ends with commits, a push, and renders shown to the owner. No scored QA loop starts without the owner's
-approval.
+approval. The lists below name the large pieces; the full lists are the sections of `docs/OPEN_ITEMS.md` named with them.
 
-- **Phase 1 – data foundation.**
-  - Pin and commit the OSM extract.
-  - Fetch the NAIP 2024 HWD quads, the Chart Supplement page and the FAA aircraft registry.
-  - Build `data/hwd_airport.*`: runways from NASR, taxiways and taxilanes from OSM snapped to NAIP paint, hangars,
-    helipads, holds.
-  - Write the ADS-B parked-stay analysis to propose tie-down spots and FBO spots (`src` obs/inf).
-  - Write the cross-check script against AL-5015.
-- **Phase 2 – app skeleton.**
-  - Fork the renderer, geo frame, world and markings into `hwd3d/js/`.
-  - Write `hwd_live_server.py` with adsb.lol first and adsb.fi live-only.
-  - Build the snapshot and replay pack from the adsb.lol hours.
-  - Write the GA phase classifier and taxi graph, and exclude OAK traffic.
-  - Show the first renders.
-- **Phase 3 – aircraft.**
-  - First (OD3): detailed **SF50** (procedural, from published dimensions) and **PC-12** (from our `pc12/` model),
-    then the two follow-cam videos of a real recorded landing / take-off for each.
-  - Verify licences and convert C172, PA-28, SR22, C182, a bizjet set and three helicopters.
-  - Add N-number decals, lights, gear and shadows, and a category fallback for unknown types.
-- **Phase 4 – airport fidelity.**
-  - Tower, hangar rows (T and box) with doors, FBOs, fuel island, fire station.
-  - FAA markings and signs including distance-remaining signs, VASI/PAPI/REIL/MIRL, beacon, segmented circle,
-    windsock.
-  - Tie-downs with ropes and chains; GSE (fuel trucks, tugs).
-- **Phase 5 – physics and behaviour.**
-  - Solid-body separation, pavement-only placement, hangar entry/exit.
-  - Pattern work, run-ups, hover-taxi; test against the replay.
-- **Phase 6 – QA and delivery.**
-  - Adversarial visual QA passes, after the owner approves.
-  - ATC link-out (after Q2), About/credits panel with ODbL, NAIP and FAA notices.
-  - Standalone app plus relay, full quality only (OD1); artifact in snapshot/replay mode whose layout works on an
-    iPhone (OD2, no phone performance tuning).
+- **Phase 1 – data foundation. Done.**
+  - The pinned OSM extract, the NAIP 2024 quads, the Chart Supplement page, `data/hwd_airport.*` (runways from NASR, taxiways and taxilanes from
+    OSM snapped to NAIP paint, hangars, helipads, holds, 177 parking spots), the parked-stay analysis and the cross-check against AL-5015.
+  - Not obtained: the FAA aircraft registry (Q-047). Due: a new FAA cycle (D-005).
+- **Phase 2 – app, relay, traffic. Runs; never formally accepted (X-005).**
+  - Done: the fork of renderer, frame, world and markings; `hwd_live_server.py`; replay and snapshot packs; phase classifier, taxi graph,
+    parking model; overflights kept apart; eight rounds on the traffic engine (`docs/phase2_run.md`).
+  - Left (section T): the independent recheck of round 8 (T-001); the strict harness, which still fails in every window (T-002); live mode watched with real
+    daytime traffic (T-003); three hidden take-offs (T-004, Q-016); an hour of east flow (T-007).
+- **Phase 3 – aircraft and films. Films done, library being built.**
+  - Done: the detailed PC-12 and SF50; the two films; the library, its packer, its renderer with four levels of detail and the paint shader; lofted stand-ins for
+    every type without a model.
+  - Being built (section A): the nine types of the first wave, C172, C182, C152, SR22, PA-28, Phenom 300, G-IV, R44, Bell 206. Left: their independent reviews (A-010,
+    A-017), putting all of them into the app and the page (A-018), the last look at the ramp in the running app (A-019), light levels and turning wheels for the PC-12 and
+    SF50 (A-012, A-013). The types of a second wave are the owner's choice (Q-024).
+  - Dropped: conversion of foreign models (OD4, OD5) and N-number decals (OD5; Q-018).
+- **Phase 4 – airport fidelity. Not started as a phase (F-003).** The scene has runway and taxiway paint, hold bars, runway edge lights, VASI / PAPI, beacon, segmented circle,
+  windsock, tie-down tees, and hangars, tower and other buildings as plain blocks. Left (section F):
+  - Buildings: hangar doors and their sides (F-004, F-059), real heights and roofs (F-011, F-051), the tower (F-027), the FBO buildings (F-028), terminal and fire station
+    (F-050, F-040), the fuel island, whose place no source read so far gives (F-010).
+  - Signs and lights: taxiway signs (F-005), distance-remaining signs (F-013), REIL (F-014), taxiway edge lights (F-015), threshold and end lights (F-016).
+  - Paint: painted hold signs (F-006), lead-on and lead-off lines (F-019), boundary lines at the aprons (F-044).
+  - Ramp life: ropes, chains and rings at the tie-downs (F-020), fuel trucks (F-021), tugs and golf carts (F-022).
+  - Surroundings: ground heights away from the runways (F-023), the hills in the east (F-001), the Bay as water (F-002).
+  - The written-out work plan of this phase is `docs/plans/phase4_airport.workflow.txt`.
+- **Phase 5 – physics and behaviour. Large parts are in the engine; not closed as a phase (T-008).**
+  - Works: aircraft on the ground do not overlap (T-140); pavement-only taxi routes; pattern work, run-ups and hover-taxi are recognised and labelled (T-067, being confirmed).
+  - Left: wheels beside the pavement and taxi routes over grass (T-016, T-017), a wing over a hangar outline (T-019), touch-and-goes without contact (T-010), hangar entry and
+    exit, which needs the doors of phase 4 (T-041).
+- **Phase 6 – review and delivery. The page is built and in its check; the scored review has not begun.**
+  - **The page** (`docs/phase6_page.md`): the same app and the same quality, made by `tools/page/build_page.mjs`. Results of the first build:
+    - 86 files, 30.6 MB; 0.9 MB until the airport is drawn, 7 MB with the ground photograph, then the aircraft models. One publish is enough up to 60 MB.
+    - It replays one recorded hour or shows one frozen instant of it. Every aircraft is shown by type only; no request leaves the page; there is no live mode and no sound, because the
+      host allows no other server (Q-061).
+    - Tested in Chromium with an iPhone's screen and touch: views, card, sheets, touch, first visit on a slow line, missing files, sandboxed frame, lost graphics context. The number of
+      rendered pixels on a phone is limited by graphics memory (546 MB of 640 MB used in the test); shading, textures, models and shadow maps are the same everywhere.
+    - With it came a change of the whole app: the exposure opens by up to 0.8 stops at a low sun (Q-028).
+  - Left for the page (section W): the independent recheck, with a WebKit browser (W-001, W-002); a new build from the merged tree (W-003); the
+    owner's answers on who may see it (Q-001, Q-003, Q-004); a pass through the open items; publishing; a real iPhone (Q-011). It is published again when more types are ready (W-007).
+  - Left for the phase: the scored visual review of the whole scene, only with the owner's word (X-003, Q-009); the sound of the tower, which waits for LiveATC's terms (U-001, Q-010); three
+    wrong statements in the About sheet (U-003, U-007, U-008); the app started from a clean copy on another computer and seen on a real graphics card (U-011, Q-012); the last pass through
+    the open items (X-008).

@@ -91,7 +91,7 @@ Compared with the three views of P3 p. 1-2, the side view turned level by 3.1 de
 
 | line | distance |
 |---|---|
-| crown, keel, half breadth, fin, rudder hinge, dorsal fin, side windows, cowl joint | inside the width of the drawn line |
+| crown, keel, half breadth, fin, rudder hinge, dorsal fin, side windows, cowl joint, lower edge of the windshield | inside the width of the drawn line |
 | section of the cabin, front view | sides and belly inside the drawn line; the shoulders of the roof about 1 cm lower |
 | wing | the printed stations and chords; edges, flap and aileron joints inside the drawn line |
 | wing tip | the figure still shows the flat cap of the older models; the moulded tip with its lamp follows photographs of P7 by eye |
@@ -99,7 +99,7 @@ Compared with the three views of P3 p. 1-2, the side view turned level by 3.1 de
 
 ## 9. Panes of the far levels [inf]
 
-`glass_far` in `params.py`: the colour of the opaque panes in L2 and L3, taken from the C172's (section 9 of its facts) and looked at beside L1 at the switch.
+`glass_far` in `params.py`: the colour of the opaque panes in L2 and L3, taken from the C172's (section 9 of its facts); not measured on this type.
 
 ## 10. Privacy
 

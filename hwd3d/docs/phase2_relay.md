@@ -365,6 +365,8 @@ graph now has 149 ways, 764 nodes, 876 links and 2,304 edges; the table below is
 | Sanity checks | Links through buildings 0; taxi links crossing fences 0 |
 | Determinism | Two builds give byte-identical `.json` and `.js` |
 
+*(2026-12-23: these plots were lost with their container. `python3 tools/live/build_taxigraph.py --plot` draws them again, from today's graph.)*
+
 **Plots.** `out/phase2/taxigraph.png` (whole field over NAIP 2024, UTM north up) and the close-ups `_west`, `_east`,
 `_centre`, `_south`, `_helipads_w`, `_ramp_e`, `_heli_s`, `_ne_fbo`. I looked at each one. What they show:
 - the tie-down rows of the Green Ramp, each spot on a short connector to its row lane;

@@ -119,6 +119,7 @@ def make_body(P, ctx, b, S, C):
     c = {k: tidy(m) for k, m in b.skin([*ops, *holes], around=AROUND).items()}
     fus = new_part("fuselage", info={"width": "1.32 m [obs]"})
     rims, own = R44.window_rims(wall(c["skin"], 0.008), [c[o.name] for o in ops])
+    own = R44.window_rims(own, [c["lamp"]])[1]                                               # (the lamps' recess has walls of its own)
     fus.add(c["skin"], "livery_side").add(own, "livery_side")
     shield = new_part("windshield").take(*(R44.swept(R44.glazed(b, o, c[o.name], "gloss_black")) for o in (ws, more[0])))
     panes = new_part("cabin_windows").take(*(R44.glazed(b, o, c[o.name], "seal_cabin") for o in (more[1], *win)))
@@ -225,7 +226,8 @@ def make_cowl(P, ctx, b, S, C):
     r0, r1 = F(q.stack_r)
     r = np.interp(np.linspace(0, 1, len(path)), (0, 0.55, 1), (r0, r0, r1))
     fine = A([np.interp(np.linspace(0, len(path) - 1, 90), np.arange(len(path)), v) for v in path.T]).T
-    pipe = lambda R: np.linalg.norm(np.stack([R[:, 0], np.abs(R[:, 1]), R[:, 2]], 1)[:, None] - fine[None], axis=2).min(1) - r0 - 0.0012        # > 0 outside the exhaust stacks
+    wide = np.interp(np.linspace(0, len(path) - 1, 90), np.arange(len(path)), r)
+    pipe = lambda R: (np.linalg.norm(np.stack([R[:, 0], np.abs(R[:, 1]), R[:, 2]], 1)[:, None] - fine[None], axis=2) - wide).min(1) - 0.0012        # > 0 outside the exhaust stacks, which widen toward their mouths
     ops = [Opening("front", C.metric(edge), 0.010), Opening("stack", C.metric(pipe), 0.010)]
     px, pz, pa, pc = F(q.port)
     dark = [o for s, k in (("R", 1), ("L", -1)) for o in (C.opening("slot_" + s, poly(q.slot, float(q.slot_r)), "side", k, h=0.010), C.opening("port_" + s, Outline.rrect(px, pz, pa, pc, 0.9 * pa), "side", k, h=0.008))]

@@ -262,6 +262,10 @@ GEAR_FINE = dict(gear_main_R=(0.190, ("brake_housing", "black", "steel")), wheel
 
 def fine_gear(parts):
     """fine() for the legs and wheels of both jets.  -> parts"""
+    for p in parts:
+        if p.id.startswith("wheel_"):                                                          # the dark disc behind the slots of a wheel is seen from behind too, past the brake
+            for m, mt in [q for q in p.meshes if q[1] == "black"]:
+                p.add(Mesh(m.V - 0.0015 * m.N, m.F[:, ::-1], -m.N), mt)
     return [q for p in parts for q in (fine(p, *GEAR_FINE[p.id]) if p.id in GEAR_FINE else [p])]
 
 
@@ -306,7 +310,7 @@ def make_body(P, ctx):
     holes += [b.opening(f"lens_{t}", Outline(lens.pts * [s, 1.0]), "front", -1) for t, s in (("R", 1), ("L", -1))]
     pc = b.skin([*deck, *cabin, band, *holes])
     fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m over the bullet and the tailplane [obs]"})
-    fus.add(tidy(pc["skin"], 0.005), "livery_side").add(pc["frame"], "frame_metal").add(b.reveal(pc["nose_bay"], 0.02), "gear_bay").add(b.reveal(pc["main_bay"], 0.02), "gear_bay")
+    fus.add(tidy(pc["skin"], 0.005), "livery_side").add(pc["frame"], "frame_metal").add(b.reveal(pc["nose_bay"], 0.02), "gear_bay").add(rim_only(b.reveal(pc["main_bay"], 0.02), bay.sdf), "gear_bay")
     shield = new_part("windshield").take(*(glazing.glaze(b, o, pc[o.name]) for o in deck))
     panes = new_part("cabin_windows").take(*(glazing.glaze(b, o, pc[o.name]) for o in cabin))
     lamps = [lamp_window(b, pc[f"lens_{t}"], s) for t, s in (("R", 1), ("L", -1))]
@@ -387,6 +391,19 @@ def track_fairings(W, rows, lo, ahead=0.030, behind=0.070, under=0.005):
     return ride
 
 
+def rim_only(m, sdf):
+    """The inward wall along the edge of a cut-out, kept only where that edge runs on the outline the doors close (sdf(x, |y|) = 0): the skins of hull and wing also end inside a bay that lies across the
+    wing's root, and a wall along those ends would hang in the open bay.  -> Mesh"""
+    return trimmed(m, lambda q: sdf(q.V[:, 0], np.abs(q.V[:, 1])) + 0.006)
+
+
+def bay_rims(W, wing_part, sdf):
+    """rim_only() for the wall that Wing.opening() made round the leg's trough (not for the wells, which reach deeper)."""
+    for i, (m, mt) in enumerate(wing_part.meshes):
+        if mt == "gear_bay" and (m.V[:, 2] - W.belly.P(np.abs(m.V[:, :2]))[:, 2]).max() < 0.06:
+            wing_part.meshes[i] = (rim_only(m, sdf), mt)
+
+
 def spoiler_panels(W, part, place, n, gap=0.004):
     """The spoiler of a side as n panels side by side over one recess, 2 x gap apart; they rise together, so they are one mover: the lid that Wing.build() made is drawn anew."""
     y0, y1, x0, x1 = (float(v) for v in place)
@@ -430,6 +447,7 @@ def make_wing(P, ctx, b):
     ride = [(W.inner, track_fairings(W, q.tracks[:1], lambda y: q.lo_in)), (W.outer, track_fairings(W, q.tracks[1:], lambda y: q.lo_out))]
     parts = W.build()
     spoiler_panels(W, lid, q.spoiler, 2)
+    bay_rims(W, next(p for p in parts if p.id == "wing_R"), bay.sdf)
     for flap, bag in ride:
         flap.take(bag)
     parts = fixed_tab(parts, "aileron_tab_R", "aileron_R")
@@ -460,6 +478,7 @@ def make_tail(P, ctx, b):
     H.boots(float(y0), float(y1), float(up), float(low), material="inlet_lip", r=0.004)
     H.take(H.seams(ribs=(0.62, 1.70), spars=(0.22,)))
     F.take(F.seams(ribs=(2.95,), spars=(0.20,)))
+    F.take(fin_lid(F))
     parts = F.build() + H.build()[:1] + el
     parts += [split_bullet(B, q, F, H, parts), tail.dorsal(b, F, q.dorsal, half=[tuple(r) for r in q.dorsal_half])]
     parts += tail.ventral(b, q.ventral, t=float(q.ventral_t), foot=0.03, moving=q.ventral_rudder)
@@ -477,6 +496,12 @@ def rudder(F, q, slot=0.008, back=0.0):
         F._refair()                                                         # the root fairing ends at the same place
     F._late.append(lambda: p.take(tail._foot(F, z0, wing.law(tuple(q.xh_rudder), z0, z1), [tuple(r) for r in q.rudder_foot], float(q.rudder_gap))))
     return p
+
+
+def fin_lid(F):
+    """The fin closed on top, inside the bullet: through the gap between the bullet's fixed nose and the rest one would look into it.  -> Bag"""
+    k = grid_count(65)
+    return Bag([(planar_cap(F.surf.P(np.stack([np.full(k, F.pf.s1), np.linspace(-1, 1, k)], 1)), (0, 0, 1.0)), "livery_side")])
 
 
 def bullet_body(q):
@@ -707,7 +732,7 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     q, at, body = P.gear, ctx.att, Bag([])
     windows = [(k, s) for k in P.glazing.cabin for s in (1, -1)] + [(P.glazing.galley, 1)]
     body.take(far_hull(b, 12, 16), glazing.far_panes(b, flight_deck(panes), step=0.8), far_windows(b, windows), fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.inner, W.outer])), coarse.far_surf(dorsal.surf, np.linspace(*dorsal.surf.ulim, 4), (-1.0, 0.0, 1.0)),
-              coarse.far_plate(P.tail.ventral, 0.05), coarse.far_plate(P.tail.ventral_rudder, 0.05), coarse.far_wing(F, ns=1, nw=5), fuller(coarse.far_wing(H, ns=1, nw=5)), coarse.far_body(B, 4, 6), far_engines(P, n, 4, 8), *far_pylons(P, b))
+              coarse.far_plate(P.tail.ventral, 0.05), coarse.far_plate(P.tail.ventral_rudder, 0.05), coarse.far_wing(F, ns=1, nw=5), fuller(coarse.far_wing(H, ns=1, nw=5)), far_hull(B, 5, 6), far_engines(P, n, 4, 8), *far_pylons(P, b))
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]
     K = A([float(q.knee[0]), ax[1] - 0.5 * float(q.width_main) - 0.065, float(q.knee[1])])              # (the knee stands inboard of the wheel)
@@ -809,9 +834,11 @@ def far_engines(P, n, ns, nt):
 
 def far_pylons(P, b):
     """Both pylons as four-sided bars.  -> [Bag]"""
-    x, cb, cn, t, zb, zn = (float(v) for v in P.nacelle.pylon[:6])
-    y0, y1 = float(b.side_y(x + 0.5 * cb, zb)) - 0.06, float(P.nacelle.lip_p[1]) - 0.75 * float(P.nacelle.stations[3][1])
-    V = A([[x + dx * c, y, z + dz * t] for y, c, z in ((y0, cb, zb), (y1, cn, zn)) for dx, dz in ((0.0, 0.0), (0.4, 0.5), (1.0, 0.0), (0.4, -0.5))])
+    x, cb, cn, t, zb, zn, sweep = (float(v) for v in P.nacelle.pylon[:7])
+    p, q = A(P.nacelle.lip_p, float), A(P.nacelle.exit_p, float)
+    yb, axis = float(b.side_y(x + 0.5 * cb, zb)), float(np.interp(x + 0.5 * cb, [p[0], q[0]], [p[1], q[1]]))          # nacelle.pylon() counts from the hull's side to the engine's axis
+    ends = [(y, (y - yb) / (axis - yb)) for y in (yb - 0.06, p[1] - 0.75 * float(P.nacelle.stations[3][1]))]
+    V = A([[x + np.tan(np.radians(sweep)) * (y - yb) + dx * (cb + (cn - cb) * v), y, zb + (zn - zb) * v + dz * t] for y, v in ends for dx, dz in ((0.0, 0.0), (0.4, 0.5), (1.0, 0.0), (0.4, -0.5))])
     out = Bag()
     for i in range(4):
         c = V[[i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i]]

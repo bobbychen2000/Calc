@@ -2,6 +2,9 @@
 
 Items found while forking sfo3d @ a967f9b that belong in sfo3d. hwd3d never edits sfo3d itself.
 
+**State 2026-12-23** (sfo3d at 2b67bfe3): no request below has an answer yet. SFO's own list names R1 to R6 as never answered and plans them for the time after its films
+(`sfo3d/.wf/ALL_ITEMS.md` line 634). The places named in R1, R2 (NAIP), R4, R5 and R6 were looked up again and are unchanged. Answers are asked for in `docs/shared_parts/VOTES.md`.
+
 ## R1 (2026-11-12, world frame fork): ARP rounding error is stated as "< 0.5 mm" but is 6.6 mm
 
 `sfo3d/tools/geo_frame.py` (header) and `sfo3d/js/geo.js` say the ARP constants are the NASR decimals "rounded to
@@ -91,3 +94,25 @@ appear in all copies". hwd3d's fork (`hwd3d/js/world/earcut.js`) now carries the
 https://raw.githubusercontent.com/mapbox/earcut/main/LICENSE ("Copyright (c) 2026, Mapbox" - the file's current year;
 the year of the version sfo3d ported was not checked) and `hwd3d/docs/ATTRIBUTION.md` lists it under software.
 Suggestion: add the same notice to the sfo3d copy (and to any other sfo3d port of a licensed library).
+
+## R7 (2026-12-23): two lines of `sfo3d/CLAUDE.md` are out of date (from `docs/phase2_fork_map.md` section 5)
+
+1. **The relay exists.** Line 44 of `sfo3d/CLAUDE.md` still says that the local relay is "not written yet". `sfo3d/sfo_live_server.py` has been there since before our fork.
+2. **Which page is the app?** The section "Run" names `live.html` only. The relay sends `/` to `live3.html` (`sfo_live_server.py` line 1714), and its own help text names `live.html` (line 7).
+   Please say in `CLAUDE.md` which of the two is the main page.
+
+Both checked at 2b67bfe3. A third point of that list is settled: the replay packer could not read the committed recordings, and now has `--rec-pack` (`tools/build3/replay_pack.py` line 201).
+
+## R8 (2026-12-23): the traffic source allows 500 requests a day without a key (from `docs/phase2_relay.md`)
+
+1. **The limit.** adsb.lol publishes it in `https://api.adsb.lol/api/openapi.json`, read again on 2026-12-23: "No key: 500 requests/day per IP". Over it the answer is 429 with
+   `Retry-After`. "The daily window is a fixed 24h bucket, not midnight UTC." There are shorter windows as well (30 seconds, 1 minute, 1 hour); their size is not given. The same page
+   names ways to more: a free key on request 1,000 a day, a key for those who feed the network 7,200 a day, sponsor plans up to 360,000. The licence of the data is unchanged (ODbL).
+2. **The effect on SFO.** `sfo_live_server.py` line 63 (`wf/scene` c10af191) asks every 1.0 to 1.5 s without a key. 500 requests are used up after 8 to 13 minutes of watching [computed].
+   Then only adsb.fi is left, which the relay asks every 2 s. `tools/live/record.py` uses the same poller. When your recordings were made the limit was not enforced yet, or it is newer:
+   they hold about 8,000 good answers a day.
+3. **Told to wait, it asks again too early.** `sfo_live_server.py` line 342 cuts `Retry-After` at 300 s. A daily limit can name hours.
+4. **Suggestion.** One of three: a key of your own (header `x-api-key`), adsb.fi as the first source, or a count of the day's requests that stretches the pause as the day's share runs down.
+   Hayward does the last: class `Quota` in `hwd3d/hwd_live_server.py` line 278. It counts over any 24 hours, writes the count down so that a restart does not forget it, and shares it
+   between two relays on one machine. The full `Retry-After` is kept (`ra_max`, line 117).
+5. Hongqiao has told you the same as R1 of `sha3d/docs/requests_to_sfo3d.md`, on 2026-11-13. This is the same request, with the newer reading and the two line numbers.

@@ -9,7 +9,7 @@ import numpy as np
 
 from lib import coarse, details, gear, glazing, interior, prop, tail, verify, wing
 from lib.assemble import both, mirrored, new_part
-from lib.body import Body
+from lib.body import Body, unpinched
 from lib.kernel import Bag, Mesh, Outline, naca4c, res, revolve, smin
 from lib.wing import law
 
@@ -389,6 +389,6 @@ def build(P, ctx):
     legs, info = make_gear(P, ctx, b)
     parts += make_details(P, ctx, b, W, F, H, parts)
     parts += make_far(P, ctx, b, W, F, H, panes, next(p for p in tails if p.id == "dorsal"), info)
-    out = ctx.att.pose(parts) + legs
+    out = unpinched(ctx.att.pose(parts) + legs)
     ctx.checks += verify.movers_clear(out, P) + verify.surface_travel(out, P, b, ctx.att) + verify.interior_inside(out, b, ctx.att) + verify.lining_closed(out, ctx.att) + verify.pane_bulges(b, panes[0]) + glass_and_root(b, W, panes[0]) + [verify.row("wing area", P.dims.wing_area, wing_area(P, W), 0.01 * float(P.dims.wing_area), "m2", "172S POH, p. 1-3")]
     return out

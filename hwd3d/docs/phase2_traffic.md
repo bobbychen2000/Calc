@@ -3,6 +3,10 @@
 Written 2026-11-13 by P3. Contract: `docs/phase2_fork_map.md` §2.7–2.9 and §3. Deviations are listed in §9. Nothing in
 `sfo3d/` or `pc12/` was changed and nothing was committed.
 
+**What this page covers (2026-12-23).** It describes the engine up to fix round 4. The rounds 5 to 8 are in `docs/phase2_run.md`, sections 13 to 18, the
+newest last; where the two differ, the run report counts. Section 4 lacks: the smoothing of heights (16.9), drivable taxi paths, turn-offs and map gaps (17), labels checked
+against the drawn body, corners and the model's own gear (18). Sections 8 and 9 carry notes where they are out of date.
+
 Labels used below: **[obs]** measured or read from a source; **[inf]** a rule or design value chosen here (each one is
 also marked in the code where it is defined).
 
@@ -733,7 +737,7 @@ with a per-unit altitude bias was drawn rolling over the grass of the approach.
   Sprites come from P2's `aircraftSprites`, and the states from `aircraftLightStates`, with GA phases mapped to its
   vocabulary.
 - **Drawable.** `GaAircraft` draws with `prog: 'obj'` and `noCull`, because the slab winding was not checked face by
-  face. The obj program has no alpha, so a track is drawn while its fade alpha is above 0.5.
+  face. The obj program has no alpha, so a track is drawn while its fade alpha is above 0.5. *(Since fix round 1 it has one: a fine dither, drawn above 0.02.)*
 - **Renders looked at** (SwiftShader, 1280×720): `out/traffic/render_types_grid.png` (C172, CH7A, P28A, BE55, PC12,
   SF50, C56X, R44), `render_lineup_close.png`, and `render_traffic_grid.png` (one instant of the weekend replay).
   - The traffic render shows: a C182 at the Hangar C door spot; a C172 taxiing; a BL8 rolling out on 28L; a B06 on the
@@ -1063,6 +1067,9 @@ iteration-2 engine with the iteration-3 harness). Full table and the residuals: 
 
 ## 8. What I could not verify, and limits
 
+*2026-12-23: written in round 1, with additions up to round 4. Numbers and residuals of today: `docs/phase2_run.md` 18.3 and 18.5. Still true: live mode with real daytime traffic and east flow are
+untested, helicopter figures and pattern-leg limits are inferred. No longer true: the entries marked below.*
+
 - **Helicopter dimensions.** No source was read; the values are recalled figures, marked inf. The same applies to the
   DO-260B category meanings, the AIM 4-3-3 leg definitions, and the GA wing / gear / tail family tables.
 - **Engine limits.** Every kinematic limit is a design value [inf]: the taxi and roll accelerations, VR, the 2 m/s²
@@ -1088,13 +1095,18 @@ iteration-2 engine with the iteration-3 harness). Full table and the residuals: 
   were run; the east-flow plans are untested. The OD3 checks cover one take-off and one landing. The in-app numbers come
   from SwiftShader at 0.3-1 fps with multi-second stalls - not from a real GPU.
 - **Not checked or not built:**
-  - **App.** The engine was not integrated into P4's `live.html`, and no frame of the real app was rendered with it.
-  - **Phone.** The phone renders are of the P3 test page only, not of P4's app (§6).
+  - **App.** The engine was not integrated into P4's `live.html`, and no frame of the real app was rendered with it. *(No longer true: the app has run on
+    this engine since phase 2 was put together, `docs/phase2_run.md`.)*
+  - **Phone.** The phone renders are of the P3 test page only, not of P4's app (§6). *(No longer true: `docs/phase2_app.md`, `docs/phase6_page.md`. A real
+    phone has still not been tried.)*
   - **Tail-wheel types.** The sit angle is not modelled.
-  - **Fades.** The obj program has no alpha, so a fade becomes a cut at its midpoint.
+  - **Fades.** The obj program has no alpha, so a fade becomes a cut at its midpoint. *(No longer true: a fade is drawn as a fine dither since fix round 1,
+    `js/shaders/objects.js` `uAlpha`, `js/aircraft/detailed.js`.)*
   - **Vehicles.** The vehicle path is untested: neither window contains a vehicle within view.
 
 ## 9. Deviations from the fork map, and requests
+
+*2026-12-23: P4 has done what "For P4" asks. The packs are built with 120 s of lookahead. The request to P2 about `pave_naip.js` is still open (F-025 in `docs/OPEN_ITEMS.md`).*
 
 - **`js/aircraft/ga_dims.js`** is hand-written (the rules). The generated data are `js/aircraft/ga_acd.js`.
 - **Dims extensions:**

@@ -1251,6 +1251,8 @@ Each owner checks these against the original source and records the check:
 
 ## 5. Candidate requests to sfo3d (for the orchestrator to move into `docs/requests_to_sfo3d.md`)
 
+*Moved on 2026-12-23: points 1 and 2 are R7 there; point 3 is settled on the side of sfo3d.*
+
 1. sfo3d `CLAUDE.md` "Run" still says the live relay is "not written yet" (`docs/HANDOFF.md` P2). `sfo_live_server.py`
    0.3 exists, and its `/` opens `live3.html`, not `live.html`.
 2. sfo3d `CLAUDE.md` describes `live.html` as the app. The relay's default page is `live3.html` (three.js r186).

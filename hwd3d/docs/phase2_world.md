@@ -5,6 +5,10 @@ the first world build and the dev page; this run re-verified all of it, measured
 NAIP 2024, corrected the markings, added the VASI / PAPI units, the unlit wind cones and the regional backdrop, and
 wrote this report).
 
+**The pictures named here are gone (2026-12-23).** Every file under `out/phase2/` on this page was made in November and lost with its container; `out/` is never committed. The
+measurements in the text stand. New pictures: `node dev/shoot.mjs` (the named views), `node dev/shoot.mjs --ground=procedural --prefix=proc`, and for the comparisons with the photograph
+`dev/naip_compare.py`, `dev/measure_paint.py` and `dev/measure_fixtures.py`. They would show today's renderer, not that of November.
+
 Labels as in the fork map: **[obs]** seen in a source or measured here, **[inf]** a rule, a default or a choice.
 
 ## 1. What exists and how to run it
