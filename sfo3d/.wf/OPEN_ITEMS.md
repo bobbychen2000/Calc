@@ -58,7 +58,7 @@ and promises is being put together and replaces the short state notes here. The 
 | Merge the branch into the scene (known conflict: `js/anim/pushtug.js`; `wf/small-visual` already holds it up to dc6c5be5, the last commit 596215c5 is still missing there) | done | in `wf/join`, `check_merged.py`: 24 of 24 |
 | Both renderer repairs must reach the arrival film too: 0880b98e (no black pictures when memory runs out), 596215c5 (a drawn frame no longer moves the jet bridges the simulation reads) | done | one tool for both films in `wf/join` |
 | Arrival time-lapses (`taxi_lapse`, `round_g`, `turnin`, `lineup`, `tail`): compare the drawn with the recorded heading; if the nose swings, `pathfit=a9825a` (needs `pushtug=1`) | done | `pathfit` for a9825a and a7f50e; nose changes side 2 times at the runway exit, 4 times in the taxi (17 before), at most 8.8 deg off the reported heading in the taxi and 10.5 deg at the gate |
-| Repeat the probe, camera gate, plan and exposure on the merged scene | running | both simulated once more after the round of repairs, 23 Dec 11:40Z; then camera gate and plan |
+| Repeat the probe, camera gate, plan and exposure on the merged scene | done | both simulated once more after the round of repairs; camera gate: take-off 33 shots, arrival 26 shots, 0 broken; final renders queued 23 Dec 12:23Z |
 | 1440p stills again: `k1_gear` 60 and 110, `p1_tug` 88, and all shots whose framing hangs on new geometry: `t1_tower`, `r8_tower` (glass joints of the tower cab), low infield cameras `j1 t2 h1 h2 r0 r2 r6 r7 r10 u1 u2`, aircraft cameras `r4_nosegear k2_belly r9_fin`, `k1_gear` with the new door order and its labels at 108.939 s and 115.869 s, `g1_fan e1_start r1_fan g2_reg h1_hold c2_air`, `g3_title p2_push` | done | 33 stills of all shots, looked at one by one; `k1_gear` and `p1_tug` later moments in the preview |
 | Kinks in the 777's cheat line near the aft doors and under the wing | done | seen in the full-size stills and the preview of the take-off film, 23 Dec 07:10Z: line runs smooth in `r2_brakes`, `r6_wheels`, `u2_liftoff` |
 | Brown smudge of the aerial picture on the G apron at world (-1682, 5), about 20 x 12 m (`g3_title`, `p2_push`) | done | seen in the full-size stills and the preview of the take-off film, 23 Dec 07:10Z: gone from the G apron |
@@ -107,7 +107,7 @@ Nothing in the pictures has to be repaired. Event order, runways, flight numbers
 | The 777 rocks its wings by 5-7 degrees in the climb (`c3_back`) | done | same cure as for the 787 below (`rollsmooth`), 23 Dec |
 
 ## The round of repairs (23 Dec 2026, 11:20-, main session)
-From the one independent review (first half: take-off film, second half: arrival film, every finding checked by a second reader) and the two points the owner asked for on 23 Dec. All on `wf/join` 63f91968; a full-size still of every shot is being made there, "done" here still has to be seen in them.
+From the one independent review (first half: take-off film, second half: arrival film, every finding checked by a second reader) and the two points the owner asked for on 23 Dec. All on `wf/join` 63f91968; a full-size still of every shot was made there and looked at (12:47Z): all repairs marked "done" are visible, nothing new wrong.
 | Item | State | Who, where, why |
 |---|---|---|
 | Smoother engine fans (owner, 23 Dec) | done | main session: the sub-frames of a picture now share the gap between two blades evenly (`page.js` fanBlur), 8-12 of them instead of 4-5; stills of `e1_start`, `r1_fan`, `k1_gear` at 2560x1440 before and after |
