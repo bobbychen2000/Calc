@@ -38,6 +38,7 @@ S=tools/trailer/takeoff/test/determinism.json; O=refs/cache/film/test
 node tools/trailer/takeoff/film.mjs probe --shots $S --out $O      # ~4 min: whole pack simulated once -> poses, events, site
 node tools/trailer/takeoff/check_cameras.mjs --shots $S --out $O   # must pass before anything is rendered
 node tools/trailer/takeoff/film.mjs meter --shots $S --out $O      # automatic exposure per shot (or ev_group) -> ev.json
+                                                                   # (every reading is kept in ev_readings.json: start it again and it goes on; below METER_FLOOR_MB of free memory, 4500, it changes to a new browser by itself)
 node tools/trailer/takeoff/film.mjs plan  --shots $S --out $O      # frames, sub-frames, sessions
 node tools/trailer/takeoff/film.mjs still --shots $S --out $O --at roll:12,chase:0 [--size 2560x1440]
 node tools/trailer/takeoff/film.mjs run   --shots $S --out $O [--only roll] [--size 640x360 --fps 8] [--sessions 3]
