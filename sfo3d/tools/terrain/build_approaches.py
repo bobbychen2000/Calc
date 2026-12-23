@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Stage 2c: the freeways that carry on from the two ends of the San Mateo-Hayward Bridge -> data/terrain/roads.bin (in place, run after build_roads.py).
+"""Stage 2c: the freeways that carry on from the two ends of the San Mateo-Hayward Bridge -> data/terrain/roads.bin (in place, run after build_roads.py),
+and the ground under and beside them -> refs/cache/terrain_work/approaches_ground.npz (5 m nodes; build_lod.py ships it as section a0 of height_hi.bin).
 
 build_roads.py covers the NEAR window (x <= 5600). Both landings of the bridge lie outside it, so its deck ended in the air. This stage
   - replaces the two bridge strips (deck heights measured at the landings, build_roads.smb),
   - adds CA-92 from the western landing through Foster City to the edge of NEAR, US-101 and the 92 / 101 interchange with their ramps and the street
     bridges over them (WEST window), and CA-92 from the eastern landing past the toll plaza to the first interchange (EAST window),
-  - keeps every strip of the NEAR window as it is, byte for byte.
+  - keeps the lines and heights of the NEAR window's strips byte for byte; only where they meet a new strip (x > 5556) their half widths, cover and
+    barrier flags are those of both sides of the edge together (close_seam: a barrier ended inside the next strip's pavement).
 Heights: the solver of build_roads.py on the 3DEP 1 m DEM (2.5 m nodes) and the lidar returns on the decks (class 17). A way that crosses the edge of
 NEAR starts at the last station of the shipped strip, at its height; a way that leaves the bridge starts at the measured deck.
 
     python3 tools/terrain/fetch_sources.py motorways approach_bridges dem1m_approaches; python3 tools/terrain/build_approaches.py --lidar
-    python3 tools/terrain/build_approaches.py [--measure]      (--measure: only print the deck heights at the landings; needs --lidar once)
+    python3 tools/terrain/build_approaches.py [--seat | --measure]      (--seat: only the ground; --measure: only print the deck heights at the landings; needs --lidar once)
 """
 import glob, sys
 from build_roads import *   # noqa: F403
