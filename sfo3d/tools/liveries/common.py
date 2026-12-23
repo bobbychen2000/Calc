@@ -197,7 +197,7 @@ def apply_stretch(P, Z, st):
     forward body (no doubled skin, no doubled windows)."""
     P = np.array(P, float, copy=True)
     if not st: return P
-    W, F = st.get('wing'), st.get('fin')
+    W, F, L0 = st.get('wing'), st.get('fin'), -float(P[:, 0].min())
     if st.get('tipCut'):                                      # the model's own winglet folded away (js/live/models.js)
         c = st['tipCut']; m = (np.abs(P[:, 2]) > c['z0']) & (P[:, 1] > c['y0'])
         P[m, 1] = c['yTo']; P[m, 2] = np.sign(P[m, 2]) * np.minimum(np.abs(P[m, 2]), c['zTo'])
@@ -241,7 +241,7 @@ def apply_stretch(P, Z, st):
         q = st['noseExt']; m = (np.asarray(Z) == 3) & (P[:, 0] > q['xMin']) & (P[:, 1] < q['yTop'])
         P[m, 1] -= q['e'] * np.minimum(1.0, (q['yTop'] - P[m, 1]) / (q['yTop'] - q['yBot']))
     if st.get('gearUp'):                                      # oleo compression of the model's own gear (zone 3)
-        P[np.asarray(Z) == 3, 1] += st['gearUp']
+        P[(np.asarray(Z) == 3) & ~((abs(L0 - 64.4303) < 0.01) & (np.abs(P[:, 2]) > 3.9) & (P[:, 0] > -27)), 1] += st['gearUp']   # (js/aircraft/stretch.js notGear)
     if st.get('cut1') is not None:
         x = P[:, 0].copy(); dx = np.zeros(len(x))
         # engines / pylons (zones 2, 7) inside a removed section move rigidly with the wing

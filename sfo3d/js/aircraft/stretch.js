@@ -31,7 +31,7 @@
 //   squash {y0, k}       everything below y0 compressed vertically by k (engine ground clearance fit)
 //   fairing {y0, k, zMax}  after squash: body vertices (not engines, pylons, gear: zones 2, 3, 7) below the keel line y0
 //                        within |z| <= zMax compressed towards it by k (the wing-body fairing; js/aircraft/fit.js belly fit)
-//   gearUp               model units the model's own gear (zone 3) is moved up (oleo compression); dims.low (the main
+//   gearUp               model units the model's own gear (zone 3; exception: notGear) is moved up (oleo compression); dims.low (the main
 //                        tyres, where placement() seats the model) rises by the same amount
 //   noseExt {xMin, yTop, yBot, e}  nose-leg length change (737 family stance, js/aircraft/fit.js NOSE_LEG / STANCE_FIT): gear
 //                        vertices (zone 3) ahead of xMin and below yTop move down by e (y - yTop) / (yBot - yTop), clamped
@@ -74,12 +74,17 @@ export function onWing(A, x, y, z) {
   const az = Math.abs(z), r = A.root; if (x >= A.xMin && az > A.z0) return true;
   return !!r && az > r.z0 && x >= r.xMin && y > r.y0 && y < r.y1;
 }
+// what gearUp must not lift: the file of the 777-200 (known here by its length) counts the inboard slat as landing gear (10 triangles a side, x -25.6..-22.2,
+// |z| 4.0..8.5): it stood 0.23 m above the leading edge (forked from Hongqiao@f2bb14d0 sha3d/js/aircraft/stretch.js, onWing777)
+const SLAT_772 = { L: 64.4303, x: -27, z: 3.9 };
+/** is the gear vertex (x, z) of the model of length L really a piece of the wing? */
+export const notGear = (L, x, z) => Math.abs(z) > SLAT_772.z && x > SLAT_772.x && Math.abs(L - SLAT_772.L) < 0.01;
 const ZONE_NOFIN = new Set([2, 3, 7]); // engine, gear, pylon (tools/convert_models.py ZONE)
 // plug shift of an engine / pylon vertex: like plugShift, but inside a removed section (d < 0) the full shift, as for the
 // wing aft of it (the nacelle keeps its length)
 function rigidShift(x, c, d) { return d >= 0 ? (x < c ? -d : 0) : (x >= c ? 0 : -d); }
 export function applyStretch(pos, zone, nv, st, dims) {
-  const W = st.wing, Fn = st.fin;
+  const W = st.wing, Fn = st.fin, L0 = dims.L;
   if (st.tipCut) {                    // fold the model's own tip device onto the wing tip (a procedural one replaces it)
     const { z0, y0, zTo, yTo } = st.tipCut;
     for (let i = 0; i < nv; i++) { const z = pos[i * 3 + 2]; if (Math.abs(z) > z0 && pos[i * 3 + 1] > y0) { pos[i * 3 + 1] = yTo; pos[i * 3 + 2] = Math.sign(z) * Math.min(Math.abs(z), zTo); } }
@@ -152,7 +157,7 @@ export function applyStretch(pos, zone, nv, st, dims) {
     // (dims.low follows the main tyres: before close-out round 3 it was re-measured as the lowest vertex, which with a nose
     // leg extended below the main tyres in the unpitched frame - 737 MAX - would have seated the model on its nose tyre)
     let low = 1e9;
-    for (let i = 0; i < nv; i++) { if (zone && zone[i] === 3) pos[i * 3 + 1] += st.gearUp; if (pos[i * 3 + 1] < low) low = pos[i * 3 + 1]; }
+    for (let i = 0; i < nv; i++) { if (zone && zone[i] === 3 && !notGear(L0, pos[i * 3], pos[i * 3 + 2])) pos[i * 3 + 1] += st.gearUp; if (pos[i * 3 + 1] < low) low = pos[i * 3 + 1]; }
     dims.low = dims.low != null ? dims.low + st.gearUp : low;
   }
   if (st.cut1 != null) {
