@@ -5,6 +5,7 @@
  "parked": "pack/parked_20261108_2038.json",
  "F0": "2026-11-08T20:45:58.662Z",
  "hex": "a28dc8",
+ "speed": "reports",
  "track": [
   "a55b50",
   "abb94f",
@@ -436,7 +437,7 @@
    "id": "p2_push",
    "dur": 5.5,
    "time": {
-    "T0": 249.488,
+    "T0": 249.61,
     "speed": 12
    },
    "blur": {
@@ -2451,7 +2452,7 @@
    "to": 152.6,
    "head": "Recorded",
    "body": [
-    "Position, speed and time of every aircraft: ADS-B reports of 8 November 2026, collected by adsb.lol.",
+    "Position, speed and time of every aircraft: ADS-B reports of 8 November 2026, collected by adsb.lol.",
     "Weather: the airport's own report, few clouds at 800 ft and broken cloud at 20,000 ft."
    ],
    "shot": "c4_bay",
@@ -2463,7 +2464,7 @@
    "to": 162.2,
    "head": "Modelled",
    "body": [
-    "Aircraft move smoothly between the reports: up to 39 m behind on the take-off roll and 41 m at the start of the push-back.",
+    "Aircraft move smoothly between the reports: up to 51 m behind on the take-off roll and 31 m at the start of the push-back.",
     "Engine start, tug, jet bridges, flaps, landing gear timing and road traffic are estimates. The cameras are virtual."
    ],
    "shot": "c4_bay",
@@ -2477,7 +2478,7 @@
    "body": [
     "Flight data adsb.lol (ODbL 1.0). Map © OpenStreetMap contributors (ODbL 1.0), SFO Museum, FAA. Road traffic after Caltrans counts.",
     "Imagery USDA NAIP, USGS Landsat. Terrain USGS 3DEP. Land cover NLCD, © ESA WorldCover 2021. Weather NOAA. Haze AERONET, NASA Ames.",
-    "Aircraft models FlightGear (GPL 2). Score made for this film. Not affiliated with United Airlines."
+    "Aircraft models FlightGear (GPL 2). Score made for this film. Not affiliated with United Airlines."
    ],
    "shot": "c4_bay",
    "s": 2.5
