@@ -2295,3 +2295,33 @@ Whole suite: 173 PASS, 0 FAIL, the 2 known deviations, 13 SKIP (local reference 
 **The independent recheck** of 16.10 (own rebuilds, byte for byte the same; own stills and moving frames): ready to film. N1, N3, N5 (wings) and N7 fixed, N4 improved, N6 left with a sound reason. It found the same kind of tick as N2 at two more places, both older than
 this round: the end bulkheads of the SF50's cabin lining, single frames from abeam within about 3°, and the clear pane in the PC-12's flight-deck divider, which the glass pass draws. Changed after it (`js/aircraft/detailed.js`): the edge-on limit of the opaque pass is
 twice as wide, and the glass pass has the same rule for panes that are no windows (on the windows it cut teeth into the outline of the SF50's windshield). Not changed: a light slit in the ground shadow of the PC-12's elevator horn in high sun, a 5 mm black nib at the inboard end of the SF50's yaw-damper surface.
+
+### 16.11 Shadows at the foot of things, rivets, lamps (2026-12-23): what the reviews of the library found in the renderer
+
+**The fault.** The shadow of a tyre began a third of a metre from its foot, so every aircraft seemed to float; a sunlit band ran over the cabin right under a high wing; the shadow of a strut's foot lay beside it as a loose blob. A lookup starts a little
+in front of the surface (the bias), or a surface shades itself. The bias was a share of the map's depth, 0.00008 / 0.00012 / 0.00018 of 7,500 m: 0.6 / 0.9 / 1.35 m along the light, up to 2.25 m where paint mirrors the pavement. Whatever stood closer cast nothing.
+
+**The repair** (`js/shaders/common.js`, `js/aircraft/detailed.js`).
+
+- A bias is a length: `shMetre` gives the depth of a map for one metre along the light. What keeps a flat surface out of its own shadow is not the bias but the lift along its normal, 1.5 texels, and the slope offset of the shadow pass; both stay as they were.
+  Left are 2 cm + half a texel for buildings and stand-ins, 1.2 cm + half a texel for the detailed aircraft (their shadow level lies within 4 to 10 mm of what is seen).
+- **The ground casts nothing**, so it needs no such lift: `getShadowGround` (terrain, pavement, paint, water) asks 0.25 texels and 1 cm in front of it. In the first map of the app a shadow begins 1 to 2 cm above the foot of what casts it, at any height of the sun.
+- Buildings ask with the wall's own normal, not with the one their ribs turn.
+- **Inside cabins the old reach is kept** (`SH_IN`, 0.6 / 0.9 / 1.2 m). With true shadows the seats behind the panes of both aircraft went nearly black: the light in there was balanced (15.8 to 15.10) with the sun that comes through the roof this way. The start is spread from half to one
+  and a half times that length over the sixteen lookups. At one length for all, the shadow on the R44's rear cabin wall ended in a comb of the map's steps; that is gone.
+- The depth of the maps was not changed: 32-bit depth resolves half a millimetre of the 7,500 m, and casters up to 4,500 m toward a low sun stay in the map.
+
+**Looked at**, old beside new, at suns of 75, 34 and 7 degrees: PC-12, SF50, C172, R44, a stand-in; the foot of a hangar on its sunlit and its shaded side, from 25, 150 and 650 m. No stripes, no line of light at a wall. In the still of the PC-12 that `pc12_front34.jpg` shows (other
+propeller angle), 1.4 % of the pixels differ by more than 16 levels: the feet of the tyres; edges of the shadow moved by 1 to 3 pixels toward the aircraft; flap canoes, inlet and exhaust stack now shaded by what stands close to them. The SF50's fan is darker for the same reason: the sun had
+passed through the lip of the inlet. The pictures in `docs/phase3/` are from before.
+
+**Rivets** (library types only). Heads turned into single black pixels from 8 to 15 m: a head of one or two pixels was asked at one point a pixel, which took the whole slope of the dome and mirrored the dark ground. Now the slope grows with the size of the head on the screen, full from 5 pixels
+across, and a row is gone below 5 pixels a pitch (8.4 m at 1080 lines and 36 degrees; it was 14 m). Only the heads are drawn, not the 8 mm strip they sit on, whose own baked light made a paler ribbon on dark paint. Compared at 2, 5, 8, 12 and 20 m on dark and on light paint and in five frames of a
+slow move: the running dots are gone, up close the rows look as before.
+
+**For single types**: elevators that do not hang when parked (`models.js FLEET_DROOP`, the SR22), a white rear light at each wing tip (`tailL`, `tailR`), paint pairs left out for the R44 and the B06, the share of sun on walls inside gaps (second channel of the baked light).
+
+**New checks** (`test_models.mjs`): every bias is a length, the shadow begins at most 2 cm above the foot, rounded hulls of 10 to 48 flat pieces do not shade themselves (numerical model with the shader's numbers); two rear lights are seen from behind and not from ahead.
+
+**Open.** Cabins still let in sun that a roof would stop within about half a metre; true shadows in there need a new balance of the light behind the panes. While an aircraft changes between two levels of detail its panes show the dots of the 4 x 4 pattern (both levels lie in it); a cure needs another way of
+fading for glass and what stands behind it.
