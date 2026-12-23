@@ -6,7 +6,7 @@ Photograph = USDA NAIP 2024 (public domain, 20 May 2024, 0.6 m).
 **Not finished yet:** the ground map and the pictures of the final state are being made; the pairs linked below follow.
 
 ## 1. Red runway-number boxes and black taxiway boxes on the pavement
-Pairs: [close-up, taxiway K](box_close.jpg), [taxi_lapse](taxi_lapse.jpg), [h1_hold](h1_hold.jpg) (seen from across the runway the boxes do not show; the lines are the same)
+Pairs: [l1_lineup](l1_lineup.jpg) (before, a box ran over the edge line onto the green), [close-up, taxiway K](box_close.jpg), [taxi_lapse](taxi_lapse.jpg), [h1_hold](h1_hold.jpg) (seen from across the runway the boxes do not show; the lines are the same)
 
 - **What:** each box now has its own place, width and depth: `data/sfo_holdsigns.*`, drawn by `js/live/signs.js` and `js/three/signs.js`.
 - **How measured:** `tools/markings/hold_signs.py` cuts the photograph out square to every hold line and fits a box model to it.
@@ -51,7 +51,17 @@ Pairs: [p1_tug](p1_tug.jpg)
 - 27,620 triangles, 24,364 more than before (limit 25,000). Proportions by eye from the maker's brochure, sizes from its data sheet; no name, no logo. The motion is unchanged.
 
 ## 5. Thin lines and soil borders seen from a low camera
-(On trial: the code is in, the comparison of neighbouring film frames is still running; it goes out again if they do not get calmer.)
+Pairs: [t2_taxi](t2_taxi.jpg) (yellow lines, enlarged), [j1_cross](j1_cross.jpg) (soil border)
+
+- **Lines** (`js/three/markings.js`): the paint is smoothed over 1 px to either side of the line, before it was a hard ribbon of 1.2 px. Lines that stopped halfway or fell into pieces run through now.
+  The peak brightness along three thin lines varies by 0.076, 0.062 and 0.14 of its mean, before 0.10, 0.09 and 0.40. The pale stretches between the thick dashes of the enhanced centre lines are right: only the thin line runs there.
+- **Soil borders** (`js/three/ground.js`): crumbs and ragged edge are averaged where they are smaller than a pixel covers on the ground. The teeth on the pavement are gone; close to the camera a ragged edge of up to 0.2 m stays, on purpose.
+- **Calmer from one film frame to the next?** Yes, so it stays. What is left of the difference between two neighbouring frames once the camera's motion is taken out (grey levels, blocks of 48 x 24 px on the ground):
+
+| | before | after | blocks calmer / wilder |
+|---|---|---|---|
+| `t2_taxi` 70-71 | 1.26 | 1.08 | 132 / 12 |
+| `j1_cross` 48-49, foreground | 0.37 | 0.33 | 61 / 0 |
 
 ## Checks
 - `tools/env/run_gates.sh`: all pass. `tools/trailer/takeoff/test/tug.mjs`: 7 of 7.
