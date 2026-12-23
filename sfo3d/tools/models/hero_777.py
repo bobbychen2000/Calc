@@ -749,7 +749,9 @@ def process(out=None, size=2048, keep=None):
         atlas.write_sfom(KEY, h, P2, N2, U2, Z2, T2, mats, draws, texs, None, outdir=d); src = os.path.join(d, KEY + '.sfom')
         if keep: open(keep, 'wb').write(open(src, 'rb').read())
         atlas.source_path = lambda key: src; patch_atlas(); write = atlas.write_sfom
-        def real(key, h, P, N, UV, Z, *a, **k): P, N = reshape(B.swap, P, N, Z); return write(key, h, P, N, UV, Z, *a, **k)
+        def real(key, h, P, N, UV, Z, tri, mats, draws, tex, meta, outdir=None):
+            P, N = reshape(B.swap, P, N, Z); h = dict(h, dims=dict(h['dims'], H=round(float(P[:, 1].max()), 5)))     # (the measured fin is taller than the old one: js/aircraft/fit.js must not stretch it to the published height a second time)
+            meta['source'] = os.path.relpath(SRC, common.ROOT); return write(key, h, P, N, UV, Z, tri, mats, draws, tex, meta, outdir)      # (the source's own name, not the scratch file's: the same input gives the same file)
         atlas.write_sfom = real
         head = atlas.process(KEY, size, None, out)
     print('parts:', len(bt), 'new triangles,', int(keep_t.sum()), 'kept,', int(drop.sum()), 'replaced'); return head

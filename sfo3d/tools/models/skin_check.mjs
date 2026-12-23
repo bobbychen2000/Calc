@@ -33,6 +33,10 @@
 // run. Per row against r6: 0 worse, 266 better; r5 0 / 284; r4f2 16 (2) / 1082 -> 16 (2) / 1348; r4f1 38 (14) / 2182 -> 26 (6)
 // / 2427; every height > 0.15 / 0.5 m 1630 / 616 -> 1384 / 489, keel + <= 0.3 m unchanged (678 / 192); keel + 1.4 m rows
 // under-read by > 0.3 m 249 -> 98.
+// 23 Dec 2026 (the merge of the close-up models): the tables were measured again on the new 777-300ER and 787 and on the round
+// cowls; the run before that is kept as skin_check_baseline_r7.json.gz, the stored baseline is the new run. Per row against r7:
+// 10 worse by > 0.15 m (5 by > 0.5 m: 787, X 21.5-28 at keel + 1.4 m, the leading edge of the wing root read as body, where no
+// ground vehicle stands), 43 better; every height > 0.15 / 0.5 m 1384 / 489 -> 1347 / 469.
 // Exit code 0 either way (a report).
 // Usage: node tools/models/skin_check.mjs [types,comma,separated] [--baseline [file]] [--save [file]]
 //        (default: every type with a fitted model; --baseline without a file: every stored

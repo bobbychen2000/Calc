@@ -882,16 +882,16 @@ def write_sfom(key, h, P, N, UV, Z, tri, mats, draws, tex_out, atlas_meta, outdi
     hj = json.dumps(head, separators=(',', ':')).encode()
     while len(hj) % 4: hj += b' '
     raw = b'SFOM' + struct.pack('<II', 1, len(hj)) + hj + blob.getvalue()
-    gz = gzip.compress(raw, 9)
+    gz = gzip.compress(raw, 9, mtime=0)                                                       # (no clock in the file: the same input gives the same bytes)
     outdir = outdir or common.MD
     out = os.path.join(outdir, key + '.sfom')
     open(out, 'wb').write(gz)
     print(f'  -> {os.path.relpath(out, common.ROOT)}: verts {len(P)} tris {len(ib) // 3} textures {len(texs)} gz {len(gz) / 1e6:.2f} MB')
-    # manifest.json bookkeeping (vertex / index counts, file size); MODEL_DIMS in manifest.js is unchanged (same geometry)
+    # manifest.json bookkeeping (vertex / index counts, file size, dimensions); tools/models/model_features.py then writes MODEL_DIMS of manifest.js from it
     mp = os.path.join(common.MD, 'manifest.json')
     if os.path.exists(mp) and os.path.abspath(outdir) == os.path.abspath(common.MD):
         man = json.load(open(mp))
-        if key in man: man[key].update(nv=int(len(P)), ni=int(len(ib)), size=len(gz), atlas=True); json.dump(man, open(mp, 'w'), indent=1)
+        if key in man: man[key].update(nv=int(len(P)), ni=int(len(ib)), size=len(gz), atlas=True, dims=h['dims']); json.dump(man, open(mp, 'w'), indent=1)
     import round_engines; round_engines.patch(out)                                           # tools/models/round_engines.py: round cowls, real fans
     return head
 

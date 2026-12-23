@@ -3,11 +3,11 @@
 //   fan      both fans found by js/anim/wheelspin.js and nothing else; number of blades, radius, gap to the case, spinner; the leading edge leads in the
 //            direction the fan is turned; share of the ring the blades cover (the GEnx's overlap only beyond 86 % of the radius [obs])
 //   cowl     panel joints at the measured stations; nothing to look through along the axis, from the front and from behind
-//   777      fin: edges, tip, fillet; flap-track fairings: ends
+//   777      fin: edges, tip, fillet, not stretched by the fit; flap-track fairings: ends
 //   size     triangles and file size within the budget (+15 % on the models before this work, 1.5 MB)
 // usage: [MODELS=<folder with the .sfom files>] node tools/models/test_engines.mjs      (exit 1 on failure)
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { load } from './sfom_node.mjs';
-const HERE = path.dirname(fileURLToPath(import.meta.url)), { findFans, FAN_TURN } = await import('../../js/anim/wheelspin.js');
+const HERE = path.dirname(fileURLToPath(import.meta.url)), { findFans, FAN_TURN } = await import('../../js/anim/wheelspin.js'), { TYPES } = await import('../../js/aircraft/types.js'); await import('../../js/aircraft/fit.js');
 const SPEC = {
   b77w: { m: 0.99316, x0: 25.76, yc: -2.79, zc: 9.61, blades: 22, R: 1.612, gap: [0.008, 0.035], joints: [1.10, 3.08], back: 1.6, cover: 0.9, tris: 178199, type: 'b77w' },
   b788: { m: 1.00063, x0: 17.60, yc: -2.28, zc: 9.736, blades: 18, R: 1.411, gap: [0.004, 0.035], joints: [1.20, 3.08], back: 1.38, cover: 0.8, tris: 123775, type: 'b789' } };
@@ -53,6 +53,8 @@ for (const [key, Q] of Object.entries(SPEC)) {
   // fin: outline of zone 1 at heights above the fuselage axis
   const edge = (y) => { let a = -1e9, b = 1e9; for (let t = 0; t < nt; t++) { const v = [T[t * 3], T[t * 3 + 1], T[t * 3 + 2]]; if (M.zone[v[0]] !== 1 || Math.abs(P[v[0] * 3 + 2]) > 0.6) continue; for (let i = 0; i < 3; i++) { const p = v[i] * 3, q = v[(i + 1) % 3] * 3, k = (y - P[p + 1]) / (P[q + 1] - P[p + 1]); if (k >= 0 && k <= 1) { const x = P[p] + (P[q] - P[p]) * k; if (x < -57) { a = Math.max(a, x); b = Math.min(b, x); } } } } return [a, b]; };
   let tip = 0; for (let i = 0; i < nv; i++) if (M.zone[i] === 1 && P[i * 3] < -57 && Math.abs(P[i * 3 + 2]) < 0.6) tip = Math.max(tip, P[i * 3 + 1]); ok(Math.abs(tip - 12.80) < 0.03, `fin: tip ${f(tip)} m above the axis (12.80)`);
+  // ... and the app draws that fin as it is (js/aircraft/fit.js stretches a fin that misses the published height; it did so with the new one as long as the tables still held the old fin's height)
+  ok(!TYPES.b77w.fit.fin && Math.abs(TYPES.b77w.fit.renderedH - 18.55) < 0.1, `fin: drawn unstretched, tip ${f(TYPES.b77w.fit.renderedH)} m above the ground (18.55)`);
   for (const [y, a, b] of [[4.6, -62.88, -69.94], [8, -66.20, -71.28], [12, -70.10, -72.85]]) { const e = edge(y); ok(Math.abs(e[0] - a) < 0.06 && Math.abs(e[1] - b) < 0.06, `fin at ${y} m: from ${f(e[0])} to ${f(e[1])} m (${a}, ${b})`); }
   for (const [y, w] of [[3.07, 0.33], [3.17, 0.20], [3.37, 0.08]]) { const e = edge(y)[0] - (-62.30 - (y - 4) * 0.975); ok(Math.abs(e - w) < 0.06, `fillet: ${f(e)} m ahead of the straight edge ${f(y - 2.97)} m above the crown (${w})`); }
   for (const [z, a, b] of [[8.32, -36.30, -40.75], [13.73, -37.30, -42.00], [19.14, -39.90, -43.80]]) for (const sg of [1, -1]) { // connected part whose middle hangs at z: its corners in the drawn pieces
