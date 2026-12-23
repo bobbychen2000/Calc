@@ -16,7 +16,7 @@ the ring; on a circle about the axis that is the circle, on the 737's flattened 
   - The normals of the engine are made again: smooth round the axis and along the profile, sharp where the profile turns by more than CREASE.
 FANS. The flat pictures and paper blades are taken out and a rotor of closed, twisted blades with a spinner is put in, with a dark wall behind it.
   The blade follows the generator of the Hayward project (hwd3d/tools/models/fleet/parts/fan.py on claude/hwd-live-3d, commit in HAYWARD), reduced
-  to a coarse blade. Blades, diameter, spinner and direction of rotation per engine with their sources: ENGINES below, table in neighbour_review/result.md.
+  to a coarse blade. Blades, diameter, spinner and direction of rotation per engine with their sources: ENGINES below, table in docs/research/engines_neighbours.md.
   Each fan is a run of corners of its own; head['fans'] names it (first, count, blades, turn), which is what js/anim/wheelspin.js findFans takes."""
 import argparse, fcntl, gzip, hashlib, json, os, struct, sys
 import numpy as np
@@ -31,7 +31,7 @@ WIDE = 50.0          # deg: a longer edge round the axis is a chord of a flat cl
 HAYWARD = '2fa8df7a02fcf55562112053d682aca8be1abde9'   # hwd3d/tools/models/fleet/parts/fan.py at this commit: blade laws and section, spinner curves, painted comma
 
 # The engines. Stations x and radii r in model units (1 unit = 0.98 .. 1.03 m), measured on the unrounded meshes; sources of n, dia and turn:
-# neighbour_review/result.md. n = blades; dia = fan diameter of the real engine (m); turn: +1 clockwise, -1 anti-clockwise seen from behind; R = tip radius drawn (what
+# docs/research/engines_neighbours.md. n = blades; dia = fan diameter of the real engine (m); turn: +1 clockwise, -1 anti-clockwise seen from behind; R = tip radius drawn (what
 # the model's inlet has room for); x = middle of the blades; x0 = about where the new inlet barrel begins, on the inside of the lip or duct;
 # win = how far fore and aft of x0 the end of the lip is looked for; wall = the
 # dark wall behind the fan; drop = old fan, spinner, discs, duct: (material or None, x0, x1, r0, r1), triangles that lie in it whole (skin with the livery only where
