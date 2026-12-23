@@ -40,12 +40,12 @@ rear window, the tail that stands on a tapered cone and the general shape are ol
 | Height, maximum | "2.8321 m (9.29 ft.)", T5 p. 4; 9 ft 4 in, P7 | obs; nose strut compressed. Not the height of a parked aircraft, and not used |
 | Doors, openings (in) | "Cabin doors 32.00 36.50 41.00 38.50", "Baggage door 15.75 15.75 22.00 20.50" (width at the top, at the bottom, height in front, behind), P8 Fig. 6-6 | obs; the panels lap over them by 25 and 20 mm [inf]; rear door post at station 65.30, same figure |
 | Weight | "STANDARD EMPTY WEIGHT: 1924 POUNDS", P7 p. v | obs; used for the flattening of the tyres only |
-| Wing area | "Wing area is 174.0 square feet", P7 p. 1-3; "16.3045 m² (175.50 ft²)", T5 | obs; the first is used |
+| Wing area | "Wing area is 174.0 square feet", P7 p. 1-4; "16.3045 m² (175.50 ft²)", T5 | obs; the first is used |
 | Tail span | "11'-8"", P7 Fig. 1-1 | obs |
 | Track | "9'-0"", P7 Fig. 1-1, with arrows on the outer edges of the tyres | label obs; 2.642 m between the centres is inf |
-| Wheelbase | "Wheel base length is 66.5 inches", P7 p. 1-3 | obs |
-| Propeller ground clearance | "Propeller ground clearance is 10.875 inches", P7 p. 1-3 | obs |
-| Attitude at rest | "5° 40'", P9 p. 1-2, for the 182Q; "Normal ground attitude is shown with nose strut showing approximately 2 inches of strut", P7 p. 1-3 | obs; 5.7 deg for the 182T is inf |
+| Wheelbase | "Wheel base length is 66.5 inches", P7 p. 1-4 | obs |
+| Propeller ground clearance | "Propeller ground clearance is 10.875 inches", P7 p. 1-4 | obs |
+| Attitude at rest | "5° 40'", P9 p. 1-2, for the 182Q; "Normal ground attitude is shown with nose strut showing approximately 2 inches of strut", P7 p. 1-4 | obs; 5.7 deg for the 182T is inf |
 
 ## 3. Wing, tail, controls
 
@@ -54,7 +54,7 @@ rear window, the tail that stands on a tapered cone and the general shape are ol
 | Wing section | "NACA 2412", U1 (Cessna 182 1972-later) | obs |
 | Wing chords | "58.8 inches; Leading edge of MAC 25.98 inches aft of datum", T2 p. 34; the 172's figures are 58.8 and 25.9 in | obs. The wing is taken to be the 172's [inf: same mean chord, area, break and tip rib], so its taper serves: "Root chord 25.02 (9.85), Tip chord 17.39 (6.85)" cm (in.) of a scale model, N1 Table I. Root 1.612 m, tip 1.121 m, 172.3 sq ft against the printed 174 |
 | Incidence and twist | +1.5 deg from the root to the strut station, washout to -1.5 deg at the tip rib | inf, as the 172 |
-| Dihedral | "1.7 deg along the quarter chord", N1 Table I | obs, for the model of the 172's wing |
+| Dihedral | "Dihedral at 0.25 c along top surface, deg 1.7", N1 Table I | obs, for the model of the 172's wing. It is the slope of the upper side: the wing gets thinner outboard, so the quarter-chord line itself rises 1.7 deg to the strut station and 2.5 deg beyond it [inf] |
 | Tail sections | root "NACA 0009", tip NACA 0006, N1 Table I, for the 172 | inf for the 182 |
 | Wing rib stations (in) | "39.00, 57.12, 71.37, 85.87, 100.50, 118.00, 136.00, 154.00, 172.00, 190.00", S1 Fig. 1-2, for the 172 | inf for the 182 |
 | Flaps | "single slot type", P7 p. 7-22; "Wing flaps Down 38° +0°, -1°", T2 p. 34; "mechanical stops at the 10° and 20° positions", P7 p. 7-22 | obs |
@@ -86,7 +86,7 @@ rear window, the tail that stands on a tapered cone and the general shape are ol
 
 ## 5. Lights and fittings
 
-Position lamps "on the wing tips and stinger" (P7 p. 7-59), flashing beacon on top of the fin at arm 253.1 in, strobes at arm 40.4 in [arms obs, heights inf]. Landing, taxi and recognition lamps in both wing leading edges
+Position lamps "on the wing tips and stinger" (P7 p. 7-63), flashing beacon on top of the fin at arm 253.1 in, strobes at arm 40.4 in [arms obs, heights inf]. Landing, taxi and recognition lamps in both wing leading edges
 on aircraft with the LED option (P7 section 7, item 33-06, arm 30.3 in); they sit well outboard of the strut [inf, P13]. Courtesy lamps under the wing at arm 61.7 in [obs]. Pitot and stall-warning opening on the port wing, cabin
 air inlets in both leading edges at the root, a tank vent behind each strut [obs: P7 section 7]. Two VHF whips on the roof (arm 61.2 in), two flat antennas on the roof (one at arm 41.5 in), ELT whip on the tail cone (arm
 152.4 in), a navigation antenna blade on each side of the fin, transponder blade (arm 86.5 in) and marker antenna (131.5 in) on the belly. "STATIC DISCHARGE WICKS, (SET OF 11)": two on each aileron and elevator, three on the

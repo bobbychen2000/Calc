@@ -26,10 +26,11 @@ import { compare, directions13 } from './sil.mjs';
 const { rotAbout, xform, xdir } = KIN;
 
 const SURFACE = new Set(['flap', 'aileron', 'elevator', 'rudder', 'tab', 'spoiler', 'trim']);   // what is hinged in the wing or the tail
-const STRIP = /^(seam|rivet_row)/, LAMP = /^light_|^lens$/, LINING = /^(lining|leather|carpet)/, TYRE = /^(tire|tyre)/;
+const STRIP = /^(seam|rivet_row)/, LAMP = /^light_|^lens$/, LINING = /^(lining|leather|carpet)/, TYRE = /^(tire|tyre|seam_tire)/;   // seam_tire: the grooves of a tyre as strips on its tread, for L0 alone
 // L2: a border between two materials costs triangles; at 80 mm a pixel these pairs read alike
 const FOLD = { tire_tread: 'tire', tire_groove: 'tire', seal: 'black', seal_cabin: 'glass_far', gloss_black: 'glass_far', trim_black: 'black', steel_dark: 'metal_dark', brake_disc: 'metal_dark', brake_housing: 'metal_dark', cadmium: 'metal_dark', chrome: 'metal', steel: 'metal', titanium: 'metal',
-  wheel_main: 'wheel', exhaust_soot: 'inlet_dark', vent_dark: 'inlet_dark', glass_windshield: 'glass_far', glass_cabin: 'glass_far', lens: 'glass_far', strip_grey: 'slot_upper', antenna_white: 'slot_upper' };
+  wheel_main: 'wheel', exhaust_soot: 'inlet_dark', vent_dark: 'inlet_dark', glass_windshield: 'glass_far', glass_cabin: 'glass_far', lens: 'glass_far', strip_grey: 'slot_upper', antenna_white: 'slot_upper',
+  exit_band: 'livery_side', window_ring: 'glass_far' };   // painted bands and window rings narrower than a pixel of L2 (a type that wants them gone there paints them so)
 const GLASS_FAR = { name: 'glass_far', doubleSided: true, pbrMetallicRoughness: { baseColorFactor: [0.020, 0.023, 0.027, 1], metallicFactor: 0, roughnessFactor: 0.08 } };   // (lib/kernel.py MATERIALS)
 
 export function readSource(buf) {
@@ -134,7 +135,7 @@ export async function buildLevels(src, { S, rays = 96, threads = 1, fast = false
   // ---- tyres of the air
   const synth = (id, name, up, show, prims) => { const p = { id, extras: { part: id, name, group: up.extras.group, show }, node: 1e6 + kept.length, parent: up.node, at: up.at.slice(), prims }; byNode.set(p.node, p); kept.push(p); };
   for (const g of src.parts) { const L = g.prims.filter(x => TYRE.test(x.name)); if (!L.length) continue; let y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
-    for (const x of L) for (let i = 0; i < x.pos.length; i += 3) { y0 = Math.min(y0, x.pos[i + 1]); y1 = Math.max(y1, x.pos[i + 1]); z0 = Math.min(z0, x.pos[i + 2]); z1 = Math.max(z1, x.pos[i + 2]); }
+    for (const x of L) if (!STRIP.test(x.name)) for (let i = 0; i < x.pos.length; i += 3) { y0 = Math.min(y0, x.pos[i + 1]); y1 = Math.max(y1, x.pos[i + 1]); z0 = Math.min(z0, x.pos[i + 2]); z1 = Math.max(z1, x.pos[i + 2]); }
     const r = (z1 - z0) / 2, h = y1 - r, squat = r - (h - y0), tag = g.id.replace(/^gear_|_steer$/g, ''); stat.tyres[g.id] = { radius_m: +r.toFixed(4), squat_mm: +(1000 * squat).toFixed(1) }; if (squat < 0.0015) continue;
     g.prims = g.prims.filter(x => !L.includes(x)); synth('tyre_' + tag, 'Tyre on the ground', g, 'ground', L); synth('tyre_' + tag + '_air', 'Tyre in the air', g, 'air', L.map(x => G.mirrored(x, h))); kept[kept.length - 1].axle = h; if (squat > 2 * LEVELS.L2.error) for (const p of kept.slice(-2)) p.both2 = true; }
 
@@ -218,8 +219,11 @@ export async function buildLevels(src, { S, rays = 96, threads = 1, fast = false
   // plain shapes of a leg: they take the place of everything that hangs on that mover here
   const plain = new Map((src.mid || []).map(p => { const h = at.get(p.parent), two = kept.filter(q => q.both2 && host(q, LEVELS.L2.keep) === h);   // leg -> [part it is drawn with in L2, shape, 'air' for the round tyre]
     return [h, p.prims.flatMap(x => (two.length && TYRE.test(x.name) ? two.map(q => [at.get(q.node), q.axle ? { ...G.mirrored(x, q.axle), name: x.name } : x, q.extras.show]) : [[h, x, 'both']]))]; }));
-  if (plain.size && !fast) { const all = [...plain.values()].flat(), hull = kept.filter(p => still(p) && p.extras.show !== 'air').flatMap(p => p.prims.filter(x => opaque(x) && !STRIP.test(x.name))), of = (w) => all.filter(q => q[2] === w).map(q => q[1]);
-    await G.bakeAmbient([{ prims: [...of('both'), ...of('ground')], occ: 0 }, { prims: of('air'), occ: 1 }], [soupOf([...hull, ...of('both'), ...of('ground')]), soupOf([...hull, ...of('both'), ...of('air')])], { rays, threads }); G.smoothAmbient(all.map(q => q[1]), { fill: true, reach: 0.1, passes: 1 }); }
+  if (plain.size && !fast) { const hull = kept.filter(p => still(p) && p.extras.show !== 'air').flatMap(p => p.prims.filter(x => opaque(x) && !STRIP.test(x.name)));
+    const turned = (p, x) => { const pv = p.extras.pivot; if (kindOf(p) !== 'gear_door' || (pv.seq || 'transit') !== 'down' || pv.rest) return x; const R = rotAbout(pv.origin, pv.axis, (pv.open || 0) * Math.PI / 180), pos = x.pos.slice(), nrm = x.nrm.slice();   // (as above: baked in the pose it is seen in)
+      for (let i = 0; i < pos.length; i += 3) { pos.set(xform(R, [pos[i], pos[i + 1], pos[i + 2]]), i); nrm.set(xdir(R, [nrm[i], nrm[i + 1], nrm[i + 2]]), i); } return { ...x, pos, nrm, ao: null, src: x }; };
+    const all = [...plain].flatMap(([h, L]) => L.map(q => [turned(kept[h], q[1]), q[2]])), of = (w) => all.filter(q => q[1] === w).map(q => q[0]), prims = all.map(q => q[0]);
+    await G.bakeAmbient([{ prims: [...of('both'), ...of('ground')], occ: 0 }, { prims: of('air'), occ: 1 }], [soupOf([...hull, ...of('both'), ...of('ground')]), soupOf([...hull, ...of('both'), ...of('air')])], { rays, threads }); G.smoothAmbient(prims, { fill: true, reach: 0.1, passes: 1 }); for (const x of prims) if (x.src) x.src.ao = x.ao; }
   // a tyre that is pressed in by more than an outline of L2 may be off (the main wheels of a jet: 23 mm) keeps both its shapes there too, each on its own part (both2)
   const push = (k, h, y) => { if (!sets[k].has(h)) sets[k].set(h, []); sets[k].get(h).push(y); };
   for (const p of kept) { if (p.extras.detail || (p.extras.show === 'air' && !p.both2)) continue; const prims = kindOf(p) === 'tab' ? widen(p) : p.prims;
