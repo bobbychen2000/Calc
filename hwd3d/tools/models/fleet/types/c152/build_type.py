@@ -167,6 +167,9 @@ def make_tail(P, ctx, b):
     with fine_foot():
         fixed = F.build()
     rud = next(p for p in fixed if p.id == "rudder")                                          # the foot runs out to a rim without thickness: triangles that lie wholly in the plane of symmetry go
+    for m, _ in rud.meshes:                                                                  # the lid of the foot as well keeps clear of the rudder's rim
+        if m.nf and np.ptp(m.V[:, 2]) < 1e-6 and m.N[:, 2].min() > 0.9 and abs(m.V[0, 2] - float(q.z_rudder[0])) < 0.02:
+            m.V[:, 1] *= 0.99
     rud.meshes[:] = [(Mesh(m.V, m.F[np.abs(m.V[m.F][:, :, 1]).max(1) > 5e-5], m.N, m.UV), mat) for m, mat in rud.meshes]
     fixed += H.build()[:1]
     rows = Bag()                                                                            # smooth skins with a rivet row along each rib, ahead of the tab
@@ -198,9 +201,10 @@ def fine_foot(front=0.055, step=0.0025, rows=0.008):
             a, b = self.P(np.array([[us.mean(), 0.0], [us.mean(), 1.0]]))[:, 0]
             v = np.sqrt(np.arange(step, front, step) / (b - a))
             v = np.unique(np.r_[0.0, v, np.abs(vs)[np.abs(vs) > v[-1] + 0.01]])
-            keep = np.r_[True, np.diff(z) > 1e-3]
-            keep[-1] = True
-            return super().grid(z[keep], np.r_[-v[:0:-1], v])
+            z = np.r_[z[np.r_[True, np.diff(z) > 1e-3] & (z < us[-1] - 1e-3)], us[-1]]
+            m = super().grid(z, np.r_[-v[:0:-1], v])
+            m.V[m.V[:, 2] > us[-1] - 1e-6, 1] *= 0.99                                        # its upper rim lies on the lower rim of the rudder: 0.3 mm inside, so that the packer does not join the two
+            return m
     old = tail.Surf
     tail.Surf = Fine
     try:
