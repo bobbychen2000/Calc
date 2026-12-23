@@ -18,11 +18,10 @@ html,body{height:100%;background:#0b0f14;color:#e7edf3;color-scheme:dark}
 #ptest button.ghost{background:transparent;color:#e7edf3;border:1px solid rgba(255,255,255,.25)}
 #ptest button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #ptest pre{white-space:pre-wrap;word-break:break-word;margin:8px 0 0;font:inherit;color:#cfd9e2;user-select:all}
-#ptest.min .body{display:none}
 
 </style>
 <div id="app"></div>
-<div id="ptest" role="status" aria-live="polite">
+<div id="ptest" class="min" role="status" aria-live="polite">
   <div class="row"><b>Phone test</b><span id="pt-state" class="k">loading…</span></div>
   <div class="body">
     <div class="row"><span class="k">Backend</span><span id="pt-backend">–</span></div>
@@ -32,7 +31,7 @@ html,body{height:100%;background:#0b0f14;color:#e7edf3;color-scheme:dark}
     <div class="row"><span class="k">Load time</span><span id="pt-load">–</span></div>
     <div class="row"><span class="k">Canvas</span><span id="pt-canvas">–</span></div>
     <div class="row"><span class="k">GPU</span><span id="pt-gpu">–</span></div>
-    <div class="btns"><button id="pt-copy" type="button">Copy results</button><button id="pt-hide" type="button" class="ghost">Hide</button></div>
+    <div class="btns"><button id="pt-copy" type="button">Copy results</button><button id="pt-hide" type="button" class="ghost">Show</button></div>
     <pre id="pt-out" hidden></pre>
   </div>
 </div>
@@ -85,7 +84,7 @@ window.SFO_B3D_EXT = '.wasm'; // the building assets (data/buildings3d/*.glb) re
       else e.target.textContent = 'Select text below'; }
   });
   // keep the Show/Hide button reachable when the card is minimised
-  var st = document.createElement('style'); st.textContent = '#ptest.min .body{display:block}#ptest.min .body>*:not(.btns){display:none}#ptest.min #pt-copy{display:none}'; document.head.appendChild(st);
+  var st = document.createElement('style'); st.textContent = '#ptest.min .body{display:block}#ptest.min .body>*:not(.btns){display:none}#ptest.min #pt-copy{display:none}#ptest.min{display:flex;align-items:center;gap:10px;padding:6px 10px}#ptest.min .btns{margin:0}#ptest.min>.row{gap:8px}'; document.head.appendChild(st);
 })();
 </script>
 <script type="module">

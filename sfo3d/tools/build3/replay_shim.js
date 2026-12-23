@@ -91,10 +91,10 @@
   function day(t) { return new Date(t * 1000).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Los_Angeles' }); }
   function banner() {
     var b = document.createElement('div'); b.id = 'replay-banner';
-    b.textContent = (window.SFO_LITE ? 'Lite \u00b7 ' : '') + 'Replay of real SFO traffic, ' + day(pack.from) + ', ' + hhmm(pack.from) + '\u2013' + hhmm(pack.until) + ' PT \u00b7 loops';
-    b.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 106px);' +
-      'z-index:50;max-width:92vw;padding:3px 10px;border-radius:999px;background:rgba(10,14,20,.78);color:#e8edf3;' +
-      'font:500 11px/1.35 "IBM Plex Mono",ui-monospace,monospace;text-align:center;pointer-events:none');
+    b.textContent = (window.SFO_LITE ? 'Lite \u00b7 ' : '') + 'Replay of real traffic \u00b7 ' + day(pack.from) + ', ' + hhmm(pack.from).replace(/ [AP]M$/, '') + '\u2013' + hhmm(pack.until) + ' PT';
+    b.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + ' + (window.innerWidth < 700 ? 116 : 106) + 'px);' +
+      'z-index:50;width:max-content;max-width:94vw;padding:3px 10px;border-radius:999px;background:rgba(10,14,20,.78);color:#e8edf3;' +
+      'font:500 ' + (window.innerWidth < 700 ? 10 : 11) + 'px/1.35 "IBM Plex Mono",ui-monospace,monospace;text-align:center;pointer-events:none');
     (document.body ? Promise.resolve() : new Promise(function (r) { document.addEventListener('DOMContentLoaded', r); }))
       .then(function () { document.body.appendChild(b); });
   }
