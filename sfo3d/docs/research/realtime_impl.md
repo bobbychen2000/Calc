@@ -24,9 +24,16 @@ removed). Non-ICAO `~` ids are kept (`~abc123`); two providers' `~` ids more tha
 
 ## 2. Polling (shared by the relay and the recorder: `Poller`)
 
+**Changed 23 Dec 2026; the figures below describe the earlier cadence.** adsb.lol now states a free limit of 500 requests
+a day per IP address without a key (https://www.adsb.lol/docs/open-data/api/). So adsb.fi (every 2.0 s, limit 1 request/s)
+is the source, and adsb.lol stands in only while adsb.fi has failed three times in a row, every 10–12 s. Everything sent to
+adsb.lol (positions, routes, route files) is counted together in `refs/cache/adsblol_requests.txt` and stops at 480 in any
+24 h (`LOL_BUDGET`); routes may use half, then the route files answer. What it costs: in the hour 16–17Z on 23 Dec adsb.fi
+listed 231 aircraft and adsb.lol 180, of which 4 were not at adsb.fi. The User-Agent is a neutral name without an address.
+In a page without the relay `lolSlot()` (js/live/feed.js) allows one adsb.lol request per 180 s.
+
 - **adsb.lol** `GET https://api.adsb.lol/v2/point/37.6188/-122.3754/40`: every 1.0–1.5 s (random), one request in
-  flight, keep-alive, identifying User-Agent `sfo-live-3d-relay/0.3 (+https://github.com/bobbychen2000/Calc; personal
-  non-commercial visualisation)`. HTTP 429: wait 2 s, then 4, 8, 16, 30 s (feeds §5.1), or Retry-After if longer.
+  flight, keep-alive, identifying User-Agent. HTTP 429: wait 2 s, then 4, 8, 16, 30 s (feeds §5.1), or Retry-After if longer.
 - **Adaptive floor (new).** Observed 24 Sep 15:13–15:21Z with the plain back-off: 79 requests, **61 × 429** (77 %),
   18 OK. After every back-off the first request at the normal cadence was refused again
   (`refs/cache/rec/adsblol_20260924_15`). adsb.lol's README says limits are "dynamic based on the environment load"

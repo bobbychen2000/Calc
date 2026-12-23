@@ -2,9 +2,8 @@
 """Record live ADS-B around SFO from adsb.lol and adsb.fi, for provider comparison and replay tests.
 
 Uses exactly the relay's polling code (sfo_live_server.Poller / RecordWriter), so recordings show what the relay sees:
-  adsb.lol  https://api.adsb.lol/v2/point/37.6188/-122.3754/40            every 1.0-1.5 s (random), one request in
-            flight; HTTP 429 -> wait 2 s, then 4, 8, 16, 30 s (realtime_feeds.md §5.1), plus the adaptive
-            floor of Poller._schedule (x1.5 per 429, x0.9 per success; realtime_impl.md §2)
+  adsb.lol  https://api.adsb.lol/v2/point/37.6188/-122.3754/40            only while adsb.fi does not answer, every
+            10-12 s, at most 480 requests in any 24 h, counted together with the relay's (sfo_live_server.LOL_BUDGET)
   adsb.fi   https://opendata.adsb.fi/api/v3/lat/37.6188/lon/-122.3754/dist/40   every 2.0 s at an even second + 0.3 s
             (its snapshot changes only on even seconds, §4.2; v3 replaces the deprecated v2 lat/lon/dist, §3.2);
             errors -> 4, 8, 16, 32, 60 s
@@ -55,8 +54,11 @@ def main():
     def on_result(prov, t0, t1, status, hd, js, err):
         writer.write(prov['id'], t0, t1, status, hd, js, err)
 
-    for prov in S.PROVIDERS.values():
-        p = S.Poller(prov, on_result, LAT, LON, NM, active=lambda: not stop.is_set())
+    by_id = {}
+    running = lambda: not stop.is_set()
+    for pid, prov in reversed(S.PROVIDERS.items()):       # adsb.fi first: adsb.lol only stands in for it
+        act = S.standby(running, lambda: by_id['adsbfi']) if pid == 'adsblol' else running
+        p = by_id[pid] = S.Poller(prov, on_result, LAT, LON, NM, active=act)
         pollers.append(p)
         p.start()
 

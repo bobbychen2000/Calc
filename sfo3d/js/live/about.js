@@ -3,7 +3,7 @@ export function aboutHtml({ mode, relay }) {
   const live = mode === 'live';
   return `
 <h3>About SFO Live 3D</h3>
-<p>${live ? (relay ? 'Aircraft positions come from public ADS-B aggregators through the local relay, which merges them into one stream (about one update a second).' : 'Aircraft positions come from public ADS-B aggregators and update every few seconds.') : '<b>This copy is showing a recorded ADS-B snapshot</b> (23 Sep 2026, 10:51 PDT) because pages hosted inside Claude cannot reach live data services. Open the standalone file for the live feed.'}</p>
+<p>${live ? (relay ? 'Aircraft positions come from public ADS-B aggregators through the local relay, which merges them into one stream (about one update every two seconds).' : 'Aircraft positions come from public ADS-B aggregators and update every few seconds.') : '<b>This copy is showing a recorded ADS-B snapshot</b> (23 Sep 2026, 10:51 PDT) because pages hosted inside Claude cannot reach live data services. Open the standalone file for the live feed.'}</p>
 <h4>What's real</h4>
 <ul>
 <li><b>Positions, altitudes, speeds, callsigns, tail numbers and types</b> are exactly what the aircraft broadcast (ADS-B) plus the aggregators' aircraft database.${live ? (relay ? ' The picture runs 1–3 seconds behind real time (shown in the status bar) so motion can be interpolated between reports; each aircraft is drawn as a physical body that follows its reports with realistic acceleration and turning, so a late or noisy report never makes it jump.' : ' Motion is shown about 9 seconds behind real time so it can be interpolated smoothly between reports.') : ''}</li>

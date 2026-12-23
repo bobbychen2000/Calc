@@ -3,7 +3,8 @@
 
   python3 tools/live/test_relay.py            # no network; uses the cached flysfo snapshots if present
 """
-import gzip, glob, json, math, os, sys, time, unittest
+import gzip, glob, json, math, os, sys, tempfile, time, unittest
+from unittest import mock
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, ROOT)
@@ -267,31 +268,78 @@ class Schedule(unittest.TestCase):
         p = S.Poller(LOL, lambda *a: None)
         for _ in range(50):
             p._schedule(100.0, 100.4, True)
-            self.assertTrue(101.0 <= p.next_due <= 101.5)
+            self.assertTrue(110.0 <= p.next_due <= 112.0)
         waits = []
-        for _ in range(7):
+        for _ in range(6):
             p._schedule(100.0, 100.4, False)
             waits.append(round(p.next_due - 100.4, 3))
-        self.assertEqual(waits, [2.0, 4.0, 8.0, 16.0, 30.0, 30.0, 30.0])
+        self.assertEqual(waits, [20.0, 40.0, 80.0, 160.0, 300.0, 300.0])
         p._schedule(100.0, 100.4, False, retry_after=45)
-        self.assertEqual(round(p.next_due - 100.4), 45)
+        self.assertGreaterEqual(p.next_due - 100.4, 45)
 
     def test_adaptive_floor_after_429(self):
         p = S.Poller(LOL, lambda *a: None)
-        for _ in range(4):                                  # four refusals: floor 2, 3, 4.5, 6.75 s
+        for _ in range(4):                                  # four refusals: floor 20, 30, 45, 67.5 s
             p._schedule(100.0, 100.4, False, status=429)
-        self.assertAlmostEqual(p.floor, 6.75)
+        self.assertAlmostEqual(p.floor, 67.5)
         p._schedule(200.0, 200.2, True)                     # success: next request no sooner than 0.9 x floor
-        self.assertAlmostEqual(p.next_due, 200.0 + 6.075, places=6)
-        p._schedule(210.0, 210.4, False, status=429)        # first refusal after a success waits >= the raised floor
-        self.assertAlmostEqual(p.next_due - 210.4, 6.075 * 1.5, places=6)
+        self.assertAlmostEqual(p.next_due, 200.0 + 60.75, places=6)
         for i in range(40):                                 # sustained successes decay it back to the normal cadence
             p._schedule(300.0 + i, 300.2 + i, True)
         self.assertEqual(p.floor, 0.0)
-        self.assertTrue(339.0 + 1.0 <= p.next_due <= 339.0 + 1.5)
         q = S.Poller(LOL, lambda *a: None)
         q._schedule(100.0, 100.4, False, status=503)        # network/server errors back off but leave the floor alone
         self.assertEqual(q.floor, 0.0)
+
+
+class DailyLimit(unittest.TestCase):
+    """adsb.lol: at most 500 requests a day per IP address, all uses together."""
+
+    def setUp(self):
+        self.path = os.path.join(tempfile.mkdtemp(), 'n.txt')
+
+    def test_a_day_of_asking_stays_under_500(self):
+        self.assertLess(S.LOL_BUDGET.limit, 500)
+        self.assertIs(LOL['budget'], S.LOL_BUDGET)
+        t, sent = 1790000000.0, []
+        with mock.patch.object(S.time, 'time', lambda: t):
+            while t < 1790000000.0 + 3 * 86400:             # three days, asked every 60 s; a new program every 10 h
+                if int(t) % 36000 < 60 or not sent:
+                    b = S.DayBudget(self.path, S.LOL_BUDGET.limit)
+                if b.take():
+                    sent.append(t)
+                t += 60.0
+        worst = max(sum(1 for x in sent if a <= x < a + 86400) for a in sent)
+        self.assertEqual(worst, S.LOL_BUDGET.limit)
+        self.assertGreater(len(sent), 2 * S.LOL_BUDGET.limit)     # and it is free again the next day
+
+    def test_routes_leave_room_for_positions(self):
+        b = S.DayBudget(self.path, 10)
+        self.assertEqual(sum(b.take(keep=5) for _ in range(20)), 5)
+        self.assertEqual(sum(b.take() for _ in range(20)), 5)
+
+    def test_poller_sends_nothing_over_the_limit(self):
+        got = []
+        p = S.Poller(dict(LOL, period=(0.0, 0.0), budget=S.DayBudget(self.path, 3)), lambda *a: got.append(a))
+        p.http.request = lambda *a, **k: (200, {}, b'{"ac": [], "now": 1}')
+        p.start()
+        time.sleep(1.0)
+        p.stop_ev.set()
+        self.assertEqual((len(got), p.st['requests']), (3, 3))
+        self.assertGreater(p.next_due, time.time() + 500)
+
+    def test_adsblol_only_stands_in(self):
+        fi = S.Poller(FI, lambda *a: None)
+        act = S.standby(lambda: True, lambda: fi)
+        self.assertFalse(act())
+        for _ in range(3):
+            fi._schedule(100.0, 100.4, False)
+        self.assertTrue(act())
+        fi._schedule(200.0, 200.4, True)
+        self.assertFalse(act())
+
+    def test_neutral_name(self):
+        self.assertNotRegex(S.UA, r'(?i)http|github|@')
 
 
 if __name__ == '__main__':

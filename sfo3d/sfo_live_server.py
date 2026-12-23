@@ -28,10 +28,10 @@ Endpoints
 
 Data sources, terms and measured behaviour: docs/research/realtime_feeds.md (ADS-B), gate_truth.md (flysfo),
 realtime_impl.md (this relay's design and test results).
-  adsb.lol  GET https://api.adsb.lol/v2/point/{lat}/{lon}/{nm}  primary: every 1.0-1.5 s (random), one request in
-            flight; on HTTP 429 wait >= 2 s then back off exponentially to 30 s (feeds §5.1), plus an adaptive floor
-            (x1.5 per 429, x0.9 per success) so it settles at the rate adsb.lol currently grants this IP instead of
-            cycling through refusals (Poller._schedule; realtime_impl.md §2). Data licence ODbL 1.0.
+  adsb.lol  GET https://api.adsb.lol/v2/point/{lat}/{lon}/{nm}  only while adsb.fi does not answer (three failures in a
+            row), every 10-12 s; on HTTP 429 back off, with an adaptive floor (Poller._schedule; realtime_impl.md §2).
+            Free limit 500 requests a day per IP address: everything sent to adsb.lol (positions, routes, route files)
+            is counted together and stops at 480 in any 24 h (LOL_BUDGET). Data licence ODbL 1.0.
   adsb.fi   GET https://opendata.adsb.fi/api/v3/lat/{lat}/lon/{lon}/dist/{nm}  every 2.0 s, ~0.3 s after an even
             second (its snapshot changes only on even seconds, feeds §4.2); documented limit 1 request/s;
             personal non-commercial use, cite and link adsb.fi.
@@ -49,19 +49,51 @@ import argparse, base64, datetime as dt, glob, gzip, heapq, http.client, json, m
 import threading, time, urllib.parse, urllib.request
 from collections import deque
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+try:
+    import fcntl
+except ImportError:          # Windows: the count is then shared within one program only
+    fcntl = None
 
 VERSION = '0.3'
 ROOT = os.path.dirname(os.path.abspath(__file__))
 ARP = (37.6188056, -122.3754167)   # FAA airport reference point (AirNav KSFO; js/geo.js ARP)
-CONTACT = 'https://github.com/bobbychen2000/Calc'          # the owner's repository (git remote origin)
-UA = f'sfo-live-3d-relay/{VERSION} (+{CONTACT}; personal non-commercial visualisation)'
+UA = f'flight-map-relay/{VERSION} (personal, non-commercial)'       # sent with every request: names no person or project
 CACHE_DIR = os.path.join(ROOT, 'refs', 'cache')           # gitignored: third-party data stays local
 
+class DayBudget:
+    """At most `limit` requests in any 24 h. The request times are kept in a file, so a restart does not reset the count
+    and the relay and tools/live/record.py on one machine share it. take(keep=n) leaves n requests for other uses."""
+
+    def __init__(self, path, limit):
+        self.path, self.limit, self.lock, self.used = path, limit, threading.Lock(), 0
+
+    def take(self, keep=0):
+        with self.lock:
+            os.makedirs(os.path.dirname(self.path), exist_ok=True)
+            with open(self.path, 'a+') as f:
+                if fcntl:
+                    fcntl.flock(f, fcntl.LOCK_EX)
+                f.seek(0)
+                now = time.time()
+                tt = [x for x in f.read().split() if now - float(x) < 86400.0]
+                ok = len(tt) < self.limit - keep
+                if ok:
+                    tt.append(f'{now:.1f}')
+                    f.seek(0)
+                    f.truncate()
+                    f.write('\n'.join(tt) + '\n')
+                self.used = len(tt)
+                return ok
+
+
+# adsb.lol without a key: 500 requests a day per IP address (https://www.adsb.lol/docs/open-data/api/, read 2026-12-23).
+# Positions, routes and the route files all draw on this one count.
+LOL_BUDGET = DayBudget(os.path.join(CACHE_DIR, 'adsblol_requests.txt'), 480)
 PROVIDERS = {
-    # adsb.lol is primary (freshest: 'now' generated during the request, feeds §1, §4.2)
+    # adsb.lol stands in while adsb.fi does not answer (standby()), within LOL_BUDGET
     'adsblol': dict(id='adsblol', name='adsb.lol', short='lol', home='https://adsb.lol', host='api.adsb.lol',
-                    path='/v2/point/{lat:.4f}/{lon:.4f}/{nm:d}', schedule='jitter', period=(1.0, 1.5),
-                    backoff_first=2.0, backoff_max=30.0),
+                    path='/v2/point/{lat:.4f}/{lon:.4f}/{nm:d}', schedule='jitter', period=(10.0, 12.0),
+                    backoff_first=20.0, backoff_max=300.0, budget=LOL_BUDGET),
     'adsbfi': dict(id='adsbfi', name='adsb.fi', short='fi', home='https://adsb.fi', host='opendata.adsb.fi',
                    path='/api/v3/lat/{lat:.4f}/lon/{lon:.4f}/dist/{nm:d}', schedule='even', period=2.0, phase=0.3,
                    backoff_first=4.0, backoff_max=60.0),
@@ -276,6 +308,11 @@ def http_get(url, timeout=15.0, data=None, headers=None, method=None):
 
 
 # ------------------------------------------------------------------------------------------------ provider polling
+def standby(active, main):
+    """active() for adsb.lol: only while main() (adsb.fi's poller) has failed three times in a row."""
+    return lambda: active() and main().fails >= 3
+
+
 class Poller(threading.Thread):
     """Polls one provider on its own schedule, one request in flight. Shared with tools/live/record.py.
 
@@ -368,6 +405,10 @@ class Poller(threading.Thread):
             if self.next_due > now:
                 if self.stop_ev.wait(min(self.next_due - now, 5.0)):
                     break
+                continue
+            if self.p.get('budget') and not self.p['budget'].take():
+                self.next_due = now + 600.0
+                self.st['last_error'] = f'{time.strftime("%H:%M:%S", time.gmtime(now))}Z daily limit reached, not asked'
                 continue
             t0 = time.time()
             self.t_first = self.t_first or t0
@@ -832,6 +873,8 @@ class Routes:
             if os.path.exists(path) and meta.get('last_modified'):
                 hdr['If-Modified-Since'] = meta['last_modified']
             try:
+                if not LOL_BUDGET.take():
+                    raise IOError('daily limit, not asked')
                 code, hd, body = http_get(self.MIRROR + name, timeout=60, headers=dict(hdr, **{'Accept-Encoding': 'identity'}))
                 if code == 200 and body:
                     tmp = path + '.tmp'
@@ -887,6 +930,8 @@ class Routes:
 
     # -- API
     def _api(self, planes):
+        if not LOL_BUDGET.take(keep=240):          # half of the day's requests stay free for positions
+            raise IOError('daily limit, not asked')
         body = json.dumps({'planes': planes}).encode()
         code, hd, b = http_get(self.API, data=body, headers={'Content-Type': 'application/json', 'Accept': 'application/json'}, timeout=15)
         if code not in (200, 201) or not b.strip():
@@ -1943,8 +1988,9 @@ def main():
         hub.last_client = float('inf')
     else:
         active = (lambda: True) if writer else hub.active
-        for pid, prov in PROVIDERS.items():
-            p = Poller(prov, hub.on_result, ARP[0], ARP[1], a.radius, active=active)
+        for pid, prov in reversed(PROVIDERS.items()):       # adsb.fi first: adsb.lol's standby looks at it
+            act = standby(active, lambda: hub.pollers['adsbfi']) if pid == 'adsblol' else active
+            p = Poller(prov, hub.on_result, ARP[0], ARP[1], a.radius, active=act)
             hub.wakes.append(p.wake)
             hub.pollers[pid] = p
             p.start()

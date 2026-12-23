@@ -1,8 +1,18 @@
 // Live ADS-B + METAR + route feeds. Response format: readsb "jv2" JSON as served by the adsb.lol API
 // (github.com/adsblol/api) and the adsb.fi open data API (github.com/adsbfi/opendata): { ac: [...], now (ms), ... }.
+// adsb.fi first; adsb.lol only stands in when adsb.fi fails. adsb.lol allows 500 requests a day per address without a key
+// (https://www.adsb.lol/docs/open-data/api/): lolSlot() lets at most 480 through, one per 180 s for positions and routes
+// together, remembered over reloads and shared by tabs. (With the relay running, the relay asks and keeps the count.)
+const LOL_GAP = 180000; let lolNext = 0;
+export function lolSlot(n = 1, now = Date.now()) {
+  let t = lolNext; try { t = Math.max(t, +localStorage.getItem('adsblol.next') || 0); } catch (e) { }
+  if (now < t && t - now <= 2 * LOL_GAP) return false; // (a time further ahead comes from a changed clock)
+  lolNext = now + n * LOL_GAP; try { localStorage.setItem('adsblol.next', String(lolNext)); } catch (e) { }
+  return true;
+}
 export const SOURCES = [
-  { name: 'adsb.lol', home: 'https://adsb.lol', url: (lat, lon, nm) => `https://api.adsb.lol/v2/point/${lat}/${lon}/${nm}` },
   { name: 'adsb.fi', home: 'https://adsb.fi', url: (lat, lon, nm) => `https://opendata.adsb.fi/api/v3/lat/${lat}/lon/${lon}/dist/${nm}` },
+  { name: 'adsb.lol', home: 'https://adsb.lol', url: (lat, lon, nm) => `https://api.adsb.lol/v2/point/${lat}/${lon}/${nm}`, slot: lolSlot },
 ];
 const num = (v) => (v === undefined || v === null || v === '' || v === 'N/A' || Number.isNaN(+v)) ? null : +v;
 const str = (v) => (v === undefined || v === null || v === '' || v === 'N/A') ? null : String(v);
@@ -49,6 +59,7 @@ export class Feed {
   stop() { this.running = false; clearTimeout(this.timer); }
   async tick() {
     if (!this.running) return;
+    if (this.sources[this.src].slot && !this.sources[this.src].slot()) this.src = (this.src + 1) % this.sources.length; // not adsb.lol's turn yet
     const s = this.sources[this.src];
     const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 9000);
     let wait = this.intervalMs;
@@ -123,6 +134,7 @@ export class Routes {
   async request(list) { // list: [{callsign, lat, lng}]
     if (this.busy || Date.now() < this.retryAt) return; const todo = list.filter(p => p.callsign && !this.cache.has(p.callsign) && !this.pending.has(p.callsign)).slice(0, 100);
     if (!todo.length) return;
+    if (this.url.startsWith('https://api.adsb.lol') && !lolSlot(2)) return; // two: the browser may ask permission first (preflight)
     this.busy = true; todo.forEach(p => this.pending.add(p.callsign));
     let ok = false;
     try {
