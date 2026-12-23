@@ -123,12 +123,12 @@ P = TypeParams(
                cowl_end=P_(2.562), cowl_back=D(((2.540, 2.095), (2.800, 1.975))), bowl=P_(0.165), split_z=P_(2.540), inlet=Q((0.340, 2.540, 0.118, 0.086)), lens=D(box(0.0, 2.155, 0.225, 0.110)), lens_r=D((0.032, 0.032, 0.074, 0.074)), leds=Q((0.021, 0.0150, 0.0070, 0.030)),
                # behind the windshield's base the upper section is the outer hull of the deck (the cowl's shape running on: height of its crown, exponent, stations between which it sinks away) and of the bubble (exponent)
                deck=Q((2.918, 4.4, fs(126), fs(150), 0.045)), bubble=Q(((fs(101.5), 1.70), (fs(106), 1.72), (fs(111), 1.85), (fs(118), 2.10), (fs(124), 2.40), (fs(132), 2.80), (fs(141), 3.35), (fs(150), 3.70), (fs(175), 3.70), (fs(190), 3.20), (fs(203), 2.70), (fs(230), 2.20), (fs(260), 2.00), (fs(322.5), 2.00)), "section"),
-               cheek=Q((0.095, 40.0, 24.0, 0.075, 15.0, 9.0, fs(60), fs(88))),                       # height (share of the radius), direction and width (deg) of the cheeks; the same of the hollow beside the spinner; stations between which both fade out
+               cheek=Q((0.095, 40.0, 24.0, 0.040, 15.0, 15.0, fs(60), fs(94))),                       # height (share of the radius), direction and width (deg) of the cheeks; the same of the hollow beside the spinner; stations between which both fade out
                blister=Q((2.020, 2.677, 2.626, 0.328, 0.125, 0.092)), exhaust=Q((2.560, 0.328, 1.985, 0.027, 0.150))),
     interior=dict(floor=P_(2.075), front=Q((3.330, 0.275)), rear=Q((4.215, 1.00)), panel=Q((3.040, 2.420, 2.830)), shield=Q((2.655, 3.085)), roof=P_(0.022), back=P_(5.290)),
     lamps=dict(),
     details=dict(com=Q((4.215, 0.0, 0.52, 45.0)), pucks=Q(((3.480, 0.115, 0.080, 0.018), (4.700, 0.095, 0.075, 0.014))), fins=Q((3.700, 0.045, 0.070, 0.062)), grab=Q((4.610, 0.330, 0.055)), belly=Q(((3.150, 0.080, 0.085), (3.900, 0.110, 0.095), (5.050, 0.085, 0.085))), vee=Q((8.300, 3.900, 0.50, 40.0)), pitot=Q((3.900, 4.830)), tie=Q((3.800, 2.740)), tail_ring=P_(7.760),
                  cap=Q((3.912, 2.692)), strake=Q((2.925, 3.178, 2.090, 0.085)), length_level=V(7.92, "obs", "length"), nozzles=Q((2.560, 0.034)), step=Q(((4.880, 0.400, 2.060), (4.980, 0.560, 1.875), (4.985, 0.700, 1.870))), ice_lamp=Q((2.625, 2.290)), wicks=Q((3.900, 4.850, 1.250, 1.780)), wick_tip=P_(5.560), aft_lens=P_(5.770), vent=Q((3.900, 5.150)), static=Q((5.750, 2.520))),
     livery=dict(exclude=["*:Poppy", "*:Dusk"]),
-    materials=dict(glass_far=((0.088, 0.089, 0.090), 0.0, 0.08)),
+    materials=dict(glass_far=((0.060, 0.061, 0.063), 0.0, 0.08)),
 )
