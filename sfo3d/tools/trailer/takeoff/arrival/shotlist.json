@@ -2,8 +2,8 @@
  "schema": "sfo-film/1",
  "note": "UAL900 London - San Francisco, Boeing 787-9 N71112, 8 Nov 2026: over the Bay, gear, final, landing, taxi, gate G7. T = seconds after F0.",
  "pack": "../pack/replay_20261108_2038_2126.json.gz", "parked": "../pack/parked_20261108_2038.json",
- "F0": "2026-11-08T20:45:58.662Z", "hex": "a9825a", "track": ["a28dc8"],
- "params": { "wheelspin": "1", "fanspin": "1", "pushtug": "1", "pushtugfrom": "a28dc8:1794170280" },
+ "F0": "2026-11-08T20:45:58.662Z", "hex": "a9825a", "track": ["a28dc8", "a7f50e"],
+ "params": { "wheelspin": "1", "fanspin": "1", "pushtug": "1", "pushtugfrom": "a28dc8:1794170280", "pathfit": "a9825a:1794171789-1794172491@-1499.706/107.458/28.019" },
  "fps": 24, "size": [2560, 1440], "blur": { "px": 8, "shutter": 0.45, "max": 24, "min": 1 },
  "shots": [
   { "id": "open", "dur": 8, "time": { "T0": 744 }, "platform": "camera_plane", "ev_group": "bay", "blur": { "px": 30, "shutter": 0.45, "max": 24, "min": 1 },

@@ -27,11 +27,11 @@ const GONE_M = 170, V_OFF = 3.0, R_OFF = 10.5;               // drive-off: metre
 // (the point that does not slip) rolls along the aircraft's own axis, the heading follows the reported one, and the position only trims it:
 //   reports   local straight-line fit, Gaussian weights (4 s under tow, 2.5 s taxiing), through reported true heading and main-gear position
 //   lag       a body that starts late (held for its jet bridge) replays the recorded push at <= 1.5x until it has caught up
-//   limits    tow 0.45 m/s^2, 3 m/s (as ctlGround), 2.5 deg/s; taxi 1 m/s^2, 8 m/s, 8 deg/s; turning circle as in ctlGround (0.27 x wheelbase) [design values]
+//   limits    tow 0.45 m/s^2, 3 m/s (as ctlGround), 2.5 deg/s; taxi 1 m/s^2, 12 m/s (UAL900 leaves its exit at 10.5 m/s [obs]), 8 deg/s; turning circle as in ctlGround (0.27 x wheelbase) [design values]
 // Pure state machine on the engine's grid: the same pack gives the same poses. It needs reports after the display time, so a
 // display delay of some seconds (the film renderer's 12 s); without them it follows the last ones.
 const DEG = Math.PI / 180, wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), CATCH = 0.5;
-const TOW = { dir: -1, sig: 4000, acc: 0.45, v: 3, w: 2.5 * DEG, k: 0.015, km: 2.5 * DEG, h: 0.2, tau: 0.8 }, TAXI = { dir: 1, sig: 2500, acc: 1, v: 8, w: 8 * DEG, k: 0.02, km: 4 * DEG, h: 0.5, tau: 0.4 };
+const TOW = { dir: -1, sig: 4000, acc: 0.45, v: 3, w: 2.5 * DEG, k: 0.015, km: 2.5 * DEG, h: 0.2, tau: 0.8 }, TAXI = { dir: 1, sig: 2500, acc: 1, v: 12, w: 8 * DEG, k: 0.02, km: 4 * DEG, h: 0.5, tau: 0.4 };
 export class PathFit {
   // end: [x, z, heading] of the antenna where a taxi has to stop (a line-up): from 25 to 8 deg before that heading the axis through it replaces the reports
   constructor(back, wb, mode = TOW, end = null) { this.back = back; this.Rmin = Math.max(3, 0.27 * wb); this.m = mode; this.s = null; this.end = end && { h: end[2], x: end[0] - Math.sin(end[2]) * back, z: end[1] + Math.cos(end[2]) * back }; }
