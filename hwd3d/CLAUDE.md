@@ -152,6 +152,7 @@ Run what your change touches; before a push the first two always.
 | `node tools/models/test_models.mjs` | the PC-12 and the SF50, the aircraft shaders, the records of the pictures in `docs/phase3/` |
 | `node tools/models/fleet/test_fleet.mjs [type]` | a packed library type: size, movers, closed surfaces, levels, budget, paint, privacy |
 | `python3 -B tools/models/fleet/parts/test_parts.py`, `node tools/models/fleet/parts/test_parts_kin.mjs`, `node tools/models/fleet/parts/test_shared_state.mjs` | the single parts the other two projects take |
+| `RELAY=none node livetest.mjs jobs/tap.mjs`, again with `MOBILE=1` | a real click and a real tap on an aircraft in the picture select it. Run it after every change of `js/live/{controls,app,ui}.js`: the other jobs select through `HWD.qa` and do not see a broken pointer path |
 | `node tools/page/test_page.mjs --dev=phone --run=views,class,model,touch,mem,fail,frame,snapshot,lost` | the built page as a viewer gets it (also `--dev=desktop`, `phone430`, `landscape`; `--run=turn` turns the phone; `--browser=webkit` is Safari's engine) |
 | `python3 tools/live/test_relay.py`, `python3 tools/live/relay_smoke.py`, `python3 tools/live/test_taxigraph.py`, `node tools/live/test_shim.mjs` | relay, taxi graph, in-page replay |
 

@@ -27,7 +27,7 @@ export const RIG_LIMITS = { minDist: 12, maxDist: 30000, panR: 15000, far: 40000
 
 export class CameraRig {
   constructor(el, { heightAt = () => 11.4, roofAt = null, onTap = null, onUserMove = null } = {}) {
-    this.el = el; this.heightAt = heightAt; this.roofAt = roofAt; this.beside = false; this.besideT = 0;   // beside: a chase started off the tail (freeYaw) this.onTap = onTap; this.onUserMove = onUserMove;
+    this.el = el; this.heightAt = heightAt; this.roofAt = roofAt; this.beside = false; this.besideT = 0; this.onTap = onTap; this.onUserMove = onUserMove;   // beside: a chase started off the tail (freeYaw)
     this.target = [40, 12, 30]; this.yaw = 202 * DEG; this.pitch = 30 * DEG; this.dist = 2700; this.fov = 45 * DEG;
     this.mode = 'orbit'; this.followFn = null; this.chase = false; this.chaseOff = 0; this.fp = null;
     this.anim = null; this.pointers = new Map(); this.vel = null; this.W = 1; this.H = 1;
