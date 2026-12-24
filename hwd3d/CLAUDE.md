@@ -5,7 +5,7 @@ sibling of `sfo3d/` (SFO Live 3D) and was **forked from sfo3d @ commit a967f9b**
 WebGL2 renderer (no framework, no bundler), offline Python and Node tools, and a Python-stdlib relay. The repository is public.
 Work happens on the branch `claude/hwd-live-3d`. All paths and commands below are relative to `hwd3d/`.
 
-**In work (`docs/PLAN.md` OD11 to OD18): the nine aircraft (all in parallel; seven of them in sessions of their own, `docs/plans/aircraft_session.md`), then traffic round 9, the airport details, the picture
+**PAUSED since 2026-12-24, 16:51 UTC, on the owner's word (weekly limit); where to pick up: the top of `docs/OPEN_ITEMS.md`.** **Order of work (`docs/PLAN.md` OD11 to OD18): the nine aircraft (all in parallel; seven of them in sessions of their own, `docs/plans/aircraft_session.md`), then traffic round 9, the airport details, the picture
 round, the last version of the page and both films.** No scope creep: new finds go into `docs/OPEN_ITEMS.md` for later. Where everything stands: the top of `docs/OPEN_ITEMS.md`.
 
 **Read next** (this file is the top-level guide):

@@ -785,8 +785,11 @@ def make_gear(P, ctx, b, W):
     xs, doors = float(q.nose_split), []
     for name, x0, x1, h0, h1, seq in (("nose_front_R", half[1, 0] + 0.006, xs - 0.004, half[1, 1], half[2, 1], "transit"), ("nose_R", xs + 0.014, half[4, 0] - 0.006, half[3, 1], half[4, 1], "down")):
         y = lambda x: h0 + (h1 - h0) * (x - x0) / (x1 - x0) - 0.006                                # the outer edge, on which the door hangs
-        o = Outline.poly([(x0, 0.005), (x1, 0.005), (x1, y(x1)), (x0, y(x0))], (0.0, 0.0, 0.012, 0.012))
+        k = 0.012 if seq == "transit" else 0.0
+        o = Outline.poly([(x0, 0.005), (x1, 0.005), (x1, y(x1)), (x0, y(x0))], (0.0, 0.0, k, k))
         doors.append(gear.gear_door(name, b, o, [A([*b.on_belly(v, y(v) - 0.012)[0]]) for v in (x0 + 0.05, x1 - 0.05)], float(q.nose_door_open), seq=seq, t=0.012))
+        if seq == "down":                                                                          # it hangs open beside the leg: even rows along its hinge, or the shade up there frays
+            doors[-1].meshes[0] = (even_face(b, x0, x1, 0.005, y), doors[-1].meshes[0][1])
         dark(doors[-1]).add(*J.shut_edges(doors[-1].meshes, 0.012))
     o = Outline(wheel.mid + (wheel.pts - wheel.mid) * [0.990, 0.990])                             # inner main door: hinged beside the centre line, shut while the leg is down
     doors.append(gear.gear_door("main_R", W.belly, o, [W.belly.P(A([[v, 0.060]]))[0] for v in (13.45, 14.10)], -float(q.door_open), seq="transit", t=0.018))
@@ -850,6 +853,14 @@ def plain_legs(P, T, ax, top, na):
     q_ = at(max(0.35 * s1, s1 - 0.11)) - (r + 0.018) * f                                              # the shimmy damper across the front (gear.oleo_nose)
     nose.take(rod(q_ - 0.075 * Y, q_ + 0.080 * Y, 0.012, n=4))
     return coarse.mid_parts([("gear_main_R", main), ("gear_main_L", main.mirrored()), ("gear_nose", nose)])
+
+
+def even_face(b, x0, x1, y0, y):
+    """The lower skin of the body between y0 and the outer edge y(x) as an even grid: its rows run along the outer edge, closer together near it.  -> Mesh"""
+    d = np.r_[0.0, 0.010, 0.024, 0.044, 0.072, 0.110, np.linspace(0.160, max(y(x0), y(x1)) - y0, 5)]
+    X, d = np.meshgrid(np.linspace(x0, x1, 29), d / d[-1])
+    p, n = b.on_belly(X.ravel(), ((1 - d) * y(X) + d * y0).ravel())
+    return details._grid(p.reshape(*X.shape, 3), n.reshape(*X.shape, 3), closed=False)
 
 
 def nose_panel(top, axle, spec):
@@ -1088,6 +1099,7 @@ def build(P, ctx):
     nose, wheel, trough = bays(P)
     if not ctx.fast or "check" in ctx.options:
         ctx.checks += verify.movers_clear(out, P) + verify.surface_travel(out, P, b, ctx.att) + verify.interior_inside(out, b, ctx.att)
-        ctx.checks += verify.gear_sweep(out, P, b, W, ctx.att, wells=[(b, nose), (b, wheel), (b, trough), (W, trough), (W, wheel)])
+        ctx.checks += verify.gear_sweep(out, P, b, W, ctx.att, wells=[(b, nose), (b, wheel), (b, trough), (W, trough), (W, wheel),
+                                                                                      (W, Outline.rrect(float(wheel.mid[0]), 0.5, 0.8, 0.5, 0.01))])        # (inside the hull the wing has no skin)
         ctx.checks += verify.lining_closed(out)
     return out

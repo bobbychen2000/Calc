@@ -126,6 +126,25 @@ def skin_path(b, o, side, gap=0.0, n=1600):
     return b.on_side(X[:, 0], X[:, 1], side)
 
 
+def over_crown(b, o, p, gap=0.0, reach=0.32):
+    """The part of skin_path() near the crown drawn anew.  There the outline runs level and nearly along the skin: 2 mm in station are 6 cm across, and the path ended in a straight piece over the middle.  Within `reach`
+    metres of the middle plane the station is solved for every butt line instead.  o, gap as in skin_path(), p = its points.  -> points from crown to crown, front end first"""
+    p = p if p[0, 0] < p[-1, 0] else p[::-1]
+    sg = np.sign(p[len(p) // 2, 1])
+    y, ends = reach * np.sin(np.linspace(0, np.pi / 2, 33)), []
+    for q, front in ((p, True), (p[::-1], False)):
+        k = int(np.argmax(np.abs(q[:, 1]) > reach + 0.004))
+        x0, x1 = q[:k + 1, 0].min(), q[:k + 1, 0].max()
+        lo, hi = (np.full(len(y), v) for v in ((x0 - 0.03, x1 + 0.05) if front else (x1 + 0.03, x0 - 0.05)))      # outside, inside the outline
+        for _ in range(36):
+            m = 0.5 * (lo + hi)
+            i = o.sdf(m, b.on_top(m, sg * y)[0][:, 2]) < -gap
+            lo, hi = np.where(i, lo, m), np.where(i, m, hi)
+        ends.append((np.asarray(b.on_top(0.5 * (lo + hi), sg * y)[0], float), k))
+    (a, i), (c, j) = ends
+    return np.vstack([a, p[i:len(p) - j], c[::-1]])
+
+
 def to_crown(b, p, front=None):
     """A skin_path() round the windows of a flight deck carried on to the crown line at both ends, where its two sides meet; front: ahead of this station it runs straight across the nose instead,
     the corner rounded.  -> points"""
@@ -163,18 +182,23 @@ def slots_on(b, x, z, side, n, size, pitch, lift=0.0045, material="inlet_dark"):
     return out
 
 
-def skin_dots(b, o, side, gap, pitch, r=0.0042, front=None, lift=0.0004, taken=None, free=None, then=()):
+def skin_dots(b, o, side, gap, pitch, r=0.0042, front=None, lift=0.0004, taken=None, free=None, then=(), crown=False):
     """Screw heads along skin_path(), `pitch` metres apart: flat discs that fade like the panel lines; front: as in to_crown(), of the outline itself.
     taken: list of the heads set before; one that comes nearer than 0.7 pitch to them is left out (two rows run side by side where the frame is narrow), the others are added.
-    free(x, z) -> metres of bare frame round a point of the side view: a head with less than 2 mm round it goes to the first of the lines `then` (other gaps) where it has them, or is left out.  -> Bag"""
+    free(x, z) -> metres of bare frame round a point of the side view: a head with less than 2 mm round it goes to the first of the lines `then` (other gaps) where it has them, or is left out.
+    crown: the row goes on over the crown at both ends, over_crown(), its steps stretched a little so that they come out even with the other side's.  -> Bag"""
     p, n = skin_path(b, o, side, gap)
     more = [skin_path(b, o, side, g) for g in then] if free is not None else []
-    if front is not None:
-        p = to_crown(b, p, front + gap)
+    if crown or front is not None:
+        p = over_crown(b, o, p, gap) if crown else to_crown(b, p, front + gap)
         n = np.stack([b.implicit(p + e) - b.implicit(p - e) for e in 1e-3 * np.eye(3)], 1)
         n /= np.linalg.norm(n, axis=1, keepdims=True)
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
-    k = np.unique(np.searchsorted(s, np.arange(0.5 * pitch, s[-1], pitch)))
+    if crown:
+        step = s[-1] / round(s[-1] / pitch)
+        q = np.arange(0.5 * step, s[-1], step)
+        p, n, s = np.stack([np.interp(q, s, c) for c in p.T], 1), np.stack([np.interp(q, s, c) for c in n.T], 1), q
+    k = np.arange(len(p)) if crown else np.unique(np.searchsorted(s, np.arange(0.5 * pitch, s[-1], pitch)))
     out = []
     for c, m in zip(p[k], n[k]):
         if free is not None and float(free(c[0], c[2])) < r + 0.002:
@@ -469,11 +493,11 @@ def skin_lines(P, b, band):
     out.take(details.outline_seam(b, door, "side", -1, w=0.014, material="seal"), *(details.handle(*b.on_side(x, z, -1), size=(L, 0.036)) for x, z, L in d.handle))
     out.take(details.outline_seam(b, shape(d.exit, d.exit_r), "side", 1, w=0.005))
     for s in (1, -1):
-        out.take(hatch(b, *(float(v) for v in d.baggage), side=s), details.seam(b, to_crown(b, skin_path(b, f, s)[0]), w=0.004))
+        out.take(hatch(b, *(float(v) for v in d.baggage), side=s), details.seam(b, over_crown(b, f, skin_path(b, f, s)[0]), w=0.004))
         heads, panes = [], [shape(g.crew, g.crew_r), shape(g.shield, g.shield_r)]
         free = lambda x, z: np.minimum(-f.sdf(A([x]), A([z])), np.min([o.sdf(A([x]), A([z])) for o in panes], 0) - float(g.seal))[0]           # to the edge of the frame, to the seals of the panes
         for o, gap in ((f, 0.020), *((o, -0.022) for o in panes)):
-            out.take(skin_dots(b, o, s, gap, 0.048, taken=heads, free=free, then=[0.75 * gap, 0.55 * gap]))
+            out.take(skin_dots(b, o, s, gap, 0.048, taken=heads, free=free, then=[0.75 * gap, 0.55 * gap], crown=o is f))
         x, z, a = (float(v) for v in g.joint)                                                 # the frame is made in pieces: the joint between windshield and side window runs up the middle of the post
         z0, z1 = (float(v) for v in g.joint_z)
         t = np.linspace(z0, z1, 40)
@@ -513,19 +537,22 @@ def seal_lines(P):
         f.side = lambda x, y: y - np.interp(x - le(y), t[:, 0], t[:, 1])
         return f
 
-    def near(Q, h):
+    def near(Q, h):                                                                              # h = half the width, or its value at every point of the line
         a, d = Q[:-1], np.diff(Q, axis=0)
+        h = np.broadcast_to(np.asarray(h, float), len(Q))
 
         def f(x, y):
             R = np.stack(np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float)), -1).reshape(-1, 2)
             k = np.clip(np.einsum("ijk,jk->ij", R[:, None] - a[None], d) / np.sum(d * d, 1), 0, 1)
-            return (np.linalg.norm(R[:, None] - a[None] - k[..., None] * d[None], axis=2).min(1) - h).reshape(np.shape(x))
+            return (np.linalg.norm(R[:, None] - a[None] - k[..., None] * d[None], axis=2) - (h[:-1] + k * np.diff(h))).min(1).reshape(np.shape(x))
         return f
     top, (xr, hr) = [tuple(float(v) for v in r) for r in q.seal_top], (float(v) for v in q.seal_rear)
     e = A([top[-1][0] + le(top[-1][1]), top[-1][1]])                                               # its rear end, at the trailing edge
     k = np.linspace(0, 1, 9)[:, None]
-    turn = (1 - k) ** 2 * (e - [0.03, 0]) + 2 * (1 - k) * k * A([xr, e[1] - 0.02]) + k * k * A([xr, e[1] - 0.14])
-    return field(top), field([tuple(r) for r in q.seal_low], float(q.seal_belly)), near(np.vstack([turn, [[xr, -1.2]]]), hr)
+    turn = (1 - k) ** 2 * e + 2 * (1 - k) * k * A([xr, e[1] - 0.02]) + k * k * A([xr, e[1] - 0.14])
+    rear = near(np.vstack([turn, [[xr, -1.2]]]), np.r_[h + (hr - h) * k[:, 0], hr])                    # as wide as the upper strip where it leaves it
+    rear.x = float(e[0])                                                                          # station of the trailing edge
+    return field(top), field([tuple(r) for r in q.seal_low], float(q.seal_belly)), rear
 
 
 def root_strip(W, b, P, lift=0.0017, reach=0.22):
@@ -535,18 +562,29 @@ def root_strip(W, b, P, lift=0.0017, reach=0.22):
     q = P.wing
     top, low, rear = seal_lines(P)
     y = lambda R: np.abs(R[:, 1])
-    g = lambda R, up: np.where(up, top(R[:, 0], y(R)), np.minimum(low(R[:, 0], y(R)), rear(R[:, 0], y(R))))
-    upper = lambda R: R[:, 2] > np.asarray(W.pf.point(y(R), (R[:, 0] - W.pf.x_le(y(R))) / W.pf.chord(y(R)), 0.0), float)[:, 2]                 # over the chord of the wing at the same butt line
+    over = lambda R: R[:, 2] - np.asarray(W.pf.point(y(R), (R[:, 0] - W.pf.x_le(y(R))) / W.pf.chord(y(R)), 0.0), float)[:, 2]                 # height over the chord of the wing at the same butt line
+
+    # behind the trailing edge the upper strip runs out over the edge in which the fairing ends, and turns under it into the strip across the belly; ahead of it the wing's lower side stays clear of both
+    def g(R, up, dz=0.0):
+        x, v = R[:, 0], y(R)
+        t_, r_ = top(x, v), np.maximum(rear(x, v), rear.x - x)
+        return np.where(up, np.minimum(t_, np.maximum(r_, dz - 0.036 + 0.40 * np.clip(x - rear.x, 0.0, 0.10))), np.minimum(low(x, v), np.minimum(r_, np.maximum(t_, rear.x - x))))
     W._holes.append((Opening("root_seal", lambda R, uv: np.where(uv[:, 0] < 1.6, g(R, uv[:, 1] > 0), 1.0), 0.015), "seal", 0.0))
-    y0, y1, u, d = (float(v) for v in q.edge)
-    side = lambda R, up: np.where(up, top.side(R[:, 0], y(R)), low.side(R[:, 0], y(R)))
-    W._bands.append(("inlet_lip", lambda R, uv: rounded_and(uv[:, 1] ** 2 * W.pf.chord(uv[:, 0]) - np.where(uv[:, 1] >= 0, u, d), np.maximum(-side(R, uv[:, 1] > 0), uv[:, 0] - y1), 0.004), 0.030, 0.0))
+    y0, y1, u0, u1, d = (float(v) for v in q.edge)
+    side, u = (lambda R, up: np.where(up, top.side(R[:, 0], y(R)), low.side(R[:, 0], y(R)))), wing.law((u0, u1), y0, y1)
+    # the wing's skin that the fairing covers, up to 6 mm inside its edge, and what is left between that edge and the strip wear the hull's paint: a few millimetres under the fairing the light colour of the wing
+    # came through on dark hulls, as specks in level L1 and in patches in level L2
+    under = lambda s, w: s - np.interp(w, W._fair["w"], W._fair["foot_s"]) + 0.006
+    W._holes.append((Opening("root_side", lambda R, uv: np.where(uv[:, 0] < 1.6, np.minimum(under(uv[:, 0], uv[:, 1]), side(R, uv[:, 1] > 0)), 1.0), 0.015), "livery_side", 0.0))
+    W._bands.append(("inlet_lip", lambda R, uv: rounded_and(uv[:, 1] ** 2 * W.pf.chord(uv[:, 0]) - np.where(uv[:, 1] >= 0, u(uv[:, 0]), d), np.maximum(-side(R, uv[:, 1] > 0), uv[:, 0] - y1), 0.004), 0.030, 0.0))
     # ---- the fairing: grid rows first, then the two turned-down rows (wing._tucked)
     m, mt = W._fair_bag.meshes[0]
     S, n = W._fair["surf"], len(m.V) - 2 * len(np.unique(np.round(m.UV[:, 0], 9)))
-    soft = lambda P_, N, uv: (lambda v: unit((1 - v)[:, None] * N + v[:, None] * unit(wing.gradient(b.implicit, P_))))((lambda t: t * t * (3 - 2 * t))(np.clip((uv[:, 1] - 1 + reach) / reach, 0, 1)))
+    ease_ = lambda t_: np.clip(t_, 0, 1) ** 2 * (3 - 2 * np.clip(t_, 0, 1))
+    far = lambda P_: reach + (0.80 - reach) * ease_((P_[:, 0] - rear.x + 0.20) / 0.30)              # the tail behind the trailing edge runs out over nearly all of its length: it ended in a bright V
+    soft = lambda P_, N, uv: (lambda v: unit((1 - v)[:, None] * N + v[:, None] * unit(wing.gradient(b.implicit, P_))))(ease_((uv[:, 1] - 1) / far(P_) + 1))
     inner = (m.F < n).all(1)
-    f = lambda R, uv: g(R, upper(R))
+    f = lambda R, uv: (lambda dz: g(R, dz > 0, dz))(over(R))
     body = refine(S, Mesh(S.P(m.UV[:n]), m.F[inner], m.N[:n], m.UV[:n]), [(f, 0.012 if grid_step(1.0) == 1.0 else 0.02)], levels=5)
     out = []
     for piece, mat in zip(cut(S, body, f), ("seal", mt)):
@@ -717,9 +755,8 @@ def make_wing(P, ctx, b):
     bay = main_bay(P)[2]
     W.opening("trough", bay, upper=False, depth=0.02)
     W._tip = winglet(W.pf, *(float(v) for v in q.winglet), q.winglet_rows)
-    y0, y1, up, low = q.lens
     s0, s1 = q.lamps
-    W.take(W.lamp_bay(y0, y1, up, low, lamps=[(s1, "navR", "green", 0.014, "fwd"), (s0, "strobeR", "white", 0.016, "fwd")], r=0.025))
+    W.take(tip_lens(W, *(float(v) for v in q.lens), [(s1, "navR", "green", 0.014, "fwd"), (s0, "strobeR", "white", 0.016, "fwd")]))
     W.root_fairing([tuple(r) for r in q.root], [tuple(r) for r in q.root_height], tail=float(q.root_tail))
     root_strip(W, b, P)
     f = lambda m: np.where(m.V[:, 2] < W.pf.h(np.abs(m.V[:, 1])) + 0.03, bay.sdf(m.V[:, 0], m.V[:, 1]), 1.0)                    # the leg's trough goes through the fairing too
@@ -752,6 +789,25 @@ def make_wing(P, ctx, b):
     tab_bar(*(next(p for p in parts if p.id == i) for i in ("aileron_R", "aileron_tab_R")))
     parts = fixed_tab(parts, "aileron_tab_R", "aileron_R")
     return W, both([q for p in parts for q in (fine(p, 0.170, ("gloss_black",)) if p.id == "wing_R" else [p])])
+
+
+def tip_lens(W, y0, y1, up, low, r, lamps):
+    """Wing.lamp_bay() at the corner of a wing tip, where the leading edge turns aft: in plan its cover is a rectangle that stands on the straight line between the edge's points at the butt lines y0 and y1 and reaches `up`
+    (above) and `low` (below) metres back from it, the corners rounded with r.  (lamp_bay() measures along the chord: where the edge runs aft that strip is thin and ends in a point.)  -> Bag"""
+    a, c = (np.array([float(W.pf.x_le(v)), v]) for v in (y0, y1))
+    L = float(np.linalg.norm(c - a))
+    t = (c - a) / L
+    n = np.array([t[1], -t[0]])                                                                # aft and inboard
+
+    def g(R, uv):
+        q = R[:, :2] - a
+        s = q @ t
+        return np.where(np.abs(R[:, 1] - 0.5 * (y0 + y1)) < 0.35, rounded_and(q @ n - np.where(uv[:, 1] >= 0, up, low), np.maximum(-s, s - L), r), 1.0)
+    W._band = lambda *_: g
+    try:
+        return W.lamp_bay(y0, y1, 0.16, 0.07, lamps)                                             # (the two widths only size the grid and the depth of the housing here)
+    finally:
+        del W._band
 
 
 def tab_bar(host, tab, deep=0.030):
@@ -790,10 +846,11 @@ def make_tail(P, ctx, b):
     strip = next((i for i, (m, _) in enumerate(H._tip.meshes) if m.UV is not None and np.ptp(m.UV[:, 1]) < 1.5), None)          # the open rear edge of the raised tip: Wing._add_tip() would read this strip as a piece of the tip's skin
     strip = None if strip is None else H._tip.meshes.pop(strip)
     y0, y1, xt = q.elevator_tab
-    el = tail.elevator(H, *q.y_elevator, tuple(q.xh_elevator), q.elevator_range, horn=dict(zip(("s", "x"), q.horn)), tab=dict(y0=y0, y1=y1, xt=xt, gearing=0.0, range=q.elevator_tab_range), tab_side="both", gap=float(q.gap))
+    el = tail.elevator(H, *q.y_elevator, tuple(q.xh_elevator), q.elevator_range, tab=dict(y0=y0, y1=y1, xt=xt, gearing=0.0, range=q.elevator_tab_range), tab_side="both", gap=float(q.gap))
+    slit_horn(H, el[0], *(float(v) for v in q.horn))
     y0, y1, up, low = q.edge
     H.boots(float(y0), float(y1), float(up), float(low), material="inlet_lip", r=0.004)
-    H.take(H.seams(ribs=(0.62, 1.70), spars=(0.22,)), tip_ledge(H, float(q.horn[1])))
+    H.take(H.seams(ribs=(0.62, 1.70), spars=(0.22,)))
     F.take(F.seams(ribs=(2.95,)))
     z = np.linspace(pf.s0, float(q.z_rudder[1]) - 0.012, 300)                                    # the line along the front spar: straight, up to the fixed cap (at a constant share of the chord it bent with the front edge and jumped there)
     x = np.interp(z, (2.6, 3.6), [float(pf.x_le(v) + 0.20 * pf.chord(v)) for v in (2.6, 3.6)]) + np.where(z > 3.6, z - 3.6, np.minimum(z - 2.6, 0.0)) * float(pf.x_le(3.6) + 0.20 * pf.chord(3.6) - pf.x_le(2.6) - 0.20 * pf.chord(2.6))
@@ -841,17 +898,101 @@ def keel_rudder(o, t, r=0.012):
     return b
 
 
-def tip_ledge(H, xn, up=0.004):
-    """The front face of the slot ahead of an elevator's horn goes `up` metres past the joint of the tip and stands 2 mm aft of the tip's own wall there: seen from the tip its back would show.  A lid and two cheeks make a
-    solid ledge of it (as horn_ledge() of the Cessna 182 does on its fin).  xn = chord share of the horn's nose.  -> Bag"""
-    y0, y1 = float(H.pf.s1), float(H.pf.s1) + up
-    af = H.pf.airfoil(y0)
-    lo, hi = (float(v) for v in (af.lower(xn), af.upper(xn)))
-    p = lambda y, h, dx=0.0: A(H.pf.point(min(y, y0), xn, h * 0.985), float).reshape(3) + [dx + (y - min(y, y0)) * float(H.pf.x_le(y0) - H.pf.x_le(y0 - 0.1)) * 10.0, y - min(y, y0), 0.0]
-    b = Bag([(planar_cap(A([p(y1, lo, -0.004), p(y1, lo), p(y1, hi), p(y1, hi, -0.004)]), (0, 1.0, 0)), "livery_plan")])
-    for h, sg in ((hi, 1.0), (lo, -1.0)):
-        b.add(planar_cap(A([p(y0, h, -0.002), p(y0, h), p(y1, h), p(y1, h, -0.004)]), (0, 0, sg)), "livery_plan")
-    return b
+def slit_horn(H, el, y0, slope, width):
+    """Balance horn of an elevator behind one straight slit that runs from the hinge line at the butt line y0 forward, `slope` metres per metre outboard, to the edge of the tip, `width` metres wide: the slit cuts the skins of
+    the tailplane and of its tip alike.  (The horn of Wing.plain() is a step: ahead along one butt line, then outboard along one chord share.)  The elevator el is registered without a horn; here the tailplane's skin, cove
+    and tip are cut along the front wall of the slit, the elevator gets the skins behind its rear wall in place of its round nose, and both walls are closed.  Call it before H.build()."""
+    m, S, (T, _, _) = H._record(el), H.surf, H._tipsurf
+    tip, = [q for q, _ in H._tip.meshes]
+    mu, ml = m["mu"], m["ml"]
+    n = np.array([1.0, slope]) / np.hypot(1.0, slope)                                          # square to the slit, toward the horn
+    t = np.array([-slope, 1.0]) / np.hypot(1.0, slope)
+    skin = lambda s, x, up: np.asarray(H.on_chord(np.atleast_1d(np.asarray(s, float)), np.atleast_1d(np.asarray(x, float)), up)[0], float)
+    K = skin(y0, mu(y0), True)[0, :2]
+    f = lambda R: (R[..., :2] - K) @ n                                                          # metres behind the rear wall
+    fine_ = 0.008 if grid_step(1.0) == 1.0 else 0.016
+
+    def edge(piece, at_, sheet=None):
+        """Points of a cut piece on the wall f = at_, from the inner end to the tip's edge; sheet = 1 upper, -1 lower side."""
+        e = np.sort(np.concatenate([piece.F[:, [0, 1]], piece.F[:, [1, 2]], piece.F[:, [2, 0]]]), 1)
+        e, c = np.unique(e, axis=0, return_counts=True)
+        k = np.unique(e[c == 1])
+        k = k[(np.abs(f(piece.V[k]) - at_) < 6e-4) & (True if sheet is None else piece.UV[k, 1] * sheet > 0)]
+        P_ = piece.V[k]
+        return P_[np.argsort(P_[:, :2] @ t)]
+
+    def joined(*rows):
+        P_ = np.vstack(rows)
+        return P_[np.r_[True, np.linalg.norm(np.diff(P_, axis=0), axis=1) > 1.5e-4]]
+
+    def ring(G, at_):
+        """A grid [span, point, xyz] of a nose or a cove cut off at the wall f = at_: the rows inboard of it and the points in which its lines meet it.  -> grid"""
+        F_ = f(G) - at_
+        i = (F_ >= 0).argmax(0)                                                                  # first row past the wall
+        j = np.arange(G.shape[1])
+        w = F_[i - 1, j] / (F_[i - 1, j] - F_[i, j])
+        last = G[i - 1, j] + w[:, None] * (G[i, j] - G[i - 1, j])
+        keep = int((F_ < -0.012).all(1).argmin())                                                # rows that lie wholly inboard
+        return np.concatenate([G[:keep], last[None]])
+
+    def sheet_of(G, old):
+        g = grid_surface(G)
+        near = lambda q: q.N[np.linalg.norm(q.V - G[len(G) // 2, G.shape[1] // 2], axis=1).argmin()]
+        return g if near(g) @ near(old) > 0 else g.flipped()
+    build_skin = H.skin
+
+    def fixed_skin(**kw):
+        out = build_skin(**kw)
+        g = lambda R, uv: f(R) + width
+        out["skin"], _ = cut(S, refine(S, out["skin"], [(g, fine_)], levels=5), g)
+        cove, rows = out["cove"], len(H._spans(m["y0"], m["y1"], 0.12))
+        G = ring(cove.V.reshape(rows, -1, 3), -width)
+        out["cove"] = sheet_of(G, cove)
+        fixed_skin.last, fixed_skin.skin = G[-1], out["skin"]
+        return out
+
+    def wall_(upper, lower, back, sg):
+        """The section between the two skins on a wall of the slit: upper, lower = points from the inner end to the tip's edge, back = the curve from the lower to the upper inner end."""
+        back = back if np.linalg.norm(back[0] - lower[0]) < np.linalg.norm(back[-1] - lower[0]) else back[::-1]
+        P_ = joined(upper, lower[::-1], back)
+        return planar_cap(P_, (*(sg * n), 0.0))
+
+    def tip_(w):
+        g0, g1 = (lambda R, uv: f(R) + width), (lambda R, uv: f(R))
+        fine_tip = refine(T, tip, [(g0, fine_), (g1, fine_)], levels=5)
+        fore, _ = cut(T, fine_tip, g0)
+        _, aft = cut(T, fine_tip, g1)
+        rows = [joined(edge(fixed_skin.skin, -width, k), edge(fore, -width, k)) for k in (1, -1)]
+        w.take(Bag([(fore, H.material), (wall_(*rows, fixed_skin.last, 1.0), H.material)]))
+        # the elevator: its nose ends at the rear wall, from there on the skins of the tailplane go on over it
+        rn = len(H._spans(m["y0"] + m["gap"] + m["slip"][0], m["y1"], 0.12))
+        i = next(i for i, (q, _) in enumerate(el.meshes) if q.nv == rn * grid_count(17, 9) and q.N[:, 0].mean() < -0.4)
+        nose = ring(el.meshes[i][0].V.reshape(rn, -1, 3), 0.0)
+        el.meshes[i] = (sheet_of(nose, el.meshes[i][0]), H.material)
+        behind = [aft]
+        for up, share in ((True, mu), (False, ml)):
+            lo, hi = y0 - 0.10, m["y1"]
+            for _ in range(40):                                                                  # where the front edge of the elevator's skin crosses the wall
+                c = 0.5 * (lo + hi)
+                lo, hi = (lo, c) if f(skin(c, share(c), up))[0] > 0 else (c, hi)
+            s = np.unique(np.r_[np.linspace(hi, m["y1"], grid_count(9, 5)), [v for v in H._spans(m["y0"] + m["gap"], m["y1"]) if v > hi + 0.004]])
+            s = s[np.r_[True, np.diff(s) > 0.002]]
+            a, b = np.zeros(len(s)), np.asarray(share(s), float)
+            c = b.copy()
+            for _ in range(40):                                                                  # chord share of the wall at every span
+                k = 0.5 * (a + c)
+                j = f(skin(s, k, up)) < 0
+                a, c = np.where(j, k, a), np.where(j, c, k)
+            c[0] = b[0]
+            W_ = np.sqrt(c)[:, None] + (np.sqrt(b) - np.sqrt(c))[:, None] * np.linspace(0, 1, grid_count(9, 5))
+            W_ = W_ if up else -W_
+            behind.append(H._quads(np.stack([np.repeat(s, W_.shape[1]), W_.ravel()], 1), len(s), W_.shape[1], S))
+            behind[-1].front = S.P(np.stack([s, W_[:, 0]], 1))
+        rows = [joined(behind[1 if k > 0 else 2].front, edge(aft, 0.0, k)) for k in (1, -1)]
+        for q in behind:
+            el.add(Mesh(q.V, q.F, q.N, q.UV), H.material)
+        el.add(wall_(*rows, nose[-1], -1.0), H.material)
+    H.skin, H._add_tip = fixed_skin, tip_
 
 
 def rudder(F, q, slot=0.008, back=0.0, sharp=0.0, nose=None, follow=False, slim=False):
@@ -1046,7 +1187,7 @@ def make_engines(P, ctx, b, blade_detail=2):
             for part in (cowl, *out[-1:]) if q.get("cowl_dots") else (cowl,):
                 part.meshes[:] = [(leaned(m, p0 * [1, 1 if s == "R" else -1, 1], (p1 - p0) * [1, 1 if s == "R" else -1, 1], *(float(v) for v in q.lean)), mt) for m, mt in part.meshes]
         out += [cowl, fan, inner]
-        out.append(nacelle.pylon(n, b, (cb, cn), t, x, z=zb, sweep=sweep, side=s, fairing=f, z_nacelle=zn))
+        out.append(nacelle.pylon(n, b, (cb, cn), t, x, z=zb, sweep=sweep, side=s, fairing=f, z_nacelle=zn, n=92))                    # (with 52 points the round nose of its fillet on the hull was a polygon)
     return out, n
 
 

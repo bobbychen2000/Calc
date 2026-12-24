@@ -51,11 +51,12 @@ Numbers a builder reads are in `params.py`, their evidence row by row in `facts.
 | Flaps | "two flap panels with two slots", P7; "Deflexão Externa de Flape: Decolagem 8° +1°/-1°", "Decolagem/Pouso 26° +1°/-1°"; "Deflexão Interna de Flape: Decolagem 7.8° +1/-1°", "Decolagem/Pouso (Interna) 25° +1°/-1°", P2 sheet 4 | obs. A further landing setting of 35 deg appears in a search excerpt of the FAA data sheet, not opened: not drawn |
 | Ailerons | "Aileron: Para cima (do neutro) 25 +0,5/-0,5", down 15; "Compensador de Aileron: Para cima 18, Para baixo 18", P2 | obs |
 | Elevator | "Profundor: Para cima 25 +1/-1, Para baixo 15 +1/-1"; "Compensador de profundor: Para cima 2,7 +1/-1, Para baixo 9,3 +1/-1", P2 | obs |
+| Elevator balance | the outer end of each elevator reaches forward past the hinge; one straight slit, slanting forward and outward from the hinge line to the edge of the tip, parts it from the fixed tailplane [seen, P4 p. 9 from above and from the side] | obs (seen); its slope and its width of 36 mm: inf |
 | Rudder | "Leme: Direita 34 +1/-1, Esquerda 34 +1/-1"; "Compensador de Leme: Direita 17 +2/-1", P2 | obs |
 | Ventral rudder | "Leme Ventral: Direita 30 +1/-1", P2 | obs; drawn as a part of its own, left still: "a rudder on the ventral fin acts as a yaw damper" (P10), so it stands in line whenever the aircraft does not yaw |
 | Tailplane | "Estabilizador Horizontal: Para cima 2, Para baixo 13", P2 | obs; drawn at one setting, with the gap between the fixed cap of the fin and the moving bullet |
 | Spoilers | engineers "include spoilers as well as ailerons in the roll control laws", P7 | obs; two panels a side ahead of the outer flap, 45 deg: inf |
-| Leading edges | bare metal on wing and tailplane, none on the fin (P7: heated wing and tail; photographs of P4). A dark strip, 7 cm wide, follows the outer edge of the wing's root fairing in a curve; from the leading edge it runs under the wing into the belly and straight across it ahead of the wheels, and a second, narrower one crosses the belly behind them [seen, P4 pp. 4, 9, 34]. The metal of the leading edge and the hull's colour end at it | obs (seen) |
+| Leading edges | bare metal on wing and tailplane, none on the fin (P7: heated wing and tail; photographs of P4). Measured along the chord the band reaches 0.20 m back over the wing at the root and 0.145 m at the border of the tip's colour, 0.18 m over the tailplane [inf, read off the view from above], and 0.10 m and 0.05 m under them [inf, read off the views from ahead and from the side, good to about 30 mm]. A dark strip, 7 cm wide, follows the outer edge of the wing's root fairing in a curve; from the leading edge it runs under the wing into the belly and straight across it ahead of the wheels, and a second, narrower one crosses the belly behind them [seen, P4 pp. 4, 9, 34]. The metal of the leading edge and the hull's colour end at it | obs (seen) |
 | No slats | the bare leading edge is one band from root to tip on every picture of P4, without a joint along the span; P2's table of travels has no slat | obs (seen) |
 
 The quotes of P2 are joined from its table; the figures and words are its own.
@@ -91,14 +92,18 @@ Outline of the finished model against the three views of P4, measured in gitigno
 
 | item | deviation |
 |---|---|
-| Crown and keel, tail cone | within 15 mm, 20 mm in single places; under the open nose doors the skin cannot be seen |
+| Crown and keel, tail cone | within 15 mm, 20 mm in single places; under the open nose doors the skin cannot be seen. From above the tip of the nose stands 60 mm further forward than in that picture, from the side it lies on it |
 | Half-breadth | within 20 mm, 36 mm in one place beside the windshield |
 | Windshield, side windows and frame of the flight deck, door, cabin windows | within 10 to 15 mm in the side view |
 | Wing | from above and outboard of 4 m within 10 mm; nearer to the root the lower edge lies up to 30 mm low from ahead |
 | Winglet | within 10 mm in all three views, 25 to 30 mm at the outside of its bend from ahead |
 | Tailplane | from above within 15 mm, the elevator's hinge line 25 mm; from ahead within 12 mm, its raised tip up to 25 mm low and 40 mm longer than in the picture, because the printed tail span is followed |
 | Fin, rudder, ventral fin | within 15 mm, 30 mm above the root of the dorsal fin; the rear end of the bullet stands about 50 mm short, because the printed length is followed |
-| Engines | cowl, inlet, nozzle and pylon within 20 mm, 40 mm in one place |
+| Engines | cowl, inlet and nozzle within 20 mm, 40 mm in one place |
+| Engine pylons | from ahead both edges within 12 mm, 17 mm at the fillet on the cowl; from above the rear end up to 70 mm |
+| Bare metal of the leading edges | from above the rear edge of the band within 20 mm on wing and tailplane, its outer ends within 10 mm; the edge underneath good to about 30 mm only |
+| Slit ahead of the elevator's balance | from above both its edges within 15 mm; it runs on to the edge of the tip, which stands further out than in the picture |
+| Lightning strips on the radome | from the side within 10 mm |
 | Wheelbase | the printed figure is followed: the wheels stand up to 0.15 m off that picture |
 | Stance | in the side view the legs are pressed in about 0.2 m further than drawn. Height 5.10 m (P1) and 2 deg nose-down decide the stance here |
 | Length, span, height of the built model | +11 mm, +8 mm, -1 mm (without antennas, beacon and static wicks) |

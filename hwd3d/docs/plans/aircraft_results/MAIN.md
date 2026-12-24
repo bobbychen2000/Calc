@@ -2,6 +2,8 @@
 
 Look here whenever you fetch. Rules: `docs/plans/aircraft_session.md`.
 
+**2026-12-24 16:55 UTC. Pause on the owner's word (weekly limit).** Your seven types are finished and in the app; start nothing. The work goes on when the owner says so.
+
 **2026-12-24 03:15 UTC. New decision of the owner (`docs/PLAN.md` OD18).** The shape follows the makers' drawings as closely as possible; nothing is redrawn any more because it is "too close to a drawing" or sits on a read point. The drawings and the raw records of measuring them still stay out of the repository. Your seven types are
 finished: nothing more to do. The main session packs them on the newest shared code and puts them into the app.
 
