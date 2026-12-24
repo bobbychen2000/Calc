@@ -28,8 +28,9 @@ Y_ROOT, Y_BREAK, Y_RIB, TIP, TAPER = 0.480, 2.130, 4.826, 0.2065, 0.70
 AREA = V(14.818, "obs", "wing_area")
 C_ROOT = float(AREA) / (2 * (Y_BREAK + 0.5 * (1 + TAPER) * (Y_RIB - Y_BREAK) + 0.95 * TIP * TAPER))
 C_TIP = TAPER * C_ROOT
-X_ROOT, Z_ROOT = 1.655, 1.678                                          # leading edge and quarter-chord height at the root: our own figures [inf]
-X_QUARTER = X_ROOT + 0.25 * C_ROOT
+Z_ROOT = 1.678                                                         # quarter-chord height at the root: our own figure [inf]
+X_QUARTER = POST - 0.570                                               # on a 10 mm lattice ahead of the printed door post: there the nose of the root section just touches our own windshield line (1.8 mm over it; one step further aft it stays 2.0 mm under) [inf]
+X_ROOT = X_QUARTER - 0.25 * C_ROOT
 rise = lambda y: Z_ROOT + (y - Y_ROOT) * 0.01746                       # 1 deg
 station = lambda y, c, z, twist: (y, X_QUARTER - 0.25 * c, c, z, twist)
 
@@ -46,6 +47,10 @@ stab_row = lambda y: (y, meet(STAB_LE, (y, 0, 90))[1], meet(STAB_TE, (y, 0, 90))
 STAB = (stab_row(0.0), stab_row(1.400))                                # (y, leading edge, chord)
 stab_share = lambda x, y: (x - (STAB[0][1] + (STAB[1][1] - STAB[0][1]) * y / STAB[1][0])) / (STAB[0][2] + (STAB[1][2] - STAB[0][2]) * y / STAB[1][0])
 
+# ---- crown: the rear window's slope and the top of the tail cone are two straight lines of our own, each a place and a slope; the crease is where they meet
+WINDOW_TOP, CONE_TOP = (3.350, 1.530, -29.0), (4.500, 1.385, -0.5)
+CREASE = tuple(round(v, 4) for v in meet(WINDOW_TOP, CONE_TOP))        # (3.597, 1.393)
+
 P = TypeParams(
     icao="C152", cls="single_hw", facts="facts.json", name="Cessna 152", aliases=("C150",),
     dims=dict(length=V(7.341, "obs", "length"), span=V(10.160, "obs", "span"), height=V(2.400, "inf", "height_parked"), track=V(2.318, "obs", "track"), wheelbase=V(1.473, "obs", "wheelbase"),
@@ -53,17 +58,17 @@ P = TypeParams(
     attitude=dict(pitch=V(3.75, "inf", "pitch"), x0=P_(2.405, "main_x"), z0=P_(0.0, "axes"), sink=V(0.035, "inf", "sink")),
     body=dict(
         crown=L([*fair((0.345, 1.237, 12.0), (0.60, 1.277, 8.5), (1.285, 1.376, 8.0))[:-1], *fair((1.285, 1.376, 45.0), (1.50, 1.583, 41.0), (1.70, 1.734, 28.0), (1.85, 1.782, 11.0), (2.10, 1.805, 2.0), (2.25, 1.806, 0.0),
-                 (2.65, 1.775, -8.5), (2.90, 1.712, -18.0), (3.19, 1.606, -22.0), (3.600, 1.389, -31.0))[:-1], *fair((3.600, 1.389, -0.5), (5.750, 1.376, -1.5), (6.285, 1.290, -14.0))]),
+                 (2.65, 1.775, -8.5), (2.90, 1.712, -18.0), (3.19, 1.606, -22.0), WINDOW_TOP, (*CREASE, WINDOW_TOP[2]))[:-1], *fair((*CREASE, CONE_TOP[2]), CONE_TOP, (5.750, 1.376, -1.5), (6.285, 1.290, -14.0))]),
         keel=L(fair((0.345, 0.920, -64.0), (0.46, 0.752, -44.0), (0.60, 0.662, -21.0), (0.85, 0.595, -9.0), (1.20, 0.555, -2.5), (1.70, 0.548, 1.0), (2.20, 0.566, 4.0), (2.90, 0.637, 6.5), (5.94, 0.993, 6.5), (6.285, 1.033, 7.0))),
         half=L(fair((0.345, 0.310, 28.0), (0.45, 0.352, 18.0), (0.60, 0.389, 10.0), (1.20, 0.453, 4.5), (1.70, 0.510, 5.0), (2.20, 0.530, 0.0), (2.63, 0.510, -5.5), (3.20, 0.415, -9.0), (3.70, 0.355, -6.5), (6.285, 0.066, -6.0))),
-        zmw=L([(0.345, 1.060), (0.60, 1.020), (1.20, 1.000), (1.45, 1.055), (1.70, 1.170), (2.00, 1.240), (2.65, 1.240), (3.10, 1.180), (3.60, 1.110), (4.50, 1.110), (5.45, 1.140), (6.285, 1.165)]),
+        zmw=L([(0.345, 1.060), (0.60, 1.020), (1.20, 1.000), (1.45, 1.055), (1.70, 1.170), (2.00, 1.240), (2.65, 1.240), (3.10, 1.180), (CREASE[0], 1.110), (4.50, 1.110), (5.45, 1.140), (6.285, 1.165)]),
         box=L([(0.345, 1.00, 0.200, 0.200, 1.0), (0.600, 1.00, 0.230, 0.220, 1.0), (0.850, 1.00, 0.270, 0.230, 1.0), (1.000, 1.00, 0.290, 0.235, 1.0), (1.170, 0.00, 0.310, 0.240, 1.0),
                (1.308, 0.01, 0.323, 0.232, 1.0), (1.377, 0.00, 0.374, 0.232, 1.0), (1.452, 0.01, 0.380, 0.232, 1.0), (1.526, 0.14, 0.307, 0.232, 1.0), (1.595, 0.39, 0.222, 0.232, 1.0),
                (1.659, 0.62, 0.182, 0.232, 1.0), (1.722, 0.84, 0.222, 0.232, 1.0), (1.785, 0.95, 0.217, 0.232, 1.0), (1.860, 0.86, 0.183, 0.232, 1.0), (2.000, 1.00, 0.085, 0.230, 1.0),
                (2.200, 1.00, 0.050, 0.220, 1.0), (2.650, 1.00, 0.070, 0.200, 1.0), (2.880, 1.00, 0.130, 0.190, 1.0), (3.080, 1.00, 0.220, 0.180, 1.0), (3.350, 1.00, 0.260, 0.160, 1.0),
-               (3.600, 1.00, 0.240, 0.150, 1.0), (4.300, 1.00, 0.210, 0.110, 1.0), (5.300, 1.00, 0.150, 0.070, 1.0), (6.285, 1.00, 0.060, 0.030, 1.0)], "section"),
+               (CREASE[0], 1.00, 0.240, 0.150, 1.0), (4.300, 1.00, 0.210, 0.110, 1.0), (5.300, 1.00, 0.150, 0.070, 1.0), (6.285, 1.00, 0.060, 0.030, 1.0)], "section"),
         n_top=L([(0.345, 3.00), (1.185, 3.00), (1.285, 2.76), (1.311, 2.34), (1.343, 2.11), (1.383, 1.97), (1.429, 1.96), (1.480, 2.02), (1.538, 2.10), (1.601, 2.42), (1.665, 3.86), (1.728, 4.62), (1.791, 4.72), (1.860, 4.75), (6.285, 4.75)], "section"),
-        n_bot=V(4.0, "inf", "section"), creases={"n_top": L((1.285, 1.860)), "crown": L((1.285, 3.600))}, ends=("open", "open")),
+        n_bot=V(4.0, "inf", "section"), creases={"n_top": L((1.285, 1.860)), "crown": L((1.285, CREASE[0]))}, ends=("open", "open")),
     glazing=dict(
         # the lower edge of the windshield is one line in side view: level where it crosses the deck, falling steadily to the rear corner
         ws_sill=D(((1.000, 1.3965), *fair((1.300, 1.3965, -3.0), (1.400, 1.3625, -24.5), (1.590, 1.279, -20.0), (1.950, 1.148, -20.0), step=0.02))), ws_post=D(bends((1.710, 1.420, 65.0), start=("z", 1.15), end=("z", 1.70))), ws_top=P_(1.790), ws_corner=D((1.620, 0.400, 1.578)), ws_r=D((0.040, 0.030, 0.030)),
@@ -102,7 +107,7 @@ P = TypeParams(
                twist=Q([(s, math.degrees(math.atan(PITCH / (2 * math.pi * s * 0.5 * DIA)))) for s in (0.19, 0.30, 0.50, 0.75, 1.0)], "prop_pitch"),
                inlet=D(sides((0.152, 1.080, 90.0), (0.240, 1.155, -3.0), (0.306, 1.080, 97.0), (0.240, 1.008, 3.0))), inlet_r=D((0.015, 0.045, 0.045, 0.020)), bowl=P_(0.320), bowl_edge=D(bends((0.588, 1.000, 96.0), start=("z", 1.34), end=("z", 0.50))), split_z=D(((0.600, 0.915), (1.205, 0.805))), cowl_end=P_(1.205),
                screen=Q((0.0, 0.752, 0.080, 0.036, 0.012)), nose_lamps=Q((0.078, 0.862, 0.050)), cowl_exit=Q((0.815, 0.985, -0.165, 0.165, 13.0)), exhaust=Q((0.722, 0.110, 0.660, 0.025, 0.13))),
-    interior=dict(floor=P_(0.665), shelf=Q((2.720, 0.850)), front=Q((2.290, 0.225)), panel=Q((1.640, 0.960, 1.310)), shield=Q((1.405, 1.700)), roof=P_(0.02), end=P_(3.60)),
+    interior=dict(floor=P_(0.665), shelf=Q((2.720, 0.850)), front=Q((2.290, 0.225)), panel=Q((1.640, 0.960, 1.310)), shield=Q((1.405, 1.700)), roof=P_(0.02), end=P_(CREASE[0])),
     lamps=dict(beacon=Q((6.700, 2.668)), tail=Q((7.205, 2.600)), nav=P_(0.24), strobe=P_(0.35)),
     details=dict(rivet_pitch=P_(0.0254, "rivets"), rivet_head=P_(0.0032, "rivets"), stringers=Q((0.13, 0.215, 0.29, 0.37, 0.44)), stringers_from=P_(3.660), belly_row=P_(0.200),
                  frames=Tab((2.650, 3.150, 3.613, 4.100, 4.586, 5.060, 5.530, 5.930), "inf", "frames"),
