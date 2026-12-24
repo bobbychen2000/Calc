@@ -265,7 +265,7 @@ def build(o):
         if miss: rep['missing'][sid] = len(miss)
         if any(q['fps'] != fps for q in info.values()): drafts.add(sid)
         rep['cuts'].append(dict(id=sid, frame=f0 - A, frames=n, src='slate' if len(miss) == n else 'draft' if sid in drafts else 'drawn')); rd, cur = None, None; dip = s.get('dip') or {}; col = 235.0 if dip.get('color') == 'white' else 16.0
-        if sid == last and end_n: q = [a for a in at if a]; r = Reader(q[-1][0], info[q[-1][0]], W, H) if q and at[-1] else None; ground = defocus(r.get(at[-1][1]) if r else sl, H); r and r.close()
+        if sid == last and end_n: q = [a for a in at if a]; r = Reader(q[-1][0], info[q[-1][0]], W, H) if q and at[-1] else None; lp = r.get(at[-1][1]) if r else sl; ground = [np.full(p.shape, v, f32) for p, v in zip(lp, (16., 128., 128.))] if lp[0].mean() < 24 else defocus(lp, H); r and r.close()   # (a film that has faded out stays black: the last glow, blurred over the whole picture, made the black grey)
         for k in range(n):
             g = f0 + k
             if at[k]:
