@@ -66,7 +66,7 @@ The quotes of P2 are joined from its table; the figures and words are its own.
 |---|---|---|
 | Engines | PW535E: "Diameter 1.082" m, P9 p. 7 | obs, the envelope over the accessories |
 | Fan | 24 blades | inf, counted on the front view of P4 |
-| Inlet | behind the polished lip a wall of light grey sheet, a light grey spinner, blades of dull metal | obs (seen on P4 pp. 9, 38) |
+| Inlet | behind the polished lip a light wall, a light spinner, blades of dull metal | obs (seen on P4 pp. 9, 38) |
 | Nozzle | plain round rim, no chevrons | obs (seen on P4 pp. 9, 14); the lobed mixer inside with 12 lobes: inf, no picture shows it |
 | Thrust reversers | none: "Neither the Phenom 300 nor the Phenom 100 has thrust reversers", P7 | obs |
 | Tyres | main "H25x8.0-12", nose "15x6.0-6", P8 p. 14 | obs |
@@ -102,7 +102,7 @@ Outline of the finished model against the three views of P4, measured in gitigno
 | Wheelbase | the printed figure is followed: the wheels stand up to 0.15 m off that picture |
 | Stance | in the side view the legs are pressed in about 0.2 m further than drawn. Height 5.10 m (P1) and 2 deg nose-down decide the stance here |
 | Length, span, height of the built model | +11 mm, +8 mm, -1 mm (without antennas, beacon and static wicks) |
-| Main bay | the wells of wheel and leg are one tub with a flat roof 85 mm over the highest place of the skin round it: the folded wheel passes that roof, inside the hull where nothing shows. The wheel's opening is an oval with 4 cm of air round the tyre [inf]. Folded, the wheel lies parallel to the belly, its side 2 to 7 cm inside the skin; leg and brace lie at least 3 cm over the skin of the closed door, clear of its inner side |
+| Main bay | the wells of wheel and leg are one tub with a flat roof 85 mm over the highest place of the skin round it: the folded wheel passes that roof, inside the hull where nothing shows. The wheel's opening is an oval with 2 to 4 cm of air round the folded tyre [inf]. Folded, the wheel lies parallel to the belly, its side 2 to 7 cm inside the skin; leg and brace lie at least 3 cm over the skin of the closed door, clear of its inner side |
 | Trim tabs of the ailerons | drawn in the skin, they move with the aileron |
 | Slot ahead of the rudder | 15 mm wide and dark, as on every picture of P4; the round nose of the rudder inside it is therefore drawn black, not painted. At full rudder a dark strip of it shows beside the hinge. The front corner of the rudder's top is cut lower than the rest [seen, P4 p. 9], so that it passes under the fixed cap when it turns about its leaning hinge |
 | Strip at the wing's root | from above its middle line lies on the maker's strip within 10 mm; under the wing and on the belly it was read off the side view and photographs, good to about 30 mm |

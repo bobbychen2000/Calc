@@ -432,7 +432,8 @@ def make_body(P, ctx):
     rim = rim_only(b.reveal(pc["main_bay"], 0.02), bay.sdf, 0.965)
     fus.add(rim, "gear_bay").take(backed(trimmed(rim, lambda m: np.abs(m.V[:, 1]) - 0.86)))
     hem = trimmed(fus.meshes[0][0], lambda m: np.minimum(np.minimum(0.008 - bay.sdf(m.V[:, 0], np.abs(m.V[:, 1])), np.abs(m.V[:, 1]) - 0.90), -lower(m.V)))
-    fus.take(backed(hem, 0.0015))                                                            # beside the root fairing the hull rises steeply between its cut edge and the well's wall 4 mm farther out: there its inside shows
+    # beside the root fairing the hull rises steeply between its cut edge and the well's wall 4 mm farther out: there its inside shows, highest up through a slit of 1 mm that needs a closed back
+    fus.add(Mesh(hem.V - 0.0005 * hem.N, hem.F, hem.N).flipped(), "gear_bay").take(backed(trimmed(hem, lambda m: np.abs(m.V[:, 1]) - 0.975), 0.0015))
     shield = new_part("windshield").take(*(glazing.glaze(b, o, pc[o.name]) for o in deck))
     panes = new_part("cabin_windows").take(*(glazing.glaze(b, o, pc[o.name]) for o in cabin))
     lamps = [lamp_window(b, pc[f"lens_{t}"], s, P.lamps.heads) for t, s in (("R", 1), ("L", -1))]
@@ -606,8 +607,9 @@ def rim_only(m, sdf, wide=99.0):
     return trimmed(m, lambda q: np.minimum(sdf(q.V[:, 0], np.abs(q.V[:, 1])) + 0.006, wide - np.abs(q.V[:, 1])))
 
 
-def backed(m, t=0.0022, material="gear_bay"):
-    """The other side of a piece of loose wall, t metres behind it, and its rim: where skins meet in a corner level L1, exact to 1.5 mm, opens a crack through which one saw a wall from behind.  -> Bag"""
+def backed(m, t=0.0022, material="seal"):
+    """The other side of a piece of loose wall, t metres behind it, and its rim: where skins meet in a corner level L1, exact to 1.5 mm, opens a crack through which one saw a wall from
+    behind.  Black, so that its rim is no bright line along the opening.  -> Bag"""
     return Bag() if m is None or not m.nf else Bag([(Mesh(m.V - t * m.N, m.F, m.N).flipped(), material), (wall(m, t), material)])
 
 
@@ -882,17 +884,18 @@ def rudder(F, q, slot=0.008, back=0.0, sharp=0.0, nose=None, follow=False, slim=
         F._cove_curve = curve
     def foot():
         bag = tail._foot(F, z0, wing.law(tuple(q.xh_rudder), z0, z1), [tuple(r) for r in q.rudder_foot], gaps[0])
-        if slim:
-            f = slim_foot(F, bag.meshes[0][0], z0, float(q.xh_rudder[0]), p.pivot)
-            top = f.V[f.V[:, 2] > f.V[:, 2].max() - 1e-6]
-            bag.meshes[:2] = [(f, bag.meshes[0][1]), (planar_cap(top[:-1] if np.linalg.norm(top[0] - top[-1]) < 1e-6 else top, (0, 0, 1.0)), bag.meshes[1][1])]
-        for m, _ in bag.meshes if sharp else []:
-            m.V[np.abs(m.V[:, 1]) < sharp, 1] = 0.0
         o, a = p.pivot["origin"], p.pivot["axis"]
         te = lambda z: np.asarray(F.pf.point(z, 1.0, 0.0), float)[..., 0]
         for m, _ in bag.meshes if follow else []:
             up = m.V[:, 2] > z0
             m.V[up, 0] += (te(m.V[up, 2]) - te(z0)) * np.clip((m.V[up, 0] - o[0]) / (te(z0) - o[0]), 0, 1)
+        if slim:                                                                # after the lean: before it the top of the foot stood 1 mm proud of the rudder, a shelf that caught the light as a dotted line
+            f = slim_foot(F, bag.meshes[0][0], z0, float(q.xh_rudder[0]), p.pivot)
+            f.V[:, 1] -= np.sign(f.V[:, 1]) * np.minimum(0.0004 * np.clip((f.V[:, 2] - z0) / (f.V[:, 2].max() - z0), 0, 1), np.abs(f.V[:, 1]))
+            top = f.V[f.V[:, 2] > f.V[:, 2].max() - 1e-6]
+            bag.meshes[:2] = [(f, bag.meshes[0][1]), (planar_cap(top[:-1] if np.linalg.norm(top[0] - top[-1]) < 1e-6 else top, (0, 0, 1.0)), bag.meshes[1][1])]
+        for m, _ in bag.meshes if sharp else []:
+            m.V[np.abs(m.V[:, 1]) < sharp, 1] = 0.0
         behind = lambda V: V[:, 0] - o[0] - (V[:, 2] - o[2]) * a[0] / a[2]                          # metres behind the hinge line
         for i, (m, mt) in enumerate(p.meshes if nose else []):
             if behind(m.V).max() < 0.06:
