@@ -116,6 +116,18 @@ The card of the app says that the 182T is drawn.
 | Track 2.743 m (9 ft 0 in) | outer edges of the tyres; 2.642 m between the centres |
 | Tailplane, fore and aft: the plan view of P7 has it about 0.10 m further forward than its side view | the side view is followed: P13 agrees with it |
 | Propeller arm -47.5 in (P7 item 61-01, blades, hub and all) against a blade axis drawn about 2.5 in further forward | the drawn place, with P13 |
+| Wing, fore and aft: it stands 7 to 8 cm further aft than in the plan view of P7 | the printed station of the leading edge of the mean chord is followed; that view also contradicts the side view of the same source |
+
+How far the drawn lines stay off the views of P7, measured on the finished model:
+
+| lines | distance |
+|---|---|
+| hull, side view | 1 to 2 cm; about 2 cm at the front end of the cowl's top, about 3 cm under the cowl just ahead of the firewall, about 4 cm at the rounded lower end of the tail cone (the keel line lies inside the view) |
+| doors, windows, dorsal fin, fin and rudder, side view | within about 1 to 2 cm |
+| wing and tailplane, front view | 3 to 4 cm higher than drawn |
+| wing, plan view | 7 to 8 cm further aft, see above |
+| tailplane, plan view | 9 to 11 cm further aft, see above |
+| wheel fairings | higher than drawn: the legs of the model are loaded |
 
 ## 9. Privacy
 
