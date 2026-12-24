@@ -1,0 +1,34 @@
+name: Clouds refresh
+# Makes new cloud and rain files every 15 minutes until 6 PM Eastern on Dec 24, 2026, then ends for good.
+on:
+  push:
+    branches: [clouds-job]
+permissions:
+  contents: write
+concurrency:
+  group: clouds
+  cancel-in-progress: true
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy pillow requests
+      - run: bash loop.sh
+        env:
+          TOKEN: ${{ github.token }}
+          MAX_SECONDS: 19000
+  # one job may run 6 hours at most, so a second one takes over
+  second:
+    needs: first
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy pillow requests
+      - run: bash loop.sh
+        env:
+          TOKEN: ${{ github.token }}
+          MAX_SECONDS: 19000
