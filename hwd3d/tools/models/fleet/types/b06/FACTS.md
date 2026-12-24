@@ -7,8 +7,11 @@ which has not (longer cabin, larger rotor, end plates on the stabiliser): it is 
 - Everything is given in parked axes: x = metres behind the nose tip (the pitot tube stands ahead of it), y = butt line (+ starboard), z = metres above the ground.
 - The tables of `params.py` that are tagged inf are drawn, not read, in the way described in `types/r44/FACTS.md`: control lines from power laws and straight slopes with parabolic blends, outlines from straight sides with
   corner radii, places of fittings by eye rounded to 5 mm (thicknesses, small radii, clearances and the profile of the pylon rim are chosen finer). Printed dimensions come first where there are any: the scan of S1 is not to one scale (2 % in length, 2 cm in height).
+- Body, boom, windshield, chin windows and top of the cowl hang on printed figures or on each other (`params.py`, BODY, BOOM, COWL, SHIELD). Nose tip: two fifths of the printed cabin height above the printed belly clearance. Foot of the
+  windshield: where the curve of the nose meets a line of 45 deg. Boom: lines through the printed station of the stabiliser with slopes in half degrees; it joins the cabin where its lower line meets the rising belly, and the roof runs into its upper line.
+  Rear edge of the windshield: crosses our own belt line 0.80 m ahead of the post between the doors. Chin windows: upper edge from the nose tip, rear edge with the windshield edge's lean the other way. Top of the cowl: one line over the mast, a second from a round station.
 - Doors, windows and fins are a construction from printed figures and design rules (`params.py`, DOORS and FINS). Doors: the printed opening height between one head line and one sill, the printed width of the aft opening, one lean
-  of 76 deg for the posts behind the front door, whose front edge is parallel to the windshield's rear edge; the baggage opening as printed. Windows: the sides of their door moved in by one margin of 80 mm, below them one belt
+  of 76 deg for the posts behind the front door, whose front edge is parallel to the windshield's rear edge; the baggage door with the two printed sizes. Windows: the sides of their door moved in by one margin of 80 mm, below them one belt
   line for both doors. Fins: tip and foot at the printed heights, one chord law (0.53 m at the joint, 0.34 m at both tips), one sweep above and one below. Chosen, not printed: slopes, margins, chords, corner radii and the
   places along the body; they were first estimated on the views of S1 and on P1 and then rounded to 5 mm and half degrees or coarser.
   The measured outline, the drawings and the photographs stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)).
@@ -38,9 +41,13 @@ S1 prints feet to one decimal, without words beside most of the figures; they ar
 | Cabin width | "Width: 1.32 m", T2 | obs |
 | Cabin roof to belly | "4.3" ft, S1; belly above the ground "1.0" ft (DIM A) | obs |
 | Skids | "6.4" ft wide outside (DIM C), "8.3" ft long (DIM B), beginning "3.7" ft behind the nose; cross tubes "6.0" and "10.5" ft behind the nose, S1. T1 prints a width of 1.92 m, 3 cm less | obs; 1.88 m between the tube centres inf |
-| Doors | openings "3.4" ft high, the aft one "3.0" ft wide; baggage opening "1.8" by "3.1" ft, S1 | obs |
+| Doors | openings "3.4" ft high, the aft one "3.0" ft wide; "1.8" by "3.1" ft are printed as height and length of the baggage compartment, S1 | obs; that the baggage door has these two sizes is inf |
 | Fins | "6.5" ft from tip to tip, S1: drawn so, the foot of the lower fin 0.549 m above the ground; the tail skid under it "1.6" ft above the ground; the fin and the skid close with the 8.3 ft within 6 cm; the fin is "offset 4° to the right to unload the tail rotor" (W1, 206A) | obs; the side of the boom (starboard) S1, P1 |
 | Stabiliser | leading edge "21.4", half span "3.2" and chord "1.5" ft, S1 | obs; the scan draws the half span shorter than the figure: the figure is used |
+
+How far the drawn outlines lie from the views of S1 (measured by a second reader on the state before the last redrawing of the places named at the top, which moved the windshield's rear edge with the front edge of the front door and its window
+by 2 cm, the front upper corner of the chin windows by up to about 2.5 cm and everything else by at most 1.5 cm): nose, roof, belly, cowl and boom 1 to 2 cm; doors and windows 2 to 5 cm; baggage door 1 to 3 cm; fins 3 to 5 cm fore and aft. Foot of the lower fin and tail skid lie 8 to 13 cm lower than drawn there,
+because S1 draws both higher than its own printed heights, and the printed heights are followed. Plan view: hull within 2 cm at the sides, stabiliser 15 to 20 cm wider a side, because the printed half span is used.
 
 ## 3. Rotors
 
