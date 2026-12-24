@@ -630,7 +630,7 @@ def make_tail(P, ctx, b):
     q = P.tail
     pf = wing.Planform(q.fin, [(z, naca4c(0, 0, t)) for z, t in q.t_fin], axis="z")
     F = tail.fin(pf, body=b, tip=None, fairing=dict(foot=float(q.root[0]), height=float(q.root[1])))
-    rud = rudder(F, q, float(q.rudder_slot), back=0.016, sharp=0.0006)
+    rud = rudder(F, q, float(q.rudder_slot), back=0.016, sharp=0.0006, nose="seal")
     z0, z1, xt = q.rudder_tab
     F.tab(rud, z0, z1, xt, gearing=0.0, range=q.rudder_tab_range)
     # the bullet: its nose is fixed on the fin, the rest rides with the tailplane; a gap between them
@@ -666,10 +666,10 @@ def tip_ledge(H, xn, up=0.004):
     return b
 
 
-def rudder(F, q, slot=0.008, back=0.0, sharp=0.0):
+def rudder(F, q, slot=0.008, back=0.0, sharp=0.0, nose=None):
     """tail.rudder() with a foot, for a rudder with a wide open gap `slot` ahead of it; back = the lips of the fin end this much (m) farther ahead of the hinge than plain() sets them (a rudder with a
-    large swing: its flat side rises from under them); sharp = the two sides of the foot meet in one line where they come nearer than this (m) to the middle plane (its rear edge was an open slit).
-    -> Part rudder"""
+    large swing: its flat side rises from under them); sharp = the two sides of the foot meet in one line where they come nearer than this (m) to the middle plane (its rear edge was an open slit);
+    nose = material of the round nose inside the slot (painted, the sun drew the slot as a bright line: the shadow's grid is too wide for it).  -> Part rudder"""
     z0, z1 = (float(v) for v in q.z_rudder)
     p = F.plain(z0, z1, tuple(q.xh_rudder), kind="rudder", range=q.rudder_range, gap=float(q.rudder_gap), slot=slot, root_open=True)
     m = F._record(p)
@@ -680,6 +680,10 @@ def rudder(F, q, slot=0.008, back=0.0, sharp=0.0):
         bag = tail._foot(F, z0, wing.law(tuple(q.xh_rudder), z0, z1), [tuple(r) for r in q.rudder_foot], float(q.rudder_gap))
         for m, _ in bag.meshes if sharp else []:
             m.V[np.abs(m.V[:, 1]) < sharp, 1] = 0.0
+        o, a = p.pivot["origin"], p.pivot["axis"]
+        for i, (m, mt) in enumerate(p.meshes if nose else []):
+            if (m.V[:, 0] - o[0] - (m.V[:, 2] - o[2]) * a[0] / a[2]).max() < 0.06:
+                p.meshes[i] = (m, nose)
         return bag
     F._late.append(lambda: p.take(foot()))
     return p

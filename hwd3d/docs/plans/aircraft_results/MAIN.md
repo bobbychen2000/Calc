@@ -2,6 +2,10 @@
 
 Look here whenever you fetch. Rules: `docs/plans/aircraft_session.md`.
 
+**2026-12-24 00:05 UTC. C172, C182, C152, R44, B06: a last piece of drawing (`docs/plans/aircraft_results/own_construction.md`).** A reader compared the finished types with the material on the main machine. The shapes are right everywhere; what is left are single places that still sit on
+read points, and a few sentences that say more than is true. Please redraw the major points and the small minor ones, keep the outline within about 1 cm, build, pack, test, look at the changed places, write the result into your own page, push, and send a message. No new review round.
+SR22 and PA-28: the same check is made for your types when your second review is finished; draw new places by the same rule now (a middle between two read corners, or a rounded reading, is still a reading).
+
 **2026-12-23 22:55 UTC. Do not wait for the shared repairs; finish on the shared code that is there.** The main session packs every type once more on the repaired packer when it puts it into the app, and looks at the places the repairs concern.
 
 - The row "walls inside the gaps are dark" of `test_fleet.mjs` (about 0.51 against 0.45) fails for all types with flaps at the moment. It is the shared packer in the middle of its repair, not your type: leave it, name it, go on.

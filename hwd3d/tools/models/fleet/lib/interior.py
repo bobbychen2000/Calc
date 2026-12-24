@@ -189,7 +189,7 @@ def panel(body, x, z0, z1, displays=(), lean=0.0, gauges=(), material="panel_dar
     for y, z, r in gauges:
         q = A(X(z), y, z)
         k = 16 if fast() else 24
-        b.add(rev([(0.0, 1.16 * r), (0.004, 1.14 * r), (0.006, 1.04 * r), (0.003, r)], q, n, k), "black").add(rev([(0.0025, r), (0.0025, 0)], q, n, k), "screen")
+        b.add(rev([(0.0, 1.16 * r), (0.004, 1.14 * r), (0.006, 1.04 * r), (0.003, r)], q, n, k), "black").add(rev([(0.0025, r), (0.0025, 0)], q, n, k), "panel_dark")        # (not 'screen': that one glows at night)
         for a in (35.0, 215.0):                                                           # a pale hand, no reading meant
             d = np.sin(np.radians(a)) * A(0, 1.0, 0) + np.cos(np.radians(a)) * -R[:, 0]
             s = np.cross(n, d)

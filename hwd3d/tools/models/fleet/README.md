@@ -232,13 +232,14 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 |---|---|
 | `pack/levels.mjs` `gapWalls` | the underside of a raised spoiler and the floor of its recess were baked at rest, face to face, and came out black. They now get at most 112 / 255 and 140 / 255 of the light and keep their normals; the edges round the lid stay dark as in any gap. 112 / 255 is 0.439 and the test row "walls inside the gaps are dark" allows 0.45: both jets pass it at 0.439, so this number leaves no room; the recess floor (0.549) lies in the tenth of the area that the row lets off |
 
-**E55P, 2026-12-23, evening** (nothing here changes what a single or a helicopter builds or packs)
+**E55P, 2026-12-23, evening** (nothing here changes what a single or a helicopter builds; of the packs only the last line does)
 
 | file | change |
 |---|---|
 | `params.py` `BUDGETS`, `test_fleet.mjs`, design 4.3 / 4.4 | higher limits for jets (`docs/PLAN.md` OD15): L0 330,000 with 20,000 of cabin, L1 110,000, L2 14,000, S0 24,000, file 3.5 MB; the ramp row counts 20 of a jet type (1 / 3 / 7 / 9 per level), 60 of the others |
 | `nacelle.py` | a scoop has inside walls between its mouth and its dark end (one saw the back of its cover). Types with an engine only: E55P, GLF4 |
 | `pack/levels.mjs` | a tyre pressed in by more than 16 mm keeps its round shape for the air in L2 too (parts `tyre_*`, `tyre_*_air`); before, L2 drew it flat in flight, 23 mm off on the E55P. All singles are pressed in by 10 to 15 mm: their packs do not change |
+| `pack/levels.mjs` `upright` | L0 of **every** type: where a thin edge collapsed, a corner of the skin could keep the normal of the edge's own face, and a triangle as large as a hand at the end of a flap's lip mirrored the blue sky (E55P, seen from below). Triangles with a corner normal more than 72 degrees off get the normals of the original again, as all of L1 does; shape and triangle count stay as they are. The number is `L0_relit` in the meta. What was packed before 23:55 is not wrong otherwise: pack it again when it is packed anyway |
 
 **GLF4, 2026-12-23, evening** (every line is optional or starts only beyond a type's limit: nothing here changes what another type builds or packs)
 
@@ -255,11 +256,13 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | file | change | types | what a type has to do |
 |---|---|---|---|
 | `pack/levels.mjs` `gapWalls` | the walls inside gaps keep the normals of the geometry. They were turned 45 degrees toward the ground to keep the sun out, and from behind and above the end wall of a lowered flap and the front of a hanging elevator's horn were pure black. The gap is dark through the baked light (0.20-0.30; 0.35-0.45 for walls that a flap setting or the parked elevators show) and through the sun's shadow, which the renderer now finds close to what casts it. **New in the file:** the second light channel of the outer walls is the share of the sun that gets there: 0 inside the gaps, 255 elsewhere (rivet strips and the cabin as before). `js/aircraft/detailed.js` multiplies the sun by it in the instanced path; without that line the last third of the gap beside a thin trailing edge is a white line from below | all fixed-wing types | pack |
-| `test_fleet.mjs` `gaps` | first row: at most a tenth of the gap walls (the upper side of a flap's nose left out) may let in more than half of the sun (channel 1). Second row: every wall that a flap setting or the parked elevators show is shaded within 15 degrees of the way it faces (5 % let off) | all fixed-wing types | fails on packs made before this change |
+| `test_fleet.mjs` `gaps` | first row: at most a tenth of the gap walls (the upper side of a flap's nose and the underside of a spoiler left out) may let in more than half of the sun (channel 1). Second row: every wall that a flap setting or the parked elevators show is shaded within 15 degrees of the way it faces (5 % let off) | all fixed-wing types | fails on packs made before this change |
 | `pack/levels.mjs` `gapWalls` | the dark of a gap ends within 3 cm on the fixed skins; long thin triangles drew it out as bars of 10 cm beside the elevators. What is left on the SR22 (one faint bar a side) is not the packer's: points of the hull that lie hidden under the fin, dark as they should be, 8 cm from the next open ones. More points on that skin cure it, in the type | sr22 (seen), all types with a tail on the hull | pack |
 | `pack/levels.mjs` `reseat` | rivet strips and panel lines take normal and light of the skin under them. With their own (up to 39 of 255 darker, on the tail cone up to 16 degrees off) they were paler ribbons in a highlight and grey dashes in the shade | all types with rivets | pack |
 | `interior.py` `glareshield` | the hood is a closed pad (`t=0.011`) with a closed roll along its rear edge (radius half of `lip`, 12 to 18 mm) and closed ends. It was one open sheet, and the simplifier tore its lip into teeth. Outline, place and arguments as before | all with a glareshield | build |
 | `prop.py` `cowling` | `engine=True` draws a flat engine now: barrels across, fins as upright plates; the old picture is `engine='inline'`. The joint between upper and lower cowl runs up to the joint of the nose bowl (it stopped 1 to 2 cm short with `front_line=`) | c172, c182, c152, sr22, p28a | build |
+| `prop.py` `cowling(front_line=)`, new `details.seam_across` | the joint between upper and lower cowl is one strip from the bowl on to the body. It was two end to end, and as the renderer fades every line out at its ends, it had a hole of 1 to 3 cm there | c172, c182, c152 | build |
+| `interior.py` `panel(gauges=)` | the faces of round instruments are `panel_dark`. They were `screen`, which the app lights up as a glass display, at night too. `displays=` keep `screen` | b06, p28a (c152 had `.repainted(screen="panel_dark")`, which now does nothing) | build |
 | `tail.py` `rudder(foot_half=)` | half width of the foot at its front edge, a number or `[(z, half width)]`: it continues the tail cone flush and tapers straight to its rear edge. Let the rows come back to the rudder's own half width at `z_rudder[0]`; check the elevators at full rudder with `movers_clear` | c152, c172, sr22 if wanted | optional |
 | `tail.py`, `wing.py` `horn=dict(s=, x=, slant=)` | metres by which the inner edge of a horn lies further outboard at its front than at the hinge: the Z of a Cessna's rudder. The slot keeps its width; a ledge taken with `F.take` before `F.build()` follows | c152, c172, c182 if wanted | optional |
 | `gear.py` `flange=` | height of the rim's flange (m) in `tyre`, `wheel`, `wheel_set`, `oleo_nose`, `castor_nose`; the side wall of the tyre goes down inside it. None: `flange_h()` as before | c152 (bare wheels) | optional |
@@ -537,6 +540,7 @@ bolt_circle(c, axis, s, r, n, rad=0.005, h=0.005, phase=0.5)
 drop(surface_, pts, view=None, side=1, it=12)
 strip_on(surface_, polyline, w, lift, closed=False, step=0.02)
 seam(surface, polyline, w=0.0034, lift=0.0006, closed=False, step=0.02, material='seam')
+seam_across(first, then, w=0.0034, lift=0.0006, step=0.02, material='seam')
 outline_seam(surface, outline, view, side=1, **kw)
 rivets(surface, polyline, axis='x', w=0.008, lift=0.0003, step=0.05)
 screws(p, n, r=0.004, material='steel_dark')
