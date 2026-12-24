@@ -155,9 +155,13 @@ def make_body(P, ctx):
     rim_, deep = b.section(x, t), b.section(x - 0.078, t)                                               # the shell is open behind for 8 cm: the round nose of the rudder's foot turns inside it
     m = 0.5 * (deep.max(0) + deep.min(0))
     deep = m + (deep - m) * [1.0, 0.95, 0.985]
-    wall_ = details.surface(np.stack([np.vstack([rim_, rim_[:1]]), np.vstack([deep, deep[:1]])]))
+    near = b.section(x - 0.015, t)                                                                      # 2.5 mm inside the skin from 15 mm on, so that it stays there in the coarser levels
+    c = 0.5 * (near.max(0) + near.min(0))
+    near = c + (near - c) * (1 - 0.0025 / np.maximum(0.5 * np.ptp(near, axis=0), 0.01) * [0, 1, 1])
+    wall_ = details.surface(np.stack([np.vstack([q_, q_[:1]]) for q_ in (rim_, near, deep)]))
     wall_ = wall_ if np.sum(wall_.N * (m - wall_.V)) > 0 else wall_.flipped()
-    wall_ = Mesh(wall_.V, wall_.F[pocket(wall_.V[wall_.F].mean(1), 0.004) > 0], wall_.N)
+    mid = wall_.V[wall_.F].mean(1)
+    wall_ = Mesh(wall_.V, wall_.F[np.maximum(np.abs(mid[:, 1]) - 0.064, 2.62 - mid[:, 2]) > 0], wall_.N)
     fus.add(wall_, "black").add(planar_cap(deep, (np.sin(d), 0.0, -np.cos(d))), "black")
     pane = Bag()
     for m, mt in glazing.glaze(b, ws, cut_["windshield"]).meshes:                                          # the valley between deck and dome turns under the black border
