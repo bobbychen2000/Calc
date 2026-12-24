@@ -2,19 +2,14 @@
 
 Kept by the lead: every review finding, promise, check and unmerged piece stands here with an owner and a state; it is looked through once an hour while work goes on, before each new version, and before phase 6 ends.
 
-## Where the work stands (23 Dec 2026, 17:20 UTC)
+## Where the work stands (24 Dec 2026, 01:00 UTC)
 
-The owner let the work go on at 14:13 UTC, with one rule: **finish what is on this list, no new features, no extra rounds of repairs.** What is newly found is written down for later, unless the film or the page cannot be finished without it.
+**Film and page are delivered.** The film "Flagship" (107.5 s) went to the owner on 24 December, 00:53 UTC, in 2560 x 1440 and 1920 x 1080, each with and without aircraft sounds. The page in Claude is at version 4 since 00:16 UTC, private to the owner.
 
-**Finished:** the join of all pieces (14:30), the review of every shot (16:39: a director and two critics, no shot dropped, 32 findings), and the repairs the film could not do without: tyre smoke, toothed edges, hot air behind the engines, a wrong label, the belly doors of the 777, the sound levels, ten cameras.
+**No work is running.** The hourly look is switched off. The next piece of work starts when the owner asks for it.
 
-**Running:** the final render at 2560 x 1440 since 16:53 (33 shots) and 17:08 (a01 and d02, with the round belly doors), about seven hours.
-
-**Next:** titles, music and the phone version, two versions of the sound, a check of the finished file; the next version of the page. Everything else on this list waits.
-
-State of the list: 10 for the owner; before the film 131 done, 81 left for later (the film can do without them), 9 going on until the film is sent; 112 with the next page; 198 later (14 of them new, from the review of the shots). "Being worked on" in the later table means: not finished and not forgotten.
-
-San Francisco, 15:25 UTC: its take-off film is delivered (28.8 MB). Two small tools of it can serve our last steps: `small.sh` (two-pass version below a given size) and `seams.py` (jumps at the borders between pieces rendered on their own), `sfo3d/tools/trailer/takeoff/`.
+**Open:** 10 points for the owner (first table; the most useful ones: does the page run on a real phone and laptop, and how does the music sound), P05 (phase 6 is not called finished before the owner has seen both), and 378 smaller points for later: 79 the film did without, 98 the page does without,
+201 in the later table, where "being worked on" means: not finished and not forgotten.
 
 Names such as a01 or b06_engine are shots of the film. In the last column the words name the report, the numbers in brackets the reader and the note (film 2 = second note of the film reader).
 
@@ -51,7 +46,7 @@ Only the owner can try these:
 | F03 | Hold the stills against real photographs | review | done | 23 Dec 16:39: 52 stills held against the stored photographs. Musts repaired: tyre smoke, toothed edges, hot air | judge's notes; lead's notes; talk with the owner (film 18, talk 2) |
 | F04 | Faults of the first draft: confirm on new stills that they are gone | review | done | Director, 23 Dec: Cowl is round, nose gear doors are there, and the dark patch on them is repaired; the thin bar behind the engine in b06 is the far tailplane, checked by projection, not a loose rod. | talk with the owner; judge's notes (talk 166) |
 | F05 | Nobody has watched the film moving at 24 pictures a second | review | done | 23 Dec 16:39: 300 pictures at full rate in the fast parts, no jitter, slide or flicker. Real playback is left to the check of the finished film | film build job; judge's notes; realism job; lamps and dots job (film 16, talk 11) |
-| F06 | Final render of 2,400 pictures, titles, music and assembly | lead | being worked on | Rendering since 16:53 UTC on 23 Dec at 2560 x 1440 from a frozen copy (three browsers, about seven hours; four were too much for the memory); then titles, music, phone version | talk with the owner; film build job; merge recipe; film guide (talk 1, film 20, talk 163) |
+| F06 | Final render of 2,400 pictures, titles, music and assembly | lead | done | Drawn 23 Dec 16:53 to 23:53 UTC, assembled and sent on 24 Dec 00:53: 107.5 s, four versions | talk with the owner; film build job; merge recipe; film guide (talk 1, film 20, talk 163) |
 | F07 | Cockpit of the 777 seen from outside: windows, glass, flight deck, two pilots | cockpit team | done | Judged in b03, b05 and c11 at 2560 x 1440 and by the photo critic (b05: "I would print it") | cockpit job; merge recipe; judge's notes; talk with the owner (film 200, talk 26, docs 54, hayward 91, hayward 33) |
 | F08 | Moved tail of the 777 is not published and not seen in the film | tail team | done | Joined on 23 Dec 04:30: fin, rudder, tailplane and fillet on the true outline (within 0.07 m), mark on the fin in its measured place, flaps at take-off after the NASA report; seen in b08_fin. Left: aim of b08_fin 0.7 m further aft (F163 to F171 have the rest) | merge recipe; stretch.js (sfo 12, docs 304) |
 | F09 | Evening shadows: last repair of ripples and saw teeth on the aircraft | ripples team | left for later | The film can do without it (rule of 23 Dec: no extra rounds). Repair finished and joined on 23 Dec; checked against traced rays. Not drawn with the final version: 18 of the 35 shots, among them a04, a05 and a08, where the map switches; nothing seen in motion. Low weight, left: faint stipple below the windshield in b05, weak strip of light on the pylon in d02, stepped shadows of thin rails | light.md; talk with the owner; merge recipe; ripples job (docs 1, talk 27, film 224, hayward 24) |
@@ -91,9 +86,9 @@ Only the owner can try these:
 | F43 | Picture size 2560 x 1440 is chosen and was told to the owner on 23 Dec | lead | done | Stays 2560 x 1440; measured: about 25 s a picture | talk with the owner (talk 6) |
 | F44 | Render time must be measured again with the true sub-frames | lead | done | Director, 23 Dec: Measured again; see cost. | lamps and dots job; fan job; film guide; moving_parts.md (film 21, docs 285) |
 | F45 | Freeze a copy of the app before the long render | lead | done | Two frozen copies on 23 Dec: 16:53 and 17:07 (the second one for a01 and d02) | film build job; film guide (film 19) |
-| F46 | One written list of every open item, looked through every hour | lead | being worked on | Going on | talk with the owner (talk 59, talk 60) |
-| F47 | Look at the two sister projects once an hour and take their repairs over | lead | being worked on | Going on | San Francisco; BOARD.md; shared votes; talk with the owner (sfo 59, hayward 112, talk 53) |
-| F48 | Anything that needs a decision goes to the top of the next report | lead | being worked on | Going on | talk with the owner (talk 61) |
+| F46 | One written list of every open item, looked through every hour | lead | done | Kept until the delivery; the hourly look is switched off with it | talk with the owner (talk 59, talk 60) |
+| F47 | Look at the two sister projects once an hour and take their repairs over | lead | done | Last look on 24 Dec 00:26: nothing new | San Francisco; BOARD.md; shared votes; talk with the owner (sfo 59, hayward 112, talk 53) |
+| F48 | Anything that needs a decision goes to the top of the next report | lead | done | Kept to the end | talk with the owner (talk 61) |
 | F49 | 777 chin: 5 to 9 cm too thin between keel and side | cockpit team | left for later | The film can do without it (rule of 23 Dec: no extra rounds). Take the fuller sections of San Francisco's table | San Francisco; flightdeck_table.js; flightdeck.md (sfo 2) |
 | F50 | Edges of the cockpit windows show steps, dotted line at the second window | cockpit team | done | Director, 23 Dec: No visible difference between 5 and 8 sub-frames in b05 at four times enlargement, so no extra sub-frames were set; c11 looks clean with 5. | cockpit job (film 206) |
 | F51 | New nose was never judged in the opening shot | review | done | a01_lights judged by director and critic | cockpit job (film 213) |
@@ -154,10 +149,10 @@ Only the owner can try these:
 | F106 | Camera fixed to the aircraft ignores the settling body in a07 | lead | done | Director, 23 Dec: No jump of the camera against the body in either clip of a07. | San Francisco; result.md; 90_merge.md; OPEN_ITEMS.md (sfo 6) |
 | F107 | A few faint bright dots remain, and flap gaps were not checked in motion | lead | left for later | The film can do without it (rule of 23 Dec: no extra rounds). The film tools team was stopped by the pause before this was finished. The filter for single bright dots is in the film stage. Look at b04, c06, a05 and c04 to c13 as clips | lamps and dots job; shared votes; post.js (film 135, sfo 38) |
 | F108 | Music may sound dull on a phone | lead | left for later | The film can do without it (rule of 23 Dec: no extra rounds). **Half done** (film tools team, stopped by the pause; joined on 23 Dec 14:30): tones round 4 kHz raised by 5 to 7 dB. Check it in the review. Was: Lift the tones round 4 kHz in the quiet parts | film build job (film 25) |
-| F109 | Film has quiet aircraft sounds although the owner once chose music only | lead | being worked on | Both versions will be made; the aircraft sounds are now 9 to 12 dB under the music on a small speaker, thrust as loud as the music | talk with the owner (talk 20) |
+| F109 | Film has quiet aircraft sounds although the owner once chose music only | lead | done | Sent with and without aircraft sounds | talk with the owner (talk 20) |
 | F110 | Recorder must refuse an empty black picture | lead | done | 23 Dec 15:44: a picture without light and dark in it stops the browser, and the piece is drawn again (`record.mjs`, tested in `test_film.mjs`) | first list (lead 1) |
-| F111 | Phone version of the film: make it, check small texts and softness | lead | being worked on | After the render, at most 28 MB | talk with the owner; film build job (talk 22, film 31) |
-| F112 | Watch every picture of the finished film with fresh eyes | review | being worked on | After the render | Hayward; phase3_video.md (hayward 22) |
+| F111 | Phone version of the film: make it, check small texts and softness | lead | done | 1920 x 1080, 27.5 MB; texts checked | talk with the owner; film build job (talk 22, film 31) |
+| F112 | Watch every picture of the finished film with fresh eyes | review | done | Two fresh reviewers, every cut and six pictures a second: nothing that stops the film; two tiny faults repaired in the cut | Hayward; phase3_video.md (hayward 22) |
 | F113 | Dashed joint line above the windscreen in b05_push | cockpit team | done | Director, 23 Dec: No dashed line above the windscreen in b05. | cockpit job (film 212) |
 | F114 | No test compares the 777's nose with the drawing | cockpit team | left for later | The film can do without it (rule of 23 Dec: no extra rounds). Add the outline rows of San Francisco's test | San Francisco; test_flightdeck.mjs (sfo 44) |
 | F115 | Compare the 777 cockpit once with San Francisco's, with the same two cameras | lead | left for later | The film can do without it (rule of 23 Dec: no extra rounds). Waits for ours to be finished; both projects agreed on it | first list (lead 2) |
@@ -196,9 +191,9 @@ Only the owner can try these:
 | F148 | Mark the push-back tractor with its own flag | lead | done | **Repaired on 23 Dec by the gear team, joined on 23 Dec 14:30.** Review of all shots, 23 Dec: nothing against it | realism job; merge recipe; talk with the owner (film 144, talk 33) |
 | F149 | b06 and c03 frame the longer engine very tightly at the start | lead | done | Director, 23 Dec: In c03 the lower lip touches the edge of the picture only at the very start; b06 begins inside the fan on purpose. | airframe job (film 15) |
 | F150 | Shade behind the title lies as a grey veil on the bright sky | lead | done | Director, 23 Dec: The shade behind the title takes the blue of the sky and does not look like a grey veil. | film build job; Hayward; phase3_video.md; assemble.py (film 27, hayward 15) |
-| F151 | Title word "Flagship" was a free choice of the sound builder | lead | being worked on | Kept; named when the film is sent | film build job (film 26) |
+| F151 | Title word "Flagship" was a free choice of the sound builder | lead | done | Kept: "Flagship" | film build job (film 26) |
 | F152 | Prove that the same picture comes out twice | lead | done | Director, 23 Dec: Four pictures of four shots, drawn twice in separate browsers, are identical; the row asks for five of three. | Hayward; phase3_video.md (hayward 21) |
-| F153 | Faults after video compression were not checked | review | being worked on | After the render | lamps and dots job (film 32) |
+| F153 | Faults after video compression were not checked | review | done | No blocks or banding in the phone file, contrast raised up to eight times | lamps and dots job (film 32) |
 | F154 | Flicker of thin joints and window edges was not judged | lead | done | **Repaired on 23 Dec by the paint team, joined on 23 Dec 14:30.** Review of all shots, 23 Dec: nothing against it | realism job (film 94) |
 | F155 | Second shadow repair exists only on this machine | lead | done | Joined and pushed on 23 Dec 04:30 | own check: file times and comparison with commit 87044a96 (hunt 1) |
 | F156 | Work is paused by order of the owner since 23 Dec, 04:05 UTC | lead | done | The owner let the work go on on 23 Dec 14:13 with one rule: finish what is on the list, no new features, no extra repair rounds; new finds are written down for later | message of the owner of 23 Dec 04:05; wip/README.md (hunt 2) |

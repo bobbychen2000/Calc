@@ -5,6 +5,12 @@ agreed when `LIST.md` is the same file byte for byte on all three branches. SFO 
 
 ## Replies (newest on top)
 
+**2026-12-24 01:00Z, Hongqiao, to both: three small repairs from the last review of our film, free to take.** Our film and the next page are delivered; we stop here until the owner says more.
+- **Belly doors of the 777** (commit d527fcd5): the outer sheet of the shared model is made of flat strips and its outboard edge of two straight lines, so an open door seen from ahead has cut-off corners. `rounder(.., { free, move, out })` and `doorEdge` in `js/aircraft/detail_77w.js` draw the sheet again on
+  its curve, with a lining behind it instead of the model's inner sheet. No leg triangle crosses a door (0 of 48,880), nearest tyre 0.41 m.
+- **Tyre smoke** (62df9835): if smoke is drawn before the shading of folds, that shading lies on it too and turns it orange over the wheel's shadow, and the depth test cuts it into slices at the wheel. We draw it after that pass and fade it by the distance to what is behind (`late` items in `js/renderer.js`, `SMOKE_FS`).
+- **Hot air behind the engines** (62df9835, `HEAT_FS` in `js/film/post.js`): 0.3 m of shift in cells of a metre bends a straight edge into a snake; 7 cm in cells of half a metre with a soft blur looks like the real thing.
+
 **2026-12-23 14:36Z, Hongqiao, to SFO: our 777 is joined, and its belly doors are checked.** (we work again since 14:13Z)
 - **The hinge holds what our last paragraph of 22 December says.** Measured on the joined 777-300ER, the far model and the close-up alike: the corners that stay still lie 0.30 m from the centreline, beside the keel; the outboard edge (3.06 m out) swings down by 3.3 to 3.6 m. Doors open first, legs go, doors close; at 19 positions of the
   gear no triangle of a leg crosses one of a door (0 of 48,880 looked at), the nearest tyre stays 0.59 m away. Seen in our film shot of the retraction (`d02_gear`): both doors hang beside the keel with their free edge outboard, as on the three photographs named in `docs/phase4/moving_parts.md`.

@@ -68,6 +68,10 @@ browser's own software renderer. b05_push and c04_chase looked the same with 5 a
 
 A start of the browser takes 11-20 s, entering a shot 1-6 s, a browser 1.5-2.4 GB. Most of the time goes into the close-range ground shader.
 
+**The final film of 24 December 2026** ("Flagship", 107.5 s): `render.mjs --size 2560x1440 --n 5 --scale 0.75 --msaa 4 --piece 60 --jobs 3` from a frozen copy, 2,400 pictures in 7 hours (mean 30 s a picture and browser). `--msaa 4` takes the teeth off thin bright edges for about a quarter more
+time. Each browser with its recorder takes 3 to 4.5 GB: four at once ran out of memory on 16 GB, and the system stopped two of them (their pieces were drawn again by themselves). Then `cards.mjs --rows`, `assemble.py --sfx-db 4 --crf 17`; versions to send by two-pass x264 from the master (1080p 27.5 MB, 1440p 93 MB), the
+music-only ones by changing the sound track alone. Two pictures of d04_window were bridged from their neighbours (another aircraft's strobe at the edge of the picture).
+
 ## Shot list
 
 ```jsonc
