@@ -11,7 +11,7 @@ from scipy.interpolate import PchipInterpolator, RectBivariateSpline
 
 from lib import coarse, details, gear, glazing, interior, nacelle, tail, verify, wing
 from lib.assemble import both, new_part
-from lib.body import Body, cut, refine, tidy, unpinched, wall
+from lib.body import Body, cut, refine, tidy, unpinched, wall, welded
 from lib.kernel import Bag, Mesh, Opening, Outline, boundary_loops, grid_count, grid_step, grid_surface, naca4c, planar_cap, res, smin
 from lib.surf import Surf, rounded_and, unit
 
@@ -146,23 +146,20 @@ def to_crown(b, p, front=None):
 
 
 def slots_on(b, x, z, side, n, size, pitch, lift=0.0045, material="inlet_dark"):
-    """n upright slots (size = height, width) behind one another on the side of the body b, middle at (x, z): thin strips that follow the round skin 4.5 mm over it (level L1 moves the skin by up to 3 mm and swallowed them), the first and the last one shorter, so that the group is an oval.
-    -> Bag"""
-    t = np.linspace(-1, 1, 11)
+    """n upright slots (size = height, width) behind one another on the side of the body b, middle at (x, z), the first and the last one shorter, so that the group is an oval: thin dark lids that follow the round skin
+    4.5 mm over it (level L1 moves the skin by up to 3 mm and swallowed flatter ones), their edges turned down into it.  -> Bag"""
     h = 0.5 * size[0] - 0.5 * size[1]
-    zz = np.concatenate([[-0.5 * size[0], -h - 0.35 * size[1]], h * t, [h + 0.35 * size[1], 0.5 * size[0]]])
-    ww = 0.5 * size[1] * np.concatenate([[0.08, 0.72], np.ones(len(t)), [0.72, 0.08]])
+    zz = np.concatenate([[-0.5 * size[0], -h - 0.35 * size[1]], h * np.linspace(-1, 1, 5), [h + 0.35 * size[1], 0.5 * size[0]]])
+    ww = 0.5 * size[1] * np.concatenate([[0.08, 0.72], np.ones(5), [0.72, 0.08]])
     out = Bag()
     for i in range(n):
-        P, e = [], abs(2 * i / (n - 1) - 1)
-        for dz, w in zip(zz * (1 - 0.30 * max(e - 0.6, 0.0) / 0.4), ww):
-            row = []
-            for q in (-w, w):
-                p, k = b.on_side(x + (i - (n - 1) / 2) * pitch + q, z + dz, side)
-                row.append(p + lift * k)
-            P.append(row)
-        m = details.surface(np.array(P), False, (0, float(side), 0))
-        out.add(m, material).add(Mesh(m.V - 0.0004 * m.N, m.F, m.N).flipped(), material)            # with a back: from beside one looks under them
+        e = abs(2 * i / (n - 1) - 1)
+        P = np.array([[np.stack(b.on_side(x + (i - (n - 1) / 2) * pitch + q, z + dz, side)) for q in (-w, w)] for dz, w in zip(zz * (1 - 0.30 * max(e - 0.6, 0.0) / 0.4), ww)])        # [row, edge, point | normal, xyz]
+        top, low = P[:, :, 0] + lift * P[:, :, 1], P[:, :, 0] - 0.002 * P[:, :, 1]
+        out.add(details.surface(top, False, (0, float(side), 0)), material)
+        ring = lambda R: np.vstack([R[:, 0], R[::-1, 1], R[:1, 0]])
+        g = grid_surface(np.stack([ring(top), ring(low)], 1))
+        out.add(g if np.sum(g.N * (g.V - top.mean((0, 1)))) > 0 else g.flipped(), material)
     return out
 
 
@@ -432,9 +429,10 @@ def make_body(P, ctx):
     pc = b.skin([*deck, *cabin, band, *holes, *strips])
     fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m over the bullet and the tailplane [obs]"})
     fus.add(finer(b, tidy(pc["skin"], 0.005)), "livery_side").add(pc["frame"], "frame_metal").add(pc["seal_front"], "seal").add(pc["seal_rear"], "seal").add(b.reveal(pc["nose_bay"], 0.02), "gear_bay")
-    fus.add(rim_only(b.reveal(pc["main_bay"], 0.02), bay.sdf, 0.905), "gear_bay")              # (farther out the hull stands upright: there the rim, square to it, would hang in the open well)
+    rim = rim_only(b.reveal(pc["main_bay"], 0.02), bay.sdf, 0.965)
+    fus.add(rim, "gear_bay").take(backed(trimmed(rim, lambda m: np.abs(m.V[:, 1]) - 0.86)))
     hem = trimmed(fus.meshes[0][0], lambda m: np.minimum(np.minimum(0.008 - bay.sdf(m.V[:, 0], np.abs(m.V[:, 1])), np.abs(m.V[:, 1]) - 0.90), -lower(m.V)))
-    fus.add(Mesh(hem.V - 0.0005 * hem.N, hem.F, hem.N).flipped(), "gear_bay")                 # beside the root fairing the hull rises steeply between its cut edge and the well's wall 4 mm farther out: there its inside shows
+    fus.take(backed(hem, 0.0015))                                                            # beside the root fairing the hull rises steeply between its cut edge and the well's wall 4 mm farther out: there its inside shows
     shield = new_part("windshield").take(*(glazing.glaze(b, o, pc[o.name]) for o in deck))
     panes = new_part("cabin_windows").take(*(glazing.glaze(b, o, pc[o.name]) for o in cabin))
     lamps = [lamp_window(b, pc[f"lens_{t}"], s, P.lamps.heads) for t, s in (("R", 1), ("L", -1))]
@@ -608,6 +606,11 @@ def rim_only(m, sdf, wide=99.0):
     return trimmed(m, lambda q: np.minimum(sdf(q.V[:, 0], np.abs(q.V[:, 1])) + 0.006, wide - np.abs(q.V[:, 1])))
 
 
+def backed(m, t=0.0022, material="gear_bay"):
+    """The other side of a piece of loose wall, t metres behind it, and its rim: where skins meet in a corner level L1, exact to 1.5 mm, opens a crack through which one saw a wall from behind.  -> Bag"""
+    return Bag() if m is None or not m.nf else Bag([(Mesh(m.V - t * m.N, m.F, m.N).flipped(), material), (wall(m, t), material)])
+
+
 def meet_skin(well_, outline, skin, fair):
     """gear.well() ends on the smooth sum of hull and wing, which in the corner between them runs up to 17 mm below the true skins (its wall stuck out) and beside the root fairing above them (a crack stayed open).  Its wall
     and roof are drawn anew on a dense copy of the `outline`: the lower edge on the true skin, the lowest of hull and wing (`skin`, lower_skin() without rounding) and the root fairing `fair` (Mesh).  -> Bag"""
@@ -723,7 +726,10 @@ def make_wing(P, ctx, b):
     under = lambda q: np.minimum(np.minimum(0.035 - bay.sdf(q.V[:, 0], q.V[:, 1]), 1.10 - q.V[:, 1]), W.pf.h(np.abs(q.V[:, 1])) - 0.03 - q.V[:, 2])
     edge = [trimmed(m, under) for m, _ in W._fair_bag.meshes]                                    # its lower half beside the wheel's opening: one looks under that edge from inboard
     W.belly = lower_skin(b, W, box)
-    W.take(meet_skin(gear.well(W.belly, grow(bay, 0.004), float(P.gear.bay_deep)), grow(bay, 0.004), lower_skin(b, W, box, 1e-6), fair))
+    well_ = meet_skin(gear.well(W.belly, grow(bay, 0.004), float(P.gear.bay_deep)), grow(bay, 0.004), lower_skin(b, W, box, 1e-6), fair)
+    W.take(well_)
+    for m, _ in well_.meshes:                                                                    # the foot of its wall in the corner of hull, wing and fairing: three skins meet there within a few millimetres
+        W.take(backed(trimmed(m, lambda k: np.minimum(np.minimum(k.V[:, 1] - 0.86, 1.04 - k.V[:, 1]), W.belly.P(k.V[:, :2])[:, 2] + 0.09 - k.V[:, 2]))))
     W.take(Bag([(q, "gear_bay") for m in edge if m.nf for q in (Mesh(m.V - 0.0022 * m.N, m.F, m.N).flipped(), wall(m, 0.0022))]))       # 2 mm inside (L1 is exact to 1.5 mm), closed along the rim
     lines = W.seams(ribs=q.ribs, spars=q.spars)                                                # panel lines end where the tip piece begins: farther out they followed the edge aft in two kinks
     lines.meshes[:] = [(trimmed(m, lambda k: float(q.seams_to) - np.abs(k.V[:, 1])), mt) for m, mt in lines.meshes]
@@ -1199,9 +1205,11 @@ def make_gear(P, ctx, b, W):
     door.add(*shut_edges(door.meshes, 0.014))
     leg.add(details.rod(on_leg(q, T, float(q.brace[3])), brace_ends(q, att)[1] - [0.026, 0, 0], 0.016), "gear_leg")                                       # the pin beside the leg that the brace holds
     for m, mt in list(leg.meshes):                                                             # its collars are open rings: the lower one stands off the tapering leg, and with the gear half way one looked into it
-        for r in boundary_loops(m) if mt == "gear_leg" else []:
-            if len(r) >= 24:
-                leg.add(planar_cap(m.V[r], details.u1(m.V[r].mean(0) - m.V.mean(0))), mt)
+        w = welded(m) if mt == "gear_leg" and np.ptp(m.V[:, 2]) < 0.06 else None
+        r = boundary_loops(w) if w is not None else []
+        for k in r if len(r) == 2 else []:
+            c = w.V[k].mean(0)
+            leg.add(details.rev([(0.0, float(np.linalg.norm(w.V[k] - c, axis=1).mean())), (0.0, 0.0)], c, details.u1(c - w.V.mean(0)), 36), mt)
     K0, K1 = brace_ends(q, att)
     L = float(np.linalg.norm(K1 - K0)) + 0.0008                                                    # straight, a little over the dead centre
     br = gear.brace("main_R", "gear_main_R", K0, K1, float(q.brace[4]) * L, (1 - float(q.brace[4])) * L, axis, (0, 0, 1.0), r=0.015)
