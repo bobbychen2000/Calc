@@ -295,13 +295,14 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 
 Left as it is: the lower wall of a slanted horn (`slant=`) is a fan that cuts through the hollow side of the bend. The C152, the only type with a slanted horn, exchanges it with its own `rung_wall`; a second one has to take that function over.
 
-**Renderer, 2026-12-24** (rotors of helicopters: R-101, R-102; no type has to be packed again, packs made before are drawn the same way)
+**Renderer, 2026-12-24** (rotors of helicopters: R-101, R-102; far panes: R-108; no type has to be packed again, packs made before are drawn the same way)
 
 | file | change | what a type has to do |
 |---|---|---|
 | `js/aircraft/fleet.js` `rotorGeo`, programs `acrotor`, `acrotsh` | the blur of a running main or tail rotor hides what the blades hide in every direction, and shows their upper side from above, the lower one from below. Before, both sides were mixed to one grey (black above and white below on the 206B, the bright bands of the R44 with its black underside) and only the chord counted, so the main rotor was gone from level to 30 degrees above. A pale shadow of the main rotor lies on the ground | nothing. The blades are measured in the file: give each side its real colour (`bands=`, `under=` of `main_rotor`), it shows in flight now |
 | `js/aircraft/fleet.js` `speedOf` | the blur of a tail rotor follows its own speed: the main rotor's times `ratio` of its pivot | `ratio` has to be right |
 | propellers and fans of aeroplanes | not changed. Their discs mix the two sides of the blades too (white tip bands in front, black behind: grey from both sides) and are thinnest edge-on; the two film aircraft wear them | nothing |
+| `js/aircraft/detailed.js` id 38, `js/aircraft/models.js` `FLEET_LOOK` (R-108) | the opaque panes of L2 and L3 (`glass_far`) are lit by the surroundings alone, the same from every side, and mirror like glass. One colour for all types, set by the app: `glass_far` in `params.py` no longer reaches the app, it serves the check pictures of the tools | nothing; do not measure `glass_far` for a new type |
 
 What the pilot found, for the next types:
 
@@ -319,7 +320,7 @@ What the pilot found, for the next types:
   Straight sides, slopes, radii and arcs (helpers of `lib/params.py`) keep an outline clean where single points would make it wobble. Lay it on the drawing and state how far it stays off.
 - **Tyres**: the flattening follows from the printed pressure and the empty weight (`facts.json` `axle_main` of c172), not from half the rated load; about 12 mm on a light single, not 20.
 - **Windshields**: section exponents that dip and rise again under the pane make it hollow. Search for them with the water-line sections in view (`pane_bulges`); the drawn lower edge can be kept.
-- `glass_far` is set per type in `materials=` of `params.py`: render L1 and L2 at the switch and match the panes (c172: section 9 of its `FACTS.md`).
+- `glass_far` in `materials=` of `params.py` serves the check pictures of the tools only; the app has one colour for all types (R-108, `docs/phase3_models.md` 16.13).
 - Paint fittings with the zone they sit on (`livery_side`, `livery_plan`), not `slot_upper`: that is a white blob on a dark hull.
 - After the last source change build, pack and test once more: the meta file names the hash of every source.
 

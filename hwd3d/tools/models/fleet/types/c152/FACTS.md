@@ -123,4 +123,4 @@ Nothing here comes from a single aircraft: no registration, operator, serial num
 
 L2 and L3 have opaque panes (`glass_far`), whose colour is to be as light as the clear panes of L1 with the lit cabin behind them. Method: L1 and L2 drawn from 0.77 times the distance of their switch, from the front and
 from the rear quarter; the light (linear) of the pixels that lie inside a pane in both levels. With the C172's colour (0.088 / 0.089 / 0.090) the panes of L2 had 0.82 (front) and 0.77 (rear) of the light of L1: the cabin of the 152 has more glass and is lighter.
-The colour is therefore 0.110, by the slope found on the C172 (0.02 left 35 % of the light, 0.088 all of it).
+The colour is therefore 0.110, by the slope found on the C172 (0.02 left 35 % of the light, 0.088 all of it). Since 2026-12-24 the app draws these panes in one colour for all types, lit by the surroundings (`docs/phase3_models.md` 16.13); the value here serves the check pictures of the tools.

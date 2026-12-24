@@ -65,6 +65,36 @@ def flat(bag, axis, at, frames=True):
     return bag
 
 
+def stepped_well(bag, at, deep):
+    """A well of gear.well() whose roof lies only `deep` metres above its line behind station `at`: deep where the wheels lie, low under the floor of the flight deck where the leg stands.  One cavity, so that nothing
+    stands twice where the two depths meet; without the frames under the roof.  -> Bag"""
+    W_ = bag.meshes[0][0]
+    n = len(W_.V) // 3
+    foot, top = W_.V[:n], float(W_.V[2 * n:, 2].max())
+    drop = top - deep - float(foot[foot[:, 0] > at, 2].max())
+    cols = []                                                                                    # (foot point, height of the roof above it), round the opening; two columns where the line crosses the step
+    for a, c in zip(foot, np.roll(foot, -1, 0)):
+        cols.append((a, top if a[0] <= at else top - drop))
+        if (a[0] - at) * (c[0] - at) < 0:
+            m = a + (at - a[0]) / (c[0] - a[0]) * (c - a)
+            cols += [(m, top if q[0] <= at else top - drop) for q in (a, c)]
+    q, h = A([c[0] for c in cols]), A([c[1] for c in cols])
+    roof = np.c_[q[:, :2], h]
+    mid = q.mean(0)
+    d = np.roll(q, -1, 0) - np.roll(q, 1, 0)
+    nn = details.unit(np.cross(d, [0, 0, 1.0]))
+    nn = nn if np.sum(nn * (q - mid)) < 0 else -nn                                                # walls face into the well
+    out = Bag([(details._grid(A([q, 0.5 * (q + roof), roof]), A([nn, nn, nn])), "gear_bay")])
+    down = A([0, 0, -1.0])
+    for k in (h > top - 1e-6, h < top - 1e-6):
+        i = int(np.argmax(k & ~np.roll(k, 1)))                                                   # its part of the line begins and ends on the step
+        ring = np.roll(roof, -i, 0)[np.roll(k, -i)]
+        out.add(planar_cap(ring, down), "gear_bay")
+    e = roof[(h > top - 1e-6) & (np.abs(q[:, 0] - at) < 1e-6)]
+    low = e - [0, 0, drop]
+    return out.add(planar_cap(A([low[0], low[1], e[1], e[0]]), A([-1.0, 0, 0])), "gear_bay")
+
+
 def make_body(P, ctx):
     b = J.hull(P)
     ctx.body = b
@@ -82,10 +112,7 @@ def make_body(P, ctx):
         fus.add(pc[o.name], "exit_band")
     shield = new_part("windshield").take(*(glazing.glaze(b, o, pc[o.name]) for o in deck))
     panes = new_part("cabin_windows").take(*(glazing.glaze(b, o, pc[o.name]) for o in cabin))
-    x_, (fore_, aft_) = float(P.gear.nose_split) + 0.012, (float(v) for v in P.gear.nose_deep)           # deep where the wheels lie, low under the floor of the flight deck where the leg stands
-    y_ = float(np.abs(nose.pts[nose.pts[:, 0] > x_, 1]).max())
-    rear = np.where(nose.pts[:, 0] < x_, np.clip(nose.pts[:, 1], -y_, y_), nose.pts[:, 1])
-    fus.take(flat(gear.well(b, within(nose.pts, hi=(x_, 9.0)), fore_), 0, x_, False), flat(gear.well(b, within(np.stack([nose.pts[:, 0], rear], 1), lo=(x_, -9.0)), aft_), 0, x_), tail_lens(b, pc["tail_lens"], xl))
+    fus.take(stepped_well(gear.well(b, nose, float(P.gear.nose_deep[0])), float(P.gear.nose_split) + 0.012, float(P.gear.nose_deep[1])), tail_lens(b, pc["tail_lens"], xl))
     lines = new_part("details_lines", detail=True).take(skin_lines(P, b))
     return b, [*deck, *cabin], [fus, shield, panes, lines]
 
@@ -211,28 +238,44 @@ def winglet(pf, spec, rows, edge, cap=0.030, around=41):
 
 
 def lamp_recess(bay, r):
-    """The back wall of the landing lamp's bay lies along the swept leading edge, the lamp looks forward: its inboard half stood behind the wall.  Here the wall steps back round the lamp.  bay = Bag of
-    Wing.lamp_bay() with one lamp of radius r.  -> the Bag"""
+    """The back wall of the landing lamp's bay lies along the swept leading edge, the lamp looks forward: its inboard half stood behind the wall.  Here the wall has a round hole in front of the lamp and a tube
+    leads from it to the lamp's rim.  bay = Bag of Wing.lamp_bay() with one lamp of radius r.  -> the Bag"""
     c = next(m.V.mean(0) for m, mt in bay.meshes if mt.startswith("light"))
-    for i, (m, mt) in enumerate(bay.meshes):
-        if mt != "gloss_black":
-            continue
-        V, F, N = m.V, m.F, m.N
-        for _ in range(2):                                                                        # every edge halved, twice
-            E = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1)
-            e, k = np.unique(E, axis=0, return_inverse=True)
-            a, b_, c_ = len(V) + k.ravel().reshape(3, -1)
-            V, N = np.vstack([V, V[e].mean(1)]), np.vstack([N, details.unit(N[e].mean(1))])
-            F = np.concatenate([np.stack(t, 1) for t in ((F[:, 0], a, c_), (a, F[:, 1], b_), (c_, b_, F[:, 2]), (a, b_, c_))])
-        rim = cKDTree(V[np.concatenate(boundary_loops(Mesh(V, F, N)))])
-        R, d = 1.28 * r + 0.016, V[:, 1:] - c[1:]
-        rho = np.linalg.norm(d, axis=1)
-        free, on_ = np.clip(rim.query(V)[0] / 0.012, 0, 1), np.abs(rho - R) < 0.0065                 # the nearest points onto the circle, all inside it back behind the lamp's rim
-        V = V + np.where(on_ & (free > 0.99), 1.0, 0.0)[:, None] * np.c_[0 * rho, (R / np.maximum(rho, 1e-6) - 1)[:, None] * d]
-        back = np.where((rho < R) & ~on_, np.maximum(c[0] + 0.014 - V[:, 0], 0.0), 0.0) * free
-        g = Mesh(V + back[:, None] * [1.0, 0, 0], F, N).compute_normals()
-        bay.meshes[i] = (g, mt)
-    return bay
+    i = next(k for k, (_, mt) in enumerate(bay.meshes) if mt == "gloss_black")
+    m = bay.meshes[i][0]
+    R = 1.28 * r + 0.006
+    away = lambda V: np.linalg.norm(V[:, 1:] - c[1:], axis=1)
+    V, F, N = m.V, m.F, m.N
+    E = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1)                      # every edge halved, for a round hole
+    e, k = np.unique(E, axis=0, return_inverse=True)
+    a, b_, c_ = len(V) + k.ravel().reshape(3, -1)
+    V, N = np.vstack([V, V[e].mean(1)]), np.vstack([N, details.unit(N[e].mean(1))])
+    m = Mesh(V, np.concatenate([np.stack(t, 1) for t in ((F[:, 0], a, c_), (a, F[:, 1], b_), (c_, b_, F[:, 2]), (a, b_, c_))]), N)
+    wall_ = J.trimmed(m, lambda q: away(q.V) - R)
+    ring = min((wall_.V[q] for q in boundary_loops(wall_)), key=lambda q: np.abs(away(q) - R).max())
+    t = np.arctan2(ring[:, 2] - c[2], ring[:, 1] - c[1])
+    q = np.linspace(-np.pi, np.pi, 33)[:-1]
+    o = np.argsort(t)
+    x = np.interp(q, t[o], ring[o, 0], period=2 * np.pi)
+    d = np.stack([0 * q, np.cos(q), np.sin(q)], 1)
+    front = np.stack([x, c[1] + R * np.cos(q), c[2] + R * np.sin(q)], 1)
+    deep, inner = front.copy(), front - 0.14 * R * d
+    front = front + 0.002 * d + [0.0015, 0, 0]                                                    # its edge lies behind the edge of the hole: no slit
+    deep[:, 0], inner[:, 0] = c[0] + 0.008, c[0] + 0.008
+    bay.meshes[i] = (wall_, "gloss_black")
+    fore = np.broadcast_to([-1.0, 0, 0], (2, 32, 3))
+    for sg in (1.0, -1.0):                                                                        # both sides show: inboard one looks into the tube, outboard it stands in front of the wall
+        bay.add(details._grid(A([front, deep]), sg * A([d, d])), "gloss_black")
+    return bay.add(details._grid(A([deep, inner]), fore), "gloss_black")
+
+
+def thin_rings(m, by=2):
+    """A surface of details.rev() with every by-th of its columns.  -> Mesh"""
+    d = np.linalg.norm(np.diff(m.V, axis=0), axis=1)
+    n = int(np.argmax(np.abs(d - d[0]) > 1e-6)) + 1                                               # points of one ring
+    rows = sorted({(int(lo), int(hi)) for lo, hi in zip((m.F // n).min(1), (m.F // n).max(1)) if hi > lo})
+    V, N = m.V.reshape(-1, n, 3)[:, ::by], m.N.reshape(-1, n, 3)[:, ::by]
+    return Mesh.merge([details._grid(V[[i, j]], N[[i, j]]) for i, j in rows])
 
 
 def make_wing(P, ctx, b):
@@ -277,7 +320,7 @@ def make_wing(P, ctx, b):
     W._fair_bag.meshes[:] = [(J.trimmed(m, f), mt) for m, mt in W._fair_bag.meshes]
     W.belly = J.lower_skin(b, W, (wheel.lo[0] - 0.1, wheel.hi[0] + 0.1, max(wheel.lo[1] - 0.1, 0.02), trough.hi[1] + 0.1))
     edge = 0.5 * (float(wheel.hi[1]) + float(trough.lo[1]))                                          # the two openings are one; the wells have a wall in common
-    W.take(flat(gear.well(W.belly, within(J.grow(trough, 0.004).pts, lo=(-9.0, edge)), float(P.gear.bay_deep[1])), 1, edge),
+    W.take(flat(gear.well(W.belly, within(J.grow(trough, 0.004).pts, lo=(-9.0, edge)), float(P.gear.bay_deep[1])), 1, edge, False),
            flat(gear.well(W.belly, within(J.grow(wheel, 0.004).pts, hi=(99.0, edge)), float(P.gear.bay_deep[0])), 1, edge, False))
     W.take(W.seams(ribs=q.ribs, spars=q.spars), tank_panels(W, q.panels))
     # vortex generators on the outer wing, small fins under the leading edge, NACA vent
@@ -293,7 +336,7 @@ def make_wing(P, ctx, b):
     for x, y, k in P.details.wing_louvre:                                                                # two groups of slots behind the leg's door
         p, nn = W.on_skin(float(x), float(y), upper=False)
         W.generators.take(details.louvre(p, nn, n_slots=int(k), size=(0.075, 0.018), pitch=0.036))
-    parts = W.build(step=0.32, around=73)
+    parts = W.build(step=0.50, around=73)
     for m, _ in next(p for p in parts if p.id == "details_tracks_R").meshes:                     # the track plates stay clear of the recess under the spoilers
         P_, _n = W.on_skin(m.V[:, 0], m.V[:, 1])
         m.V[:, 2] = np.minimum(m.V[:, 2], P_[:, 2] - 0.030)
@@ -338,7 +381,7 @@ def make_tail(P, ctx, b):
     H.boots(float(y0), float(y1), float(up), float(low), material="inlet_lip", r=0.006)
     H.take(H.seams(ribs=(1.2, 2.6), spars=(0.22,)))
     F.take(F.seams(ribs=(2.55, 3.75), spars=(0.20,)))
-    parts = F.build(step=0.32, around=73) + H.build(step=0.32, around=73)[:1] + el
+    parts = F.build(step=0.60, around=73) + H.build(step=0.80, around=73)[:1] + el               # (straight along the span: few rows, or the hollows ahead of the hinges stay full of them in L2)
     parts += [J.split_bullet(B, q, F, H, parts), tail.dorsal(b, F, q.dorsal, half=[tuple(r) for r in q.dorsal_half], foot=0.06)]
     bare_ridge(parts[-1], q)
     parts[-1].take(ram_intakes(b, q))
@@ -443,9 +486,9 @@ class Reverser(Engine):
         """Lobed mixer (a sheet with a thickness) and the plug behind the turbine.  -> Bag"""
         p, e, u, o = self._axes(side)
         xm, rm, rp, lp = (float(v) for v in self.rear["mixer"])
-        th = np.linspace(0, 2 * np.pi, (5 if fast() else 6) * lobes, endpoint=False)
+        th = np.linspace(0, 2 * np.pi, 5 * lobes, endpoint=False)
         er = np.cos(th)[:, None] * u + np.sin(th)[:, None] * o
-        x = np.linspace(0, 1, 4)
+        x = A([0.0, 0.6, 1.0])
         q = 0.5 + 0.5 * np.cos(lobes * th)
         q = q * q * (3 - 2 * q)
         r = rm * (1.0 + (x[:, None] ** 1.6) * (0.30 * q - 0.24 * (1 - q)))
@@ -453,8 +496,7 @@ class Reverser(Engine):
         mid = ("from", p + (xm - 0.2) * e)
         a, bk = details.surface(G, True, mid), details.surface(G - 0.006 * er, True, mid).flipped()
         ring = details._grid(A([G[-1], G[-1] - 0.006 * er]), np.broadcast_to(e, (2, len(th), 3)))
-        v = np.linspace(0, 1, 7)
-        plug = details.rev([(xm - 0.50, 0.92 * rp)] + [(xm - 0.10 + lp * k, rp * (1 - k ** 1.8)) for k in v], p, e, 24)
+        plug = details.rev([(xm - 0.50, 0.92 * rp)] + [(xm - 0.10 + lp * k, rp * (1 - k ** 1.8)) for k in np.linspace(0, 1, 6)], p, e, 20)
         return Bag([(a, "exhaust"), (bk, "exhaust"), (ring, "exhaust"), (plug, "exhaust")])
 
 
@@ -625,7 +667,9 @@ def make_gear(P, ctx, b, W):
     doors.append(gear.gear_door("main_leg_R", W.belly, o, [W.belly.P(A([[v, y]]))[0] for v in (float(o.hi[0]) - 0.50, float(o.hi[0]) - 0.08)], float(q.leg_door_open), seq="down", t=0.018))
     doors[-1].add(*J.shut_edges(doors[-1].meshes, 0.018))
     parts = J.fine_gear(gear.turning(main + nose), drum=0.104 * wm)
-    for p in parts:                                                                               # white wheels
+    for p in parts:                                                                               # white wheels; the stack of brake discs, which nobody sees round, with half of its columns
+        if p.id == "details_wheel_main_R":
+            p.meshes[:] = [(thin_rings(m) if mt == "brake_disc" else m, mt) for m, mt in p.meshes]
         if p.id.startswith("wheel_"):
             p.meshes[:] = [(m, "gear_leg" if mt == "wheel" else mt) for m, mt in p.meshes]
         if p.id.startswith("wheel_main"):                                                         # the drum behind the web of a wheel ends behind it (in front it shone through the rim as a broken ring)
@@ -813,6 +857,21 @@ def far_engines(P, n, at, nt):
     return out
 
 
+def far_ridge(part, at):
+    """The dorsal fin with sections at its ends and at the stations `at`: its top line is hollow, a chord too long stands above it.  -> Bag"""
+    u = np.linspace(*part.surf.ulim, 400)
+    x = part.surf.P(np.stack([u, 0 * u], 1))[:, 0]
+    return coarse.far_surf(part.surf, np.r_[u[0], np.interp(at, x, u), u[-1]], (-1.0, 0.0, 1.0))
+
+
+def far_lip(W, flap):
+    """The upper skin that reaches over the flap (coarse.far_wing cuts the wing off ahead of it): one plate, seen when the flap is down.  -> Bag"""
+    m = W._record(flap)
+    y = A([float(m["y0"]), float(m["y1"])])
+    V = [W._pt(v, A([[c, W.pf.airfoil(v).upper(c)] for c in (coarse._slot_share(m, v), float(m["up"](v)))])) for v in y]
+    return J.quad(A([V[0][0], V[1][0], V[1][1], V[0][1]]) - [0, 0, 0.012], 0.012, W.material)
+
+
 def bent_door(door):
     """The door on the leg, which follows the wing and then the fairing, as two plates that meet in its bend.  -> Bag"""
     V = np.vstack([m.V for m, mt in door.meshes if mt == "livery_side"])
@@ -847,7 +906,7 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     q, at, body = P.gear, ctx.att, Bag([])
     w, h = (0.5 * float(v) for v in P.glazing.window)
     windows = [((x, P.glazing.cabin_z, w, h, np.sqrt(w * h)), s) for x in P.glazing.cabin_x for s in (1, -1)]
-    body.take(J.far_hull(b, 14, 18), glazing.far_panes(b, J.flight_deck(panes), step=0.9), J.far_windows(b, windows), J.fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), 0.008), J.far_dorsal(dorsal, 4),
+    body.take(J.far_hull(b, 14, 18), glazing.far_panes(b, J.flight_deck(panes), step=0.9), J.far_windows(b, windows), J.fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), 0.008), far_lip(W, W.flap), far_lip(W, W.flap).mirrored(), far_ridge(dorsal, (15.40, 19.90)),
               coarse.far_wing(F, ns=1, nw=5), J.fuller(coarse.far_wing(H, ns=1, nw=5), 0.008), J.far_hull(B, 5, 6), far_engines(P, n, (0.0, 0.60, 1.95, 3.98, 4.97), 8), *far_pylons(P, b))
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]

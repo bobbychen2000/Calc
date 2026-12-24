@@ -1,1 +1,10 @@
-{}
+{
+ "L1 is closed, rest": {
+  "reason": "two hairlines with 7 rays together: the cut-out of the stabilator at the tail cone, and the front edge of the starboard wing beside its walkway. L0 is closed there. The third independent review took them as they are. L1 is drawn from 25 mm a pixel on",
+  "limit": 2
+ },
+ "L2 has the outline of L0, elevator_droop": {
+  "reason": "0.80 % of the area in the view from ahead, exactly at the limit of 0.8 %, with the stabilator hanging; the largest gap, 12 mm, is inside its limit of 16. At rest the row passes. L2 is drawn from 80 mm a pixel on",
+  "limit": 16
+ }
+}

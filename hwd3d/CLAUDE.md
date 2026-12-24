@@ -17,7 +17,8 @@ round, the last version of the page and both films.** No scope creep: new finds 
 | `docs/phase2_fork_map.md` | the contract between the packages; write-ups `docs/phase2_{relay,world,traffic,app}.md` |
 | `docs/phase2_run.md` | the traffic engine, round by round, with every measurement; the newest round is the last section |
 | `docs/phase3_models.md`, `docs/phase3_sf50.md` | the PC-12 and the SF50, the aircraft shaders |
-| `docs/phase3_fleet_design.md`, `tools/models/fleet/README.md` | the aircraft library: design, and the frozen API |
+| `docs/phase3_fleet.md` | the aircraft library in the app: types, sizes, limits |
+| `docs/phase3_fleet_design.md`, `tools/models/fleet/README.md` | the same library: design, and the frozen API |
 | `docs/phase3_video.md` | the films; section 25 is the present state |
 | `docs/phase6_page.md` | the shareable web page |
 | `docs/phase1_data_report.md`, `docs/phase1_crosscheck.md` | the airport data: how it was made and checked |
@@ -193,7 +194,7 @@ turns the view, two fingers move and zoom. `window.HWD.qa` drives the harness.
 |---|---|
 | 1 airport data | done |
 | 2 app, relay, traffic | runs on recorded and live data; never formally accepted; the strict traffic harness still fails in every window |
-| 3 aircraft and films | PC-12, SF50 and both films done; the library of common types is being built |
+| 3 aircraft and films | PC-12, SF50, seven types of the library (C172, C182, C152, SR22, PA-28, R44, Bell 206B) and both films done; the two jets of the library are being finished |
 | 4 airport fidelity | not started as a phase: hangars, tower and FBOs are plain blocks, signs are missing, hills and Bay are flat pictures |
 | 5 physics and behaviour | large parts are in the engine; not closed as a phase |
 | 6 review and delivery | the first version of the page is out (private); the last version follows when everything is in; the scored visual review waits for the owner's word |
@@ -212,8 +213,8 @@ take-offs that no plan fits stay hidden (16.7, a question for the owner). Never 
 
 **Aircraft library** (`tools/models/fleet/`; OD5). `lib/` holds the parts, `types/<type>/` the numbers with their evidence (`FACTS.md`, `facts.json`), `pack/` turns a build into the
 file of the app (four levels, shadow level, baked light, lamp tables), `parts/` exports single parts. Nine types of the first wave: c172, c182, c152, sr22, p28a, e55p, glf4, r44,
-b06. Five have passed their independent reviews (c172, c182, c152, r44, b06); the state of each is in `docs/plans/aircraft_results/`. Only the C172 is in the app, in an early file. After the reviews all are
-packed again and put in, with the traffic harness run again.
+b06. Seven are in the app since 2026-12-24 (`docs/phase3_fleet.md`): c172, c182, c152 (also for the C150), sr22 (also for the S22T), p28a, r44, b06. The two jets are in work; until then they are drawn as stand-ins. The
+state of each type is in `docs/plans/aircraft_results/`.
 
 **Films** (`docs/phase3_video.md` 25). SF50 take-off (132 s) and PC-12 landing (107.6 s), both sent to the owner; the files are not in the repository. `tools/video/render.mjs`
 renders a job from a frozen copy of the app (snapshot → scout → plan → render → encode). A change of the captions needs no new render: `tools/video/layers.mjs` draws the caption

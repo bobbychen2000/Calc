@@ -128,4 +128,4 @@ Nothing here comes from a single aircraft: no registration, operator, serial num
 
 L2 and L3 have opaque panes (`glass_far`). Their colour is set so that they are as light as the clear panes of L1, through which the lit cabin and the ground behind it show. Method: L1 and L2 drawn from the distance of the
 switch (87 m) in three directions (front, rear, side), L2 twice with different base colours; the median and the mean of the pane pixels, in linear light, give the base colour at which the two levels agree: 0.05-0.10 by
-direction, 0.088 / 0.089 / 0.090 as the mean of the three. (The common value 0.020 left the panes 60-70 % darker.) To be looked at again when the app's shader draws both levels.
+direction, 0.088 / 0.089 / 0.090 as the mean of the three. (The common value 0.020 left the panes 60-70 % darker.) Since 2026-12-24 the app draws these panes in one colour for all types, lit by the surroundings (`docs/phase3_models.md` 16.13); the value here serves the check pictures of the tools.

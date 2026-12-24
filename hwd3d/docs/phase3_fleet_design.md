@@ -241,6 +241,8 @@ Also needed there: `ANIMATED` (`wtP:js/aircraft/kinematics.js:104`) and `DEFAULT
 
 ### 2.4 Turning blades
 
+**Main and tail rotors of helicopters follow `docs/phase3_models.md` 16.12 since 2026-12-24** (what a blade hides from each direction, a pale shadow, each rotor by its own speed). The rules below on fading between 8 and 20 rad/s and on the missing shadow hold for propellers only.
+
 Propellers keep the present picture: blades fade out and a disc in between 25 and 60 rad/s (`wtP:js/aircraft/detailed.js:391`). A main rotor turns at about 41-43 rad/s at full speed
 (R44 II 404-408 rpm, B06 394 rpm, both obs, section 8), exactly in the middle of that range, so it would be drawn half as blades and half as an even disc
 for the whole flight. The rotor rule therefore is:

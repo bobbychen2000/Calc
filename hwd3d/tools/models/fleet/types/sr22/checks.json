@@ -1,1 +1,6 @@
-{}
+{
+ "L1 is closed, rest": {
+  "reason": "two hairlines of 3 rays each, about 1 mm wide: the edge of the starboard air inlet seen past the spinner, and the upper edge of the windshield. The builder's file and L0 are closed there, the simplifier opens them. L1 is drawn from 25 mm a pixel on",
+  "limit": 2
+ }
+}

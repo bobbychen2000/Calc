@@ -616,14 +616,16 @@ def make_wing(P, ctx, b):
     W.boots(float(y0) - float(q.seal), float(y0), 9.0, 9.0, material="seal", r=0.001)                 # the dark strip where the wing leaves its fairing: a piece of the skin itself, all round, up to the cut-outs
     y0, y1, up, low = q.lens
     s0, s1 = q.lamps
-    W.take(W.lamp_bay(y0, y1, up, low, lamps=[(s1, "navR", "green", 0.014, "fwd"), (s0, "strobeR", "white", 0.016, "fwd")], r=0.012))
+    W.take(W.lamp_bay(y0, y1, up, low, lamps=[(s1, "navR", "green", 0.014, "fwd"), (s0, "strobeR", "white", 0.016, "fwd")], r=0.025))
     W.root_fairing([tuple(r) for r in q.root], [tuple(r) for r in q.root_height], tail=float(q.root_tail))
     f = lambda m: np.where(m.V[:, 2] < W.pf.h(np.abs(m.V[:, 1])) + 0.03, bay.sdf(m.V[:, 0], m.V[:, 1]), 1.0)                    # the leg's trough goes through the fairing too
     fair, box = Mesh.merge([m for m, _ in W._fair_bag.meshes]), (bay.lo[0] - 0.1, bay.hi[0] + 0.1, bay.lo[1] - 0.1, bay.hi[1] + 0.1)
     W._fair_bag.meshes[:] = [(trimmed(m, f), mt) for m, mt in W._fair_bag.meshes]
     W.belly = lower_skin(b, W, box)
     W.take(meet_skin(gear.well(W.belly, grow(bay, 0.004), float(P.gear.bay_deep)), grow(bay, 0.004), lower_skin(b, W, box, 1e-6), fair))
-    W.take(W.seams(ribs=q.ribs, spars=q.spars))
+    lines = W.seams(ribs=q.ribs, spars=q.spars)                                                # panel lines end where the tip piece begins: farther out they followed the edge aft in two kinks
+    lines.meshes[:] = [(trimmed(m, lambda k: float(q.seams_to) - np.abs(k.V[:, 1])), mt) for m, mt in lines.meshes]
+    W.take(lines)
     x, y = q.cap
     W.take(details.fuel_cap(*W.on_skin(x, y), r=0.050))
     ctx.root = [(float(b.f0) + 2.3, 0.95), (8.6, 0.85)]
@@ -669,11 +671,30 @@ def make_tail(P, ctx, b):
     parts = F.build() + H.build()[:1] + el
     parts += [split_bullet(B, q, F, H, parts), tail.dorsal(b, F, q.dorsal, half=[tuple(r) for r in q.dorsal_half])]
     parts += tail.ventral(b, q.ventral, t=float(q.ventral_t), foot=0.03, moving=q.ventral_rudder)
-    for m, mt in list(parts[-1].meshes):                                                        # the ventral rudder is one plate whose upper edge comes out of the tail cone behind: closed on top
-        for k in boundary_loops(m):
-            if len(k) > 5:
-                parts[-1].add(planar_cap(m.V[k], (0, 0, 1.0)), mt)
+    parts[-1].meshes[:] = keel_rudder([tuple(float(v) for v in r) for r in q.ventral_rudder], 0.9 * float(q.ventral_t)).meshes
     return parts, F, H, B
+
+
+def keel_rudder(o, t, r=0.012):
+    """Rudder of the ventral fin: outline o = [(x, z)] in the order lower corner, foot and top of the trailing edge, top and foot of the hinge line; t = thickness (m), r = radius of its two ends (m).  Its sections run
+    from the hinge line to the trailing edge and are thin at the edge up to the corner (tail.ventral() cuts level sections: near a rising top edge they are short, and the corner came out thick).  -> Bag"""
+    c, b0, b1, a1, a0 = (np.asarray(v, float) for v in o)
+    af = naca4c(0, 0, 0.10)
+    w = np.unique(np.r_[np.linspace(0, 1, grid_count(17, 9)), np.sqrt((c[0] - a0[0]) / (b0[0] - a0[0]))])
+    u = w * w
+    low = np.stack([a0[0] + u * (b0[0] - a0[0]), np.interp(u, [0, (c[0] - a0[0]) / (b0[0] - a0[0]), 1], [a0[1], c[1], b0[1]])], 1)
+    top = a1 + u[:, None] * (b1 - a1)
+    h = np.asarray(af.thickness(u), float)
+    h = 0.5 * t * (h - h[-1] * u) / (h - h[-1] * u).max()
+    k = np.sin(np.linspace(0, np.pi / 2, 5))
+    tall = np.linalg.norm(top - low, axis=1).mean()
+    v = np.r_[r / tall * (1 - np.sqrt(1 - k ** 2)), np.linspace(r / tall, 1 - r / tall, 8)[1:-1], 1 - r / tall * (1 - np.sqrt(1 - k ** 2))[::-1]]
+    e = np.r_[k, np.ones(6), k[::-1]]
+    b = Bag()
+    for s in (1.0, -1.0):
+        P = np.array([[(*(low[i] + vv * (top[i] - low[i])), s * ee * h[i]) for i in range(len(u))] for vv, ee in zip(v, e)])[..., [0, 2, 1]]
+        b.add(details.surface(P, False, (0, s, 0)), "livery_side")
+    return b
 
 
 def tip_ledge(H, xn, up=0.004):

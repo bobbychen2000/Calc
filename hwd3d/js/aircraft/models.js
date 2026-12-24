@@ -85,7 +85,7 @@ const acPartMat = (id, part, mat) => (part && AC_PART_DECK.test(part) && (id ===
 // (pc12/web/viewer/materials.js VIEWER and specularForSurfaces @ ce305b33): the panes reflect from 2 (flight deck) or 4 (cabin windows) surfaces -> F0 0.077 /
 // 0.140; matt tyres, a near-black inlet duct; lamp lenses that are off read as tinted glass, not as paint
 const LOOK = {
-  glass_windshield: { f0: 0.077 }, lens: { f0: 0.077 }, glass_cabin: { f0: 0.140 }, glass_far: { f0: 0.10 },   // (glass_far: L2 and L3 of the library types, between the two)
+  glass_windshield: { f0: 0.077 }, lens: { f0: 0.077 }, glass_cabin: { f0: 0.140 },
   tire: { spec: 0.5 }, tire_tread: { spec: 0.5 }, tire_groove: { spec: 0.4 }, inlet_dark: { spec: 0.3 },
   light_red: { base: [0.35, 0.01, 0.01], rough: 0.1 }, light_green: { base: [0.01, 0.3, 0.05], rough: 0.1 }, light_white: { base: [0.55, 0.55, 0.57], rough: 0.1 },
 };
@@ -151,9 +151,12 @@ const fleetDir = () => globalThis.HWD_FLEET_DIR || here('./models/fleet/');
 // line wears follows from its part: wings, tailplane, struts and what moves on them are painted from above (livery_plan). 38: the opaque panes of L2 and L3, lit by the surroundings alone (R-108)
 const FLEET_MAT = (info) => (info.name === 'livery_side' ? 34 : info.name === 'livery_plan' ? 30 : /^slot_/.test(info.name) ? 31 : /^rivet_row_/.test(info.name) ? 32 : info.name === 'seam' ? 33 : info.name === 'glass_far' ? 38 : AC_MAT(info));
 export const FLEET_PLAN_PART = /^(wing|flap|aileron|spoiler|winglet|strut|stabilizer|stabilator|elevator)_?/;
+// the opaque panes of L2 and L3, lit by the surroundings alone (detailed.js id 38). One colour for all types, in place of the one in the file: what the clear panes of L1 with the cabin behind them show, measured on the first
+// seven types from eight directions at noon (each alone: 0.27 to 0.33; docs/phase3_models.md 16.13) [inf: appearance fit]; it mirrors between a windshield and a cabin window
+const FLEET_LOOK = { ...LOOK, glass_far: { base: [0.34, 0.31, 0.26], f0: 0.10 } };
 const FLEET_PART_MAT = (id, part, mat) => (id === 34 ? (part && AC_PART_CABIN.test(part) ? 35 : 34) : id === 32 || id === 33 ? (part && FLEET_PLAN_PART.test(part) ? id + 4 : id) : id === 30 || id === 31 ? id : AC_PART_MAT(id, part, mat));
 /** What loadModel makes of a fleet file: convertGLB options from its entry. Tyres are built flattened on the ground, so the ground is the file's own plane; skids have no tyres to find the origin from. */
-export const fleetLoadOpts = (e) => ({ name: e.name, exclude: [], groundGl: 0, matId: FLEET_MAT, partMatId: FLEET_PART_MAT, look: paletteLook({ look: { ...LOOK, ...(e.look || {}) } }), seamLines: 'seam', ...(e.originGl ? { originGl: e.originGl } : {}) });
+export const fleetLoadOpts = (e) => ({ name: e.name, exclude: [], groundGl: 0, matId: FLEET_MAT, partMatId: FLEET_PART_MAT, look: paletteLook({ look: { ...FLEET_LOOK, ...(e.look || {}) } }), seamLines: 'seam', ...(e.originGl ? { originGl: e.originGl } : {}) });
 // share of the down travel by which free elevators hang on a parked light aircraft, by class, or by type where it differs; js/aircraft/fleet.js gives every aircraft its own part of it [inf: the PC-12's value; jets have theirs held].
 // SR22: the springs of its trim hold them in line (handbook 13772-001 p. 7-12: the trim spring cartridges act as a gust damper; as read in the review of the type) [obs for the springs, inf for the angle at rest]
 const FLEET_DROOP = { single: 0.54, SR22: 0 };

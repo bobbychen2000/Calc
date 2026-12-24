@@ -1,8 +1,40 @@
 {
+ "b06.glb": {
+  "url": null,
+  "source": "tools/models/fleet/build.py b06 (sources tree sha256 7d1dcb5717ec73f9caf77b7160ef246ac86bd88155444ec3080c12e9c27a73c6), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in b06_meta.json _provenance",
+  "sha256": "3ca70fde2b81964440ddba5bf183186fa171fc0867ac2807ff47b3ca2e24964e",
+  "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
+  "facts": "hwd3d/tools/models/fleet/types/b06/FACTS.md",
+  "rebuild": "cd hwd3d && python3 -B tools/models/fleet/build.py b06 && node tools/models/fleet/pack/fleet_pack.mjs b06",
+  "note": "Bell 206B-3 JetRanger III: exterior model with four levels and a shadow level, lamp tables, no registration, logo or lettering (D1); dimensions with their sources in tools/models/fleet/types/b06/FACTS.md"
+ },
+ "b06_meta.json": {
+  "url": null,
+  "source": "written with b06.glb",
+  "sha256": "62c8fbed6fd8bbb77cdae9b434dcd430063d341c9bb3bb345e1d8581e0015fc5",
+  "licence": "own work (this repository)",
+  "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
+ },
+ "c152.glb": {
+  "url": null,
+  "source": "tools/models/fleet/build.py c152 (sources tree sha256 41168a35910ffc85dfc29fb607406314b66b799d3e44fdf3e2a040d4e6f58f9a), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in c152_meta.json _provenance",
+  "sha256": "554721b4741a3192edfcf816f274b34ed1f9685cf6dd1d448ffcc34d5a4278da",
+  "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
+  "facts": "hwd3d/tools/models/fleet/types/c152/FACTS.md",
+  "rebuild": "cd hwd3d && python3 -B tools/models/fleet/build.py c152 && node tools/models/fleet/pack/fleet_pack.mjs c152",
+  "note": "Cessna 152: exterior model with four levels and a shadow level, lamp tables, no registration, logo or lettering (D1); dimensions with their sources in tools/models/fleet/types/c152/FACTS.md"
+ },
+ "c152_meta.json": {
+  "url": null,
+  "source": "written with c152.glb",
+  "sha256": "de41aceb2ce2bc16b3018a84dad46bd5199b56883e58e2abb1ee53c7cf6d34c8",
+  "licence": "own work (this repository)",
+  "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
+ },
  "c172.glb": {
   "url": null,
-  "source": "tools/models/fleet/build.py c172 (sources tree sha256 efd98327a02f8dfb0e5b4ffd212aa02c47e0b1f600ed298bf38292aa82564d4d), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in c172_meta.json _provenance",
-  "sha256": "437d5559908147348616806ae2943724e7efe317fc5b5c55885aa0b8985ba1a0",
+  "source": "tools/models/fleet/build.py c172 (sources tree sha256 541d76adbc06565ad562a953d777818a30441be09ae6072b9b32ba5c1bb5cf94), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in c172_meta.json _provenance",
+  "sha256": "e8ab0895e46e72d8ad579bef29865228adaed23056768f45ae83a9815ecd5dad",
   "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
   "facts": "hwd3d/tools/models/fleet/types/c172/FACTS.md",
   "rebuild": "cd hwd3d && python3 -B tools/models/fleet/build.py c172 && node tools/models/fleet/pack/fleet_pack.mjs c172",
@@ -11,7 +43,71 @@
  "c172_meta.json": {
   "url": null,
   "source": "written with c172.glb",
-  "sha256": "1f7b1ad92a5ae31a78fae451d8ce677a8b0307b680d42c3577b7514797a31081",
+  "sha256": "719a124ab5ba7f57c9579b2d84e7aa467256edca7cd295ba8117e5564f034d31",
+  "licence": "own work (this repository)",
+  "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
+ },
+ "c182.glb": {
+  "url": null,
+  "source": "tools/models/fleet/build.py c182 (sources tree sha256 de77bb77a3917db23ed819d1b9e926094eef11fd9886b93e69f2f6a2921ed147), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in c182_meta.json _provenance",
+  "sha256": "6e5593c9b5722027fd6e2a5dabf2084f86fc7eb08bd3b854d2f65b99ec51f23d",
+  "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
+  "facts": "hwd3d/tools/models/fleet/types/c182/FACTS.md",
+  "rebuild": "cd hwd3d && python3 -B tools/models/fleet/build.py c182 && node tools/models/fleet/pack/fleet_pack.mjs c182",
+  "note": "Cessna 182T: exterior model with four levels and a shadow level, lamp tables, no registration, logo or lettering (D1); dimensions with their sources in tools/models/fleet/types/c182/FACTS.md"
+ },
+ "c182_meta.json": {
+  "url": null,
+  "source": "written with c182.glb",
+  "sha256": "d8f70463a3b3ca0622ece3b6a0db6003811bc3be840d5405875a28abff142d19",
+  "licence": "own work (this repository)",
+  "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
+ },
+ "p28a.glb": {
+  "url": null,
+  "source": "tools/models/fleet/build.py p28a (sources tree sha256 38a180d37e271bfbed4e4a9b7c30d070dcd9f6bc4c5166f2b572899ae4089bcf), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in p28a_meta.json _provenance",
+  "sha256": "dbd45c4d5621003e7f8dba705dc6b7ef25dc82426b1ad0157d18f5077c7e5971",
+  "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
+  "facts": "hwd3d/tools/models/fleet/types/p28a/FACTS.md",
+  "rebuild": "cd hwd3d && python3 -B tools/models/fleet/build.py p28a && node tools/models/fleet/pack/fleet_pack.mjs p28a",
+  "note": "Piper PA-28-181 Archer III: exterior model with four levels and a shadow level, lamp tables, no registration, logo or lettering (D1); dimensions with their sources in tools/models/fleet/types/p28a/FACTS.md"
+ },
+ "p28a_meta.json": {
+  "url": null,
+  "source": "written with p28a.glb",
+  "sha256": "ded83d01ccbd82ce809e792dfd817929ed7451e1813c5ee3df2494ca3c6b7529",
+  "licence": "own work (this repository)",
+  "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
+ },
+ "r44.glb": {
+  "url": null,
+  "source": "tools/models/fleet/build.py r44 (sources tree sha256 4de788350557898e3481f8217c4b0a0d6fd66a74bf9bb03494ab27e484bbc2ea), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in r44_meta.json _provenance",
+  "sha256": "5f2458747b09044263ba8dd384f2ea509d543f17a55b3dc1c82c9e0a201248b8",
+  "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
+  "facts": "hwd3d/tools/models/fleet/types/r44/FACTS.md",
+  "rebuild": "cd hwd3d && python3 -B tools/models/fleet/build.py r44 && node tools/models/fleet/pack/fleet_pack.mjs r44",
+  "note": "Robinson R44 II: exterior model with four levels and a shadow level, lamp tables, no registration, logo or lettering (D1); dimensions with their sources in tools/models/fleet/types/r44/FACTS.md"
+ },
+ "r44_meta.json": {
+  "url": null,
+  "source": "written with r44.glb",
+  "sha256": "59a631cd9feafd99717da3eb075e1c6d26650841ba0d24b81d8aacdea7fca94e",
+  "licence": "own work (this repository)",
+  "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
+ },
+ "sr22.glb": {
+  "url": null,
+  "source": "tools/models/fleet/build.py sr22 (sources tree sha256 13034049453388425f6a1762116739e4da566da54130996db483c8c1711b7daf), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in sr22_meta.json _provenance",
+  "sha256": "303e6d4f153fa4b8c910cd9e596eb58e5afc2020a6f867ac780a6d61a0046f62",
+  "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
+  "facts": "hwd3d/tools/models/fleet/types/sr22/FACTS.md",
+  "rebuild": "cd hwd3d && python3 -B tools/models/fleet/build.py sr22 && node tools/models/fleet/pack/fleet_pack.mjs sr22",
+  "note": "Cirrus SR22: exterior model with four levels and a shadow level, lamp tables, no registration, logo or lettering (D1); dimensions with their sources in tools/models/fleet/types/sr22/FACTS.md"
+ },
+ "sr22_meta.json": {
+  "url": null,
+  "source": "written with sr22.glb",
+  "sha256": "03866ab004f474bf06331e0bf17f10dee17b6cc7556a4673df3083888c7ec3f7",
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  }

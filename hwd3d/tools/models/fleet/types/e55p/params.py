@@ -97,7 +97,8 @@ low = lambda x: at(CROWN, x) + GAP
 X0 = next(x / 1000 for x in range(13000, 14000) if x / 1000 >= hinge(low(x / 1000)) - NOSE)
 X1 = next(x / 1000 for x in range(14000, 14600) if x / 1000 >= on(FIN_TE, low(x / 1000)))
 Z_RUDDER = (low(X0) + 0.020, CAP - 0.045)
-FOOT = ((hinge(low(X0) + 0.070) - NOSE, low(X0) + 0.070), *((x, low(x)) for x in (X0 + (X1 - X0) * k / 6 for k in range(7))), (on(FIN_TE, 2.500), 2.500))
+XA = X1 - 0.030                                                         # the last 30 mm run level: tail._foot() widens an outline that ends in a point, and a spur stood out behind the trailing edge
+FOOT = ((hinge(low(X0) + 0.070) - NOSE, low(X0) + 0.070), *((x, low(x)) for x in (X0 + (XA - X0) * k / 6 for k in range(7))), (on(FIN_TE, low(XA)), low(XA)), (on(FIN_TE, 2.500), 2.500))
 # ventral fin: its lower edge is level; joint ahead of its rudder
 VEN, V_JOINT = 1.243, (13.746, 1.385, 102.5)
 # tailplane: front and rear edge as one place at 1.5 m from the middle and a sweep, (y, x, deg); the outer rib at 2.60 m, the round tip reaches the printed span
@@ -154,8 +155,8 @@ P = TypeParams(
         spoiler=Q((3.05, 5.10, 0.655, 0.790)), spoiler_open=P_(45.0, "spoiler"), edge=Q((1.330, 7.440, 0.075, 0.060)), lens=Q((7.565, 7.690, 0.095, 0.070)), lamps=Q((7.608, 7.658)),
         winglet=Q((Y_BEND, LW - S_TIP, 11.0, 0.080)),
         # along the winglet's own length from the wing's last station: how far the leading edge lies aft of that station's, and the chord
-        winglet_rows=D([(l, edge_le(S_TIP + l) - edge_le(S_TIP), edge_te(S_TIP + l) - edge_le(S_TIP + l)) for l in (0.0, 0.015, 0.03, 0.045, 0.06, 0.09, 0.12, 0.15, 0.19, 0.24, 0.32, 0.45, 0.70, LW - S_TIP)]), root=Q([(0.0, 0.200, 0.200), (0.10, 0.210, 0.160), (0.45, 0.210, 0.080), (0.80, 0.170, 0.060), (1.0, 0.130, 0.050)]), root_height=Q([(0.0, 0.330, 0.090), (0.10, 0.330, 0.070), (0.45, 0.300, 0.050), (0.80, 0.240, 0.045), (1.0, 0.170, 0.040)]), root_tail=P_(0.45),
-        ribs=Q((2.820, 5.255)), spars=Q((0.16, 0.62)), cap=Q((7.930, 4.430)), seal=P_(0.038)),
+        winglet_rows=D([(l, edge_le(S_TIP + l) - edge_le(S_TIP), edge_te(S_TIP + l) - edge_le(S_TIP + l)) for l in (0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.075, 0.09, 0.105, 0.12, 0.15, 0.19, 0.24, 0.32, 0.45, 0.70, LW - S_TIP)]), root=Q([(0.0, 0.200, 0.200), (0.10, 0.210, 0.160), (0.45, 0.210, 0.080), (0.80, 0.170, 0.060), (1.0, 0.130, 0.050)]), root_height=Q([(0.0, 0.330, 0.090), (0.10, 0.330, 0.070), (0.45, 0.300, 0.050), (0.80, 0.240, 0.045), (1.0, 0.170, 0.040)]), root_tail=P_(0.45),
+        ribs=Q((2.820, 5.255)), spars=Q((0.16, 0.62)), seams_to=P_(7.460), cap=Q((7.930, 4.430)), seal=P_(0.038)),
     tail=dict(
         fin=D([*(fin_row(z) for z in (2.10, 3.85, KNEE[1], CAP - 0.004)), *(fin_row(z, CAP_TE) for z in (CAP, 4.20))]), t_fin=Q(((2.10, 0.105), (3.90, 0.115), (4.20, 0.125)), "section"), gap=P_(0.010), rudder_gap=P_(0.045), z_rudder=Q(Z_RUDDER), rudder_foot=D(FOOT), xh_rudder=Q((HINGE, HINGE)), rudder_slot=P_(0.040), rudder_range=Tab((-34.0, 34.0), "obs", "rudder_range"),
         rudder_tab=Q((2.400, 3.500, 0.934)), rudder_tab_range=Tab((-17.0, 17.0), "obs", "rudder_tab"), root=Q((0.035, 0.030)),

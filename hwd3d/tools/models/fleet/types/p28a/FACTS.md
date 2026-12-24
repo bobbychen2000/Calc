@@ -113,7 +113,7 @@ Compared with the three views of P3 p. 1-2, the side view turned level by 3.1 de
 ## 9. Panes of the far levels [inf]
 
 `glass_far` in `params.py`: measured as in section 9 of the C172's facts, L1 against L2 with two test colours at the distance of the change, from ahead, behind and the side. Medians 0.046 / 0.048 / 0.050 from ahead,
-0.040 / 0.046 / 0.054 from behind, 0.097 / 0.100 / 0.108 from the side; the mean of the three directions is used. Measured before the windows were moved.
+0.040 / 0.046 / 0.054 from behind, 0.097 / 0.100 / 0.108 from the side; the mean of the three directions is used. Measured before the windows were moved. Since 2026-12-24 the app draws these panes in one colour for all types, lit by the surroundings (`docs/phase3_models.md` 16.13); the value here serves the check pictures of the tools.
 
 ## 10. Privacy
 

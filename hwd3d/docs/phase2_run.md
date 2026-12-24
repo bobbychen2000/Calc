@@ -3316,3 +3316,24 @@ a viewer can see three larger faults there. All of them were in the engine befor
 | The privacy scan misses many plain ways to write an instant (19 of 63 invented sentences found; no such text is in the tree) | `tools/check_airport.py` | P-025 |
 
 Not run by the second reader: live mode, a real phone, the films. The work paused here on the owner's word; the next round starts with this table.
+
+## 19. The strict harness with seven aircraft of the library (2026-12-24)
+
+The engine takes the places of the wheels, the size and the angle at which the tail touches from the drawn model (18.1). Until now three detailed models gave them, and of the C172 an early file without the tail point; now there are nine: PC-12, SF50, C172, C182, C152 (also for the C150), SR22 (also for the
+S22T), PA-28, R44 and Bell 206B. The engine itself is unchanged. The same 112 gates ran on frozen copies of the app at 120 s of lookahead, before and after.
+
+Against the class rule the main wheels of the new fixed-wing types stand 0.15 to 0.45 m elsewhere along the body, further forward on the Cessnas and further aft on the low-wing types; the C172 has them where its older file had them. The skids of the two helicopters stand 0.65 and 0.82 m further forward. The wheelbase of the C182 is 1.69 m where the rule gave 2.48, that of the C152 and C150 1.47 for 2.06.
+
+| Gate (limit 0) | heli | pat | night | weekday | weekend | od3s | od3p |
+|---|---|---|---|---|---|---|---|
+| `ground_wag_episodes` | 12 | 17 | 1 | 7 | 10 → **9** | 3 | 1 |
+| `label_flicker` | 5 | 3 | 0 | 5 | 10 → **9** | 1 | 5 |
+| `pirouette_episodes` | 0 | 0 | 0 | 0 → **1** | 0 | 0 | 0 |
+| `spot_turn_episodes` | 4 | 3 | 0 | 5 → **6** | 3 | 0 | 0 |
+| failed gates of 112 | 15 | 16 | 10 | 18 → **19** | 24 | 5 | 10 |
+
+Every other gate has the same value as before in every window, the 31 that are not zero too. `tail_low_frames` is 0 in all seven windows; it now has a tail point to ask for on every fixed-wing type of the library (T-072, A-020).
+
+**The two rises are one and the same inferred way to a parking place**, inside a hole of the recorder; no report lies on it. With the wheels of the drawn model in place of those of the class rule the planner takes the other way round to the same place: a turn of 89 degrees inside 5.0 m, the gate's limit,
+at walking pace, a stop 48 degrees off, and the rest turned standing. Before, it was one curve of 140 degrees. The sum of the turns inside 15 m rises from 139 to 224 degrees; the gate allows less than 200. The model's wheels are right, the choice of the way is not. It belongs to round 9, with the other
+turns on the spot (T-015, T-093).

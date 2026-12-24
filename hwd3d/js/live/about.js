@@ -61,7 +61,7 @@ export function aboutHtml({ mode, relayInfo, replayInfo, snapshot } = {}) {
 </ul>
 <h4>What's approximate</h4>
 <ul>
-<li>Common types are drawn with <b>this project's own models</b>, built from published dimensions; the others are <b>placeholders</b> sized to their type (FAA Aircraft Characteristics Database where it has the type), whose shape only shows the class (high or low wing, twin, jet, helicopter).</li>
+<li>Common types are drawn with <b>this project's own models</b>, built from published dimensions; one model stands for every version of a type (a Cessna 150 is drawn as a 152, an SR22T as an SR22). The others are <b>placeholders</b> sized to their type (FAA Aircraft Characteristics Database where it has the type), whose shape only shows the class (high or low wing, twin, jet, helicopter).</li>
 <li><b>The paint is not the aircraft's own.</b> Every scheme is a generic design of this project, drawn at random for this browser and marked [inferred] on the card; no real livery, logo, name or registration is painted.</li>
 <li>Building heights other than the tower's are estimates. Runway edge lights are drawn at the standard spacing (FAA AC 150/5340-30, marked inferred), not at surveyed positions; signs, taxiway edge lights and REILs are not drawn yet (no source for their positions).</li>
 ${live ? '<li>To keep parked aircraft in place between visits, <b>this browser remembers parked aircraft</b> (transponder address of aircraft shown with identity, type, position) for up to 8 hours in its own local storage; nothing is sent anywhere. LADD / PIA aircraft are not remembered.</li>' : ''}

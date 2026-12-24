@@ -118,7 +118,7 @@ follows photographs by eye.
 
 ## 9. Panes of the far levels [inf]
 
-`glass_far` in `params.py`: the colour of the opaque panes in L2 and L3, measured on this type: base colour (0.060, 0.061, 0.063), the best match of L2 with L1 at 104 m from ahead, behind and the sunlit side. On the shaded side no colour fits; the far panes are too dark there.
+`glass_far` in `params.py`: the colour of the opaque panes in L2 and L3, measured on this type: base colour (0.060, 0.061, 0.063), the best match of L2 with L1 at 104 m from ahead, behind and the sunlit side. On the shaded side no colour fits; the far panes are too dark there. Since 2026-12-24 the app draws these panes in one colour for all types, lit by the surroundings (`docs/phase3_models.md` 16.13); the value here serves the check pictures of the tools.
 
 ## 10. Privacy
 

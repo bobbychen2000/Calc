@@ -2330,7 +2330,7 @@ the lookup no longer answers "full shadow" from its first 12 samples (single dar
 
 **Open.** Cabins still let in sun that a roof would stop within about half a metre; true shadows in there need a new balance of the light behind the panes. Where an aircraft changes from its second level of detail to the
 third (0.08 m a pixel: a C172 at 170 m with a lens of 20 degrees and 720 lines), its panes, some 8 x 4 pixels each, show the dots of the 4 x 4 pattern: one level has clear panes with the ramp behind them, the other opaque dark ones. Between the first two levels nothing of the kind is seen. No small cure: it
-needs far panes that match the clear ones (a value per type, `materials.glass_far`) or another way of fading for glass and what stands behind it.
+needs far panes that match the clear ones (a value per type, `materials.glass_far`) or another way of fading for glass and what stands behind it. (Cured on 2026-12-24: 16.13.)
 
 ### 16.12 Helicopter rotors (2026-12-24): R-101, R-102
 
@@ -2367,3 +2367,24 @@ the hub), so the disc never gets lost as the rotor's did. The two films wear it.
 **Cost.** Twenty running helicopters in view, 1280 x 720 in software, old and new drawn in turn, twice: 0 to 5 percent more time per frame by the middle pair, with a scatter as large; no graphics chip was measured. One texture of 128 x 64 x 3 a rotor, one draw more for each main rotor with a shadow; measuring the blades takes some 60 ms of processor time when a type loads.
 
 **New checks** (`test_models.mjs`): blades of a known section, seen from 128 directions, hide what they should within 1 percent and show the right side; every rotor blurs by its own speed.
+
+**Independent check** (2026-12-24): good. The disc shows over pavement, sky and grass; over the houses of the photograph a single picture of the 206B seems to have none, and the real blades averaged in the same picture are as hard to see. Three small remarks stand in `docs/OPEN_ITEMS.md` R-113.
+
+### 16.13 Panes of the far levels (2026-12-24): R-108
+
+**The fault.** The library types draw their panes in L2 and L3 as opaque pieces (`glass_far`). They were lit like paint: by the sun on the pane itself and by the sky and ground in front of it. A window in the sun was up to twice as light as the clear one of L1, a window in the shade a seventh of it
+(0.008 against 0.058 on the SR22), whatever its base colour. Windows changed visibly with the distance.
+
+**The repair** (`js/aircraft/detailed.js`, material id 38; `js/aircraft/models.js` `FLEET_MAT`, `FLEET_LOOK`). What one sees in a clear pane is the cabin behind it and the ground through the window on the other side, and the cabin takes its light through all its windows. So the pane's own colour now gets the light
+of the surroundings, the same from every side: half ground, half low sky, the mix that the cabin's baked light uses. The sun on the pane gives its glint and nothing else, and the pane mirrors as glass does (F0 0.10, between a windshield and a cabin window).
+
+**One colour for all types.** L1 and L2 of the seven types were drawn from eight directions at 34 m, at noon, L2 with five base colours; the pixels inside a pane, in linear light, give the base colour at which both levels agree. It is 0.27 to 0.33 for every single type. The app therefore takes
+(0.34, 0.31, 0.26) for all of them, in place of the value in the file; `glass_far` in a type's `params.py` serves the check pictures of the tools only.
+
+| Light of the panes, linear, 7 types x 8 directions, noon | L1 | L2 |
+|---|---|---|
+| darkest / lightest direction | 0.048 / 0.123 | 0.063 / 0.120 |
+| L2 over L1 | | 0.54 to 1.63, median 0.97; 46 of 56 within a factor of 1.5 |
+
+With the sun at 7 degrees L1 has 0.011 to 0.091, L2 0.024 to 0.067 (C172, SR22, R44). After sunset the far panes are a little lighter than the near ones (0.016 against 0.007 where nothing bright stands behind the glass). L3 agrees with L2 to a tenth. Left: one opaque colour cannot show what stands behind the glass, and in L3
+the coarse skin breaks through some panes (SR22, C172), 1 to 2 pixels at the distance where L3 is drawn. The PC-12 and the SF50 have no such panes; nothing changes for them.

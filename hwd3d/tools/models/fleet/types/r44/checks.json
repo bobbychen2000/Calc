@@ -1,1 +1,6 @@
-{}
+{
+ "L2 has the outline of L0, rest": {
+  "reason": "0.92 % of the area in the view from ahead, limit 0.8 %; the largest gap, 12 mm, is inside its limit of 16. The packer's finer step has 9,295 triangles where 9,000 are allowed; the next one, taken here, has 7,803. L2 is drawn from 80 mm a pixel on: a fraction of a pixel round the outline",
+  "limit": 16
+ }
+}
