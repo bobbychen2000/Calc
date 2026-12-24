@@ -5,8 +5,8 @@ sibling of `sfo3d/` (SFO Live 3D) and was **forked from sfo3d @ commit a967f9b**
 WebGL2 renderer (no framework, no bundler), offline Python and Node tools, and a Python-stdlib relay. The repository is public.
 Work happens on the branch `claude/hwd-live-3d`. All paths and commands below are relative to `hwd3d/`.
 
-**In work again since 2026-12-23 (`docs/PLAN.md` OD11): the page, the nine aircraft (all in parallel, OD16; heavy steps through the queue), then traffic round 9, then the airport details.** No scope
-creep: new finds go into `docs/OPEN_ITEMS.md` for later. Where everything stands: the top of `docs/OPEN_ITEMS.md`.
+**In work (`docs/PLAN.md` OD11 to OD17): the nine aircraft (all in parallel; seven of them in sessions of their own, `docs/plans/aircraft_session.md`), then traffic round 9, the airport details, the picture
+round, the last version of the page and both films.** No scope creep: new finds go into `docs/OPEN_ITEMS.md` for later. Where everything stands: the top of `docs/OPEN_ITEMS.md`.
 
 **Read next** (this file is the top-level guide):
 
@@ -151,7 +151,7 @@ Run what your change touches; before a push the first two always.
 | `node tools/models/test_models.mjs` | the PC-12 and the SF50, the aircraft shaders, the records of the pictures in `docs/phase3/` |
 | `node tools/models/fleet/test_fleet.mjs [type]` | a packed library type: size, movers, closed surfaces, levels, budget, paint, privacy |
 | `python3 -B tools/models/fleet/parts/test_parts.py`, `node tools/models/fleet/parts/test_parts_kin.mjs`, `node tools/models/fleet/parts/test_shared_state.mjs` | the single parts the other two projects take |
-| `node tools/page/test_page.mjs --dev=phone --run=views,model,touch,mem,fail,frame,snapshot,lost` | the built page as a viewer gets it (also `--dev=desktop`, `phone430`, `landscape`) |
+| `node tools/page/test_page.mjs --dev=phone --run=views,class,model,touch,mem,fail,frame,snapshot,lost` | the built page as a viewer gets it (also `--dev=desktop`, `phone430`, `landscape`; `--run=turn` turns the phone; `--browser=webkit` is Safari's engine) |
 | `python3 tools/live/test_relay.py`, `python3 tools/live/relay_smoke.py`, `python3 tools/live/test_taxigraph.py`, `node tools/live/test_shim.mjs` | relay, taxi graph, in-page replay |
 
 ## Architecture
@@ -187,7 +187,7 @@ detail card (registration / type / model / operator / phase / parking spot / run
 aircraft; on phones it opens small), follow / chase / free camera, and About / statistics / ATC / settings sheets. One finger
 turns the view, two fingers move and zoom. `window.HWD.qa` drives the harness.
 
-## Status (2026-12-23)
+## Status (2026-12-24)
 
 | Phase | State |
 |---|---|
@@ -196,7 +196,7 @@ turns the view, two fingers move and zoom. `window.HWD.qa` drives the harness.
 | 3 aircraft and films | PC-12, SF50 and both films done; the library of common types is being built |
 | 4 airport fidelity | not started as a phase: hangars, tower and FBOs are plain blocks, signs are missing, hills and Bay are flat pictures |
 | 5 physics and behaviour | large parts are in the engine; not closed as a phase |
-| 6 review and delivery | the page is built and in its independent check, not published; the scored visual review waits for the owner's word |
+| 6 review and delivery | the first version of the page is out (private); the last version follows when everything is in; the scored visual review waits for the owner's word |
 
 What is left of phases 4 to 6 is in `docs/PLAN.md` section 7. Every single item is in `docs/OPEN_ITEMS.md`.
 
@@ -205,22 +205,23 @@ What is left of phases 4 to 6 is in `docs/PLAN.md` section 7. Every single item 
 2. Rounds 4–5 (10–15): 120 s of lookahead for recordings (decision (c)), forced take-off plans within the type's limits (decision (e)), steady bank, stops without a jerk.
 3. Round 6 (16): smooth heights, a flare at every landing, no dead stop at a hand-over; the flight list holds only drawn aircraft.
 4. Round 7 (17): taxi paths a nose wheel can drive, turn-offs for the landing direction, steady headings, painted pavement gaps (`pave_gaps.js`).
-5. Round 8 (18): labels are checked against the drawn body, no side slip, wheels from the drawn model, nearly the same picture at 10 and at 30 frames a second. Its independent recheck is running.
+5. Round 8 (18): labels are checked against the drawn body, no side slip, wheels from the drawn model, nearly the same picture at 10 and at 30 frames a second. Its independent recheck is section 18.6; round 9 starts with that table.
 
 At 120 s of lookahead 15 / 16 / 10 / 18 / 24 / 5 / 10 of the 112 gates fail (heli / pat / night / weekday / weekend / od3s / od3p; section 18.3). Three
 take-offs that no plan fits stay hidden (16.7, a question for the owner). Never tried: live mode with real daytime traffic, east flow.
 
 **Aircraft library** (`tools/models/fleet/`; OD5). `lib/` holds the parts, `types/<type>/` the numbers with their evidence (`FACTS.md`, `facts.json`), `pack/` turns a build into the
 file of the app (four levels, shadow level, baked light, lamp tables), `parts/` exports single parts. Nine types of the first wave: c172, c182, c152, sr22, p28a, e55p, glf4, r44,
-b06. Only the C172 is in the app, in an early file; none has passed its review. After the reviews all are packed again and put in, with the traffic harness run again.
-The renderer part (levels, paint shader) is in the app and was tested by its maker only.
+b06. Five have passed their independent reviews (c172, c182, c152, r44, b06); the state of each is in `docs/plans/aircraft_results/`. Only the C172 is in the app, in an early file. After the reviews all are
+packed again and put in, with the traffic harness run again.
 
 **Films** (`docs/phase3_video.md` 25). SF50 take-off (132 s) and PC-12 landing (107.6 s), both sent to the owner; the files are not in the repository. `tools/video/render.mjs`
 renders a job from a frozen copy of the app (snapshot → scout → plan → render → encode). A change of the captions needs no new render: `tools/video/layers.mjs` draws the caption
 layer alone, `tools/video/relayer.py` exchanges it on the finished frames and joins parts of several renders. Both films show the engine of round 7.
 
-**Web page** (`tools/page/`, `docs/phase6_page.md`). The same app and the same quality, in replay or snapshot mode, type-only, no live mode, no sound. 86 files, 30.6 MB; it opens after 0.9 MB. On
-phones and tablets the number of rendered pixels is capped by graphics memory, on every device the app draws at most 3.2 million pixels and lowers its render scale when it runs slowly (the last two confirmed by the owner, OD14; the first is still a question); nothing else is reduced. Before publishing: the recheck, a build from the merged tree, a pass through the list. No real iPhone has opened it.
+**Web page** (`tools/page/`, `docs/phase6_page.md`). The same app and the same quality, in replay or snapshot mode, type-only, no live mode, no sound. The first version is out since 2026-12-23 (87 files, 30.4 MB, private; it opens after 0.9 MB).
+On phones and tablets the number of rendered pixels is capped by graphics memory, on every device the app draws at most 3.2 million pixels and lowers its render scale when it runs slowly (the last two confirmed by the owner, OD14; the first is still a
+question); nothing else is reduced. It is built and published once more, to the same address, when everything is in (W-038). No real iPhone has been reported yet (Q-011).
 
 **Shared parts.** SFO (`sfo3d/`, `claude/sfo-live-3d-handoff-er667m`), Shanghai Hongqiao (`sha3d/`, `claude/sha-live-3d`) and Hayward share aircraft parts. No project's list wins by default: the three vote,
 and `docs/shared_parts/LIST.md` is the agreed list, the same file on all three branches. Each project works on its own branch and answers in its own `VOTES.md`. When you repair something the others also
