@@ -615,7 +615,7 @@ reads the current `.js`.)
   6.4 m from RE361N040, has no part beyond 7.5 m that the sweep shows.
 - **Size classes.** `max_span_m` follows the AC design rule and is tighter than the real use (Green Ramp 9.1 m against a C172 of 11.0 m). Use `capacity_span_m` for placement and `flags` for the spots where even that is smaller than the type seen there.
 - **T-hangar bays and doors.** NAIP shows no door rhythm (G2). Four of the 18 T-hangar rows have a spot, all from adsb.lol: obs at Hangar B, Hangar G and hangar 971132675; inf at Hangar C (the door spot HE623S150, one session). The other 14 have none.
-- **Door spot heading.** HE623S150's axis is taken perpendicular to the wall, nose in [inf]; whether aircraft enter that T-hangar nose or tail first is not known.
+- **Door spot heading.** HE623S150's axis is taken perpendicular to the wall, nose in [inf]; whether aircraft enter that T-hangar nose or tail first is not known. The app follows the heading the aircraft reports and draws it in front of the closed wall (`js/live/traffic.js` `clearOfDoor`, 2026-12-24).
 - **Rule-made hangar aprons** (9) sit on the side that faces mapped apron, not on a known door. `CONNECT_M` (75 m) was chosen from the distances of the plausible spots; it is a filter for unobserved spots only.
 - **OSM apron 289829587** still takes in landside lots (truck yard, car parks). It is not clipped to airside: OSM maps only five fence fragments, too few to define airside. Rule spots are kept out by `CONNECT_M` and the by-eye review; NAIP blobs there were reviewed as vehicles.
 - **AL-5015-derived items are inferred** (±600 ft):

@@ -251,7 +251,7 @@ is private until its owner shares it; after that, open the link once without bei
 - The light after sunset: section 5. Night is dim on purpose (17 to 22 of 255); whether that is enough on a phone in daylight nobody has tried.
 - Labels can lie under other things: the selected aircraft's label under the credit line of a phone, labels under the list and the view buttons on wide and turned screens (U-036).
 - The base64 text of a model stays in the browser's memory after it is unpacked (modules cannot be let go): about 1.35 times the file size for each type.
-- A camera that follows an aircraft parked beside a hangar can stand behind that hangar at first; one finger turns it away.
+- A camera that follows an aircraft parked beside a hangar can stand behind that hangar at first; one finger turns it away. (Repaired in the app on 2026-12-24: follow and chase start on the free side. The page gets it with its next build.)
 - In the default hour only light singles come near the airport with a detailed model so far; more types appear as they are added to `js/aircraft/fleet_index.js`.
 - From the tower the runways stay narrow strips, whatever the lens: the cab is 13 m above the field.
 

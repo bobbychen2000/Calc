@@ -11,7 +11,7 @@ what was checked on each type and what stays open: `docs/plans/aircraft_results/
 | C182 | Cessna 182T | | 8.98 / 10.97 / 2.55 | 1.67 | 167,377 / 46,747 / 7,946 / 1,161 | 12,893 |
 | C152 | Cessna 152 | C150 | 7.32 / 10.16 / 2.39 | 1.66 | 177,198 / 50,440 / 7,434 / 1,002 | 12,266 |
 | SR22 | Cirrus SR22 | S22T | 7.98 / 11.67 / 2.72 | 1.52 | 157,382 / 43,445 / 7,733 / 1,178 | 10,941 |
-| P28A | Piper PA-28-181 Archer III | | 7.40 / 10.82 / 2.23 | 1.57 | 170,176 / 42,832 / 7,263 / 1,200 | 11,560 |
+| P28A | Piper PA-28-181 Archer III | | 7.40 / 10.82 / 2.23 | 1.57 | 170,210 / 42,877 / 7,467 / 1,200 | 11,675 |
 | R44 | Robinson R44 II | | 8.97 without the main rotor / - / 3.27 | 1.17 | 109,503 / 52,512 / 7,803 / 1,236 | 9,161 |
 | B06 | Bell 206B-3 JetRanger III | | 9.51 without the main rotor / - / 2.90 | 1.39 | 134,653 / 48,218 / 7,942 / 1,221 | 11,498 |
 
@@ -28,7 +28,7 @@ are drawn as plain stand-ins (`js/aircraft/placeholder.js`).
 
 ## What moves, and by which rule
 
-Nothing of it is in the data; every rule is inferred (`js/live/aircraft.js`, header): propeller and rotor speeds from each type's file, flaps by the phase of flight at the settings of the type, control surfaces from the drawn motion, lamps as `js/env/aircraft_lights.js` says. Parked elevators hang by
+Nothing of it is in the data; every rule is inferred (`js/live/aircraft.js`, header): propeller and rotor speeds from each type's file, flaps by the phase of flight at the settings of the type, control surfaces from the drawn motion, lamps as `js/env/aircraft_lights.js` says (none of the seven has a taxi lamp of its own: they taxi with the landing lamps). A running propeller is a blur measured on its blades, with a closed spinner (`docs/phase3_models.md` 16.14). Parked elevators hang by
 0.54 of their down travel, those of the SR22 stay in line (its trim springs hold them). The wheels turn on the C152 only: fairings hide them on the others.
 
 The traffic engine takes the place of the wheels and the angle at which the tail touches from the drawn model (`fleet_index.js` `frame`, `frame.tail`). What that changed is in `docs/phase2_run.md` section 19.
@@ -41,5 +41,5 @@ Per type in `tools/models/fleet/types/<type>/FACTS.md`: every number with its so
 
 - Shapes between the printed dimensions follow the makers' drawings and photographs by eye and by measuring; how far each type stays off the drawings is stated in its `FACTS.md` (a few millimetres to some 4 cm).
 - The cabin is drawn as seen from outside. No doors open.
-- The panes of L2 and L3 are opaque, with one colour that matches the clear panes of L1 (`docs/phase3_models.md` 16.13).
+- The panes of L2 and L3 are opaque, with one colour that matches the clear panes of L1, darker toward straight ahead (`docs/phase3_models.md` 16.13).
 - Small faults seen from a few metres only stand in the result pages under "Later" and in `docs/OPEN_ITEMS.md` (A-577, A-578, A-582, A-583).

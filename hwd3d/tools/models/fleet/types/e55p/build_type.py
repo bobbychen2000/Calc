@@ -629,7 +629,7 @@ def make_wing(P, ctx, b):
     edge = [trimmed(m, under) for m, _ in W._fair_bag.meshes]                                    # its lower half beside the wheel's opening: one looks under that edge from inboard
     W.belly = lower_skin(b, W, box)
     W.take(meet_skin(gear.well(W.belly, grow(bay, 0.004), float(P.gear.bay_deep)), grow(bay, 0.004), lower_skin(b, W, box, 1e-6), fair))
-    W.take(Bag([(Mesh(m.V - 0.0022 * m.N, m.F, m.N).flipped(), "gear_bay") for m in edge if m.nf]))       # 2 mm inside: L1 is exact to 1.5 mm
+    W.take(Bag([(q, "gear_bay") for m in edge if m.nf for q in (Mesh(m.V - 0.0022 * m.N, m.F, m.N).flipped(), wall(m, 0.0022))]))       # 2 mm inside (L1 is exact to 1.5 mm), closed along the rim
     lines = W.seams(ribs=q.ribs, spars=q.spars)                                                # panel lines end where the tip piece begins: farther out they followed the edge aft in two kinks
     lines.meshes[:] = [(trimmed(m, lambda k: float(q.seams_to) - np.abs(k.V[:, 1])), mt) for m, mt in lines.meshes]
     W.take(lines)
@@ -651,7 +651,7 @@ def make_wing(P, ctx, b):
     return W, both([q for p in parts for q in (fine(p, 0.170, ("gloss_black",)) if p.id == "wing_R" else [p])])
 
 
-def tab_bar(host, tab, deep=0.012):
+def tab_bar(host, tab, deep=0.030):
     """A dark strip in the middle of the gap ahead of a trim tab, on the part that carries it (a real one hangs on a piano hinge there): one looked through the gap, a dotted light line along the tab.
     It ends half a millimetre inside the tab's front face, on the hinge line, where the tab hardly moves."""
     o, a = A(tab.pivot["origin"], float), details.u1(A(tab.pivot["axis"], float))
@@ -661,7 +661,7 @@ def tab_bar(host, tab, deep=0.012):
     k = np.hypot(d[:, 1], d[:, 2]) < 0.4 * np.hypot(d[:, 1], d[:, 2]).max()
     x = float(np.median(d[k, 0])) + 0.0005
     e = A([1.0, 0, 0]) - a[0] * a
-    c = A([o + s * a + v * e for s, v in ((t.min(), x), (t.max(), x), (t.max(), x - deep), (t.min(), x - deep))])
+    c = A([o + s * a + v * e for s, v in ((t.min() - 0.005, x), (t.max() + 0.005, x), (t.max() + 0.005, x - deep), (t.min() - 0.005, x - deep))])
     n = details.u1(np.cross(c[1] - c[0], c[3] - c[0]))
     host.add(planar_cap(c, n), "seal").add(planar_cap(c, -n), "seal")
 

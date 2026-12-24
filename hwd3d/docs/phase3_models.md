@@ -2361,7 +2361,7 @@ if one looks for it. It lies on the ground alone, not on the aircraft or on othe
 (R44), a quarter of a second after the start, and come back when the main rotor is that slow again. The steel leading edge of the 206B's tail blades stood sharp in their blur, at every speed: a piece that reaches
 out to the tips belongs to the blades now, whatever it is made of.
 
-**Propellers and fans of aeroplanes were left as they are.** The same two faults are in their disc (`turningDisc`, `DISC_FS`): the PC-12's tips are white in front and black behind and make a grey ring from both sides, and seen exactly from the side the disc is a line. Its blades are pitched and wide (22 percent of the ring near
+**Propellers and fans of aeroplanes were left as they are** (those of the library types until the look in the app, 16.14; the PC-12 and the SF50 to this day). The same two faults are in their disc (`turningDisc`, `DISC_FS`): the PC-12's tips are white in front and black behind and make a grey ring from both sides, and seen exactly from the side the disc is a line. Its blades are pitched and wide (22 percent of the ring near
 the hub), so the disc never gets lost as the rotor's did. The two films wear it.
 
 **Cost.** Twenty running helicopters in view, 1280 x 720 in software, old and new drawn in turn, twice: 0 to 5 percent more time per frame by the middle pair, with a scatter as large; no graphics chip was measured. One texture of 128 x 64 x 3 a rotor, one draw more for each main rotor with a shadow; measuring the blades takes some 60 ms of processor time when a type loads.
@@ -2388,3 +2388,41 @@ of the surroundings, the same from every side: half ground, half low sky, the mi
 
 With the sun at 7 degrees L1 has 0.011 to 0.091, L2 0.024 to 0.067 (C172, SR22, R44). After sunset the far panes are a little lighter than the near ones (0.016 against 0.007 where nothing bright stands behind the glass). L3 agrees with L2 to a tenth. Left: one opaque colour cannot show what stands behind the glass, and in L3
 the coarse skin breaks through some panes (SR22, C172), 1 to 2 pixels at the distance where L3 is drawn. The PC-12 and the SF50 have no such panes; nothing changes for them.
+
+**One colour, but not from every direction** (later the same day). The mean was right, the front was not: seen from ahead the windshield of L1 shows the dark panel and the seats, and a helicopter's bubble turned from a dark, clear one into a flat grey card, in which its post went under (the post is in L2, 4 cm wide; it
+had no contrast left). So the panes that face ahead now lose up to nine tenths of their colour, growing from a direction off the nose to straight ahead (`js/aircraft/fleet.js` `PANE_AHEAD`: cosine 0.25 for helicopters, 0.75 for the others; id 38 in `js/aircraft/detailed.js`). Measured at noon from 60 m, the colour the front panes of
+L2 need to agree with L1, as a share of the one above:
+
+| Angle off the nose | R44, B06 | C172, SR22 |
+|---|---|---|
+| 0 | 0 | 0.1 to 0.5 |
+| 25 to 30 degrees | 0.15 to 0.34 | 0.65 to 1.0 |
+| 50 degrees | 0.45 to 0.58 | 0.9 to 1.4 |
+| 75 degrees | 1.1 | 1.2 and more |
+
+Looked at in pairs, L1 beside L2, from three directions: the front of the helicopters stays dark, with its post. A camera that rests inside the change still sees the dots of the pattern in the panes. No type has to be packed again.
+
+### 16.14 The look in the app (2026-12-24): propellers, displays, taxi light
+
+An independent reader looked at the seven installed types in the running app. What concerned the renderer:
+
+**Propellers of the library types** (R-116, R-106, the library's part of R-110). With two or three blades hardly anything was left of the PC-12's even disc, which is tuned for five, and the spinner stood sharp in it, its empty blade openings somewhere else in every picture: a taxiing aeroplane seemed to have lost its propeller. They
+now go the way of the helicopter rotors (16.12): the blades are measured from every direction, each sweeps its sector during 1/60 s, the disc has the thickness of the pitched blades and a pale shadow on the ground. Above the blur's speed (14 to 20 rad/s, passed in under a second) the spinner is closed (`closedSpinner`): a body of revolution
+with the outline of its own skin, dimmed all round by the share of the turn that the openings take (19 to 33 percent in the middle of them). It is made from the packed file when the type loads (some 100 ms of processor time a type, blades included); nothing has to be packed again. Change of the light at 800 rpm and 12 m, 90th percentile over the
+pixels the propeller touches, the solid blades averaged over 24 angles of the same 1/60 s / the new disc / the old one where the reader had measured it:
+
+| Seen from | C172 | PA-28 | SR22 | C182 | C152 |
+|---|---|---|---|---|---|
+| front quarter | 16.6 / 14.8 / 10.3 | | 25.2 / 25.1 / 20.6 | 23.1 / 23.3 | 17.2 / 15.1 |
+| abeam | 21.0 / 19.2 / 8.5 | 21.4 / 19.4 / 9.6 | 39.1 / 37.2 | | |
+| rear quarter | 10.3 / 8.2 / 7.0 | 16.4 / 12.7 / 8.7 | 21.4 / 18.5 / 15.9 | | |
+| 40 degrees above, ahead | | | | 24.5 / 24.6 | 18.1 / 16.4 |
+
+(The old figures come from another angle of the blades and are not to be compared to the digit.) Laid side by side the averaged blades and the disc are hard to tell apart, shadows included. It is still a faint thing over sunlit pavement, as a real one is. At flight speed the disc is even. The PC-12 and the SF50 are drawn as before: both films wear
+their disc, so a change there is shown to the owner first.
+
+**Displays** (A-587). Id 22 glows by day and six times as much at night. On the PC-12 and the SF50 one never sees the panel from the side; through the side windows of the library types it was the brightest thing after the lamps, an evenly pale pane. For them the glow is a quarter of the day value now, the same at night. Looked at from abeam, behind and ahead,
+at dusk and at night. The two film aircraft keep theirs; seen from ahead at night none of it shows.
+
+**Taxi light** (R-117). None of the seven files has a lamp of the kind `taxi`. An aircraft without one taxis with its landing lamps, drawn at the taxi light's intensity (`js/env/aircraft_lights.js`) [inf]; a lit landing light gets nothing on top.
+

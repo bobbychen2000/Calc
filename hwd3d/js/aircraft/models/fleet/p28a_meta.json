@@ -27,7 +27,7 @@
    "tools/models/fleet/lib/wing.py": "3f8142cc2f56ea187dbc05a8aca156405336eefac58e2e4daae9819146176c3b",
    "tools/models/fleet/types/p28a/FACTS.md": "03c213e5962a993d8d0c23ec9b046d4fb2db452c271e2e8763111b576a8237ac",
    "tools/models/fleet/types/p28a/build_type.py": "e6b68ea2a11c85157e534d6cb866e505df2a57102b25e79161d2b1fdc4499210",
-   "tools/models/fleet/types/p28a/checks.json": "5f45b9896c51e6864fce5ea2501fb2cf6b38ebeb9986951efde09cf651f10b32",
+   "tools/models/fleet/types/p28a/checks.json": "da61a842fdb2948bf4af219908c5a3843ac6facf7413672fe54be95876bd9a7b",
    "tools/models/fleet/types/p28a/facts.json": "08401700037d45b4d60f89ffc9f8f11fbf0ab42fa78cb425c0043a3934e7f201",
    "tools/models/fleet/types/p28a/layouts.py": "9d88a272109e033608cf3f93a26fb2eb356512c1d92f83eb37c96675c94d9ecc",
    "tools/models/fleet/types/p28a/params.py": "c3f0b142ab921154a416f7599c60687be67af84124e8aec4a16d26c567179eff",
@@ -43,7 +43,7 @@
    "tools/models/kernel/model/lifting.py": "0ad481d8557a28f9a321076d5b7b92e04e1f4daf8702f523ac4b03be1e7bfadb",
    "tools/models/kernel/model/parts.py": "41801a05d2135951fefcaeae6de66c07ebb83a945d0de2e23de5cd148c842db8"
   },
-  "sources_tree_sha256": "c0e1b19cf50a949e7b18ae8f840bc7ca65ef418200d45ba6703d9b06927d2a40",
+  "sources_tree_sha256": "7a99d272b4c5628fd65a450e51ea49ab2bf2fa594ff21b73ea1af92738c48ba9",
   "glb_sha256": "3f425fbba1d2ab33d1007951560e34f876e6988663bf0246b3de17b61f157f22",
   "facts": "tools/models/fleet/types/p28a/FACTS.md",
   "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",

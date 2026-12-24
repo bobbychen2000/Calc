@@ -302,8 +302,19 @@ Left as it is: the lower wall of a slanted horn (`slant=`) is a fan that cuts th
 |---|---|---|
 | `js/aircraft/fleet.js` `rotorGeo`, programs `acrotor`, `acrotsh` | the blur of a running main or tail rotor hides what the blades hide in every direction, and shows their upper side from above, the lower one from below. Before, both sides were mixed to one grey (black above and white below on the 206B, the bright bands of the R44 with its black underside) and only the chord counted, so the main rotor was gone from level to 30 degrees above. A pale shadow of the main rotor lies on the ground | nothing. The blades are measured in the file: give each side its real colour (`bands=`, `under=` of `main_rotor`), it shows in flight now |
 | `js/aircraft/fleet.js` `speedOf` | the blur of a tail rotor follows its own speed: the main rotor's times `ratio` of its pivot | `ratio` has to be right |
-| propellers and fans of aeroplanes | not changed. Their discs mix the two sides of the blades too (white tip bands in front, black behind: grey from both sides) and are thinnest edge-on; the two film aircraft wear them | nothing |
+| propellers and fans of aeroplanes | not changed (propellers since: next table). Their discs mix the two sides of the blades too (white tip bands in front, black behind: grey from both sides) and are thinnest edge-on; the two film aircraft wear them | nothing |
 | `js/aircraft/detailed.js` id 38, `js/aircraft/models.js` `FLEET_LOOK` (R-108) | the opaque panes of L2 and L3 (`glass_far`) are lit by the surroundings alone, the same from every side, and mirror like glass. One colour for all types, set by the app: `glass_far` in `params.py` no longer reaches the app, it serves the check pictures of the tools | nothing; do not measure `glass_far` for a new type |
+
+**Renderer after the look in the app, 2026-12-24** (R-116, R-106, A-586, A-587, R-117; no type has to be packed again)
+
+| file | change | what a type has to do |
+|---|---|---|
+| `js/aircraft/fleet.js` `rotorsOf`, `closedSpinner` | propellers get the blur of the rotors, measured on their blades, and a shadow. While it runs, the spinner is a closed body of revolution, made from the skin of the packed part `propeller`: the outline of the material with the largest surface (not `black`, `steel_dark`, `metal_dark`), dimmed where the blade openings are. What stands behind the skin's rear edge, the back plate, stays | nothing; the skin has to be one material |
+| `js/aircraft/fleet.js` `PANE_AHEAD`, `js/aircraft/detailed.js` id 38 | the opaque panes of L2 and L3 that face ahead grow darker toward straight ahead, on helicopters more than on aeroplanes | nothing |
+| `js/aircraft/detailed.js` id 22 | `screen` glows faintly on library types, the same by day and at night | `screen` only for displays, as before |
+| `js/env/aircraft_lights.js` | a type without a lamp `taxi` taxis with `landL` and `landR` | give it `taxi` where the aircraft has one |
+
+**Paint that is another colour on part of a skin** (a walkway, 2026-12-24, PA-28): cut it out of the skin and put the piece back in its material, `W._holes.append((Opening(name, field, h), material, 0.0))` after the seams have been made (`types/p28a/build_type.py` `make_wing`). Laid 0.7 mm over the skin it broke into stripes from 15 m on.
 
 What the pilot found, for the next types:
 

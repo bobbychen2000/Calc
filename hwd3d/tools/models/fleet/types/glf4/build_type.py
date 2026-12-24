@@ -325,10 +325,11 @@ def make_wing(P, ctx, b):
     out = lambda R: np.minimum(trough.sdf(R[:, 0], R[:, 1]), wheel.sdf(R[:, 0], R[:, 1]))
     f = lambda m: np.where(m.V[:, 2] < W.pf.h(np.abs(m.V[:, 1])) + 0.02, out(m.V), 1.0)
     W._fair_bag.meshes[:] = [(J.trimmed(m, f), mt) for m, mt in W._fair_bag.meshes]
-    # no skin under the root fairing but for its last 12 mm and 4 cm round the wheel bays: what lay deeper was dark and drew dark wedges out over the wing
+    # no skin under the root fairing but for its last 12 mm and 5 cm round the wheel bays (4 cm on the hull: where two cuts end in one point the packer takes wing and hull for one piece): what lay deeper was
+    # dark and drew dark wedges out over the wing
     w, foot = W._fair["w"], W._fair["foot_s"]
     inner = lambda uv: np.where((uv[:, 1] > w[0]) & (uv[:, 1] < w[-1]), uv[:, 0] - np.interp(uv[:, 1], w, foot) + 0.012, 1.0)
-    W._holes.append((Opening("under_fairing", lambda R, uv: np.where(uv[:, 1] < 0, np.maximum(inner(uv), 0.04 - out(R)), inner(uv)), 0.012), "", 0.0))
+    W._holes.append((Opening("under_fairing", lambda R, uv: np.where(uv[:, 1] < 0, np.maximum(inner(uv), 0.055 - out(R)), inner(uv)), 0.012), "", 0.0))
     W.belly = J.lower_skin(b, W, (wheel.lo[0] - 0.1, wheel.hi[0] + 0.1, max(wheel.lo[1] - 0.1, 0.02), trough.hi[1] + 0.1))
     edge = 0.5 * (float(wheel.hi[1]) + float(trough.lo[1]))                                          # the two openings are one; the wells have a wall in common
     W.take(flat(gear.well(W.belly, within(J.grow(trough, 0.004).pts, lo=(-9.0, edge)), float(P.gear.bay_deep[1])), 1, edge, False),

@@ -7,7 +7,7 @@
    "tools/models/fleet/lib/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "tools/models/fleet/lib/assemble.py": "ee63fbd0e083d73744c5f3f991d230fea88880329c8e67f68b68e29dffca51a4",
    "tools/models/fleet/lib/body.py": "6ab8b9070a98af5f5cd414908687d0a326456be0fb446b4c5004bcf9f86c2a84",
-   "tools/models/fleet/lib/coarse.py": "a4de02c782b5b0d25b25f3b6fbc23f2d172c24d570f26bb41a83d8ed912c0d0e",
+   "tools/models/fleet/lib/coarse.py": "b16346b60e7f18189fe9e37b56f067796876fc4bf3512b33c8c466e2395f1ed1",
    "tools/models/fleet/lib/details.py": "13bd30db2142f8c8807b1cc17a6488b78b9dab80b6b3651d55b51c8fa8773ea1",
    "tools/models/fleet/lib/flap_path.py": "6e718982f5102c6122ee48bbdfecce0d6759c82fdc798d0355bc679dd871c139",
    "tools/models/fleet/lib/gear.py": "2187a064115a65c8e47a474bf162aca66ae663fd2b42392c9f9fc67b6eebee31",
@@ -42,7 +42,7 @@
    "tools/models/kernel/model/lifting.py": "0ad481d8557a28f9a321076d5b7b92e04e1f4daf8702f523ac4b03be1e7bfadb",
    "tools/models/kernel/model/parts.py": "41801a05d2135951fefcaeae6de66c07ebb83a945d0de2e23de5cd148c842db8"
   },
-  "sources_tree_sha256": "13034049453388425f6a1762116739e4da566da54130996db483c8c1711b7daf",
+  "sources_tree_sha256": "bf10909c10e551d391e2881ff4555eaadff8a48770cd9d8747f530a52290c975",
   "glb_sha256": "303e6d4f153fa4b8c910cd9e596eb58e5afc2020a6f867ac780a6d61a0046f62",
   "facts": "tools/models/fleet/types/sr22/FACTS.md",
   "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",

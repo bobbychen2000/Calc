@@ -1,7 +1,7 @@
 {
  "b06.glb": {
   "url": null,
-  "source": "tools/models/fleet/build.py b06 (sources tree sha256 7d1dcb5717ec73f9caf77b7160ef246ac86bd88155444ec3080c12e9c27a73c6), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in b06_meta.json _provenance",
+  "source": "tools/models/fleet/build.py b06 (sources tree sha256 10b8625508eb6e5bdba85844e98777e6ac83757de75be15487b5b04d21445771), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in b06_meta.json _provenance",
   "sha256": "3ca70fde2b81964440ddba5bf183186fa171fc0867ac2807ff47b3ca2e24964e",
   "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
   "facts": "hwd3d/tools/models/fleet/types/b06/FACTS.md",
@@ -11,13 +11,13 @@
  "b06_meta.json": {
   "url": null,
   "source": "written with b06.glb",
-  "sha256": "62c8fbed6fd8bbb77cdae9b434dcd430063d341c9bb3bb345e1d8581e0015fc5",
+  "sha256": "050bb558e6983ea5c805c3f3435d1db5e5265a01535a91f5ba901dce15c6c1a9",
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  },
  "c152.glb": {
   "url": null,
-  "source": "tools/models/fleet/build.py c152 (sources tree sha256 41168a35910ffc85dfc29fb607406314b66b799d3e44fdf3e2a040d4e6f58f9a), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in c152_meta.json _provenance",
+  "source": "tools/models/fleet/build.py c152 (sources tree sha256 9b8708e2f95f5b3ea03004956bf03c89963ed1d5f6c54859284450e71cd0874e), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in c152_meta.json _provenance",
   "sha256": "554721b4741a3192edfcf816f274b34ed1f9685cf6dd1d448ffcc34d5a4278da",
   "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
   "facts": "hwd3d/tools/models/fleet/types/c152/FACTS.md",
@@ -27,13 +27,13 @@
  "c152_meta.json": {
   "url": null,
   "source": "written with c152.glb",
-  "sha256": "de41aceb2ce2bc16b3018a84dad46bd5199b56883e58e2abb1ee53c7cf6d34c8",
+  "sha256": "737b5e4edeaf683816d2bb4fe46d16f97ace14f305a913546f4ba059e9c85df7",
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  },
  "c172.glb": {
   "url": null,
-  "source": "tools/models/fleet/build.py c172 (sources tree sha256 541d76adbc06565ad562a953d777818a30441be09ae6072b9b32ba5c1bb5cf94), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in c172_meta.json _provenance",
+  "source": "tools/models/fleet/build.py c172 (sources tree sha256 79766f8ef4161a5711f572345136a6de513125b680f9246fe7743c42c2c067be), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in c172_meta.json _provenance",
   "sha256": "e8ab0895e46e72d8ad579bef29865228adaed23056768f45ae83a9815ecd5dad",
   "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
   "facts": "hwd3d/tools/models/fleet/types/c172/FACTS.md",
@@ -43,13 +43,13 @@
  "c172_meta.json": {
   "url": null,
   "source": "written with c172.glb",
-  "sha256": "719a124ab5ba7f57c9579b2d84e7aa467256edca7cd295ba8117e5564f034d31",
+  "sha256": "94127eaadc8c96560101570ea2b9abac464de2df4a1804646841917227727cbc",
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  },
  "c182.glb": {
   "url": null,
-  "source": "tools/models/fleet/build.py c182 (sources tree sha256 de77bb77a3917db23ed819d1b9e926094eef11fd9886b93e69f2f6a2921ed147), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in c182_meta.json _provenance",
+  "source": "tools/models/fleet/build.py c182 (sources tree sha256 17b5f176200b377498dd6cdd0258597d3a125b5125ed9cb201daaa239010b175), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in c182_meta.json _provenance",
   "sha256": "6e5593c9b5722027fd6e2a5dabf2084f86fc7eb08bd3b854d2f65b99ec51f23d",
   "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
   "facts": "hwd3d/tools/models/fleet/types/c182/FACTS.md",
@@ -59,13 +59,13 @@
  "c182_meta.json": {
   "url": null,
   "source": "written with c182.glb",
-  "sha256": "d8f70463a3b3ca0622ece3b6a0db6003811bc3be840d5405875a28abff142d19",
+  "sha256": "100b93245e50be0d986f92205994e787a2ef56d4a241fd6cdf25bceab471d836",
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  },
  "p28a.glb": {
   "url": null,
-  "source": "tools/models/fleet/build.py p28a (sources tree sha256 c0e1b19cf50a949e7b18ae8f840bc7ca65ef418200d45ba6703d9b06927d2a40), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in p28a_meta.json _provenance",
+  "source": "tools/models/fleet/build.py p28a (sources tree sha256 7a99d272b4c5628fd65a450e51ea49ab2bf2fa594ff21b73ea1af92738c48ba9), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in p28a_meta.json _provenance",
   "sha256": "3f425fbba1d2ab33d1007951560e34f876e6988663bf0246b3de17b61f157f22",
   "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
   "facts": "hwd3d/tools/models/fleet/types/p28a/FACTS.md",
@@ -75,13 +75,13 @@
  "p28a_meta.json": {
   "url": null,
   "source": "written with p28a.glb",
-  "sha256": "6c32cebf23735ad6e8be4fd288d09022d8e3f794297a0b892af245a404ef9ebb",
+  "sha256": "d2ed8f07fcc7d806103e8bf899d9229ed27e8bc3ffa3e688e89790b540c726b3",
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  },
  "r44.glb": {
   "url": null,
-  "source": "tools/models/fleet/build.py r44 (sources tree sha256 4de788350557898e3481f8217c4b0a0d6fd66a74bf9bb03494ab27e484bbc2ea), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in r44_meta.json _provenance",
+  "source": "tools/models/fleet/build.py r44 (sources tree sha256 bffbdb74363dac59c5c92be64cac3b3f50224d2dc783da4b9ff1187b586e0a9e), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in r44_meta.json _provenance",
   "sha256": "5f2458747b09044263ba8dd384f2ea509d543f17a55b3dc1c82c9e0a201248b8",
   "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
   "facts": "hwd3d/tools/models/fleet/types/r44/FACTS.md",
@@ -91,13 +91,13 @@
  "r44_meta.json": {
   "url": null,
   "source": "written with r44.glb",
-  "sha256": "59a631cd9feafd99717da3eb075e1c6d26650841ba0d24b81d8aacdea7fca94e",
+  "sha256": "661f13c9f73c6470b93919893fce6d48a1771e7a7f4e5cc954a25832df116f65",
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  },
  "sr22.glb": {
   "url": null,
-  "source": "tools/models/fleet/build.py sr22 (sources tree sha256 13034049453388425f6a1762116739e4da566da54130996db483c8c1711b7daf), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in sr22_meta.json _provenance",
+  "source": "tools/models/fleet/build.py sr22 (sources tree sha256 bf10909c10e551d391e2881ff4555eaadff8a48770cd9d8747f530a52290c975), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in sr22_meta.json _provenance",
   "sha256": "303e6d4f153fa4b8c910cd9e596eb58e5afc2020a6f867ac780a6d61a0046f62",
   "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
   "facts": "hwd3d/tools/models/fleet/types/sr22/FACTS.md",
@@ -107,7 +107,7 @@
  "sr22_meta.json": {
   "url": null,
   "source": "written with sr22.glb",
-  "sha256": "03866ab004f474bf06331e0bf17f10dee17b6cc7556a4673df3083888c7ec3f7",
+  "sha256": "7ba227e76eaee25e80a95e9af876969c0bfc4988a6da6e7578658553412c7c1d",
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  }
