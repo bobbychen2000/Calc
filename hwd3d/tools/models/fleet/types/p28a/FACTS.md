@@ -5,7 +5,8 @@ ones. The numbers a builder reads are in `params.py`, their evidence row by row 
 
 - **obs** = printed in the source named; the figure is quoted. **inf** = derived or chosen; the method is given.
 - Tables tagged inf: *control lines* (`lines`) are cubics through a few design nodes; *outlines* (`drawn`) are straight sides, slopes, radii, ellipses, one arc and one parabola, written out in `params.py`; *fittings* (`place`) are single
-  estimated positions. They were chosen, partly by a search, so that the construction lies on the maker's three-view; no point of an outline is a point read from a picture. The readings used for that comparison, the drawings and
+  estimated positions; flap, aileron, tank panel and fuel cap follow from printed figures by rules of our own. Lines, fin, rudder and hatches were chosen, partly by a search, so that the construction lies on the maker's three-view; windows, cabin
+  door, windshield, chin, spinner and wheel fairings follow photographs. No point of an outline is a point read from a picture. The readings used for that comparison, the drawings and
   the photographs stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)).
 - Units: metres and degrees in `params.py`; the printed units here. Axes: x = fuselage station as the maker counts it, heights from the main-tyre contact with the window sills level.
 
@@ -49,6 +50,7 @@ and only inferred for an Archer; the stations 157.00 and 211.575 in carry the dr
 | Section | "NACA 652-415", P3 p. 7-1; ordinates of Table 3, P5 p. 13, at the stations 22.78, 106.19, 157.00 and 211.575 in | name obs; ordinates inf: measured on the research aeroplane of P5, whose leading edge is drooped at the two outer stations |
 | Flaps | "Down 10°, 25°, 40° (±2°)", P1; "three extended positions, 10, 25 and 40 degrees", P3 p. 7-4 | obs |
 | Ailerons | "Ailerons (±2°) Up 25° Down 12.5°", P1 | obs |
+| Flap and aileron chords | flap: "Chord, in. 12.26", "Span, in. 85.50", "Hinge line, percent flap chord 20.0"; aileron: "Mean chord, in. 10.01", P5 Table 1 | obs, on the research aeroplane of P5; that the Archer has the same is inf |
 | Rudder | "Rudder (±1°) Left 28° Right 28°", P1 | obs |
 | Stabilator | "Stabilator (±1°) Up 14° Down 2°", P1; hinge at 26.97 % chord, chord 30.0 in, P5 | travel obs; hinge and chord inf: they are those of the T-tail of P5 |
 | Stabilator tab | "Stabilator Tab (±1°) Up 3° Down 12°", P1; it moves the same way as the stabilator (anti-servo) and carries the trim; 6.0 in chord | travel obs; ratio 0.5 inf |
@@ -93,9 +95,12 @@ Compared with the three views of P3 p. 1-2, the side view turned level by 3.1 de
 
 | line | distance |
 |---|---|
-| crown, keel aft of the firewall, half breadth, fin, rudder hinge, dorsal fin, cowl joint | inside the width of the drawn line |
+| crown, keel aft of the firewall, half breadth, fin, rudder hinge, dorsal fin | inside the width of the drawn line; the roof runs along its upper edge, about 2 cm above the middle |
+| foot of the windshield, chin | after photographs: the crown is 4 to 5 cm higher at the foot of the windshield, the keel ahead of the firewall 5 to 7 cm lower than drawn |
+| rear joint of the cowl | one station of our own (1.225 m) all round, about 3 cm behind the drawn one |
 | section of the cabin, front view | sides and belly inside the drawn line; the shoulders of the roof about 1 cm lower |
-| wing | the printed stations and chords; edges, flap and aileron joints inside the drawn line |
+| wing | the printed stations and chords; edges inside the drawn line. Flap, aileron, tank panel and fuel cap follow from the printed chords by the rules in `params.py`, 1 to 4 cm from the figure at most |
+| stabilator | placed by its hinge line at 6.45 m, 1.25 m high, both our own: about 2 cm from the figure |
 | wing tip | the figure still shows the flat cap of the older models; the moulded tip with its lamp follows photographs of P7 by eye |
 | top of fin and rudder | follows photographs of P7, not the figure: straight, rising a little to the rear, with a sharp rear corner |
 | foot of the rudder | follows the line of the tail cone at a finger's width, after photographs |

@@ -4,9 +4,10 @@ edge of the straight wing), y + starboard, z = height above the main-tyre contac
 How the tables tagged inf came about (facts.json `lines`, `drawn`, `wing_plan`, `place`):
   lines   the body's control lines are cubics through a few design nodes (station, height on a 5 mm lattice, slope in half degrees; lib/params.py fair()), chosen so that the curve lies on the maker's
           views; no point of them is a reading
-  drawn   every outline is a construction: straight sides (x, z, slope in half degrees), corner radii, one ellipse, one arc (lib/params.py sides, ramp), laid on the side view afterwards
-  place   fittings and control surfaces: printed stations where there are any, otherwise estimated from the views and pictures, rounded
-The wing's stations, chords, incidence, dihedral and section ordinates are printed figures of a NASA report on an aeroplane with the same wing.
+  drawn   every outline is a construction: straight sides (x, z, slope in half degrees), corner radii, one ellipse, one arc, one parabola (lib/params.py sides, ramp).  Fin, rudder, dorsal fin and hatches were laid on the
+          maker's side view afterwards; windows, cabin door, windshield, spinner and wheel fairings follow photographs instead (FACTS.md section 8)
+  place   control surfaces, tank panel, fuel cap: from printed chords and spans by rules of our own; fittings: printed stations where there are any, otherwise estimated from pictures, rounded
+The wing's stations, chords, incidence, dihedral and section ordinates are printed figures of a NASA report on a research aeroplane; that the Archer has the same wing is inferred (FACTS.md section 1).
 The aircraft stands 4.5 deg nose-up (attitude) on its loaded struts; the gear is built where it stands: gear.* sizes count in parked axes, attach points in level ones."""
 import math
 
@@ -25,11 +26,12 @@ def line(*nodes, step=0.08):
 
 
 on = lambda q, z: q[0] + (z - q[1]) / math.tan(math.radians(q[2]))        # x of a slanted line (x, z, slope) at height z
-FIREWALL, X_MAIN, X_BASE = fs(47.0), fs(109.7), fs(49.5)                 # firewall joint, main axle (printed), base of the windshield
+COWL, X_MAIN, X_BASE = 1.225, fs(109.7), fs(49.5)                        # rear joint of the cowl all round (our own station), main axle (printed), base of the windshield
 
 # ---- wing: printed stations and chords; the trailing edge is one straight line out to the taper break, so all of the extra root chord lies ahead (the glove)
 WS, CHORD, TE_X = Tab([v * IN for v in (22.78, 49.25, 106.19, 211.575)], "obs", "wing_stations"), Tab([v * IN for v in (73.96, 63.0, 63.0, 42.2)], "obs", "wing_chords"), fs(78.4 + 63.0)
-LE_TIP, DIHEDRAL, INCIDENCE = fs(88.3), V(7.0, "obs", "dihedral"), Tab((2.0, -1.0), "obs", "incidence")
+LE_TIP = round(fs(78.4) + (WS[3] - WS[2]) * math.tan(math.radians(5.5)), 4)          # leading edge of the tip station: swept 5.5 deg from the start of the taper (ours)
+DIHEDRAL, INCIDENCE = V(7.0, "obs", "dihedral"), Tab((2.0, -1.0), "obs", "incidence")
 Y_JOINT, Y_END = fs(203.0), 5.398
 rise = lambda y: 0.700 + (y - WS[0]) * math.tan(math.radians(DIHEDRAL))
 
@@ -41,6 +43,15 @@ def station(y):
     a = TE_X - c if y < WS[2] else fs(78.4) + (LE_TIP - fs(78.4)) * k
     return (y, a, c, rise(y), INCIDENCE[0] + (INCIDENCE[1] - INCIDENCE[0]) * k)
 
+
+# flap and aileron from the printed figures: flap chord 12.26 in with its hinge at 20 percent, flap span 85.5 in, mean aileron chord 10.01 in.  Ours: the lip covers the first quarter of the flap, the aileron's
+# nose is one share of the wing's chord at both ends, so that the mean is the printed one; the panel of the tank and the fuel cap by rule from the glove's end and the chord
+FLAP_C, Y_FLAP, Y_AILERON = 12.26 * IN, round(float(WS[0]) + 85.5 * IN, 4), fs(202.5)
+_a, _b = station(Y_FLAP), station(Y_AILERON)
+AILERON = 2 * 10.01 * IN / (_a[2] + _b[2])
+X_AILERON = tuple(round(v[1] + (1 - AILERON) * v[2], 4) for v in (_a, _b))
+Y_TANK = (round(float(WS[1]), 3) + 0.150, round(float(WS[1]), 3) + 0.950)
+X_TANK, CAP = round(fs(78.4) + 0.45 * float(CHORD[1]), 4), (round(fs(78.4) + float(CHORD[1]) / 3, 4), Y_TANK[1] - 0.100)
 
 # ordinates in percent chord at the four stations 22.78, 106.19, 157.00, 211.575 (NASA TP-2691, Table 3, baseline wing)
 UPPER = ((0, 0, 0, -0.585, -0.813), (0.313, 0.922, 1.208, 0.481, 0.334), (0.542, 1.164, 1.48, 0.868, 0.664), (1.016, 1.481, 1.9, 1.469, 1.261), (2.231, 2.097, 2.68, 2.426, 2.329), (4.697, 2.995, 3.863, 3.804, 3.791),
@@ -59,6 +70,9 @@ LOWER = ((0, 0, 0, -0.585, -0.813), (0.687, -0.811, -1.008, -1.992, -2.405), (0.
 FIN_LE, FIN_TE, HINGE = (6.165, 2.235, 50.5), (6.960, 2.235, 76.0), (6.610, 2.060, 76.5)
 fin_row = lambda z: (z, on(FIN_LE, z), on(FIN_TE, z) - on(FIN_LE, z), 0.0, 0.0)
 share = lambda z: (on(HINGE, z) - on(FIN_LE, z)) / (on(FIN_TE, z) - on(FIN_LE, z))
+# stabilator: placed by its hinge line (our own station and height); the leading edge follows from the printed chord, 30.0 in, and the printed place of the hinge, 26.97 percent
+STAB_X, STAB_Z, STAB_C = 6.450, 1.250, 0.762
+STAB_LE = round(STAB_X - 0.2697 * STAB_C, 4)
 Z_FIN, Z_RUDDER, Z_TIP = 1.310, 1.320, 2.555                             # the lower ends of fin and rudder lie inside the tail cone; the rudder is cut off along `foot`
 
 
@@ -81,7 +95,7 @@ P = TypeParams(
     body=dict(
         crown=D(line((6.5, 1.215, 18.0), (20, 1.270, 12.0), (49.5, 1.380, 7.0)) + line((49.5, 1.380, 34.0), (64, 1.600, 28.5), (78, 1.775, 16.5), (92, 1.830, 1.0), (140, 1.715, -6.5), (255, 1.395, -6.0), (262, 1.375, -7.0))[1:] + ((fs(266), 1.360), (fs(268.6), 1.205)), "lines"),
         keel=D(line((6.5, 0.855, -52.0), (16.5, 0.665, -29.0), (25, 0.580, -18.0), (33, 0.545, -9.0), (42, 0.525, -1.5), (109.7, 0.530, 2.5), (150, 0.600, 7.0), (262, 0.990, 6.5)) + ((fs(266), 1.020), (fs(268.6), 1.205)), "lines"),
-        half=D(line((6.5, 0.420, 16.0), (12, 0.450, 7.0), (50, 0.535, 6.0), (92, 0.580, -0.5), (145, 0.520, -4.5), (200, 0.345, -7.5), (262, 0.135, -7.0)) + ((fs(266), 0.115), (fs(268.6), 0.0)), "lines"),
+        half=D(line((6.5, 0.420, 16.0), (12, 0.450, 7.0), (50, 0.535, 6.0), (92, 0.580, -0.5), (145, 0.520, -4.5), (4.950 / IN, 0.365, -8.0), (262, 0.135, -7.0)) + ((fs(266), 0.115), (fs(268.6), 0.0)), "lines"),
         zmw=D(((fs(6.5), 1.045), (fs(20), 1.020), (fs(47), 0.990), (fs(80), 1.000), (fs(140), 1.030), (fs(200), 1.110), (fs(268.6), 1.205)), "section"),
         n_top=D(((fs(6.5), 2.9), (fs(20), 3.2), (fs(40), 3.9), (X_BASE, 4.4), (fs(90), 4.0), (fs(268.6), 3.0)), "section"),
         n_bot=D(((fs(6.5), 2.2), (fs(20), 2.5), (fs(40), 3.8), (fs(60), 5.0), (fs(268.6), 5.0)), "section"),
@@ -101,17 +115,17 @@ P = TypeParams(
         ws=WS, chord=CHORD, dihedral=DIHEDRAL, incidence=INCIDENCE,
         stations=Tab((station(0.420), station(WS[0]), station(WS[1]), station(WS[2]), station(Y_JOINT), station(Y_END)), "inf", "wing_plan"),
         upper=Tab(UPPER, "inf", "section_upper"), lower=Tab(LOWER, "inf", "section_lower"), section_at=Tab([v * IN for v in (22.78, 106.19, 157.0, 211.575)], "obs", "section_at"),
-        y_flap=Q((0.592, fs(108.3))), x_lo=P_(fs(129.1)), x_lip=P_(fs(132.4)), flap_hinge=Q((fs(131.4), -0.052)), flap_tracks=Q((0.830, 1.700, 2.640)), flap_max=V(40.0, "obs", "flap_range"), flap_settings=Tab((0, 10, 25, 40), "obs", "flap_stops"), gap=Q((0.004, 0.008, 0.004)),
-        y_aileron=Q((fs(108.3), fs(202.5))), x_aileron=Q((fs(129.5), fs(123.7))), aileron_range=Tab((-25.0, 12.5), "obs", "aileron_range"), bead_flap=Q((0.0762, 0.0036, 0.020)), bead_aileron=Q((0.0762, 0.0036, 0.020)),
+        y_flap=Q((0.592, Y_FLAP)), x_lo=P_(round(TE_X - FLAP_C, 4)), x_lip=P_(round(TE_X - 0.75 * FLAP_C, 4)), flap_hinge=Q((round(TE_X - 0.80 * FLAP_C, 4), -0.052)), flap_tracks=Q((0.830, 1.700, 2.640)), flap_max=V(40.0, "obs", "flap_range"), flap_settings=Tab((0, 10, 25, 40), "obs", "flap_stops"), gap=Q((0.004, 0.008, 0.004)),
+        y_aileron=Q((Y_FLAP, Y_AILERON)), x_aileron=Q(X_AILERON), aileron_range=Tab((-25.0, 12.5), "obs", "aileron_range"), bead_flap=Q((0.0762, 0.0036, 0.020)), bead_aileron=Q((0.0762, 0.0036, 0.020)),
         # moulded tip: the leading edge curves aft over the last 0.24 m, the rear corner is the outermost point and turns up a little (words of the tuple: types/sr22/params.py)
         tip=Q((5.150, 0.920, 1.55, 1.0, 5.170, 0.020, 2.0, 5.156, 0.040, 1.5)), tip_lens=Q((4.985, 5.235, 0.062, 0.052, 0.062, 0.045)), tip_lamps=Q((5.050, 5.125, 0.024)),
         nav=Q((5.330, 0.62)), root=Q(((0.0, 0.055, 0.045), (0.25, 0.055, 0.035), (0.75, 0.050, 0.030), (1.0, 0.040, 0.030))), root_height=Q(((0.0, 0.055, 0.045), (0.25, 0.050, 0.035), (0.75, 0.045, 0.030), (1.0, 0.040, 0.030))), root_tail=P_(0.180),
-        ribs=Q((1.251, 1.720, 2.190, 2.697, 3.140, 3.580, 4.030, 4.480, 4.900)), spars=Q((0.155, 0.420, 0.640)), laps=Q((1.430, 2.240)), tank=P_(2.725), walk=Q((0.066, 1.020, 0.120)), fences=Q((1.300, 4.880)), fence=Q((0.075, 0.034))),
+        ribs=Q((1.251, 1.720, 2.190, 2.697, 3.140, 3.580, 4.030, 4.480, 4.900)), spars=Q((0.155, 0.420, 0.640)), laps=Q(Y_TANK), tank=P_(X_TANK), walk=Q((0.066, 1.020, 0.120)), fences=Q((1.300, 4.880)), fence=Q((0.075, 0.034))),
     tail=dict(
-        stab=D(((0.0, fs(246.5), 0.762, 1.235, 0.0), (1.800, fs(246.5), 0.762, 1.235, 0.0))), stab_t=P_(0.105), stab_tip=Q((0.162, 0.16, -0.030)), stab_hinge=Q((fs(246.5) + 0.2697 * 0.762, 1.235)), stab_range=Tab((-14.0, 2.0), "obs", "stab_range"), stab_gap=P_(0.014),
+        stab=D(((0.0, STAB_LE, STAB_C, STAB_Z, 0.0), (1.800, STAB_LE, STAB_C, STAB_Z, 0.0))), stab_t=P_(0.105), stab_tip=Q((0.162, 0.16, -0.030)), stab_hinge=Q((STAB_X, STAB_Z)), stab_range=Tab((-14.0, 2.0), "obs", "stab_range"), stab_gap=P_(0.014),
         tab_y=Q((0.006, 1.345)), tab_x=P_(0.800), tab_range=Tab((-3.0, 12.0), "obs", "tab_range"), tab_gearing=P_(0.5), stab_beads=Q((0.140, 1.300, 0.0762, 0.40, 0.76)),
         fin=D((fin_row(Z_FIN), fin_row(Z_TIP))), t_fin=Q((0.090, 0.080)), fin_top=D(((6.700, 2.655, 4.5),)), fin_front=P_(0.150), foot=D(((6.600, 1.397, -6.5),)), cap_room=P_(0.006), cap_lift=P_(0.0055), z_rudder=Q((Z_RUDDER, Z_TIP)), xh_rudder=Q((share(Z_RUDDER), share(Z_TIP))), rudder_range=Tab((-28.0, 28.0), "obs", "rudder_range"),
-        bead=Q((0.1016, 0.0032, 0.020)), fin_beads=Q((1.640, 2.460, 0.1016, 0.26, 0.055)), dorsal=D(ramp((5.250, 1.631, 6.0), FIN_LE, 0.660, start=4.45)), dorsal_half=P_(0.020), dorsal_foot=P_(0.045)),
+        bead=Q((0.1016, 0.0032, 0.020)), fin_beads=Q((1.640, 2.460, 0.1016, 0.26, 0.055)), dorsal=D(ramp((5.500, 1.655, 6.0), FIN_LE, 0.660, start=4.45)), dorsal_half=P_(0.020), dorsal_foot=P_(0.045)),
     gear=dict(
         main=Q((X_MAIN, 1.524), "gear_place"), tyre_main=P_(0.436, "tyre_main"), width_main=V(0.160, "obs", "tyre_main_w"), axle_main=P_(0.203, "axle_main"), rim_main=V(0.1524, "obs", "rim_main"),
         strut_inset=P_(0.118), strut_top=P_(0.770), neck=Q((0.400, 0.290, 0.082)), neck_lean=P_(0.062), neck_fillet=Q((0.050, 0.060)),
@@ -121,7 +135,7 @@ P = TypeParams(
         nose_crown=D(NOSE_SIDE[0]), nose_keel=D(NOSE_SIDE[1]), nose_half=Q(((0.0, 0.0), (0.012, 0.034), (0.04, 0.062), (0.10, 0.092), (0.20, 0.112), (0.33, 0.120), (0.50, 0.119), (0.68, 0.106), (0.85, 0.080), (1.0, 0.050))), nose_hole=Q((0.046, 0.040, 0.030, 0.0))),
     power=dict(kind="prop", blades=V(2, "obs", "prop_blades"), dia=V(1.930, "obs", "prop_dia"), pitch="fixed", rpm_run=P_(2400.0, "rpm_run"), rpm_idle=P_(800.0, "rpm_idle"),
                hub=Q((0.085, 0.0, 1.035)), spinner=Q((0.175, 0.3825, 0.078)), chord=Q(((0.18, 0.100), (0.35, 0.135), (0.55, 0.152), (0.75, 0.148), (0.92, 0.122), (1.0, 0.100))), twist=Q(((0.18, 54.0), (0.30, 41.0), (0.50, 27.5), (0.75, 19.2), (1.0, 14.6)), "prop_pitch"),
-               cowl_end=P_(fs(48.6)), cowl_back=D(((FIREWALL, 0.565), (FIREWALL + 0.010, 0.531))), bowl=P_(0.150), split_z=P_(1.020), inlet=Q((0.315, 1.045, 0.070)),
+               cowl_end=P_(COWL), cowl_back=D(((COWL, 0.565), (COWL, 0.531))), bowl=P_(0.150), split_z=P_(1.020), inlet=Q((0.315, 1.045, 0.070)),
                cheek=Q((0.115, 47.0, 22.0, 0.090, 19.0, 11.0, fs(8), fs(40))), deck=Q((1.392, 4.4, fs(76), fs(92), 0.035)), bubble=Q(((X_BASE, 1.90), (fs(54), 2.00), (fs(58), 2.10), (fs(65), 2.45), (fs(72), 3.00), (fs(80), 3.50), (fs(100), 3.80), (fs(268.6), 3.00)), "section"),
                # the cabin roof and the turtledeck: a flat arch (half axis in half breadths) over slab sides, joined with this sharpness; taking over between two stations
                arch=Q(((fs(72), 1.64, 11.0), (fs(130), 1.60, 10.0), (fs(170), 1.45, 7.0), (fs(210), 1.25, 5.0), (fs(268.6), 1.10, 4.0)), "section"), arch_from=Q((fs(70), fs(90)), "section"), dome=Q((1.28, 9.0, fs(22), fs(46)), "section"),
@@ -130,7 +144,7 @@ P = TypeParams(
     lamps=dict(tail=Q((7.050, 2.520)), strobe=Q((6.560,))),
     details=dict(rivet_pitch=P_(0.0254, "rivets"), rivet_head=P_(0.0031, "rivets"), frames=Q((1.300, 2.805, 4.040, 4.560, 5.100, 5.640, 6.160)), stringers=Q((0.105, 0.190, 0.300, 0.385)),
                  com=Q((4.020, 0.0, 0.50, 48.0)), pucks=Q(((2.480, -0.170), (2.680, 0.170))), puck_size=Q((0.115, 0.085, 0.020)), belly=Q(((3.300, 0.090, 0.090), (4.300, 0.085, 0.085))), vee=Q((6.560, 2.520, 0.52, 42.0)), pitot=Q((2.560, 3.050)), tie=Q((2.430, 2.390)), tail_ring=P_(6.350),
-                 cap=Q((2.540, 2.110)), vane=Q((3.600,)), step=Q(((3.980, 0.400, 0.640), (3.900, 0.535, 0.450), (3.900, 0.645, 0.445))), grab=Q((3.450, 1.625)), slots=Q((4.350, 1.415, 7, 0.036, 0.110, 0.008)), wicks=Q((2.980, 4.900, 1.480, 1.880)), air=Q((0.760, 0.840, 0.020, 0.024)), length_level=V(7.32, "obs", "length")),
+                 cap=Q(CAP), vane=Q((3.600,)), step=Q(((3.980, 0.400, 0.640), (3.900, 0.535, 0.450), (3.900, 0.645, 0.445))), grab=Q((3.450, 1.625)), slots=Q((4.350, 1.415, 7, 0.036, 0.110, 0.008)), wicks=Q((2.980, 4.900, 1.480, 1.880)), air=Q((0.760, 0.840, 0.020, 0.024)), length_level=V(7.32, "obs", "length")),
     livery=dict(exclude=["sweep:Harbor", "sweep:Copperline", "sweep:Sandbar", "sweep:Poppy"]),
     materials=dict(glass_far=((0.063, 0.067, 0.074), 0.0, 0.08)),
 )
