@@ -1,0 +1,59 @@
+name: Clouds map
+# Makes new cloud and rain pictures for https://bobbychen2000.github.io/Calc/clouds/ about once an hour through
+# December 31, 2026, from NOAA's public data. The maker is on the branch clouds-job; the pictures go to clouds-data.
+# It has nothing to do with the other files here. It sits on this branch because GitHub runs timed jobs only from the
+# default branch. It can be deleted after December 31, 2026.
+on:
+  schedule:
+    # three looks an hour, since GitHub sometimes skips or delays a timed run; a look stops at once if no new set is due
+    - cron: '6,26,46 * 24-31 12 *'
+    - cron: '6,26,46 0-4 1 1 *'
+  push:
+    branches: [claude/pc12-modeling-migration-jcghrf]
+    paths: [.github/workflows/clouds-map.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: clouds-map
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Is a new set due?
+        id: due
+        shell: bash
+        run: |
+          now=$(date +%s)
+          if [ "$now" -ge "$(date -ud '2027-01-01T05:00Z' +%s)" ]; then echo "The trip is over. Nothing to do."; exit 0; fi
+          at=$(curl -fsS --max-time 20 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/clouds-data/meta.json?m=$now" | jq -r .at) || at=
+          made=$(date -ud "${at:-2026-01-01}" +%s); age=$(( (now - made) / 60 ))
+          # the 15-minute job of December 24 ends at 23:05 UTC, and its sets reach only to that evening
+          old=$(date -ud '2026-12-24T23:05Z' +%s)
+          echo "The newest set is $age minutes old."
+          if [ "$GITHUB_EVENT_NAME" != schedule ] || [ "$age" -ge 45 ] || { [ "$now" -ge "$old" ] && [ "$made" -lt "$old" ]; }; then echo "yes=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.due.outputs.yes
+        uses: actions/checkout@v4
+        with:
+          ref: clouds-job
+          persist-credentials: false
+      - if: steps.due.outputs.yes
+        run: pip install numpy pillow requests
+      - name: Make the pictures and replace the old set
+        if: steps.due.outputs.yes
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          export END=$(date -ud '+12 hours 14 minutes' +%Y-%m-%dT%H:%M+00:00)
+          timeout 240 python3 update.py || { sleep 20; timeout 240 python3 update.py; }
+          # one commit that replaces the last one, so the repository doesn't grow
+          mkdir out
+          cp sat.json fc.json wide.json meta.json out/
+          cd out
+          git init -q -b clouds-data
+          git add .
+          git -c user.name=clouds -c user.email=clouds@users.noreply.github.com commit -qm "Clouds and rain"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" clouds-data
+          echo "New set: $(cat meta.json)"
