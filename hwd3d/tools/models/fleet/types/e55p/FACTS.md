@@ -19,7 +19,7 @@ Numbers a builder reads are in `params.py`, their evidence row by row in `facts.
 |---|---|---|---|---|
 | P1 | Type Certificate Data Sheet EASA.IM.A.158, issue 11, 29 Aug 2024 (EMB-505) | EASA | dimensions, wing area, mean chord, description | facts cited |
 | P2 | Especificação de Aeronave EA-2009T12-04, 25 May 2011 | ANAC (state of design) | control travels, flap angles | government document |
-| P4 | Phenom 300MED digital brochure, p. 9 (three views), pp. 4, 14, 34 (photographs and studio pictures) | Embraer | tail span; looked at for the shape | copyright: facts cited, nothing reproduced, its paint scheme not copied |
+| P4 | Phenom 300MED digital brochure, p. 9 (three views), pp. 4, 14, 34, 38 (photographs and studio pictures) | Embraer | tail span; looked at for the shape | copyright: facts cited, nothing reproduced, its paint scheme not copied |
 | P5 | Aircraft Characteristics Database, Oct 2024 | FAA | wheelbase, gear width | US Government work |
 | P7 | Embraer Phenom 300: bolder big brother, May 2008 | FlightGlobal | sweep, flaps, spoilers, tail | facts cited |
 | P8 | Aviation Data Book 2022 | Goodyear | tyres | facts cited |
@@ -96,15 +96,16 @@ Outline of the finished model against the three views of P4, measured in gitigno
 | Windshield, side windows and frame of the flight deck, door, cabin windows | within 10 to 15 mm in the side view |
 | Wing | from above and outboard of 4 m within 10 mm; nearer to the root the lower edge lies up to 30 mm low from ahead |
 | Winglet | within 10 mm in all three views, 25 to 30 mm at the outside of its bend from ahead |
-| Tailplane from above | within 15 mm, the elevator's hinge line 25 mm |
+| Tailplane | from above within 15 mm, the elevator's hinge line 25 mm; from ahead within 12 mm, its raised tip up to 25 mm low and 40 mm longer than in the picture, because the printed tail span is followed |
 | Fin, rudder, ventral fin | within 15 mm, 30 mm above the root of the dorsal fin; the rear end of the bullet stands about 50 mm short, because the printed length is followed |
 | Engines | cowl, inlet, nozzle and pylon within 20 mm, 40 mm in one place |
 | Wheelbase | the printed figure is followed: the wheels stand up to 0.15 m off that picture |
 | Stance | in the side view the legs are pressed in about 0.2 m further than drawn. Height 5.10 m (P1) and 2 deg nose-down decide the stance here |
-| Length, span, height of the built model | +12 mm, +8 mm, -1 mm (without antennas, beacon and static wicks) |
-| Main bay | the wells of wheel and leg are one dark tub with a flat roof just inside the skin: the folded wheel passes it, inside the hull where nothing shows. The wheel's opening is an oval, 9 cm wider than the tyre in front and behind |
+| Length, span, height of the built model | +11 mm, +8 mm, -1 mm (without antennas, beacon and static wicks) |
+| Main bay | the wells of wheel and leg are one tub with a flat roof 85 mm over the highest place of the skin round it: the folded wheel passes that roof, inside the hull where nothing shows. The wheel's opening is an oval with 4 cm of air round the tyre [inf]. Folded, the wheel lies parallel to the belly, its side 2 to 7 cm inside the skin; leg and brace lie at least 3 cm over the skin of the closed door, clear of its inner side |
 | Trim tabs of the ailerons | drawn in the skin, they move with the aileron |
-| Slot ahead of the rudder | dark on every picture of P4; the round nose of the rudder inside it is therefore drawn black, not painted. At full rudder a dark strip of it shows beside the hinge |
+| Slot ahead of the rudder | 15 mm wide and dark, as on every picture of P4; the round nose of the rudder inside it is therefore drawn black, not painted. At full rudder a dark strip of it shows beside the hinge. The front corner of the rudder's top is cut lower than the rest [seen, P4 p. 9], so that it passes under the fixed cap when it turns about its leaning hinge |
+| Strip at the wing's root | from above its middle line lies on the maker's strip within 10 mm; under the wing and on the belly it was read off the side view and photographs, good to about 30 mm |
 | Windshield base | the corner between the deck of the nose and the windshield is rounded in the skin: a sharp one gave a visible crease on the nose |
 | Triangles and file size | inside every limit for jets (`BUDGETS` in `lib/params.py`, design 4.3); no exception is written into `checks.json` |
 

@@ -122,11 +122,11 @@ async function gapWalls(kept, { top, lead, lit, occluder, bodyOf, rays, threads 
       x.ao[v * 2 + 1] = Math.round(255 * (1 - M[k * 3 + 2] * reach[v])); } }
   return dark;
 }
-/** Corners of a simplified mesh whose normal lies more than 72 degrees off their own triangle: where a thin edge collapses, a corner of the skin can keep the normal of the edge's own face, and a hand-sized
+/** Corners of a simplified mesh whose normal lies more than 72 degrees off their own triangle (45 on one of more than 100 square centimetres: no round edge has such large ones in L0): where a thin edge collapses, a corner of the skin can keep the normal of the edge's own face, and a hand-sized
  *  triangle at the end of a flap's lip mirrored the sky.  Those triangles alone get the normals and the light of the original `m` anew (glbpack.mjs relight, as all of L1).  -> [mesh, triangles changed] */
 function upright(s, m) {
   const good = [], bad = []; for (let t = 0; t < s.idx.length; t += 3) { const [a, b, c] = [0, 1, 2].map(e => s.idx[t + e] * 3), u = [0, 1, 2].map(k => s.pos[b + k] - s.pos[a + k]), v = [0, 1, 2].map(k => s.pos[c + k] - s.pos[a + k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n);
-    (l > 1e-7 && [a, b, c].some(i => s.nrm[i] * n[0] + s.nrm[i + 1] * n[1] + s.nrm[i + 2] * n[2] < 0.3 * l) ? bad : good).push(s.idx[t], s.idx[t + 1], s.idx[t + 2]); }
+    (l > 1e-7 && [a, b, c].some(i => s.nrm[i] * n[0] + s.nrm[i + 1] * n[1] + s.nrm[i + 2] * n[2] < (l > 0.02 ? 0.7 : 0.3) * l) ? bad : good).push(s.idx[t], s.idx[t + 1], s.idx[t + 2]); }
   if (!bad.length) return [s, 0];
   const r = G.relight({ ...s, idx: Uint32Array.from(bad) }, m, { reach: 0.002 }), nv = s.pos.length / 3, cat = (A, a, b) => { const o = new A(a.length + b.length); o.set(a); o.set(b, a.length); return o; };
   return [{ ...s, pos: cat(Float64Array, s.pos, r.pos), nrm: cat(Float32Array, s.nrm, r.nrm), ao: cat(Uint8Array, s.ao, r.ao), mid: cat(Uint32Array, s.mid, r.mid), idx: Uint32Array.from([...good, ...Array.from(r.idx, i => i + nv)]) }, bad.length / 3];

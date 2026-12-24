@@ -317,7 +317,7 @@ def make_wing(P, ctx, b):
             over = (np.arange(len(c)) > int(np.argmin(c[:, 0]))) & (c[:, 0] > x0 - 0.010 / sec.chord) & (c[:, 0] < x1 + 0.006 / sec.chord)
             if y0 - 0.03 < s < y1 + 0.03:
                 c[over, 1] -= more / sec.chord
-            root = (np.arange(len(c)) > int(np.argmin(c[:, 0]))) & (c[:, 0] > 0.8765) & (c[:, 0] < 0.8800)      # where the lip begins
+            root = (np.arange(len(c)) > int(np.argmin(c[:, 0]))) & (c[:, 0] > 0.8730) & (c[:, 0] < 0.8815)      # where the lip begins
             c[root, 1] -= np.interp(s, (2.5, 7.0, 8.5), (0.0022, 0.0016, 0.0012)) / sec.chord
             return c
         return g
@@ -718,7 +718,7 @@ def plain_legs(P, T, ax, top, na):
         ax_ = details.u1(p1 - p0)
         d = details.u1(d - (d @ ax_) * ax_)
         k = 0.5 * (p0 + p1) + reach * d
-        return [plate(p, k, 2.4 * half, 1.3 * half, 0.36 * half, np.cross(ax_, d)) for p in (p0, p1)]
+        return [plate(p + 0.10 * reach * d, k, 2.4 * half, 1.3 * half, 0.36 * half, np.cross(ax_, d)) for p in (p0, p1)]
     r, rp, stroke, half = float(q.leg_r), 0.045, 0.17, 0.5 * float(q.twin)
     d = details.u1(ax - T)
     L = float(np.linalg.norm(ax - T)) - 1.1 * rp
@@ -732,8 +732,8 @@ def plain_legs(P, T, ax, top, na):
     L = float(np.linalg.norm(X - top))
     s1, at = L - stroke, lambda s: top + s * d
     f = details.u1(aft - d[0] * d)
-    nose = Bag().take(*pair(na, q.nose_twin, q.tyre_nose, q.width_nose, q.rim_nose, 5), rod(top, at(s1 - 0.015), 1.02 * r), rod(at(s1 - 0.015), na, 1.25 * rp, 1.35 * rp, 6), rod(na - 0.5 * float(q.nose_twin) * Y, na + 0.5 * float(q.nose_twin) * Y, 0.9 * rp, n=6),
-                      *links(at(s1 - 0.046) + 1.45 * r * f, X + 1.35 * rp * f, 0.60 * (stroke + 0.046) + 0.004, f, 0.84 * r))
+    nose = Bag().take(*pair(na, q.nose_twin, q.tyre_nose, q.width_nose, q.rim_nose, 5), rod(top, at(s1 - 0.015), 1.02 * r), rod(at(s1 - 0.015), na, 1.08 * rp, 1.35 * rp, 6), rod(na - 0.5 * float(q.nose_twin) * Y, na + 0.5 * float(q.nose_twin) * Y, 0.9 * rp, n=6),
+                      *links(at(s1 - 0.046) + 1.10 * r * f, X + 1.35 * rp * f, 0.60 * (stroke + 0.046) + 0.010, f, 0.80 * r))
     c = top + 0.66 * (na - top)
     y, rl, up = (float(v) for v in P.lamps.taxi)
     k = top + (na[2] + up - top[2]) / (na[2] - top[2]) * (na - top)
