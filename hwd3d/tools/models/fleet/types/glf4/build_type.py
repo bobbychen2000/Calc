@@ -143,13 +143,13 @@ def winglet(pf, spec, rows, edge, cap=0.030, around=41):
     integ = lambda f: np.r_[0, np.cumsum(0.5 * (f[1:] + f[:-1]) * dq)]
     Y, Z = s1 + integ(np.cos(phi)), float(pf.h(s1)) + integ(np.sin(phi))
     af, tw0, ct = pf.airfoil(s1), np.radians(float(pf.twist(s1))), C[-1]
-    rl = 0.09                                                                                   # the corner at the top of the leading edge
+    rl = 0.07                                                                                   # the corner at the top of the leading edge
 
     def fn(uv):
         l_, w = np.clip(uv[:, 0], 0, L), np.clip(uv[:, 1], -1, 1)
         x, u = w * w, np.clip((l_ - flat) / (L - flat), 0, 1)
         e = np.clip((l_ - (L - cap)) / cap, 0, 1)
-        le = np.interp(l_, q, X) + 0.42 * ct * (1 - np.sqrt(np.maximum(1 - np.clip((l_ - (L - rl)) / rl, 0, 1) ** 2.6, 0.0)))
+        le = np.interp(l_, q, X) + 0.24 * ct * (1 - np.sqrt(np.maximum(1 - np.clip((l_ - (L - rl)) / rl, 0, 1) ** 2.6, 0.0)))
         c = np.interp(l_, q, C) - (le - np.interp(l_, q, X))
         z = (af._c(x) * (1 - 0.6 * u) + np.where(w >= 0, 1.0, -1.0) * af._t(x) * (1 - 0.10 * u) * np.sqrt(np.maximum(1 - e * e, 0.0))) * c
         ph = np.interp(l_, q, phi) - f0 * (1 - st(np.clip(l_ / (flat + La), 0, 1)))
@@ -160,17 +160,28 @@ def winglet(pf, spec, rows, edge, cap=0.030, around=41):
     S = Surf(fn, du=6e-4, dv=2e-4, ulim=(0, L), vlim=(-1, 1))
     if S.N(A([[0.01, 0.6]]))[0, 2] < 0:
         S.sign = -1.0
-    ls = np.unique(np.r_[np.linspace(0, flat, grid_count(9, 5)), np.linspace(flat, flat + La, grid_count(13, 7)), np.linspace(flat + La, L - rl, grid_count(9, 5)), np.linspace(L - rl, L - cap, grid_count(7, 4)), L - cap * (1 - np.sin(np.linspace(0, np.pi / 2, grid_count(6, 4))))])
-    m = S.grid(ls, np.linspace(-1, 1, grid_count(around, 37)))
+    # rows along the tip and three strips of columns: paint below, bare metal round the leading edge, paint above; the last rows, within `edge` of the top of the plate, are bare all across
+    split, top = flat + 0.75 * La, L - edge
+    ls = np.unique(np.r_[np.linspace(0, flat, 7), np.linspace(flat, flat + La, 13), np.linspace(flat + La, top, 9), split])
+    up = np.r_[top, np.linspace(L - rl, L - cap, 7), L - cap * (1 - np.sin(np.linspace(0, np.pi / 2, 5)[1:]))]
+    p_ = fn(np.stack([np.linspace(0, L - rl, 700), np.zeros(700)], 1))
+    line, w = cKDTree(np.vstack([p_, p_[-1] + np.linspace(0, 100, 400)[1:, None] * (p_[-1] - p_[-2])])), np.linspace(0, 1, 801)      # (straight on past the corner)
 
-    lines = np.vstack([fn(np.stack([np.linspace(0, L, 700), np.zeros(700)], 1)), fn(np.stack([np.full(160, L), np.linspace(-1, 1, 160)], 1))])
-    near = cKDTree(lines)                                                                         # the leading edge and the top of the plate
+    def width(l_, sg):
+        """Where the metal ends in the row l_ on the side sg of the leading edge (parameter w)."""
+        d_ = line.query(fn(np.stack([np.full(801, l_), sg * w], 1)))[0] - np.interp(l_, [0.0, flat], [1.75 * edge, edge])
+        k_ = max(int(np.argmax(d_ > 0)), 1)
+        return sg * (w[k_] - d_[k_] / (d_[k_] - d_[k_ - 1]) * (w[1] - w[0]))
+    ends = A([[width(l_, -1.0), width(l_, 1.0)] for l_ in ls])
+    col = np.concatenate([-1 + (ends[:, :1] + 1) * np.linspace(0, 1, 12), ends[:, :1] + np.ptp(ends, 1)[:, None] * np.linspace(0, 1, 11), ends[:, 1:] + (1 - ends[:, 1:]) * np.linspace(0, 1, 12)], 1)      # (rows, 35)
 
-    def bare(P, uv):
-        return near.query(P)[0] - np.interp(uv[:, 0], [0.0, flat], [1.75 * edge, edge])
-    metal, paint = cut(S, refine(S, m, [(bare, 0.02)], levels=4), bare)
-    low, high = cut(S, paint, lambda P, uv: uv[:, 0] - (flat + 0.75 * La))
-    out = Bag([(low, "livery_plan"), (high, "livery_plan"), (metal, "inlet_lip")])                 # all of it wears the colour of the wing tip
+    def strip(l_, c_):
+        uv = np.stack([np.repeat(l_, c_.shape[1]), c_.ravel()], 1)
+        return details._grid(S.P(uv).reshape(*c_.shape, 3), S.N(uv).reshape(*c_.shape, 3), False)
+    k = int(np.argmin(np.abs(ls - split))) + 1
+    out = Bag([(strip(ls[a], col[a][:, c]), mt) for a, c, mt in ((slice(0, k), slice(0, 12), "livery_plan"), (slice(0, k), slice(23, 35), "livery_plan"), (slice(k - 1, None), slice(0, 12), "livery_plan"),
+                                                                 (slice(k - 1, None), slice(23, 35), "livery_plan"), (slice(None), slice(12, 23), "inlet_lip"))])      # all of it wears the colour of the wing tip
+    out.add(strip(up, np.repeat(col[-1:, [*range(12), *range(13, 22), *range(23, 35)]], len(up), 0)), "inlet_lip")
     out.surf = S
     return out
 
@@ -275,7 +286,7 @@ def bare_ridge(part, q):
     near = cKDTree(np.stack([x, z], 1))
     f = lambda P, uv: np.maximum(near.query(P[:, [0, 2]])[0] - w, 0.8 * (x0 - P[:, 0]))
     i = next(k for k, (m, mt) in enumerate(part.meshes) if mt == "livery_side" and m.UV is not None)
-    metal, paint = cut(S, refine(S, part.meshes[i][0], [(f, 0.02)], levels=4), f)
+    metal, paint = cut(S, refine(S, part.meshes[i][0], [(f, 0.03)], levels=3), f)
     part.meshes[i:i + 1] = [(metal, "inlet_lip"), (paint, "livery_side")]
 
 

@@ -508,6 +508,16 @@ def seam(surface, polyline, w=0.0034, lift=0.0006, closed=False, step=0.02, mate
     return Bag([(strip_on(surface, polyline, w, lift, closed, step, own), material)])
 
 
+def seam_across(first, then, w=0.0034, lift=0.0006, step=0.02, material="seam"):
+    """Panel line that runs from one surface on to the next, each (surface, (n, 2) parameters), both listed from the place where they meet: one strip, because the renderer lets every line fade out at its ends
+    and two of them end to end leave a hole.  -> Bag"""
+    (P1, N1), (P2, N2) = (_resample(_surf(s), _unwrap(s, A(uv)), step, False) for s, uv in (first, then))
+    P, N = np.vstack([P1[::-1], P2[1:]]), np.vstack([N1[::-1], N2[1:]])
+    n, S = len(P), unit(np.cross(N, unit(np.gradient(P, axis=0))))
+    V, i = np.vstack([P + S * w / 2, P - S * w / 2]) + lift * np.vstack([N, N]), np.arange(n - 1)
+    return Bag([(Mesh(V, np.vstack([np.stack([i, i + n, i + n + 1], 1), np.stack([i, i + n + 1, i + 1], 1)]), np.vstack([N, N])), material)])
+
+
 def outline_seam(surface, outline, view, side=1, **kw):
     """seam() along an Outline seen in a view: 'side' (x, z), 'plan' (x, y) or 'front' (y, z), dropped onto the skin on `side` (+1 starboard / upper, -1 port / lower; 'front' always the forward face):
     doors, hatches, cowls.  outline = Outline or (n, 2) points; closed unless closed=False.  The line goes through the outline's own points (corners stay corners, fillets keep every chord of
