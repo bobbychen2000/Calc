@@ -13,6 +13,8 @@
 // Phase 6 (docs/phase6_page.md section 4): on a touch screen ONE finger orbits (turn and tilt), TWO fingers pan, zoom and twist - a twist counts only
 // after TWIST_ON, so a pinch does not turn the view; a finger that took part in a two-finger gesture never ends as a tap; setInset(top, bottom): the
 // pixels a sheet covers, the followed aircraft is then aimed at the middle of what is left (follow and chase only).
+// 2026-12-24 (W-009): roofAt(x, z) gives the top of the building at a place, or null. Follow and chase start on a side from which no building hides the aircraft (freeYaw); a chase that
+// had to start beside the aircraft goes behind it as soon as nothing stands there.
 // Dropped: nothing.
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -24,8 +26,8 @@ export const CONTROLS_HTML = '<p><b>Touch:</b> one finger turns and tilts the vi
 export const RIG_LIMITS = { minDist: 12, maxDist: 30000, panR: 15000, far: 40000, splitMin: 4000, splitMax: 8000 };
 
 export class CameraRig {
-  constructor(el, { heightAt = () => 11.4, onTap = null, onUserMove = null } = {}) {
-    this.el = el; this.heightAt = heightAt; this.onTap = onTap; this.onUserMove = onUserMove;
+  constructor(el, { heightAt = () => 11.4, roofAt = null, onTap = null, onUserMove = null } = {}) {
+    this.el = el; this.heightAt = heightAt; this.roofAt = roofAt; this.beside = false; this.besideT = 0;   // beside: a chase started off the tail (freeYaw) this.onTap = onTap; this.onUserMove = onUserMove;
     this.target = [40, 12, 30]; this.yaw = 202 * DEG; this.pitch = 30 * DEG; this.dist = 2700; this.fov = 45 * DEG;
     this.mode = 'orbit'; this.followFn = null; this.chase = false; this.chaseOff = 0; this.fp = null;
     this.anim = null; this.pointers = new Map(); this.vel = null; this.W = 1; this.H = 1;
@@ -79,6 +81,7 @@ export class CameraRig {
         const k = Math.exp(-dt / 0.25), P = this.foP || f.p;
         for (let i = 0; i < 3; i++) this.target[i] = f.p[i] + (this.target[i] - P[i]) * k;
         this.foP = f.p.slice();
+        if (this.chase && this.beside && (this.besideT += dt) > 0.5) { this.besideT = 0; if (this.clearTo(f.p, f.hdg + Math.PI, this.pitch, this.dist) >= this.dist) { this.beside = false; this.chaseOff = 0; } }
         if (this.chase) { const want = f.hdg + Math.PI + this.chaseOff; this.yaw += wrapPi(want - this.yaw) * (1 - Math.exp(-dt / 1.2)); }
       }
     }
@@ -97,8 +100,21 @@ export class CameraRig {
   setFollow(fn, opts = {}) {
     this.foP = null; this.followFn = fn; this.mode = 'follow'; this.chase = !!opts.chase; this.chaseOff = 0;
     const f = fn(); if (!f) return;
-    const dist = opts.dist ?? clamp(f.L * 3.5, 35, 300);
-    this.flyTo({ target: f.p, dist, yaw: this.chase ? f.hdg + Math.PI : this.yaw, pitch: opts.pitch ?? clamp(this.pitch, 10 * DEG, 32 * DEG), fov: 45 * DEG, follow: true }, opts.dur ?? 1.4);
+    const dist = opts.dist ?? clamp(f.L * 3.5, 35, 300), pitch = opts.pitch ?? clamp(this.pitch, 10 * DEG, 32 * DEG), want = this.chase ? f.hdg + Math.PI : this.yaw, yaw = this.freeYaw(f.p, want, pitch, dist);
+    this.beside = this.chase && yaw !== want; if (this.beside) this.chaseOff = wrapPi(yaw - want);
+    this.flyTo({ target: f.p, dist, yaw, pitch, fov: 45 * DEG, follow: true }, opts.dur ?? 1.4);
+  }
+  /** How far (m) one sees from the point p toward a camera at this yaw, pitch and distance before a building stands in the way; the distance itself if nothing does. */
+  clearTo(p, yaw, pitch, dist) {
+    if (!this.roofAt) return dist; const cp = Math.cos(pitch), sp = Math.sin(pitch), sx = Math.sin(yaw), cz = Math.cos(yaw);
+    for (let s = 2; s <= dist + 1; s += 1) { const x = p[0] + cp * sx * s, z = p[2] - cp * cz * s, top = this.roofAt(x, z); if (top != null && Math.max(p[1] + sp * s, this.heightAt(x, z) + 2) < top + 1) return Math.min(s, dist - 1); }
+    return dist;
+  }
+  /** The yaw nearest to the wished one with a free view of p, 12 degrees of it on both sides (so that a wall does not fill the picture); the one with the farthest view if no side is free. */
+  freeYaw(p, yaw, pitch, dist) {
+    let best = yaw, far = this.clearTo(p, yaw, pitch, dist); if (far >= dist) return yaw;
+    for (let k = 1; k <= 12; k++) for (const sg of [1, -1]) { const y = yaw + sg * k * 15 * DEG, c = Math.min(...[-12, 0, 12].map(a => this.clearTo(p, y + a * DEG, pitch, dist))); if (c >= dist) return y; if (c > far) { far = c; best = y; } }
+    return best;
   }
   stopFollow() { if (this.mode === 'follow') this.mode = 'orbit'; this.followFn = null; this.chase = false; }
   setTower(pos, look) { this.stopFollow(); this.anim = null; this.mode = 'fp'; this.fp = { pos: pos.slice(), yaw: look.yaw, pitch: look.pitch, fov: look.fov || 55 * DEG }; }
@@ -116,7 +132,7 @@ export class CameraRig {
   }
   orbitBy(dx, dy) {
     if (this.mode === 'fp') { const f = this.fp; const k = f.fov / this.H; f.yaw -= dx * k; f.pitch = clamp(f.pitch + dy * k, -60 * DEG, 40 * DEG); return; }
-    if (this.mode === 'follow' && this.chase) { this.chaseOff = wrapPi(this.chaseOff + dx * 0.005); }
+    if (this.mode === 'follow' && this.chase) { this.beside = false; this.chaseOff = wrapPi(this.chaseOff + dx * 0.005); }
     else this.yaw += dx * 0.005;
     this.pitch = clamp(this.pitch + dy * 0.004, 2 * DEG, 88 * DEG);
   }
@@ -185,7 +201,7 @@ export class CameraRig {
           if (!this.twisting && Math.abs(this.twist) > TWIST_ON) this.twisting = true;
           if (this.mode === 'fp') this.orbitBy(dx, dy);
           else {
-            if (this.twisting) { if (this.mode === 'follow' && this.chase) this.chaseOff -= da; else this.yaw -= da; }
+            if (this.twisting) { if (this.mode === 'follow' && this.chase) { this.beside = false; this.chaseOff -= da; } else this.yaw -= da; }
             if (this.mode === 'orbit') this.panBy(dx, dy);
           }
         }

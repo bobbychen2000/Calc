@@ -45,10 +45,13 @@ export const isMaskedRecord = (a) => !!(a && (a.masked || (a.dbFlags != null && 
 const ICAO_CS = /^[A-Z]{3}[0-9][0-9A-Z]{0,3}$/;
 const N_NUM = /^N[1-9][0-9A-Z]{0,4}$/;
 
+// The FAA table has no helicopters: the names of the two that are drawn with a model of their own. A designator stands for several versions (B06 also for the longer 206L), so the name is an inference
+const HELI_NAMES = { B06: 'Bell 206 JetRanger', R44: 'Robinson R44' };
 export function typeName(icao, desc, mxD) {
   if (desc) return { name: desc, src: 'adsb' };
   if (mxD) return { name: mxD, src: 'mictronics' };
   const a = icao && ACD[icao]; if (a) return { name: a[8], src: 'faa_acd' };
+  if (icao && HELI_NAMES[icao]) return { name: HELI_NAMES[icao], src: 'inf' };
   if (icao && HELI_TYPES.has(icao)) return { name: `${icao} helicopter`, src: 'inf' };
   return { name: null, src: null };
 }

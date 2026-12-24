@@ -66,7 +66,7 @@ uniform float uEnvLod0;     // minimum env-map blur (dev/studio.js: three's PMRE
 // shadow map: where a reflected ray meets the ground (acEnv: a glossy side mirrors the shaded pavement under it and the sunlit pavement beyond), and
 // for the diffuse light at five points around the foot of the surface point (acSky). It was a constant 0.8.
 #ifdef AC_INST
-flat in vec4 vInst;   // (js/aircraft/fleet.js) alpha, level fade, ground height, ambient opening of a gear door
+flat in vec3 vFwd; flat in vec4 vInst;   // (js/aircraft/fleet.js) alpha, level fade, ground height, ambient opening of a gear door
 #define uGroundRef vInst.z
 #else
 uniform float uGroundRef;   // ground height under the aircraft (render item field groundRef, set by the renderer per draw); -1e4 = far away / unknown
@@ -162,7 +162,7 @@ out vec3 vWP; centroid out vec3 vN; centroid out vec2 vAO; flat out int vMat; fl
 // one draw for all aircraft of a type at one level (js/aircraft/fleet.js FleetBatch): aCol = material row + 256 x group; iInst = (row of uPose, fade of the level). uPose, a row an aircraft: texel 0 alpha, ground
 // height, first row of the livery's layout and palette in uMat; then 7 texels a group: 3 rows of its matrix, 3 of the last frame's, (ambient opening, alpha of the group, 0, 0). A hidden group has zeros: no area
 layout(location=4) in vec2 iInst; uniform sampler2D uPose; uniform sampler2D uMat; uniform float uDepthStep;   // uDepthStep: 3 steps of the depth buffer at distance 1 (x distance squared)
-flat out vec4 vInst; flat out ivec2 vLiv; out vec4 vLP;
+flat out vec4 vInst; flat out ivec2 vLiv; out vec4 vLP; flat out vec3 vFwd;   // vFwd: the aircraft's nose
 void main(){
   int row = int(iInst.x + 0.5), at = 1 + 7 * int(aCol >> 8u), mr = int(aCol & 255u);
   vec4 h = texelFetch(uPose, ivec2(0, row), 0), g = texelFetch(uPose, ivec2(at + 6, row), 0), p = vec4(aPos, 1.0), r0 = texelFetch(uPose, ivec2(at, row), 0), r1 = texelFetch(uPose, ivec2(at + 1, row), 0), r2 = texelFetch(uPose, ivec2(at + 2, row), 0);
@@ -172,7 +172,7 @@ void main(){
   // rivet strips lie 0.3 mm over the skin, less than the depth buffer can tell from some 30 m on: they come toward the camera by what it can
   int id = int(texelFetch(uMat, ivec2(1, mr), 0).z + 0.5); if (id == 32 || id == 36) { vec3 v = uCamPos - wp; float d = max(length(v), 0.05), q = max(0.0003, uDepthStep * d * d); v *= q / d; wp += v; pp += v; }
 #endif
-  vWP = wp; vN = normalize(vec3(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n)) + vec3(0.0, 1e-20, 0.0)); vAO = aUV; vMat = mr; vLP = vec4(aPos, aUV.y); vInst = vec4(h.x * g.y, iInst.y, h.y, g.x); vLiv = ivec2(h.zw + 0.5); vUp = vec3(r0.y, r1.y, r2.y);
+  vWP = wp; vN = normalize(vec3(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n)) + vec3(0.0, 1e-20, 0.0)); vAO = aUV; vMat = mr; vLP = vec4(aPos, aUV.y); vInst = vec4(h.x * g.y, iInst.y, h.y, g.x); vLiv = ivec2(h.zw + 0.5); vUp = vec3(r0.y, r1.y, r2.y); vFwd = vec3(r0.x, r1.x, r2.x);
   emitClip(wp, pp);
 }
 #else
@@ -532,6 +532,11 @@ void main(){
   // (tools/models/fleet/pack/levels.mjs gapWalls; files packed before 2026-12-23 have 1 everywhere). In a rivet strip it is the place across the strip
   if (!inside && mat != 32 && mat != 36) sunT *= vAO.y;
 #endif
+#ifdef AC_INST
+  // seen from ahead a windshield shows the dark panel and the seats, from the side one looks through the cabin to what lies beyond: the opaque panes of the far levels that face ahead lose up to 0.9 of their colour on the
+  // way from the direction m0.a (cosine to the nose; js/aircraft/fleet.js PANE_AHEAD) to straight ahead. In one colour for all directions the front of a helicopter turned pale and flat at the change from L1 to L2
+  if (mat == 38) albedo *= 1.0 - 0.9 * clamp((dot(V, vFwd) - m0.a) / (1.0 - m0.a), 0.0, 1.0) * smoothstep(0.10, 0.60, dot(N, vFwd));
+#endif
   // glTF metallic-roughness + KHR_materials_specular: dielectric F0 0.04 and F90 scaled by the specular factor; diffuse = base x (1 - metallic)
   vec3 f0 = mix(vec3(0.04) * specF, albedo, metal); float f90 = mix(specF, 1.0, metal); vec3 cdiff = albedo * (1.0 - metal); float a = rough * rough;
 #ifdef AC_INST
@@ -563,7 +568,13 @@ void main(){
     float sc = clamp(pow(NoV + ao, exp2(-16.0 * rc - 1.0)) - 1.0 + ao, 0.0, 1.0);
     cs += (baked ? Lamb : acEnv(vWP, Rv, rc) * ambT * sc * m2.z) * (0.04 * fc.x + fc.y);
     col = col * (1.0 - coat * (0.04 + 0.96 * pow(1.0 - NoV, 5.0))) + cs * coat; }
+#ifdef AC_INST
+  // the displays of the library types carry no picture, and one looks at them from close by through the side windows: lit up for the night as below they were evenly pale panes, the brightest thing of the aircraft after
+  // its lamps. A faint glow, the same day and night, says that there is a display [inf]
+  if (mat == 22) emis += albedo * 2.0 + vec3(0.010, 0.018, 0.028);
+#else
   if (mat == 22) emis += albedo * 2.0 + vec3(0.04, 0.07, 0.11) * (1.0 + 5.0 * uNight);
+#endif
   col = applyFog(col + emis, vWP);
 #ifdef AC_LINE
   writeOut(min(col, vec3(30000.0)), vWP, cover);

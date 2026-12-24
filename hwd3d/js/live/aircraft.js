@@ -211,7 +211,7 @@ export class AircraftViews {
     const T = this.dimsOf(tr);
     if (T && hasModel(T.type)) { const v = this.map.get(tr.key);
       if (v && v.error) return 'Placeholder shown, the detailed model failed to load'; if (v && v.loaded === false) return 'Placeholder shown, detailed model still loading';   // (K7)
-      if (v && v.liveryText) { const n = fleetEntry(T.type).name; return `Drawn as ${/^[AEIOU]/.test(n) ? 'an' : 'a'} ${n}: this project's own model, ${fleetKey(T.type) !== T.type ? 'also ' : ''}used for every ${T.type}. Paint: generic design "${v.liveryText()}", chosen at random for this browser; it is not this aircraft's real paint [inferred]. ${T.cls === 'heli' ? 'Rotor and lights' : `${T.retract ? 'Gear, flaps' : 'Flaps'}, propeller and lights`} follow the drawn motion by rule [inferred].`; }
+      if (v && v.liveryText) { const n = fleetEntry(T.type).name; return `Drawn as ${/^[AEIOU]/.test(n) ? 'an' : 'a'} ${n}: this project's own model, ${fleetKey(T.type) !== T.type ? 'also ' : ''}used for every ${T.type}. Paint: generic design "${v.liveryText()}", chosen at random ${tr.ident && tr.ident.masked ? 'each time the page is opened' : 'for this browser'}; it is not this aircraft's real paint [inferred]. ${T.cls === 'heli' ? 'Rotor and lights' : `${T.retract ? 'Gear, flaps' : 'Flaps'}, propeller and lights`} follow the drawn motion by rule [inferred].`; }
       if (!MODELS[T.type]) return null;   // (a library type that is not drawn at the moment: U-035)
       return `Drawn with the detailed ${T.type} model (${MODELS[T.type].note}); gear, flaps, propeller and lights follow the drawn motion by rule [inferred]`; }
     return dimsNote(T);

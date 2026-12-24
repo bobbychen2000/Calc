@@ -1440,13 +1440,23 @@ export class Traffic {
     if (!spot && pose.hdg != null && T && T.cls !== 'heli') { const i0 = tr.fx.indexOf(run[0]); let q0 = null; for (let i = i0 - 1; i >= 0; i--) { const q = tr.fx[i]; if (!q.ground || (q.gsm || 0) > 1) break; if (q.stillRun && q.stillRun[0] !== k) { q0 = tr.rests.get(q.stillRun[0]); break; } }
       if (q0 && q0.hdg != null && !q0.inHangar) { const dx = pose.x - q0.x, dz = pose.z - q0.z, d = Math.hypot(dx, dz), nac = Math.min(...run.map(q => q.nacp ?? 8)), lim = nac >= 11 ? 3 : nac >= 10 ? 10 : nac >= 9 ? 20 : 25;
         if (d > 0.5 && d <= lim && Math.abs(wrapPi(bearR(dx, dz) - q0.hdg * D2R)) > 60 * D2R && !(hdgReal && Math.abs(wrapPi((hdg - q0.hdg) * D2R)) > 60 * D2R)) { pose = { ...pose, x: q0.x, z: q0.z, hdg: hdgReal ? hdg : q0.hdg, rule: 'the last rest pose (scatter behind the nose)' }; this.counters.restScatter = (this.counters.restScatter || 0) + 1; } } }
+    if (spot && spot.door && T) pose = this.clearOfDoor(pose, T);
     P = { ...pose, n: run.length, spot, isPark, hsrc, t0: k };   // t0 = the run's stable start (classifier run0)
     // standing inside a hangar footprint (its own still fixes put it there): it is in the hangar - not drawn through the walls
     // (fix round 1: helicopters and a T-hangar single were drawn inside closed hangars) [inf: no doors are modelled]
     if (this.site) { const bA = this.site.buildingAt(ax, az); const bd = bA && (/hangar/.test(bA.kind || '')); if (bd && !(spot && this.parking && (this.parking.byId.get(spot.id) || {}).door)) { P.inHangar = bA.name || bA.kind; } }
+    if (pose.inWall) P.inHangar = pose.inWall;
     tr.rests.set(k, P); if (tr.rests.size > 12) tr.rests.delete(tr.rests.keys().next().value);
     if (isPark) this.notePark(tr, P, run[run.length - 1].t);
     return P;
+  }
+  // (2026-12-24) the parking place at a hangar door (data/hwd_airport.json door_spot). Its position is that of the antenna, a few metres off the wall; whether aircraft stand there nose in or tail in is
+  // not known (F-064), and no door is modelled: an aircraft whose own reports have it nose out stood with its tail 4 m deep in the closed wall. It is drawn in front of the wall instead: moved along its own axis,
+  // away from the hangar, until nothing of it is over the building, and half a metre more [inf]. Where 12 m do not do, it counts as in the hangar, like everybody else
+  clearOfDoor(p, T) {
+    if (!this.site || p.hdg == null) return p; const f = hvR(p.hdg * D2R), over = (d) => { const S = samples(T, p.x + f[0] * d, p.z + f[1] * d, p.hdg); return S.outline.concat(S.fus, S.gear).filter(q => this.site.building(q[0], q[1])); }, h = over(0); if (!h.length) return p;
+    const sg = h.reduce((a, q) => a + (q[0] - p.x) * f[0] + (q[1] - p.z) * f[1], 0) > 0 ? -1 : 1; for (let d = 0.25; d <= 12; d += 0.25) if (!over(sg * d).length) { const m = sg * (d + 0.5); return { ...p, x: p.x + f[0] * m, z: p.z + f[1] * m, src: 'inf', rule: `${p.rule}; moved ${Math.abs(m).toFixed(1)} m ${m > 0 ? 'forward' : 'back'}, clear of the closed hangar [inf]` }; }
+    const b = this.site.buildingAt(h[0][0], h[0][1]); return { ...p, inWall: (b && (b.name || b.kind)) || 'hangar' };
   }
   faceTaxi(x, z) { const L = this.net.ok ? this.net.projLinks(x, z) : []; if (!L.length) return 0; if (L[0].d >= 1) return toDeg(bearR(L[0].px - x, L[0].pz - z));
     // (round 7 iteration 2, Q1: on the line itself - along it, toward its end that leads on, else the farther one: it used to be north, and a single at the end of a lane swung round for it)

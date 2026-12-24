@@ -222,6 +222,7 @@ export function aircraftSprites(L, axes, on, seed, t, gearDown = 1) {
     return beamIntensity(Math.acos(clamp((v[0] * dir[0] + v[1] * dir[1] + v[2] * dir[2]) / d, -1, 1)) / DEG, cd, (hw + vw) / 4);   // mean half-angle of the beam (I: circular)
   };
   if (on.landing && axes.landDir) for (const p of [L.landL, L.landR]) put(p, [1, 0.95, 0.85], beamCd(p, axes.landDir, LANDING_CD, LANDING_BEAM[0], LANDING_BEAM[1]), 0.35, { beam: 'landing' });
-  if (on.taxi && gearDown > 0.5 && axes.taxiDir && L.taxi) put(L.taxi, [1, 0.96, 0.9], beamCd(L.taxi, axes.taxiDir, TAXI_CD, 20, 20), 0.3, { beam: 'taxi' });
+  // (an aircraft without a taxi lamp of its own - most light singles, the helicopters - taxis with its landing lamps: drawn there at the taxi light's intensity, not on top of a lit landing light [inf])
+  if (on.taxi && gearDown > 0.5 && axes.taxiDir) for (const p of L.taxi ? [L.taxi] : on.landing ? [] : [L.landL, L.landR]) if (p) put(p, [1, 0.96, 0.9], beamCd(p, axes.taxiDir, TAXI_CD, 20, 20), 0.3, { beam: 'taxi' });
   return S;
 }

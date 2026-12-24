@@ -95,15 +95,16 @@ def stepped_well(bag, at, deep):
     return out.add(planar_cap(A([low[0], low[1], e[1], e[0]]), A([-1.0, 0, 0])), "gear_bay")
 
 
-def make_body(P, ctx):
-    b = J.hull(P)
-    ctx.body = b
+def make_body(P, ctx, b, W):
     deck, cabin, bands = openings(P, b)
     nose, wheel, trough = bays(P)
     lower = lambda R: R[:, 2] - b._fz(R[:, 0])                                          # below the fairing's middle: the hull above it lies over the same plan
+    near = lambda R: np.minimum(wheel.sdf(R[:, 0], np.abs(R[:, 1])), trough.sdf(R[:, 0], np.abs(R[:, 1])))
     xl = float(P.lamps.tail_lens)
     holes = [b.opening("nose_bay", nose, "plan", -1), Opening("tail_lens", b.metric(lambda R: xl - R[:, 0]), 0.02),
-             Opening("main_bay", b.metric(lambda R: np.maximum(np.minimum(wheel.sdf(R[:, 0], np.abs(R[:, 1])), trough.sdf(R[:, 0], np.abs(R[:, 1]))), lower(R))), 0.02)]
+             Opening("main_bay", b.metric(lambda R: np.maximum(near(R), lower(R))), 0.02)]
+    cover = Outline(np.asarray(W._fair["top"])[:-1, [0, 2]])                                     # nor is there any skin under the wing's root fairing (make_wing: under_fairing)
+    holes.append(Opening("under_fairing", b.metric(lambda R: np.where(np.abs(R[:, 1]) > 0.3, np.maximum(cover.sdf(R[:, 0], R[:, 2]) + 0.012, np.where(lower(R) < 0, 0.04 - near(R), -1.0)), 1.0)), 0.02))
     pc = b.skin([*deck, *cabin, *bands, *holes], step=0.26, sag=0.0016)
     fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m over the tailplane [obs]"})
     fus.add(tidy(pc["skin"], 0.005), "livery_side").add(b.reveal(pc["nose_bay"], 0.025), "gear_bay").add(J.rim_only(b.reveal(pc["main_bay"], 0.025), lambda x, y: np.minimum(wheel.sdf(x, y), trough.sdf(x, y))), "gear_bay")
@@ -324,6 +325,10 @@ def make_wing(P, ctx, b):
     out = lambda R: np.minimum(trough.sdf(R[:, 0], R[:, 1]), wheel.sdf(R[:, 0], R[:, 1]))
     f = lambda m: np.where(m.V[:, 2] < W.pf.h(np.abs(m.V[:, 1])) + 0.02, out(m.V), 1.0)
     W._fair_bag.meshes[:] = [(J.trimmed(m, f), mt) for m, mt in W._fair_bag.meshes]
+    # no skin under the root fairing but for its last 12 mm and 4 cm round the wheel bays: what lay deeper was dark and drew dark wedges out over the wing
+    w, foot = W._fair["w"], W._fair["foot_s"]
+    inner = lambda uv: np.where((uv[:, 1] > w[0]) & (uv[:, 1] < w[-1]), uv[:, 0] - np.interp(uv[:, 1], w, foot) + 0.012, 1.0)
+    W._holes.append((Opening("under_fairing", lambda R, uv: np.where(uv[:, 1] < 0, np.maximum(inner(uv), 0.04 - out(R)), inner(uv)), 0.012), "", 0.0))
     W.belly = J.lower_skin(b, W, (wheel.lo[0] - 0.1, wheel.hi[0] + 0.1, max(wheel.lo[1] - 0.1, 0.02), trough.hi[1] + 0.1))
     edge = 0.5 * (float(wheel.hi[1]) + float(trough.lo[1]))                                          # the two openings are one; the wells have a wall in common
     W.take(flat(gear.well(W.belly, within(J.grow(trough, 0.004).pts, lo=(-9.0, edge)), float(P.gear.bay_deep[1])), 1, edge, False),
@@ -908,7 +913,7 @@ def far_pylons(P, b):
     return [out, out.mirrored()]
 
 
-def far_glass(P, b, lift=0.045):
+def far_glass(P, b, lift=0.055):
     """The glass of the flight deck for level L3, `lift` metres outside the skin: the windshield as one band of eight triangles across the nose, a side window as one plate.  -> Bag"""
     c = A(P.glazing.shield, float)
     (x0, z0), (x1, z1) = c[0], c[1]                                                              # the lower and the upper rear corner
@@ -922,7 +927,7 @@ def far_glass(P, b, lift=0.045):
     q = A(P.glazing.crew, float)
     for s in (1, -1):
         p, n = b.on_side(q[:, 0], q[:, 1], s)
-        out.add(planar_cap(p + (lift + 0.01) * n, n.mean(0)), "glass_far")
+        out.add(planar_cap(p + lift * n, n.mean(0)), "glass_far")
     return out
 
 
@@ -950,8 +955,9 @@ def make_far(P, ctx, b, W, F, H, B, n, dorsal, info):
 
 
 def build(P, ctx):
-    b, panes, parts = make_body(P, ctx)
+    ctx.body = b = J.hull(P)
     W, wings = make_wing(P, ctx, b)
+    b, panes, parts = make_body(P, ctx, b, W)
     tails, F, H, B = make_tail(P, ctx, b)
     engines, n = make_engines(P, ctx, b)
     parts += wings + tails + engines + make_interior(P, ctx, b, panes)

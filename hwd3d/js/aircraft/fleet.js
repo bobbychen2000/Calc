@@ -14,10 +14,11 @@
 // both levels are drawn, each in its half of the 4 x 4 screen-door pattern, 0.92 to 1.08 of the switch.
 // PASSES. js/renderer.js says which pass is being drawn (R.pass). On the first draw of a frame the batch culls every aircraft against every pass and uploads one list; in the first shadow cascade the shadow level S0 casts, in
 // the other two the far shape L3 (their texels are far coarser than its 40 mm). An aircraft whose box reaches over the near / far split is drawn in both passes, as any other item.
-// ROTORS (2.4). Propellers as on the PC-12: blades, then a disc between 25 and 60 rad/s. A helicopter's main rotor turns at 40 rad/s, in the middle of that, so it has its own picture: solid blades fade between 8 and 11 rad/s
-// and each blade becomes a sector at its true angle, as wide as the blade and the angle it turns in 1/60 s, on a cone, over a paler even disc. How much a blade hides, and which side of it one sees, is measured on the
-// blades themselves for every direction (rotorGeo). The tail rotor fades at the same speeds of its own (R-101) and at work turns further than from blade to blade in 1/60 s: an even disc. The main rotor's disc has a shadow
-// on the ground, as pale as the blades' share of the sun (acrotsh).
+// ROTORS (2.4). Solid blades fade between 8 and 11 rad/s (propellers 14 and 20) and each blade becomes a sector at its true angle, as wide as the blade and the angle it turns in 1/60 s, over a paler even disc. How much a blade
+// hides, and which side of it one sees, is measured on the blades themselves for every direction (rotorGeo). A main rotor lies on a cone. A tail rotor fades by its own speed (R-101) and at work turns further than from blade
+// to blade in 1/60 s: an even disc; so does a propeller above some 1,800 rpm with two blades, 1,200 with three. The discs of main rotors and propellers have a shadow on the ground, as pale as the blades' share of the sun
+// (acrotsh). The spinner of a running propeller is closed: its blade openings become a paler or darker band all round, as dark as they are over a whole turn (closedSpinner). Fans (jets) keep the even disc of detailed.js.
+// (Until 2026-12-24 propellers had that disc too, tuned for the five blades of the PC-12: of two or three blades hardly anything was left of it, and the spinner stood sharp in it with its openings somewhere else in every picture.)
 import { gl, Mesh, Program, texture } from '../gl.js';
 import { m4 } from '../math.js';
 import { xform } from './kinematics.js';
@@ -30,8 +31,11 @@ import { lightPx } from '../env/aircraft_lights.js';
 
 export const LEVELS = ['L0', 'L1', 'L2', 'L3', 'S0'], LEVEL_PX = [0.025, 0.080, 0.400], FADE = [0.92, 1.08];   // m a pixel
 export const SEAM_FADE = [0.014, 0.0225];   // m a pixel: panel lines go before L0 does
-export const ROTOR_BLUR = [8, 11], SHUTTER = 1 / 60, AFTER = 0.3, SWAP_S = 0.5;   // rad/s; s; share of the light of a rotor's blur that is what the eye keeps of the 1/15 s before [inf]; s: the change from the stand-in to the model. (ROTOR_BLUR: the design had 8-20; a rotor running down takes 11 s through that, all of them with the screen-door's
-// pattern on its blades. A sector at 11 rad/s is the blade itself with blurred edges, so 3 s are enough)
+export const ROTOR_BLUR = [8, 11], SPIN_BLUR = [14, 20], SHUTTER = 1 / 60, AFTER = 0.3, SWAP_S = 0.5;   // rad/s; s; share of the light of a rotor's blur that is what the eye keeps of the 1/15 s before [inf]; s: the change from the stand-in to the model. (ROTOR_BLUR: the design had 8-20; a rotor running down takes 11 s through that, all of them with the screen-door's
+// pattern on its blades. A sector at 11 rad/s is the blade itself with blurred edges, so 3 s are enough. SPIN_BLUR: propellers; they pass it in under a second)
+// From which direction on (cosine of the angle between the view and the nose) the opaque windshield of the far levels grows darker toward straight ahead (detailed.js id 38). Measured on L1: base colour that the pane needs
+// there, as a share of the one for all types: helicopters 0 straight ahead, 0.15 to 0.34 at 25 to 30 degrees, 0.45 to 0.58 at 50, 1.1 at 75; C172 and SR22 0.1 to 0.5, 0.65 to 1.0, 0.9 to 1.4, 1.2 (docs/phase3_models.md 16.13)
+export const PANE_AHEAD = { heli: 0.25, other: 0.75 };
 export const RIVET_AXIS = { rivet_row_x: 0, rivet_row_y: 1, rivet_row_z: 2 };
 const VEIL_WS = 0.65;   // the sun in the windshield's veil: the value of a type without reference pictures (js/aircraft/models.js SF50 veilNote) [inf]
 const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, TAU = Math.PI * 2;
@@ -144,7 +148,7 @@ function fanBlades(d, pv, tip = 0) {
 }
 /** GeoData with only some of its triangles (the vertices are shared). */
 const part = (d, keep) => { const idx = []; for (let t = 0; t < d.idx.length; t += 3) if (keep(d.idx[t])) idx.push(d.idx[t], d.idx[t + 1], d.idx[t + 2]); return idx.length ? { pos: d.pos, nrm: d.nrm, ao: d.ao, mat: d.mat, idx: Uint32Array.from(idx), bbox: d.bbox } : null; };
-/** The disc of a helicopter's rotor and what its blades show: { mesh (a flat ring about the axis), table, rough, spec }. thick (m); blades: their geometry, or one of `times` equal ones; table: Float32Array of 3 layers x RINGS x VIEWS x 4. A ring gets the triangles of the blades that lie in it;
+/** The disc of a helicopter's rotor or of a propeller and what its blades show: { mesh (a flat ring about the axis), table, rough, spec }. thick (m); blades: their geometry, or one of `times` equal ones; table: Float32Array of 3 layers x RINGS x VIEWS x 4. A ring gets the triangles of the blades that lie in it;
  *  for each direction in the plane of a section (0 = along the axis, a quarter = from ahead of the blade) those that face it, upper and lower side apart: colour x width and width (as shares of the ring), and the sum of their
  *  normals x width x brightness (upper: along the axis, along the way of the blade; lower: the same). A side has its own colour: the blades of the 206B are black above and white below. */
 const RINGS = 64, VIEWS = 128;
@@ -165,6 +169,26 @@ export function rotorGeo(model, disc, blades, origin, times = 1) {
   let th = 0; for (const low of [0, 1]) th += tab[(low * RINGS + 40) * W4 + VIEWS + 3] * 2 * Math.PI * 40.5 / RINGS * R / disc.n;   // (thickness at 0.63 of the radius)
   return { mesh: { pos: Float32Array.from(pos), uv: Float32Array.from(uv), idx: Uint32Array.from(idx) }, table: tab, origin, thick: th, rough: sum[1] / sum[0], spec: sum[2] / sum[0] };
 }
+/** The spinner of a running propeller, a closed body of revolution in place of the one with openings for the blades: its outline is the largest radius of the skin (the material with the largest surface) at each station along
+ *  the axis; where openings are cut into it, both light channels are lowered by the share of the turn they take. What stands behind the skin's rear edge (the back plate) stays as it is. -> geometry like `d` for each [rings, segments] of
+ *  sizes, or null. d: the finest level of the part, lv: the levels whose back plates are wanted. */
+export function closedSpinner(model, d, pv, lv, sizes) {
+  const A = pv.axis, O = pv.origin, dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], X = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], t1 = Math.abs(A[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], u0 = X(A, t1), lu = Math.hypot(...u0), U = u0.map(v => v / lu), W = X(A, U);
+  const at = (g, v) => { const p = [0, 1, 2].map(k => g.pos[v * 3 + k] - O[k]); return [dot(p, A), dot(p, U), dot(p, W), g.ao[v * 2] / 255, g.ao[v * 2 + 1] / 255]; }, area = new Map();
+  for (let i = 0; i < d.idx.length; i += 3) { const [a, b, c] = [0, 1, 2].map(k => at(d, d.idx[i + k])), n = X([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]), m = d.mat[d.idx[i]]; if (!/^(black|steel_dark|metal_dark)$/.test(model.materials[m].name)) area.set(m, (area.get(m) || 0) + Math.hypot(...n)); }
+  if (!area.size) return null; const skin = [...area].sort((p, q) => q[1] - p[1])[0][0], T = []; let x0 = 1e9, x1 = -1e9; for (let i = 0; i < d.idx.length; i += 3) if (d.mat[d.idx[i]] === skin) { const q = [0, 1, 2].map(k => at(d, d.idx[i + k])); T.push(q); for (const p of q) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); } }
+  const L = x1 - x0; if (!(L > 0.02)) return null;
+  const cut = (x) => { let r = 0, w = 0, a = 0, s = 0; for (const q of T) { const P = []; for (let k = 0; k < 3; k++) { const p = q[k], o = q[(k + 1) % 3]; if ((p[0] < x) !== (o[0] < x)) { const f = (x - p[0]) / (o[0] - p[0]); P.push(p.map((v, e) => v + (o[e] - v) * f)); } } if (P.length < 2) continue; const [p, o] = P, g = Math.abs(Math.atan2(p[1] * o[2] - p[2] * o[1], p[1] * o[1] + p[2] * o[2])); r = Math.max(r, Math.hypot(p[1], p[2]), Math.hypot(o[1], o[2])); w += g; a += g * (p[3] + o[3]) / 2; s += g * (p[4] + o[4]) / 2; }
+    return w > 0.05 ? { x, r, on: Math.min(1, w / TAU), a: a / w, s: s / w } : null; };   // the ring in which the plane at x cuts the skin: radius, share of the turn with skin, its light
+  const plates = lv.map(g => g && part(g, () => true)).map((g, l) => { if (!g) return null; const keep = []; for (let i = 0; i < g.idx.length; i += 3) if ([0, 1, 2].every(k => at(g, g.idx[i + k])[0] < x0 + 0.002)) keep.push(g.idx[i], g.idx[i + 1], g.idx[i + 2]); return keep.length ? { ...g, idx: Uint32Array.from(keep) } : null; });
+  return sizes.map(([NR, SG], l) => {
+    const R = []; for (let j = NR; j > 0; j--) { const c = cut(x1 - L * Math.min((j / NR) ** 1.4, 0.9985) - 1e-6); if (c) R.push(c); }   // from the back plate to the nose, closer together at the blunt nose
+    const pos = [], nrm = [], ao = [], idx = [], put = (x, c, s, r, n, t, a, b) => { for (let k = 0; k < 3; k++) { const e = U[k] * c + W[k] * s; pos.push(O[k] + A[k] * x + e * r); nrm.push(e * n + A[k] * t); } ao.push(Math.round(255 * a), Math.round(255 * b)); };
+    for (let j = 0; j < R.length; j++) { const q = R[j], p = R[Math.max(0, j - 1)], o = R[j + 1] || { x: x1, r: 0 }, dx = o.x - p.x, dr = o.r - p.r, h = Math.hypot(dx, dr) || 1; for (let i = 0; i <= SG; i++) { const f = i / SG * TAU; put(q.x, Math.cos(f), Math.sin(f), q.r, dx / h, -dr / h, q.a * q.on, q.s * q.on); if (j && i) { const v = pos.length / 3 - 1, w = v - SG - 1; idx.push(w - 1, w, v - 1, v - 1, w, v); } } }
+    const top = R[R.length - 1], v0 = pos.length / 3 - SG - 1; put(x1, 1, 0, 0, 0, 1, top.a, top.s); for (let i = 0; i < SG; i++) idx.push(v0 + i, v0 + i + 1, pos.length / 3 - 1);
+    const g = plates[l], n = pos.length / 3, use = g ? [...new Set(g.idx)] : [], re = new Map(use.map((v, i) => [v, n + i])); for (const v of use) { for (let k = 0; k < 3; k++) { pos.push(g.pos[v * 3 + k]); nrm.push(g.nrm[v * 3 + k]); } ao.push(g.ao[v * 2], g.ao[v * 2 + 1]); } if (g) for (const v of g.idx) idx.push(re.get(v));
+    return { pos: Float32Array.from(pos), nrm: Float32Array.from(nrm), ao: Uint8Array.from(ao), mat: Uint16Array.from([...new Array(n).fill(skin), ...use.map(v => g.mat[v])]), idx: Uint32Array.from(idx), open: Math.max(...R.map(q => 1 - q.on)) }; });
+}
 function bladeTexture(g) { const A = gl.TEXTURE_2D_ARRAY, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + UNIT); gl.bindTexture(A, t); gl.texStorage3D(A, 1, gl.RGBA16F, VIEWS, RINGS, 3); gl.texSubImage3D(A, 0, 0, 0, 0, VIEWS, RINGS, 3, gl.RGBA, gl.FLOAT, g.table);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(A, k, v); return { tex: t }; }
 /** Propellers, fans and rotors: [{ mover, role: 'prop' | 'fan' | 'main' | 'tail', side (0 port, 1 starboard), ratio, blades: [movers], disc, run (rad/s) }]. */
@@ -173,22 +197,26 @@ export function rotorsOf(model, kin) {
   for (const i of kin.movers) { const pv = P[i].pivot; if (pv.kind !== 'spin' && pv.kind !== 'rotor') continue; const blades = kin.movers.filter(j => (P[j].pivot.kind === 'pitch' || P[j].pivot.kind === 'blade_flap') && kin.up[j] === i), tail = pv.kind === 'rotor' && pv.role === 'tail';
     const isOwn = (d, tip) => { const f = fanBlades(d, pv, tip); return pv.kind === 'rotor' ? (v) => !!f[v] || isBlade(model.materials[d.mat[v]].name) : (v) => !!f[v]; }; let own = null;   // blades in one part with their hub: a tail rotor's, a fan's (unless the file has them in a group that shows at low speed only, as the SF50's)
     if (!blades.length && !(pv.kind === 'spin' && model.groups.some(g => g.mover === i && g.show === 'slow'))) { const g = model.groups.find(q => q.mover === i && q.opaque); if (g) { const b = part(g.opaque, isOwn(g.opaque)); own = b ? [b] : null; } }
-    const disc = turningDisc(model, kin, i, own), heli = pv.kind === 'rotor' && disc, geo = heli ? rotorGeo(model, disc, own || model.groups.filter(g => g.mover === blades[0] && g.opaque).map(g => g.opaque), tail ? disc.centre : pv.origin, own ? 1 : blades.length) : null; out.push({ mover: i, role: pv.kind === 'spin' ? (disc && !disc.fan ? 'prop' : 'fan') : tail ? 'tail' : 'main', ratio: pv.ratio || 1, blades, side: pv.origin[2] < 0 ? 0 : 1, own: own ? isOwn : null, disc, geo, run: (pv.rpm || (tail ? 0 : 400)) * TAU / 60, droop: blades.length ? P[blades[0]].pivot.droop || 0 : 0, cone: blades.length ? P[blades[0]].pivot.cone || 0 : 0 }); }
+    const disc = turningDisc(model, kin, i, own), swept = disc && (pv.kind === 'rotor' || !disc.fan), geo = swept ? rotorGeo(model, disc, own || model.groups.filter(g => g.mover === blades[0] && g.opaque).map(g => g.opaque), pv.kind === 'rotor' && !tail ? pv.origin : disc.centre, own ? 1 : blades.length) : null; out.push({ mover: i, role: pv.kind === 'spin' ? (disc && !disc.fan ? 'prop' : 'fan') : tail ? 'tail' : 'main', ratio: pv.ratio || 1, blades, side: pv.origin[2] < 0 ? 0 : 1, own: own ? isOwn : null, disc, geo, run: (pv.rpm || (tail ? 0 : 400)) * TAU / 60, droop: blades.length ? P[blades[0]].pivot.droop || 0 : 0, cone: blades.length ? P[blades[0]].pivot.cone || 0 : 0 }); }
   return out;
 }
+
+/** Between which speeds (rad/s) the solid blades of a rotor give way to their blur. */
+const blurOf = (r) => (!r.geo ? PROP_BLUR : r.role === 'prop' ? SPIN_BLUR : ROTOR_BLUR);
 
 // ---------------------------------------------------------------- one type
 const BATCH = new WeakMap(), UNIT = 15;   // (uploads bind to a texture unit no program of the aircraft uses: js/gl.js hands units out from the bottom)
 export class FleetBatch {
   static of(model, R) { let b = BATCH.get(model); if (!b) BATCH.set(model, b = new FleetBatch(model, R)); return b; }
   constructor(model, R) {
-    this.model = model; this.R = R; const res = this.res = resources(model); this.rotors = res.rotors || (res.rotors = rotorsOf(model, res.kin)); if (this.rotors.some(r => r.role === 'main' || r.role === 'tail')) rotorProgram(R);
+    this.model = model; this.R = R; const res = this.res = resources(model); this.rotors = res.rotors || (res.rotors = rotorsOf(model, res.kin)); if (this.rotors.some(r => r.geo)) rotorProgram(R);
     if (!model.livery) model.livery = liveryData(model.fleet);
     // ---- groups: a moving part, or the pieces of it that show in one state only. The blades of a tail rotor or a fan that are one part with the hub become a group of their own
     const G = this.groups = [], kin = res.kin, chain = (mv, list) => { for (let q = mv; q >= 0; q = kin.up[q]) if (list.includes(q)) return true; return false; }, P = model.parts, lv = (g) => [g.opaque, g.far && g.far.opaque, g.l2 && g.l2.opaque, g.l3 && g.l3.opaque, g.shadow && g.shadow.opaque].map(d => (d && d.idx ? d : null));
     for (const g of model.groups) { const on = this.rotors.findIndex(r => chain(g.mover, [r.mover])), r = this.rotors[on], L = lv(g), base = { g, mover: g.mover, show: g.show || null, rotor: on, fade: !!(r && chain(g.mover, r.blades)), lv: L, kind: g.mover >= 0 ? P[g.mover].pivot.kind : null, wheel: false };
       for (let q = g.mover; q >= 0; q = kin.up[q]) if (P[q].pivot.kind === 'wheel') base.wheel = true;
       if (r && r.own && g.mover === r.mover) { const one = r.role !== 'fan' && L[4] && new Set(L[4].mat).size < 2; const B = L.map(d => d && r.own(d, r.disc ? r.disc.R : 0)); G.push({ ...base, lv: L.map((d, i) => d && (i === 4 && one ? null : part(d, v => !B[i](v)))) }, { ...base, g: null, fade: true, lv: L.map((d, i) => d && (i === 4 && one ? d : part(d, B[i]))) }); }   // (the shadow level has one material: it goes with the blades)
+      else if (r && r.role === 'prop' && g.mover === r.mover && L[0]) { const S = closedSpinner(model, L[0], P[r.mover].pivot, L.slice(0, 3), [[26, 56], [15, 32], [9, 20]]); if (!S) { G.push(base); continue; } r.spinner = S; G.push({ ...base, show: 'slow' }, { ...base, g: null, show: 'fast', lv: [...S.map((d, i) => (L[i] ? d : null)), L[3], L[4]] }); }
       else G.push(base); }
     if (G.length > 255 || model.materials.length > 255) throw new Error('fleet model: too many groups or materials');
     this.lines = G.map((q, i) => i).filter(i => G[i].g && G[i].g.lines);
@@ -196,9 +224,9 @@ export class FleetBatch {
     this.lev = LEVELS.map((_, l) => this.merge(l)); for (const l of [1, 2, 3]) if (!this.lev[l]) this.lev[l] = this.lev[l - 1]; if (!this.lev[4]) this.lev[4] = this.lev[1];
     this.glass = [0, 1].map(l => G.map(q => { const d = q.g && (l ? q.g.far && q.g.far.glass : q.g.glass); return d && d.idx ? new AcMesh(d) : null; })); if (!model.groups.some(g => g.far)) this.glass[1] = this.glass[0];
     this.lineMesh = G.map(q => (q.g && q.g.lines ? new LineMesh(q.g.lines) : null));
-    this.discs = this.rotors.map(r => (r.geo ? new Mesh(r.geo.mesh) : r.disc ? new Mesh(r.disc.disc) : null)); this.blades = this.rotors.map(r => (r.geo ? bladeTexture(r.geo) : null)); for (const r of this.rotors) if (r.disc && (r.role === 'main' || r.role === 'tail')) r.phase = bladePhase(model, r, G);
+    this.discs = this.rotors.map(r => (r.geo ? new Mesh(r.geo.mesh) : r.disc ? new Mesh(r.disc.disc) : null)); this.blades = this.rotors.map(r => (r.geo ? bladeTexture(r.geo) : null)); for (const r of this.rotors) if (r.geo) r.phase = bladePhase(model, r, G);
     // ---- the material table: the file's materials, then the layouts and the paints
-    const M = materialTexels(model.materials); model.materials.forEach((m, i) => { if (m.matId === 31) M[i * 12] = SLOTS.indexOf(m.name.slice(5)); if (m.matId === 32 || m.matId === 36) M[i * 12 + 3] = RIVET_AXIS[m.name] || 0; if (m.matId === 33 || m.matId === 37) M[i * 12 + 3] = m.matId === 37 ? 1 : 0; });
+    const M = materialTexels(model.materials); model.materials.forEach((m, i) => { if (m.matId === 31) M[i * 12] = SLOTS.indexOf(m.name.slice(5)); if (m.matId === 32 || m.matId === 36) M[i * 12 + 3] = RIVET_AXIS[m.name] || 0; if (m.matId === 33 || m.matId === 37) M[i * 12 + 3] = m.matId === 37 ? 1 : 0; if (m.matId === 38) M[i * 12 + 3] = this.rotors.some(r => r.role === 'main') ? PANE_AHEAD.heli : PANE_AHEAD.other; });
     const V = model.livery, T = new Float32Array(M.length + V.rows.length); T.set(M); T.set(V.rows, M.length); this.liv0 = model.materials.length;
     gl.activeTexture(gl.TEXTURE0 + UNIT);
     this.mat = texture(3, T.length / 12, { internal: gl.RGBA32F, format: gl.RGBA, type: gl.FLOAT, data: T, nearest: true });
@@ -299,7 +327,7 @@ export class FleetAircraft extends DetailedAircraft {
     if (this._row == null) { this._row = B.alloc(this); this._data = new Float32Array(B.width * 4); this._cm = new Float32Array(B.groups.length * 12); this._pm = new Float32Array(B.groups.length * 12); this._sig = null; this._has = false; }
     const alpha = Math.max(0, Math.min(1, this.alpha == null ? 1 : +this.alpha)), swap = this._in < 1, S = this.state(), out = [];
     // ---- has anything changed since the last frame? (a parked aircraft: no matrix, no upload)
-    const air = !(this.groundRef == null || this.pos[1] - this.groundRef < 0.03), W = B.rotors.map(r => this.speedOf(r)), blur = B.rotors.map((r, k) => { const [a, b] = r.role === 'main' || r.role === 'tail' ? ROTOR_BLUR : PROP_BLUR; return this.propBlur ? Math.min(1, Math.max(0, (W[k] - a) / (b - a))) : 0; }), code = this.livery.layout + this.livery.palette;
+    const air = !(this.groundRef == null || this.pos[1] - this.groundRef < 0.03), W = B.rotors.map(r => this.speedOf(r)), blur = B.rotors.map((r, k) => { const [a, b] = blurOf(r); return this.propBlur ? Math.min(1, Math.max(0, (W[k] - a) / (b - a))) : 0; }), code = this.livery.layout + this.livery.palette;
     const sig = [...this.model, alpha, this._in, this.groundRef == null ? -1e4 : this.groundRef, S.gear, S.flaps, S.rotorAng, S.tailAng, S.rotorK, S.bladePitch, S.roll, S.pitch, S.yaw, S.stabTrim, S.ailTrim, S.rudTrim, S.spoiler, S.noseRest, ...blur, ...(this.spins ? Object.values(this.spins) : []), ...(this.wheels ? Object.values(this.wheels) : []), ...(S.doors ? Object.values(S.doors) : [])], old = this._sig;
     let same = !!old && old.length === sig.length && this._code === code; if (same) for (let i = 0; i < sig.length; i++) if (old[i] !== sig[i]) { same = false; break; } this._sig = sig; this._code = code;
     this._still = same ? this._still + 1 : 0;
@@ -312,19 +340,19 @@ export class FleetAircraft extends DetailedAircraft {
         out.push({ ...g, cullFront: true, sortKey: (cp) => key(cp) + 0.001 }, { ...g, sortKey: key }); }
       const la = l === 0 ? a * (1 - smooth((s - SEAM_FADE[0]) / (SEAM_FADE[1] - SEAM_FADE[0]))) : 0; if (la > 0.01 || (this.level === 'L0' && l === 0)) for (const i of B.lines) { const g = { mesh: B.lineMesh[i], prog: 'aclinef', blend: 'alpha', bothPasses: true, model: M(i), prevModel: Mp(i), bbox: bb, castShadow: false, noCull: true, sortKey: () => 1e8, alpha: this.level ? a : la,
         uniforms: () => ({ uMat: B.mat, uLivF: B.tiles, uLiv: [this._data[2], this._data[3]], uRange: R.curRange || [0, 1e9], uPxScale: pxs(), uPxSize: pxs(), uBakedAO: m.stats.baked ? 1 : 0, uAoOpen: this._data[(1 + 7 * i + 6) * 4], uCabinAmb: 1, uCabinSun: 1, uDeckAmb: 1, uDeckSun: 1, uDeckPlane: [0, 0, 0, -1e4], uDeckRamp: 1 }) }; if (ref !== undefined) g.groundRef = ref; out.push(g); } }
-    B.rotors.forEach((r, k) => { const D = r.disc; if (!D || !B.discs[k] || D.R * 2 < 1.5 * s) return; const heli = r.role === 'main' || r.role === 'tail', on = blur[k]; if (on <= 0) return;
+    B.rotors.forEach((r, k) => { const D = r.disc; if (!D || !B.discs[k] || D.R * 2 < 1.5 * s) return; const on = blur[k]; if (on <= 0) return;
       const par = res.kin.up[r.mover], P = this._pose[par], Md = par >= 0 && P ? m4.mul(this.model, P) : this.model, pb = this.prevModel || this.model, Mdp = par >= 0 && P ? m4.mul(pb, P) : pb, c = xform(Md, D.centre), g = { mesh: B.discs[k], blend: 'alpha', bothPasses: true, model: Md, prevModel: Mdp, bbox: bb, castShadow: false, noCull: true, alpha: a, sortKey: (cp) => Math.hypot(cp[0] - c[0], cp[1] - c[1], cp[2] - c[2]) };
-      if (!heli) { const U = { uDisc: on, uDiscAng: this.discAng * Math.sign(this.rotor || 1), uBlades: D.fan ? 0 : D.n }; out.push({ ...g, prog: 'acdisc', uniforms: () => Object.assign({ uRange: R.curRange || [0, 1e9] }, U) }); }
+      if (!r.geo) { const U = { uDisc: on, uDiscAng: this.discAng * Math.sign(this.rotor || 1), uBlades: D.fan ? 0 : D.n }; out.push({ ...g, prog: 'acdisc', uniforms: () => Object.assign({ uRange: R.curRange || [0, 1e9] }, U) }); }
       else { const main = r.role === 'main', st = TAU / (D.n || 2), kk = S.rotorK, half = 0.5 * W[k] * SHUTTER;
-        const U = { uDisc: on, uCtr: r.geo.origin, uAxis: D.axis, uCone: main ? (-r.droop + (r.cone + r.droop) * kk * kk) * Math.PI / 180 : 0, uThick: r.geo.thick, uSector: [r.phase + (main ? this.rotorAng : this.tailAng), half, st, AFTER * Math.min(1, 2 * half / st * 4)], uBlade: [r.geo.rough, r.geo.spec], uBlades: B.blades[k] }; out.push({ ...g, prog: 'acrotor', uniforms: () => Object.assign({ uRange: R.curRange || [0, 1e9] }, U) });
-        if (main && this._casts) { const q = this.rotorShadow(c, s, D.R); if (q) out.push({ ...g, prog: 'acrotsh', bbox: q.bbox, alpha: a * q.k, sortKey: () => 1e11, uniforms: () => Object.assign({ uRange: R.curRange || [0, 1e9], uFloor: this.groundRef }, U) }); } } });
+        const U = { uDisc: on, uCtr: r.geo.origin, uAxis: D.axis, uCone: main ? (-r.droop + (r.cone + r.droop) * kk * kk) * Math.PI / 180 : 0, uThick: r.geo.thick, uSector: [r.phase + (r.role === 'tail' ? this.tailAng : this.rotorAng), half, st, AFTER * Math.min(1, 2 * half / st * 4)], uBlade: [r.geo.rough, r.geo.spec], uBlades: B.blades[k] }; out.push({ ...g, prog: 'acrotor', uniforms: () => Object.assign({ uRange: R.curRange || [0, 1e9] }, U) });
+        if (r.role !== 'tail' && this._casts) { const q = this.rotorShadow(c, s, D.R, main); if (q) out.push({ ...g, prog: 'acrotsh', bbox: q.bbox, alpha: a * q.k, sortKey: () => 1e11, uniforms: () => Object.assign({ uRange: R.curRange || [0, 1e9], uFloor: this.groundRef }, U) }); } } });
     if (swap) { const p = this.syncPlaceholder(); if (p) { p.alpha = alpha * (1 - this._in); for (const i of p.items(camPos)) { if (p.alpha < 0.5) i.castShadow = false; out.push(i); } } }   // the stand-in goes in the pixels the model does not have yet
     return out;
   }
-  /** Where the shadow of a turning main rotor lies (c: its hub) and how much of it is drawn: { bbox, k }, or null. It is a few percent of the light, so it goes where a pixel is some 0.1 m; and the ground is taken as level from the
+  /** Where the shadow of a turning main rotor or propeller lies (c: its hub) and how much of it is drawn: { bbox, k }, or null. It is a few percent of the light, so it goes where a pixel is some 0.1 m; and the ground is taken as level from the
    *  aircraft on, so it goes where the sun carries it more than 25 to 40 m away. */
-  rotorShadow(c, s, r) {
-    const L = this.R.light && this.R.light.sunDir, y = this.groundRef; if (!L || L[1] < 0.03 || y == null || y < -1000) return null; const h = (c[1] - y) / L[1], x = c[0] - L[0] * h, z = c[2] - L[2] * h, k = (1 - smooth((Math.hypot(x - c[0], z - c[2]) - 25) / 15)) * (1 - smooth((s - LEVEL_PX[1]) / LEVEL_PX[1])), e = 1.3 * r;
+  rotorShadow(c, s, r, flat = true) {
+    const L = this.R.light && this.R.light.sunDir, y = this.groundRef; if (!L || L[1] < 0.03 || y == null || y < -1000) return null; const h = (c[1] - y) / L[1], x = c[0] - L[0] * h, z = c[2] - L[2] * h, k = (1 - smooth((Math.hypot(x - c[0], z - c[2]) - 25) / 15)) * (1 - smooth((s - LEVEL_PX[1]) / LEVEL_PX[1])), e = flat ? 1.3 * r : r * (1.2 + 1 / L[1]);   // (a disc that stands upright throws a long shadow)
     return k > 0.01 ? { k, bbox: [x - e, y - 0.5, z - e, x + e, y + 0.5, z + e] } : null;
   }
   shown(B, i) { return this._data[(1 + 7 * i) * 4 + 3] !== 0 || this._data[(1 + 7 * i) * 4] !== 0 || this._data[(1 + 7 * i) * 4 + 1] !== 0; }
@@ -336,9 +364,9 @@ export class FleetAircraft extends DetailedAircraft {
     D[0] = swap ? -Math.max(0.001, this._in) * alpha : alpha; D[1] = this.groundRef == null ? -1e4 : this.groundRef; D[2] = B.liv0 + (V.layoutRow[this.livery.layout] ?? 0); D[3] = B.liv0 + (V.paletteRow[this.livery.palette] ?? 0);
     const tmp = new Float32Array(12);
     for (let i = 0; i < G.length; i++) { const g = G[i], o = (1 + 7 * i) * 4, Mg = g.mover >= 0 && P[g.mover] ? m4.mul(this.model, P[g.mover]) : this.model; put(C, i * 12, Mg);
-      const r = g.rotor >= 0 ? B.rotors[g.rotor] : null, heli = r && (r.role === 'main' || r.role === 'tail'), fastR = !!r && W[g.rotor] >= (heli ? ROTOR_BLUR : PROP_BLUR)[0], bl = r ? blur[g.rotor] : 0, prop = r && !heli;
+      const r = g.rotor >= 0 ? B.rotors[g.rotor] : null, fastR = !!r && W[g.rotor] >= blurOf(r)[0], bl = r ? blur[g.rotor] : 0;
       let on = 1; if (g.show === 'ground') on = air ? 0 : 1; else if (g.show === 'air') on = air ? 1 : 0; else if (g.show === 'slow' || g.show === 'fast') on = ((r && r.disc && r.disc.fan ? bl >= 1 : bl >= 0.5) ? 'fast' : 'slow') === g.show ? 1 : 0;
-      if (g.fade && prop && bl >= 1) on = 0; if (g.fade && heli) on *= 1 - bl;
+      if (g.fade && r && r.geo) on *= 1 - bl; else if (g.fade && r && bl >= 1) on = 0;
       if (on <= 0) { D.fill(0, o, o + 28); continue; }
       put(D, o, Mg); if ((r && fastR) || (g.wheel && this.wheels)) { put(tmp, 0, g.mover >= 0 && P[g.mover] ? m4.mul(prevBasis, P[g.mover]) : prevBasis); D.set(tmp, o + 12); } else D.set((this._has ? this._pm : C).subarray(i * 12, i * 12 + 12), o + 12);   // (what turns fast carries the aircraft's motion only: detailed.js items)
       D[o + 24] = shut(g.mover); D[o + 25] = on; D[o + 26] = D[o + 27] = 0; }

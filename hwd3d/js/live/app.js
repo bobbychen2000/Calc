@@ -174,7 +174,7 @@ export async function startApp(cfg) {
   applyEnv(Date.now(), true);
   releaseAirportMap(world);
   // ---------------------------------------------------------------- camera
-  const rig = new CameraRig(canvas, { heightAt: gy, onTap: (x, y) => tap(x, y), onUserMove: () => { if (followMode && rig.mode !== 'follow') followMode = null; markView(null); } });
+  const rig = new CameraRig(canvas, { heightAt: gy, roofAt: (x, z) => { const b = site.buildingAt(x, z); return b ? gy(x, z) + (b.height_m || 0) : null; }, onTap: (x, y) => tap(x, y), onUserMove: () => { if (followMode && rig.mode !== 'follow') followMode = null; markView(null); } });
   const P = (x, z) => [x, gy(x, z), z];
   const tw = site.anchors.tower;
   // named views. Orbit views: target, yaw = view heading (deg, where the camera looks), pitch down (deg), dist (m), fov;

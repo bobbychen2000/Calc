@@ -65,8 +65,8 @@
  },
  "p28a.glb": {
   "url": null,
-  "source": "tools/models/fleet/build.py p28a (sources tree sha256 38a180d37e271bfbed4e4a9b7c30d070dcd9f6bc4c5166f2b572899ae4089bcf), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in p28a_meta.json _provenance",
-  "sha256": "dbd45c4d5621003e7f8dba705dc6b7ef25dc82426b1ad0157d18f5077c7e5971",
+  "source": "tools/models/fleet/build.py p28a (sources tree sha256 c0e1b19cf50a949e7b18ae8f840bc7ca65ef418200d45ba6703d9b06927d2a40), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in p28a_meta.json _provenance",
+  "sha256": "3f425fbba1d2ab33d1007951560e34f876e6988663bf0246b3de17b61f157f22",
   "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
   "facts": "hwd3d/tools/models/fleet/types/p28a/FACTS.md",
   "rebuild": "cd hwd3d && python3 -B tools/models/fleet/build.py p28a && node tools/models/fleet/pack/fleet_pack.mjs p28a",
@@ -75,7 +75,7 @@
  "p28a_meta.json": {
   "url": null,
   "source": "written with p28a.glb",
-  "sha256": "ded83d01ccbd82ce809e792dfd817929ed7451e1813c5ee3df2494ca3c6b7529",
+  "sha256": "6c32cebf23735ad6e8be4fd288d09022d8e3f794297a0b892af245a404ef9ebb",
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  },

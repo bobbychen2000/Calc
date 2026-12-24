@@ -15,7 +15,7 @@ from scipy.interpolate import CubicSpline
 from lib import coarse, details, gear, glazing, interior, prop, tail, verify, wing
 from lib.assemble import both, new_part
 from lib.body import cut, refine
-from lib.kernel import Airfoil, Bag, Mesh, Outline, fast, naca4c, planar_cap, revolve
+from lib.kernel import Airfoil, Bag, Mesh, Opening, Outline, fast, naca4c, planar_cap, revolve
 from lib.params import type_module
 from lib.surf import Surf
 
@@ -202,18 +202,20 @@ def make_wing(P, ctx, b):
     x = np.sqrt((float(q.tank) - pf.x_le(s)) / pf.chord(s))
     W.take(*(details.seam(W.surf, np.stack([s, sg * x], 1)) for sg in (1, -1)))
     ctx.root = [(float(st[1][1]), float(st[1][3]) + 0.06), (float(st[1][1] + st[1][2]), float(st[1][3]) + 0.04)]
+    # the walkway on the starboard root: dark non-skid paint from the root fairing out to y1, back to the lip of the shroud and on over the inner end of the flap.  It is a piece of the skin itself, cut out along its outline
+    # and put back in black: laid over the skin (0.7 mm, until 2026-12-24) it was broken by white stripes from some 15 m on, where the levels' errors and the steps of the depth buffer are larger than that
+    foot, y1, xa = (float(v) for v in q.walk)
+    x = np.sqrt(np.linspace(0.5 * xa, 1.0, 60))
+    s0, _ = wing.pierce(W.surf, x, b.implicit, 1.0, 0.30)
+
+    def walk(_, uv):
+        s, w = uv[:, 0], uv[:, 1]
+        side = np.maximum(np.interp(w, x, s0) + foot - s, s - y1)
+        return np.where(w > 0, np.maximum(side, (xa - w * w) * pf.chord(s)), 1.0)
+    W._holes.append((Opening("walkway", walk, 0.018), "walkway", 0.0))                             # (after the seams above, which would keep off it on both wings)
     own = W.build()
     S22.step_walls(W, own, W.flap, W.aileron, ya)
     parts = both(own + S22.brackets(W, own, q.flap_tracks, at(q.flap_hinge[0]), q.flap_hinge[1]))
-    # the walkway on the starboard root: dark non-skid paint from the root fairing out to y1, back to the lip of the shroud and on over the inner end of the flap
-    foot, y1, xa = (float(v) for v in q.walk)
-    x = np.sqrt(np.linspace(xa, float(at(q.x_lip)(0.5 * (float(q.y_flap[0]) + y1))) - 0.006, 25))
-    s0, _ = wing.pierce(W.surf, x, b.implicit, 1.0, 0.30)
-    k = np.linspace(0, 1, 9)
-    s = (s0 + foot)[None] * (1 - k[:, None]) + y1 * k[:, None]
-    end = np.sqrt(at(q.x_lip)(s[:, -1]) - 0.006)                                                      # its rear edge runs along the lip
-    X_ = x[0] + (x - x[0])[None] * ((end - x[0]) / (x[-1] - x[0]))[:, None]
-    walk = W._quads(np.stack([s.ravel(), X_.ravel()], 1), 9, len(x), W.surf, 0.0007)
     y0 = float((s0 + foot).min())
     flap = next(p for p in parts if p.id == "flap_R")
     for i, (m, mt) in enumerate(list(flap.meshes)):
@@ -229,7 +231,9 @@ def make_wing(P, ctx, b):
             C, N = m.V[m.F].mean(1), m.N[m.F].mean(1)
             k = (C[:, 1] > y0 - 0.012) & (C[:, 1] < y1 + 0.035) & (N[:, 2] > 0) & (C[:, 0] > float(pf.x_le(1.0)))
             right.meshes[i] = (Mesh(m.V, m.F[~k], m.N, m.UV), mt)
-    right.add(walk, "black")
+    for p in parts:                                                                                 # the port wing has none: there the piece is paint like the rest
+        if p.id in ("wing_R", "wing_L"):
+            p.meshes[:] = [(m, ("black" if p.id == "wing_R" else "livery_plan") if mt == "walkway" else mt) for m, mt in p.meshes]
     return W, parts
 
 

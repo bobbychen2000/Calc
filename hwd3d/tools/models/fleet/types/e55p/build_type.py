@@ -561,7 +561,7 @@ def bay_rims(W, wing_part, sdf):
         if mt == "gear_bay" and (m.V[:, 2] - W.belly.P(np.abs(m.V[:, :2]))[:, 2]).max() < 0.06:
             wing_part.meshes[i] = (rim_only(m, sdf), mt)
             end = trimmed(wing_part.meshes[i][0], lambda q: 1.005 - np.abs(q.V[:, 1]))              # its inboard end stands free in the corner of hull, fairing and well: closed from behind too
-            if end.nf:
+            if end.nf and i == 0:                                                                   # (the wall of the opening comes first; the others are hems, which have their other side)
                 wing_part.add(Mesh(end.V - 0.0004 * end.N, end.F, end.N).flipped(), mt)
 
 
@@ -625,10 +625,11 @@ def make_wing(P, ctx, b):
     f = lambda m: np.where(m.V[:, 2] < W.pf.h(np.abs(m.V[:, 1])) + 0.03, bay.sdf(m.V[:, 0], m.V[:, 1]), 1.0)                    # the leg's trough goes through the fairing too
     fair, box = Mesh.merge([m for m, _ in W._fair_bag.meshes]), (bay.lo[0] - 0.1, bay.hi[0] + 0.1, bay.lo[1] - 0.1, bay.hi[1] + 0.1)
     W._fair_bag.meshes[:] = [(trimmed(m, f), mt) for m, mt in W._fair_bag.meshes]
-    edge = [trimmed(m, lambda q: np.minimum(0.07 - bay.sdf(q.V[:, 0], q.V[:, 1]), 1.10 - q.V[:, 1])) for m, _ in W._fair_bag.meshes]           # beside the wheel's opening one looks under its edge from inboard
+    under = lambda q: np.minimum(np.minimum(0.035 - bay.sdf(q.V[:, 0], q.V[:, 1]), 1.10 - q.V[:, 1]), W.pf.h(np.abs(q.V[:, 1])) - 0.03 - q.V[:, 2])
+    edge = [trimmed(m, under) for m, _ in W._fair_bag.meshes]                                    # its lower half beside the wheel's opening: one looks under that edge from inboard
     W.belly = lower_skin(b, W, box)
     W.take(meet_skin(gear.well(W.belly, grow(bay, 0.004), float(P.gear.bay_deep)), grow(bay, 0.004), lower_skin(b, W, box, 1e-6), fair))
-    W.take(Bag([(Mesh(m.V - 0.0005 * m.N, m.F, m.N).flipped(), "gear_bay") for m in edge if m.nf]))
+    W.take(Bag([(Mesh(m.V - 0.0022 * m.N, m.F, m.N).flipped(), "gear_bay") for m in edge if m.nf]))       # 2 mm inside: L1 is exact to 1.5 mm
     lines = W.seams(ribs=q.ribs, spars=q.spars)                                                # panel lines end where the tip piece begins: farther out they followed the edge aft in two kinks
     lines.meshes[:] = [(trimmed(m, lambda k: float(q.seams_to) - np.abs(k.V[:, 1])), mt) for m, mt in lines.meshes]
     W.take(lines)
@@ -645,8 +646,24 @@ def make_wing(P, ctx, b):
         flap.meshes[:] = [(Mesh(m.V + [0.002, 0.0, -0.0012], m.F, m.N), mt) for m, mt in flap.meshes]              # 1 mm of air between its skin and the shroud's lip: L0 is exact to a quarter of a millimetre only
         flap.take(bag)
         ease(flap)
+    tab_bar(*(next(p for p in parts if p.id == i) for i in ("aileron_R", "aileron_tab_R")))
     parts = fixed_tab(parts, "aileron_tab_R", "aileron_R")
     return W, both([q for p in parts for q in (fine(p, 0.170, ("gloss_black",)) if p.id == "wing_R" else [p])])
+
+
+def tab_bar(host, tab, deep=0.012):
+    """A dark strip in the middle of the gap ahead of a trim tab, on the part that carries it (a real one hangs on a piano hinge there): one looked through the gap, a dotted light line along the tab.
+    It ends half a millimetre inside the tab's front face, on the hinge line, where the tab hardly moves."""
+    o, a = A(tab.pivot["origin"], float), details.u1(A(tab.pivot["axis"], float))
+    f = next(m for m, _ in tab.meshes if m.N[:, 0].mean() < -0.6)
+    t = (f.V - o) @ a
+    d = f.V - o - t[:, None] * a
+    k = np.hypot(d[:, 1], d[:, 2]) < 0.4 * np.hypot(d[:, 1], d[:, 2]).max()
+    x = float(np.median(d[k, 0])) + 0.0005
+    e = A([1.0, 0, 0]) - a[0] * a
+    c = A([o + s * a + v * e for s, v in ((t.min(), x), (t.max(), x), (t.max(), x - deep), (t.min(), x - deep))])
+    n = details.u1(np.cross(c[1] - c[0], c[3] - c[0]))
+    host.add(planar_cap(c, n), "seal").add(planar_cap(c, -n), "seal")
 
 
 def fixed_tab(parts, tab, host):
@@ -678,6 +695,7 @@ def make_tail(P, ctx, b):
     for p in parts:                                                                            # the front edge of a trim tab, inside its gap, is dark
         if "_tab" in p.id:
             p.meshes[:] = [(m, "seal" if m.N[:, 0].mean() < -0.6 else mt) for m, mt in p.meshes]
+            tab_bar(next(h for h in parts if h.id == p.id.replace("_tab", "")), p)
     parts += [split_bullet(B, q, F, H, parts), tail.dorsal(b, F, q.dorsal, half=[tuple(r) for r in q.dorsal_half])]
     parts += tail.ventral(b, q.ventral, t=float(q.ventral_t), foot=0.03, moving=q.ventral_rudder)
     parts[-1].meshes[:] = keel_rudder([tuple(float(v) for v in r) for r in q.ventral_rudder], 0.9 * float(q.ventral_t)).meshes
@@ -1071,7 +1089,9 @@ def make_details(P, ctx, b, W, F, H, B, n, parts):
         x0, x1, y0, y1 = (float(v) for v in q.strips)
         t = np.linspace(0, 1, 24)
         m = details.strip_on(b, b.on_top(x0 + (x1 - x0) * t, s * (y0 + (y1 - y0) * t))[0], 0.011, 0.0022)
-        fit.add(m, "strip_grey").add(Mesh(m.V - 0.0010 * m.N, m.F, m.N).flipped(), "strip_grey")        # with an underside: the nose of L1 lies up to 1.5 mm lower
+        fit.add(m, "strip_grey")
+        for e, g in ((m.V[:len(m.V) // 2], m.N[:len(m.V) // 2]), (m.V[len(m.V) // 2:], m.N[len(m.V) // 2:])):          # with sides that go down into the skin: the nose of L1 lies up to 1.5 mm lower
+            fit.add(details.surface(np.stack([e, e - 0.006 * g]), False, e.mean(0) - m.V.mean(0)), "strip_grey")
     p, nn = b.on_side(*(float(v) for v in la.inspection), -1)                                  # wing inspection lamp
     fit.add(details.rev([(-0.003, 0.040), (0.0015, 0.040), (0.0025, 0.034)], p, nn, 28), "metal").add(details.rev([(0.0025, 0.034), (0.0040, 0.018), (0.0044, 0.0)], p, nn, 28), "lens")
     # ---- lamps

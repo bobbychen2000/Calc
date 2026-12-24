@@ -19,11 +19,11 @@ Lengths are those of the aircraft as it stands on its wheels. The PC-12 and the 
 are drawn as plain stand-ins (`js/aircraft/placeholder.js`).
 
 - **A file is loaded when the first aircraft of its type comes into view**, once, and drawn for all aircraft of the type in one draw per level. All seven files are 10.7 MB. Reading one takes 0.3 to 0.6 s of processor time and 5.6 to 7.5 MB of graphics memory for its points and
-  triangles (measured in Chromium with software rendering; no graphics chip was measured).
+  triangles (the time measured in Chromium with software rendering, the memory computed from the sizes of the buffers; no graphics chip was measured).
 - **Levels.** L0 up to 25 mm a pixel on the aircraft, L1 up to 80 mm, L2 up to 400 mm, L3 beyond (720 lines, 45 degrees: 22 m, 70 m, 350 m). Around each change both levels are drawn in alternate pixels.
 - **One model stands for every version of a type code.** C172 and C182 are the codes of all fixed-gear versions, P28A covers many versions of the PA-28 since 1960, B06 also the longer 206L (each type's `FACTS.md` lists what differs). The card names the version that is drawn. The C150 and the SR22T have codes of their own and the same outer dimensions
   within 2 % (FAA Aircraft Characteristics Database), so they take the 152 and the SR22; the card says that too. The C72R keeps the stand-in: it has retractable gear.
-- **Paint.** Three layouts a class and 16 palettes, own designs; which one an aircraft wears is drawn at random for each browser (`js/aircraft/liveries.js`). Pairs close to a maker's scheme are left out (`js/aircraft/livery_tables.js` `EXCLUDE`).
+- **Paint.** Three layouts a class and 16 palettes, own designs; which one an aircraft wears is drawn at random for each browser, for an aircraft that is shown by type only each time the page is opened (`js/aircraft/liveries.js`). Pairs close to a maker's scheme are left out (`js/aircraft/livery_tables.js` `EXCLUDE`).
   No name, logo or registration.
 
 ## What moves, and by which rule
