@@ -9,7 +9,7 @@ tail, cabin and wheel stations; older 150s look different (section 7). The numbe
     are kept in local files. The crease at the foot of the rear window is no node but the meeting point of two straight lines, the slope of the window and the top of the tail cone. Section 8 gives the distances from the views.
   - *outlines* (`drawn`: door, windows, cowl joint, fin, rudder foot, tailplane (each edge a place at 0.70 m span and a sweep in half degrees, the hinge line at 61 % of the chord there), dorsal strip, inlets): constructions with few numbers, written out in `params.py`: straight sides, corner radii, arcs. The door is the printed
     opening on the printed station of the door post. No corner of an outline is a point read from a picture.
-  - *wing planform* (`wing_plan`): the root chord follows from the printed area. The quarter-chord line lies 0.570 m ahead of the printed door post, a figure of our own on a 10 mm lattice: there the nose of the root section just touches our own windshield line.
+  - *wing planform* (`wing_plan`): breaks of our own: the strut at 2.15 m, the tip rib 0.15 m inside half the printed span with standard tips; the moulded tip and its strobe fill the rest of the printed span. The root chord follows from the printed area. The quarter-chord line lies 0.570 m ahead of the printed door post, a figure of our own on a 10 mm lattice: there the nose of the root section just touches our own windshield line.
   - *fittings, control surfaces, struts and legs* (`place`): printed equipment arms where there are any, otherwise estimated from the views and rounded.
   The views and readings stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)).
 - The two views are small scans (about 1 inch on the aircraft per pixel): this model is good to about 4 cm, the C172 and C182 to about 3 cm.
@@ -31,7 +31,7 @@ tail, cabin and wheel stations; older 150s look different (section 7). The numbe
 | fact | printed figure, source | mark |
 |---|---|---|
 | Length | "24'-1"", P10 Fig. 1-1, measured along the ground line | obs |
-| Span | "33'-4"", P10 Fig. 1-1, with conical camber wing tips and strobe lights; 32 ft 8 1/2 in with standard tips | obs |
+| Span | "33'-4"", P10 Fig. 1-1, with conical camber wing tips and strobe lights; "32' - 8 1/2"" with standard tips | obs |
 | Height, maximum | "8'-6" MAX.", P10 Fig. 1-1: "Maximum height shown with nose gear depressed" | obs; not the height of a parked aircraft, and not used |
 | Height, parked | 2.40 m | inf: section 8 |
 | Door opening (in) | "31" 33 1/4" 31 1/2" 31"" (width at the top, at the bottom, height in front, behind), P10 Fig. 6-5 | obs; the panel laps over it by 12 mm [inf]; rear door post at station 56.0, same figure |
@@ -47,7 +47,7 @@ tail, cabin and wheel stations; older 150s look different (section 7). The numbe
 | fact | printed figure, source | mark |
 |---|---|---|
 | Wing sections | root "NACA 2412", tip "NACA 0012", U1 | obs |
-| Planform | constant chord out to the strut, then a straight taper; root chord 1.62 m from the printed area with a taper of 0.70 | inf |
+| Planform | constant chord out to the strut at 2.15 m, then a straight taper to the tip rib at 4.835 m (why there: list at the top); root chord 1.62 m from the printed area with a taper of 0.70 | inf |
 | Dihedral, twist | 1 deg; 1 deg of washout outboard of the strut | inf: front views, about 0.9 deg; the twist is a guess |
 | Flaps | single-slot; "Wing flaps Down 0° -30° ±2°", T3 p. 12; "mechanical stops at the 10° and 20° positions", P10 p. 7-10 | obs |
 | Ailerons | "Ailerons Up 20° ± 2° Down 15° ± 1°", measured from 1 deg of droop, T3 p. 12 | obs; the droop is not drawn |

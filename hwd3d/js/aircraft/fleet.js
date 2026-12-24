@@ -76,9 +76,9 @@ void main(){
 const ROTOR_SHARE = `
 uniform vec2 uRange; uniform float uDisc; uniform float uAlpha;   // view depth of this pass, how far the blur has set in, fade of the aircraft
 uniform vec4 uSector;   // angle of a blade in the disc's own basis, half the angle it turns while the shutter is open, angle from blade to blade, share of the light that is spread over the whole disc
-uniform sampler2DArray uBlades;   // rotorGeo: s the direction in the plane of the section, t the radius; layers: colour and share of the upper side, of the lower side, mean normals of both
+uniform sampler2DArray uBlades;   // rotorGeo: s the direction in the plane of the section, t the radius; layers: colour and share of the upper side, of the lower side, normals of both
 in vec3 vWP; in vec3 vN; in vec3 vT; in vec2 vUV;
-vec4 bladeAt(float n, float t, int layer){ return texture(uBlades, vec3(atan(t, n) / (2.0 * PI), length(vUV), float(layer))) * length(vec2(n, t)); }
+vec4 bladeAt(float n, float t, int layer){ if (abs(n) < 1e-6) n = 1e-6; return texture(uBlades, vec3(atan(t, n) / (2.0 * PI), length(vUV), float(layer))) * length(vec2(n, t)); }
 // share of the exposure in which a blade stands in a ray; w: what the blades cover of the ring, seen from there; g: what a piece of the ring shows of its area
 float rotorShare(float w, float g){
   float a = min(w / max(g, 1e-4), 1.0), st = uSector.z;
@@ -94,17 +94,18 @@ const ROTOR_FS = `
 #include <acbrdf>
 uniform vec2 uBlade;   // roughness and specular factor of the blades
 ${ROTOR_SHARE}
-// a blade's side as the solid blades have it (js/aircraft/detailed.js ACOBJ_FS), without the aircraft's own shadow on the ground below
-vec3 lit(vec3 c, vec3 N, vec3 V, float sh){
-  vec3 L = uSunDir, H = normalize(L + V); float a = uBlade.x * uBlade.x, NoL = max(dot(N, L), 0.0), NoV = clamp(dot(N, V), 1e-3, 1.0), f0 = 0.04 * uBlade.y, F = f0 + (uBlade.y - f0) * pow(1.0 - max(dot(V, H), 0.0), 5.0);
+// a blade's side as the solid blades have it (js/aircraft/detailed.js ACOBJ_FS), without the aircraft's own shadow on the ground below. A: colour x width, width; m: sum of the normals x width x brightness of the paint. Paint and
+// normal go together: from ahead one sees a dark leading edge that faces the eye and, behind it, a bright band that faces up; with the mean of each alone the band was half as bright again as it is
+vec3 lit(vec4 A, vec3 m, vec3 V, float sh){
+  vec3 c = A.rgb / A.a, D = m / (dot(A.rgb, vec3(0.2126, 0.7152, 0.0722)) + 0.01 * A.a), N = normalize(m), L = uSunDir, H = normalize(L + V); float a = uBlade.x * uBlade.x, NoL = max(dot(N, L), 0.0), NoV = clamp(dot(N, V), 1e-3, 1.0), f0 = 0.04 * uBlade.y, F = f0 + (uBlade.y - f0) * pow(1.0 - max(dot(V, H), 0.0), 5.0);
   vec2 fab = acDFG(NoV, uBlade.x); float E = f0 * fab.x + uBlade.y * fab.y;
-  return (c / PI + F * acVis(NoL, NoV, a) * acD(max(dot(N, H), 0.0), a)) * uSunColor * NoL * sh + acSky(N) * c * (1.0 - E) + acEnv(vWP, reflect(-V, N), uBlade.x) * E; }
+  return (c / PI * max(dot(D, L), 0.0) + F * acVis(NoL, NoV, a) * acD(max(dot(N, H), 0.0), a) * NoL) * uSunColor * sh + acSky(N) * c * (1.0 - E) + acEnv(vWP, reflect(-V, N), uBlade.x) * E; }
 void main(){
   vec3 G = cross(dFdx(vWP), dFdy(vWP)), V = uCamPos - vWP; float dist = length(V); V /= dist; if (vClip.w < uRange.x || vClip.w > uRange.y) discard;
   vec3 N = normalize(vN), T = normalize(vT); float n = dot(N, V), t = dot(T, V);
   vec4 A = bladeAt(n, t, 0), B = bladeAt(n, t, 1), M = bladeAt(n, t, 2); float w = A.a + B.a, al = rotorShare(w, abs(dot(G, V)) / max(length(G), 1e-12)); if (al < 0.0005) discard;
   float sh = getShadow(vWP, uSunDir.y * N.y < 0.0 ? -N : N, dist) * cloudShadow(vWP); vec3 col = vec3(0.0);
-  if (A.a > 0.01 * w) col += lit(A.rgb / A.a, normalize(N * M.x + T * M.y), V, sh) * A.a; if (B.a > 0.01 * w) col += lit(B.rgb / B.a, normalize(N * M.z + T * M.w), V, sh) * B.a;
+  if (A.a > 0.01 * w) col += lit(A, N * M.x + T * M.y, V, sh) * A.a; if (B.a > 0.01 * w) col += lit(B, N * M.z + T * M.w, V, sh) * B.a;
   writeOut(applyFog(col / w, vWP), vWP, al);
 }`;
 // The shadow of the disc on the ground: the share of the sun that the blades take away, laid on the ground's own light: 1 - share x sun / (sun + sky)
@@ -142,18 +143,18 @@ function fanBlades(d, pv, tip = 0) {
 /** GeoData with only some of its triangles (the vertices are shared). */
 const part = (d, keep) => { const idx = []; for (let t = 0; t < d.idx.length; t += 3) if (keep(d.idx[t])) idx.push(d.idx[t], d.idx[t + 1], d.idx[t + 2]); return idx.length ? { pos: d.pos, nrm: d.nrm, ao: d.ao, mat: d.mat, idx: Uint32Array.from(idx), bbox: d.bbox } : null; };
 /** The disc of a helicopter's rotor and what its blades show: { mesh (a flat ring about the axis), table, rough, spec }. thick (m); table: Float32Array of 3 layers x RINGS x VIEWS x 4. A ring gets the triangles of the blades that lie in it;
- *  for each direction in the plane of a section (0 = along the axis, a quarter = from ahead of the blade) those that face it, upper and lower side apart: colour x width and width (as shares of the ring), and the mean normals
- *  (upper: along the axis, along the way of the blade; lower: the same). A side has its own colour: the blades of the 206B are black above and white below. */
+ *  for each direction in the plane of a section (0 = along the axis, a quarter = from ahead of the blade) those that face it, upper and lower side apart: colour x width and width (as shares of the ring), and the sum of their
+ *  normals x width x brightness (upper: along the axis, along the way of the blade; lower: the same). A side has its own colour: the blades of the 206B are black above and white below. */
 const RINGS = 64, VIEWS = 128;
 export function rotorGeo(model, disc, blades, origin) {
   const N = disc.axis, R = disc.R, W4 = VIEWS * 4, tab = new Float32Array(3 * RINGS * W4), sum = [0, 0, 0], X = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], cs = Array.from({ length: VIEWS }, (_, v) => [Math.cos((v + 0.5) / VIEWS * TAU), Math.sin((v + 0.5) / VIEWS * TAU)]);
   let r00 = R; for (const d of blades) { const pt = [0, 1, 2].map(() => [0, 0, 0, 0]);
     for (let i = 0; i < d.idx.length; i += 3) {
       for (let k = 0; k < 3; k++) { const p = pt[k], v = d.idx[i + k] * 3; for (let e = 0; e < 3; e++) p[e] = d.pos[v + e] - disc.centre[e]; const t = dot(p, N); p[3] = Math.sqrt(Math.max(0, dot(p, p) - t * t)); }
-      const [a, b, c] = pt, n = X([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]), T = X(N, [a[0] + b[0] + c[0], a[1] + b[1] + c[1], a[2] + b[2] + c[2]]), nn = dot(n, N) / 2, nt = dot(n, T) / (Math.hypot(...T) || 1) / 2, l = Math.hypot(...n) / 2 || 1, m = model.materials[d.mat[d.idx[i]]], low = nn > 0 ? 0 : 1;
+      const [a, b, c] = pt, n = X([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]), T = X(N, [a[0] + b[0] + c[0], a[1] + b[1] + c[1], a[2] + b[2] + c[2]]), nn = dot(n, N) / 2, nt = dot(n, T) / (Math.hypot(...T) || 1) / 2, l = Math.hypot(...n) / 2 || 1, m = model.materials[d.mat[d.idx[i]]], low = nn > 0 ? 0 : 1, lum = 0.2126 * m.base[0] + 0.7152 * m.base[1] + 0.0722 * m.base[2] + 0.01;
       const [r0, r1, r2] = [a[3], b[3], c[3]].sort((x, y) => x - y), upTo = (r) => (r <= r0 ? 0 : r >= r2 ? 1 : r < r1 ? (r - r0) ** 2 / ((r1 - r0) * (r2 - r0)) : 1 - (r2 - r) ** 2 / ((r2 - r0) * (r2 - r1))), q1 = Math.min(RINGS - 1, Math.floor(r2 / R * RINGS)); r00 = Math.min(r00, r0);   // (upTo: the share of a triangle inside a radius)
       for (let q = Math.min(RINGS - 1, Math.floor(r0 / R * RINGS)), f0 = 0; q <= q1; q++) { const f = q === q1 ? 1 : upTo((q + 1) / RINGS * R), k = (f - f0) * RINGS * RINGS / (Math.PI * R * R * (2 * q + 1)), o = (low * RINGS + q) * W4, o2 = (2 * RINGS + q) * W4 + 2 * low; f0 = f;
-        for (let v = 0; v < VIEWS; v++) { const w = (nn * cs[v][0] + nt * cs[v][1]) * k; if (w <= 0) continue; const j = o + v * 4, j2 = o2 + v * 4; tab[j] += m.base[0] * w; tab[j + 1] += m.base[1] * w; tab[j + 2] += m.base[2] * w; tab[j + 3] += w; tab[j2] += nn / l * w; tab[j2 + 1] += nt / l * w; } }
+        for (let v = 0; v < VIEWS; v++) { const w = (nn * cs[v][0] + nt * cs[v][1]) * k; if (w <= 0) continue; const j = o + v * 4, j2 = o2 + v * 4; tab[j] += m.base[0] * w; tab[j + 1] += m.base[1] * w; tab[j + 2] += m.base[2] * w; tab[j + 3] += w; tab[j2] += nn / l * w * lum; tab[j2 + 1] += nt / l * w * lum; } }
       sum[0] += l; sum[1] += l * m.rough; sum[2] += l * (m.spec ?? 1); } }
   const t1 = Math.abs(N[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], u0 = X(N, t1), lu = Math.hypot(...u0), U = u0.map(v => v / lu), W = X(N, U), SG = 96, NR = 12, pos = [], uv = [], idx = [], x0 = Math.max(0.01, r00 / R);
   for (let j = 0; j <= NR; j++) for (let i = 0; i <= SG; i++) { const x = x0 + (1 - x0) * (j / NR) ** 1.5, f = i / SG * TAU, c = Math.cos(f), s = Math.sin(f); for (let e = 0; e < 3; e++) pos.push(origin[e] + (U[e] * c + W[e] * s) * x * R); uv.push(c * x, s * x); }

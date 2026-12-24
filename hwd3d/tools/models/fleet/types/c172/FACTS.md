@@ -11,11 +11,14 @@ within the accuracy used here [inf, from the handbooks of the 172N, 172R and 172
   - *outlines* (`drawn`: doors, side and rear windows, the windshield's lower edge, cowl joints, dorsal fin, rudder foot, fin, wheel fairings, inlets): constructions with few numbers, written out in `params.py`: straight sides (a place on a 5 mm lattice, a
     slope in half degrees), corner radii, an arc, power laws, cubics between a few nodes with slopes. Both doors are the printed openings hung on the printed frames. The numbers were chosen, partly by a search, so that the construction lies on the side view of P1.
     Measured there (over the 4 mm width of the drawn line): doors, side and rear windows and cowl joints within 5 mm, fin and dorsal fin within 2 mm, rudder foot and wheel fairings within 10 mm, the windshield's edge at the door
-    post within 13 mm; its lower edge is farther off, section 7. After that measurement the front edge of the rear window moved by 3 mm and the slanted piece of the rear cowl joint by at most 6 mm (measured square to them). No corner of an outline is a point read from the picture.
+    post within 13 mm; its lower edge is farther off, section 7. After that measurement the front edge of the rear window moved by 3 mm and the slanted piece of the rear cowl joint by at most 6 mm (measured square to them).
+    Later still these heights and joints became figures of our own: both doors stand 10 mm lower, the door's window ends 10 mm lower above and 5 mm higher below, the two upright pieces of the rear cowl joint stand 7 and 12 mm further
+    forward, the inlets begin 5 mm further out and 9 mm higher, the fin cap begins 10 mm higher. No corner of an outline is a point read from the picture.
   - *tailplane* (`stab_plan`): the last rib follows from the printed tail span less a moulded tip of 112 mm, the sections are printed (N1). No source prints its chords or the place of the hinge: they are our own construction,
     chosen to look like the side view of P1: leading and trailing edge each one place 0.8 m off the centre and a sweep in half degrees (10.5 deg back, 8 deg forward), the hinge line straight across at 57 % of the chord there. Chords: 1.286 m at the centre, 0.759 m at the last rib.
   - *wing planform* (`wing_plan`): chords, breaks and place computed from printed figures (section 3); the moulded tip fills the rest of the printed span.
-  - *fittings, control surfaces, struts and legs* (`place`): printed equipment arms where there are any, otherwise estimated from the views and pictures of P1 and rounded to 5 mm.
+  - *fittings, control surfaces, struts and legs* (`place`): from printed arms, frames, ribs and lengths by simple rules of our own, written out in `params.py` (the lamp bay begins 40 mm outboard of rib 100.50, the pitot tube stands midway between two ribs, the
+    door handle 0.20 m ahead of the door post, the elevator's tab from 0.19 to 0.82 of its span, and so on); where there is no rule, chosen by eye on photographs and on the views, round values.
   The readings themselves, the drawings and the photographs stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)). Fitted to a picture, the tables carry its errors: section 7.
 - Units: metres and degrees in `params.py`; the printed units here.
 
@@ -78,6 +81,8 @@ within the accuracy used here [inf, from the handbooks of the 172N, 172R and 172
 | fact | printed figure, source | mark |
 |---|---|---|
 | Propeller | "Number of Blades: 2", "Propeller Diameter: 76 inches", "Propeller Type: Fixed pitch", P2 p. 1-4; 1A170E/JHA7660 | obs; 60 in pitch is the usual reading of the maker's number [inf] |
+| Spinner | its rear bulkhead, item 61-02 of the equipment list, at arm "-37.3" in, P3 | arm obs: the back plate stands there; radius 145 mm inf |
+| Place of the propeller | 55 mm ahead of the back plate, so that the roots of the blades fit into the spinner; its axis 1.064 m high in level axes: the height that leaves the printed ground clearance at 5.5 deg nose-up with 50 mm of sink | inf |
 | Engine speed | 2,400 rpm in cruise, 800 rpm idling | inf, usual settings |
 | Tyres | main 6.00-6, nose 5.00-5: "6.00 x 6 (6-ply)", "5.00 x 5 (6-ply)", T4 p. 18 | obs |
 | 6.00-6 | outside diameter 17.5 / 16.8 in (largest / smallest), 6.3 in wide, static loaded radius 6.9 in, G1 (figures of its table) | obs |
@@ -93,7 +98,7 @@ within the accuracy used here [inf, from the handbooks of the 172N, 172R and 172
 ## 5. Lights and fittings
 
 Position lamps "on the wing tips and the tip of the vertical stabilizer" (P3 p. 7-59), red beacon on the fin at arm 240.7 in, strobes at arm 43.3 in [arms obs, heights inf]. Landing and taxi lamps in the leading edge just
-outboard of the strut; both wings on aircraft with the LED option (P1 p. 12). Courtesy lamps under the wing at arm 61.0 in [obs]. Heated pitot under the port wing; stall-warning opening in the port leading edge; cabin air inlets in
+outboard of the strut; both wings on aircraft with the LED option (P1 p. 12). Courtesy lamps under the wing at arm 61.0 in [obs]. Heated pitot under the port wing; stall-warning opening in the port leading edge (each drawn midway between two printed ribs [inf]); cabin air inlets in
 both leading edges at the root; fuel vent behind the port strut; static port on the port side of the cowl deck. Two VHF whips on the roof (arm 61.2 in), ELT whip on the tail cone, V antenna at the fin top, transponder blade (arm
 86.3 in) and marker antenna (129 in) on the belly. Ten static wicks: two on each aileron and elevator, two on the rudder [number obs, split inf]. Shapes and all places without a printed arm: inf.
 

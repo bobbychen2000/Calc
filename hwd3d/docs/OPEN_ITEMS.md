@@ -27,10 +27,10 @@ How to use it:
 | App (U) | 23 | 4 | 9 | 36 |
 | Relay and data (D) | 21 | 1 | 6 | 28 |
 | Privacy (P) | 10 | 0 | 16 | 26 |
-| Shared parts (S) | 63 | 13 | 57 | 133 |
+| Shared parts (S) | 65 | 13 | 57 | 135 |
 | Films (V) | 32 | 16 | 19 | 67 |
 | Process and documents (X) | 50 | 7 | 26 | 83 |
-| All | 1037 | 100 | 298 | 1435 |
+| All | 1039 | 100 | 298 | 1437 |
 <!-- counts:end -->
 
 ## Where everything stands (2026-12-24, 00:10 UTC)
@@ -1155,6 +1155,8 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | S-131 | The picture sheet docs/shared/aircraft_parts_2.jpg still shows the old brace. The document says so. | hand-back of the gear-well agent, 2026-12-23 04:25 UTC; tools/models/fleet/parts | Hayward later round | being worked on | queued: the next round on the parts: python3 -B tools/models/fleet/parts/export.py 2 --sheets=docs/shared |
 | S-132 | The dark lining of the main gear well can be seen at the A320's wing root and through the A330's flap cove; the leg was never tried in SFO's or Hongqiao's own renderer. | hand-back of the gear-well agent, 2026-12-23 04:25 UTC; tools/models/fleet/parts | Hayward later round | being worked on | queued: the next round on the parts, together with SFO or Hongqiao when they take the leg. |
 | S-133 | Shared list: strike [inf] for the GEnx-1B, and tell SFO which open points of its first rows are settled (787 fan, round cowls, fin fillet, dark panes). | check:tell, 2026-12-23; S-029, S-071 | main session | being worked on | queued: the next common change of LIST.md; all three branches must hold the same bytes. |
+| S-134 | Three small repairs of Hongqiao, free to take: rounded belly doors of the 777 (not for us), tyre smoke drawn after the shading of folds and faded by distance, hot air behind the engines with a shift of 7 cm instead of 0.3 m. | sha3d/docs/shared_parts/VOTES.md, 2026-12-24 01:00Z; commits d527fcd5 and 62df9835 | main session | being worked on | queued: the picture round (R-098). Smoke and hot air only if we draw them for the jets. |
+| S-135 | A library of aircraft for all three projects is being planned, ordered by type and then by livery. Only the plan is written now, building waits. Our side was asked six questions. | relayed message of the owner, 2026-12-24 01:17 UTC | main session | being worked on | to confirm: answered in the chat on 2026-12-24 (types and their state, liveries, what a loader needs, costs, licences, what to build first). Nothing is built for it until the owner says so. |
 
 ## Films (V)
 
