@@ -46,11 +46,11 @@ The app auto-detects: `?mode=live` with no relay falls back to the shim and show
   (`ui.renderCard`) shows registration / type / model / operator / phase / parking spot / runway / tower / altitude MSL
   and height above the field (§9) / speed / data age. **LADD/PIA → type only** (the card says "Identity withheld", the rows say "withheld").
 - **Follow-aircraft camera** — `rig.setFollow`; the card's Follow / Chase buttons.
-- **Named views** — Overview, Tower (the cab eye from `site.anchors.tower`), Green Ramp, West Hangars, 28L Final (behind
+- **Named views** — Overview, Tower (the cab eye from `site.anchors.tower`; a lens of 36 degrees, 28 on an upright phone, set again when the phone is turned), Green Ramp, West Hangars, 28L Final (behind
   an aircraft on the NASR 4.0° VASI path). `HWD.qa.view(name)`.
 - **Compact status line (traffic by phase)** — `stats.js phaseCounts` / `statusLine`, always visible in the panel
   (`#phaseline`), e.g. "3 pattern · 1 runway · 1 taxi · 3 parked · 2 heli". A second line is the runway movements.
-- **About / credits** — `about.js`: every notice from `docs/ATTRIBUTION.md`, plus adsb.fi (only while used), weather and
+- **About / credits** — `about.js`: every notice from the block "Notices to show in the app" of `docs/ATTRIBUTION.md`, word for word, plus adsb.fi (only while used), weather and
   NAIP credits.
 - **ATC link-out (D2) with tower hours** — `atc.js`: the tower state now/at the scene time, hours 07:00–21:00 local,
   CTAF 120.2 when closed, the NASR frequency table, and a single link to `https://www.liveatc.net/search/?icao=KHWD`.
