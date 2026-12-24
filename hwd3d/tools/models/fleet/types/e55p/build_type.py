@@ -1029,7 +1029,8 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     """Level L3: the same surfaces sampled coarsely; what folds or slides rides on its mover."""
     q, at, body = P.gear, ctx.att, Bag([])
     windows = [(k, s) for k in P.glazing.cabin for s in (1, -1)] + [(P.glazing.galley, 1)]
-    body.take(far_hull(b, 11, 16), far_shield(b, P.glazing, far_hull(b, 11, 16)), glazing.far_panes(b, flight_deck(panes), step=0.8), far_windows(b, windows), fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.inner, W.outer])), far_dorsal(dorsal, 4),
+    hull_ = far_hull(b, 11, 16, tuned=True)
+    body.take(hull_, far_shield(b, P.glazing, hull_), glazing.far_panes(b, flight_deck(panes), step=0.8), far_windows(b, windows), fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.inner, W.outer])), far_dorsal(dorsal, 4),
               coarse.far_plate(P.tail.ventral, 0.05), coarse.far_plate(P.tail.ventral_rudder, 0.05), coarse.far_wing(F, ns=1, nw=5), fuller(coarse.far_wing(H, ns=1, nw=5)), far_hull(B, 5, 6), far_root(W), far_cowl(P, n, (0.0, 0.17, 0.85, 1.75, 2.72), 8), *far_pylons(P, b))
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]
@@ -1080,11 +1081,28 @@ def far_dorsal(part, n):
     return coarse.far_surf(part.surf, u[k], (-1.0, 0.0, 1.0))
 
 
-def far_hull(b, nx, nt):
-    """coarse.far_body with stations and angles where the hull bends most (the shoulder of the wing fairing, the nose), nx stations and nt points round it.  -> Bag"""
+def settle(D, pick, rounds=6):
+    """Rows of the table D (N, points, 3) chosen by spread(), each moved between its neighbours as long as the largest distance from the straight lines between them falls.  -> sorted indices"""
+    def off(a, c):
+        t = (np.arange(a, c + 1) - a) / (c - a)
+        return float(np.linalg.norm(D[a:c + 1] - D[a] - t[:, None, None] * (D[c] - D[a]), axis=2).max())
+    pick = list(pick)
+    for _ in range(rounds):
+        old = list(pick)
+        for i in range(1, len(pick) - 1):
+            a, c = pick[i - 1], pick[i + 1]
+            pick[i] = min(range(a + 1, c), key=lambda k: max(off(a, k), off(k, c)))
+        if pick == old:
+            break
+    return pick
+
+
+def far_hull(b, nx, nt, tuned=False):
+    """coarse.far_body with stations and angles where the hull bends most (the shoulder of the wing fairing, the nose), nx stations and nt points round it.  tuned: the stations are shifted by settle().  -> Bag"""
     x, t = np.linspace(b.x0, b.x1, 361), np.linspace(0, 1, 181)
     P = b.surf.P(np.stack([np.repeat(x, len(t)), np.tile(t, len(x))], 1)).reshape(len(x), len(t), 3)
     i = spread(P[:, :91:6], [0, len(x) - 1], nx)
+    i = settle(P[:, :91:6], i) if tuned else i
     wide = int(np.argmax(P[i[1:-1], :91, 1].mean(0) if P[180, 45, 1] > 0 else -P[i[1:-1], :91, 1].mean(0)))      # crown, side, keel and what lies farthest off between them
     j = spread(np.swapaxes(P[i[1:-1], :91], 0, 1), [0, wide // 3, 2 * wide // 3, wide, 90], nt // 2 + 1)
     j = np.unique(np.r_[j, 180 - A(j)])
