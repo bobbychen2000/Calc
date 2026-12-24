@@ -103,6 +103,7 @@ Distances of the fitted shape from the figures (scales from the printed stations
 | wing, leading and trailing edge | within 5 and 19 mm | within 10 mm |
 | fin edges | within 12 mm | within 3 mm |
 | dorsal fin | within 19 mm | within 15 mm; its front runs out of the roof in a curve, without a corner |
+| doors, cabin windows, tailplane | not stated | doors within 5 mm, windows within 2 mm, tailplane within 6 mm; the baggage door has kept its first numbers |
 | lower edge of the windshield | not stated | up to 35 mm further forward in the middle, into the valley between deck and dome; 12 mm narrower a side |
 | lower edge of the rudder's foot | not stated | up to 20 mm higher, so that it turns freely in the open end of the tail cone |
 | track | the printed label (9.1 ft) is followed, not the drawn wheels | same |
