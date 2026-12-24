@@ -161,7 +161,8 @@ def slots_on(b, x, z, side, n, size, pitch, lift=0.0045, material="inlet_dark"):
                 p, k = b.on_side(x + (i - (n - 1) / 2) * pitch + q, z + dz, side)
                 row.append(p + lift * k)
             P.append(row)
-        out.add(details.surface(np.array(P), False, (0, float(side), 0)), material)
+        m = details.surface(np.array(P), False, (0, float(side), 0))
+        out.add(m, material).add(Mesh(m.V - 0.0004 * m.N, m.F, m.N).flipped(), material)            # with a back: from beside one looks under them
     return out
 
 
@@ -431,8 +432,7 @@ def make_body(P, ctx):
     pc = b.skin([*deck, *cabin, band, *holes, *strips])
     fus = new_part("fuselage", info={"length": f"{P.dims.length:.2f} m over the bullet and the tailplane [obs]"})
     fus.add(finer(b, tidy(pc["skin"], 0.005)), "livery_side").add(pc["frame"], "frame_metal").add(pc["seal_front"], "seal").add(pc["seal_rear"], "seal").add(b.reveal(pc["nose_bay"], 0.02), "gear_bay")
-    rim = rim_only(b.reveal(pc["main_bay"], 0.02), bay.sdf, 0.965)
-    fus.add(rim, "gear_bay").add(trimmed(Mesh(rim.V - 0.0005 * rim.N, rim.F, rim.N), lambda m: np.abs(m.V[:, 1]) - 0.88).flipped(), "gear_bay")          # with a back where the well's wall of the wing takes over: level L1 moves the two apart by 2 mm
+    fus.add(rim_only(b.reveal(pc["main_bay"], 0.02), bay.sdf, 0.905), "gear_bay")              # (farther out the hull stands upright: there the rim, square to it, would hang in the open well)
     hem = trimmed(fus.meshes[0][0], lambda m: np.minimum(np.minimum(0.008 - bay.sdf(m.V[:, 0], np.abs(m.V[:, 1])), np.abs(m.V[:, 1]) - 0.90), -lower(m.V)))
     fus.add(Mesh(hem.V - 0.0005 * hem.N, hem.F, hem.N).flipped(), "gear_bay")                 # beside the root fairing the hull rises steeply between its cut edge and the well's wall 4 mm farther out: there its inside shows
     shield = new_part("windshield").take(*(glazing.glaze(b, o, pc[o.name]) for o in deck))
@@ -791,7 +791,7 @@ def make_tail(P, ctx, b):
     x = np.interp(z, (2.6, 3.6), [float(pf.x_le(v) + 0.20 * pf.chord(v)) for v in (2.6, 3.6)]) + np.where(z > 3.6, z - 3.6, np.minimum(z - 2.6, 0.0)) * float(pf.x_le(3.6) + 0.20 * pf.chord(3.6) - pf.x_le(2.6) - 0.20 * pf.chord(2.6))
     w = np.sqrt((x - pf.x_le(z)) / pf.chord(z))
     F.take(*(details.seam(F.surf, uv, step=0.10) for k in (1, -1) for uv in F.free_runs(z, k * w)))
-    F.take(fin_lid(F))
+    F.take(fin_lid(F), fin_lid(F, float(q.z_rudder[1]) + 0.022, 0.985, -1.0, "seal"))             # and a second lid just above the slot of the rudder: at level L1 a crack at its upper end let one look up into the bullet
     parts = F.build() + H.build()[:1] + el
     for p in el if strip else []:
         if p.id in ("elevator_R", "elevator_L"):
@@ -801,7 +801,10 @@ def make_tail(P, ctx, b):
     for p in parts:                                                                            # the front edge of a trim tab, inside its gap, is dark
         if "_tab" in p.id:
             p.meshes[:] = [(m, "seal" if m.N[:, 0].mean() < -0.6 else mt) for m, mt in p.meshes]
-            tab_bar(next(h for h in parts if h.id == p.id.replace("_tab", "")), p)
+            h = next(h for h in parts if h.id == p.id.replace("_tab", ""))
+            lo, hi = np.min([m.V.min(0) for m, _ in p.meshes], 0) - 0.03, np.max([m.V.max(0) for m, _ in p.meshes], 0) + 0.03
+            h.meshes[:] = [(m, "seal" if mt.startswith("livery") and m.N[:, 0].min() > 0.7 and (m.V > lo).all() and (m.V < hi).all() else mt) for m, mt in h.meshes]      # so is the wall it turns in front of
+            tab_bar(h, p)
     parts += [split_bullet(B, q, F, H, parts), tail.dorsal(b, F, q.dorsal, half=[tuple(r) for r in q.dorsal_half])]
     parts += tail.ventral(b, q.ventral, t=float(q.ventral_t), foot=0.03, moving=q.ventral_rudder)
     parts[-1].meshes[:] = keel_rudder([tuple(float(v) for v in r) for r in q.ventral_rudder], 0.9 * float(q.ventral_t)).meshes
@@ -874,7 +877,9 @@ def rudder(F, q, slot=0.008, back=0.0, sharp=0.0, nose=None, follow=False, slim=
     def foot():
         bag = tail._foot(F, z0, wing.law(tuple(q.xh_rudder), z0, z1), [tuple(r) for r in q.rudder_foot], gaps[0])
         if slim:
-            bag.meshes[0] = (slim_foot(F, bag.meshes[0][0], z0, float(q.xh_rudder[0]), p.pivot), bag.meshes[0][1])
+            f = slim_foot(F, bag.meshes[0][0], z0, float(q.xh_rudder[0]), p.pivot)
+            top = f.V[f.V[:, 2] > f.V[:, 2].max() - 1e-6]
+            bag.meshes[:2] = [(f, bag.meshes[0][1]), (planar_cap(top[:-1] if np.linalg.norm(top[0] - top[-1]) < 1e-6 else top, (0, 0, 1.0)), bag.meshes[1][1])]
         for m, _ in bag.meshes if sharp else []:
             m.V[np.abs(m.V[:, 1]) < sharp, 1] = 0.0
         o, a = p.pivot["origin"], p.pivot["axis"]
@@ -949,10 +954,13 @@ def slim_foot(F, m, z0, xh, pv):
     return Mesh(V.reshape(-1, 3), m.F, N, m.UV)
 
 
-def fin_lid(F):
-    """The fin closed on top, inside the bullet: through the gap between the bullet's fixed nose and the rest one would look into it.  -> Bag"""
+def fin_lid(F, s=None, share=1.0, up=1.0, material="livery_side"):
+    """The fin closed on top, inside the bullet: through the gap between the bullet's fixed nose and the rest one would look into it.  Or closed at another height s, share = its size against the section there,
+    up = 1 facing up, -1 down.  -> Bag"""
     k = grid_count(65)
-    return Bag([(planar_cap(F.surf.P(np.stack([np.full(k, F.pf.s1), np.linspace(-1, 1, k)], 1)), (0, 0, 1.0)), "livery_side")])
+    V = F.surf.P(np.stack([np.full(k, F.pf.s1 if s is None else s), np.linspace(-1, 1, k)], 1))
+    c = 0.5 * (V.min(0) + V.max(0))
+    return Bag([(planar_cap(c + share * (V - c), (0, 0, float(up))), material)])
 
 
 def bullet_body(q):
@@ -1190,6 +1198,10 @@ def make_gear(P, ctx, b, W):
     door = gear.gear_door("main_R", W.belly, o, [W.belly.P(A([[v, y]]))[0] for v in (float(o.lo[0]) + 0.06, float(o.hi[0]) - 0.06)], float(q.leg_door_open), seq="down", t=0.014)
     door.add(*shut_edges(door.meshes, 0.014))
     leg.add(details.rod(on_leg(q, T, float(q.brace[3])), brace_ends(q, att)[1] - [0.026, 0, 0], 0.016), "gear_leg")                                       # the pin beside the leg that the brace holds
+    for m, mt in list(leg.meshes):                                                             # its collars are open rings: the lower one stands off the tapering leg, and with the gear half way one looked into it
+        for r in boundary_loops(m) if mt == "gear_leg" else []:
+            if len(r) >= 24:
+                leg.add(planar_cap(m.V[r], details.u1(m.V[r].mean(0) - m.V.mean(0))), mt)
     K0, K1 = brace_ends(q, att)
     L = float(np.linalg.norm(K1 - K0)) + 0.0008                                                    # straight, a little over the dead centre
     br = gear.brace("main_R", "gear_main_R", K0, K1, float(q.brace[4]) * L, (1 - float(q.brace[4])) * L, axis, (0, 0, 1.0), r=0.015)

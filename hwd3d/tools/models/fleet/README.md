@@ -314,6 +314,12 @@ Left as it is: the lower wall of a slanted horn (`slant=`) is a fan that cuts th
 | `js/aircraft/detailed.js` id 22 | `screen` glows faintly on library types, the same by day and at night | `screen` only for displays, as before |
 | `js/env/aircraft_lights.js` | a type without a lamp `taxi` taxis with `landL` and `landR` | give it `taxi` where the aircraft has one |
 
+**Packer, 2026-12-24, for the E55P** (starts only for a material that no other type has: no other type is packed differently, none has to be packed again)
+
+| file | change | types | what a type has to do |
+|---|---|---|---|
+| `pack/levels.mjs` baked ambient light | a material called `inlet_wall` counts the light its own surface throws back (its own colour as the reflectance, the formula that paint has with 0.5). A light inlet duct was black in the shade behind its lip: the rays see only the opening, not the lit wall opposite | e55p | give the duct its own material of that name in `params.py` `materials` and `nacelle(liner=)`; without it the duct is packed as before |
+
 **Paint that is another colour on part of a skin** (a walkway, 2026-12-24, PA-28): cut it out of the skin and put the piece back in its material, `W._holes.append((Opening(name, field, h), material, 0.0))` after the seams have been made (`types/p28a/build_type.py` `make_wing`). Laid 0.7 mm over the skin it broke into stripes from 15 m on.
 
 What the pilot found, for the next types:
