@@ -233,13 +233,13 @@ def winglet(pf, spec, rows, edge, cap=0.030, around=41):
     inn = p0 - 0.0015 * n0 - 0.010 * details.u1(A([0.0, np.cos(f0), np.sin(f0)]))
     for c, mt in ((slice(0, 12), "livery_plan"), (slice(12, 23), "inlet_lip"), (slice(23, 35), "livery_plan")):
         out.add(details._grid(A([inn[c], p0[c]]), A([n0[c], n0[c]]), False), mt)
-    out.surf, out.far_rows = S, A([0, 0.17, 0.32, L - 0.22, L])                                      # the rows of the far shape: close together where the leading edge turns
+    out.surf, out.far_material, out.far_rows = S, "livery_plan", A([0, 0.17, 0.32, L - 0.22, L])                                      # the rows of the far shape: close together where the leading edge turns
     return out
 
 
-def lamp_recess(bay, r):
+def lamp_recess(bay, r, W):
     """The back wall of the landing lamp's bay lies along the swept leading edge, the lamp looks forward: its inboard half stood behind the wall.  Here the wall has a round hole in front of the lamp and a tube
-    leads from it to the lamp's rim.  bay = Bag of Wing.lamp_bay() with one lamp of radius r.  -> the Bag"""
+    leads from it to the lamp's rim.  bay = Bag of Wing.lamp_bay() with one lamp of radius r; the tube stays inside the skin of the wing W.  -> the Bag"""
     c = next(m.V.mean(0) for m, mt in bay.meshes if mt.startswith("light"))
     i = next(k for k, (_, mt) in enumerate(bay.meshes) if mt == "gloss_black")
     m = bay.meshes[i][0]
@@ -263,6 +263,8 @@ def lamp_recess(bay, r):
     k = np.linalg.lstsq(np.stack([np.cos(q), np.sin(q), np.ones(32)], 1), x, rcond=None)[0]       # the wall leans: its edge lies 4 mm outside the edge of the hole and half a millimetre behind the wall
     front = front + 0.004 * d + np.stack([0.004 / R * (k[0] * np.cos(q) + k[1] * np.sin(q)) + 0.0005, 0 * q, 0 * q], 1)
     deep[:, 0], inner[:, 0] = c[0] + 0.008, c[0] + 0.008
+    for V in (front, deep, inner):
+        V[:, 2] = np.clip(V[:, 2], W.on_skin(V[:, 0], V[:, 1], upper=False)[0][:, 2] + 0.0006, W.on_skin(V[:, 0], V[:, 1])[0][:, 2] - 0.0006)
     bay.meshes[i] = (wall_, "gloss_black")
     fore = np.broadcast_to([-1.0, 0, 0], (2, 32, 3))
     for sg in (1.0, -1.0):                                                                        # both sides show: inboard one looks into the tube, outboard it stands in front of the wall
@@ -313,7 +315,7 @@ def make_wing(P, ctx, b):
     y0, y1, up, low = q.edge
     W.boots(float(y0), float(y1), float(up), float(low), material="inlet_lip", r=0.006)
     y0, y1, up, low = q.light
-    W.take(lamp_recess(W.lamp_bay(y0, y1, up, low, lamps=[(float(q.light_r[0]), "landR", "white", float(q.light_r[1]), "fwd")], r=0.06), float(q.light_r[1])))
+    W.take(lamp_recess(W.lamp_bay(y0, y1, up, low, lamps=[(float(q.light_r[0]), "landR", "white", float(q.light_r[1]), "fwd")], r=0.06), float(q.light_r[1]), W))
     y0, y1, up, low = q.lens
     s0, s1, s2 = q.lamps
     W.take(W.lamp_bay(y0, y1, up, low, lamps=[(s0, "strobeR", "white", 0.030, "fwd"), (s1, "navR", "green", 0.020, "fwd"), (s2, None, "green", 0.018, "fwd")], r=0.03))
@@ -906,12 +908,30 @@ def far_pylons(P, b):
     return [out, out.mirrored()]
 
 
-def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
+def far_glass(P, b, lift=0.045):
+    """The glass of the flight deck for level L3, `lift` metres outside the skin: the windshield as one band of eight triangles across the nose, a side window as one plate.  -> Bag"""
+    c = A(P.glazing.shield, float)
+    (x0, z0), (x1, z1) = c[0], c[1]                                                              # the lower and the upper rear corner
+    x, f = np.linspace(1.2, 3.2, 900), np.linspace(-1, 1, 5)
+
+    def row(xc, z):
+        e, _ = b.on_side(xc, z, 1)
+        p, n = b.on_top(A([xc if abs(k) == 1 else np.interp(z, b.top_z(x, np.full(len(x), k * e[1])), x) for k in f]), f * e[1])
+        return p + lift * n
+    out = Bag([(details.surface(A([row(x0, z0), row(x1, z1)]), False, (-0.5, 0, 1.0)), "glass_far")])
+    q = A(P.glazing.crew, float)
+    for s in (1, -1):
+        p, n = b.on_side(q[:, 0], q[:, 1], s)
+        out.add(planar_cap(p + (lift + 0.01) * n, n.mean(0)), "glass_far")
+    return out
+
+
+def make_far(P, ctx, b, W, F, H, B, n, dorsal, info):
     q, at, body = P.gear, ctx.att, Bag([])
     w, h = (0.5 * float(v) for v in P.glazing.window)
     windows = [((x, P.glazing.cabin_z, w, h, np.sqrt(w * h)), s) for x in P.glazing.cabin_x for s in (1, -1)]
-    body.take(J.far_hull(b, 14, 18, tuned=True), glazing.far_panes(b, J.flight_deck(panes), step=0.9), J.far_windows(b, windows), J.fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), 0.008), far_lip(W, W.flap), far_lip(W, W.flap).mirrored(), far_ridge(dorsal, (15.40, 19.90)),
-              coarse.far_wing(F, ns=1, nw=5), J.fuller(coarse.far_wing(H, ns=1, nw=5), 0.008), J.far_hull(B, 5, 6), far_engines(P, n, (0.0, 0.60, 1.95, 3.98, 4.97), 8), *far_pylons(P, b))
+    body.take(J.far_hull(b, 14, 18, tuned=True), far_glass(P, b), J.far_windows(b, windows), J.fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), 0.008), far_lip(W, W.flap), far_lip(W, W.flap).mirrored(), far_ridge(dorsal, (15.40, 19.90)),
+              coarse.far_wing(F, ns=1, nw=5), J.fuller(coarse.far_wing(H, ns=1, nw=5), 0.008), J.far_hull(B, 5, 6, tuned=True), far_engines(P, n, (0.0, 0.60, 1.95, 3.98, 4.97), 8), *far_pylons(P, b))
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]
     pair = lambda p, d, wd, n: Bag().take(*(J.far_wheel(p + [0, sg * 0.5 * float(d), 0], wd, n) for sg in (-1, 1)))
@@ -937,7 +957,7 @@ def build(P, ctx):
     parts += wings + tails + engines + make_interior(P, ctx, b, panes)
     legs, doors, info = make_gear(P, ctx, b, W)
     parts += make_details(P, ctx, b, W, F, H, B, n, parts)
-    parts += make_far(P, ctx, b, W, F, H, B, n, panes, next(p for p in tails if p.id == "dorsal"), info)
+    parts += make_far(P, ctx, b, W, F, H, B, n, next(p for p in tails if p.id == "dorsal"), info)
     out = unpinched(ctx.att.pose(parts) + legs + doors)
     nose, wheel, trough = bays(P)
     if not ctx.fast or "check" in ctx.options:

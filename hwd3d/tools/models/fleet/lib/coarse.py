@@ -141,7 +141,7 @@ def far_wing(wing, ns=2, nw=9, s0=None, s1=None, both=True, without=()):
                 out.add(planar_cap(R[:-1], sg * wing.e_span), wing.material)
     rim = g.V.reshape(-1, len(w), 3)[-1]                                                 # the last section drawn: what closes the end starts on it
     tip = (wing._tipsurf[0], A([0.0, 0.75, np.pi / 2]), wing.material) if s1 is None and wing._tipsurf is not None else \
-        (wing._tip.surf, getattr(wing._tip, "far_rows", np.linspace(0, wing._tip.surf.ulim[1], 5)), "livery_side") if s1 is None and hasattr(wing._tip, "surf") else None
+        (wing._tip.surf, getattr(wing._tip, "far_rows", np.linspace(0, wing._tip.surf.ulim[1], 5)), getattr(wing._tip, "far_material", "livery_side")) if s1 is None and hasattr(wing._tip, "surf") else None
     if tip:
         T, u, mat = tip
         g = wing._quads(np.stack([np.repeat(u, len(w)), np.tile(w, len(u))], 1), len(u), len(w), T)
