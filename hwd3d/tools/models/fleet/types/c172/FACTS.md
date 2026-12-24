@@ -5,14 +5,15 @@ within the accuracy used here [inf, from the handbooks of the 172N, 172R and 172
 
 - **obs** = printed in the source named; the figure is quoted. **inf** = derived or chosen; the method is given.
 - How the tables of `params.py` that are tagged inf came about:
-  - *control lines of the body* (`lines`): constructions: each line is a cubic between a few design nodes with a value and a slope in half degrees (14 nodes for the crown with its two creases, 10 or 11 for keel, half breadth and widest line). The nodes were chosen so that the body looks
-    like the views of P1; no table of readings stands behind them in this repository.
+  - *control lines of the body* (`lines`): constructions: each line is a cubic between a few design nodes with a value and a slope in half degrees (13 nodes for the crown, its two creases counted once each; 10 or 11 for keel, half breadth and widest line). The nodes were chosen so that the body looks
+    like the views of P1. The two creases are the meeting points of two lines each, with a place on a 5 mm lattice and a slope in half degrees: deck of the cowl and windshield, rear window and level top of the tail cone.
+    The hull begins 5 mm behind the spinner's back plate and ends 0.54 m behind the last printed frame (FS 205.81); the height of its end follows from a straight belly line of 9 deg. No node is a point read from the picture.
   - *outlines* (`drawn`: doors, side and rear windows, the windshield's lower edge, cowl joints, dorsal fin, rudder foot, fin, wheel fairings, inlets): constructions with few numbers, written out in `params.py`: straight sides (a place on a 5 mm lattice, a
     slope in half degrees), corner radii, an arc, power laws, cubics between a few nodes with slopes. Both doors are the printed openings hung on the printed frames. The numbers were chosen, partly by a search, so that the construction lies on the side view of P1.
     Measured there (over the 4 mm width of the drawn line): doors, side and rear windows and cowl joints within 5 mm, fin and dorsal fin within 2 mm, rudder foot and wheel fairings within 10 mm, the windshield's edge at the door
-    post within 13 mm; its lower edge is farther off, section 7. No corner of an outline is a point read from the picture.
-  - *tailplane* (`stab_plan`): the last rib follows from the printed tail span less a moulded tip of 112 mm, the sections are printed (N1). No source prints its chords or the place of the hinge: hinge line and chords
-    (735 + 555 mm at the centre, 430 + 330 mm at the last rib, ahead of + behind the hinge) are our own straight taper on a 5 mm lattice, chosen to look like the side view of P1.
+    post within 13 mm; its lower edge is farther off, section 7. After that measurement the front edge of the rear window moved by 3 mm and the slanted piece of the rear cowl joint by at most 6 mm (measured square to them). No corner of an outline is a point read from the picture.
+  - *tailplane* (`stab_plan`): the last rib follows from the printed tail span less a moulded tip of 112 mm, the sections are printed (N1). No source prints its chords or the place of the hinge: they are our own construction,
+    chosen to look like the side view of P1: leading and trailing edge each one place 0.8 m off the centre and a sweep in half degrees (10.5 deg back, 8 deg forward), the hinge line straight across at 57 % of the chord there. Chords: 1.286 m at the centre, 0.759 m at the last rib.
   - *wing planform* (`wing_plan`): chords, breaks and place computed from printed figures (section 3); the moulded tip fills the rest of the printed span.
   - *fittings, control surfaces, struts and legs* (`place`): printed equipment arms where there are any, otherwise estimated from the views and pictures of P1 and rounded to 5 mm.
   The readings themselves, the drawings and the photographs stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)). Fitted to a picture, the tables carry its errors: section 7.
