@@ -380,7 +380,7 @@ def tank_panels(W, spec):
 def make_tail(P, ctx, b):
     q = P.tail
     F = tail.fin(wing.Planform(q.fin, [(z, naca4c(0, 0, t)) for z, t in q.t_fin], axis="z"), body=b, tip=None, fairing=dict(foot=float(q.root[0]), height=float(q.root[1])))
-    J.rudder(F, q, back=0.004, sharp=0.0006)                                                    # (the lips 4 mm farther ahead: at full rudder its round nose grazed them)
+    J.rudder(F, q, back=0.004, sharp=0.0006, follow=True)                                                    # (the lips 4 mm farther ahead: at full rudder its round nose grazed them)
     F.take(J.fin_lid(F))                                                                      # the fin is as wide as the bullet that sits on it
     z0, z1, w = (float(v) for v in q.fin_edge)
     F.boots(z0, z1, 0.085, 0.085, material="inlet_lip", r=w)
@@ -697,8 +697,9 @@ def plain_legs(P, T, ax, top, na):
     q, rod, plate = P.gear, coarse.mid_rod, coarse.mid_plate
     Y = A([0, 1.0, 0])
 
-    def pair(p, twin, d, w, rim, n):
-        return [coarse.mid_wheel(p + sg * 0.5 * float(twin) * Y, 0.5 * float(d), float(w), 0.5 * float(rim), 0.5 * float(d) - p[2], n, dish=False) for sg in (-1, 1)]
+    def pair(p, twin, d, w, rim, n, up=0.0):
+        """up: so much larger (m); a tyre with a flat crown and few sides lies as far inside the round one as its corners lie outside."""
+        return [coarse.mid_wheel(p + sg * 0.5 * float(twin) * Y, 0.5 * float(d) + up, float(w), 0.5 * float(rim), 0.5 * float(d) + up - p[2], n, dish=False) for sg in (-1, 1)]
 
     def links(p0, p1, reach, d, half):
         """The two scissor links as plates (gear.torque_links)."""
@@ -711,7 +712,7 @@ def plain_legs(P, T, ax, top, na):
     L = float(np.linalg.norm(ax - T)) - 1.1 * rp
     s1, at = L - stroke, lambda s: T + s * d
     aft = A([1.0, 0, 0])
-    main = Bag().take(*pair(ax, q.twin, q.tyre_main, q.width_main, q.rim_main, 5), rod(T - 0.14 * aft, T + 0.14 * aft, 0.90 * r, n=6), rod(T, at(0.13 * L), 1.17 * r), rod(at(0.13 * L), at(s1), 1.03 * r), rod(at(s1), ax, 1.18 * rp, 1.30 * rp, 6),
+    main = Bag().take(*pair(ax, q.twin, q.tyre_main, q.width_main, q.rim_main, 5, 0.003), rod(T - 0.14 * aft, T + 0.14 * aft, 0.90 * r, n=6), rod(T, at(0.13 * L), 1.17 * r, n=6), rod(at(0.13 * L), at(s1), 1.03 * r, n=6), rod(at(s1), ax, 1.18 * rp, 1.30 * rp, 6),
                       rod(ax - 0.070 * Y, ax + 0.070 * Y, 1.12 * rp, n=6), *links(at(s1 - 0.022) + 1.05 * r * aft, at(L - 0.005) + 1.15 * rp * aft, 0.55 * (stroke + 0.017) + 0.015, aft, 0.80 * r))
     r, rp, stroke = 0.072, 0.045, 0.24
     d = details.u1(na - top)
@@ -719,7 +720,7 @@ def plain_legs(P, T, ax, top, na):
     L = float(np.linalg.norm(X - top))
     s1, at = L - stroke, lambda s: top + s * d
     f = details.u1(aft - d[0] * d)
-    nose = Bag().take(*pair(na, q.nose_twin, q.tyre_nose, q.width_nose, q.rim_nose, 4), rod(top, at(s1), 1.02 * r), rod(at(s1), na, 1.25 * rp, 1.35 * rp, 6), rod(na - 0.5 * float(q.nose_twin) * Y, na + 0.5 * float(q.nose_twin) * Y, 0.9 * rp, n=6),
+    nose = Bag().take(*pair(na, q.nose_twin, q.tyre_nose, q.width_nose, q.rim_nose, 5), rod(top, at(s1), 1.02 * r, n=6), rod(at(s1), na, 1.25 * rp, 1.35 * rp, 6), rod(na - 0.5 * float(q.nose_twin) * Y, na + 0.5 * float(q.nose_twin) * Y, 0.9 * rp, n=6),
                       *links(at(s1 - 0.046) + 1.10 * r * f, X + 1.35 * rp * f, 0.60 * (stroke + 0.046) + 0.010, f, 0.80 * r))
     c = top + 0.66 * (na - top)
     y, rl, up = (float(v) for v in P.lamps.taxi)
@@ -728,10 +729,8 @@ def plain_legs(P, T, ax, top, na):
         nose.take(rod(top + [0, 0.125 * s, 0] + 0.02 * d, c + [0, 0.060 * s, 0], 0.019, n=4), rod(k + [-0.115, s * y, 0], k + [-0.115 + 1.1 * rl, s * y, 0], rl, 0.55 * rl, 6, "metal"))
     k, dx, dz, y = (float(v) for v in q.nose_brace)
     for s in (-1.0, 1.0):
-        nose.take(rod(top + k * (na - top) + [0.055, 0.022 * s, 0], top + [dx, y * s, dz], 0.021, n=5), rod(top + k * (na - top) + [0.075, 0.010 * s, 0.05], top + [dx + 0.02, 0.5 * y * s, dz - 0.01], 0.012, n=3))
-    nose.take(rod(c - 0.099 * d + 0.073 * f - 0.085 * Y, c - 0.099 * d + 0.073 * f + 0.085 * Y, 0.028, n=8, material="metal_dark"))
-    q_ = at(max(0.35 * s1, s1 - 0.11)) - (r + 0.018) * f                                              # the shimmy damper across the front (gear.oleo_nose)
-    nose.take(rod(q_ - 0.075 * Y, q_ + 0.080 * Y, 0.012, n=4))
+        nose.take(rod(top + k * (na - top) + [0.055, 0.022 * s, 0], top + [dx, y * s, dz], 0.021, n=5))
+    nose.take(rod(c - 0.099 * d + 0.073 * f - 0.085 * Y, c - 0.099 * d + 0.073 * f + 0.085 * Y, 0.028, n=6, material="metal_dark"))
     return coarse.mid_parts([("gear_main_R", main), ("gear_main_L", main.mirrored()), ("gear_nose", nose)])
 
 
@@ -936,7 +935,7 @@ def make_far(P, ctx, b, W, F, H, B, n, dorsal, info):
     q, at, body = P.gear, ctx.att, Bag([])
     w, h = (0.5 * float(v) for v in P.glazing.window)
     windows = [((x, P.glazing.cabin_z, w, h, np.sqrt(w * h)), s) for x in P.glazing.cabin_x for s in (1, -1)]
-    body.take(J.far_hull(b, 14, 18, tuned=True), far_glass(P, b), J.far_windows(b, windows), J.fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), 0.008), far_lip(W, W.flap), far_lip(W, W.flap).mirrored(), far_ridge(dorsal, (15.40, 19.90)),
+    body.take(J.far_hull(b, 14, 18, tuned=True), far_glass(P, b), J.far_windows(b, windows), J.fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), 0.008), far_lip(W, W.flap), far_lip(W, W.flap).mirrored(), far_ridge(dorsal, (14.60, 20.10)),
               coarse.far_wing(F, ns=1, nw=5), J.fuller(coarse.far_wing(H, ns=1, nw=5), 0.008), J.far_hull(B, 5, 6, tuned=True), far_engines(P, n, (0.0, 0.60, 1.95, 3.98, 4.97), 8), *far_pylons(P, b))
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]

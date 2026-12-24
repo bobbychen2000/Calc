@@ -555,13 +555,14 @@ def meet_skin(well_, outline, skin, fair):
     return Bag([(details._grid(A([R(V), R(0.5 * (V + roof)), R(roof)]), A([R(n)] * 3)), well_.meshes[0][1]), (hem, well_.meshes[0][1]), (planar_cap(roof, (0, 0, -1.0)), well_.meshes[1][1]), *well_.meshes[2:]])
 
 
-def bay_rims(W, wing_part, sdf):
-    """rim_only() for the wall that Wing.opening() made round the leg's trough (not for the wells, which reach deeper)."""
+def bay_rims(W, wing_part, sdf, inner=None):
+    """rim_only() for the wall that Wing.opening() made round the leg's trough (not for the wells, which reach deeper).  inner: nearer than this to the centre line the wall gets its other side too (its inboard end stands
+    free in the corner of hull, fairing and well, and one sees it from behind)."""
     for i, (m, mt) in enumerate(list(wing_part.meshes)):
         if mt == "gear_bay" and (m.V[:, 2] - W.belly.P(np.abs(m.V[:, :2]))[:, 2]).max() < 0.06:
             wing_part.meshes[i] = (rim_only(m, sdf), mt)
-            end = trimmed(wing_part.meshes[i][0], lambda q: 1.005 - np.abs(q.V[:, 1]))              # its inboard end stands free in the corner of hull, fairing and well: closed from behind too
-            if end.nf and i == 0:                                                                   # (the wall of the opening comes first; the others are hems, which have their other side)
+            end = trimmed(wing_part.meshes[i][0], lambda q: inner - np.abs(q.V[:, 1])) if inner and i == 0 else None             # (the wall of the opening comes first; the others are hems, which have their other side)
+            if end is not None and end.nf:
                 wing_part.add(Mesh(end.V - 0.0004 * end.N, end.F, end.N).flipped(), mt)
 
 
@@ -588,16 +589,16 @@ def bay_end(W, flap, ail):
     return planar_cap(W._pt(y, np.vstack([np.stack([x, af.lower(x)], 1), ca, c[c[:, 0] < ca[-1, 0]][::-1]])), -A(W.e_span))
 
 
-def spoiler_panels(W, part, place, n, gap=0.004, edge=0.003):
+def spoiler_panels(W, part, place, n, gap=0.004, edge=0.003, rim="livery_plan"):
     """The spoiler of a side as n panels side by side over one recess, 2 x gap apart; they rise together, so they are one mover: the lid that Wing.build() made is drawn anew.
-    edge = air ahead of them and behind them inside the recess."""
+    edge = air ahead of them and behind them inside the recess; rim = material of their edges ('seal': dark, as paint the sun drew them in the gap)."""
     y0, y1, x0, x1 = (float(v) for v in place)
     fa, fb = (wing.law(x, y0, y1) for x in (x0, x1))
     part.meshes.clear()
     e = np.linspace(y0, y1, n + 1)
     for a, c in zip(e[:-1], e[1:]):
         top = W.patch(W._spans(a + gap, c - gap), lambda q: fa(q) + edge, lambda q: fb(q) - edge, True, n=7)
-        part.add(top, "livery_plan").add(Mesh(top.V - 0.005 * top.N, top.F, top.N).flipped(), "livery_plan").add(wall(top, 0.005), "seal")                   # its edge is a dark seal: as paint the sun drew it in the gap
+        part.add(top, "livery_plan").add(Mesh(top.V - 0.005 * top.N, top.F, top.N).flipped(), "livery_plan").add(wall(top, 0.005), rim)
 
 
 def make_wing(P, ctx, b):
@@ -638,9 +639,9 @@ def make_wing(P, ctx, b):
     ctx.root = [(float(b.f0) + 2.3, 0.95), (8.6, 0.85)]
     ride = [(W.inner, track_fairings(W, q.tracks[:1], lambda y: q.lo_in)), (W.outer, track_fairings(W, q.tracks[1:], lambda y: q.lo_out))]
     parts = W.build()
-    spoiler_panels(W, lid, q.spoiler, 2, edge=0.001)
+    spoiler_panels(W, lid, q.spoiler, 2, edge=0.001, rim="seal")
     wing_ = next(p for p in parts if p.id == "wing_R")
-    bay_rims(W, wing_, bay.sdf)
+    bay_rims(W, wing_, bay.sdf, inner=1.005)
     wing_.add(shroud_end(W, W.outer, float(q.lo_out) - 0.10), "livery_plan").add(bay_end(W, W.outer, ail), "livery_plan")
     for flap, bag in ride:
         flap.meshes[:] = [(Mesh(m.V + [0.002, 0.0, -0.0012], m.F, m.N), mt) for m, mt in flap.meshes]              # 1 mm of air between its skin and the shroud's lip: L0 is exact to a quarter of a millimetre only
