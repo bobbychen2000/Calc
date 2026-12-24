@@ -524,7 +524,7 @@ def make_details(P, ctx, b, W, F, H, parts):
     fit.take(details.tie_ring(*b.on_belly(q.tail_ring, 0.0), r=0.026, wire=0.0045))
     # ---- fuselage: boarding step, grab handle, starboard only
     s0, s1, s2 = (A(v, float) for v in q.step)
-    fit.add(details.tube(details.bent_path([s0, s1, s2], 0.040, 5), 0.0150, 14), "livery_plan").add(details.rbox(0.5 * (s1 + s2) + [0, 0.03, 0.010], (0.095, 0.14, 0.012), 0.004, None, 1), "black")
+    fit.add(details.tube(details.bent_path([s0, s1, s2], 0.040, 5), 0.0150, 14), "livery_plan").add(details.rbox(0.5 * (s1 + s2) + [0, 0.03, -0.012], (0.095, 0.14, 0.012), 0.004, None, 1), "black")
     x, z = (float(v) for v in q.grab)
     e = [b.on_side(x + dx, z, 1) for dx in (-0.060, 0.060)]
     P_ = [e[0][0] - 0.004 * e[0][1], e[0][0] + 0.030 * e[0][1], e[1][0] + 0.030 * e[1][1], e[1][0] - 0.004 * e[1][1]]
