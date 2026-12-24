@@ -1,8 +1,7 @@
-"""Makes the picture files of the page "Clouds around Disney": sat.json (real satellite clouds and radar, the last hour)
-fc.json (the hours ahead until 6 PM Eastern), wide.json (both, for the map around the close view; clouds and rain only, see-through) and meta.json (when it ran). Run it in the folder that holds base.webp:  python3 update.py
-Needs numpy, Pillow and requests; nothing to install.
-Sources, all NOAA's public buckets: GOES-19 (clouds), MRMS (rain radar), HRRR (forecast model).
-The first 45 minutes ahead are the newest radar and clouds moved along at their own speed; that blends into the model by 90 minutes."""
+"""Makes the picture files of the clouds map: sat.json (real satellite clouds and radar, the last hour), fc.json (the next 12 hours, or until END,
+a time such as 2026-12-25T04:00+00:00), wide.json (both, for the map around the close view; clouds and rain only, see-through) and meta.json
+(when it ran). Every picture also carries the rain as numbers on two grids, so the page can read it at any spot. Run it in the folder that holds
+base.webp:  python3 update.py"""
 import sys,io,os,re,json,gzip,zlib,struct,base64,time,datetime as dt
 import numpy as np, requests
 from PIL import Image
@@ -11,8 +10,8 @@ GO,MR,HR=('https://%s.s3.amazonaws.com/'%b for b in('noaa-goes19','noaa-mrms-pds
 S=requests.Session(); S.mount('https://',requests.adapters.HTTPAdapter(pool_maxsize=24,max_retries=4))
 W,E,B,N=-83.4,-79.4,26.6,30.2; PW,PH=840,860; QW,QH=300,308
 XW,XE,XB,XN=-81.80,-81.24,28.12,28.66; XPW,XPH=288,316; HPW,HPH=128,140  # the close view
-PLACES=[(-81.5790,28.4165),(-81.487,28.392),(-81.476,28.447),(-81.505,28.384),(-81.5494,28.3747),(-81.5583,28.3575),(-81.5906,28.3579)]
-UT=dt.timezone.utc; END=dt.datetime.fromisoformat(os.environ.get('END','2026-12-24T23:00+00:00'))
+PLACES=[(-81.5790,28.4165),(-81.487,28.392),(-81.476,28.447),(-81.505,28.384),(-81.5494,28.3747),(-81.5583,28.3575),(-81.5906,28.3579)]  # seven fixed spots, only for pages opened before the grids came
+UT=dt.timezone.utc; END=dt.datetime.fromisoformat(os.environ['END']) if os.environ.get('END') else dt.datetime.now(dt.timezone.utc)+dt.timedelta(hours=12,minutes=14)  # 12 hours ahead, in 15-minute steps
 D00=dt.datetime(2026,12,24,12,tzinfo=UT)
 iso=lambda t:t.strftime('%Y-%m-%dT%H:%MZ')
 def grid(w,h,m=0.):
@@ -41,8 +40,9 @@ def bil(v,r,c):
     r=np.clip(r,0,v.shape[0]-1.001); c=np.clip(c,0,v.shape[1]-1.001); i=r.astype(int);j=c.astype(int);a=(r-i).astype(np.float32);b=(c-j).astype(np.float32)
     return (v[i,j]*(1-b)+v[i,j+1]*b)*(1-a)+(v[i+1,j]*(1-b)+v[i+1,j+1]*b)*a
 def b64(im,**k): f=io.BytesIO(); im.save(f,'WEBP',**k); return base64.b64encode(f.getvalue()).decode()
-base=np.asarray(Image.open('base.webp').convert('RGB'),np.float32)/255
-baseQ=np.asarray(Image.open('base.webp').convert('RGB').resize((QW,QH),Image.LANCZOS),np.float32)/255
+HERE=os.path.dirname(os.path.abspath(__file__))  # base.webp lies beside this script; the files are written to the folder it runs in
+base=np.asarray(Image.open(os.path.join(HERE,'base.webp')).convert('RGB'),np.float32)/255
+baseQ=np.asarray(Image.open(os.path.join(HERE,'base.webp')).convert('RGB').resize((QW,QH),Image.LANCZOS),np.float32)/255
 # ---- a small reader for the HDF5 files that GOES uses ----
 class H5:
     def __init__(s,key,size,blk=1<<18): s.u,s.n,s.b,s.c=GO+key,size,blk,{}; s.head=s.rd(0,min(size,blk))
@@ -147,6 +147,12 @@ def places(f):
     for lo,la in PLACES:
         o[0].append(round(float(f(lo+gx[q]*.010,la+gy[q]*.009).mean()),1)); o[1].append(round(float(f(lo+gx[q]*.051,la+gy[q]*.045).max()),1))
     return o
+GRID={'s':[-81.90,28.80,.01,150,70],'f':[-81.90,28.80,.02,75,35],'w':[-83.40,30.20,.03,134,120]}  # the rain grids, from Disney to Cape Canaveral for real (s) and forecast (f) pictures, and a rougher one (w) of the whole picture: west and north edge, cell size in degrees, columns, rows
+def cells(f,k):
+    """rain over the area of a grid as text, so the page can read it at any spot: one letter a cell, row by row
+    from the north west; A is dry, the letter with code 65+n is .05*2000**((n-1)/56) mm an hour; a number before a letter repeats it"""
+    x,y,d,c,r=GRID[k]; z=np.asarray(f(*np.meshgrid(x+d*(np.arange(c)+.5),y-d*(np.arange(r)+.5))),np.float64).ravel(); n=np.where(z<.05,0,np.clip(1+np.rint(np.log(np.maximum(z,.05)/.05)/np.log(2000)*28)*2,1,57)).astype(int); s=''.join(map(chr,65+n))
+    return re.sub(r'(.)\1{2,}',lambda m:str(len(m[0]))+m[1],s,flags=re.S)
 def sgn(b): v=int.from_bytes(b,'big'); m=1<<(8*len(b)-1); return -(v&(m-1)) if v&m else v
 def bits(b,w,n):
     if w==0: return np.zeros(n,np.int64)
@@ -210,7 +216,7 @@ def satellite(now):
         ch={c:chan(c,*K[t][c]) for c in cs}; im,k,b=paint(ch,t); g=t+dt.timedelta(minutes=1); rec={'t':iso(g),'k':'s','s':sunny(g)}; z=x=None
         r=min(rk,key=lambda x:abs(x-g)) if rk else None
         if r and abs(r-g)<dt.timedelta(minutes=12):
-            z=radar(r); f=lambda lo,la:atll(z,lo,la); x=f(XLO,XLA); rec.update(rt=iso(r)); rec['p'],rec['q']=places(f)
+            z=radar(r); f=lambda lo,la:atll(z,lo,la); x=f(XLO,XLA); rec.update(rt=iso(r)); rec['p'],rec['q']=places(f); rec['g'],rec['h']=cells(f,'s'),cells(f,'w')
         rec['nc']=cloudpic(close(k),close(b),x); rec['c']=cloudpic(*(bil(np.asarray(Image.fromarray(y.astype(np.float32)).resize((546,560),Image.BOX)),*rows(560,546)) for y in(k,b,np.zeros_like(k) if z is None else f(LO,LA))),Q=(38,45)); return rec,g,k,b,z,r
     with ThreadPoolExecutor(5) as ex: G=list(ex.map(frame,want))
     F=[x[0] for x in G]; L=G[-1]; ok=[x for x in G if x[4] is not None]
@@ -296,8 +302,8 @@ def forecast(now):
         # rain at each place now, 5 and 10 minutes later: showers move with the wind between two pictures
         y=out[min(i+1,len(out)-1)]; v=x['v']; x['p'],x['q']=[],[]
         for f in(0,1/3,2/3):
-            p,q=places(lambda lo,la:x['zn'](lo-v[0]*f,la-v[1]*f)*(1-f)+(y['zn'](lo+v[0]*(1-f),la+v[1]*(1-f))*f if f else 0)); x['p'].append(p); x['q'].append(q)
-    for x in out: del x['zn']
+            at=lambda lo,la:x['zn'](lo-v[0]*f,la-v[1]*f)*(1-f)+(y['zn'](lo+v[0]*(1-f),la+v[1]*(1-f))*f if f else 0); p,q=places(at); x['p'].append(p); x['q'].append(q)
+    for x in out: zn=x.pop('zn'); x['g'],x['h']=cells(zn,'f'),cells(zn,'w')
     out[0]['run']=iso(run); return out
 WIDE={}
 def dump(name,F):
@@ -306,10 +312,14 @@ def dump(name,F):
     print(name,len(F),'pictures',F[0]['t'],'to',F[-1]['t'],round(os.path.getsize(name)/1e6,2),'MB',flush=True)
 if __name__=='__main__':
     now=dt.datetime.now(UT); t=time.time(); bad=0
+    for name in('sat.json','fc.json','wide.json','meta.json'):
+        if os.path.exists(name): os.remove(name)  # a run that fails leaves no meta.json
     for name,f in(('sat.json',satellite),('fc.json',forecast)):
         for go in(1,2):
             try: dump(name,f(now)); break
             except Exception as e: print(name,'FAILED' if go==2 else 'again',type(e).__name__,e,flush=True); bad+=go==2; time.sleep(3*(go==1))
-    try: json.dump([WIDE[k] for k in sorted(WIDE)],open('wide.json','w'),separators=(',',':')); json.dump({'at':iso(now)},open('meta.json','w')); print('wide.json',len(WIDE),'pictures',round(os.path.getsize('wide.json')/1e6,2),'MB')
+    try: json.dump([WIDE[k] for k in sorted(WIDE)],open('wide.json','w'),separators=(',',':')); print('wide.json',len(WIDE),'pictures',round(os.path.getsize('wide.json')/1e6,2),'MB')
     except Exception as e: bad+=1; print('wide.json FAILED',e)
+    if not bad:
+        with open('meta.json','w') as f: json.dump({'at':iso(now),'grid':GRID},f)
     print('seconds',round(time.time()-t),'OK' if not bad else 'WITH FAILURES'); sys.exit(1 if bad else 0)
