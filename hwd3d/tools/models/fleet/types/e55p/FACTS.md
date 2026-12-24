@@ -95,6 +95,7 @@ Measured in gitignored overlays against the three views of P4 (studio pictures w
 | Length, span, height of the built model | -6 mm, +3 mm, +3 mm (without antennas, beacon and static wicks) |
 | Main bay | the wells of wheel and leg are one dark tub with a flat roof just inside the skin: the folded wheel passes it, inside the hull where nothing shows. The wheel's opening is an oval, 9 cm wider than the tyre in front and behind |
 | Trim tabs of the ailerons | drawn in the skin, they move with the aileron |
+| Slot ahead of the rudder | dark on every picture of P4; the round nose of the rudder inside it is therefore drawn black, not painted. At full rudder a dark strip of it shows beside the hinge |
 | Windshield base | the crown runs smoothly there, up to 11 mm off the readings: the sharper line gave a visible crease on the nose |
 | Triangles and file size | inside every limit for jets (`BUDGETS` in `lib/params.py`, design 4.3); no exception is written into `checks.json` |
 

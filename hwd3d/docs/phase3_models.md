@@ -2311,7 +2311,7 @@ in front of the surface (the bias), or a surface shades itself. The bias was a s
   and a half times that length over the sixteen lookups. At one length for all, the shadow on the R44's rear cabin wall ended in a comb of the map's steps; that is gone.
 - The depth of the maps was not changed: 32-bit depth resolves half a millimetre of the 7,500 m, and casters up to 4,500 m toward a low sun stay in the map.
 
-**Looked at**, old beside new, at suns of 75, 34 and 7 degrees: PC-12, SF50, C172, R44, a stand-in; the foot of a hangar on its sunlit and its shaded side, from 25, 150 and 650 m. No stripes, no line of light at a wall. In the still of the PC-12 that `pc12_front34.jpg` shows (other
+**Looked at**, old beside new, at suns of 76, 34 and 7 degrees, new alone at 6: PC-12, SF50, C172, R44, a stand-in; the foot of a hangar on its sunlit and its shaded side, from 25, 150 and 650 m. No stripes, no line of light at a wall. In the still of the PC-12 that `pc12_front34.jpg` shows (other
 propeller angle), 1.4 % of the pixels differ by more than 16 levels: the feet of the tyres; edges of the shadow moved by 1 to 3 pixels toward the aircraft; flap canoes, inlet and exhaust stack now shaded by what stands close to them. The SF50's fan is darker for the same reason: the sun had
 passed through the lip of the inlet. The pictures in `docs/phase3/` are from before.
 
@@ -2321,7 +2321,10 @@ slow move: the running dots are gone, up close the rows look as before.
 
 **For single types**: elevators that do not hang when parked (`models.js FLEET_DROOP`, the SR22), a white rear light at each wing tip (`tailL`, `tailR`), paint pairs left out for the R44 and the B06, the share of sun on walls inside gaps (second channel of the baked light).
 
+**Cost.** The same number of lookups. Old and new drawn in turn, 12 frames each at 1280 x 720 in software: 4 % more time per frame by the middle pair, 0.5 to 2 % by the fastest frames (PC-12 and C172 on the ramp); no graphics chip was measured.
+
 **New checks** (`test_models.mjs`): every bias is a length, the shadow begins at most 2 cm above the foot, rounded hulls of 10 to 48 flat pieces do not shade themselves (numerical model with the shader's numbers); two rear lights are seen from behind and not from ahead.
 
-**Open.** Cabins still let in sun that a roof would stop within about half a metre; true shadows in there need a new balance of the light behind the panes. While an aircraft changes between two levels of detail its panes show the dots of the 4 x 4 pattern (both levels lie in it); a cure needs another way of
-fading for glass and what stands behind it.
+**Open.** Cabins still let in sun that a roof would stop within about half a metre; true shadows in there need a new balance of the light behind the panes. Where an aircraft changes from its second level of detail to the
+third (0.08 m a pixel: a C172 at 170 m with a lens of 20 degrees and 720 lines), its panes, some 8 x 4 pixels each, show the dots of the 4 x 4 pattern: one level has clear panes with the ramp behind them, the other opaque dark ones. Between the first two levels nothing of the kind is seen. No small cure: it
+needs far panes that match the clear ones (a value per type, `materials.glass_far`) or another way of fading for glass and what stands behind it.

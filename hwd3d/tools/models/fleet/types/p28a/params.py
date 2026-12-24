@@ -114,7 +114,7 @@ P = TypeParams(
         bead=Q((0.1016, 0.0032, 0.020)), fin_beads=Q((1.640, 2.460, 0.1016, 0.26, 0.055)), dorsal=D(ramp((5.250, 1.631, 6.0), FIN_LE, 0.660, start=4.45)), dorsal_half=P_(0.020), dorsal_foot=P_(0.045)),
     gear=dict(
         main=Q((X_MAIN, 1.524), "gear_place"), tyre_main=P_(0.436, "tyre_main"), width_main=V(0.160, "obs", "tyre_main_w"), axle_main=P_(0.203, "axle_main"), rim_main=V(0.1524, "obs", "rim_main"),
-        strut_inset=P_(0.118), strut_top=P_(0.770), neck=Q((0.400, 0.290, 0.082)), neck_lean=P_(0.062), neck_fillet=Q((0.090, 0.100)),
+        strut_inset=P_(0.118), strut_top=P_(0.770), neck=Q((0.400, 0.290, 0.082)), neck_lean=P_(0.062), neck_fillet=Q((0.050, 0.060)),
         nose=P_(0.782, "gear_place"), tyre_nose=P_(0.436, "tyre_main"), width_nose=V(0.160, "obs", "tyre_main_w"), axle_nose=P_(0.205, "axle_nose"), rim_nose=V(0.1524, "obs", "rim_main"), steer=V(20.0, "obs", "steer"),
         nose_top=Q((0.800, 0.0, 0.800)), nose_strut=Q((0.030, 0.0235)), nose_shown=V(0.0826, "obs", "strut_nose"),
         main_crown=D(MAIN_SIDE[0]), main_keel=D(MAIN_SIDE[1]), main_half=Q(((0.0, 0.0), (0.012, 0.036), (0.04, 0.066), (0.10, 0.098), (0.20, 0.124), (0.33, 0.136), (0.50, 0.136), (0.68, 0.122), (0.85, 0.094), (1.0, 0.060))),

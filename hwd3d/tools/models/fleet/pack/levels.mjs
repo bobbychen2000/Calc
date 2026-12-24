@@ -122,6 +122,15 @@ async function gapWalls(kept, { top, lead, lit, occluder, bodyOf, rays, threads 
       x.ao[v * 2 + 1] = Math.round(255 * (1 - M[k * 3 + 2] * reach[v])); } }
   return dark;
 }
+/** Corners of a simplified mesh whose normal lies more than 72 degrees off their own triangle: where a thin edge collapses, a corner of the skin can keep the normal of the edge's own face, and a hand-sized
+ *  triangle at the end of a flap's lip mirrored the sky.  Those triangles alone get the normals and the light of the original `m` anew (glbpack.mjs relight, as all of L1).  -> [mesh, triangles changed] */
+function upright(s, m) {
+  const good = [], bad = []; for (let t = 0; t < s.idx.length; t += 3) { const [a, b, c] = [0, 1, 2].map(e => s.idx[t + e] * 3), u = [0, 1, 2].map(k => s.pos[b + k] - s.pos[a + k]), v = [0, 1, 2].map(k => s.pos[c + k] - s.pos[a + k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n);
+    (l > 1e-7 && [a, b, c].some(i => s.nrm[i] * n[0] + s.nrm[i + 1] * n[1] + s.nrm[i + 2] * n[2] < 0.3 * l) ? bad : good).push(s.idx[t], s.idx[t + 1], s.idx[t + 2]); }
+  if (!bad.length) return [s, 0];
+  const r = G.relight({ ...s, idx: Uint32Array.from(bad) }, m, { reach: 0.002 }), nv = s.pos.length / 3, cat = (A, a, b) => { const o = new A(a.length + b.length); o.set(a); o.set(b, a.length); return o; };
+  return [{ ...s, pos: cat(Float64Array, s.pos, r.pos), nrm: cat(Float32Array, s.nrm, r.nrm), ao: cat(Uint8Array, s.ao, r.ao), mid: cat(Uint32Array, s.mid, r.mid), idx: Uint32Array.from([...good, ...Array.from(r.idx, i => i + nv)]) }, bad.length / 3];
+}
 export async function buildLevels(src, { S, rays = 96, threads = 1, fast = false, exact = false, tune = {}, limits = {} }) {
   const { json } = src, kept = src.parts.slice(), M = json.materials, byNode = new Map(kept.map(p => [p.node, p]));
   const matId = (name) => { let i = M.findIndex(m => m.name === name); if (i < 0) { if (name !== 'glass_far') return -1; i = M.push(GLASS_FAR) - 1; } return i; };
@@ -204,11 +213,12 @@ export async function buildLevels(src, { S, rays = 96, threads = 1, fast = false
     late.push([m, what, grp]); }
   // L0: weights 1, less where the triangle limit asks for it
   { const cap = limits.L0 ? 0.9 * limits.L0 - levels.reduce((s, l) => s + G.triCount(l[0]), 0) - src.parts.reduce((s, p) => s + G.triCount(p.prims.filter(x => STRIP.test(x.name))), 0) : Infinity; let S0; for (const w of exact ? [0] : [1, 0.4, 0.15, 0.05]) { S0 = late.map(([m]) => (exact ? m : fit(S, m, { ...T.L0, nw: w * T.L0.nw, aw: w * T.L0.aw }))); stat.L0_weight = w; if (S0.reduce((q, m) => q + m.idx.length / 3, 0) <= cap) break; }
+    if (!exact) S0.forEach((q, i) => { const [r, n] = upright(q, late[i][0]); S0[i] = r; stat.L0_relit = (stat.L0_relit || 0) + n; });
     late.forEach(([m, what, grp], i) => { put(0, G.split(S0[i])); const strips = groups.get(grp + '|strip'); if (what === 'out' && strips) { const r = reseat(S, strips, m, S0[i]); put(0, r.prims); if (r.low) stat.strips_low[grp] = +r.low.toFixed(4); } }); }
   // L1: within 1 mm where its limit leaves room, within 1.5 mm otherwise
   { const cap = limits.L1 ? 0.9 * limits.L1 - levels.reduce((s, l) => s + G.triCount(l[1]), 0) : Infinity; let S1; for (const [e, w] of [[T.L1.error / 1.5, 1], [T.L1.error / 1.5, 0.3], [T.L1.error, 0.3], [T.L1.error, 0.05]]) { S1 = late.map(([m, what]) => fit(S, m, { ...T.L1, nw: w * T.L1.nw, aw: w * T.L1.aw, error: what === 'lamp' ? Math.min(e, 0.001) : e, reach: 2 * e })); stat.L1_error_mm = +(1000 * e).toFixed(2); stat.L1_weight = +(w * T.L1.nw).toFixed(3); if (S1.reduce((q, m) => q + m.idx.length / 3, 0) <= cap) break; }
     stat.L1_beyond_reach = S1.reduce((q, m) => q + m.far, 0); late.forEach(([m], i) => put(1, G.split(G.relight(S1[i], m, { reach: 0.004 })))); }
-  say('L0', levels.reduce((s, l) => s + G.triCount(l[0]), 0), 'L1', levels.reduce((s, l) => s + G.triCount(l[1]), 0));
+  say('L0', levels.reduce((s, l) => s + G.triCount(l[0]), 0), `(${stat.L0_relit || 0} relit)`, 'L1', levels.reduce((s, l) => s + G.triCount(l[1]), 0));
 
   // ---- L2 and S0: merged into the kept movers
   // (the kinds of LEVELS.L2.keep, and any other mover that swings more than half a pixel where L2 begins, 40 mm, over the deflections the app draws)

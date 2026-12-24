@@ -14,7 +14,7 @@ from .kernel import Bag, Mesh, Opening, Outline, box, fast, grid_count, rotation
 from .assemble import new_part, pivot
 from .body import refine
 from .surf import Surf, cut, rim, rounded_and, unit
-from .details import A, drop, fan, landing_lamp, louvre, nseg, rbox, rev, rod, screws, seam, u1, _grid
+from .details import A, drop, fan, landing_lamp, louvre, nseg, rbox, rev, rod, screws, seam, seam_across, u1, _grid
 
 
 def spinner(R, L, n=2, blade_r=0.045, back=0.0, nose=0.35, material="slot_accent", hub_r=None):
@@ -454,6 +454,7 @@ def cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.10, spinn
     zs = (lambda x: np.full(np.shape(x), split_z)) if level else (lambda x: np.interp(x, *A(split_z).T))
     if split_z is not None:
         xs = np.linspace(xj + (0.004 if front_line is None else -0.0005), x1 - 0.002, 60)               # (a stepped joint: the line on the bowl ends exactly here)
+        ahead = {}
         if front_line is not None:                                                                  # ahead of the end of the bowl the joint runs on the bowl
             for sg in (-1, 1):
                 fr = front(0.0)
@@ -466,9 +467,10 @@ def cowling(body, inlets=(), chin=None, exhaust=(), louvres=(), bowl=0.10, spinn
                 if k.sum() > 2:
                     q, t_ = q0[k], t_[k]
                     e = float(np.interp(t_[-1], fr[:, 1], fr[:, 0]))                                         # and to the bowl's joint itself (it stopped up to a row of points short of it)
-                    out.take(seam(S, np.stack([q, t_], 1) if e < q[-1] + 1e-4 else np.vstack([np.stack([q, t_], 1), [e, t_[-1]]])))
+                    ahead[sg] = np.stack([q, t_], 1) if e < q[-1] + 1e-4 else np.vstack([np.stack([q, t_], 1), [e, t_[-1]]])
         for sg in (-1, 1):
-            out.take(seam(body, np.stack([xs, body.t_of(xs, zs(xs), sg)], 1)))
+            uv = np.stack([xs, body.t_of(xs, zs(xs), sg)], 1)
+            out.take(seam_across((S, ahead[sg]), (body, uv)) if sg in ahead else seam(body, uv))
             k = max(2, int((x1 - xj) / fastener_pitch))
             xf_ = xj + (np.arange(k) + 0.5) * (x1 - xj) / k
             P, N = body.on_side(xf_, zs(xf_) + 0.016, sg)
