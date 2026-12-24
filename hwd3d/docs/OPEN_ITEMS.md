@@ -21,8 +21,8 @@ How to use it:
 | Decisions (Q) | 58 | 0 | 4 | 62 |
 | Traffic (T) | 126 | 7 | 44 | 177 |
 | Web page (W) | 22 | 1 | 22 | 45 |
-| Aircraft (A) | 457 | 34 | 84 | 575 |
-| Picture and light (R) | 91 | 9 | 5 | 105 |
+| Aircraft (A) | 459 | 34 | 84 | 577 |
+| Picture and light (R) | 92 | 10 | 5 | 107 |
 | Airport (F) | 75 | 7 | 6 | 88 |
 | App (U) | 23 | 4 | 9 | 36 |
 | Relay and data (D) | 21 | 1 | 6 | 28 |
@@ -30,7 +30,7 @@ How to use it:
 | Shared parts (S) | 63 | 13 | 57 | 133 |
 | Films (V) | 32 | 16 | 19 | 67 |
 | Process and documents (X) | 50 | 7 | 26 | 83 |
-| All | 1028 | 99 | 298 | 1425 |
+| All | 1031 | 100 | 298 | 1429 |
 <!-- counts:end -->
 
 ## Where everything stands (2026-12-24, 00:10 UTC)
@@ -798,6 +798,8 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | A-573 | Two small faults of the wing library. A dark hook at the rear end of the stabiliser's root fairing where the elevator is hinged up to the root, with a dashed line up the hull; a wavy front edge of the wing fillet where the wing's underside meets the hull at a flat angle, on every high wing. | docs/plans/aircraft_results/c172.md, wanted 3 and 4; lib/wing.py _refair and junction() | aircraft library F | being worked on | running: one agent looks at the same cameras with the repaired packer and repairs what is still visible (workflow hwd3d-shared-round-2). |
 | A-574 | Round gauges glow at dusk in the cockpits of all types that have them. | docs/plans/aircraft_results/c152.md, wanted 1; lib/interior.py | aircraft library F | being worked on | to confirm: the faces of round gauges use another material since 2026-12-24; an agent confirms it in a picture at dusk (workflow hwd3d-shared-round-2). The panel of the R44 uses the glowing material itself: for its session. |
 | A-575 | R44: the box under the panel uses the material that the app lights up like a display, so it may glow at night. | workflow wf_cf28acfa-ce2, shared:library; tools/models/fleet/types/r44/build_type.py about line 962 | builders T1-T4 | being worked on | running: named to its session in docs/plans/aircraft_results/MAIN.md; an agent looks at it in a picture at dusk. |
+| A-576 | PA-28: the rear end of the wing root fillet is ragged, as torn. | docs/plans/aircraft_results/p28a.md, finding 2.9; lib/wing.py junction() | aircraft library F | being worked on | queued: together with A-573, before the type goes into the app. |
+| A-577 | PA-28: small leftovers of its reviews. Two slits about 3 mm wide (fin cap in L0, stabilator cut-out in L1), flat cabin air inlets, plate and opening beside the nose strut, the walkway in L2 through a long lens, faint ripples under the corner of the windshield at low sun, the tilt of the thrust line. | docs/plans/aircraft_results/p28a.md, findings 2.4, 2.10, 2.14 to 2.16 and the two failed test rows | builders T1-T4 | being worked on | queued: later round of the aircraft. None is visible at the distances of the app (third independent review). |
 
 ## Picture and light (renderer) (R)
 
@@ -903,6 +905,8 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | R-103 | Cabins still let in sun that a roof would stop within about half a metre. It is kept on purpose: with true shadows the seats of the PC-12 and SF50 went nearly black, because their light was balanced with it. | workflow wf_cf28acfa-ce2, shared:renderer; docs/phase3_models.md 16.11 | main session | being worked on | queued: the picture round (R-098). True shadows inside, together with a new balance of the light behind the panes. |
 | R-104 | The sunlit patch inside the R44's shadow on the ground shows a small ladder pattern. It was there before the shadow repair; the cause was not looked for. | workflow wf_cf28acfa-ce2, shared:renderer | main session | being worked on | queued: the picture round (R-098). |
 | R-105 | The pictures of PC-12 and SF50 in docs/phase3 show the shadows from before 2026-12-24. | workflow wf_cf28acfa-ce2, shared:renderer | main session | being worked on | queued: the end of the picture round. Then draw them again with the final renderer. |
+| R-106 | The cut-out of the spinner behind a propeller blade stays a sharp dark hole while the propeller runs. | docs/plans/aircraft_results/c152.md, wanted 6 | renderer R | being worked on | queued: the picture round (R-098). |
+| R-107 | The development viewer draws sharp sun shadows under an overcast weather report. Whether the app does too was not checked. | docs/plans/aircraft_results/c152.md, wanted 6; dev/model.js | renderer R | left out | The same fault as R-006 (too much direct sun under a closed cloud deck), which the picture round takes up; nothing is lost. |
 
 ## Airport (F)
 

@@ -8,11 +8,21 @@ Retrieved 2026-12-22.
 - Everything is given in parked axes: x = metres behind the nose tip, y = butt line (+ starboard), z = metres above the ground.
 - How the tables of `params.py` that are tagged inf came about:
   - *control lines* (`lines`: crown, keel and half-breadth of cabin and cowl, tail cone): drawn, not read. Each is a nose arc, a power law with two exponents, that runs level into straight slopes joined by parabolic blends
-    (`profile()` in `params.py`), four to nine numbers a line. The tail cone is a straight taper with a rounded nose, which lies inside the cabin, and one bump on its sides (`spindle()`). The numbers were found by least
-    squares so that the lines lie on the side and plan view of Fig. 16-1 of S3, then moved to a lattice of 5 mm and half degrees; the greatest distances are about 15 mm.
+    (`profile()` in `params.py`), four to nine numbers a line. The tail cone is a straight taper with a rounded nose, which lies inside the cabin, and one bump on its sides (`spindle()`). The numbers were
+    first fitted by least squares to the side and plan view of Fig. 16-1 of S3 (greatest distances about 15 mm); every straight run then got its place at a round station of our own in its straight part, slopes in half degrees.
   - *sections* (`section`): exponents of super-ellipses, chosen for the front view of the same figure at the widest station and by eye on photographs elsewhere.
-  - *outlines* (`drawn`: windshield, doors, windows, louvres, raked rear end, mast fairing, roof panel, fins, guard, tail skid): straight sides (a place on a 5 mm lattice and a slope in half degrees) with corner radii; no corner is a point read from the picture. They
-    lie within 15 mm of the side view. The stabiliser is drawn from the printed 90 in, one chord and two slopes. The nose plate of the landing lamps and the dark gap above the lamps are straight sides laid out by eye on photographs [inf].
+  - *outlines* (`drawn`): straight sides with corner radii. Doors, windows, windshield, raked rear end, mast fairing, fins and stabiliser follow from a few rules of our own [inf], listed at the constants of `params.py`:
+    - one lean of 63 deg for the windshield's rear edge, the front door, the cut of the rear door's lower corner and the raked rear end; 70 deg between the doors;
+    - one head line 0.14 m under the printed roof, level over the front door, falling 3 deg behind the post; both doors' lower edges parallel, 0.74 m apart;
+    - windows: their door moved in by one margin of 40 mm above, in front and at the post, one common sill, a rear edge of its own; the windshield's lower edge parallel to that sill;
+    - mast fairing: symmetrical about an axis 60 mm behind the printed rotor centre, 10 deg lean, level top 0.38 m under the printed top of the hub;
+    - fins and stabiliser: one joint, both fins 0.50 m deep there, sweeps of 20 and 27 deg in front, 7 and 9 deg behind, a level tip above; root of the stabiliser 0.22 of the printed 90 in, its tip from the same 90 in;
+    - tail rotor's axis: the printed 353 in less half the printed 58 in less 20 mm; the tail cone ends 60 mm ahead of it.
+
+    The rules' numbers were chosen so that the outlines stay close to the ones drawn before, which lay on the side view: the greatest distance between the two is 15 mm (front door), 6 to 13 mm for the others, 3 mm for the body lines. The new
+    outlines themselves were not laid on the side view again.
+    Louvres, cowl door, small doors, roof panel, guard and tail skid are single straight sides set by eye on the views. The rear edge of the louvres stands about 5 cm ahead of the one on the side view, so that they end clear of the crown and
+    the tail cone. The nose plate of the landing lamps and the dark gap above them were laid out by eye on photographs [inf].
   - *swelling over the roots of the struts*: one long low ridge on the lower corner of the belly, as on S5; it is part of the skin and does not reach the keel line [inf: height and length by eye].
   - *fittings* (`place`): estimated from the maker's views and photographs and rounded to 5 mm.
   - The shape was then compared with a perspective photograph of the maker (S5) through a camera fitted to 19 points of the model: the points come out within about 1 cm for the cabin and 5 cm for the skids [inf].
