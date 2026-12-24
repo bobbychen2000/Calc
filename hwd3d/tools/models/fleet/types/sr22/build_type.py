@@ -124,6 +124,19 @@ def hinge_x(P, z):
     return x + (z - z0) / np.tan(np.radians(d))
 
 
+def evened(m, radius, share):
+    """Surface directions (for the light only, the shape stays) averaged over `radius` metres among those that differ by less than about 50 degrees: a bend tighter than the triangles would break the
+    reflection up into teeth.  share (n,): 0 keeps a vertex as it is, 1 takes the mean.  -> Mesh"""
+    from scipy.spatial import cKDTree
+    k = np.nonzero(share > 0)[0]
+    N = m.N.copy()
+    for i, near in zip(k, cKDTree(m.V).query_ball_point(m.V[k], 2 * radius)):
+        d2 = np.sum((m.V[near] - m.V[i]) ** 2, 1)
+        w = np.exp(-2 * d2 / radius ** 2) * np.clip((m.N[near] @ m.N[i] - 0.4) / 0.3, 0, 1)
+        N[i] = (1 - share[i]) * m.N[i] + share[i] * unit(w @ m.N[near])
+    return Mesh(m.V, m.F, unit(N), m.UV)
+
+
 def make_body(P, ctx):
     b = CowlBody(P.power.cheek, P.power.deck, P.power.bubble, P.body.creases["crown"][0], **P.body)
     ctx.body = b
@@ -131,8 +144,7 @@ def make_body(P, ctx):
     lip = float(P.tail.lip)
     end = ("end", lambda R: hinge_x(P, R[:, 2]) + lip - R[:, 0])                                        # the tail cone ends on a line beside the slanted hinge line of the rudder, as the skin of the fin above it does
     pocket = lambda R, grow=0.0: np.maximum.reduce([hinge_x(P, R[:, 2]) - 0.064 - R[:, 0], np.abs(R[:, 1]) - 0.060 - grow, 2.62 - R[:, 2]])        # the crown of the cone inside the fin: the round nose of the rudder's foot goes up through it
-    rows = [lambda R, uv, d=d: np.maximum(ws.g(R, uv) + d, R[:, 0] - 3.02) for d in (-0.012, 0.010, 0.022, 0.034)]                # rows of points along the windshield's foot: the valley between deck and dome turns under its frame
-    cut_ = b.skin([ws, *win, ("top", pocket), end], x0=P.power.cowl_end, around=AROUND, imprints=rows)
+    cut_ = b.skin([ws, *win, ("top", pocket), end], x0=P.power.cowl_end, around=AROUND)
     fus = new_part("fuselage", info={"length": f"{P.details.length_level:.2f} m level [obs]"})
     fus.add(cut_["skin"], "livery_side")
     n = 64 if fast() else 120
@@ -147,7 +159,10 @@ def make_body(P, ctx):
     wall_ = wall_ if np.sum(wall_.N * (m - wall_.V)) > 0 else wall_.flipped()
     wall_ = Mesh(wall_.V, wall_.F[pocket(wall_.V[wall_.F].mean(1), 0.004) > 0], wall_.N)
     fus.add(wall_, "black").add(planar_cap(deep, (np.sin(d), 0.0, -np.cos(d))), "black")
-    shield = new_part("windshield").take(glazing.glaze(b, ws, cut_["windshield"]))
+    pane = Bag()
+    for m, mt in glazing.glaze(b, ws, cut_["windshield"]).meshes:                                          # the valley between deck and dome turns under the black border
+        pane.add(evened(m, 0.045, 1 - smooth01((m.V[:, 0] - 3.05) / 0.25)) if mt == "gloss_black" else m, mt)
+    shield = new_part("windshield").take(pane)
     panes = new_part("cabin_windows").take(*(glazing.glaze(b, o, cut_[o.name]) for o in win))
     small = new_part("details_doors", detail=True).take(skin_lines(P, b))
     return b, [ws, *win], [fus, shield, panes, small]
@@ -501,7 +516,8 @@ def dorsal_grown(b, F, line, thin, foot, into):
     g = lambda P_, uv: (0.985 - side(P_[:, 0], P_[:, 2])[1]) * into
     m = refine(S, m, [(g, 0.012)], levels=4)
     _, m = cut(S, m, g)
-    p = new_part("dorsal").add(m, "livery_side")
+    near = np.minimum((1 - np.abs(m.UV[:, 1])) / 0.12, (0.985 - side(m.V[:, 0], m.V[:, 2])[1]) / 0.12)
+    p = new_part("dorsal").add(evened(m, 0.060, smooth01(np.clip(near, 0, 1))), "livery_side")             # its borders keep the directions of the hull and of the fin
     p.surf = S
     return p
 
