@@ -964,7 +964,26 @@ def make_gear(P, ctx, b, W):
     doors.add(*shut_edges(doors.meshes, 0.006))
     nose.append(new_part("details_nose_leg", parent="gear_nose", name="Fittings of the nose gear", detail=True).take(nose_fittings(top, na, dn)))
     parts = fine_gear(gear.turning(main + nose), drum=0.104 * wm, middle=True)
-    return both(parts), both(att.pose([door, doors])), dict(ax=ax, na=na, T=T, top=top, doors=[door, doors])
+    return both(parts) + plain_main(q, T, ax), both(att.pose([door, doors])), dict(ax=ax, na=na, T=T, top=top, doors=[door, doors])
+
+
+def plain_main(q, T, X, span=0.10):
+    """The main legs with their wheels as plain shapes for level L2 and the shadow (coarse.mid_parts), parked axes, within 8 mm of gear.main_leg("trailing"): the simplifier leaves 2,000 triangles a leg.  -> [Part]"""
+    r, rod, plate = float(q.leg_r), coarse.mid_rod, coarse.mid_plate
+    E = X - [0, 0.5 * float(q.width_main) + 0.6 * r + 0.012, 0]                                  # inner end of the axle, in the plane of the trailing arm
+    K = A([float(q.knee[0]), E[1], float(q.knee[1])])
+    arm = E - K
+    up = details.u1(np.cross(arm, [0, 1.0, 0]))
+    up = up if up[2] > 0 else -up
+    m = K + 0.45 * arm + 0.050 * np.linalg.norm(arm) * up                                         # the arm is bowed upward, the leg outward
+    n, n2 = T + 0.25 * (K - T) + [0, 0.15 * (T[1] - K[1]), 0], T + 0.60 * (K - T) + [0, 0.02 * (T[1] - K[1]), 0]
+    s1, s2 = T + 0.12 * (K - T) + [1.9 * r, 0.1 * (K[1] - T[1]), 0], K + 0.86 * arm + 0.95 * r * up
+    s = s1 + 0.63 * (s2 - s1)
+    leg = Bag().take(coarse.mid_wheel(X, 0.5 * float(q.tyre_main), float(q.width_main), 0.5 * float(q.rim_main), 0.5 * float(q.tyre_main) - X[2], 8), rod(T - [span, 0, 0], T + [span, 0, 0], 0.84 * r, n=6),
+                     rod(T, n, 1.25 * r, 1.08 * r), rod(n, n2, 1.06 * r, 1.0 * r), rod(n2, K, 1.02 * r, 1.06 * r), plate(K - 0.2 * r * details.u1(arm), m, 1.95 * r, 1.85 * r, 1.05 * r, up),
+                     plate(m, E - 0.4 * r * details.u1(arm), 1.85 * r, 1.60 * r, 1.0 * r, up), rod(s1 + 0.4 * r * details.u1(s2 - s1), s, 0.84 * r), rod(s, s2, 0.48 * r, n=6, material="chrome"), rod(T + 0.12 * (K - T), s1, 0.45 * r, n=5),
+                     rod(K - [0, 0.90 * r, 0], K + [0, 0.90 * r, 0], 0.98 * r, n=6), rod(E - [0, 0.5 * r, 0], X, 0.98 * r, n=6))
+    return coarse.mid_parts([("gear_main_R", leg), ("gear_main_L", leg.mirrored())])
 
 
 def nose_fittings(T, X, tyre_d):

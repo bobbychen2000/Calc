@@ -112,7 +112,7 @@ def make_body(P, ctx):
         fus.add(pc[o.name], "exit_band")
     shield = new_part("windshield").take(*(glazing.glaze(b, o, pc[o.name]) for o in deck))
     panes = new_part("cabin_windows").take(*(glazing.glaze(b, o, pc[o.name]) for o in cabin))
-    fus.take(stepped_well(gear.well(b, nose, float(P.gear.nose_deep[0])), float(P.gear.nose_split) + 0.012, float(P.gear.nose_deep[1])), tail_lens(b, pc["tail_lens"], xl))
+    fus.take(stepped_well(gear.well(b, J.grow(nose, 0.004), float(P.gear.nose_deep[0])), float(P.gear.nose_split) + 0.012, float(P.gear.nose_deep[1])), tail_lens(b, pc["tail_lens"], xl))
     lines = new_part("details_lines", detail=True).take(skin_lines(P, b))
     return b, [*deck, *cabin], [fus, shield, panes, lines]
 
@@ -260,7 +260,8 @@ def lamp_recess(bay, r):
     d = np.stack([0 * q, np.cos(q), np.sin(q)], 1)
     front = np.stack([x, c[1] + R * np.cos(q), c[2] + R * np.sin(q)], 1)
     deep, inner = front.copy(), front - 0.14 * R * d
-    front = front + 0.002 * d + [0.0015, 0, 0]                                                    # its edge lies behind the edge of the hole: no slit
+    k = np.linalg.lstsq(np.stack([np.cos(q), np.sin(q), np.ones(32)], 1), x, rcond=None)[0]       # the wall leans: its edge lies 4 mm outside the edge of the hole and half a millimetre behind the wall
+    front = front + 0.004 * d + np.stack([0.004 / R * (k[0] * np.cos(q) + k[1] * np.sin(q)) + 0.0005, 0 * q, 0 * q], 1)
     deep[:, 0], inner[:, 0] = c[0] + 0.008, c[0] + 0.008
     bay.meshes[i] = (wall_, "gloss_black")
     fore = np.broadcast_to([-1.0, 0, 0], (2, 32, 3))
@@ -289,7 +290,8 @@ def make_wing(P, ctx, b):
     slot, rec = W._cove_curve, W._record(W.flap)
 
     def cove(m):
-        """The skin between the recess under the spoilers and the bay of the flap up to 2 mm thicker: it was a double sheet 1.3 mm thick, whose two sides level L1 may move through each other."""
+        """The skin between the recess under the spoilers and the bay of the flap up to 2 mm thicker, the lip behind it a wedge: they were double sheets 1.3 and 0.8 mm thick, whose two sides level L1 may
+        move through each other."""
         f = slot(m)
         if m is not rec:
             return f
@@ -300,6 +302,8 @@ def make_wing(P, ctx, b):
             over = (np.arange(len(c)) > int(np.argmin(c[:, 0]))) & (c[:, 0] > x0 - 0.010 / sec.chord) & (c[:, 0] < x1 + 0.006 / sec.chord)
             if y0 - 0.03 < s < y1 + 0.03:
                 c[over, 1] -= more / sec.chord
+            root = (np.arange(len(c)) > int(np.argmin(c[:, 0]))) & (c[:, 0] > 0.8765) & (c[:, 0] < 0.8800)      # where the lip begins
+            c[root, 1] -= np.interp(s, (2.5, 7.0, 8.5), (0.0022, 0.0016, 0.0012)) / sec.chord
             return c
         return g
     W._cove_curve = cove
@@ -368,7 +372,7 @@ def tank_panels(W, spec):
 def make_tail(P, ctx, b):
     q = P.tail
     F = tail.fin(wing.Planform(q.fin, [(z, naca4c(0, 0, t)) for z, t in q.t_fin], axis="z"), body=b, tip=None, fairing=dict(foot=float(q.root[0]), height=float(q.root[1])))
-    J.rudder(F, q, sharp=0.0006)
+    J.rudder(F, q, back=0.004, sharp=0.0006)                                                    # (the lips 4 mm farther ahead: at full rudder its round nose grazed them)
     F.take(J.fin_lid(F))                                                                      # the fin is as wide as the bullet that sits on it
     z0, z1, w = (float(v) for v in q.fin_edge)
     F.boots(z0, z1, 0.085, 0.085, material="inlet_lip", r=w)
@@ -699,7 +703,7 @@ def plain_legs(P, T, ax, top, na):
     L = float(np.linalg.norm(ax - T)) - 1.1 * rp
     s1, at = L - stroke, lambda s: T + s * d
     aft = A([1.0, 0, 0])
-    main = Bag().take(*pair(ax, q.twin, q.tyre_main, q.width_main, q.rim_main, 6), rod(T - 0.14 * aft, T + 0.14 * aft, 0.90 * r, n=6), rod(T, at(0.13 * L), 1.17 * r), rod(at(0.13 * L), at(s1), 1.03 * r), rod(at(s1), ax, 1.18 * rp, 1.30 * rp, 6),
+    main = Bag().take(*pair(ax, q.twin, q.tyre_main, q.width_main, q.rim_main, 5), rod(T - 0.14 * aft, T + 0.14 * aft, 0.90 * r, n=6), rod(T, at(0.13 * L), 1.17 * r), rod(at(0.13 * L), at(s1), 1.03 * r), rod(at(s1), ax, 1.18 * rp, 1.30 * rp, 6),
                       rod(ax - 0.070 * Y, ax + 0.070 * Y, 1.12 * rp, n=6), *links(at(s1 - 0.022) + 1.05 * r * aft, at(L - 0.005) + 1.15 * rp * aft, 0.55 * (stroke + 0.017) + 0.015, aft, 0.80 * r))
     r, rp, stroke = 0.072, 0.045, 0.24
     d = details.u1(na - top)
@@ -707,7 +711,7 @@ def plain_legs(P, T, ax, top, na):
     L = float(np.linalg.norm(X - top))
     s1, at = L - stroke, lambda s: top + s * d
     f = details.u1(aft - d[0] * d)
-    nose = Bag().take(*pair(na, q.nose_twin, q.tyre_nose, q.width_nose, q.rim_nose, 6), rod(top, at(s1), 1.02 * r), rod(at(s1), na, 1.25 * rp, 1.35 * rp, 6), rod(na - 0.5 * float(q.nose_twin) * Y, na + 0.5 * float(q.nose_twin) * Y, 0.9 * rp, n=6),
+    nose = Bag().take(*pair(na, q.nose_twin, q.tyre_nose, q.width_nose, q.rim_nose, 4), rod(top, at(s1), 1.02 * r), rod(at(s1), na, 1.25 * rp, 1.35 * rp, 6), rod(na - 0.5 * float(q.nose_twin) * Y, na + 0.5 * float(q.nose_twin) * Y, 0.9 * rp, n=6),
                       *links(at(s1 - 0.046) + 1.10 * r * f, X + 1.35 * rp * f, 0.60 * (stroke + 0.046) + 0.010, f, 0.80 * r))
     c = top + 0.66 * (na - top)
     y, rl, up = (float(v) for v in P.lamps.taxi)
@@ -761,7 +765,7 @@ def make_details(P, ctx, b, W, F, H, B, n, parts):
         for s in (1.0, -1.0):
             fit.add(J.blade(*b.on_top(x, 0.24 * s), h, c, 10.0, taper=0.80), "livery_side")
     for x, L, w, h in map(fl, q.pucks):
-        fit.take(details.puck(*b.on_top(x), size=(L, w, h), material="livery_side"))
+        (by["fuselage"] if L > 0.5 else fit).take(details.puck(*b.on_top(x), size=(L, w, h), material="livery_side"))      # the long one is seen far away, and the skin under it is left out as hidden
     for x, h, c in map(fl, q.belly_blade):
         big.add(J.blade(*b.on_belly(x), h, c, 28.0), "livery_side")
     disc = lambda p, n, r, mt: fit.add(details.rev([(-0.002, r), (0.0010, r), (0.0016, 0.92 * r), (0.0016, 0.0)], p, n, 30), mt)
@@ -906,7 +910,7 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     q, at, body = P.gear, ctx.att, Bag([])
     w, h = (0.5 * float(v) for v in P.glazing.window)
     windows = [((x, P.glazing.cabin_z, w, h, np.sqrt(w * h)), s) for x in P.glazing.cabin_x for s in (1, -1)]
-    body.take(J.far_hull(b, 14, 18), glazing.far_panes(b, J.flight_deck(panes), step=0.9), J.far_windows(b, windows), J.fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), 0.008), far_lip(W, W.flap), far_lip(W, W.flap).mirrored(), far_ridge(dorsal, (15.40, 19.90)),
+    body.take(J.far_hull(b, 14, 18, tuned=True), glazing.far_panes(b, J.flight_deck(panes), step=0.9), J.far_windows(b, windows), J.fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), 0.008), far_lip(W, W.flap), far_lip(W, W.flap).mirrored(), far_ridge(dorsal, (15.40, 19.90)),
               coarse.far_wing(F, ns=1, nw=5), J.fuller(coarse.far_wing(H, ns=1, nw=5), 0.008), J.far_hull(B, 5, 6), far_engines(P, n, (0.0, 0.60, 1.95, 3.98, 4.97), 8), *far_pylons(P, b))
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]

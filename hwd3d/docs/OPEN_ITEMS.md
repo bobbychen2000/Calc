@@ -19,10 +19,10 @@ How to use it:
 | Area | Being worked on | Left out | Done | All |
 |---|---|---|---|---|
 | Decisions (Q) | 57 | 0 | 5 | 62 |
-| Traffic (T) | 126 | 7 | 44 | 177 |
+| Traffic (T) | 127 | 7 | 44 | 178 |
 | Web page (W) | 22 | 1 | 22 | 45 |
-| Aircraft (A) | 465 | 34 | 84 | 583 |
-| Picture and light (R) | 95 | 10 | 8 | 113 |
+| Aircraft (A) | 466 | 34 | 84 | 584 |
+| Picture and light (R) | 97 | 10 | 8 | 115 |
 | Airport (F) | 75 | 7 | 6 | 88 |
 | App (U) | 23 | 4 | 9 | 36 |
 | Relay and data (D) | 21 | 1 | 6 | 28 |
@@ -30,7 +30,7 @@ How to use it:
 | Shared parts (S) | 65 | 13 | 57 | 135 |
 | Films (V) | 32 | 16 | 19 | 67 |
 | Process and documents (X) | 50 | 7 | 26 | 83 |
-| All | 1040 | 100 | 303 | 1443 |
+| All | 1044 | 100 | 303 | 1447 |
 <!-- counts:end -->
 
 ## Where everything stands (2026-12-24, 03:20 UTC)
@@ -271,6 +271,7 @@ The seven numbers of a gate stand for the test windows heli / pat / night / week
 | T-175 | Labels away from the runway line can still contradict the flight. 'Arriving' on aircraft that climb after take-off, 'Base' on aircraft that fly away from the runway, 'Arriving' or 'Departing' on two that stand on the ground. The rule is only: closer than the last report means arriving. | workflow wf_732ae7c5-4cc, engine:recheck1 finding 4; js/live/classifier.js 322; js/live/traffic.js lineLabel; cases W-4 to W-6 in out/rc8_1/ev/CASES.txt (local) | Hayward later round | being worked on | queued: traffic round 9. A climb above about 500 ft/min or a take-off just before reads 'Departing'; 'Base' ends when the body moves away from the runway line; no airborne label on a body on the ground at any speed. |
 | T-176 | A helicopter's stop still depends on the frame rate. At 10 frames a second it slides past its place and turns round, at 30 it stands. The document's figure of 0 samples counts fixed wing only and does not say so. | workflow wf_732ae7c5-4cc, engine:recheck1 finding 5; docs/phase2_run.md 18.3; case D-1 in out/rc8_1/ev/CASES.txt (local) | Hayward later round | being worked on | queued: traffic round 9. Say 'fixed wing' in 18.3 and give the helicopter's stop the rule of the wheeled body: a target whose place stands still stands. |
 | T-177 | The strict harness does not know the classes that stand for flagged types in the page's pack. It has to be started with --import ./js/live/replay_classes.js, or import that file itself. | workflow wf_3b2030f5-a79, repair:page, later; tools/traffic/replay_engine.mjs | Hayward later round | being worked on | queued: traffic round 9. |
+| T-178 | The inferred way to a parking place prefers a turn on the spot to one curve, depending on the wheelbase. Since the drawn models give the wheels, one such way in the weekday window turns 224 degrees within 15 m instead of 139, and two gates rose by one (pirouette, spot turn). | docs/phase2_run.md section 19; T-015, T-093 | traffic (round 9) | being worked on | queued: traffic round 9. Prefer one curve to a turn on the spot, whatever the wheelbase. |
 
 ## Web page (W)
 
@@ -805,6 +806,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | A-581 | G-IV: the outlines pass the check of own construction; one major and four minor points of text and of three small corner tables are left. | docs/plans/aircraft_results/own_construction.md, section glf4 | builders T1-T4 | being worked on | running: its builder corrects the sentences on distances and the two lengths of the engine cowl and brings the side window and the entrance door nearer to the pictures. The points on small tables are void (docs/PLAN.md OD18). |
 | A-582 | C172, seen from 2 m: an uneven grey line along the outer foot of the wing's root fairing on the starboard upper side, and a black dot of a few millimetres at its lower rear corner. Both older than the last repair. | workflow wf_8b740ca5-b59, repair:library, later | aircraft library F | being worked on | queued: later round of the aircraft. Not visible at the distances of the app. |
 | A-583 | Root fairings, seen in unpacked parts: on the E55P the wing's fairing dips under the hull's skin near its front with an uneven edge; on the SR22 the edge of the dorsal fin's fairing is ragged at one place ahead of the stabiliser. | workflow wf_8b740ca5-b59, repair:library, later | aircraft library F | being worked on | queued: the review of the Phenom 300 and the look in the app at the SR22. |
+| A-584 | Four allowances in checks.json of the installed types need a reader's agreement: outline of L2 on the R44 (0.92 % against 0.8 %, view from ahead) and the PA-28 (0.80 %), hairlines in L1 on the PA-28 (two, 7 rays) and the SR22 (two, 3 rays each). | workflow wf_6de6a25f-382, install, open; tools/models/fleet/types/{r44,p28a,sr22}/checks.json | main session | being worked on | running: the independent look in the app (workflow hwd3d-aircraft-install-1). |
 
 ## Picture and light (renderer) (R)
 
@@ -915,6 +917,8 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | R-111 | The two streaks of a running main rotor jump about 80 degrees from picture to picture at 30 frames a second, as in a real video. Nobody has watched it in motion yet. | workflow wf_8b740ca5-b59, repair:rotors, open | main session | being worked on | to confirm: the independent check of the rotors and the look in the app. |
 | R-112 | High thin clouds are drawn as single grains, seen in a large still at a low sun. | docs/phase3/e55p_render.jpg, at 2560 x 1440 | main session | being worked on | queued: the picture round (R-098), with the other rows on clouds (R-034, R-035). |
 | R-113 | Running main rotor, three small remarks of the independent check. Over the houses of the photograph a single picture of the Bell 206 seems to have no rotor (as the real blades averaged; a shutter of 1/120 s makes the streaks clearer over pavement); the change from solid blades to blur shows a net of dots for 3.8 s at run-down (narrower band, 9.5 to 10.5 rad/s, not tried); hub, rods and swash plate stay sharp at full speed. | workflow wf_8b740ca5-b59, check:rotors; js/aircraft/fleet.js SHUTTER, ROTOR_BLUR | main session | being worked on | queued: the picture round (R-098), together with R-110 and R-111. |
+| R-114 | Small things of the far levels seen at the installation of the seven types: L3 of the SR22, less so of the C172, lets the skin break through some panes (1 to 2 pixels); after sunset the far panes are a little lighter than the near ones; far panes under an overcast sky were not checked. | workflow wf_6de6a25f-382, install, later and open | main session | being worked on | queued: the picture round (R-098). |
+| R-115 | SR22, port side in the shade from 4 m: a faint grey hook-shaped mark on the fin above the tailplane, not there in low sun; probably the mirrored shadow on the ground, not traced. | workflow wf_6de6a25f-382, install, later | main session | being worked on | queued: the picture round (R-098). |
 
 ## Airport (F)
 

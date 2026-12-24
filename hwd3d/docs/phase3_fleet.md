@@ -18,7 +18,8 @@ what was checked on each type and what stays open: `docs/plans/aircraft_results/
 Lengths are those of the aircraft as it stands on its wheels. The PC-12 and the SF50 are files of their own (`js/aircraft/models/`, sha256 79f52116... and 985f36f6...; `docs/phase3_models.md`, `docs/phase3_sf50.md`). The two jets of the library are not in the app yet. Types without a model
 are drawn as plain stand-ins (`js/aircraft/placeholder.js`).
 
-- **A file is loaded when the first aircraft of its type comes into view**, once, and drawn for all aircraft of the type in one draw per level. All seven files are 10.7 MB.
+- **A file is loaded when the first aircraft of its type comes into view**, once, and drawn for all aircraft of the type in one draw per level. All seven files are 10.7 MB. Reading one takes 0.3 to 0.6 s of processor time and 5.6 to 7.5 MB of graphics memory for its points and
+  triangles (measured in Chromium with software rendering; no graphics chip was measured).
 - **Levels.** L0 up to 25 mm a pixel on the aircraft, L1 up to 80 mm, L2 up to 400 mm, L3 beyond (720 lines, 45 degrees: 22 m, 70 m, 350 m). Around each change both levels are drawn in alternate pixels.
 - **One model stands for every version of a type code.** C172 and C182 are the codes of all fixed-gear versions, P28A covers many versions of the PA-28 since 1960, B06 also the longer 206L (each type's `FACTS.md` lists what differs). The card names the version that is drawn. The C150 and the SR22T have codes of their own and the same outer dimensions
   within 2 % (FAA Aircraft Characteristics Database), so they take the 152 and the SR22; the card says that too. The C72R keeps the stand-in: it has retractable gear.
