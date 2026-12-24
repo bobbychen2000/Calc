@@ -17,12 +17,13 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 p{margin:0}
 #map{position:relative;background:light-dark(#dfe5d6,#1d232b);height:clamp(320px,56svh,680px);overflow:hidden;user-select:none;-webkit-user-select:none}
 #gl{position:absolute;inset:0}
-#clock{position:absolute;left:10px;top:10px;z-index:3;padding:9px 13px 9px;border-radius:10px;color:light-dark(#12202c,#fff);background:light-dark(#ffffffeb,#0c1722e6);box-shadow:0 1px 6px #0003;pointer-events:none}
+#clock{position:absolute;left:10px;top:10px;z-index:3;padding:11px 15px 9px;border-radius:16px;color:light-dark(#12202c,#fff);background:light-dark(#ffffffd4,#0b1a24cc);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 0 0 1px light-dark(#fff9,#fff1),0 4px 16px #0003;pointer-events:none}
 #clock b{display:block;font-weight:800;font-size:30px;line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 #kind{display:block;margin-top:4px;font-weight:600;font-size:13px;line-height:1.3;color:light-dark(#46565f,#b3c2cc)}
-#btns{position:absolute;right:10px;bottom:10px;z-index:3}
-#osm{position:absolute;left:8px;bottom:4px;z-index:2;font-size:10px;color:light-dark(#46565f,#9fb0bc);pointer-events:none}
-#btns button{min-height:44px;padding:0 14px;border:0;border-radius:8px;background:light-dark(#fff,#22303c);color:light-dark(#12202c,#fff);font-weight:600;font-size:15px;box-shadow:0 1px 5px #0005}
+#btns{position:absolute;right:10px;bottom:24px;z-index:3}
+#osm{position:absolute;right:0;bottom:0;z-index:2;padding:2px 10px 1px;border-radius:8px 0 0 0;background:light-dark(#ffffffb8,#0b1a24b8);font-size:10px;color:light-dark(#33424b,#c2ced6);pointer-events:none}
+#btns button{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:light-dark(#fffffff0,#1b2b36f0);color:light-dark(#12202c,#fff);font-weight:600;font-size:15px;box-shadow:0 0 0 1px #0001,0 4px 14px #0004}
+#btns svg{width:17px;height:17px;fill:currentColor}
 #btns [hidden]{display:none}
 #btns{display:flex;gap:8px}
 #loc[aria-pressed=true]{background:#1769e0;color:#fff}
@@ -59,9 +60,12 @@ p{margin:0}
 @media(min-width:900px){#map{height:min(64vh,720px)}}
 .maplibregl-marker{position:absolute;top:0;left:0;will-change:transform}
 .pin{width:44px;height:44px;padding:0;border:0;background:none;z-index:2}
-.pin i{position:absolute;left:14px;top:14px;width:16px;height:16px;border-radius:50%;background:#fff;border:2.5px solid #12202c;box-shadow:0 0 0 1.5px #fffc,0 1px 4px #0006}
+.pin i{position:absolute;left:7px;top:7px;width:30px;height:30px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 1px #0003,0 3px 8px #0006}
+.pin svg{display:block;width:16px;height:16px;margin:4px;fill:#fff}
+.small .pin i{transform:scale(.84)}.pin:active i{transform:scale(.78)}
 .pin span{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;font-weight:600;font-size:14px;line-height:1;color:light-dark(#12202c,#fff);text-shadow:0 0 3px light-dark(#fff,#0b151e),0 0 3px light-dark(#fff,#0b151e),0 0 7px light-dark(#fff,#0b151e)}
-.pin .l{left:34px}.pin .r{right:34px}.pin .m{left:50%;top:39px;transform:translateX(-50%)}.pin .d{left:32px;top:29px}
+.pin .l{left:42px}.pin .r{right:42px}.pin .m{left:50%;top:41px;transform:translateX(-50%)}.pin .d{left:39px;top:33px}
+.air .plc:not(.rd),.air .pin span{color:#fff;text-shadow:0 0 3px #06121d,0 0 4px #06121d,0 1px 8px #06121d}
 .plc{pointer-events:none;font-size:13px;font-weight:600;color:light-dark(#46565f,#b3bdc4);white-space:nowrap;text-shadow:0 0 3px light-dark(#fff,#0c0e0f),0 0 6px light-dark(#fff,#0c0e0f)}
 .plc.w{color:light-dark(#2f618c,#8fb0cf);font-style:italic}
 .plc.lm{font-size:12px}
@@ -71,7 +75,7 @@ p{margin:0}
 <div id="map" role="region" aria-label="Map around Walt Disney World with moving clouds and rain"><div id="gl"></div>
 <div id="clock"><b id="hh">&nbsp;</b><span id="kind">Loading</span></div>
 <div id="osm">© OpenStreetMap, Overture Maps</div>
-<div id="btns"><button id="loc" type="button" aria-pressed="false">My location</button><button id="view" type="button" hidden>All places</button></div><div id="load">Loading the map</div></div>
+<div id="btns"><button id="loc" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.500l7.500 3L13.500 21z"/></svg><span>My location</span></button><button id="view" type="button" hidden>All places</button></div><div id="load">Loading the map</div></div>
 <div id="ctl">
 <p id="locmsg" role="status" hidden></p>
 <p id="say"></p>
@@ -93,6 +97,7 @@ const PIN=[[-81.5734,28.4164,'Bay Lake Tower',0,'l',14.8],[-81.5812,28.4195,'Mag
 const PLC=[['Orlando',[-81.379,28.538],7,12.5,''],['Kissimmee',[-81.407,28.292],8.2,12.5,''],['Tampa',[-82.457,27.951],6,11,''],['Daytona Beach',[-81.023,29.211],6,11,''],['Port Canaveral',[-80.615,28.418],7,12,''],
 ['I-4',[-81.4744,28.4139],9.6,14,'rd'],['429',[-81.6135,28.3805],9.6,14,'rd'],['417',[-81.4419,28.3599],9.6,14,'rd'],
 ['Bay Lake',[-81.565,28.41],12.6,18,'w'],['Seven Seas Lagoon',[-81.584,28.4105],12.6,18,'w'],['World Showcase Lagoon',[-81.5491,28.369],14,18,'w']];
+const ART=[['#5b54c9','<path d="M6 21V8l6-5 6 5v13h-4v-5h-4v5z"/><path d="M9 10h2v2H9zm4 0h2v2h-2z" fill="#5b54c9"/>'],['#2458b8','<path d="M3 21V11h2V9l1.500-4L8 9v2h2V7l2-6 2 6v4h2V9l1.500-4L19 9v2h2v10h-7v-3a2 2 0 0 0-4 0v3z"/>'],['#d3222f','<path d="M5 8h14l1 13H4zM8 8a4 4 0 0 1 8 0h-2a2 2 0 0 0-4 0z"/>'],['#0d8a94','<path d="M2 12c4-7 11-7 15-2l5-4v12l-5-4c-4 5-11 5-15-2z"/><circle cx="7.500" cy="11" r="1.400" fill="#0d8a94"/>'],['#b8641b','<path d="M5 11a4 4 0 0 1 2-7 6 6 0 0 1 10 0 4 4 0 0 1 2 7zM6 13h12l-2 8H8z"/>'],['#6a7fa0','<circle cx="12" cy="10" r="8"/><path d="M8 17l-3 5M16 17l3 5" stroke="#fff" stroke-width="2.500"/><path d="M5 8l14 5M6 14L17 5M12 2v16" stroke="#6a7fa0" stroke-width="1.300"/>'],['#c2264f','<path d="M12 2l3 6.500 7 .8-5.200 4.800L18.200 21 12 17.500 5.800 21l1.400-6.900L2 9.300l7-.8z"/>'],['#2e8b4a','<path d="M10 22v-6C3 17 2 10 6 8c0-6 11-7 12-1 5 1 5 9-4 9v6z"/>']];
 const RK=[.08,.4,1.2,2.5,5,12,30,70].map(Math.log),RV=[[196,226,255],[110,180,255],[38,108,245],[60,190,140],[255,214,50],[255,128,26],[224,30,44],[150,8,74]];
 const tint=r=>{const l=Math.log(Math.max(.02,r));let i=1;while(i<7&&RK[i]<l)i++;const f=Math.min(1,Math.max(0,(l-RK[i-1])/(RK[i]-RK[i-1])));return`rgb(${RV[i].map((v,k)=>Math.round(RV[i-1][k]+(v-RV[i-1][k])*f))})`},NM=r=>r<1?'drizzle':r<2.5?'light':r<8?'moderate':r<25?'heavy':'very heavy';
 
@@ -104,17 +109,22 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 
 // ---------- the map: MapLibre with our own OpenStreetMap shapes ----------
 const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
-const PAL=()=>dark()?{sea:'#14283a',land:'#20262c',edge:'#2a323c',lake:'#1b3d5a',f:'#21382a',m:'#23332c',g:'#26402f',c:'#272c33',t:'#24352c',p:'#30363d',road:'#4d5966',case:'#14191f',minor:'#3b4550',hw:'#8f6f40',hw2:'#6f5c3e',hwc:'#14191f',b:'#38424d',bl:'#525e6b',bs:'#0d1116',tree:'#3a5c44',pa:'#4a5048',rail:'#6b7682',ink:'#cfd6db',hal:'#14191f'}
-:{sea:'#9ccaea',land:'#efede4',edge:'#c9d2c4',lake:'#9ccaea',f:'#c3dbae',m:'#d3e2c6',g:'#cfe6b8',c:'#eae4d8',t:'#dfe9c9',p:'#ece4d2',road:'#ffffff',case:'#c0bba9',minor:'#ffffff',hw:'#f6ad55',hw2:'#fbd486',hwc:'#c98534',b:'#ddd5c7',bl:'#b7ad9b',bs:'#8d8472',tree:'#93bf7a',pa:'#cdbf9f',rail:'#98a3ad',ink:'#3c464d',hal:'#ffffff'};
+const PAL=()=>dark()?{sea:'#0d2438',land:'#18211f',edge:'#2a3a3c',lake:'#12405f',shore:'#2f7396',f:'#17382a',m:'#1c3a35',g:'#204a31',c:'#212a2c',t:'#214031',p:'#2b322f',road:'#5b6b75',case:'#0d1416',minor:'#3c4a51',hw:'#d0913f',hw2:'#a37a45',hwc:'#2a1c0c',b:'#39464c',b2:'#4c5f68',b3:'#6a838e',bl:'#5a6d76',bs:'#05090b',tree:'#3f7a50',pa:'#55604f',rail:'#74838c'}
+:{sea:'#4fa6d3',land:'#f3efe2',edge:'#8dbccb',lake:'#62b5de',shore:'#c4ecf6',f:'#9fce8b',m:'#bcdcae',g:'#b5e08f',c:'#efe6d4',t:'#cfe8a8',p:'#f1e3c6',road:'#ffffff',case:'#b9ab8d',minor:'#ffffff',hw:'#ff9f3d',hw2:'#ffd067',hwc:'#c26a16',b:'#ead9c0',b2:'#e3bf98',b3:'#d59a78',bl:'#b1967a',bs:'#6d5c45',tree:'#63aa57',pa:'#c9ad7c',rail:'#8b95a1'};
+// taller buildings get a deeper colour
+const TALL=P=>['interpolate',['linear'],['to-number',['get','h'],0],5,P.b,16,P.b2,50,P.b3];
 const NONE={type:'FeatureCollection',features:[]},cap={'line-cap':'round','line-join':'round'},ex=(...a)=>['interpolate',['exponential',1.6],['zoom'],...a],lin=(...a)=>['interpolate',['linear'],['zoom'],...a],cls=(o,d=0)=>['match',['get','r'],...Object.entries(o).flat(),d],ONE=k=>['in',['get','r'],['literal',[...k]]];
 // widths in pixels at zoom 10, 12, 14 and 16.5. M motorway, L ramp, K and A big roads, T local road, S street, V service road, D parking lane or drive, R rail, P path
 const WID={M:[1.5,3.6,8,24],K:[1,2.8,7,20],L:[.5,1.6,4.4,13],A:[.7,2.2,6,18],T:[.3,1.3,4.6,15],S:[0,.5,2.8,12],V:[0,.2,1.5,8],D:[0,0,.7,5],R:[0,.6,1.3,2.6]},wide=(k,x=0)=>ex(...[10,12,14,16.5].flatMap((z,i)=>[z,cls(Object.fromEntries([...k].map(c=>[c,WID[c][i]+(x?[.7,1.3,1.8,2.6][i]:0)])))])),SORT={'line-sort-key':cls({T:1,L:2,A:3,K:4,M:5})};
 const icon=k=>k==='s'?['concat','s|',dark()?'d':'l','|',['get','n']]:['concat','p|',dark()?'d':'l','|',['get','k'],'|',['get','n']];
-const tiles={},order=[];
+const tiles={},order=[],FADE=lin(9,0,10.4,1),veil=()=>dark()?lin(6,.86,11.5,.78,13,.58,15,.36):lin(6,1,11.5,.95,13,.72,15,.44);
+// the satellite's picture of the ground, stretched to the map's projection
+const [air,ax]=mk2(840,1000);function mk2(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]}
+function ground(){const g=new Image();g.onload=()=>{const y0=mer(N),y1=mer(B);for(let y=0;y<1000;y++){const a=(Math.atan(Math.exp(y0-(y0-y1)*(y+.5)/1000))-Math.PI/4)*360/Math.PI;ax.drawImage(g,0,Math.min(g.height-1,(N-a)/(N-B)*g.height),g.width,1,0,y,840,1.6)}show('air');map.triggerRepaint()};g.src='base.webp'}
 // every coloured thing on the map in one place, so a change of theme repaints it
-function paint(){if(!up)return;const P=PAL(),S=(l,k,v)=>{if(map.getLayer(l))map.setPaintProperty(l,k,v)};S('bg','background-color',P.sea);S('land','fill-color',P.land);S('edge','line-color',P.edge);S('lake','fill-color',P.lake);S('water','fill-color',P.lake);S('canal','line-color',P.lake);S('cover','fill-color',['match',['get','k'],'f',P.f,'m',P.m,P.g]);S('area','fill-color',['match',['get','k'],'c',P.c,'t',P.t,'p',P.p,P.g]);S('rd-c','line-color',cls({M:P.hwc,K:P.hwc,L:P.hwc},P.case));S('rd','line-color',cls({M:P.hw,L:P.hw,K:P.hw2},P.road));S('rd-t','line-color',dark()?P.hw:P.hwc);
+function paint(){if(!up)return;const P=PAL(),S=(l,k,v)=>{if(map.getLayer(l))map.setPaintProperty(l,k,v)};S('bg','background-color',P.sea);S('land','fill-color',P.land);S('edge','line-color',P.edge);S('lake','fill-color',P.lake);S('water','fill-color',P.lake);S('shore','line-color',P.shore);S('air','raster-brightness-max',dark()?.62:1);S('air','raster-brightness-min',dark()?0:.07);for(const l of['far','wx'])if(map.getLayer(l))map.setPaintProperty(l,'raster-opacity',veil());S('canal','line-color',P.lake);S('cover','fill-color',['match',['get','k'],'f',P.f,'m',P.m,P.g]);S('area','fill-color',['match',['get','k'],'c',P.c,'t',P.t,'p',P.p,P.g]);S('rd-c','line-color',cls({M:P.hwc,K:P.hwc,L:P.hwc},P.case));S('rd','line-color',cls({M:P.hw,L:P.hw,K:P.hw2},P.road));S('rd-t','line-color',dark()?P.hw:P.hwc);
  for(const l of['nm','po1','po2','po3'])if(map.getLayer(l))map.setLayoutProperty(l,'icon-image',icon(l==='nm'?'s':'p'));for(const id in tiles)skin(id,P)}
-function skin(id,P){const S=(l,k,v)=>map.setPaintProperty(l+id,k,v);S('tc','line-color',P.case);S('tl','line-color',cls({R:P.rail},P.minor));S('tp','line-color',P.pa);S('ts','fill-color',P.bs);S('tb','fill-color',P.b);S('tb','fill-outline-color',P.bl);S('tt','circle-color',P.tree);map.setLayoutProperty('tn'+id,'icon-image',icon('s'))}
+function skin(id,P){const S=(l,k,v)=>map.setPaintProperty(l+id,k,v);S('tc','line-color',P.case);S('tl','line-color',cls({R:P.rail},P.minor));S('tp','line-color',P.pa);S('ts','fill-color',P.bs);S('tb','fill-color',TALL(P));S('tb','fill-outline-color',P.bl);S('tt','circle-color',P.tree);map.setLayoutProperty('tn'+id,'icon-image',icon('s'))}
 // a file's worker loader can fail where the page's own does not: then fetch it here and hand it over
 const FILE={},again={};const src=(id,u,o)=>{FILE[id]=u;map.addSource(id,{type:'geojson',data:u,...o})};
 function srcErr(id){if(!FILE[id]||again[id])return;again[id]=1;get(FILE[id]).then(d=>{const s=map.getSource(id);if(s)s.setData(d)}).catch(()=>{})}
@@ -125,7 +135,7 @@ function detail(id){if(tiles[id])return;tiles[id]=1;order.push(id);const s='t'+i
  L('tp','line',{minzoom:14.2,filter:['==',['get','r'],'P'],layout:cap,paint:{'line-color':P.pa,'line-width':ex(14.2,.6,17,3),'line-opacity':lin(14.2,0,14.8,.9)}},'_a');
  L('tc','line',{minzoom:13.6,filter:ONE('SV'),layout:cap,paint:{'line-color':P.case,'line-width':wide('SV',1),'line-opacity':lin(13.6,0,14.4,.9)}},'_a');
  L('tl','line',{minzoom:12.6,filter:ONE('SVDR'),layout:cap,paint:{'line-color':P.minor,'line-width':wide('SVDR'),'line-opacity':lin(12.6,0,13.3,1)}},'_l');
- L('ts','fill',{minzoom:14.6,filter:['has','h'],paint:{'fill-color':P.bs,'fill-translate':['interpolate',['linear'],['zoom'],14.6,['literal',[.5,.6]],17,['literal',[2.4,3]]],'fill-opacity':.45,'fill-antialias':false}},'_b');
+ L('ts','fill',{minzoom:14.6,filter:['has','h'],paint:{'fill-color':P.bs,'fill-translate':['interpolate',['linear'],['zoom'],14.6,['literal',[.8,1]],17,['literal',[3.6,4.6]]],'fill-opacity':.34,'fill-antialias':false}},'_b');
  L('tb','fill',{minzoom:13,filter:['has','h'],paint:{'fill-color':P.b,'fill-outline-color':P.bl,'fill-opacity':lin(13,0,13.7,1)}},'_b');
  L('tn','symbol',{minzoom:14.4,filter:['all',['has','n'],ONE('SV')],layout:{'symbol-placement':'line','symbol-spacing':280,'icon-image':icon('s'),'icon-rotation-alignment':'map','icon-keep-upright':true,'icon-padding':4}},'_n');skin(id,P);
  // keep only so many: drop the ones loaded longest ago that are out of view
@@ -135,7 +145,7 @@ function near(){if(!up||map.getZoom()<12.5)return;const b=map.getBounds(),w=(b.g
 const DOT={r:'#b0308f',h:'#5b54c9',f:'#d9661f',s:'#2f7fb8',x:'#4c5a66',g:'#3c8d4a',u:'#4c5a66'};
 function word(id){const[a,m,k,n0]=a4(id),n=n0,dk=m==='d',R=2,[c,x]=mk(4,4),st=a==='s',fs=st?11:12,font=`600 ${fs}px Overpass,"Helvetica Neue",Arial,sans-serif`;x.font=font;const w=Math.ceil(x.measureText(n).width)+8+(st?0:12),h=fs+7;c.width=w*R;c.height=h*R;x.scale(R,R);x.font=font;x.textBaseline='middle';x.lineJoin='round';x.lineWidth=3;x.strokeStyle=dk?'#14191fe6':'#ffffffe6';x.fillStyle=st?(dk?'#cfd6db':'#4a5359'):dk?'#e6ebee':DOT[k]||'#333';let X=4;if(!st){x.beginPath();x.arc(7,h/2,4,0,7);x.fillStyle=DOT[k]||'#555';x.fill();x.lineWidth=1.4;x.strokeStyle='#fff';x.stroke();X=15;x.lineWidth=3;x.strokeStyle=dk?'#14191fe6':'#ffffffe6';x.fillStyle=dk?'#e6ebee':DOT[k]||'#333'}x.strokeText(n,X,h/2+1);x.fillText(n,X,h/2+1);const d=x.getImageData(0,0,c.width,c.height);return{width:c.width,height:c.height,data:new Uint8Array(d.data.buffer)}}
 const a4=id=>{const q=id.split('|');return q[0]==='s'?['s',q[1],'',q.slice(2).join('|')]:['p',q[1],q[2],q.slice(3).join('|')]};
-const FIT=[[-81.5903,28.3576],[-81.476,28.447]],pad=()=>{const w=$('map').clientWidth;return w>700?{top:110,bottom:70,left:150,right:150}:{top:92,bottom:58,left:Math.min(112,w*.28),right:40}};
+const FIT=[[-81.5903,28.3576],[-81.476,28.447]],pad=()=>{const w=$('map').clientWidth;return w>700?{top:110,bottom:70,left:150,right:150}:{top:100,bottom:98,left:Math.min(122,w*.31),right:58}};
 const home=d=>map.fitBounds(FIT,{padding:pad(),duration:d&&!still?900:0,essential:true});
 let hz=0,hc=null;function face(){if(!hc)return;const c=map.getCenter();$('view').hidden=Math.abs(map.getZoom()-hz)<.12&&Math.hypot(c.lng-hc.lng,c.lat-hc.lat)<.008}
 const pins=[],plcs=[];
@@ -146,34 +156,35 @@ function initMap(){if(map)return;if(!window.maplibregl){noMap();return}const P=P
  map.on('styleimagemissing',e=>{if(/^[sp]\|/.test(e.id)&&!map.hasImage(e.id))map.addImage(e.id,word(e.id),{pixelRatio:2})});
  map.on('load',()=>{const F=(id,s,o)=>map.addLayer({id,type:'fill',source:s,...o}),R=(id,s,o)=>map.addLayer({id,type:'line',source:s,...o});map.addSource('_',{type:'geojson',data:NONE});
   src('geo','geo.json');src('land','st/land.json',{tolerance:.5});src('area','st/areas.json');src('water','st/water.json');src('main','st/main.json',{tolerance:.4});src('poi','st/poi.json');
-  F('land','geo',{filter:['in',['get','k'],['literal',['land','isle']]],paint:{'fill-color':P.land}});
-  R('edge','geo',{filter:['==',['get','k'],'land'],paint:{'line-color':P.edge,'line-width':1}});
-  F('cover','land',{minzoom:8,paint:{'fill-color':P.f,'fill-antialias':false}});F('area','area',{minzoom:9,paint:{'fill-color':P.g,'fill-antialias':false}});
-  F('lake','geo',{filter:['==',['get','k'],'lake'],paint:{'fill-color':P.lake}});
-  R('canal','water',{minzoom:11.5,filter:['==',['get','k'],'c'],layout:cap,paint:{'line-color':P.lake,'line-width':ex(11.5,.6,16,6)}});F('water','water',{minzoom:7,filter:['==',['get','k'],'w'],paint:{'fill-color':P.lake}});
+  map.addSource('air',{type:'canvas',canvas:air,coordinates:[[W,N],[E,N],[E,B],[W,B]],animate:false});map.addLayer({id:'air',type:'raster',source:'air',maxzoom:10.6,paint:{'raster-fade-duration':0,'raster-saturation':.28,'raster-contrast':.12}});ground();
+  F('land','geo',{filter:['in',['get','k'],['literal',['land','isle']]],paint:{'fill-color':P.land,'fill-opacity':FADE}});
+  R('edge','geo',{filter:['==',['get','k'],'land'],paint:{'line-color':P.edge,'line-width':1,'line-opacity':FADE}});
+  F('cover','land',{minzoom:8,paint:{'fill-color':P.f,'fill-antialias':false,'fill-opacity':FADE}});F('area','area',{minzoom:9,paint:{'fill-color':P.g,'fill-antialias':false,'fill-opacity':FADE}});
+  F('lake','geo',{filter:['==',['get','k'],'lake'],paint:{'fill-color':P.lake,'fill-opacity':FADE}});
+  R('canal','water',{minzoom:11.5,filter:['==',['get','k'],'c'],layout:cap,paint:{'line-color':P.lake,'line-width':ex(11.5,.6,16,6)}});F('water','water',{minzoom:7,filter:['==',['get','k'],'w'],paint:{'fill-color':P.lake,'fill-opacity':FADE}});R('shore','water',{minzoom:11,filter:['==',['get','k'],'w'],layout:cap,paint:{'line-color':P.shore,'line-width':ex(11,.7,14,2.4,17,7),'line-blur':ex(11,.3,14,1.2,17,4),'line-opacity':lin(11,0,12,.85)}});
   F('_a','_',{paint:{'fill-opacity':0}});R('rd-c','main',{minzoom:9,layout:{...cap,...SORT},paint:{'line-color':P.case,'line-width':wide('MKLAT',1),'line-opacity':lin(9,.4,11,1)}});
   F('_l','_',{paint:{'fill-opacity':0}});R('rd','main',{layout:{...cap,...SORT},paint:{'line-color':P.road,'line-width':wide('MKLAT')}});F('_b','_',{paint:{'fill-opacity':0}});
   // the clouds and rain: two see-through pictures, a sharp one around Disney and a wide one with a hole where the sharp one lies
-  const box=(w,e,b,n)=>[[w,n],[e,n],[e,b],[w,b]],pic=(id,c,q)=>{map.addSource(id,{type:'canvas',canvas:c,coordinates:q,animate:false});map.addLayer({id,type:'raster',source:id,paint:{'raster-fade-duration':0,'raster-resampling':'linear','raster-opacity':['interpolate',['linear'],['zoom'],6,.96,11.5,.9,13,.66,15,.42]}})};
+  const box=(w,e,b,n)=>[[w,n],[e,n],[e,b],[w,b]],pic=(id,c,q)=>{map.addSource(id,{type:'canvas',canvas:c,coordinates:q,animate:false});map.addLayer({id,type:'raster',source:id,paint:{'raster-fade-duration':0,'raster-resampling':'linear','raster-opacity':veil()}})};
   pic('far',far,box(W,E,B,N));pic('wx',wx,box(XW,XE,XB,XN));
   // highways show faintly through the clouds
   R('rd-t','main',{filter:ONE('MK'),layout:cap,paint:{'line-color':P.hwc,'line-width':ex(8,.5,12,1.6,16,7),'line-opacity':lin(8,.3,13,.35)}});
   F('_n','_',{paint:{'fill-opacity':0}});map.addLayer({id:'nm',type:'symbol',source:'main',minzoom:12.2,filter:['all',['has','n'],ONE('KAT')],layout:{'symbol-placement':'line','symbol-spacing':320,'icon-image':icon('s'),'icon-rotation-alignment':'map','icon-keep-upright':true,'icon-padding':6,'symbol-sort-key':cls({K:1,A:2},3)}});
   [['po1',14.2,['<',['get','q'],3]],['po2',15.2,['all',['>=',['get','q'],3],['<',['get','q'],5]]],['po3',16.1,['>=',['get','q'],5]]].reverse().forEach(([id,z,f])=>map.addLayer({id,type:'symbol',source:'poi',minzoom:z,filter:f,layout:{'icon-image':icon('p'),'icon-anchor':'left','icon-offset':[-7,0],'icon-padding':3,'symbol-sort-key':['get','q']}}));
-  for(const p of PIN){const e=document.createElement('button'),s=document.createElement('span'),i=document.createElement('i');e.type='button';e.className='pin';s.className=p[4];s.textContent=p[2];e.append(i,s);e.onclick=()=>map.flyTo({center:[p[0],p[1]],zoom:Math.max(p[5],Math.min(16,map.getZoom())),duration:still?0:1400,essential:true});pins.push({p,e,i,s,c:'',m:new maplibregl.Marker({element:e,anchor:'center'}).setLngLat([p[0],p[1]]).addTo(map)})}
+  for(const p of PIN){const e=document.createElement('button'),s=document.createElement('span'),i=document.createElement('i');e.type='button';e.className='pin';const art=ART[PIN.indexOf(p)];i.style.setProperty('--c',art[0]);i.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+art[1]+'</svg>';s.className=p[4];s.textContent=p[2];e.append(i,s);e.onclick=()=>map.flyTo({center:[p[0],p[1]],zoom:Math.max(p[5],Math.min(16,map.getZoom())),duration:still?0:1400,essential:true});pins.push({p,e,i,s,c:'',m:new maplibregl.Marker({element:e,anchor:'center'}).setLngLat([p[0],p[1]]).addTo(map)})}
   for(const[n,ll,a,b,c]of PLC){const e=document.createElement('div');e.className='plc hid '+c;e.textContent=n;plcs.push({e,ll,a,b,w:0,m:new maplibregl.Marker({element:e,anchor:'center'}).setLngLat(ll).addTo(map)})}
   up=true;paint();restore();
-  map.on('move',()=>{if(performance.now()-dt>140)names();farSoon()});map.on('moveend',()=>{names();near();face();farSoon()});map.on('resize',()=>{if($('view').hidden){home(0);hz=map.getZoom();hc=map.getCenter()}names()});
+  map.on('move',()=>{if(performance.now()-dt>140)names();farSoon()});let mz=0;map.on('moveend',()=>{const z=map.getZoom();if(Math.abs(z-mz)>.05&&Math.min(z,mz)<10.6)want=true;mz=z;names();near();face();farSoon()});map.on('resize',()=>{if($('view').hidden){home(0);hz=map.getZoom();hc=map.getCenter()}names()});
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 map.once('idle',()=>{$('load').hidden=true});setTimeout(()=>{$('load').hidden=true},6000);
   want=true;names();near();face()});
  setTimeout(()=>{if(!up)noMap('The map is slow to load. The rain strips below still work.')},15000)}
 const noMap=s=>{$('load').textContent=s||"The map can't load here. The rain strips below still work.";$('load').hidden=false};
 // place names step aside for the pins and for each other
-let dt=0;function names(){if(!up)return;dt=performance.now();const z=map.getZoom(),R=[],hit=r=>R.some(q=>!(r[2]<q[0]||r[0]>q[2]||r[3]<q[1]||r[1]>q[3]));
- for(const q of pins){const off=z<9.3&&q!==pins[0];q.e.classList.toggle('hid',off);if(off)continue;const o=map.project([q.p[0],q.p[1]]);q.w=q.w||q.s.offsetWidth||90;const x=o.x,y=o.y,k=q.p[4];R.push([x-12,y-12,x+12,y+12],k==='l'?[x+12,y-9,x+14+q.w,y+9]:k==='r'?[x-14-q.w,y-9,x-12,y+9]:k==='d'?[x+10,y,x+12+q.w,y+18]:[x-q.w/2,y+15,x+q.w/2,y+34])}
+let dt=0;function names(){if(!up)return;dt=performance.now();const z=map.getZoom(),R=[];$('map').classList.toggle('air',z<9.7);$('map').classList.toggle('small',z<11.3);const hit=r=>R.some(q=>!(r[2]<q[0]||r[0]>q[2]||r[3]<q[1]||r[1]>q[3]));
+ for(const q of pins){const off=z<9.3&&q!==pins[0];q.e.classList.toggle('hid',off);if(off)continue;const o=map.project([q.p[0],q.p[1]]);q.w=q.w||q.s.offsetWidth||90;const x=o.x,y=o.y,k=q.p[4];R.push([x-16,y-16,x+16,y+16],k==='l'?[x+16,y-9,x+20+q.w,y+9]:k==='r'?[x-20-q.w,y-9,x-16,y+9]:k==='d'?[x+14,y+4,x+18+q.w,y+22]:[x-q.w/2,y+18,x+q.w/2,y+36])}
  for(const p of plcs){let off=z<p.a||z>p.b;if(!off){if(!p.w){p.e.classList.remove('hid');p.w=p.e.offsetWidth||70}const o=map.project(p.ll),r=[o.x-p.w/2-3,o.y-10,o.x+p.w/2+3,o.y+10];off=hit(r);if(!off)R.push(r)}p.e.classList.toggle('hid',off)}}
-function dots(){const n=rainAt(t);for(const q of pins){const r=n?n.p[q.p[3]]:0,c=r>=.1?tint(r):'#fff';if(q.c!==c){q.c=c;q.i.style.background=c;q.e.setAttribute('aria-label',q.p[2]+', '+(r>=.1?NM(r)+(r<1?'':' rain'):'dry'))}}}
+function dots(){const n=rainAt(t);for(const q of pins){const r=n?n.p[q.p[3]]:0,c=r>=.1?tint(r):'#fff';if(q.c!==c){q.c=c;q.i.style.borderColor=c;q.e.setAttribute('aria-label',q.p[2]+', '+(r>=.1?NM(r)+(r<1?'':' rain'):'dry'))}}}
 function pair(q){if(!list.length)return null;let i=list.findIndex(f=>f.ms>q);if(i<0)return[list.at(-1),list.at(-1),0];if(!i)return[list[0],list[0],0];const a=list[i-1],b=list[i];return[a,b,(q-a.ms)/(b.ms-a.ms)]}
 
 // ---------- the clouds at the time shown: the two pictures around it, each moved along with the wind and mixed ----------
@@ -190,13 +201,14 @@ function big(f){const n=im(f,'nc'),c=f.c?im(f,'c'):null;if(!n)return null;const 
  else x.drawImage(n,x0,y0,sw,sh);
  b.f=f;b.k=k;b.use=++uses;f._b=b;return b}
 let uses=0;
-function mix(c,w,h,p,a,b,dx,dy,o){c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,w,h);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';const f=p[2],v=o.still?[0,0]:p[0].v||[0,0],mv=(i,al,s)=>{if(!i||al<=0)return;c.globalAlpha=al;c.drawImage(i,o.x+v[0]*s*dx,o.y-v[1]*s*dy,o.w,o.h)};c.globalCompositeOperation='lighter';if(f>0&&!b)mv(a,1,f);else if(f>0&&!a)mv(b,1,f-1);else{mv(a,1-f,f);mv(b,f,f-1)}c.globalAlpha=1}
+function mix(c,w,h,p,a,b,dx,dy,o){c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,w,h);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';const f=p[2],v=o.still?[0,0]:p[0].v||[0,0],mv=(i,al,s)=>{if(!i||al<=0)return;c.globalAlpha=al;c.drawImage(i,o.x+v[0]*s*dx,o.y-v[1]*s*dy,o.w,o.h)};c.globalCompositeOperation='lighter';if(f>0&&!b)mv(a,1,f);else if(f>0&&!a)mv(b,1,f-1);else{mv(a,1-f,f);mv(b,f,f-1)}c.globalAlpha=1;c.globalCompositeOperation='destination-in';c.drawImage(c.canvas,0,0);c.globalCompositeOperation='source-over';const q=1-ss(9.2,10.5,map.getZoom());if(q>0){c.globalAlpha=q;c.drawImage(c.canvas,0,0);c.globalAlpha=1}}
+const [shd,hx]=mk2(128,140);function shade(c,w,h,d){hx.globalCompositeOperation='source-over';hx.clearRect(0,0,128,140);hx.imageSmoothingQuality='high';hx.drawImage(c.canvas,0,0,128,140);hx.globalCompositeOperation='source-in';hx.fillStyle='#0a1d33';hx.fillRect(0,0,128,140);hx.globalCompositeOperation='destination-out';for(let i=0;i<2;i++)hx.drawImage(c.canvas,-d/w*128,-d*1.25/h*140,128,140);c.globalCompositeOperation='destination-over';c.globalAlpha=dark()?.7:.6;c.drawImage(shd,d,d*1.25,w,h);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
 const show=id=>{const s=map.getSource(id);if(s){s.play();s.pause()}};
 let fw=false;const inside=()=>{const b=map.getBounds();return b.getWest()>XW+.06&&b.getEast()<XE-.06&&b.getSouth()>XB+.06&&b.getNorth()<XN-.06};
-function farDraw(p){mix(fx,FW,FH,p,im(p[0],'c'),p[2]>0?im(p[1],'c'):null,FW/(E-W),FH/(N-B),{x:0,y:0,w:FW,h:FH});fx.globalCompositeOperation='destination-out';const y=FY(XN);fx.drawImage(soft,FX(XW),y,FX(XE)-FX(XW),FY(XB)-y);fx.globalCompositeOperation='source-over';show('far');fw=false}
+function farDraw(p){mix(fx,FW,FH,p,im(p[0],'c'),p[2]>0?im(p[1],'c'):null,FW/(E-W),FH/(N-B),{x:0,y:0,w:FW,h:FH});shade(fx,FW,FH,4);fx.globalCompositeOperation='destination-out';const y=FY(XN);fx.drawImage(soft,FX(XW),y,FX(XE)-FX(XW),FY(XB)-y);fx.globalCompositeOperation='source-over';show('far');fw=false}
 // the wide picture is only drawn while some of it is in view
 function farSoon(){if(fw&&up&&!inside()){const p=pair(t);if(p)farDraw(p)}if(up&&!wl&&!inside())loadWide()}
-function draw(){const p=pair(t);if(!p||!up)return;const a=big(p[0]),b=p[2]>0?big(p[1]):null,dx=NW/(XE-XW),dy=NH/(XN-XB);mix(nx,NW,NH,p,a&&a.cv,b&&b.cv,dx,dy,{x:-M*dx,y:-M*dy,w:(XE-XW+2*M)*dx,h:(XN-XB+2*M)*dy,still:(a&&a.k<2)||(b&&b.k<2)});nx.globalCompositeOperation='destination-in';nx.drawImage(soft,0,0,NW,NH);nx.globalCompositeOperation='source-over';show('wx');fw=true;if(WD&&!inside())farDraw(p);map.triggerRepaint()}
+function draw(){const p=pair(t);if(!p||!up)return;const a=big(p[0]),b=p[2]>0?big(p[1]):null,dx=NW/(XE-XW),dy=NH/(XN-XB);mix(nx,NW,NH,p,a&&a.cv,b&&b.cv,dx,dy,{x:-M*dx,y:-M*dy,w:(XE-XW+2*M)*dx,h:(XN-XB+2*M)*dy,still:(a&&a.k<2)||(b&&b.k<2)});shade(nx,NW,NH,16);nx.globalCompositeOperation='destination-in';nx.drawImage(soft,0,0,NW,NH);nx.globalCompositeOperation='source-over';show('wx');fw=true;if(WD&&!inside())farDraw(p);map.triggerRepaint()}
 function rainAt(q){let b=null,d=9*MIN;for(const v of V){const e=Math.abs(v.ms-q);if(e<d){d=e;b=v}}return b}
 
 const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
@@ -228,7 +240,7 @@ $('play').onclick=()=>play(!playing);
 $('view').onclick=()=>home(1);
 async function loadWide(){if(!wl||wl==='old'){wl=true;try{const a=await get('wide.json');WD=new Map(a.map(f=>[f.t,f]));join()}catch(e){wl=false}}}
 function join(){if(WD)for(const f of list){const x=WD.get(f.t);if(x){f.c=x.c;im(f,'c')}}want=true}
-const pics=a=>a.map(f=>({...f,ms:Date.parse(f.t)}));const LIVE='https://raw.githubusercontent.com/bobbychen2000/Calc/clouds-data/',MOVES=['sat.json','fc.json','wide.json','meta.json'];
+const pics=a=>a.map(f=>({...f,ms:Date.parse(f.t)}));const LIVE='https://raw.githubusercontent.com/bobbychen2000/Calc/clouds-data/',MOVES=['sat.json','fc.json','wide.json','meta.json']
 async function get(u,o){if(MOVES.includes(u))try{const r=await fetch(LIVE+u+'?m='+Math.floor(Date.now()/MIN),o);if(r.ok)return await r.json()}catch(e){}const r=await fetch(u,o);if(!r.ok)throw Error(u);return r.json()}
 async function load(first){const o=first?undefined:{cache:'no-cache'},[a,b]=await Promise.allSettled([get('sat.json',o),get('fc.json',o)]);if(a.status==='fulfilled')sat=pics(a.value);if(b.status==='fulfilled')fc=pics(b.value);if(!sat.length&&!fc.length)throw Error('none');setData(first);ready=true;restore()}
 // a fresh set of pictures reloads the page: keep the view, and the time if a later one was picked
@@ -240,23 +252,23 @@ const check=async()=>{if(document.hidden)return;try{const m=await get('meta.json
 const SRC=['https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js','https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js'];
 (function lib(i){if(window.maplibregl){initMap();return}if(i>=SRC.length){noMap();return}const s=document.createElement('script');s.src=SRC[i];s.onload=initMap;s.onerror=()=>lib(i+1);document.head.append(s)})(0);
 // ---------- my location: stays in this browser, it is never sent or saved ----------
-{let id=null,me=null,mk=null,follow=false,asked=0;const b=$('loc'),say=s=>{$('locmsg').textContent=s||'';$('locmsg').hidden=!s};
- const face2=()=>{b.setAttribute('aria-pressed',String(id!==null&&follow));b.textContent=id!==null&&!me?'Finding you':'My location'};
- const ring=()=>{if(!mk||!me)return;const px=156543.03392*Math.cos(me.lat*Math.PI/180)/2**(map.getZoom()+1),d=2*me.acc/px,r=mk.getElement().firstChild;r.style.width=r.style.height=d+'px';r.hidden=d<26;mk.getElement().classList.toggle('old',Date.now()-me.at>45e3)};
- const inMap=()=>me.lon>W+.3&&me.lon<E-.3&&me.lat>B+.3&&me.lat<N-.3;
- const go=first=>map.easeTo({center:[me.lon,me.lat],zoom:first?Math.max(15.5,map.getZoom()):map.getZoom(),duration:still?0:first?1200:500,essential:true});
+{let id=null,me=null,mk=null,follow=false,asked=0;const b=$('loc'),say=s=>{$('locmsg').textContent=s||'';$('locmsg').hidden=!s}
+ const face2=()=>{b.setAttribute('aria-pressed',String(id!==null&&follow));b.lastChild.textContent=id!==null&&!me?'Finding you':'My location'}
+ const ring=()=>{if(!mk||!me)return;const px=156543.03392*Math.cos(me.lat*Math.PI/180)/2**(map.getZoom()+1),d=2*me.acc/px,r=mk.getElement().firstChild;r.style.width=r.style.height=d+'px';r.hidden=d<26;mk.getElement().classList.toggle('old',Date.now()-me.at>45e3)}
+ const inMap=()=>me.lon>W+.3&&me.lon<E-.3&&me.lat>B+.3&&me.lat<N-.3
+ const go=first=>map.easeTo({center:[me.lon,me.lat],zoom:first?Math.max(15.5,map.getZoom()):map.getZoom(),duration:still?0:first?1200:500,essential:true})
  const got=p=>{const first=!me,c=p.coords;me={lon:c.longitude,lat:c.latitude,acc:c.accuracy,at:Date.now()};if(!up){face2();setTimeout(()=>{if(id!==null)got(p)},500);return}
   if(!mk){const e=document.createElement('div');e.className='me';e.setAttribute('role','img');e.setAttribute('aria-label','Your position');e.append(document.createElement('b'),document.createElement('i'));mk=new maplibregl.Marker({element:e,anchor:'center'}).setLngLat([me.lon,me.lat]).addTo(map);map.on('zoom',ring);map.on('dragstart',()=>{follow=false;face2()})}
-  mk.setLngLat([me.lon,me.lat]);ring();if(!inMap()){follow=false;say('You are outside the area this map covers.')}else{say(me.acc>300?`Only a rough position so far, within about ${Math.round(me.acc/100)*100} meters. If it stays rough, turn on Precise Location for Safari Websites in Settings, Privacy & Security, Location Services.`:'');if(follow)go(first||asked)}asked=0;face2()};
- const bad=e=>{if(e.code===1){stop();say('Location is off for this page. On iPhone: Settings, Privacy & Security, Location Services, Safari Websites, choose While Using, then reload this page and tap My location again.')}else if(!me)say('No position yet. Still trying.')};
- const watch=()=>{if(id===null)id=navigator.geolocation.watchPosition(got,bad,{enableHighAccuracy:true,maximumAge:5000,timeout:20000})};
- const stop=()=>{if(id!==null)navigator.geolocation.clearWatch(id);id=null;follow=false;face2()};
- b.onclick=()=>{if(!navigator.geolocation){say('This browser does not offer location.');return}follow=true;asked=1;if(id===null)watch();else if(me&&up){if(inMap())go(true);else{follow=false;say('You are outside the area this map covers.')}}face2()};
+  mk.setLngLat([me.lon,me.lat]);ring();if(!inMap()){follow=false;say('You are outside the area this map covers.')}else{say(me.acc>300?`Only a rough position so far, within about ${Math.round(me.acc/100)*100} meters. If it stays rough, turn on Precise Location for Safari Websites in Settings, Privacy & Security, Location Services.`:'');if(follow)go(first||asked)}asked=0;face2()}
+ const bad=e=>{if(e.code===1){stop();say('Location is off for this page. On iPhone: Settings, Privacy & Security, Location Services, Safari Websites, choose While Using, then reload this page and tap My location again.')}else if(!me)say('No position yet. Still trying.')}
+ const watch=()=>{if(id===null)id=navigator.geolocation.watchPosition(got,bad,{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
+ const stop=()=>{if(id!==null)navigator.geolocation.clearWatch(id);id=null;follow=false;face2()}
+ b.onclick=()=>{if(!navigator.geolocation){say('This browser does not offer location.');return}follow=true;asked=1;if(id===null)watch();else if(me&&up){if(inMap())go(true);else{follow=false;say('You are outside the area this map covers.')}}face2()}
  // iPhones pause the position while the page is hidden: start it again on return
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&id!==null){navigator.geolocation.clearWatch(id);id=null;watch()}});setInterval(ring,15e3);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&id!==null){navigator.geolocation.clearWatch(id);id=null;watch()}});setInterval(ring,15e3)
  // opened with #me: start at once
  if(location.hash==='#me')b.click()}
-requestAnimationFrame(tick);
+requestAnimationFrame(tick)
 if(globalThis.__test)globalThis.__s={map:()=>map,set(q){play(false);t=q;draw();words()},get:()=>({lo,hi,t,V,list,on:tiles}),near,wx,far};
 }
 </script></body></html>
