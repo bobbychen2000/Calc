@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Clouds around Disney</title>
-<meta name="claude:search" content="A phone-first weather map of the area around Walt Disney World. See-through satellite clouds, with rain in rainbow colors, move over a detailed street map with lakes, woods, street names, buildings and trees, that pans and zooms smoothly. One time slider runs from the last hour of real pictures to 6 PM, with a rain strip for each place, and a button that shows your own position.">
+<meta name="claude:search" content="A phone-first weather map of the area around Walt Disney World. See-through satellite clouds, with rain in rainbow colors, move over a detailed street map with lakes, woods, street names, buildings and trees, that pans and zooms smoothly. One time slider runs from the last hour of real pictures to 12 hours ahead, with a rain strip for each place, and a button that shows your own position.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,7 +51,6 @@ p{margin:0}
 .row canvas{display:block;width:100%;height:18px;border-radius:4px;background:var(--bar)}
 #ticks{position:absolute;left:var(--col);right:0;top:-18px;height:18px;pointer-events:none}
 #ticks span{position:absolute;transform:translateX(-50%);font-size:13px;line-height:16px;color:var(--mut);white-space:nowrap}
-#ticks span.r{transform:translateX(-100%)}
 #cur{position:absolute;top:-2px;bottom:0;left:var(--col);width:0;pointer-events:none}
 #cur i{position:absolute;top:0;bottom:0;left:-1.5px;width:3px;border-radius:2px;background:var(--pink)}
 #key{display:grid;grid-template-columns:var(--col) 1fr;align-items:center;margin-top:12px;font-size:13px;color:var(--mut)}
@@ -89,7 +88,7 @@ p{margin:0}
 </div>
 <script>
 {
-const $=i=>document.getElementById(i),MIN=6e4,END=Date.parse('2026-12-24T23:00Z'),W=-83.4,E=-79.4,B=26.6,N=30.2,XW=-81.80,XE=-81.24,XB=28.12,XN=28.66,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=i=>document.getElementById(i),MIN=6e4,W=-83.4,E=-79.4,B=26.6,N=30.2,XW=-81.80,XE=-81.24,XB=28.12,XN=28.66,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hm=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'});
 const ROW=['Magic Kingdom','Target','YH Seafood','Bakery 1908','EPCOT','Hollywood St.','Animal Kingdom'],SAY=['Magic Kingdom','Target','YH Seafood','Bakery 1908','EPCOT','Hollywood Studios','Animal Kingdom'];
 
@@ -105,7 +104,7 @@ const tint=r=>{const l=Math.log(Math.max(.02,r));let i=1;while(i<7&&RK[i]<l)i++;
 
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 
-let sat=[],fc=[],list=[],V=[],t=0,lo=0,hi=1,playing=false,last=0,hold=0,WD=null,wl=false,want=true,ready=false,stamp='',map=null,up=false;
+let sat=[],fc=[],list=[],V=[],t=0,lo=0,hi=1,playing=false,last=0,hold=0,WD=null,wl=false,want=true,ready=false,own=false,ahead=false,marked='',stamp='',map=null,up=false;
 const im=(f,k)=>{const q='_'+k;if(!f[k])return null;if(!f[q]){f[q]=new Image();f[q].onload=()=>{want=true};f[q].src='data:image/webp;base64,'+f[k]}return f[q].complete&&f[q].naturalWidth?f[q]:null};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:w<200})]};
 
@@ -218,29 +217,37 @@ function draw(){const p=pair(t);if(!p||!up)return;tz=thick(map.getZoom());const 
 function rainAt(q){let b=null,d=9*MIN;for(const v of V){const e=Math.abs(v.ms-q);if(e<d){d=e;b=v}}return b}
 
 const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
-function words(){if(!list.length)return;const n=sat.length?sat.at(-1).ms:0,real=t<=n+MIN,ago=Math.max(0,Math.round((Date.now()-t)/MIN)),dur=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`;dots();$('hh').textContent=hm(t);const k=$('kind'),ah=Math.round((t-Date.now())/MIN);k.textContent=real?`Real picture, ${dur(ago)} ago`:ah>0?`Forecast, in ${dur(ah)}`:'Forecast';
+function words(){if(!list.length)return;const n=sat.length?sat.at(-1).ms:0,real=t<=n+MIN,ago=Math.max(0,Math.round((Date.now()-t)/MIN)),dur=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`;dots();$('hh').textContent=hm(t);const k=$('kind'),ah=Math.round((t-Date.now())/MIN);const age=Math.round((Date.now()-n)/MIN);k.textContent=real?`Real picture, ${dur(ago)} ago`:n&&(age>100||ah<-10)?`Forecast, made ${dur(age)} ago`:ah>2?`Forecast, in ${dur(ah)}`:ah>-3?'Forecast for now':'Forecast';
  const s=$('time');s.value=Math.round((t-lo)/MIN);s.setAttribute('aria-valuetext',hm(t));$('cur').style.left=`calc(var(--col) + (100% - var(--col))*${(t-lo)/(hi-lo||1)})`;
- const nw=$('ticks').firstChild;if(n&&nw)nw.textContent=Date.now()-n<35*MIN?'now':hm(n).slice(0,-3);const v=rainAt(t);let x='';if(v){const g={};v.p.forEach((r,i)=>{if(r>=.1)(g[NM(r)]??=[]).push(SAY[i])});const o=['very heavy','heavy','moderate','light','drizzle'].filter(q=>g[q]),cl=v.q.map((r,i)=>r>=1?SAY[i]:0).filter(Boolean),all=v.p.every(r=>r>=.1);
+ marks();const v=rainAt(t);let x='';if(v){const g={};v.p.forEach((r,i)=>{if(r>=.1)(g[NM(r)]??=[]).push(SAY[i])});const o=['very heavy','heavy','moderate','light','drizzle'].filter(q=>g[q]),cl=v.q.map((r,i)=>r>=1?SAY[i]:0).filter(Boolean),all=v.p.every(r=>r>=.1);
   x=o.length?o.map(q=>`${q==='drizzle'?'Drizzle':q[0].toUpperCase()+q.slice(1)+' rain'} at ${all&&o.length===1?'every pin':and(g[q])}.`).slice(0,2).join(' '):cl.length?`Dry at every pin, with rain within 3 miles of ${cl.length>3?'most of them':and(cl)}.`:'Dry at every pin.'}$('say').textContent=x}
 function strips(){V=sat.filter(f=>f.p).map(f=>({ms:f.ms,p:f.p,q:f.q}));for(const f of fc)f.p.forEach((p,i)=>V.push({ms:f.ms+i*5*MIN,p,q:f.q[i]}));const dp=Math.min(3,devicePixelRatio||1),cr=getComputedStyle($('rows')),n=sat.length?sat.at(-1).ms:0;
  ROW.forEach((r,i)=>{const c=$('r'+i),w=c.width=Math.round(c.clientWidth*dp)||300,h=c.height=Math.round(18*dp),x=c.getContext('2d'),u=q=>(q-lo)/(hi-lo)*w;x.clearRect(0,0,w,h);for(let q=lo;q<hi;q+=5*MIN){const v=rainAt(q+2.5*MIN);if(!v)continue;const a=u(q),b=u(Math.min(hi,q+5*MIN));if(v.p[i]>=.1){x.fillStyle=tint(v.p[i]);x.fillRect(a,0,b-a+.6,h)}else if(v.q[i]>=.6){x.fillStyle=tint(v.q[i]);x.globalAlpha=.38;x.fillRect(a,h*.72,b-a+.6,h*.28);x.globalAlpha=1}}
   if(n>lo){x.fillStyle=cr.color;x.globalAlpha=.55;x.fillRect(u(n)-dp*.75,0,dp*1.5,h);x.globalAlpha=1}c.setAttribute('aria-label',r)});
- const k=$('ticks');k.textContent='';const add=(q,s,c)=>{const e=document.createElement('span');e.textContent=s;e.className=c||'';e.style.left=(q-lo)/(hi-lo)*100+'%';k.append(e)};if(n)add(n,'now');const hr=Math.ceil((n+50*MIN)/36e5)*36e5,span=(hi-n)/36e5,step=span>4.1?2:1;const H=new Set;for(let q=hi;q>n+45*MIN;q-=step*36e5)H.add(q);for(const q of H)add(q,hm(q).replace(':00',''),q===hi?'r':'')}
+ marked='';marks()}
+// the hours under the strips and where now is; a name that would touch another one is left out
+function marks(){const k=$('ticks'),w=k.clientWidth,d=Date.now(),id=[lo,hi,w,Math.round(d/MIN)].join();if(!w||marked===id)return;marked=id;k.textContent='';const H=36e5,step=hi-lo>9*H?3:hi-lo>5*H?2:1,at=[],add=(q,s)=>{const x=Math.min(w-19,(q-lo)/(hi-lo)*w);if(at.some(o=>Math.abs(o-x)<43))return;at.push(x);const e=document.createElement('span');e.textContent=s;e.style.left=x+'px';k.append(e)};
+ if(d>=lo&&d<=hi)add(d,'now');for(let q=Math.ceil(lo/H)*H;q<=hi;q+=H)if(+new Date(q).toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hourCycle:'h23'})%step===0)add(q,hm(q).replace(':00',''))}
 
-let was=0;function setData(first){const n=sat.length?sat.at(-1).ms:0;list=sat.concat(fc.filter(f=>f.ms>n)).sort((a,b)=>a.ms-b.ms);if(!list.length)return;const at=first||(t>was-5*MIN||t<n-60*MIN)&&t<=Math.max(n,was+2*MIN)&&!playing;was=n;lo=Math.max(list[0].ms,n-60*MIN);hi=Math.max(n,Math.min(END,list.at(-1).ms));if(hi-lo<MIN)hi=lo+MIN;const s=$('time');s.max=Math.round((hi-lo)/MIN);if(at)t=n||lo;t=Math.min(hi,Math.max(lo,t));for(const f of list)im(f,'nc');strips();note();join()}
-function note(){const r=fc[0]&&fc[0].run;$('note').textContent=`Left of the line on the strips is real: satellite clouds, colored by the rain radar. The first hour after it is the radar moved along at its own speed, then it's one NOAA forecast model${r?` (started ${hm(Date.parse(r))})`:''}, so later showers can be off by miles or by an hour. A thin pale mark is rain within 3 miles. The finest detail of forecast clouds is drawn, not forecast. New pictures come about every 15 minutes until 6 PM. Pinch to zoom, or tap a pin to go there.`}
-function play(p){playing=p;$('pp').setAttribute('d',p?'M5 3h5v18H5zM14 3h5v18h-5z':'M6 3l15 9-15 9z');$('pl').textContent=p?'Pause':'Play';if(p&&t>=hi-MIN)t=lo;last=0;hold=0;want=true}
+// what you see first: the newest real picture while it is fresh, then the forecast for the time on the clock
+const atNow=()=>{const n=sat.length?sat.at(-1).ms:lo,d=Date.now();return Math.min(hi,d-n<25*MIN?n:d)},
+// a time someone picked stays, unless it lies at now (within a finger's width) or was ahead and has gone by since
+ picked=()=>{const a=atNow(),d=Math.min(hi,Date.now()),g=Math.max(6*MIN,(hi-lo)/($('ticks').clientWidth||250)*10);own=t<Math.min(a,d)-g||t>Math.max(a,d)+g;ahead=t>Date.now()},
+ follow=()=>{if(playing||!list.length)return;if(own&&ahead&&t<Date.now()-6*MIN)own=false;if(!own)t=atNow();want=true};
+function setData(){if(sat.length&&fc.length&&fc[0].ms-sat.at(-1).ms>90*MIN)sat=[];const n=sat.length?sat.at(-1).ms:0;list=sat.concat(fc.filter(f=>f.ms>n)).sort((a,b)=>a.ms-b.ms);if(!list.length)return;lo=Math.max(list[0].ms,n-60*MIN);hi=Math.max(n,list.at(-1).ms);if(hi-lo<MIN)hi=lo+MIN;const s=$('time');s.max=Math.round((hi-lo)/MIN);if(t<lo||t>hi)own=false;follow();t=Math.min(hi,Math.max(lo,t));for(const f of list)im(f,'nc');strips();note();join()}
+function note(){const r=fc[0]&&fc[0].run;$('note').textContent=`Left of the line on the strips is real: satellite clouds, colored by the rain radar. The first hour or so after it is the radar moved along at its own speed, then it's one NOAA forecast model${r?` (started ${hm(Date.parse(r))})`:''}, so later showers can be off by miles or by an hour. A thin pale mark is rain within 3 miles. The finest detail of forecast clouds is drawn, not forecast. New pictures come about once an hour, through December 31, 2026. Pinch to zoom, or tap a pin to go there.`}
+function play(p){playing=p;own=true;if(!p&&list.length)picked();$('pp').setAttribute('d',p?'M5 3h5v18H5zM14 3h5v18h-5z':'M6 3l15 9-15 9z');$('pl').textContent=p?'Pause':'Play';if(p&&t>=hi-MIN)t=lo;last=0;hold=0;want=true}
 
 let said=0,odd=false;function tick(n){requestAnimationFrame(tick);if(playing&&(odd=!odd))return;const g=last?Math.min(80,n-last):0;last=n;
- if(playing&&ready){if(hold>0){hold-=g;if(hold<=0)t=t>=hi?lo:t}else{t+=g*MIN*.02;if(t>=hi){t=hi;hold=1400}want=true}}
+ if(playing&&ready){if(hold>0){hold-=g;if(hold<=0)t=t>=hi?lo:t}else{t+=g*Math.max(MIN*.02,(hi-lo)/28e3);if(t>=hi){t=hi;hold=1400}want=true}}
  if(want){want=false;draw();if(n-said>80||!playing){said=n;words()}}}
 ROW.forEach((r,i)=>{const e=document.createElement('div');e.className='row';const s=document.createElement('span'),c=document.createElement('canvas');s.textContent=r;c.id='r'+i;c.setAttribute('role','img');e.append(s,c);$('rows').append(e)});
 $('ramp').style.background=`linear-gradient(90deg,${[.2,.6,1.2,2.5,5,12,30,60].map(tint)})`;
 
 new ResizeObserver(()=>{if(list.length)strips();want=true}).observe($('rows'));
-$('time').oninput=e=>{play(false);t=lo+e.target.value*MIN;want=true};
-let held=0;const scrub=e=>{const b=$('ticks').getBoundingClientRect();if(e.type==='pointerdown'&&e.clientX<b.left-6)return false;t=Math.min(hi,Math.max(lo,lo+(e.clientX-b.left)/b.width*(hi-lo)));want=true;return true};let sc=false;
-$('rows').onpointerdown=e=>{held=t;if(scrub(e)){sc=true;play(false)}};addEventListener('pointermove',e=>{if(sc)scrub(e)});addEventListener('pointerup',()=>{sc=false});addEventListener('pointercancel',()=>{if(sc){sc=false;t=held;want=true}});
+$('time').oninput=e=>{play(false);t=lo+e.target.value*MIN;picked();want=true};
+let held=0;const scrub=e=>{const b=$('ticks').getBoundingClientRect();if(e.type==='pointerdown'&&e.clientX<b.left-6)return false;t=Math.min(hi,Math.max(lo,lo+(e.clientX-b.left)/b.width*(hi-lo)));picked();want=true;return true};let sc=false;
+$('rows').onpointerdown=e=>{held=t;if(scrub(e)){sc=true;play(false)}};addEventListener('pointermove',e=>{if(sc)scrub(e)});addEventListener('pointerup',()=>{sc=false});addEventListener('pointercancel',()=>{if(sc){sc=false;t=held;picked();want=true}});
 $('play').onclick=()=>play(!playing);
 
 $('view').onclick=()=>{if(location.hash==='#me')history.replaceState(null,'',location.pathname);home(1)};
@@ -256,13 +263,13 @@ const fits=(m,a,b)=>{if(!a.length||!b.length)return false;const n=Date.parse(a.a
 // a later refresh counts only if both files came, are from the same run and are not older than what is shown
 async function load(first,m){const o=first?undefined:{cache:'no-cache'},[a,b]=await Promise.allSettled([get('sat.json',o),get('fc.json',o)]);
  if(!first&&ready){if(a.status!=='fulfilled'||b.status!=='fulfilled'||Date.parse(a.value.at(-1).t)<(sat.length?sat.at(-1).ms:0)||!fits(m,a.value,b.value)&&(late[0]!==m.at&&(late=[m.at,Date.now()]),Date.now()-late[1]<7*MIN))throw Error('part');late=[];old=false;if(WD){wl='old';const w=loadWide();if(up&&!inside())await Promise.race([w,new Promise(r=>setTimeout(r,15e3))])}}
- if(a.status==='fulfilled')sat=pics(a.value);if(b.status==='fulfilled')fc=pics(b.value);if(!sat.length&&!fc.length)throw Error('none');setData(first);ready=true;restore()}
+ if(a.status==='fulfilled')sat=pics(a.value);if(b.status==='fulfilled')fc=pics(b.value);if(!sat.length&&!fc.length)throw Error('none');setData();ready=true;restore()}
 // a fresh set of pictures reloads the page: keep the view, and the time if a later one was picked
 const hot=self.claude&&self.claude.hot;let kept=null;
-function restore(){const s=kept;if(!s||!up||!ready)return;kept=null;if(Array.isArray(s.view)&&s.view.length===3&&s.view.every(Number.isFinite)&&!(s.keep&&steer==='home')){if(!s.keep)steerTo('you');map.jumpTo({center:[s.view[0],s.view[1]],zoom:s.view[2]})}if(s.t>t&&s.t<=hi)t=s.t;want=true;near();names();face()}
-try{hot&&hot.snapshot&&hot.snapshot(()=>({view:up&&steer!=='home'?[map.getCenter().lng,map.getCenter().lat,map.getZoom()]:0,t:sat.length&&t>sat.at(-1).ms+10*MIN?t:0}));if(hot&&hot.ready)hot.ready(d=>{if(d&&'view'in d){kept=d;restore()}})}catch(e){}
+function restore(){const s=kept;if(!s||!up||!ready)return;kept=null;if(Array.isArray(s.view)&&s.view.length===3&&s.view.every(Number.isFinite)&&!(s.keep&&steer==='home')){if(!s.keep)steerTo('you');map.jumpTo({center:[s.view[0],s.view[1]],zoom:s.view[2]})}if(s.t>=lo&&s.t<=hi){t=s.t;own=true}want=true;near();names();face()}
+try{hot&&hot.snapshot&&hot.snapshot(()=>({view:up&&steer!=='home'?[map.getCenter().lng,map.getCenter().lat,map.getZoom()]:0,t:own?t:0}));if(hot&&hot.ready)hot.ready(d=>{if(d&&'view'in d){kept=d;restore()}})}catch(e){}
 (async()=>{const M=get('meta.json').catch(()=>null);try{await load(true)}catch(e){$('say').textContent="The rain pictures didn't load yet. Trying again."}const m=await M;busy=0;if(m&&ready&&!old&&fits(m,sat,fc))stamp=m.at;else setTimeout(check,8e3);const w=()=>{if(up&&map.loaded()||performance.now()>3e4)loadWide();else setTimeout(w,500)};w()})();
-let good=0;const check=async()=>{if(document.hidden||Date.now()-busy<6e4)return;const q=busy=Date.now();try{const m=await get('meta.json',{cache:'no-store'});if(m.at!==stamp){await load(false,m);stamp=old?'':m.at}else if((WD||!wl||Date.now()>wt+12e4)&&list.some(f=>!f.c)){wl='old';loadWide()}good=Date.now()}catch(e){}if(busy===q)busy=0};setInterval(check,12e4);addEventListener('online',check);document.addEventListener('visibilitychange',()=>{check();if(!document.hidden)setTimeout(()=>{if(Date.now()-good>3e4)check()},8e3)});setInterval(()=>{if(!playing)want=true},3e4);
+let good=0;const check=async()=>{if(document.hidden||Date.now()-busy<6e4)return;const q=busy=Date.now();try{const m=await get('meta.json',{cache:'no-store'});if(m.at!==stamp){await load(false,m);stamp=old?'':m.at}else if((WD||!wl||Date.now()>wt+12e4)&&list.some(f=>!f.c)){wl='old';loadWide()}good=Date.now()}catch(e){}if(busy===q)busy=0};setInterval(check,12e4);addEventListener('online',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)follow();check();if(!document.hidden)setTimeout(()=>{if(Date.now()-good>3e4)check()},8e3)});setInterval(follow,3e4);
 const SRC=['maplibre-gl.js','https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js','https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js'];
 (function lib(i){if(window.maplibregl){initMap();return}if(i>=SRC.length){noMap();return}const s=document.createElement('script');let k=0,gone=false;const next=()=>{clearTimeout(k);if(!gone){gone=true;lib(i+1)}};s.src=SRC[i];s.onload=()=>{clearTimeout(k);initMap()};s.onerror=next;if(i<SRC.length-1)k=setTimeout(next,15e3);document.head.append(s)})(0);
 // ---------- my location: stays in this browser, it is never sent or saved ----------
