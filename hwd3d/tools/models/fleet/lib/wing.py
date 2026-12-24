@@ -266,25 +266,38 @@ def _above(surf, w, ss, fs, F, tf, Q, tq, h1, h2, n=33):
     v = np.linspace(0, 1, 15)[1:-1]
     a, b, c, d = ((1 - v) ** 3, 3 * (1 - v) ** 2 * v, 3 * (1 - v) * v * v, v ** 3)
     B = sum(p[:, None, :] * q[None, :, None] for p, q in ((F, a), (F + tf * h1, b), (Q + tq * h2, c), (Q, d)))
-    i = np.argmin(np.linalg.norm(B[:, :, None] - K[:, None], axis=3), 2)
-    j = np.arange(len(w))[:, None]
-    return np.sum((B - K[j, i]) * N[j, i], 2).min(1)
+    best, out, i = np.full(B.shape[:2], np.inf), np.zeros(B.shape[:2]), np.arange(len(w))
+    for o in (0, -1, 1, -2, 2, -4, 4, -6, 6):                                                 # the nearest point of the skin may lie at a neighbouring w (round the leading edge)
+        r = np.clip(i + o, 0, len(w) - 1)
+        D = np.linalg.norm(B[:, :, None] - K[r][:, None], axis=3)
+        q = np.argmin(D, 2)
+        e = np.take_along_axis(D, q[:, :, None], 2)[:, :, 0]
+        out = np.where(e < best, np.sum((B - K[r[:, None], q]) * N[r[:, None], q], 2), out)
+        best = np.minimum(best, e)
+    return out.min(1)
 
 
 def _shorter(surf, w, ss, fs, F, tf, Q, tq, S, k):
     """Where the two skins meet at a flat angle, or the surface's own skin is hollow between corner and foot (a planform that dives into the body at the root), a fairing with handles as long as
     surf.Fillet makes them runs under that skin, and the facets of the skin make its edge: a wavy line.  Shorter handles lift it out; both edges stay where they are and tangent to the skins.
-    -> share of _handles() for every w, an even line, or None when nothing lies more than 0.5 mm under the skin (the fairing then stays as it is, to the last bit)"""
+    -> (share of _handles(), weight 0..1 of that cure) for every w, both even lines, or None when nothing lies more than 0.5 mm under the skin (the fairing then stays as it is, to the last bit)"""
+    near = lambda f, v: f(np.stack([v[np.clip(np.arange(len(v)) + i, 0, len(v) - 1)] for i in range(-4, 5)]), 0)
     L = np.linalg.norm(Q - F, axis=1)[:, None]
-    if not (_above(surf, w, ss, fs, F, tf, Q, tq, k[0] * L, k[1] * L)[w * w < 0.97] < -5e-4).any():            # (at the trailing edge the fan takes over)
+    deep = _above(surf, w, ss, fs, F, tf, Q, tq, k[0] * L, k[1] * L)
+    if not (deep[w * w < 0.97] < -5e-4).any():                                                # (at the trailing edge the fan takes over)
         return None
     h1, h2 = _handles(F, Q, S, k)
-    q, ok = np.full(len(w), 0.2), np.ones(len(w), bool)
-    for v in np.linspace(0.2, 1.0, 33):
+    q, ok = np.zeros(len(w)), np.ones(len(w), bool)
+    for v in np.linspace(0.4, 1.0, 25):
         ok &= _above(surf, w, ss, fs, F, tf, Q, tq, v * h1, v * h2) > -1e-4
         q[ok] = v
-    q = np.min(np.stack([q[np.clip(np.arange(len(q)) + i, 0, len(q) - 1)] for i in range(-4, 5)]), 0)
-    return np.maximum(1 - 1.15 * (1 - _smooth(q, 10)), 0.2)
+    by = np.zeros(len(w))
+    for run in np.split(np.arange(len(w)), np.nonzero(np.diff((deep < -3e-4).astype(int)))[0] + 1):
+        if deep[run[0]] < -3e-4 and (q[run] > 0)[w[run] ** 2 < 0.95].all():                   # what handles of 0.4 do not lift out (the edge of a sharp nose) stays as it is
+            by[run] = 1.0
+    if not by.any():
+        return None
+    return np.maximum(1 - 1.15 * (1 - _smooth(near(np.min, np.maximum(q, 0.4)), 10)), 0.4), _smooth(near(np.max, by), 10)
 
 
 def junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34, k=(0.60, 0.50), steps=12, rows=None, cut_off=False, lift=0.0005, clear=False, fade=0.0):
@@ -387,11 +400,11 @@ def junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34
             Q = Q - (implicit(Q) / np.maximum(np.sum(g * g, 1), 1e-9))[:, None] * g
         Q[-1], d[-1] = Q[0], d[0]
     n = len(w_)
-    q = _shorter(surf, w_, ss, fs[:n], F[:n], tf[:n], Q[:n], -d[:n], S[:n], k) if clear and not blunt else None
-    if q is not None:                                                     # the handles of the contour in shares of the distance between the edges; behind the trailing edge as ever
-        L, own = np.linalg.norm(Q - F, axis=1)[:, None], np.zeros((len(F), 1))
-        own[:n, 0] = np.clip((1 - x) / 0.05, 0, 1) if closed else 1.0
-        q = np.r_[q, np.ones(len(F) - n)][:, None]
+    flat = _shorter(surf, w_, ss, fs[:n], F[:n], tf[:n], Q[:n], -d[:n], S[:n], k) if clear and not blunt else None
+    if flat is not None:                                                  # the handles of the contour in shares of the distance between the edges; behind the trailing edge as ever
+        L, own, (q, by) = np.linalg.norm(Q - F, axis=1)[:, None], np.zeros((len(F), 1)), flat
+        own[:n, 0] = by * np.clip((1 - x) / 0.05, 0, 1) if closed else by
+        q, flat = np.r_[q, np.ones(len(F) - n)][:, None], by > 0.02
         k = [v + own * (q * h / np.maximum(L, 1e-9) - v) for h, v in zip(_handles(F, Q, S, k), k)]
     fl = Fillet(F, tf, Q, -d, k[0], k[1])
     j = int(np.argmin(np.abs(w_ - 0.55))) if (w_ > 0.3).any() else len(w_) // 2
@@ -411,7 +424,7 @@ def junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34
         for i, c in ((0, S[0]), (-1, S[-1])):
             ring = np.vstack([V[i], c[None]])
             mesh = Mesh.merge([mesh, planar_cap(ring, (1.0, 0.0, 0.0))])
-    return mesh, {"w": w_, "s": ss, "foot_s": fs[:len(w_)], "closed": closed, "hit": hit, "surf": fl.surf, "top": Q, "foot": F, "flat": None if q is None else q[:n, 0] < 0.98}
+    return mesh, {"w": w_, "s": ss, "foot_s": fs[:len(w_)], "closed": closed, "hit": hit, "surf": fl.surf, "top": Q, "foot": F, "flat": flat}
 
 
 # ------------------------------------------------------------------------------------------------ loops in chord units
@@ -1014,7 +1027,8 @@ class Wing:
         return self._fair_bag
 
     def _refair(self):
-        """The root fairing for the cut-outs known so far: where a surface is hinged right up to the root (c0 = the first station) it covers the fixed part of the chord and ends in a wall at the lips."""
+        """The root fairing for the cut-outs known so far: where a surface is hinged right up to the root (c0 = the first station) it covers the fixed part of the chord and runs out
+        toward the lips, over four times its width: at full size its end is a wall 2 cm high that faces aft, a dark hook from behind."""
         if self._fair_args is None:
             return
         foot, height, tail, material, steps = self._fair_args

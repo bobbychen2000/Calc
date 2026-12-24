@@ -1,5 +1,5 @@
 """Livery layouts of the G-IV: own designs of this project [inf: design values], pure data in the form of lib/livery.py; no factory scheme, operator livery, lettering or number.
-Level axes of params.py: side curves (x, z) from nose to tail, plan curves (x, |y|) from front to rear.  Bands that meet overlap by 10 mm (no hairline of the base colour)."""
+Level axes of params.py: side curves (x, z) from nose to tail, plan curves (x, |y|) from front to rear.  Where two bands meet the lower one runs on under the upper one (no hairline of the base colour)."""
 from lib.livery import Curve, Layer, Layout, Zone
 
 side = lambda *p, smooth=True: Curve.line(p, smooth)
@@ -19,11 +19,11 @@ LAYOUTS = {
     "crest": Layout(
         note="colour below a line that starts at the point of the nose, stays low along the cabin and rises over the wing into the foot of the fin; a broad ribbon and a fine line on it",
         side=Zone([side((-0.5, 0.560), (0.0, 0.565), (3.0, 0.600), (7.0, 0.640), (11.0, 0.760), (15.0, 1.090), (19.0, 1.720), (22.5, 2.560), (26.0, 3.600))],
-                  [Layer("lower", 0, hi=0), Layer("ribbon", 0, lo=-0.010, hi=0.100), Layer("pin", 0, lo=0.140, hi=0.165)]),
+                  [Layer("lower", 0, hi=0.050), Layer("ribbon", 0, lo=-0.010, hi=0.100), Layer("pin", 0, lo=0.140, hi=0.165)]),
         plan=Zone([TIP, ROOT], [Layer("upper", 1, lo=0), Layer("pin", 1, lo=-0.080, hi=-0.050), Layer("tip", 0, lo=0)], base="lower")),
     "arc": Layout(
         note="light cabin and engines; behind them the tail cone and the fin in one colour, its edge an open curve from the belly to the top of the fin with two bands before it",
         side=Zone([side((17.0, -0.8), (17.7, 0.4), (18.75, 1.7), (20.2, 2.95), (22.0, 4.15), (24.2, 5.9))],
-                  [Layer("tip", 0, hi=0), Layer("ribbon", 0, lo=-0.010, hi=0.150), Layer("pin", 0, lo=0.200, hi=0.235)]),
+                  [Layer("tip", 0, hi=0.070), Layer("ribbon", 0, lo=-0.010, hi=0.150), Layer("pin", 0, lo=0.200, hi=0.235)]),
         plan=Zone([TIP], [Layer("tip", 0, lo=0)])),
 }

@@ -74,7 +74,7 @@ Checks that did not go into the fit: mean chord 4.21 m against the printed 4.22 
 | Spoilers | "Ground spoiler Up 55 (+4, -3) (all spoilers)", T1 p. 47; three panels a side (printed for the GIV-X) | obs |
 | Tailplane | "Leading edge down: -1 (+1/4, -1/4) to -4.6 (+1/4, -1/4)", T1 p. 47, moving with the flaps | obs; drawn at -2 deg, left still |
 | Vortex generators | "There are 31 VGs on the standard GIII wing", N3; one row on the outer half of each wing, P1 | row: obs; drawn 27 a side at the spacing P1 shows [inf] |
-| Underside of the wing | no fairings over the flap tracks; one row of oval access panels; four small fins under the leading edge on each side, P1 | obs; places inf |
+| Underside of the wing | no fairings over the flap tracks; one row of oval access panels; four small fins under the leading edge on each side; a dark line about 2 cm wide ahead of the flap, P1 | obs; places inf. The drawn gap ahead of the shut flap is 18 to 20 mm wide |
 | Leading edges of wing, winglet, fin and tailplane | bare metal | obs (seen, C1 and P1) |
 | Slats, chevrons on the nozzles | none on P1 | obs |
 

@@ -247,6 +247,7 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 |---|---|
 | `wing.py` `slotted_flap`, `fowler_flap` | `nose=` (metres): how far the round of the flap's nose may reach ahead of its lower skin. Default as before, 1.2 % of the chord; on a jet's inner wing that is 6 cm and left a dark slit under the wing along a flap that is up (S-122). The G-IV asks for 16 mm |
 | `coarse.py` `mid_wheel`, `mid_rod`, `mid_plate`, `mid_door`, `mid_parts`, `assemble.py` `count_tris`, `pack/levels.mjs` | a type may bring plain shapes of its retractable legs (parts `l3_mid_<leg>`): the packer draws them in L2 and S0 in place of the leg, its wheels and its tyres (ground and air). Twin wheels are hundreds of small pieces that no simplifier thins out: 9,000 of the 14,000 triangles of L2 on the G-IV. Keep them within 8 mm of the real leg: the outline test measures L2 against L0. They do not count as L3 |
+| `coarse.py` `far_wing` | a tip surface of the type's own (`wing._tip` with `.surf`) may carry `.far_rows`, the five parameters along the tip at which its far shape has its rows; without it they are evenly spread as before |
 | `pack/levels.mjs` `TYRE`, `FOLD` | three new material names, each only where a type defines it in its `materials`: `seam_tire`, the grooves of a tyre as strips on a smooth tread, drawn in L0 alone, on the flat tyre and on the round one; `exit_band`, a painted band that takes the hull's paint in L2; `window_ring`, a frame that is part of the dark pane in L2 |
 | `pack/levels.mjs` L2 | two more settings at the end of the search, 10 and 12 mm of error with the same 16 mm of reach as before, tried only by a type for which nothing else came under its limit |
 | `pack/levels.mjs` S0 | within 4 mm as before; where that passes the type's limit, within 6, 8 or at most 10 mm (`S0_error_mm` in the meta file). The shader asks for the shadow 1.5 texels in front of a surface, 4 cm in the finest map |
@@ -281,6 +282,17 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | `js/aircraft/models.js` `FLEET_DROOP` | the hang of parked elevators by type where it differs from the class. SR22: 0 | another type: name the share of the down travel and its reason, the main session enters it |
 | `js/aircraft/livery_tables.js` `EXCLUDE` | R44: `split` in Skyway, Foothill, Goldfield, Linen, Dusk, Nightfall. B06: `split:Poppy`, `wave:Poppy` | **r44, b06: the same pairs in `livery=dict(exclude=[...])` of `params.py`**, or `registry.mjs` and the row "exclusions as in livery_tables.js" refuse the type |
 | `dev/model.js` | `splits=60,400,2500`: the ends of the three shadow maps. The viewer takes finer maps for its close cameras than the app does | for a still that shows shadows as the app draws them |
+
+**Library, 2026-12-24** (what the packed C172 still showed of A-573; "build" = build and pack again, nothing to change in the type's own files)
+
+| file | change | types | what a type has to do |
+|---|---|---|---|
+| `wing.py` `Wing._refair`, `junction(fade=)` | where a rudder or an elevator is hinged right down to the root, the fin's or stabiliser's root fairing runs out to a tenth of its size over the last stretch ahead of the lips (four times its foot or height). It ended there at full size in a wall 2 cm high that faces aft: a dark hook with a dashed line up the hull, seen from behind. `junction()` alone keeps the old end (`fade=0`) | the fairing of the fin: c172, c182, c152, sr22, p28a, e55p, glf4 where the rudder's cut-out reaches the root; of the stabiliser: c172, c182, c152, sr22, and the jets where the elevator does | build |
+| `wing.py` `Wing._refair`, `junction(clear=)` | the fairing of a wing whose planform dives into the body, or that meets it at a flat angle, ran up to 7 mm under the wing's own skin near the leading edge and behind mid chord; what one saw there was the wavy edge of the skin's facets. There the fairing is drawn flatter now, both edges where they were. Nothing changes, to the last bit, where it does not lie more than 0.5 mm under the skin, and a place that this does not cure (the nose of the C152's wing, 1 mm) stays as it was. Only root fairings ask for it: struts, legs and pylons do not | wing: c172, c182, c152 (its rear end only); fin: c182 | build |
+| `wing.py` `Wing.skin`, `body.py` `refine(sag_in=)` | under a fairing cured that way, and 15 mm beyond its foot, the skin follows its hollow within 0.4 mm. Its wide facets stood up to 2.5 mm off it, over the edge of the fairing. 300 to 1,000 triangles a wing in the build | the same | build |
+
+Seen on this occasion and left, because the app's camera never comes closer than 12 m, where 4 mm are half a pixel: the step of 4 mm in the gap of the tailplane's tip ahead of the elevator's horn (c172, c182; the C152 has `lean_tip_gap`). The lower wall of a
+slanted horn (`slant=`) is a fan that cuts through the hollow side of the bend: the C152, the only type that uses it, exchanges it with its own `rung_wall`. A second type with `slant=` has to take that function over.
 
 What the pilot found, for the next types:
 
@@ -327,7 +339,7 @@ wing_from_print(mac, taper, y_break, y_tip, tip=0.0)
 
 ```
 class SmoothLine(table, x0, x1, ends=('tip', 'tip'), creases=(), knots=None, tol=None)
-refine(surf, m, fields=(), levels=7, sag=None, sag_levels=3, reach=8.0, tol=0.00035, poles=())
+refine(surf, m, fields=(), levels=7, sag=None, sag_levels=3, reach=8.0, tol=0.00035, poles=(), sag_in=None)
 cut(surf, m, g)
 tidy(m, h=9e-4, passes=6)
 unpinched(parts, tol=3.2e-4, weld=1.2e-4, thin=6e-4)
@@ -383,7 +395,7 @@ class Planform(stations, airfoils, axis='y', ref=0.25, smooth=0.0)
     .mac()
 gradient(f, P, e=0.0008)
 pierce(surf, w, implicit, s_out, s_in, n=140)
-junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34, k=(0.6, 0.5), steps=12, rows=None, cut_off=False, lift=0.0005)
+junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34, k=(0.6, 0.5), steps=12, rows=None, cut_off=False, lift=0.0005, clear=False, fade=0.0)
 faired(t, te=0.16)
 round_w(n)
 corrugate(surface, pitch, depth, x0, x1, along='s', width=None)

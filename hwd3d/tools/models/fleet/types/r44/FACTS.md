@@ -9,7 +9,7 @@ Retrieved 2026-12-22.
 - How the tables of `params.py` that are tagged inf came about:
   - *control lines* (`lines`: crown, keel and half-breadth of cabin and cowl, tail cone): drawn, not read. Each is a nose arc, a power law with two exponents, that runs level into straight slopes joined by parabolic blends
     (`profile()` in `params.py`), four to nine numbers a line. The tail cone is a straight taper with a rounded nose, which lies inside the cabin, and one bump on its sides (`spindle()`). The numbers were
-    first fitted by least squares to the side and plan view of Fig. 16-1 of S3 (greatest distances about 15 mm); every straight run then got its place at a round station of our own in its straight part, slopes in half degrees.
+    first fitted by least squares to the side and plan view of Fig. 16-1 of S3 (greatest distances about 15 mm); every straight run then got its place at a round station of our own in its straight part, slopes in half degrees, and the nose tip its height from 0.48 of the printed roof height.
   - *sections* (`section`): exponents of super-ellipses, chosen for the front view of the same figure at the widest station and by eye on photographs elsewhere.
   - *outlines* (`drawn`): straight sides with corner radii. Doors, windows, windshield, raked rear end, mast fairing, fins and stabiliser follow from a few rules of our own [inf], listed at the constants of `params.py`:
     - one lean of 63 deg for the windshield's rear edge, the front door, the cut of the rear door's lower corner and the raked rear end; 70 deg between the doors;
@@ -19,12 +19,16 @@ Retrieved 2026-12-22.
     - fins and stabiliser: one joint, both fins 0.50 m deep there, sweeps of 20 and 27 deg in front, 7 and 9 deg behind, a level tip above; root of the stabiliser 0.22 of the printed 90 in, its tip from the same 90 in;
     - tail rotor's axis: the printed 353 in less half the printed 58 in less 20 mm; the tail cone ends 60 mm ahead of it.
 
-    The rules' numbers were chosen so that the outlines stay close to the ones drawn before, which lay on the side view: the greatest distance between the two is 15 mm (front door), 6 to 13 mm for the others, 3 mm for the body lines. The new
-    outlines themselves were not laid on the side view again.
+    The rules' numbers were chosen so that the outlines stay close to the ones drawn before, which lay on the side view: the greatest distance between the two is 15 mm (front door), 6 to 13 mm for the others, 3 mm for the body lines (the nose tip 8 mm).
+    Laid on the side view again by a second reader: straight sides of doors, windows, windshield, mast fairing, fins and rear end within 1.5 cm; the rounded lower front corners of doors and windows 2 to 3 cm inside; crown, keel and tail cone
+    within 1 cm, 1.5 cm at the upper rear corner.
     Louvres, cowl door, small doors, roof panel, guard and tail skid are single straight sides set by eye on the views. The rear edge of the louvres stands about 5 cm ahead of the one on the side view, so that they end clear of the crown and
     the tail cone. The nose plate of the landing lamps and the dark gap above them were laid out by eye on photographs [inf].
   - *swelling over the roots of the struts*: one long low ridge on the lower corner of the belly, as on S5; it is part of the skin and does not reach the keel line [inf: height and length by eye].
-  - *fittings* (`place`): estimated from the maker's views and photographs and rounded to 5 mm.
+  - *fittings* (`place`): from printed arms, frames and lengths by simple rules of our own (FITTINGS in `params.py`); where there is no rule, chosen by eye on photographs and on the views, round values. The rules [inf]:
+    - struts at the hull 0.70 m ahead of and behind the printed rotor centre, their feet 15 mm further forward; skids flat from 0.60 m ahead of the front foot to 0.05 m behind the rear one;
+    - tail rotor's axis 0.09 m above the joint of the fins, beacon 1.40 m ahead of it; fuel caps 0.20 m behind the rotor centre, 0.24 m from the middle;
+    - position lamps 0.25 m above our keel line, landing lamps at mid-height of their nose plate; rear whip 1.30 m behind the front one.
   - The shape was then compared with a perspective photograph of the maker (S5) through a camera fitted to 19 points of the model: the points come out within about 1 cm for the cabin and 5 cm for the skids [inf].
   The readings themselves, the drawings and the photographs stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)).
 
@@ -82,7 +86,7 @@ Retrieved 2026-12-22.
 | Cooling louvres at the upper rear corners of the cowl, five slats a side; the rear face of the cowl is a closed panel with a hole for the tail pipe low on one side, a strip of panel below it | S3 Fig. 16-1, S4 Fig. 53-5, S5 | obs; port side and height of the pipe inf |
 | Screened engine air inlet on the starboard side | S2 p. 7-3, S4 Fig. 53-1 | obs; place and size inf |
 | Mast fairing with five short slots high on each side, pitot tube on its front edge | S3 Fig. 16-1, S5 | obs |
-| Fins 0.18 m to starboard of the centre line, on a plate at the gearbox | S3 Fig. 16-1, 16-4, S4 Fig. 53-41 | side obs, offset inf |
+| Fins 0.19 m to starboard of the centre line, on a plate at the gearbox | S3 Fig. 16-1, 16-4, S4 Fig. 53-41 | side obs, offset inf |
 | Which tail | two are flying: the one-sided stabiliser at the fin joint (drawn) and the later symmetric one under the tail cone. The serial number of the change was not found; the earlier one is on every R44 II delivered before it [inf: share of the fleet not sourced] | inf |
 | Tail-rotor guard red and white, tail skid below the lower fin | S3 Fig. 23-3, S5 | obs; length of the bands inf |
 | Rows of rivets on the riveted sheet: frames behind and below the doors, along the lower edges of the doors, above the doors, on cowl, tail cone, fins and mast fairing; drawn as straight rows with one pitch | S5 | obs; places and pitch inf |

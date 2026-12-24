@@ -95,3 +95,173 @@ Shape: Read at the file times 2026-12-23 23:54 to 23:56 UTC (facts.json 22:28), 
 5. **minor**, types/glf4/FACTS.md, list at the top and section 3. The page says that this version is laid on the two photographs. The front part of the wing's belly fairing, the roof line behind the cabin, the middle heights of the tail cone and the place of the tailplane's front edge are still those of the first version, which followed NASA's three-view of the G-III and printed differences. They agree with the photographs where these show them. **Instead:** Add one sentence that says so. No redrawing is needed; both sources are in the public domain.
 
 Shape: Read at the file times 2026-12-24 00:07 (FACTS.md), 00:14 (params.py) and 00:15 UTC (build_type.py), facts.json 2026-12-23 20:31, with the build of 00:18. No scale drawing may be used, so there is no true side, plan and front view to lay the model on. It was laid over the two public-domain photographs, a left view and a view from below, which together show side, underside and tail. Body, dorsal ridge, fin, rudder, bullet, engines and their bare rear ends lie within 1 to 2 pixels, 2 to 4 cm. Cabin windows 1 to 2 cm. Entrance door up to 4 cm, lower edge of the flight deck's side window up to 6 cm. Wing, flap and aileron within about 4 cm to half span; farther out the model lies 10 to 40 cm lower because the wing in flight is bent up, as FACTS.md says. Largest distance not explained by flight: 6 cm at the side window. Somebody who knows the type would notice nothing.
+
+# Second look at the first five types, and their small single places (2026-12-24)
+
+Checked on commit e7864acc. **The Cessna 172 has not come**: its `params.py` is still at 0b4d438a. Its outlines were not looked at again; its small places below were checked on that old version.
+
+**Result**
+- The places I had named in C182, C152, R44 and B06 are settled, and the shape stayed.
+- The small places are not in order. In C172, C182, R44 and B06 many of them are rounded readings. In the C152 only the two breaks of the wing are.
+- So no type is fully passed yet, for the small places only.
+
+**Two things I got wrong the first time**
+- The B06 fins lie nearer to the view than the "3 to 5 cm" I gave you. That figure now stands in its `FACTS.md`; a corrected sentence is below.
+- In the B06 I had counted four sides placed at the middle of a drawn side, but named only three. The fourth is B2 below.
+
+**How it was tested**
+- Outlines: the same tests as before, now also on places that come out of constants and rules. Anchor places that sit on a read feature:
+
+| type | places on a read feature | what chance explains |
+|---|---|---|
+| C182 | 0 of 91 | under 1 |
+| C152 | 1 of 93 | under 1 |
+| R44 | 2 of 88 | about 1 |
+| B06 | 1 of 83 | under 1 |
+
+- Small places: compared one by one with the local fact pages and laid over side, plan and front views. Agreement far closer than an estimate by eye would give:
+
+| type | places that agree | what chance explains |
+|---|---|---|
+| C172 | 31 of 49 | about 5 |
+| R44 | 19 of 37 | about 4 |
+| B06 | 15 of 27 | about 3 |
+| C182 | 6 of 17, and more on the plan view | about 2 |
+| C152 | 3 of 19 | about 2 |
+
+- **Not done:** the fast builds waited in the queue and I stopped them. The shape figures below come from the drafted outlines laid over the side views, not from a new mesh. I did not lay new plan or front views; the changes there are small.
+
+---
+
+### C182: outlines passed, small places not passed
+
+**Settled:** the stated distances, and the ends of the rear side window. The basis lines `lines` and `drawn` are true.
+
+1. **major**, `params.py`: `tail.elevator_tab` (both ends), `tail.horn_elevator` (inner end), `details.nav_blade` (height), `details.com` (distance from the middle), `power.spinner` (radius), `power.cowl_end`, `power.bowl_edge` (upright part), `BAG_FRONT`; `facts.json` row `place`.
+   - Problem: rounded readings. The row calls them estimates good to about 30 mm; they are not.
+   - Instead:
+     - Tab from 0.21 to 0.87 of the elevator's span.
+     - Horn begins 0.10 m inboard of the last rib.
+     - Blade at 0.72 of the height between `Z_RUD` and `Z_FIN`, its middle at 0.40 of the fin's chord there.
+     - Whips 0.48 m from the middle.
+     - Spinner radius 0.180.
+     - Rear cowl joint 50 mm ahead of the firewall, front joint 0.25 m behind the hull's front end.
+     - Baggage door front edge 0.68 m behind the printed door post.
+     - Hub height may stay: it follows from the printed clearance, the attitude and the sink. Say so in the row.
+2. **minor**, `SILL` and the level sides of `glazing.door`.
+   - Problem: they stand at the drawn heights, two of them to the millimetre. A good fit can explain that.
+   - Instead: `SILL` 1.340; window 1.655 above, 0.32 m high.
+
+**Shape:** unchanged; only the rear side window moved, by under 1 cm. Side view: hull, doors, windows and fin 1 to 2 cm; 3 cm under the cowl at the firewall; 4 cm at the end of the tail cone.
+
+### C152: outlines passed, one major point left
+
+**Settled:** the crease at the rear window, the place of the wing (I recomputed it; the reason given is true), and the stated distances.
+
+1. **major**, `params.py`: `Y_BREAK`, `Y_RIB` (and with them flap and aileron ends); `facts.json` row `wing_plan`.
+   - Problem: both breaks of the wing are taken from the plan view, one of them unrounded. The row says so itself and quotes both figures. I should have named this the first time.
+   - Instead:
+     - `Y_BREAK = 2.150`, our own figure on 50 mm.
+     - `Y_RIB` = half the printed span with standard tips (32 ft 8 1/2 in) less a tip of 0.150 m, that is 4.835.
+     - `TIP` fills the rest of the printed 33 ft 4 in; the root chord follows from the printed area and changes by about 2 mm.
+     - Sentence for the row: "breaks of our own: the strut at 2.15 m, the tip rib 0.15 m inside half the printed span with standard tips".
+2. **minor**, `body.half`, seventh node.
+   - Problem: still on a read row in both numbers. One case is what chance allows; it may stay.
+   - Instead, if touched: (2.55, 0.515, -4.5). The line moves by under 4 mm.
+
+All other small places are clean.
+
+**Shape:** the crown moved by under 4 mm, nothing else. As before: hull 1 to 2 cm, cowl 2 to 4 cm, windshield and wing about 3 cm, rear edge of the windshield 4 to 5 cm, tail group 6 to 8 cm further forward (stated).
+
+### R44: outlines passed, small places not passed
+
+**Settled:** doors, windows, windshield, mast fairing, both fins, stabiliser, the straight runs of the body lines, rake, and end of the tail cone. The two coincidences left are the middle of the fairing's level top (explained by its rule) and the pitot tube, which stands on our own fairing edge. The three false statements are corrected.
+
+1. **major**, `params.py`: `gear.flat`, `toe`, `heel`, `front`, `rear`, `chord`; `lamps.beacon`, `lamps.nav` (height), `lamps.landing` (height); `details.caps`; second of `details.whips`; `rotor.tail_hub` (height); `tail.y_fin`; `facts.json` row `place`.
+   - Problem: rounded readings, above all the whole landing gear.
+   - Instead:
+     - Struts: at the hull 0.70 m ahead of and 0.70 m behind the printed rotor centre, feet 15 mm further forward; chords 0.170 and 0.145.
+     - Skids: flat from 0.60 m ahead of the front strut to 0.05 m behind the rear one; toe 0.35 m long, heel 0.28 m.
+     - Beacon 1.40 m ahead of the tail rotor's axis.
+     - Tail rotor's axis 0.09 m above the joint of the fins.
+     - Fuel caps 0.20 m behind the rotor centre, 0.24 m from the middle.
+     - Position lamp 0.25 m above our keel line.
+     - Landing lamps at mid-height of our own nose plate.
+     - Rear whip 1.30 m behind the front one.
+     - Fins 0.190 m from the middle.
+2. **minor**, `glazing.panel` (roof panel).
+   - Problem: a shape fault, new. The rear edge leans the wrong way against the plan view; the panel's outer side should be the longer one. It is up to about 5 cm at the corner.
+   - Instead: slope 102 instead of 78.
+3. **minor**, nose height in `body.crown` and `body.keel`.
+   - Problem: the fitted value is the read one. The text says "fitted", so it may stay.
+   - Instead, if touched: 0.48 of the printed roof height.
+
+**Sentence for `FACTS.md`**, in place of "The new outlines themselves were not laid on the side view again.":
+> "Laid on the side view again by a second reader: straight sides of doors, windows, windshield, mast fairing, fins and rear end within 1.5 cm; the rounded lower front corners of doors and windows 2 to 3 cm inside; crown, keel and tail cone within 1 cm, 1.5 cm at the upper rear corner."
+
+**Shape:** as in that sentence; louvres about 5 cm short at the rear (stated). Nobody would notice anything.
+
+### B06: outlines passed, small places not passed
+
+**Settled:** windshield edge, chin windows, nose, foot of the windshield, boom, joint, cowl top, last run of the roof. The baggage figures are quoted as printed.
+
+1. **major**, `params.py`: `doors.handles`, the two rear pairs of `doors.hinges`, front and rear end of the skids (`skids.flat`, `toe`), `rotor.tail_hub`, the last value of `CONE` (point of the gearbox fairing), `lamps.tail`, `glazing.top`, `glazing.chin_mid`, `tail.stab_z`, `details.pitot`; `facts.json` row `place`.
+   - Problem: rounded readings, the tail rotor's axis without any rounding.
+   - Instead:
+     - Handles 0.15 m ahead of the rear edge of their door, 0.13 m under our belt line.
+     - Rear door hinges on our own post line at heights 0.80 and 1.35.
+     - Skids: tip at the printed 3.7 ft, flat from 0.20 m behind it to 0.30 m behind the printed rear cross tube.
+     - Tail rotor's axis 0.32 m behind and 0.05 m above the joint of the fins.
+     - Point of the fairing and tail lamp 0.84 m behind that joint, at its height.
+     - `glazing.top` 1.450, `chin_mid` 0.140.
+     - Stabiliser at mid-depth of the boom's tube at the printed station.
+     - Pitot tube 40 mm under the nose tip.
+2. **minor**, `POST` (middle of the post between the doors).
+   - Problem: my omission named above; one such case is within chance.
+   - Instead: `POST = (2.000, HEAD[1] - 0.5 * OPEN_H, LEAN)`. The post moves by under 5 mm.
+3. **minor, text only**, `FACTS.md` section 2, paragraph "How far the drawn outlines lie from the views of S1". Write:
+   > "How far the drawn outlines lie from the views of S1 (measured by a second reader on the present state): nose, roof, belly, cowl and boom 1 to 2 cm; rear edge of the windshield, chin windows and front edge of the front door up to 2.5 cm; doors and windows otherwise 1 to 3.5 cm, 5 cm at the rounded lower rear corner of the aft door; baggage door 1 to 3 cm; fins 1 to 3 cm fore and aft."
+
+   Keep the rest of the paragraph, from "Foot of the lower fin" on.
+
+**Shape:** as in that sentence; foot of the lower fin and tail skid 8 to 13 cm lower (stated). Nobody would notice anything.
+
+### C172: small places not passed (old version); outlines not looked at again
+
+1. **major**, `params.py`: `doors.handle`, `static`, `baggage_latch`, `hatch`; `details.cap`, `covers`, `cover_size`, `com`, `pitot`, `stall`, `vee`; `lamps.tail`; `wing.lamp_bay`, `lamps`, `strut` (butt line at the top); `tail.elevator_tab`, `z_rudder` (upper end), `horn_rudder` (height); `gear.main_root`; `power.hub`, `spinner`, `inlet` (inner and lower side), `cowl_end`, both upright parts of `cowl_edge`; `facts.json` row `place`.
+   - Problem: rounded readings, most of them in both coordinates. This is the largest group of the five types. The row calls them estimates good to about 30 mm.
+   - Instead:
+     - Tank covers: butt lines 0.90, 1.20, 1.50; at 0.42, 0.42 and 0.29 of the root chord; half sizes 0.095 and 0.090. Fuel cap: butt line 0.90, 0.24 of the chord.
+     - Lamp bay: begins 40 mm outboard of printed rib 100.50, 0.34 m wide; the two lamps 0.15 m apart about its middle.
+     - Strut top 0.10 m inboard of that rib. Pitot midway between printed ribs 57.12 and 71.37. Stall opening midway between 85.87 and 100.50.
+     - Whips 0.48 m from the middle.
+     - Tab from 0.19 to 0.82 of the elevator's span. Fin cap joint 2.750, rudder horn 0.08 m under it. Tail lamp at mid-height of the cap. V antenna under the beacon at the beacon's printed arm, 30 mm above the cap joint.
+     - Door handle 0.20 m ahead of the printed door post, 80 mm under our window sill. Baggage latch 0.08 m ahead of its door's rear edge, at 0.45 of its height. Static port 0.26 m behind the firewall, height 0.95.
+     - Port hatch: a box of our own, 80 mm long and 0.13 m wide, 0.15 m ahead of the firewall.
+     - Leg root 50 mm behind the printed main arm.
+     - Hub height: solve it from the printed clearance, the attitude and the sink of 50 mm (1.069). Spinner radius 0.145; its back plate at the printed arm.
+     - Inlets: inner side 10 mm outside the spinner, lower side 0.09 m under the hub.
+     - Cowl joint: upper part 60 mm behind and lower part 30 mm ahead of the firewall, joined as in the first report.
+2. **minor**, `LINTEL`, `BAG_TOP`, level sides of `glazing.door`.
+   - Problem: at the drawn heights. The first time I called the baggage door derived from print; that is true for its size and station, not for its height.
+   - Instead: lintel 1.655, baggage top 1.285, window top 35 mm under the lintel, window 0.35 m high.
+
+---
+
+### Row `place` in all four types, once the places are redrawn
+
+> "position or size of a fitting: from printed arms, frames and lengths by simple rules of our own (params.py); where there is no rule, chosen by eye on photographs and on the views, round values"
+
+It is not true before that, so changing the text alone does not cure these majors.
+
+### Plain list
+
+| type | outlines and named places | small places | verdict | shape against the side view |
+|---|---|---|---|---|
+| C182 | passed | 1 major, 1 minor | not passed | 1 to 2 cm, up to 4 |
+| C152 | passed, 1 minor | 1 major (wing breaks) | not passed | 1 to 4 cm; windshield edge up to 5, tail 6 to 8 (stated) |
+| R44 | passed, 2 minor | 1 major | not passed | 1 to 1.5 cm; corners 2 to 3, louvres 5 |
+| B06 | passed, 1 minor, 1 sentence | 1 major | not passed | 1 to 3.5 cm; one corner 5, lower fin 8 to 13 (stated) |
+| C172 | redrawing not in yet | 1 major, 1 minor (old version) | open | not measured again |
+
+The main session enters these replacements itself (two helpers on the main machine); the five sessions have nothing more to do.

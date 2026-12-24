@@ -6,7 +6,8 @@ which has not (longer cabin, larger rotor, end plates on the stabiliser): it is 
 - **obs** = printed in the source named; the figure is quoted. **inf** = derived or chosen; the method is given.
 - Everything is given in parked axes: x = metres behind the nose tip (the pitot tube stands ahead of it), y = butt line (+ starboard), z = metres above the ground.
 - The tables of `params.py` that are tagged inf are drawn, not read, in the way described in `types/r44/FACTS.md`: control lines from power laws and straight slopes with parabolic blends, outlines from straight sides with
-  corner radii, places of fittings by eye rounded to 5 mm (thicknesses, small radii, clearances and the profile of the pylon rim are chosen finer). Printed dimensions come first where there are any: the scan of S1 is not to one scale (2 % in length, 2 cm in height).
+  corner radii. Position or size of a fitting: from printed arms, frames and lengths by simple rules of our own (`params.py`, FITTINGS); where there is no rule, chosen by eye on photographs and on the views, round values (thicknesses,
+  small radii, clearances and the profile of the pylon rim are chosen finer). Printed dimensions come first where there are any: the scan of S1 is not to one scale (2 % in length, 2 cm in height).
 - Body, boom, windshield, chin windows and top of the cowl hang on printed figures or on each other (`params.py`, BODY, BOOM, COWL, SHIELD). Nose tip: two fifths of the printed cabin height above the printed belly clearance. Foot of the
   windshield: where the curve of the nose meets a line of 45 deg. Boom: lines through the printed station of the stabiliser with slopes in half degrees; it joins the cabin where its lower line meets the rising belly, and the roof runs into its upper line.
   Rear edge of the windshield: crosses our own belt line 0.80 m ahead of the post between the doors. Chin windows: upper edge from the nose tip, rear edge with the windshield edge's lean the other way. Top of the cowl: one line over the mast, a second from a round station.
@@ -14,7 +15,10 @@ which has not (longer cabin, larger rotor, end plates on the stabiliser): it is 
   of 76 deg for the posts behind the front door, whose front edge is parallel to the windshield's rear edge; the baggage door with the two printed sizes. Windows: the sides of their door moved in by one margin of 80 mm, below them one belt
   line for both doors. Fins: tip and foot at the printed heights, one chord law (0.53 m at the joint, 0.34 m at both tips), one sweep above and one below. Chosen, not printed: slopes, margins, chords, corner radii and the
   places along the body; they were first estimated on the views of S1 and on P1 and then rounded to 5 mm and half degrees or coarser.
-  The measured outline, the drawings and the photographs stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)).
+- Rules of the fittings [inf]: door handles 0.15 m ahead of the rear edge of their door on a line 0.13 m under the belt line, hinges 23 mm behind the front edge of their door; skids from the printed 3.7 ft, flat from 0.20 m behind that to
+  0.30 m behind the printed rear cross tube, which makes them 2.43 m long, 10 cm shorter than the printed 8.3 ft; tail rotor's axis 0.32 m behind and 0.05 m above the joint of the fins; point of the gearbox fairing with
+  the white lamp 0.84 m behind that joint at its height; stabiliser at mid-depth of the boom's tube at the printed station; pitot tube 40 mm under the nose tip.
+- The measured outline, the drawings and the photographs stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)).
 
 ## 1. Sources
 
@@ -45,8 +49,8 @@ S1 prints feet to one decimal, without words beside most of the figures; they ar
 | Fins | "6.5" ft from tip to tip, S1: drawn so, the foot of the lower fin 0.549 m above the ground; the tail skid under it "1.6" ft above the ground; the fin and the skid close with the 8.3 ft within 6 cm; the fin is "offset 4° to the right to unload the tail rotor" (W1, 206A) | obs; the side of the boom (starboard) S1, P1 |
 | Stabiliser | leading edge "21.4", half span "3.2" and chord "1.5" ft, S1 | obs; the scan draws the half span shorter than the figure: the figure is used |
 
-How far the drawn outlines lie from the views of S1 (measured by a second reader on the state before the last redrawing of the places named at the top, which moved the windshield's rear edge with the front edge of the front door and its window
-by 2 cm, the front upper corner of the chin windows by up to about 2.5 cm and everything else by at most 1.5 cm): nose, roof, belly, cowl and boom 1 to 2 cm; doors and windows 2 to 5 cm; baggage door 1 to 3 cm; fins 3 to 5 cm fore and aft. Foot of the lower fin and tail skid lie 8 to 13 cm lower than drawn there,
+How far the drawn outlines lie from the views of S1 (measured by a second reader on the present state): nose, roof, belly, cowl and boom 1 to 2 cm; rear edge of the windshield, chin windows and front edge of the front door up to 2.5 cm;
+doors and windows otherwise 1 to 3.5 cm, 5 cm at the rounded lower rear corner of the aft door; baggage door 1 to 3 cm; fins 1 to 3 cm fore and aft. Foot of the lower fin and tail skid lie 8 to 13 cm lower than drawn there,
 because S1 draws both higher than its own printed heights, and the printed heights are followed. Plan view: hull within 2 cm at the sides, stabiliser 15 to 20 cm wider a side, because the printed half span is used.
 
 ## 3. Rotors
@@ -83,7 +87,7 @@ plate at the port tip of the stabiliser: the red lamp is drawn there, the green 
 | conflict | settled |
 |---|---|
 | Mast: S1 prints "8.8" ft from the nose in the side view and draws it at 9.4 ft | 2.87 m (9.4 ft). The printed figure closes with the stabiliser (8.8 + 12.6 = 21.4 ft), so it is probably measured in the airframe's own level frame at the hub: N1 gives a mast tilted 5 deg forward in that frame, and the machine stands 4 to 5 deg nose up on its skids [inf]. P1 broadside supports 2.87 m |
-| Mast to tail rotor: S1 prints "19.5" ft = 5.94 m | drawn with 5.86 m: the tail rotor stays on the gearbox fairing between both fins, whose places along the boom follow the drawn mast and the printed length [inf] |
+| Mast to tail rotor: S1 prints "19.5" ft = 5.94 m | drawn with 5.87 m: the tail rotor stays on the gearbox fairing between both fins, whose places along the boom follow the drawn mast and the printed length [inf] |
 | Mast tilt | vertical on the ground (5 deg forward tilt against 4 to 5 deg nose-up stance) [inf] |
 | Length 9.51 / 9.50 / 9.57 m | the first; the drawn skid tube ends at 9.50 m |
 

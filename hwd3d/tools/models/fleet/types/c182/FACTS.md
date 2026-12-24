@@ -9,9 +9,10 @@ rear window, the tail that stands on a tapered cone and the general shape are ol
   - *control lines of the body* (`lines`): fair curves through a few design nodes, each a station, a value on a 5 mm step and a slope in half degrees (`lib/params.py`, `fair`). The nodes were chosen so that the curves lie on
     the side, plan and front views of P7 and on pictures of the type, which are kept in local files.
   - *outlines* (`drawn`: doors, windows, cowl joints, fin, rudder, tailplane, dorsal fin, wheel fairings, inlets): constructions with few numbers, written out in `params.py`: straight sides, corner radii, arcs, elliptical
-    quarters, fair curves. Both doors are the printed openings; the cabin door hangs on the printed station of the door post. No corner of an outline is a point read from a picture. How far they stay off: section 8.
+    quarters, fair curves. Both doors are the printed openings; the cabin door hangs on the printed station of the door post, the baggage door begins 0.68 m behind it. No corner of an outline is a point read from a picture. How far they stay off: section 8.
   - *wing planform* (`wing_plan`): computed from printed figures (section 3); the moulded tip fills the rest of the printed span.
-  - *fittings, control surfaces, struts and legs* (`place`): printed equipment arms where there are any, otherwise estimated from the views and pictures and rounded.
+  - *fittings, control surfaces, struts and legs* (`place`): from printed arms, frames, ribs and lengths by simple rules of our own, written out in `params.py` (the rear cowl joint 50 mm ahead of the firewall, the elevator's tab from 0.21 to 0.87 of its span,
+    the navigation antenna at 0.72 of the rudder's height, and so on); where there is no rule, chosen by eye on photographs and on the views, round values.
   The views, pictures and readings stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)).
 - Units: metres and degrees in `params.py`; the printed units here.
 
@@ -71,6 +72,7 @@ rear window, the tail that stands on a tapered cone and the general shape are ol
 | fact | printed figure, source | mark |
 |---|---|---|
 | Propeller | "Number of Blades: 3", "Propeller Diameter: 79.0 inches", constant speed, P8 p. 1-5; "Pitch settings at 30 in. sta.: Low 14.9º, High 31.7º", T2 p. 33 | obs; drawn at the low pitch, where such a propeller goes when the engine stops [inf] |
+| Height of the propeller's axis | 1.09 m in level axes: the height that leaves the printed ground clearance at 5.7 deg nose-up with 80 mm of sink, to 10 mm | inf |
 | Engine speed | 2,300 rpm in cruise, 800 rpm idling (limit 2,400 rpm, T2) | inf, usual settings |
 | Tyres | "Main Wheel Tire Size 6.00 x 6", "Nose Wheel Tire Size 5.00 x 5", T5 p. 7 | obs |
 | 6.00-6 | outside diameter 17.5 / 16.8 in (largest / smallest), 6.3 in wide, static loaded radius 6.9 in, G1 (figures of its table) | obs |
