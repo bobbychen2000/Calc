@@ -9,7 +9,7 @@ Numbers a builder reads are in `params.py`, their evidence row by row in `facts.
   - *outlines* (`drawn`): straight sides with a place and a slope, corner radii, conics; the entrance door and the twelve windows have their printed sizes.
   - *wing planform* (`wing_plan`), *winglet* (`winglet`), *engine cowl* (`nacelle`): a few lines, lengths and radii.
   - *fittings* (`place`): estimated from views and photographs, rounded to 10 mm.
-  The numbers were chosen so that the finished shape lies on P1, two public-domain photographs of a G-IV in flight whose cameras were solved from printed sizes (section 3). Nothing measured in a picture is kept here.
+  The numbers were chosen so that the finished shape lies on P1, two public-domain photographs of a G-IV in flight whose cameras were solved from printed sizes (section 3). They are estimates from these pictures, mostly rounded to 10 mm; none is read from a drawing of the maker.
 - Units: metres and degrees in `params.py`; the printed units here.
 
 ## 1. Sources

@@ -29,39 +29,31 @@ How to use it:
 | Privacy (P) | 10 | 0 | 16 | 26 |
 | Shared parts (S) | 63 | 13 | 57 | 133 |
 | Films (V) | 32 | 16 | 19 | 67 |
-| Process and documents (X) | 51 | 7 | 25 | 83 |
-| All | 1028 | 99 | 294 | 1421 |
+| Process and documents (X) | 50 | 7 | 26 | 83 |
+| All | 1027 | 99 | 295 | 1421 |
 <!-- counts:end -->
 
-## Where everything stands (state at the pause of 2026-12-23; in work again since 17:28 UTC that day)
+## Where everything stands (2026-12-24, 00:10 UTC)
 
-**The pause is over (`docs/PLAN.md` OD11).** The order under "Left" holds. Step 1, the first version of the page, is done (2026-12-23 23:36 UTC). In work now: step 2 with all nine aircraft types in parallel (OD16, OD17). What follows describes the state at the pause.
-
-The owner has paused this project so that only the SFO project uses the shared weekly limit (`docs/PLAN.md` OD10). At the pause nothing was
-running and the hourly check was off. Rows that begin with "queued:" wait; the owner of a row names the step that takes
-it when the work starts again. Everything needed to go on is in this branch.
+Work goes on since 2026-12-23 17:28 UTC (`docs/PLAN.md` OD11). The order under "Left" holds. The pause of 2026-12-23 is over; what stood here about it is in the history of this file.
 
 **Finished**
 
 - The two films (SF50 take-off, PC-12 landing), sent to the owner. Round 8 of the traffic engine, with its independent check (`docs/phase2_run.md` 18.6).
-- The first complete build of the iPhone page and its independent check (`docs/phase6_page.md` 9). Verdict: not ready to publish.
-- The aircraft library, its packer and the part of the app that draws many aircraft at once. New models built, packed and passing their tests: Cessna 172, 182 and 152,
-  Robinson R44, Bell 206B. The app still shows the older file of the Cessna 172, and plain stand-ins for the others.
+- The first version of the web page: checked by two independent readers, out since 2026-12-23 23:36 UTC, private (`docs/phase6_page.md` 9). It holds the state before the new aircraft.
 - The shared list with SFO and Hongqiao, our votes, our fixes for both and our choice from theirs (`docs/shared_parts/`).
 
-**Half done, and where it stands**
+**In work: the nine aircraft types, all in parallel (OD16, OD17)**
 
-- Cirrus SR22 and Piper PA-28: built and packed; two and five test rows fail because of slits a few millimetres wide (A-558, A-559).
-- Phenom 300 and G-IV: built and packed; 30 and 32 test rows fail. The G-IV is over its triangle budget (A-193), the Phenom 300 in two levels (A-186). A-183 to A-192 hold the rest.
-- iPhone page: six larger faults before it can be published (Q-003, W-017, W-030, W-031, W-032, W-033) and five small ones. The builds under `out/` are out of date.
-- Traffic: three larger faults that a viewer can see (T-173, T-174, T-004); the strict test still fails in all seven windows.
-- Phase 4 (airport details): stopped minutes after its start, no result; its plan is `docs/plans/phase4_airport.workflow.txt`.
+- Passed their independent reviews: Cessna 172, 182 and 152, Robinson R44, Bell 206B. Each redraws a last few places that still sat on read points (`docs/plans/aircraft_results/own_construction.md`, P-001).
+- Cirrus SR22 and Piper PA-28: the findings of the second review are being repaired. Phenom 300 and G-IV: being finished on the main machine, then their reviews.
+- Shared code (library, packer, renderer): one round of repairs for faults that every type had (A-572); a small second one follows (A-573, A-574, R-100 to R-102).
+- Then all of them are packed again, put into the app, and looked at there; the traffic test runs with their wheels (T-006). The app still shows the older file of the Cessna 172 and plain stand-ins for the others.
 
-**Left, in the order proposed for the restart**
+**Left, in this order**
 
-1. The page: repair, build once, test that build, decide Q-003, publish, send the link.
-2. The independent reviews of the nine aircraft (none has passed one; the jets need another build first), then their integration into the app, the strict traffic test
-   (T-006) and the final look at the ramp (A-017 to A-019). Prompts: `docs/plans/fleet_wave1.workflow.txt`; reports and notes of the builders: `docs/plans/fleet_wave1_reports.md`
+1. Done: the first version of the page.
+2. The nine aircraft (see above), up to the final look at the ramp (A-017 to A-019). Prompts: `docs/plans/fleet_wave1.workflow.txt`; reports and notes of the builders: `docs/plans/fleet_wave1_reports.md`
    and `docs/plans/fleet_wave1_notes.md`.
 3. Traffic round 9, starting with the table in `docs/phase2_run.md` 18.6.
 4. Phase 4, the airport details.
@@ -70,7 +62,7 @@ it when the work starts again. Everything needed to go on is in this branch.
 7. Both films at 2560 x 1440, rendered from the same state (OD12 to OD14, V-067). A full-size still of every shot first; no full render before light and details in them are really impressive.
 8. The rest of phases 5 and 6. The questions of area Q can be answered at any time.
 
-**Only on the machine that is paused** (under `out/`, not in git): the packed new models (they can be made again from the committed sources; the sums are in
+**Only on the main machine** (under `out/`, not in git): the packed new models (they can be made again from the committed sources; the sums are in
 `docs/plans/fleet_wave1_reports.md`), masters of the films (V-011), evidence pictures of the checks and the local recordings. If the machine is lost, no model source, program or finding
 goes with it, only pictures and helper scripts.
 
@@ -1061,7 +1053,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 
 | No. | Item | Found in | Owner | State | Next step, or why left out |
 |---|---|---|---|---|---|
-| P-001 | **Major.** No independent check has confirmed that the outlines of the eight new types are our own drawing, yet their sources are public. The Cessna 172's files were kept off the public branch until a review confirmed that no outline was read from a manufacturer's drawing. The other eight types were pushed in the checkpoint beba88e2 ("The pieces are not reviewed yet"). | main session transcript, line 7087, 7740, 8889 (rule for the C172); main session transcript, line 13591, 13632 (checkpoint); git beba88e2; tools/models/fleet/types/*/FACTS.md | builders T1-T4 | being worked on | queued: reviews of the types, after the builds. Each review searches for readings in disguise. Must pass before the types go into the app. |
+| P-001 | **Major.** No independent check has confirmed that the outlines of the eight new types are our own drawing, yet their sources are public. The Cessna 172's files were kept off the public branch until a review confirmed that no outline was read from a manufacturer's drawing. The other eight types were pushed in the checkpoint beba88e2 ("The pieces are not reviewed yet"). | main session transcript, line 7087, 7740, 8889 (rule for the C172); main session transcript, line 13591, 13632 (checkpoint); git beba88e2; tools/models/fleet/types/*/FACTS.md | main session | being worked on | running: the reader's check of 2026-12-23 found the shapes of C172, C182, C152, R44 and B06 right and named places to redraw (docs/plans/aircraft_results/own_construction.md); their sessions redraw them. The same check follows for SR22, PA-28, Phenom 300 and G-IV. Must pass before the types go into the app. |
 | P-003 | Planted numbers of the privacy tool, a test address and a paragraph without its area (17.8). Three findings of the last recheck of round 7 (one major, in the privacy tool's own planted numbers) were marked fixed by the fixer after that recheck. | docs/phase2_run.md 17.8 table, rows 1 to 3; wf_926ac2fc-ef3 recheck:r7-3 finding 4; docs/phase2_run.md 17.7; wf_926ac2fc-ef3 recheck:r7-3 finding 2; docs/phase2_run.md 17.8 | traffic (round 8 workflow) | being worked on | to confirm: the recheck of round 8 does not name these three repairs; read them once. |
 | P-004 | What the privacy scan cannot see. Of 18 further wordings tried by a reviewer 15 passed before round 8, some because the event word was not listed; bare values under 10 s and of 60 or 120 s are exempt; an aircraft whose record names no type cannot be matched (8 flagged ones). | wf_926ac2fc-ef3 recheck:r7-2 checks, fix:r7-1 open 8; docs/phase2_run.md 18.5 | traffic (round 8 workflow) | being worked on | queued: Hayward later round, together with P-025. The scan is a filter, so a reader still has to look; eight flagged aircraft without a type cannot be matched (P-005). |
 | P-005 | The privacy scan cannot match eight flagged aircraft whose records name no type. 8 flagged aircraft in the scanned hours have a record without a type; without the Mictronics lookup (not in this container) they cannot be matched to a type named in a text. | docs/phase2_run.md 18.5; refs/cache/local (no registry folder); wf_926ac2fc-ef3 recheck:r7-2 checks, fix:r7-1 open 8; wf_34191c9b-205 restore open 8; out/phase1/g5/check_airport.txt | main session | being worked on | queued: fetch the local type lookup again. Then run the scan once with it. |
@@ -1266,7 +1258,6 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | X-060 | One still for a case at a hold bar shows an earlier instant. Asked for past the end of what snapshot mode can show; the case was checked in the recording. | wf_926ac2fc-ef3 fix:r7-3 open 5 | traffic (round 8 workflow) | left out | The case itself was checked in the recording. The still was only an extra picture. |
 | X-061 | Agents broke small working rules. A kill by name pattern was tried twice and blocked or without effect; batches held a slot for an hour before the queue rule changed. | wf_926ac2fc-ef3 fix:r7-3 open; wf_738893b9-8b3 F working note 22:07; out/fleet/build/slot.sh | main session | left out | The queue now takes one step per call. The main session keeps the rules in its briefs. |
 | X-081 | **Major.** Reports are cut to a fixed length when one agent hands over to the next. In the running aircraft workflow the integration gets at most 14,000 characters for the findings and summaries of all eight types together, 3,000 for the library and 5,000 for the renderer; the renderer's report is already 5,482 long, and one review alone had up to 11,000. What stands at the end is lost without a word. The page and engine workflow cuts at 9,000 and 12,000. | workflow scripts of wf_738893b9-8b3 (lines 34, 65-69, 94, 102, 107) and wf_732ae7c5-4cc (lines 22, 50, 55, 63, 68); lengths measured in the journals | main session | being worked on | to confirm: the full reports now lie in out/fleet/reports (make.py writes them), and the first lines of the fleet README and the fleet design, which every later step reads first, point to them and to this list. Confirm when the integration names them in its report. |
-| X-082 | Three guides are behind the page's repair. CLAUDE.md gives the former size of the page and not the new test runs; docs/phase2_app.md describes the former About text and tower lens; comments in three program files name the notes file of the PC-12. | workflow wf_3b2030f5-a79, repair:page, later | main session | being worked on | queued: when the page is published. Then bring the texts up to date. |
 | X-083 | A fresh copy of the repository shows one hit of the privacy check that this machine does not show: a number beside privacy words in docs/phase3_models.md line 276. | session of the Cessna 182, 2026-12-23 | main session | being worked on | queued: today. Look why the two machines differ; reword the line if it is a real hit. |
 
 ## Done and confirmed
@@ -1569,3 +1560,4 @@ These items are finished. They stay here so that anybody can see that they were 
 | R-013 | After sunset the ground is nearly black. At -3 degrees the skylight is too weak whatever the exposure. Hongqiao had the same fault (darker at sunset than at 02:00) and cured it with an exposure table and a night floor that never falls. | Hongqiao a629fb17 js/live/app.js EXPO, nightFloor; docs/phase6_page.md section 5, last paragraph before "The videos"; docs/phase6_page.md:87; docs/phase6_page.md:141; docs/phase6_page.md 5 and 8; jobs/lowsun.mjs; wf_732ae7c5-4cc page:build open 6; docs/phase6_page.md 5, 8; docs/phase6_page.md sections 5 and 8 | Independent check of 2026-12-23 (two readers), on the build that went out the same day: the ground can be read after sunset (docs/phase6_page.md section 5). |
 | P-011 | The privacy check in jobs/views.mjs tests less than it promises. Its comment says that list, all cards, labels and sheets are scanned. The code collects no text: it calls select(null) in a loop and then only tests the labels of masked tracks. | jobs/views.mjs, "D1 leak scan" | jobs/views.mjs reads list, cards, labels and sheets and compares them with 780 identities; planted ones are found. |
 | X-007 | **Major.** Go through the whole list again before the page is published. A gate before publishing: no page goes out before a full pass through the list (also promised in the last message). | main session transcript, line 13763, 13835; owner message of 2026-12-23 | Gone through on 2026-12-23 before the page went out: rows D-001, Q-003, P-026 and W-* were settled first. Again before the last version (W-038). |
+| X-082 | Three guides are behind the page's repair. CLAUDE.md gives the former size of the page and not the new test runs; docs/phase2_app.md describes the former About text and tower lens; comments in three program files name the notes file of the PC-12. | workflow wf_3b2030f5-a79, repair:page, later | Guides brought up to date on 2026-12-24: CLAUDE.md (page, test runs, state), docs/phase2_app.md (About text, tower lens). The comments that name pc12/CLAUDE.md name a real source and stay; the builder takes comments out of the page. |
