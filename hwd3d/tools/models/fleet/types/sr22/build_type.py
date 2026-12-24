@@ -124,6 +124,19 @@ def hinge_x(P, z):
     return x + (z - z0) / np.tan(np.radians(d))
 
 
+def evened(m, radius, share):
+    """Surface directions (for the light only, the shape stays) averaged over `radius` metres among those that differ by less than about 50 degrees: a bend tighter than the triangles would break the
+    reflection up into teeth.  share (n,): 0 keeps a vertex as it is, 1 takes the mean.  -> Mesh"""
+    from scipy.spatial import cKDTree
+    k = np.nonzero(share > 0)[0]
+    N = m.N.copy()
+    for i, near in zip(k, cKDTree(m.V).query_ball_point(m.V[k], 2 * radius)):
+        d2 = np.sum((m.V[near] - m.V[i]) ** 2, 1)
+        w = np.exp(-2 * d2 / radius ** 2) * np.clip((m.N[near] @ m.N[i] - 0.4) / 0.3, 0, 1)
+        N[i] = (1 - share[i]) * m.N[i] + share[i] * unit(w @ m.N[near])
+    return Mesh(m.V, m.F, unit(N), m.UV)
+
+
 def make_body(P, ctx):
     b = CowlBody(P.power.cheek, P.power.deck, P.power.bubble, P.body.creases["crown"][0], **P.body)
     ctx.body = b
@@ -146,7 +159,10 @@ def make_body(P, ctx):
     wall_ = wall_ if np.sum(wall_.N * (m - wall_.V)) > 0 else wall_.flipped()
     wall_ = Mesh(wall_.V, wall_.F[pocket(wall_.V[wall_.F].mean(1), 0.004) > 0], wall_.N)
     fus.add(wall_, "black").add(planar_cap(deep, (np.sin(d), 0.0, -np.cos(d))), "black")
-    shield = new_part("windshield").take(glazing.glaze(b, ws, cut_["windshield"]))
+    pane = Bag()
+    for m, mt in glazing.glaze(b, ws, cut_["windshield"]).meshes:                                          # the valley between deck and dome turns under the black border
+        pane.add(evened(m, 0.045, 1 - smooth01((m.V[:, 0] - 3.05) / 0.25)) if mt == "gloss_black" else m, mt)
+    shield = new_part("windshield").take(pane)
     panes = new_part("cabin_windows").take(*(glazing.glaze(b, o, cut_[o.name]) for o in win))
     small = new_part("details_doors", detail=True).take(skin_lines(P, b))
     return b, [ws, *win], [fus, shield, panes, small]
@@ -474,16 +490,17 @@ def dorsal_grown(b, F, line, thin, foot, into):
         half = lambda z: (cap(z) ** 4 + side(x, z)[0] ** 4) ** 0.25
         t, e = half(zw), 2e-3
         dt = np.clip((half(zw + e) - half(zw - e)) / (2 * e), -1.0, 0.0)
-        yf = np.minimum(t + r * 1.15, 0.92 * b.half_w(x))
+        wide, most = t + 1.6 * r, 0.92 * b.half_w(x)                                                   # the foot comes smoothly to the limit the narrow hull sets
+        yf = 0.5 * (wide + most - np.sqrt((wide - most) ** 2 + (0.6 * most * high) ** 2 * 0.25))
         yf = np.maximum(yf, t)
         zf = b.top_z(x, yf)
         u = np.clip((1 - a) / 0.45, 0, 1)
         sl = (b.top_z(x, yf + e) - b.top_z(x, np.maximum(yf - e, 0))) / (2 * e)
-        l0, l1 = 0.45 * (yf - t), (0.60 - 0.38 * high) * np.maximum(zw - zf, 0)
+        l0, l1 = 0.45 * (yf - t), (0.60 - 0.15 * high) * np.maximum(zw - zf, 0)
         w = 1 - u
         y1 = w ** 3 * yf + 3 * w * w * u * (yf - l0) + 3 * w * u * u * (t - l1 * dt) + u ** 3 * t
         z1 = w ** 3 * zf + 3 * w * w * u * (zf - l0 * sl) + 3 * w * u * u * (zw - l1) + u ** 3 * zw
-        hull, soft = b.top_z(x, np.clip(y1, 0, 0.985 * b.half_w(x))), 0.030 * smooth01(u / 0.5) * smooth01((1 - u) / 0.4)       # on the narrow end of the hull the flare would cut through its shoulder: it stays outside
+        hull, soft = b.top_z(x, np.clip(y1, 0, 0.985 * b.half_w(x))), np.minimum(0.030, 0.4 * H) * smooth01(u / 0.5) * smooth01((1 - u) / 0.4)       # on the narrow end of the hull the flare would cut through its shoulder: it stays outside
         z1 = np.where(u > 0, 0.5 * (z1 + hull + np.sqrt((z1 - hull) ** 2 + soft ** 2)), z1)
         g = np.clip(a / 0.55, 0, 1)
         z2 = zt - (zt - zw) * g ** 2
@@ -499,7 +516,8 @@ def dorsal_grown(b, F, line, thin, foot, into):
     g = lambda P_, uv: (0.985 - side(P_[:, 0], P_[:, 2])[1]) * into
     m = refine(S, m, [(g, 0.012)], levels=4)
     _, m = cut(S, m, g)
-    p = new_part("dorsal").add(m, "livery_side")
+    near = np.minimum((1 - np.abs(m.UV[:, 1])) / 0.12, (0.985 - side(m.V[:, 0], m.V[:, 2])[1]) / 0.12)
+    p = new_part("dorsal").add(evened(m, 0.060, smooth01(np.clip(near, 0, 1))), "livery_side")             # its borders keep the directions of the hull and of the fin
     p.surf = S
     return p
 
