@@ -5,7 +5,7 @@ height of both are the same in the FAA's aircraft characteristics table; the tur
 row by row in `facts.json`. Retrieved 2026-12-22.
 
 - **obs** = printed in the source named; the figure is quoted. **inf** = derived or chosen; the method is given.
-- Tables tagged inf: *control lines* (`lines`) are cubics through a few design nodes, chosen by a search so that they lie on the maker's figures; *outlines* (`drawn`) are straight sides through points of our own choice with
+- Tables tagged inf: *control lines* (`lines`) are cubics through a few design nodes; their curves follow the maker's figures, their nodes are ours; *outlines* (`drawn`) are straight sides through points of our own choice with
   slopes in half degrees, radii, ellipses and one arc, written out in `params.py`; the *wing* (`wing_plan`) follows from printed figures; *fittings* (`place`) are single estimated positions. How each was made: section 8.
   The readings used for comparison, the drawings and the photographs stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)).
 - Units: metres and degrees in `params.py`; the printed units here. Axes: x = fuselage station and z = water line as the maker counts them.
@@ -28,22 +28,23 @@ row by row in `facts.json`. Retrieved 2026-12-22.
 |---|---|---|
 | Length | "Length 7.92 m (26.0 ft)", C2 p. 13 | obs; of the level airframe |
 | Span | "Span 11.67 m (38.3 ft)", C2 p. 13, lights included | obs |
-| Height | "Height 2.71 m (8.90 ft)", C2 p. 13 | obs; the level figure of C3 measures 2.92 m at the same place, so this is the aircraft on its loaded gear [inf] |
+| Height | "Height 2.71 m (8.90 ft)", C2 p. 13 | obs; taken as the aircraft on its loaded gear [inf] |
 | Wing area | "13.46 m2 (144.90 ft2)", C2 p. 13 | obs |
 | Mean chord | "MAC 47.7"" at butt line 87.7, leading edge at station 133.1, C4 p. 6-4 | obs. The place of its leading edge is used: the drawn leading edge runs through it. The length is not: the printed area over the printed span asks for a wider wing (section 8) |
 | Tailplane | "RBL 77.3" on both sides, C4 p. 6-4: 154.6 in | obs |
 | Track | "9.1 ft", C3 Fig. 1-1; the same figure still draws the wheels of the older gear at 10.5 ft | obs; the label is followed, a head-on photograph scales to 9.0 ft |
 | Main axle | "FS 157.5", C4 p. 6-4 | obs |
-| Wheelbase | 2.10 m | inf: 81.7 and 83.1 in drawn in two figures |
+| Wheelbase | 2.10 m | inf: a round value between two figures of the maker which disagree |
 | Datum | station 0 lies 100 in ahead of the firewall, C1 | obs |
-| Attitude at rest | 1.3 deg nose-up, 9 cm lower than the level drawing | inf: slope of the drawn ground line of C4; the drop follows from the printed height |
+| Attitude at rest | 1.3 deg nose-up | inf: about the slope of the drawn ground line of C4; the height over the ground follows from the printed height, this angle and the top of our own fin |
+| Fuel | arm "154.9" in, C4 section 6 (loading data) | obs; the filler cap is drawn at this station |
 | Weight | "2250 lb (1021 Kg)" standard empty weight, C4 section 1 | obs; used for the flattening of the tyres only |
 
 ## 3. Wing, tail, controls
 
 | fact | printed figure, source | mark |
 |---|---|---|
-| Leading edge | "unusual leading-edge cuff on the outboard sections of the wing", C6 (2001): the outer panel's leading edge stands 30 mm further forward from 3.30 m on | cuff obs, sizes inf |
+| Leading edge | "unusual leading-edge cuff on the outboard sections of the wing", C6 (2001): the outer panel's leading edge stands 30 mm further forward from 0.565 of the half span on | cuff obs, sizes inf |
 | Dihedral | larger from the third generation on, C6 (2008) | obs that it changed; 5.5 deg inf |
 | Section | not published | inf: a cambered 16 % to 12 % section stands in |
 | Flaps | "Up 0+/-0.5 Down 50% 16 +/- 0.5 Down 100% 35.5 +/-0.5", C1 p. 6 (serial 3915 on); single-slotted, three hinge points | obs |
@@ -89,8 +90,10 @@ of the app says which model is drawn.
 
 ## 8. How far the drawn shape stays off the maker's figures
 
-**How the shape was made.** The control lines of the body were fitted: a search moved a few design nodes until the curves lay on the side view of C3 and the plan view of C4. The outlines of doors, windows, fin, rudder and
-tailplane were first fitted to the same figures as straight sides with slopes. On 2026-12-23 they were set out again: every side of fin, rudder, tailplane, doors and cabin windows runs through a point whose station lies on a 50 mm step, with a slope in half degrees; the baggage door and the cover of the parachute are straight sides set by eye on 5 mm steps, the oil and power hatches boxes from a middle and two sizes. That moves
+**How the shape was made.** The control lines of the body were fitted: a search moved a few design nodes until the curves lay on the side view of C3 and the plan view of C4. On 2026-12-24 these curves got new nodes: stations of our own in metres, the value read off our own curve on a 5 mm step, a slope in half degrees; the foot of the windshield stands 50 mm behind the printed firewall station and the tail cone ends where its crown
+meets our hinge line of the rudder. So no node is a reading, but the curves still follow the figures. The outlines of doors, windows, fin, rudder and
+tailplane were first fitted to the same figures as straight sides with slopes. On 2026-12-23 they were set out again: every side of fin, rudder, tailplane, doors and cabin windows runs through a point whose station lies on a 50 mm step, with a slope in half degrees. Exceptions: the upper and lower side of the door's window stand 10 mm under the upper edge and 0.35 m over the sill of the door; the baggage door is the printed opening and 50 mm all round, its middle at station 5.30, the slope of its cut corner ours; the oil and power hatches have sizes and
+places of our own (the maker's figure has them within a few centimetres); the lower piece of the cowl's joint is one slanted line of our own from the firewall to the keel; the cover of the parachute is set by eye. That moves
 most edges by less than 10 mm from the fitted ones (the table names the others), so they still show what the figures show, within their line width, but the numbers in `params.py` are ours. The wing was set out from printed figures: the leading edge of the mean
 chord, area and span; its sweeps and the cuff's step were chosen by eye.
 
@@ -99,18 +102,19 @@ Distances of the fitted shape from the figures (scales from the printed stations
 
 | line | fitted shape to the figures | present shape to the fitted one |
 |---|---|---|
-| crown, keel, half breadth behind the nose bowl | within 6, 9 and 4 mm; the keel up to 65 mm lower than drawn just ahead of the firewall, where the figure shows the lip of the cooling-air outlet and the model a smooth belly between two exhaust bulges | same |
+| crown, keel, half breadth behind the nose bowl | within 6, 9 and 4 mm, the half breadth at the nose bowl about 2 cm; the keel up to 7 cm lower than drawn just ahead of the firewall, where the figure shows the lip of the cooling-air outlet and the model a smooth belly between two exhaust bulges | within 5, 10 and 6 mm; 16 mm at the foot of the windshield |
 | wing, leading and trailing edge | within 5 and 19 mm | within 10 mm |
 | fin edges | within 12 mm | within 3 mm |
 | dorsal fin | within 19 mm | within 15 mm; its front runs out of the roof in a curve, without a corner |
-| doors, cabin windows, tailplane | not stated | doors within 5 mm, windows within 2 mm, tailplane within 6 mm; the baggage door has kept its first numbers |
+| doors, cabin windows, tailplane | not stated | doors within 5 mm, windows within 2 mm, tailplane within 6 mm, baggage door within about 20 mm |
 | lower edge of the windshield | not stated | up to 35 mm further forward in the middle, into the valley between deck and dome; 12 mm narrower a side |
 | lower edge of the rudder's foot | not stated | up to 20 mm higher, so that it turns freely in the open end of the tail cone |
 | track | the printed label (9.1 ft) is followed, not the drawn wheels | same |
 
 The printed area is met within 0.05 m2. The printed length of the mean chord (47.7 in) would need a wing about 3 % narrower than the figure and the printed area, so it is not used.
 
-The nose bowl, the cheeks over the inlets, the moulded wing tip and the wheel fairings follow photographs of C5 by eye.
+The nose bowl, the cheeks over the inlets and the moulded wing tip follow photographs of C5 by eye. The side outlines of both wheel fairings (quarter ellipses and a few nodes) were laid on the maker's side view: largest distance about 1 cm, about 2 cm at the nose of the front one; their breadth
+follows photographs by eye.
 
 ## 9. Panes of the far levels [inf]
 
