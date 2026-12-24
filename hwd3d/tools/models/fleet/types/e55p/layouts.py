@@ -5,7 +5,7 @@ from lib.livery import Curve, Layer, Layout, Zone
 
 side = lambda *p, smooth=True: Curve.line(p, smooth)
 plan = lambda *p: Curve.line(p, False)
-TIP = plan((8.0, 7.62), (11.6, 7.62), (11.61, 9.0), (20.0, 9.0))
+TIP = plan((8.0, 7.46), (11.6, 7.46), (11.61, 9.0), (20.0, 9.0))                # from the end of the aileron and of the bare metal on
 ROOT = plan((4.0, 1.325), (9.6, 1.325), (9.61, -1.0))                              # inboard of the dark seal the wing's fairing wears the lower colour of the hull beside it (not the tailplane)
 
 LAYOUTS = {

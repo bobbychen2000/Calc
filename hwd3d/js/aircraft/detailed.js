@@ -475,7 +475,7 @@ void main(){
 #ifdef AC_LIVERY
   { bool rv = mat == 32 || mat == 36; int zone = mat == 30 || mat == 36 ? 1 : 0;
     if (mat == 31) { int s = vLiv.y + int(m0.r + 0.5); vec4 q = texelFetch(uMat, ivec2(1, s), 0); albedo = texelFetch(uMat, ivec2(0, s), 0).rgb; rough0 = q.x; metal = q.y; }
-    else if (mat == 30 || mat >= 32) { vec2 p = zone == 1 ? vec2(vLP.x, abs(vLP.z)) : vLP.xy, dx = zone == 1 ? vec2(lpx.x, lpx.z * sign(vLP.z)) : lpx.xy, dy = zone == 1 ? vec2(lpy.x, lpy.z * sign(vLP.z)) : lpy.xy;
+    else if (mat == 30 || (mat >= 32 && mat != 38)) { vec2 p = zone == 1 ? vec2(vLP.x, abs(vLP.z)) : vLP.xy, dx = zone == 1 ? vec2(lpx.x, lpx.z * sign(vLP.z)) : lpx.xy, dy = zone == 1 ? vec2(lpy.x, lpy.z * sign(vLP.z)) : lpy.xy;
 #ifdef AC_LINE
       // a panel gap is darker than the paint beside it, whatever the paint; its zone is that of the skin it lies on (m0.a: 1 plan)
       vec3 pb = vec3(0.0); float pr, pm; if (m0.a > 0.5) { p = vec2(vLP.x, abs(vLP.z)); dx = vec2(lpx.x, lpx.z * sign(vLP.z)); dy = vec2(lpy.x, lpy.z * sign(vLP.z)); zone = 1; } livery(zone, p, dx, dy, pb, pr, pm); albedo = min(albedo, pb * 0.45);
@@ -534,15 +534,22 @@ void main(){
 #endif
   // glTF metallic-roughness + KHR_materials_specular: dielectric F0 0.04 and F90 scaled by the specular factor; diffuse = base x (1 - metallic)
   vec3 f0 = mix(vec3(0.04) * specF, albedo, metal); float f90 = mix(specF, 1.0, metal); vec3 cdiff = albedo * (1.0 - metal); float a = rough * rough;
+#ifdef AC_INST
+  // 38: an opaque pane of the far levels L2 and L3 (glass_far). It stands for the clear pane of L1 and the cabin behind it, and that cabin takes its light through all its windows: the pane's own colour gets the light of the
+  // surroundings from every side alike (half ground, half low sky, as the cabin's baked light), never the sun on the pane itself, or it is bright in the sun and black in the shade; it mirrors as panes do (m2.w)
+  bool pane = mat == 38; if (pane) { f0 = vec3(m2.w); f90 = 1.0; }
+#else
+  const bool pane = false;
+#endif
   float NoV = clamp(dot(N, V), 1e-4, 1.0);
   // sun (direct): GGX x Smith-correlated x Schlick + Lambert
   vec3 L = uSunDir, H = normalize(L + V); float NoL = clamp(dot(N, L), 0.0, 1.0), NoH = clamp(dot(N, H), 0.0, 1.0), VoH = clamp(dot(V, H), 0.0, 1.0);
   float sh = acShadow(vWP, N, dist, NoL, inside ? SH_IN : 0.0) * cloudShadow(vWP);
   float f5 = pow(1.0 - VoH, 5.0); vec3 Fs = f0 + (vec3(f90) - f0) * f5; vec3 sun = uSunColor * NoL * sh * sunT;
-  vec3 direct = (cdiff / PI + Fs * acVis(NoL, NoV, a) * acD(NoH, a)) * sun;
+  vec3 direct = ((pane ? vec3(0.0) : cdiff / PI) + Fs * acVis(NoL, NoV, a) * acD(NoH, a)) * sun;
   // sky + ground (indirect): irradiance from the two view factors of a plane; specular from the env map with three's single + multiple
   // scattering split; the ambient visibility narrows the mirrored cone too (Lagarde & de Rousiers 2014, specular occlusion)
-  vec3 Lamb = baked ? win * 0.5 * (mix(uSkyHorizon, uSkyUp, 0.4) + acPave(1.0, 1.0)) : acSkyAt(vWP, N) * ambT * ao;
+  vec3 Lamb = baked || pane ? win * 0.5 * (mix(uSkyHorizon, uSkyUp, 0.4) + acPave(1.0, 1.0)) : acSkyAt(vWP, N) * ambT * ao;
   vec2 fab = acDFG(NoV, rough); vec3 FssEss = f0 * fab.x + f90 * fab.y; float Ess = fab.x + fab.y, Ems = 1.0 - Ess;
   vec3 Favg = f0 + (1.0 - f0) * 0.047619; vec3 Fms = FssEss * Favg / (1.0 - Ems * Favg);
   vec3 Rv = reflect(-V, N); float so = clamp(pow(NoV + ao, exp2(-16.0 * rough - 1.0)) - 1.0 + ao, 0.0, 1.0);

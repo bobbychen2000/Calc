@@ -4,14 +4,13 @@
 Numbers a builder reads are in `params.py`, their evidence row by row in `facts.json`.
 
 - **obs** = printed in the source named, figure quoted. **inf** = derived or chosen, method given.
-- How the tables of `params.py` tagged inf came about:
-  - *control lines* (`lines`): drafted: conics at the nose and the tail cone, cubics between a few nodes at stations of our own, heights in steps of 5 mm, slopes in half degrees. The hull is built round the printed cabin, its end stands a fixed distance short of the printed length, the
-    foot of the windshield is where two straight lines meet. The fairing under the wing is an ellipse with its own keel and breadth lines.
-  - *outlines* (`drawn`): straight sides with a place and a slope, corner radii, conics, parallels, shares and equal steps; the rule stands beside the numbers.
-  - *wing planform* (`wing_plan`), *engine cowl* (`nacelle`): a few lines and radii of our own; the shares of the cowl's section are a small table of our own.
+- How the tables of `params.py` tagged inf came about: they are fitted to the maker's three published views (P4 p. 9) and photographs, so that the finished shape lies on them (docs/PLAN.md OD18); section 7 says what is left.
+  - *control lines* (`lines`): conics at the nose and the tail cone, cubics between a few nodes. The hull is the printed cabin with 70 mm of wall a side and 240 mm of floor and roof. The fairing under the wing is an ellipse with its own keel and breadth lines.
+  - *outlines* (`drawn`): straight sides with a place and a slope, corner radii, conics, parallels.
+  - *wing planform* and *winglet* (`wing_plan`), *engine cowl* (`nacelle`): a few lines and radii; the shares of the cowl's section are a small table.
   - *gear* (`gear_place`): the main axle at a share of the wing's chord, the nose wheel at the printed wheelbase.
-  - *fittings* (`place`): by a rule beside the number, or estimated by eye from views and photographs and set on a step of 10 mm, thin parts to the millimetre.
-  The numbers were chosen by eye so that the finished shape lies on the published views. Numbers read from those views are not in this repository: the views and the measurements stay in gitignored directories (docs/PLAN.md 6b (b)).
+  - *fittings* (`place`): place and size from the views and photographs.
+  The views themselves and the raw records of measuring them are not in this repository.
 - Units: metres and degrees in `params.py`; the printed units here.
 
 ## 1. Sources
@@ -46,9 +45,9 @@ Numbers a builder reads are in `params.py`, their evidence row by row in `facts.
 | fact | printed figure, source | mark |
 |---|---|---|
 | Sweep | "swept the wings to 27.3° and 24.8° at the leading edge and quarter chord points", P7 | obs |
-| Reference area | "28.5 m2 (306.77 ft2)", P1 p. 9 | obs. The drawn planform, trailing edge square to the body out to the break, has 30.2 m2 to the wing tips; the outer panel's lines carried on to the centre line give 27.9: which of them the printed area counts is not said |
+| Reference area | "28.5 m2 (306.77 ft2)", P1 p. 9 | obs. The drawn planform, trailing edge square to the body out to the break, has 29.7 m2 to the wing tips; the outer panel's lines carried on to the centre line give 27.4: which of them the printed area counts is not said |
 | Mean chord | "2.05 m (80.71 in.) (L.E. of MAC at + 6.72 m (264.51 in.)", P1 p. 10 | obs, not used: it belongs to the reference wing |
-| Winglets | "detachable cast aluminium winglets", P7 | obs; shape inf: 0.87 m high, leaning outward by 9 deg |
+| Winglets | "detachable cast aluminium winglets", P7 | obs; shape inf, fitted to three views: 0.88 m high, leaning outward by 11 deg, a bend of 80 mm radius; its leading edge runs aft while the tip is still flat |
 | Flaps | "two flap panels with two slots", P7; "Deflexão Externa de Flape: Decolagem 8° +1°/-1°", "Decolagem/Pouso 26° +1°/-1°"; "Deflexão Interna de Flape: Decolagem 7.8° +1/-1°", "Decolagem/Pouso (Interna) 25° +1°/-1°", P2 sheet 4 | obs. A further landing setting of 35 deg appears in a search excerpt of the FAA data sheet, not opened: not drawn |
 | Ailerons | "Aileron: Para cima (do neutro) 25 +0,5/-0,5", down 15; "Compensador de Aileron: Para cima 18, Para baixo 18", P2 | obs |
 | Elevator | "Profundor: Para cima 25 +1/-1, Para baixo 15 +1/-1"; "Compensador de profundor: Para cima 2,7 +1/-1, Para baixo 9,3 +1/-1", P2 | obs |
@@ -75,8 +74,8 @@ The quotes of P2 are joined from its table; the figures and words are its own.
 
 ## 5. Lights and fittings
 
-Position lamps and strobes behind one clear lens in each wing's leading edge just inboard of the winglet, red to port and green to starboard [seen lit on P4]. Landing and taxi lamps behind dark lenses low in the front of the wing
-fairing [lenses seen; that they are the landing lamps: inf]. A white lamp that faces aft at the trailing edge of each wing tip [seen on P4]; beacons on the bullet and under the belly and the one tail lamp that the app lights, on the tail cone: inf. Four air-data probes with square plates, two a side. Two tall blades and four low
+Position lamps and strobes behind one clear lens in each wing's leading edge at the corner of the wing tip, red to port and green to starboard [seen lit on P4]. Landing and taxi lamps behind dark lenses low in the front of the wing
+fairing [lenses seen; that they are the landing lamps: inf]. A white lamp that faces aft at the trailing edge of each wing tip [seen on P4]: these two are the rear position lights, none is drawn on the tail. Beacons on the bullet and under the belly: inf. Four air-data probes with square plates, two a side. Two tall blades and four low
 antennas on the crown, two blades under the belly. Two lightning strips on the radome. Louvres on both sides of the tail cone. Tank caps in the upper skin. Static wicks: 3 on each aileron, 3 on each elevator [number inf], 2 on each winglet [seen, P4 p. 14].
 Nose bay hatch on both sides from the belly up to just beside the crown, two latches in its lower edge [seen, P4 p. 34; size inf]. On the nose leg a steering cylinder across the strut, two brace tubes and hoses [seen, P4 p. 34; shapes inf].
 
@@ -91,16 +90,17 @@ Outline of the finished model against the three views of P4, measured in gitigno
 
 | item | deviation |
 |---|---|
-| Crown, keel and half-breadth, station by station | within 20 mm over most of the length, up to 30 mm at the foot of the windshield and at the end of the tail cone, up to 40 mm under the nose where the open doors hide the skin in the picture |
-| Windshield and side windows of the flight deck | edges within 20 mm in the side view |
-| Door, cabin windows | the door stands 20 to 30 mm further aft, the windows within 20 mm |
-| Wing from above | the edges lie within 20 mm, 30 to 40 mm at the joint of flap and aileron |
-| Tailplane from above | front edge, elevator hinge and rear edge 10 to 40 mm further forward than drawn |
-| Fin, rudder, ventral fin | within 20 mm; the rear end of the bullet stands about 70 mm short, because the printed length is followed |
-| Winglet from ahead | the outside of the bend is up to 60 mm fuller |
+| Crown and keel, tail cone | within 15 mm, 20 mm in single places; under the open nose doors the skin cannot be seen |
+| Half-breadth | within 20 mm, 36 mm in one place beside the windshield |
+| Windshield, side windows and frame of the flight deck, door, cabin windows | within 10 to 15 mm in the side view |
+| Wing | from above and outboard of 4 m within 10 mm; nearer to the root the lower edge lies up to 30 mm low from ahead |
+| Winglet | within 10 mm in all three views, 25 to 30 mm at the outside of its bend from ahead |
+| Tailplane from above | within 15 mm, the elevator's hinge line 25 mm |
+| Fin, rudder, ventral fin | within 15 mm, 30 mm above the root of the dorsal fin; the rear end of the bullet stands about 50 mm short, because the printed length is followed |
+| Engines | cowl, inlet, nozzle and pylon within 20 mm, 40 mm in one place |
 | Wheelbase | the printed figure is followed: the wheels stand up to 0.15 m off that picture |
 | Stance | in the side view the legs are pressed in about 0.2 m further than drawn. Height 5.10 m (P1) and 2 deg nose-down decide the stance here |
-| Length, span, height of the built model | -13 mm, +3 mm, +1 mm (without antennas, beacon and static wicks) |
+| Length, span, height of the built model | +12 mm, +8 mm, -1 mm (without antennas, beacon and static wicks) |
 | Main bay | the wells of wheel and leg are one dark tub with a flat roof just inside the skin: the folded wheel passes it, inside the hull where nothing shows. The wheel's opening is an oval, 9 cm wider than the tyre in front and behind |
 | Trim tabs of the ailerons | drawn in the skin, they move with the aileron |
 | Slot ahead of the rudder | dark on every picture of P4; the round nose of the rudder inside it is therefore drawn black, not painted. At full rudder a dark strip of it shows beside the hinge |

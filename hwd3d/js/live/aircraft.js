@@ -1,7 +1,7 @@
 // Aircraft views (hwd3d Phase 2, P3; Phase 3b: detailed models in the app). Replaces sfo3d/js/live/aircraft.js @ a967f9b
 // (LiveAircraft: imported airliner models + procedural airliner + liveries), which is not forked. Every drawn track gets
-// one drawable: a DetailedAircraft (js/aircraft/models.js createAircraft: PC12 and SF50, the types with a model) or the GA
-// placeholder (js/aircraft/placeholder.js) for every other type, both sized from the dimension record with the detailed
+// one drawable: a DetailedAircraft (js/aircraft/models.js createAircraft: PC12 and SF50), a FleetAircraft (the types of js/aircraft/fleet_index.js
+// and their aliases: C150 -> C152, S22T -> SR22) or the GA placeholder (js/aircraft/placeholder.js) for every other type, both sized from the dimension record with the detailed
 // model's measured frame (js/aircraft/models.js withModelFrame: xMain / xNose / track / L / span / H of the model, so the
 // drawn gear stands on the engine's main-gear origin; docs/phase3_models.md section 3).
 //
@@ -211,7 +211,8 @@ export class AircraftViews {
     const T = this.dimsOf(tr);
     if (T && hasModel(T.type)) { const v = this.map.get(tr.key);
       if (v && v.error) return 'Placeholder shown, the detailed model failed to load'; if (v && v.loaded === false) return 'Placeholder shown, detailed model still loading';   // (K7)
-      if (v && v.liveryText) { const k = fleetKey(T.type); return `Drawn with this project's ${k} model${k !== T.type ? ` (${k} model used for a ${T.type})` : ''}. Paint: generic design "${v.liveryText()}", chosen at random for this browser; it is not this aircraft's real paint [inferred]. ${T.cls === 'heli' ? 'Rotor and lights follow' : 'Gear, flaps, propeller and lights follow'} the drawn motion by rule [inferred].`; }
+      if (v && v.liveryText) { const n = fleetEntry(T.type).name; return `Drawn as ${/^[AEIOU]/.test(n) ? 'an' : 'a'} ${n}: this project's own model, ${fleetKey(T.type) !== T.type ? 'also ' : ''}used for every ${T.type}. Paint: generic design "${v.liveryText()}", chosen at random for this browser; it is not this aircraft's real paint [inferred]. ${T.cls === 'heli' ? 'Rotor and lights' : `${T.retract ? 'Gear, flaps' : 'Flaps'}, propeller and lights`} follow the drawn motion by rule [inferred].`; }
+      if (!MODELS[T.type]) return null;   // (a library type that is not drawn at the moment: U-035)
       return `Drawn with the detailed ${T.type} model (${MODELS[T.type].note}); gear, flaps, propeller and lights follow the drawn motion by rule [inferred]`; }
     return dimsNote(T);
   }

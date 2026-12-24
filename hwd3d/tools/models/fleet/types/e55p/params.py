@@ -2,11 +2,10 @@
 choice); parked, the main tyres stand at z = -0.34 and the aircraft is 2 deg nose-down.  Evidence: facts.json / FACTS.md.
 
 How the tables tagged inf came about (facts.json `lines`, `drawn`, `wing_plan`, `place`):
-  lines   crown, keel and breadth of the body are drafted: a conic at each end, cubics between a few nodes: conic() below, fair() of lib/params.py.  Nodes at stations of our own, heights in steps of
-          5 mm, slopes in half degrees
-  drawn   outlines are constructions: straight sides (x, z, slope), corner radii, conics, parallels, shares and equal steps; the rule stands beside them
-  place   fittings: by a rule that stands beside them, or estimated by eye from views and photographs of the type and set on a step of 10 mm (thin parts: to the millimetre)
-Their numbers were chosen by eye so that the finished shape lies on the published views; FACTS.md section 7 says how far it stays off.  Numbers read from those views are not in this repository.
+  lines   crown, keel and breadth of the body: a conic at each end, cubics between a few nodes (station, height, slope): conic() below, fair() of lib/params.py
+  drawn   outlines: straight sides (x, z, slope), corner radii, conics, parallels
+  place   place or size of a fitting
+All are fitted to the maker's three published views, so that the finished shape lies on them; FACTS.md section 7 says what is left.  The views and the raw records of measuring them are not in this repository.
 gear.* points marked 'parked' are in parked axes, all others level."""
 import math
 
@@ -52,15 +51,15 @@ def bent(x, a, b, c, h):
 tan = lambda deg: math.tan(math.radians(deg))
 at = lambda table, x: next(a + (b - a) * (x - x0) / (x1 - x0) for (x0, a), (x1, b) in zip(table[:-1], table[1:]) if x <= x1)      # a control line at a station
 
-# ---- printed sizes that the lines are built on (facts.json: length, cabin_width, cabin_height, tail_span, wheelbase, track)
+# ---- printed sizes used below (facts.json: length, cabin_width, cabin_height, tail_span, wheelbase, track)
 LENGTH, CABIN_W, CABIN_H, TAIL, BASE, TRACK = 15.64, 1.55, 1.50, 5.97, 20.5 * 0.3048, 2.85
 
-# ---- body: the cabin's outside is the printed cabin with 70 mm of wall a side and 240 mm of floor and roof; the deck line of the nose and the windshield are straight lines that meet at the foot of the windshield
+# ---- body: the cabin's outside is the printed cabin with 70 mm of wall a side and 240 mm of floor and roof; the deck line of the nose and the windshield meet at the foot of the windshield
 FLOOR = 0.830
 CREST, MID, TIP, HALF, END = FLOOR + CABIN_H + 0.240, FLOOR + 0.720, FLOOR + 0.250, 0.5 * CABIN_W + 0.070, 14.302
-DECK, SHIELD, TAIL_Z = (1.600, 1.845, 18.5), (1.966, 2.023, 42.0), 2.065
+DECK, SHIELD, TAIL_Z = (1.600, 1.852, 18.5), (1.966, 2.023, 42.0), 2.065
 WS = meet(DECK, SHIELD)
-CROWN = conic((0.0, TIP), (0.55, 1.480, 21.0), 1.55)[:-1] + corner(((0.55, 1.480, 21.0), (1.20, 1.715, 19.0), (*WS, DECK[2])),
+CROWN = conic((0.0, TIP), (0.55, 1.480, 21.0), 1.55)[:-1] + corner(((0.55, 1.480, 21.0), (1.20, 1.721, 19.0), (*WS, DECK[2])),
         ((*WS, SHIELD[2]), (2.10, 2.126, 34.0), (2.40, 2.306, 28.0), (2.90, 2.507, 15.5), (3.45, CREST, 0.0), (9.10, CREST, 0.0), (10.7, 2.520, -3.0), (12.7, 2.400, -4.5), (13.60, 2.300, -10.0), (14.00, 2.225, -11.0))) \
         + tuple(reversed(conic((END, TAIL_Z), (14.00, 2.225, -11.0), 6.0, 24)))[1:]
 KEEL = line(((0.0, TIP), 1.25), ((0.55, 0.900, -2.5), (2.10, 0.855, -1.0), (3.40, FLOOR, 0.0), (9.40, FLOOR, 0.0), (11.2, 1.010, 9.0), (12.6, 1.268, 11.5), (13.4, 1.476, 14.0), (13.90, 1.596, 13.0)), ((END, TAIL_Z), 0.85))
@@ -164,7 +163,7 @@ P = TypeParams(
         stab=D([(y, out(STAB_LE, y), out(STAB_TE, y) - out(STAB_LE, y), 4.370 + 0.010 * y, -1.0) for y in (0.0, Y_RIB)]), t_stab=Q((0.110, 0.095), "section"), stab_tip=Q((0.5 * TAIL - Y_RIB, 0.55, 0.0)), y_elevator=Q((0.190, Y_RIB)), xh_elevator=Q((0.641, 0.664)), horn=Q((2.430, 0.470)),
         elevator_range=Tab((-25.0, 15.0), "obs", "elevator_range"), elevator_tab=Q((0.230, 1.220, 0.880)), elevator_tab_range=Tab((-2.7, 9.3), "obs", "elevator_tab"), edge=Q((0.330, 2.420, 0.060, 0.050)),
         # bullet: nose and tail conics, straight runs; it is cut at the gap in front of the moving tailplane
-        bullet_crown=D(conic((13.120, 4.290), (13.450, 4.555, 3.0), 1.6, 8)[:-1] + fair((13.450, 4.555, 3.0), (14.10, 4.550, -1.0), (15.46, 4.480, -5.0), step=0.12) + tuple(reversed(conic((15.765, 4.340), (15.46, 4.480, -5.0), 1.9, 8)))[1:]),
+        bullet_crown=D(conic((13.120, 4.290), (13.450, 4.556, 4.5), 1.2, 8)[:-1] + fair((13.450, 4.556, 4.5), (14.10, 4.550, -1.5), (15.46, 4.480, -5.0), step=0.12) + tuple(reversed(conic((15.765, 4.340), (15.46, 4.480, -5.0), 1.9, 8)))[1:]),
         bullet_keel=D(conic((13.120, 4.290), (13.340, 4.150, -2.0), 1.3, 8)[:-1] + fair((13.340, 4.150, -2.0), (14.60, 4.140, 1.0), (15.46, 4.190, 5.0), step=0.12) + tuple(reversed(conic((15.765, 4.340), (15.46, 4.190, 5.0), 1.7, 8)))[1:]),
         bullet_half=D(conic((13.120, 0.0), (13.40, 0.135, 7.0), 1.3, 8)[:-1] + fair((13.40, 0.135, 7.0), (13.90, 0.160, 0.0), (14.60, 0.155, -2.5), (15.46, 0.080, -7.0), step=0.12) + tuple(reversed(conic((15.765, 0.0), (15.46, 0.080, -7.0), 1.2, 8)))[1:]), bullet_gap=Q((13.405, 0.010)), bullet_collar=P_(0.004),
         ventral=D(sides((13.00, VEN, 0.0), (V_JOINT[0] - 0.020, *V_JOINT[1:]), (12.60, VEN + 0.180, 10.5), (12.45, 1.300, 90.0))), ventral_rudder=D(sides((13.85, VEN, 0.0), (14.025, 1.283, 14.5), (14.179, 1.490, 69.5), (13.981, 1.602, 15.3), V_JOINT)), ventral_t=P_(0.060)),

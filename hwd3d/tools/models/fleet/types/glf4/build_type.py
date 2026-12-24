@@ -795,9 +795,11 @@ def far_engines(P, n, at, nt):
         p, e, u, o = n._axes(side)
         rad = lambda s: k * (lip if s < n.s0 else float(n.radius(min(s, n.s1))))
         X = A([p + s * e + rad(s) * (np.cos(t)[:, None] * u + np.sin(t)[:, None] * o) for s in at])
+        rear = np.minimum(n.lip_at(t / (2 * np.pi)) - 0.01, at[-1])                               # the last ring follows the rear edge, which is cut back at the sides
+        X[-1] = p + rear[:, None] * e + A([rad(v) for v in rear])[:, None] * (np.cos(t)[:, None] * u + np.sin(t)[:, None] * o)
         i = int(np.argmin(np.abs(A(at) - bare)))
         out.add(details.surface(X[:i + 1], True, ("from", X[:i + 1].mean((0, 1)))), "livery_side").add(details.surface(X[i:], True, ("from", X[i:].mean((0, 1)))), "bucket_metal")
-        out.add(planar_cap(X[0], -e), "inlet_dark").add(planar_cap(X[-1], e), "exhaust_soot")
+        out.add(planar_cap(X[0], -e), "inlet_dark").add(details._grid(A([X[-1], np.tile(p + rear.min() * e, (nt, 1))]), np.broadcast_to(e, (2, nt, 3))), "exhaust_soot")
         s0, s1, h, d = (float(v) for v in P.nacelle.beam)                                       # the linkage's housing outboard and the plate toward the body, one flat piece each
         r = float(n.radius(bare))
         box = [p + a_ * e + q * o + w * u for a_, q, w in ((bare, r + 0.6 * d, h), (s1, float(n.radius(n.s1)) + d, h), (s1, float(n.radius(n.s1)) + d, -h), (bare, r + 0.6 * d, -h))]

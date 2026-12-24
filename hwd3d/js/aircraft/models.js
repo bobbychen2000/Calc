@@ -85,7 +85,7 @@ const acPartMat = (id, part, mat) => (part && AC_PART_DECK.test(part) && (id ===
 // (pc12/web/viewer/materials.js VIEWER and specularForSurfaces @ ce305b33): the panes reflect from 2 (flight deck) or 4 (cabin windows) surfaces -> F0 0.077 /
 // 0.140; matt tyres, a near-black inlet duct; lamp lenses that are off read as tinted glass, not as paint
 const LOOK = {
-  glass_windshield: { f0: 0.077 }, lens: { f0: 0.077 }, glass_cabin: { f0: 0.140 },
+  glass_windshield: { f0: 0.077 }, lens: { f0: 0.077 }, glass_cabin: { f0: 0.140 }, glass_far: { f0: 0.10 },   // (glass_far: L2 and L3 of the library types, between the two)
   tire: { spec: 0.5 }, tire_tread: { spec: 0.5 }, tire_groove: { spec: 0.4 }, inlet_dark: { spec: 0.3 },
   light_red: { base: [0.35, 0.01, 0.01], rough: 0.1 }, light_green: { base: [0.01, 0.3, 0.05], rough: 0.1 }, light_white: { base: [0.55, 0.55, 0.57], rough: 0.1 },
 };
@@ -148,8 +148,8 @@ export const useFleet = (I) => { Object.assign(FLEET, I.FLEET); Object.assign(AL
 const fleetDir = () => globalThis.HWD_FLEET_DIR || here('./models/fleet/');
 // Material ids of the livery shader (js/aircraft/detailed.js, AC_LIVERY): 30 livery_plan, 31 slot_*, 32 rivet strips on a skin seen from the side, 36 on one seen from above, 33 / 37 panel lines likewise, 34 livery_side, 35
 // livery_side on a part that encloses the cabin, whose back is lining. (The design's 3.4 gave the last one id 29, which has been the wall of a wheel well since the review of the PC-12.) Which zone a rivet strip or a panel
-// line wears follows from its part: wings, tailplane, struts and what moves on them are painted from above (livery_plan)
-const FLEET_MAT = (info) => (info.name === 'livery_side' ? 34 : info.name === 'livery_plan' ? 30 : /^slot_/.test(info.name) ? 31 : /^rivet_row_/.test(info.name) ? 32 : info.name === 'seam' ? 33 : AC_MAT(info));
+// line wears follows from its part: wings, tailplane, struts and what moves on them are painted from above (livery_plan). 38: the opaque panes of L2 and L3, lit by the surroundings alone (R-108)
+const FLEET_MAT = (info) => (info.name === 'livery_side' ? 34 : info.name === 'livery_plan' ? 30 : /^slot_/.test(info.name) ? 31 : /^rivet_row_/.test(info.name) ? 32 : info.name === 'seam' ? 33 : info.name === 'glass_far' ? 38 : AC_MAT(info));
 export const FLEET_PLAN_PART = /^(wing|flap|aileron|spoiler|winglet|strut|stabilizer|stabilator|elevator)_?/;
 const FLEET_PART_MAT = (id, part, mat) => (id === 34 ? (part && AC_PART_CABIN.test(part) ? 35 : 34) : id === 32 || id === 33 ? (part && FLEET_PLAN_PART.test(part) ? id + 4 : id) : id === 30 || id === 31 ? id : AC_PART_MAT(id, part, mat));
 /** What loadModel makes of a fleet file: convertGLB options from its entry. Tyres are built flattened on the ground, so the ground is the file's own plane; skids have no tyres to find the origin from. */

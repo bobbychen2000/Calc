@@ -1336,5 +1336,14 @@
   "d1_labels": "checked 2026-12-24 by eye: a still of the model viewer with one aircraft; no label, list or other text in the picture",
   "d1_clock": "checked 2026-12-24 by eye: no clock and no element derived from elapsed time in the picture",
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (invented paint, no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
+ },
+ "e55p_render.jpg": {
+  "caption": "Phenom 300 of the aircraft library in the hwd3d renderer (SwiftShader, drawn at 5120x2880 with MSAA 4 and scaled to 2560x1440; three 4096 shadow maps), front 3/4 on the Green Ramp, sun about 9 degrees high, paint crest:Granite (an own design); gear down, flaps up, engines stopped. Work in progress: a full pack of 2026-12-24, before the first independent review. Known to be unfinished: tailplane 7 to 9 cm too far forward, end of the tail cone too slim, post before the side window too broad; hangars in the background are plain blocks.",
+  "subject": "E55P, work in progress",
+  "pack_sha256": "6cad71803117b4226858c44d1ce1d789e6afdce04c71df8efa7c875ba9f4d809",
+  "made_by": "dev/model_shot.mjs",
+  "d1_labels": "checked 2026-12-24 by eye: a still of the model viewer with one aircraft; no label, list or other text in the picture",
+  "d1_clock": "checked 2026-12-24 by eye: no clock and no element derived from elapsed time in the picture",
+  "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (invented paint, no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  }
 }
