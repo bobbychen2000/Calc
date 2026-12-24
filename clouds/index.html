@@ -27,7 +27,8 @@ p{margin:0}
 #btns [hidden]{display:none}
 #btns{display:flex;gap:8px}
 #loc[aria-pressed=true]{background:#1769e0;color:#fff}
-#locmsg{margin-bottom:8px;font-size:15px}
+#locmsg{position:absolute;left:10px;right:10px;bottom:78px;z-index:4;margin:0;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.35;color:light-dark(#12202c,#fff);background:light-dark(#fffffff5,#1b2b36f5);box-shadow:0 0 0 1px #0001,0 4px 14px #0004}
+#locmsg[hidden]{display:none}
 .me{width:0;height:0;pointer-events:none;z-index:3}
 .me i{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#1769e0;border:3.5px solid #fff;box-shadow:0 0 0 1px #0004,0 1px 6px #0007}
 .me b{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#1769e02e;border:1.5px solid #1769e080}
@@ -75,9 +76,8 @@ p{margin:0}
 <div id="map" role="region" aria-label="Map around Walt Disney World with moving clouds and rain"><div id="gl"></div>
 <div id="clock"><b id="hh">&nbsp;</b><span id="kind">Loading</span></div>
 <div id="osm">© OpenStreetMap, Overture Maps</div>
-<div id="btns"><button id="loc" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.500l7.500 3L13.500 21z"/></svg><span>My location</span></button><button id="view" type="button" hidden>All places</button></div><div id="load">Loading the map</div></div>
+<div id="btns"><button id="loc" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.500l7.500 3L13.500 21z"/></svg><span>My location</span></button><button id="view" type="button">All places</button></div><p id="locmsg" role="status" hidden></p><div id="load">Loading the map</div></div>
 <div id="ctl">
-<p id="locmsg" role="status" hidden></p>
 <p id="say"></p>
 <div id="bar"><button id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pp" d="M6 3l15 9-15 9z"/></svg><span id="pl">Play</span></button>
 <div id="track"><input id="time" type="range" min="0" max="100" step="1" value="0" aria-label="Time"></div></div>
@@ -146,12 +146,12 @@ const DOT={r:'#b0308f',h:'#5b54c9',f:'#d9661f',s:'#2f7fb8',x:'#4c5a66',g:'#3c8d4
 function word(id){const[a,m,k,n0]=a4(id),n=n0,dk=m==='d',R=2,[c,x]=mk(4,4),st=a==='s',fs=st?11:12,font=`600 ${fs}px Overpass,"Helvetica Neue",Arial,sans-serif`;x.font=font;const w=Math.ceil(x.measureText(n).width)+8+(st?0:12),h=fs+7;c.width=w*R;c.height=h*R;x.scale(R,R);x.font=font;x.textBaseline='middle';x.lineJoin='round';x.lineWidth=3;x.strokeStyle=dk?'#14191fe6':'#ffffffe6';x.fillStyle=st?(dk?'#cfd6db':'#4a5359'):dk?'#e6ebee':DOT[k]||'#333';let X=4;if(!st){x.beginPath();x.arc(7,h/2,4,0,7);x.fillStyle=DOT[k]||'#555';x.fill();x.lineWidth=1.4;x.strokeStyle='#fff';x.stroke();X=15;x.lineWidth=3;x.strokeStyle=dk?'#14191fe6':'#ffffffe6';x.fillStyle=dk?'#e6ebee':DOT[k]||'#333'}x.strokeText(n,X,h/2+1);x.fillText(n,X,h/2+1);const d=x.getImageData(0,0,c.width,c.height);return{width:c.width,height:c.height,data:new Uint8Array(d.data.buffer)}}
 const a4=id=>{const q=id.split('|');return q[0]==='s'?['s',q[1],'',q.slice(2).join('|')]:['p',q[1],q[2],q.slice(3).join('|')]};
 const FIT=[[-81.5903,28.3576],[-81.476,28.447]],pad=()=>{const w=$('map').clientWidth;return w>700?{top:110,bottom:70,left:150,right:150}:{top:100,bottom:98,left:Math.min(122,w*.31),right:58}};
-const home=d=>map.fitBounds(FIT,{padding:pad(),duration:d&&!still?900:0,essential:true});
-let hz=0,hc=null;function face(){if(!hc)return;const c=map.getCenter();$('view').hidden=Math.abs(map.getZoom()-hz)<.12&&Math.hypot(c.lng-hc.lng,c.lat-hc.lat)<.008}
+const home=d=>{if(!map)return;steerTo('home');map.fitBounds(FIT,{padding:pad(),duration:d&&!still?900:0,essential:true})};
+let steer='home',onSteer=()=>{};const steerTo=w=>{steer=w;onSteer()};function face(){onSteer()}
 const pins=[],plcs=[];
 function initMap(){if(map)return;if(!window.maplibregl){noMap();return}const P=PAL();
  try{map=new maplibregl.Map({container:'gl',style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':P.sea}}]},bounds:FIT,fitBoundsOptions:{padding:pad()},minZoom:6,maxZoom:17.5,maxBounds:[[W+.3,B+.3],[E-.3,N-.3]],attributionControl:false,fadeDuration:0,pixelRatio:Math.min(2,window.devicePixelRatio||1),renderWorldCopies:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:0})}catch(e){noMap();return}
- map.touchZoomRotate.disableRotation();map.keyboard.disableRotation();hz=map.getZoom();hc=map.getCenter();
+ map.touchZoomRotate.disableRotation();map.keyboard.disableRotation();for(const k of['movestart','zoomstart','dragstart'])map.on(k,e=>{if(e.originalEvent)steerTo('you')});
  map.on('error',e=>{if(e&&e.error&&/WebGL/i.test(String(e.error.message)))noMap();if(e&&e.sourceId)srcErr(e.sourceId)});
  map.on('styleimagemissing',e=>{if(/^[sp]\|/.test(e.id)&&!map.hasImage(e.id))map.addImage(e.id,word(e.id),{pixelRatio:2})});
  map.on('load',()=>{const F=(id,s,o)=>map.addLayer({id,type:'fill',source:s,...o}),R=(id,s,o)=>map.addLayer({id,type:'line',source:s,...o});map.addSource('_',{type:'geojson',data:NONE});
@@ -171,10 +171,10 @@ function initMap(){if(map)return;if(!window.maplibregl){noMap();return}const P=P
   R('rd-t','main',{filter:ONE('MK'),layout:cap,paint:{'line-color':P.hwc,'line-width':ex(8,.5,12,1.6,16,7),'line-opacity':lin(8,.3,13,.35)}});
   F('_n','_',{paint:{'fill-opacity':0}});map.addLayer({id:'nm',type:'symbol',source:'main',minzoom:12.2,filter:['all',['has','n'],ONE('KAT')],layout:{'symbol-placement':'line','symbol-spacing':320,'icon-image':icon('s'),'icon-rotation-alignment':'map','icon-keep-upright':true,'icon-padding':6,'symbol-sort-key':cls({K:1,A:2},3)}});
   [['po1',14.2,['<',['get','q'],3]],['po2',15.2,['all',['>=',['get','q'],3],['<',['get','q'],5]]],['po3',16.1,['>=',['get','q'],5]]].reverse().forEach(([id,z,f])=>map.addLayer({id,type:'symbol',source:'poi',minzoom:z,filter:f,layout:{'icon-image':icon('p'),'icon-anchor':'left','icon-offset':[-7,0],'icon-padding':3,'symbol-sort-key':['get','q']}}));
-  for(const p of PIN){const e=document.createElement('button'),s=document.createElement('span'),i=document.createElement('i');e.type='button';e.className='pin';const art=ART[PIN.indexOf(p)];i.style.setProperty('--c',art[0]);i.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+art[1]+'</svg>';s.className=p[4];s.textContent=p[2];e.append(i,s);e.onclick=()=>map.flyTo({center:[p[0],p[1]],zoom:Math.max(p[5],Math.min(16,map.getZoom())),duration:still?0:1400,essential:true});pins.push({p,e,i,s,c:'',m:new maplibregl.Marker({element:e,anchor:'center'}).setLngLat([p[0],p[1]]).addTo(map)})}
+  for(const p of PIN){const e=document.createElement('button'),s=document.createElement('span'),i=document.createElement('i');e.type='button';e.className='pin';const art=ART[PIN.indexOf(p)];i.style.setProperty('--c',art[0]);i.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+art[1]+'</svg>';s.className=p[4];s.textContent=p[2];e.append(i,s);e.onclick=()=>{steerTo('you');map.flyTo({center:[p[0],p[1]],zoom:Math.max(p[5],Math.min(16,map.getZoom())),duration:still?0:1400,essential:true})};pins.push({p,e,i,s,c:'',m:new maplibregl.Marker({element:e,anchor:'center'}).setLngLat([p[0],p[1]]).addTo(map)})}
   for(const[n,ll,a,b,c]of PLC){const e=document.createElement('div');e.className='plc hid '+c;e.textContent=n;plcs.push({e,ll,a,b,w:0,m:new maplibregl.Marker({element:e,anchor:'center'}).setLngLat(ll).addTo(map)})}
   up=true;paint();restore();
-  map.on('move',()=>{if(performance.now()-dt>140)names();farSoon()});let mz=0;map.on('moveend',()=>{const z=map.getZoom();if(Math.abs(z-mz)>.05&&Math.min(z,mz)<10.6)want=true;mz=z;names();near();face();farSoon()});map.on('resize',()=>{if($('view').hidden){home(0);hz=map.getZoom();hc=map.getCenter()}names()});
+  map.on('move',()=>{if(performance.now()-dt>140)names();farSoon()});let mz=0;map.on('moveend',()=>{const z=map.getZoom();if(Math.abs(z-mz)>.05&&Math.min(z,mz)<10.6)want=true;mz=z;names();near();face();farSoon()});map.on('resize',()=>{if(steer==='home')home(0);names()});
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 map.once('idle',()=>{$('load').hidden=true});setTimeout(()=>{$('load').hidden=true},6000);
   want=true;names();near();face()});
@@ -237,7 +237,7 @@ const scrub=e=>{const b=$('ticks').getBoundingClientRect();if(e.type==='pointerd
 $('rows').onpointerdown=e=>{if(scrub(e)){sc=true;play(false)}};addEventListener('pointermove',e=>{if(sc)scrub(e)});for(const k of['pointerup','pointercancel'])addEventListener(k,()=>{sc=false});
 $('play').onclick=()=>play(!playing);
 
-$('view').onclick=()=>home(1);
+$('view').onclick=()=>{if(location.hash==='#me')history.replaceState(null,'',location.pathname);home(1)};
 async function loadWide(){if(!wl||wl==='old'){wl=true;try{const a=await get('wide.json');WD=new Map(a.map(f=>[f.t,f]));join()}catch(e){wl=false}}}
 function join(){if(WD)for(const f of list){const x=WD.get(f.t);if(x){f.c=x.c;im(f,'c')}}want=true}
 const pics=a=>a.map(f=>({...f,ms:Date.parse(f.t)}));const LIVE='https://raw.githubusercontent.com/bobbychen2000/Calc/clouds-data/',MOVES=['sat.json','fc.json','wide.json','meta.json']
@@ -245,27 +245,38 @@ async function get(u,o){if(MOVES.includes(u))try{const r=await fetch(LIVE+u+'?m=
 async function load(first){const o=first?undefined:{cache:'no-cache'},[a,b]=await Promise.allSettled([get('sat.json',o),get('fc.json',o)]);if(a.status==='fulfilled')sat=pics(a.value);if(b.status==='fulfilled')fc=pics(b.value);if(!sat.length&&!fc.length)throw Error('none');setData(first);ready=true;restore()}
 // a fresh set of pictures reloads the page: keep the view, and the time if a later one was picked
 const hot=self.claude&&self.claude.hot;let kept=null;
-function restore(){const s=kept;if(!s||!up||!ready)return;kept=null;if(Array.isArray(s.view)&&s.view.length===3&&s.view.every(Number.isFinite))map.jumpTo({center:[s.view[0],s.view[1]],zoom:s.view[2]});if(s.t>t&&s.t<=hi)t=s.t;want=true;near();names();face()}
-try{hot&&hot.snapshot&&hot.snapshot(()=>({view:up&&!$('view').hidden?[map.getCenter().lng,map.getCenter().lat,map.getZoom()]:0,t:sat.length&&t>sat.at(-1).ms+10*MIN?t:0}));if(hot&&hot.ready)hot.ready(d=>{if(d&&'view'in d){kept=d;restore()}})}catch(e){}
+function restore(){const s=kept;if(!s||!up||!ready)return;kept=null;if(Array.isArray(s.view)&&s.view.length===3&&s.view.every(Number.isFinite)){steerTo('you');map.jumpTo({center:[s.view[0],s.view[1]],zoom:s.view[2]})}if(s.t>t&&s.t<=hi)t=s.t;want=true;near();names();face()}
+try{hot&&hot.snapshot&&hot.snapshot(()=>({view:up&&steer!=='home'?[map.getCenter().lng,map.getCenter().lat,map.getZoom()]:0,t:sat.length&&t>sat.at(-1).ms+10*MIN?t:0}));if(hot&&hot.ready)hot.ready(d=>{if(d&&'view'in d){kept=d;restore()}})}catch(e){}
 (async()=>{try{await load(true)}catch(e){$('say').textContent="The rain pictures didn't load. Reload the page to try again."}get('meta.json').then(m=>{stamp=m.at}).catch(()=>{});setTimeout(loadWide,600)})();
 const check=async()=>{if(document.hidden)return;try{const m=await get('meta.json',{cache:'no-store'});if(m.at!==stamp){stamp=m.at;await load(false)}}catch(e){}};setInterval(check,12e4);document.addEventListener('visibilitychange',check);setInterval(()=>{if(!playing)want=true},3e4);
 const SRC=['https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js','https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js'];
 (function lib(i){if(window.maplibregl){initMap();return}if(i>=SRC.length){noMap();return}const s=document.createElement('script');s.src=SRC[i];s.onload=initMap;s.onerror=()=>lib(i+1);document.head.append(s)})(0);
 // ---------- my location: stays in this browser, it is never sent or saved ----------
-{let id=null,me=null,mk=null,follow=false,asked=0;const b=$('loc'),say=s=>{$('locmsg').textContent=s||'';$('locmsg').hidden=!s}
- const face2=()=>{b.setAttribute('aria-pressed',String(id!==null&&follow));b.lastChild.textContent=id!==null&&!me?'Finding you':'My location'}
- const ring=()=>{if(!mk||!me)return;const px=156543.03392*Math.cos(me.lat*Math.PI/180)/2**(map.getZoom()+1),d=2*me.acc/px,r=mk.getElement().firstChild;r.style.width=r.style.height=d+'px';r.hidden=d<26;mk.getElement().classList.toggle('old',Date.now()-me.at>45e3)}
- const inMap=()=>me.lon>W+.3&&me.lon<E-.3&&me.lat>B+.3&&me.lat<N-.3
- const go=first=>map.easeTo({center:[me.lon,me.lat],zoom:first?Math.max(15.5,map.getZoom()):map.getZoom(),duration:still?0:first?1200:500,essential:true})
- const got=p=>{const first=!me,c=p.coords;me={lon:c.longitude,lat:c.latitude,acc:c.accuracy,at:Date.now()};if(!up){face2();setTimeout(()=>{if(id!==null)got(p)},500);return}
-  if(!mk){const e=document.createElement('div');e.className='me';e.setAttribute('role','img');e.setAttribute('aria-label','Your position');e.append(document.createElement('b'),document.createElement('i'));mk=new maplibregl.Marker({element:e,anchor:'center'}).setLngLat([me.lon,me.lat]).addTo(map);map.on('zoom',ring);map.on('dragstart',()=>{follow=false;face2()})}
-  mk.setLngLat([me.lon,me.lat]);ring();if(!inMap()){follow=false;say('You are outside the area this map covers.')}else{say(me.acc>300?`Only a rough position so far, within about ${Math.round(me.acc/100)*100} meters. If it stays rough, turn on Precise Location for Safari Websites in Settings, Privacy & Security, Location Services.`:'');if(follow)go(first||asked)}asked=0;face2()}
- const bad=e=>{if(e.code===1){stop();say('Location is off for this page. On iPhone: Settings, Privacy & Security, Location Services, Safari Websites, choose While Using, then reload this page and tap My location again.')}else if(!me)say('No position yet. Still trying.')}
- const watch=()=>{if(id===null)id=navigator.geolocation.watchPosition(got,bad,{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
- const stop=()=>{if(id!==null)navigator.geolocation.clearWatch(id);id=null;follow=false;face2()}
- b.onclick=()=>{if(!navigator.geolocation){say('This browser does not offer location.');return}follow=true;asked=1;if(id===null)watch();else if(me&&up){if(inMap())go(true);else{follow=false;say('You are outside the area this map covers.')}}face2()}
+{let id=null,me=null,mk=null,fly=0,flights=0,goal=0,flown=0,closer=false,told=false,touch=false,gone=0;const b=$('loc'),box=$('locmsg');
+ const say=(s,ms)=>{clearTimeout(gone);box.textContent=s||'';box.hidden=!s;if(s&&ms)gone=setTimeout(()=>say(''),ms)};box.onclick=()=>say('');
+ onSteer=()=>{b.setAttribute('aria-pressed',String(id!==null&&steer==='me'));b.lastChild.textContent=id!==null&&!me?'Finding you':'My location'};
+ const px=z=>156543.03392*Math.cos(me.lat*Math.PI/180)/2**(z+1);
+ const ring=()=>{if(!mk||!me)return;const d=2*me.acc/px(map.getZoom()),r=mk.getElement().firstChild;r.style.width=r.style.height=d+'px';r.hidden=d<26;mk.getElement().classList.toggle('old',Date.now()-me.at>45e3)};
+ const inMap=()=>me.lon>W+.3&&me.lon<E-.3&&me.lat>B+.3&&me.lat<N-.3,AWAY='You are outside the area this map covers.';
+ // how close to go: near for a good reading, further out for a rough one, so that its ring fits
+ const near2=()=>Math.min(15.5,Math.max(12,Math.log2(px(-1)*$('map').clientWidth*.6/(2*me.acc))-1));
+ // moves the map to the dot, but only while the dot steers, no finger is on the map and the last such move has ended; small wobble moves the dot alone
+ const step=()=>{if(steer!=='me'||!me||!up||touch||fly||!inMap())return;const z=map.getZoom(),o=map.project([me.lon,me.lat]),m=$('map'),off=Math.hypot(o.x-m.clientWidth/2,o.y-m.clientHeight/2),to=closer?Math.max(near2(),z):z;
+  if(off<=24&&to-z<=.3){if(me.acc<=100)closer=false;return}goal=to;flown=me.at;fly=++flights;map.easeTo({center:[me.lon,me.lat],zoom:to,duration:still?0:to-z>.3?1200:700,essential:true},{me:fly})};
+ const show=()=>{if(!me||!up)return;if(!mk){const e=document.createElement('div');e.className='me';e.setAttribute('role','img');e.setAttribute('aria-label','Your position');e.append(document.createElement('b'),document.createElement('i'));mk=new maplibregl.Marker({element:e,anchor:'center'}).setLngLat([me.lon,me.lat]).addTo(map);map.on('zoom',ring);
+   map.on('moveend',e=>{if(!fly||e.me!==fly)return;fly=0;if(Math.abs(map.getZoom()-goal)<.1&&me.acc<=100)closer=false;if(me.at!==flown)step()});
+   const c=map.getCanvasContainer(),lift=e=>{if(e.touches&&e.touches.length)return;if(touch){touch=false;setTimeout(step,400)}};for(const k of['touchstart','mousedown'])c.addEventListener(k,()=>{touch=true},{passive:true});for(const k of['touchend','touchcancel','mouseup'])addEventListener(k,lift,{passive:true})}
+  mk.setLngLat([me.lon,me.lat]);ring();
+  if(!inMap()){if(steer==='me'){steerTo('you');say(AWAY,12e3)}}else if(me.acc<=300){if(told){told=false;say('')}}else if(!told&&steer==='me'){told=true;say(`Only a rough position so far, within about ${Math.round(me.acc/100)*100} meters. If it stays rough, turn on Precise Location for Safari Websites in Settings, Privacy & Security, Location Services.`,12e3)}
+  step()};
+ // a much rougher reading right after a good one is skipped, or the dot would leap away and back
+ const got=p=>{const c=p.coords,now=Date.now();if(me&&c.accuracy>100&&c.accuracy>3*me.acc&&now-me.at<2e4)return;me={lon:c.longitude,lat:c.latitude,acc:c.accuracy,at:now};onSteer();show()};
+ const wait=setInterval(()=>{if(up){clearInterval(wait);show()}},200);
+ const bad=e=>{if(e.code===1){if(id!==null)navigator.geolocation.clearWatch(id);id=null;if(steer==='me')steerTo('you');onSteer();say('Location is off for this page. On iPhone: Settings, Privacy & Security, Location Services, Safari Websites, choose While Using, then reload this page and tap My location again.')}else if(!me)say('No position yet. Still trying.',8e3)};
+ const watch=()=>{if(id===null)id=navigator.geolocation.watchPosition(got,bad,{enableHighAccuracy:true,maximumAge:5000,timeout:20000})};
+ b.onclick=()=>{if(!navigator.geolocation){say('This browser does not offer location.',8e3);return}say('');told=false;closer=true;fly=0;steerTo('me');if(id===null)watch();else show();onSteer()};
  // iPhones pause the position while the page is hidden: start it again on return
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&id!==null){navigator.geolocation.clearWatch(id);id=null;watch()}});setInterval(ring,15e3)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&id!==null){navigator.geolocation.clearWatch(id);id=null;watch()}});setInterval(ring,15e3);
  // opened with #me: start at once
  if(location.hash==='#me')b.click()}
 requestAnimationFrame(tick)
