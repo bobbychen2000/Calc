@@ -50,7 +50,7 @@ and only inferred for an Archer; the stations 157.00 and 211.575 in carry the dr
 | Section | "NACA 652-415", P3 p. 7-1; ordinates of Table 3, P5 p. 13, at the stations 22.78, 106.19, 157.00 and 211.575 in | name obs; ordinates inf: measured on the research aeroplane of P5, whose leading edge is drooped at the two outer stations |
 | Flaps | "Down 10°, 25°, 40° (±2°)", P1; "three extended positions, 10, 25 and 40 degrees", P3 p. 7-4 | obs |
 | Ailerons | "Ailerons (±2°) Up 25° Down 12.5°", P1 | obs |
-| Flap and aileron chords | flap: "Chord, in. 12.26", "Span, in. 85.50", "Hinge line, percent flap chord 20.0"; aileron: "Mean chord, in. 10.01", P5 Table 1 | obs, on the research aeroplane of P5; that the Archer has the same is inf |
+| Flap and aileron chords | "Chord, in. 12.26; Span, in. 85.50; Hinge line, percent flap chord 20.0; Mean chord, in. 10.01", the first three of the flap, the last of the aileron, P5 Table 1 | obs, on the research aeroplane of P5; that the Archer has the same is inf |
 | Rudder | "Rudder (±1°) Left 28° Right 28°", P1 | obs |
 | Stabilator | "Stabilator (±1°) Up 14° Down 2°", P1; hinge at 26.97 % chord, chord 30.0 in, P5 | travel obs; hinge and chord inf: they are those of the T-tail of P5 |
 | Stabilator tab | "Stabilator Tab (±1°) Up 3° Down 12°", P1; it moves the same way as the stabilator (anti-servo) and carries the trim; 6.0 in chord | travel obs; ratio 0.5 inf |
