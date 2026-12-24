@@ -2350,8 +2350,9 @@ opens it on the other side: there one looks on its back. Level with the hub near
 **In time.** Each blade sweeps a sector during 1/60 s, 41 degrees at 408 rpm, softened at its edges, as before. New: 30 percent of the light at most (27 at flight speed) is spread evenly over the disc, for what the eye keeps of the 1/15 s before [inf]. So a frame shows a faint disc with two soft streaks. The sum over
 the disc is the same as without it.
 
-**Checked against the blades themselves.** The solid blades were drawn at 24 angles within the 1/60 s, and at 64 to 96 angles over half a turn, and averaged in linear light before the tone curve. R44, day, 16 m, change of the light per column of pixels beside the hub, half-turn mean of the real blades / the new disc without its
-sectors / the old one: level, dark side 0.5 to 3.1 / 0.5 to 2.4 / 0 to 0.1; level, bright side 0.6 / 0.45 / 0 (wrong sign); 10 degrees above, bright side 3.8 to 0.6 / 3.8 to 0.6 / 0 to 1.2. Close to the hub, level, a fifth is still missing.
+**Checked against the blades themselves.** The solid blades were drawn at 24 angles within the 1/60 s, and at 64 angles over half a turn, and averaged in linear light before the tone curve. R44, day, 16 m, change of the light per column of pixels beside the hub, half-turn mean of the real blades / the new disc without its
+sectors / the old one: level, dark side 0.5 to 3.1 / 0.5 to 2.4 / 0 to 0.1; level, bright side 0.6 / 0.45 / 0 (wrong sign); 10 degrees above, bright side 3.8 to 0.6 / 3.8 to 0.6 / 0 to 1.2. Close to the hub, level, a quarter is still missing. Both types, by day and in low sun, were
+also laid beside the 24 angles by eye: the same streaks, sides and shadow. A black upper side over dark pavement in low sun stays hard to see; the real blades are as well.
 
 **The shadow.** The same share, taken along the sun, is taken from the sunlight on the ground (`acrotsh`): 3 to 5 percent as a mean, about 10 in the two streaks, less where the sky lights the ground too. It is what the averaged pictures of the real blades show; on bare pavement one sees the streaks, the even part only
 if one looks for it. It lies on the ground alone, not on the aircraft or on other aircraft (not visible there), takes the ground as level from the aircraft on, and fades where a pixel is 0.08 to 0.16 m or the sun carries it 25 to 40 m away. The tail rotor has none.
@@ -2363,6 +2364,6 @@ out to the tips belongs to the blades now, whatever it is made of.
 **Propellers and fans of aeroplanes were left as they are.** The same two faults are in their disc (`turningDisc`, `DISC_FS`): the PC-12's tips are white in front and black behind and make a grey ring from both sides, and seen exactly from the side the disc is a line. Its blades are pitched and wide (22 percent of the ring near
 the hub), so the disc never gets lost as the rotor's did. The two films wear it.
 
-**Cost.** Twenty running helicopters in view, 1280 x 720 in software, old and new drawn in turn: 3 percent more time per frame with R44s, none with 206Bs, within the scatter of the measurement; no graphics chip was measured. One texture of 128 x 64 x 3 a rotor, one draw more for each main rotor with a shadow; measuring the blades takes some 60 ms of processor time when a type loads.
+**Cost.** Twenty running helicopters in view, 1280 x 720 in software, old and new drawn in turn, twice: 0 to 5 percent more time per frame by the middle pair, with a scatter as large; no graphics chip was measured. One texture of 128 x 64 x 3 a rotor, one draw more for each main rotor with a shadow; measuring the blades takes some 60 ms of processor time when a type loads.
 
 **New checks** (`test_models.mjs`): blades of a known section, seen from 128 directions, hide what they should within 1 percent and show the right side; every rotor blurs by its own speed.

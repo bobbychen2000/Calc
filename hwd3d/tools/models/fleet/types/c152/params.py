@@ -24,15 +24,12 @@ DOOR = Tab([v * IN for v in (31.0, 33.25, 31.5, 31.0)], "obs", "door_opening")  
 POST, LINTEL = fs(56.0), 1.612
 
 # ---- wing: constant chord out to the strut, then a straight taper; its root chord follows from the printed area, the quarter-chord line is straight
-# breaks of our own: the strut at 2.15 m, the tip rib 0.15 m inside half the printed span with standard tips (32 ft 8 1/2 in); the moulded tip and the strobe on it (47.5 mm) fill the rest of the printed 33 ft 4 in
-SPAN, Y_ROOT, Y_BREAK, TAPER = 10.160, 0.480, 2.150, 0.70
-Y_RIB = 0.5 * (32 * 12 + 8.5) * IN - 0.150
-TIP = 0.5 * SPAN - 0.0475 - Y_RIB
+Y_ROOT, Y_BREAK, Y_RIB, TIP, TAPER = 0.480, 2.130, 4.826, 0.2065, 0.70
 AREA = V(14.818, "obs", "wing_area")
 C_ROOT = float(AREA) / (2 * (Y_BREAK + 0.5 * (1 + TAPER) * (Y_RIB - Y_BREAK) + 0.95 * TIP * TAPER))
 C_TIP = TAPER * C_ROOT
 Z_ROOT = 1.678                                                         # quarter-chord height at the root: our own figure [inf]
-X_QUARTER = POST - 0.570                                               # on a 10 mm lattice ahead of the printed door post: there the nose of the root section just touches our own windshield line (about 3 mm over it; one step further aft it stays about 2 mm under) [inf]
+X_QUARTER = POST - 0.570                                               # on a 10 mm lattice ahead of the printed door post: there the nose of the root section just touches our own windshield line (1.8 mm over it; one step further aft it stays 2.0 mm under) [inf]
 X_ROOT = X_QUARTER - 0.25 * C_ROOT
 rise = lambda y: Z_ROOT + (y - Y_ROOT) * 0.01746                       # 1 deg
 station = lambda y, c, z, twist: (y, X_QUARTER - 0.25 * c, c, z, twist)
@@ -56,14 +53,14 @@ CREASE = tuple(round(v, 4) for v in meet(WINDOW_TOP, CONE_TOP))        # (3.597,
 
 P = TypeParams(
     icao="C152", cls="single_hw", facts="facts.json", name="Cessna 152", aliases=("C150",),
-    dims=dict(length=V(7.341, "obs", "length"), span=V(SPAN, "obs", "span"), height=V(2.400, "inf", "height_parked"), track=V(2.318, "obs", "track"), wheelbase=V(1.473, "obs", "wheelbase"),
+    dims=dict(length=V(7.341, "obs", "length"), span=V(10.160, "obs", "span"), height=V(2.400, "inf", "height_parked"), track=V(2.318, "obs", "track"), wheelbase=V(1.473, "obs", "wheelbase"),
               wing_area=AREA, prop_clearance=V(0.305, "obs", "prop_clearance"), tail_span=V(3.048, "obs", "tail_span")),
     attitude=dict(pitch=V(3.75, "inf", "pitch"), x0=P_(2.405, "main_x"), z0=P_(0.0, "axes"), sink=V(0.035, "inf", "sink")),
     body=dict(
         crown=L([*fair((0.345, 1.237, 12.0), (0.60, 1.277, 8.5), (1.285, 1.376, 8.0))[:-1], *fair((1.285, 1.376, 45.0), (1.50, 1.583, 41.0), (1.70, 1.734, 28.0), (1.85, 1.782, 11.0), (2.10, 1.805, 2.0), (2.25, 1.806, 0.0),
                  (2.65, 1.775, -8.5), (2.90, 1.712, -18.0), (3.19, 1.606, -22.0), WINDOW_TOP, (*CREASE, WINDOW_TOP[2]))[:-1], *fair((*CREASE, CONE_TOP[2]), CONE_TOP, (5.750, 1.376, -1.5), (6.285, 1.290, -14.0))]),
         keel=L(fair((0.345, 0.920, -64.0), (0.46, 0.752, -44.0), (0.60, 0.662, -21.0), (0.85, 0.595, -9.0), (1.20, 0.555, -2.5), (1.70, 0.548, 1.0), (2.20, 0.566, 4.0), (2.90, 0.637, 6.5), (5.94, 0.993, 6.5), (6.285, 1.033, 7.0))),
-        half=L(fair((0.345, 0.310, 28.0), (0.45, 0.352, 18.0), (0.60, 0.389, 10.0), (1.20, 0.453, 4.5), (1.70, 0.510, 5.0), (2.20, 0.530, 0.0), (2.55, 0.515, -4.5), (3.20, 0.415, -9.0), (3.70, 0.355, -6.5), (6.285, 0.066, -6.0))),
+        half=L(fair((0.345, 0.310, 28.0), (0.45, 0.352, 18.0), (0.60, 0.389, 10.0), (1.20, 0.453, 4.5), (1.70, 0.510, 5.0), (2.20, 0.530, 0.0), (2.63, 0.510, -5.5), (3.20, 0.415, -9.0), (3.70, 0.355, -6.5), (6.285, 0.066, -6.0))),
         zmw=L([(0.345, 1.060), (0.60, 1.020), (1.20, 1.000), (1.45, 1.055), (1.70, 1.170), (2.00, 1.240), (2.65, 1.240), (3.10, 1.180), (CREASE[0], 1.110), (4.50, 1.110), (5.45, 1.140), (6.285, 1.165)]),
         box=L([(0.345, 1.00, 0.200, 0.200, 1.0), (0.600, 1.00, 0.230, 0.220, 1.0), (0.850, 1.00, 0.270, 0.230, 1.0), (1.000, 1.00, 0.290, 0.235, 1.0), (1.170, 0.00, 0.310, 0.240, 1.0),
                (1.308, 0.01, 0.323, 0.232, 1.0), (1.377, 0.00, 0.374, 0.232, 1.0), (1.452, 0.01, 0.380, 0.232, 1.0), (1.526, 0.14, 0.307, 0.232, 1.0), (1.595, 0.39, 0.222, 0.232, 1.0),
@@ -88,11 +85,11 @@ P = TypeParams(
         stations=Tab([(0.0, X_ROOT + 0.10, 1.14, Z_ROOT - 0.045, 1.0), (0.385, X_ROOT + 0.10, 1.14, Z_ROOT - 0.045, 1.0), (0.440, X_ROOT, 1.42, Z_ROOT - 0.001, 1.0), station(Y_ROOT, C_ROOT, rise(Y_ROOT), 1.0),
                       station(Y_BREAK, C_ROOT, rise(Y_BREAK), 1.0), station(Y_RIB, C_TIP, rise(Y_RIB), 0.0)], "inf", "wing_plan"), smooth=P_(0.02),
         section=V(2412, "obs", "airfoil"), section_tip=V(12, "obs", "airfoil_tip"),
-        y_flap=Q((0.495, Y_BREAK)), flap_lo=P_(0.715), flap_lip=P_(0.790), flap_hinge=Q((0.770, -0.075)), flap_tracks=Q((0.800, 1.800)), travel=Q((0.045, -0.012)), flap_max=V(30.0, "obs", "flap_range"), flap_settings=Tab((0, 10, 20, 30), "obs", "flap_stops"),
-        gap=Q((0.0005, 0.0030, 0.0035)), y_aileron=Q((Y_BREAK, Y_RIB - 0.016)), xh_aileron=Q((0.835, 0.770)), aileron_range=Tab((-20.0, 15.0), "obs", "aileron_range"), bead_flap=Q((0.0747, 0.0048, 0.026)), bead_aileron=Q((0.0770, 0.0045, 0.024)),
+        y_flap=Q((0.495, 2.130)), flap_lo=P_(0.715), flap_lip=P_(0.790), flap_hinge=Q((0.770, -0.075)), flap_tracks=Q((0.800, 1.800)), travel=Q((0.045, -0.012)), flap_max=V(30.0, "obs", "flap_range"), flap_settings=Tab((0, 10, 20, 30), "obs", "flap_stops"),
+        gap=Q((0.0005, 0.0030, 0.0035)), y_aileron=Q((2.130, 4.810)), xh_aileron=Q((0.835, 0.770)), aileron_range=Tab((-20.0, 15.0), "obs", "aileron_range"), bead_flap=Q((0.0747, 0.0048, 0.026)), bead_aileron=Q((0.0770, 0.0045, 0.024)),
         tip=Q((TIP, 0.030, 0.30)), tip_fair=P_(0.45), root=Q([(0.0, 0.012, 0.036), (0.25, 0.012, 0.040), (0.6, 0.012, 0.024), (0.71, 0.008, 0.009), (0.9, 0.006, 0.007), (1.0, 0.004, 0.004)]), root_height=Q([(0.0, 0.010, 0.020), (0.25, 0.010, 0.024), (0.6, 0.010, 0.014), (0.71, 0.008, 0.009), (0.9, 0.006, 0.007), (1.0, 0.004, 0.004)]), root_tail=P_(0.0),
         strut=Q([(1.790, 0.470, 0.720), (1.965, 2.050, 1.625)]), strut_chord=Q((0.120, 0.112)), strut_t=P_(0.44), cuff_body=Q((0.055, 0.045)), cuff_wing=Q((0.045, 0.028)),
-        ribs=Q((0.900, 1.310, 1.720, Y_BREAK + 0.010, 2.580, 3.030, 3.480, 3.930, 4.380)), spars=Q((0.14, 0.635))),
+        ribs=Q((0.900, 1.310, 1.720, 2.140, 2.580, 3.030, 3.480, 3.930, 4.380)), spars=Q((0.14, 0.635))),
     tail=dict(
         stab=D([(y, x, c, 1.283, -3.0) for y, x, c in STAB]), t_stab=Tab((0.09, 0.06), "inf", "tail_section"), stab_tip=P_(0.124), stab_ribs=Q((0.40, 0.70, 1.00, 1.30)), y_elevator=Q((0.090, 1.400)), elevator_inner=Q((0.250, 0.095)),
         xh_elevator=D((stab_share(HINGE, 0.090), stab_share(HINGE, 1.400))), horn_elevator=Q((1.310, 0.40)), elevator_range=Tab((-25.0, 18.0), "obs", "elevator_range"), elevator_tab=Q((0.330, 1.220, 0.880, 0.845)), tab_range=Tab((-10.0, 20.0), "obs", "tab_range"),

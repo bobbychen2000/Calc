@@ -12,7 +12,7 @@ LAYOUTS = {
         note="a ribbon that leaves the point of the nose as a line, runs level under the windows and widens toward the tail; a fine line on each side of it; one raked band over the fin",
         side=Zone([side((-0.5, 0.640), (0.0, 0.650), (1.5, 0.770), (4.0, 0.850), (8.0, 0.880), (13.0, 0.900), (17.0, 0.990), (20.5, 1.250), (24.4, 1.700)),
                    side((-0.5, 0.620), (0.0, 0.625), (1.5, 0.680), (4.0, 0.705), (8.0, 0.705), (13.0, 0.695), (17.0, 0.735), (20.5, 0.930), (24.4, 1.320)),
-                   side((19.0, 2.42), (21.5, 3.13), (24.0, 3.86), (25.3, 4.20), (26.5, 4.30)), side((19.70, 1.00), (19.71, 5.00), smooth=False)],
+                   side((19.0, 2.56), (21.5, 3.15), (24.0, 3.86), (25.3, 4.20), (26.5, 4.30)), side((19.70, 1.00), (19.71, 5.00), smooth=False)],
                   [Layer("ribbon", 0, hi=0.0, j=1, lo2=0.0), Layer("pin", 0, lo=0.034, hi=0.054), Layer("pin", 1, lo=-0.054, hi=-0.034),
                    Layer("tip", 2, lo=0.0, hi=0.62, j=3, hi2=0.0), Layer("pin", 2, lo=0.70, hi=0.76, j=3, hi2=0.0)]),
         plan=Zone([TIP], [Layer("tip", 0, lo=0)])),

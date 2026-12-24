@@ -7,7 +7,7 @@ Embraer Phenom 300: the calls that turn params.py into parts (package T3).  The 
 from __future__ import annotations
 import numpy as np
 
-from scipy.interpolate import CubicSpline, RectBivariateSpline
+from scipy.interpolate import PchipInterpolator, RectBivariateSpline
 
 from lib import coarse, details, gear, glazing, interior, nacelle, tail, verify, wing
 from lib.assemble import both, new_part
@@ -242,21 +242,18 @@ def frame_line(b, x, rake=0.0, t=None):
     return details.seam(b, np.stack([X, t], 1))
 
 
-def winglet(pf, height, cant, blend, rows, cap=0.03, around=57):
-    """Winglet that grows out of the last station of a planform: its tip `height` metres above that station, leaning outward by `cant` degrees, bent with radius `blend`; rows = [(length along the bend and
-    the plate, how far its leading edge lies aft of the wing tip's, chord)], fair curves through them that start with the wing's own slopes.  -> Bag with .surf (as lib.wing.winglet)"""
-    s1, d = pf.s1, 0.05
+def winglet(pf, y_bend, length, cant, blend, rows, cap=0.03, around=57):
+    """Winglet that grows out of the last station of a planform: flat out to the butt line `y_bend`, a bend of radius `blend` in the front view, then straight, leaning outward by `cant` degrees, `length` metres along
+    its own line in all; rows = [(length from the last station, how far its leading edge lies aft of that station's, chord)], monotone curves through them.  -> Bag with .surf (as lib.wing.winglet)"""
+    s1, d = pf.s1, 0.01
     f0, f1 = np.arctan2(float(pf.h(s1) - pf.h(s1 - d)), d), np.radians(90.0 - cant)
-    R = float(blend)
-    La, rise_ = R * (f1 - f0), R * (np.cos(f0) - np.cos(f1))
-    L = La + (height - rise_) / np.sin(f1)
-    q = np.linspace(0, L, 1200)
-    phi = np.where(q < La, f0 + q / R, f1)
+    R, L, flat = float(blend), float(length), (float(y_bend) - s1) / np.cos(f0)
+    La = flat + R * (f1 - f0)
+    q = np.linspace(0, L, 1600)
+    phi = np.where(q < flat, f0, np.where(q < La, f0 + (q - flat) / R, f1))
     r = A(rows, float)
-    k = L / r[-1, 0]
-    slope = lambda f: float(f(s1) - f(s1 - d)) / d
-    X = float(pf.x_le(s1)) + CubicSpline(k * r[:, 0], r[:, 1], bc_type=((1, slope(pf.x_le)), (2, 0.0)))(q)
-    C = CubicSpline(k * r[:, 0], r[:, 2] * float(pf.chord(s1)) / r[0, 2], bc_type=((1, slope(pf.chord)), (2, 0.0)))(q)
+    X = float(pf.x_le(s1)) + PchipInterpolator(r[:, 0], r[:, 1])(np.minimum(q, r[-1, 0]))
+    C = PchipInterpolator(r[:, 0], r[:, 2] * float(pf.chord(s1)) / r[0, 2])(np.minimum(q, r[-1, 0]))
     dq = q[1] - q[0]
     integ = lambda f: np.r_[0, np.cumsum(0.5 * (f[1:] + f[:-1]) * dq)]
     Y, Z = s1 + integ(np.cos(phi)), float(pf.h(s1)) + integ(np.sin(phi))
@@ -267,9 +264,9 @@ def winglet(pf, height, cant, blend, rows, cap=0.03, around=57):
         l_, w = np.clip(uv[:, 0], 0, L), np.clip(uv[:, 1], -1, 1)
         x, u = w * w, np.clip(l_ / L, 0, 1)
         e = np.clip((l_ - (L - cap)) / cap, 0, 1)
-        le = np.interp(l_, q, X) + 0.45 * ct * (1 - np.sqrt(np.maximum(1 - np.clip((l_ - (L - 0.45 * ct)) / (0.45 * ct), 0, 1) ** 2.4, 0.0)))
+        le = np.interp(l_, q, X) + 0.50 * ct * (1 - np.sqrt(np.maximum(1 - np.clip((l_ - (L - 0.10)) / 0.10, 0, 1) ** 2.4, 0.0)))
         c = np.interp(l_, q, C) - (le - np.interp(l_, q, X))
-        z = (af._c(x) * (1 - 0.6 * u) + np.where(w >= 0, 1.0, -1.0) * af._t(x) * (1 - 0.10 * u) * np.sqrt(np.maximum(1 - e * e, 0.0))) * c
+        z = (af._c(x) * (1 - 0.6 * u) + np.where(w >= 0, 1.0, -1.0) * af._t(x) * (1 - 0.25 * u) * np.sqrt(np.maximum(1 - e * e, 0.0))) * c
         ph = np.interp(l_, q, phi) - f0 * (1 - st(np.clip(l_ / La, 0, 1)))
         tw = tw0 * (1 - u)
         a = x * c - pf.ref * c
@@ -278,7 +275,7 @@ def winglet(pf, height, cant, blend, rows, cap=0.03, around=57):
     S = Surf(fn, du=6e-4, dv=2e-4, ulim=(0, L), vlim=(-1, 1))
     if S.N(A([[0.01, 0.6]]))[0, 2] < 0:
         S.sign = -1.0
-    ls = np.unique(np.r_[np.linspace(0, La, grid_count(15, 7)), np.linspace(La, L - cap, grid_count(12, 6)), L - cap * (1 - np.sin(np.linspace(0, np.pi / 2, grid_count(6, 4))))])
+    ls = np.unique(np.r_[np.linspace(0, La, grid_count(15, 7)), np.linspace(La, L - cap, grid_count(20, 9)), L - cap * (1 - np.sin(np.linspace(0, np.pi / 2, grid_count(6, 4))))])
     low, high = cut(S, S.grid(ls, np.linspace(-1, 1, grid_count(around, 37))), lambda P, uv: uv[:, 0] - 0.75 * La)
     out = Bag([(low, "livery_plan"), (high, "livery_plan")])                                   # all of it wears the colour of the wing tip
     out.surf = S
@@ -568,14 +565,15 @@ def bay_end(W, flap, ail):
     return planar_cap(W._pt(y, np.vstack([np.stack([x, af.lower(x)], 1), ca, c[c[:, 0] < ca[-1, 0]][::-1]])), -A(W.e_span))
 
 
-def spoiler_panels(W, part, place, n, gap=0.004):
-    """The spoiler of a side as n panels side by side over one recess, 2 x gap apart; they rise together, so they are one mover: the lid that Wing.build() made is drawn anew."""
+def spoiler_panels(W, part, place, n, gap=0.004, edge=0.003):
+    """The spoiler of a side as n panels side by side over one recess, 2 x gap apart; they rise together, so they are one mover: the lid that Wing.build() made is drawn anew.
+    edge = air ahead of them and behind them inside the recess."""
     y0, y1, x0, x1 = (float(v) for v in place)
     fa, fb = (wing.law(x, y0, y1) for x in (x0, x1))
     part.meshes.clear()
     e = np.linspace(y0, y1, n + 1)
     for a, c in zip(e[:-1], e[1:]):
-        top = W.patch(W._spans(a + gap, c - gap), lambda q: fa(q) + 0.003, lambda q: fb(q) - 0.003, True, n=7)
+        top = W.patch(W._spans(a + gap, c - gap), lambda q: fa(q) + edge, lambda q: fb(q) - edge, True, n=7)
         part.add(top, "livery_plan").add(Mesh(top.V - 0.005 * top.N, top.F, top.N).flipped(), "livery_plan").add(wall(top, 0.005), "livery_plan")
 
 
@@ -612,7 +610,7 @@ def make_wing(P, ctx, b):
     ctx.root = [(float(b.f0) + 2.3, 0.95), (8.6, 0.85)]
     ride = [(W.inner, track_fairings(W, q.tracks[:1], lambda y: q.lo_in)), (W.outer, track_fairings(W, q.tracks[1:], lambda y: q.lo_out))]
     parts = W.build()
-    spoiler_panels(W, lid, q.spoiler, 2)
+    spoiler_panels(W, lid, q.spoiler, 2, edge=0.001)
     wing_ = next(p for p in parts if p.id == "wing_R")
     bay_rims(W, wing_, bay.sdf)
     wing_.add(shroud_end(W, W.outer, float(q.lo_out) - 0.10), "livery_plan").add(bay_end(W, W.outer, ail), "livery_plan")
@@ -771,9 +769,22 @@ def make_engines(P, ctx, b, blade_detail=2):
             inner_lines = [v for v in cowl.meshes if v[1] == "seam"]
             cowl.meshes[:] = [v for v in cowl.meshes if v[1] != "seam"]
             out.append(new_part(f"details_cowl_{s}", detail=True).take(Bag(inner_lines), cowl_dots(n, s, q.cowl_dots)))
+        if q.get("lean"):
+            for part in (cowl, *out[-1:]) if q.get("cowl_dots") else (cowl,):
+                part.meshes[:] = [(leaned(m, p0 * [1, 1 if s == "R" else -1, 1], (p1 - p0) * [1, 1 if s == "R" else -1, 1], *(float(v) for v in q.lean)), mt) for m, mt in part.meshes]
         out += [cowl, fan, inner]
         out.append(nacelle.pylon(n, b, (cb, cn), t, x, z=zb, sweep=sweep, side=s, fairing=f, z_nacelle=zn))
     return out, n
+
+
+def leaned(m, p, e, deg, end):
+    """The front of an engine cowl sheared along its axis (through p, direction e): the lower lip goes aft and the upper one forward by `deg` degrees, fading out at the length `end` behind the lip.  -> Mesh"""
+    e = e / np.linalg.norm(e)
+    s = (m.V - p) @ e
+    w = np.clip(1 - s / end, 0, 1)
+    k = np.tan(np.radians(deg)) * w * w * (3 - 2 * w)
+    V = m.V + (k * ((p + s[:, None] * e)[:, 2] - m.V[:, 2]))[:, None] * e
+    return Mesh(V, m.F, unit(m.N + (k * (m.N @ e))[:, None] * [0, 0, 1.0]))
 
 
 def mixer(n, side, s0, s1, r0, crest, valley, k):
@@ -993,10 +1004,9 @@ def make_details(P, ctx, b, W, F, H, B, n, parts):
     x = float(la.beacon[0])
     big.take(details.beacon(A([x, 0.0, float(B.z_top(x)) - 0.004]), (0, 0, 1.0), "beaconTop", r=0.034, h=0.036, src="[inf] on the bullet"))
     big.take(details.beacon(*(v + 0.0 for v in b.on_belly(float(la.belly[0]))), "beaconBot", r=0.040, h=0.050, src="[inf] under the belly fairing"))
-    x, z = (float(v) for v in la.tail)
-    big.take(details.nav_lamp(A([x - 0.004, 0.0, z]), (1.0, 0, 0), "tail", r=0.022, h=0.024, src="[inf] at the end of the tail cone"))
-    p = W.pf.point(float(la.tip[0]), 1.0, 0.0)                                                 # aft-facing white lights at the trailing edges of the wing tips
-    big.take(both_sides(Bag(details.nav_lamp(p - [0.022, 0, 0], (1.0, 0, 0), "tail", r=0.020, h=0.030).meshes)))
+    p = W.pf.point(float(la.tip[0]), 1.0, 0.0)                                                 # the white rear lights: one at the trailing edge of each wing tip, none on the tail
+    lamp = details.nav_lamp(p - [0.022, 0, 0], (1.0, 0, 0), "tailR", r=0.020, h=0.030, src="[obs] seen at both wing tips")
+    big.take(lamp, lamp.mirrored())
     # ---- tail cone: louvres, probes and hinge brackets of the fin
     x, z = (float(v) for v in q.louvre)
     for s in (1, -1):
@@ -1036,7 +1046,12 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     q, at, body = P.gear, ctx.att, Bag([])
     windows = [(k, s) for k in P.glazing.cabin for s in (1, -1)] + [(P.glazing.galley, 1)]
     hull_ = far_hull(b, 11, 16, tuned=True)
-    body.take(hull_, far_shield(b, P.glazing, hull_), glazing.far_panes(b, flight_deck(panes), step=0.8), far_windows(b, windows), fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.inner, W.outer])), far_dorsal(dorsal, 4),
+    pf, rows = W.pf, W.pf.rows                                                                # the many stations of the rounded tip count as none here
+    pf.rows = np.vstack([rows[rows[:, 0] < 7.5], rows[-1:]])
+    W._tip.far_rows = W._tip.surf.ulim[1] * A([0.0, 0.10, 0.21, 0.55, 1.0])
+    wing_ = fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.inner, W.outer]))
+    pf.rows = rows
+    body.take(hull_, far_shield(b, P.glazing, hull_), glazing.far_panes(b, flight_deck(panes), step=0.8), far_windows(b, windows), wing_, far_dorsal(dorsal, 4),
               coarse.far_plate(P.tail.ventral, 0.05), coarse.far_plate(P.tail.ventral_rudder, 0.05), coarse.far_wing(F, ns=1, nw=5), fuller(coarse.far_wing(H, ns=1, nw=5)), far_hull(B, 5, 6), far_root(W), far_cowl(P, n, (0.0, 0.17, 0.85, 1.75, 2.72), 8), *far_pylons(P, b))
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]
@@ -1048,7 +1063,7 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     flaps = [(f"flap_{{}}_{t}", far_fowler(W, f, float(lo))) for t, f, lo in (("in", W.inner, P.wing.lo_in), ("out", W.outer, P.wing.lo_out))]
     movers = [("gear_main_R", main), ("gear_main_L", main.mirrored()), ("gear_nose", nose)]
     for d in info["doors"]:
-        movers += [(d.id, far_door(d)), (d.id[:-1] + "L", far_door(d).mirrored())]
+        movers += [(d.id, far_door(d, True)), (d.id[:-1] + "L", far_door(d, True).mirrored())]
     movers += [(k.format("R"), g) for k, g in flaps] + [(k.format("L"), g.mirrored()) for k, g in flaps]
     return coarse.far_parts([body], movers)
 
@@ -1268,12 +1283,17 @@ def far_pylons(P, b):
     return [out, out.mirrored()]
 
 
-def far_door(door):
-    """A door as built (shut) as one plate through its four corners.  -> Bag"""
+def far_door(door, middle=False):
+    """A door as built (shut) as one plate through its four corners; middle: the plate stands half way between them and the bulge of a door that follows a curved skin.  -> Bag"""
     V = door.meshes[0][0].V
     x, y = (V[:, 0].min(), V[:, 0].max()), (V[:, 1].min(), V[:, 1].max())
     k = [int(np.argmin(np.sum((V[:, :2] - c) ** 2, 1))) for c in ((x[0], y[0]), (x[1], y[0]), (x[1], y[1]), (x[0], y[1]))]
-    return quad(V[k], 0.012)
+    c = V[k]
+    if middle:
+        n = unit(np.cross(c[2] - c[0], c[3] - c[1])[None])[0]
+        h = (V - c.mean(0)) @ n
+        c = c + 0.5 * (h.min() + h.max()) * n
+    return quad(c, 0.012)
 
 
 def far_plate(bag):

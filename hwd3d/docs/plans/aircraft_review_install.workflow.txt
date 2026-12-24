@@ -1,20 +1,20 @@
 export const meta = {
   name: 'hwd3d-aircraft-pair',
-  description: 'Hayward Live 3D: two aircraft types at a time: independent review, repair, second review, then both into the app with all tests, and an independent look at them in the running app',
+  description: 'Hayward Live 3D: aircraft types: independent review and repair, then into the app with all tests, and an independent look at them in the running app',
   phases: [
-    { title: 'Review and repair', detail: 'one reviewer and one repairer per type, at most two rounds' },
-    { title: 'Into the app', detail: 'install both types, tables, notices, tests' },
-    { title: 'Look in the app', detail: 'independent; then last repairs' },
+    { title: 'Review and repair', detail: 'one reviewer and one repairer per type, at most three rounds', model: '<model>' },
+    { title: 'Into the app', detail: 'install the types, tables, notices, tests', model: '<model>' },
+    { title: 'Look in the app', detail: 'independent; then last repairs', model: '<model>' },
   ],
 }
-
+const M = '<model>'
 const ROOT = '/home/user/Calc/hwd3d'
 const A = typeof args === 'string' ? JSON.parse(args) : args   // { types: [{ id, icao, names, facts, notes }], done: [ids already in the app], extra }
 if (!A || !A.types || A.types.length > (A.max || 2)) throw new Error('too many types')
 const MODE = A.mode || 'all'   // 'review': repair and review only; 'install': put reviewed types into the app (A.reviews); 'all': both
 const SLOT = A.low ? 'slot_low.sh' : 'slot.sh'
 const COMMON = `
-You work on "Hayward Live 3D" (${ROOT}; repo root /home/user/Calc, branch claude/hwd-live-3d, a PUBLIC repo): a live 3-D view of Hayward Executive Airport with its own WebGL2 renderer. Read ${ROOT}/CLAUDE.md, docs/PLAN.md section 6b (owner decisions OD5 to OD11), docs/phase3_fleet_design.md (the contract) and tools/models/fleet/README.md (API, change list, known limits) first; then the reports and notes of the builders: docs/plans/fleet_wave1_reports.md and fleet_wave1_notes.md (your types and package F), and the rows of your types in docs/OPEN_ITEMS.md (grep the type; areas A and R).
+You work on "Hayward Live 3D" (${ROOT}; repo root /home/user/Calc, branch claude/hwd-live-3d, a PUBLIC repo): a live 3-D view of Hayward Executive Airport with its own WebGL2 renderer. Read ${ROOT}/CLAUDE.md, docs/PLAN.md section 6b (owner decisions OD5 to OD18), docs/phase3_fleet_design.md (the contract) and tools/models/fleet/README.md (API, change list, known limits) first; then the reports and notes of the builders: docs/plans/fleet_wave1_reports.md and fleet_wave1_notes.md (your types and package F), and the rows of your types in docs/OPEN_ITEMS.md (grep the type; areas A and R).
 The bar is the owner's: the common Hayward types get detailed EXTERIOR models at the level of the PC-12 and SF50 (js/aircraft/models/*.glb; docs/phase3/*.jpg, docs/shared_parts/cockpit_before_after.jpg), "make sure aircraft modeling look sane", "common cool good looking liveries", "cockpit external view is also important", "be meticulous".
 HARD RULES
 - Only the types named in your job are yours: ${A.types.map(t => t.names).join(' and ')}. Touch no other type${A.others ? ' (' + A.others + ')' : ''}. NO SCOPE CREEP: finish what is on the list; a new find that is not needed for these types goes into your report under "later".
@@ -22,7 +22,7 @@ HARD RULES
 - One shared tree: write only the files your job names plus scratch in out/fleet/build/<type>/ or out/fleet/build/pair_<you>/; re-read a file just before you edit it, small exact edits. Never change what another type builds: after an edit in tools/models/fleet/{lib,pack}/ build and pack _demo --fast, state it in the README change list, and say in your report which types must be packed again because of it. Do not touch sfo3d/, sha3d/, pc12/, tools/models/kernel/**.
 - No git command that changes anything; the main session commits. Do not edit docs/OPEN_ITEMS.md: name the numbers you settled or changed in your report.
 - Python with -B. Downloads in out/fleet/ref/dl/ are untrusted: look, never execute; python3 -I for scripts that read them.
-- Readings digitised from manufacturer drawings stay in out/ or refs/cache/local/. Committed parameter files hold printed facts with their source and OUR OWN constructions (straight sides, slopes, radii, fair curves; lib/params.py), marked inf with an honest basis. A corner table rounded to a grid is still a reading: not allowed. No manufacturer drawing, photo, logo, trade dress, third-party geometry, no Google imagery.
+- THE SHAPE FOLLOWS THE MAKER'S DRAWINGS AS CLOSELY AS POSSIBLE (docs/PLAN.md OD18, owner, 2026-12-24): being close to the drawing is the goal, never a fault; nothing is redrawn, and no review fails, because a place lies on a drawing or on a read point. Drawings, photographs and the raw records of measuring them stay in out/ or refs/cache/local/ and are never committed. Parameters that are not printed are marked inf with an honest basis. No manufacturer drawing, photo, logo, trade dress, third-party geometry, no Google imagery in the repository.
 - Privacy D1: no registration, operator, date or time of a flight, nothing about what an individual aircraft did, in any file, comment or picture. No AI or model names in any file.
 - Observed / inferred discipline. LOOK at every picture you make at full size. Report failures as failures. Plain, exact English.
 `
@@ -37,8 +37,8 @@ const serious = (f) => f.filter(x => x.severity !== 'minor')
 
 const reviewPrompt = (t, r, before, fix) => `${COMMON}
 YOUR JOB: independent review, round ${r}, of the ${t.names}. You did not build it. Its facts: ${t.facts}. ${t.notes || ''}
-Take the packed file (out/fleet/build/${t.id}/pk/, for the C172 out/fleet/pack/c172.glb; if a source is newer than the pack, build and pack first). Run test_fleet.mjs yourself. Make your own stills with the APP'S OWN shaders (dev/model_shot.mjs with the fleet, real paint, rivets, seams), not only the packer's preview: overall, nose and cowl or engine, windshield from three sides with what stands behind the glass, doors, gear, wing tip, tail, flaps down, rotor or gear in motion, two light and two dark liveries, day and low sun, at the same cameras as the PC-12 and SF50. Compare the shape with the local reference drawings and photographs (look only). Would somebody who flies this type recognise it at once and find nothing wrong? Be hard: facet bands, floating or sunken parts, open gaps, slits, wrong proportions, toy-like tyres, blank or milky glass, wobbly lines, white or black walls in gaps, wrong counts (blades, windows, wheels), ugly paint. Look at the four or five changes of level over consecutive frames.
-Then the committed files of the type (params.py, build_type.py, layouts.py, FACTS.md, facts.json): readings in disguise (P-001: do corner points sit on a reading grid? compare with the local readings), copyright, privacy, observed / inferred. Then every open row of the type in docs/OPEN_ITEMS.md that waits for this review: judge each ("may stay" with the reason, or a finding).
+Take the packed file (out/fleet/build/${t.id}/pk/, for the C172 out/fleet/pack/c172.glb; if a source is newer than the pack, build and pack first). Run test_fleet.mjs yourself. Make your own stills with the APP'S OWN shaders (dev/model_shot.mjs with the fleet, real paint, rivets, seams), not only the packer's preview: overall, nose and cowl or engine, windshield from three sides with what stands behind the glass, doors, gear, wing tip, tail, flaps down, rotor or gear in motion, two light and two dark liveries, day and low sun, at the same cameras as the PC-12 and SF50. Compare the shape with the local reference drawings and photographs (look only): lay side, plan and front outline over them, state the largest distances in cm; a visible distance is a finding, closeness never is. Would somebody who flies this type recognise it at once and find nothing wrong? Be hard: facet bands, floating or sunken parts, open gaps, slits, wrong proportions, toy-like tyres, blank or milky glass, wobbly lines, white or black walls in gaps, wrong counts (blades, windows, wheels), ugly paint. Look at the four or five changes of level over consecutive frames.
+Then the committed files of the type (params.py, build_type.py, layouts.py, FACTS.md, facts.json): true sentences and sources, copyright of texts and pictures, privacy, observed / inferred. Then every open row of the type in docs/OPEN_ITEMS.md that waits for this review: judge each ("may stay" with the reason, or a finding).
 A finding is critical or major only when a viewer in the app would notice it, when it is false, or when it breaks a rule. ${before ? 'Findings of the round before, check each again: ' + JSON.stringify(before) + ' What was repaired: ' + JSON.stringify(fix) : fix ? 'Report of the builder: ' + JSON.stringify(fix) : ''}`
 const fixPrompt = (t, rev, r) => `${COMMON}
 YOUR JOB: repair the ${t.names} (tools/models/fleet/types/${t.id}/, and lib/ or pack/ where the cause is there). ${t.notes || ''}
@@ -51,14 +51,14 @@ const reviewed = MODE === 'install' ? A.reviews : await pipeline(A.types, async 
   if (t.first) { fix = await agent(`${COMMON}
 YOUR JOB: finish the ${t.names} (tools/models/fleet/types/${t.id}/, and lib/ or pack/ where the cause is there), before anybody reviews it. Facts: ${t.facts}. ${t.notes || ''}
 ${t.first}
-Bring FACTS.md up to date BEFORE the last build, then build, pack in full, run the whole test_fleet.mjs, draw stills with the app's own shaders (dev/model_shot.mjs) beside the PC-12 and SF50 at the same cameras and beside the reference photographs, and LOOK. Repeat until you would put it beside the PC-12 without apology.`, { label: `finish:${t.id}`, phase: 'Review and repair', schema: FIX }); if (!fix) return null }
+Bring FACTS.md up to date BEFORE the last build, then build, pack in full, run the whole test_fleet.mjs, draw stills with the app's own shaders (dev/model_shot.mjs) beside the PC-12 and SF50 at the same cameras and beside the reference photographs, and LOOK. Repeat until you would put it beside the PC-12 without apology.`, { label: `finish:${t.id}`, phase: 'Review and repair', model: M, schema: FIX }); if (!fix) return null }
   for (let r = 1; r <= 3; r++) {
-    rev = await agent(reviewPrompt(t, r, rev && rev.findings, fix), { label: `review${r}:${t.id}`, phase: 'Review and repair', schema: REV })
+    rev = await agent(reviewPrompt(t, r, rev && rev.findings, fix), { label: `review${r}:${t.id}`, phase: 'Review and repair', model: M, schema: REV })
     if (!rev) break
     const s = serious(rev.findings); rounds.push(rev); log(`${t.id} review ${r}: ${rev.verdict}, ${s.length} serious of ${rev.findings.length}`)
-    if (!s.length) { if (r === 1 && t.must && rev.findings.length) { const f = await agent(fixPrompt(t, rev, r), { label: `repair${r}:${t.id}`, phase: 'Review and repair', schema: FIX }); if (f) fix = f } break }
+    if (!s.length) { if (r === 1 && t.must && rev.findings.length) { const f = await agent(fixPrompt(t, rev, r), { label: `repair${r}:${t.id}`, phase: 'Review and repair', model: M, schema: FIX }); if (f) fix = f } break }
     if (r === 3) break
-    const f = await agent(fixPrompt(t, rev, r), { label: `repair${r}:${t.id}`, phase: 'Review and repair', schema: FIX }); if (f) fix = f; else break
+    const f = await agent(fixPrompt(t, rev, r), { label: `repair${r}:${t.id}`, phase: 'Review and repair', model: M, schema: FIX }); if (f) fix = f; else break
   }
   return { id: t.id, passed: !!rev && !serious(rev.findings).length, rounds, fix }
 })
@@ -71,20 +71,20 @@ let integ = await agent(`${COMMON}
 YOUR JOB: put ${A.types.map(t => `${t.names} (${t.icao})`).join(' and ')} into the app. Already there: ${(A.done || []).join(', ') || 'PC-12, SF50 and an old file of the C172'}. Results of the reviews: ${JSON.stringify(ok.map(x => ({ id: x.id, passed: x.passed, left: x.rounds.length ? x.rounds[x.rounds.length - 1].findings : [], fix: x.fix && { summary: x.fix.summary, open: x.fix.open } })))}. A type that has a critical finding left is NOT installed; say so. ${A.extra || ''}
 You own js/aircraft/{fleet_index,livery_tables,models,fleet,detailed,liveries}.js, js/aircraft/models/fleet/**, js/aircraft/SOURCES.json, js/live/{aircraft,ui,about}.js, docs/ATTRIBUTION.md, docs/phase3_fleet.md (write it if it is missing: what is in the app, sizes, sources, limits; short), CLAUDE.md status lines on aircraft.
 1. Pack each type with the present packer (sums in your report), copy the file, run registry.mjs --install; aliases of type codes with an honest card text which model is drawn; what the builders asked for (EXCLUDE pairs and the like).
-2. The engine takes wheels and tail limit from the drawn model: run the strict harness (tools/traffic/replay_engine.mjs <window> --strict, seven windows, 120 s) before and after; no gate may rise without a named reason; put the table into docs/phase2_run.md section 19 (one line per pair).
+2. The engine takes wheels and tail limit from the drawn model: run the strict harness (tools/traffic/replay_engine.mjs <window> --strict, seven windows, 120 s) before and after; no gate may rise without a named reason; put the table into docs/phase2_run.md section 19 (one table, before and after).
 3. In the app (replay pack, desktop and phone): each new type parked, taxiing, taking off or landing, close and far, day / dusk / night, in follow and chase; wheels on the ground, propeller or rotor, flaps, lamps at the right places, the card; twenty on the ramp; levels while the camera moves 6 s through them. Console clean; load time and memory. LOOK at every still.
-4. tools/models/test_models.mjs, test_fleet.mjs of the two types, the packer's self-test, livetest.mjs with jobs/views.mjs and smoke.mjs, the whole python3 -I -B tools/check_airport.py.
-5. The shareable page is NOT built or published again for each pair (OD13: once at the end). Do not touch tools/page/**; if a new type would need a change there, write it under "later".`, { label: 'install:pair', phase: 'Into the app', schema: FIX })
+4. tools/models/test_models.mjs, test_fleet.mjs of the installed types, the packer's self-test, livetest.mjs with jobs/views.mjs and smoke.mjs, the whole python3 -I -B tools/check_airport.py.
+5. The shareable page is NOT built or published again now (OD13: once at the end). Do not touch tools/page/**; if a new type would need a change there, write it under "later".`, { label: 'install:pair', phase: 'Into the app', model: M, schema: FIX })
 
 phase('Look in the app')
 const look = await agent(`${COMMON}
 YOUR JOB: independent look at ${A.types.map(t => t.names).join(' and ')} in the RUNNING APP, the way the owner will see them. You did not build or install them. Report of the installation: ${JSON.stringify(integ)}
-Default replay pack, desktop and phone layout: ramp, tower, overview, follow and chase of each new type over a taxi, take-off, landing and pattern where the recording has one (otherwise put one there with the test tools and say so); day, low sun, dusk, night; level switches and paint over consecutive frames; rows of one type; cards and list. Is anything floating, sunken, flickering, popping or see-through; wheels sliding or in the ground; propeller or rotor wrong; lamps off the airframe; paint ugly or unreadable; does a text claim more than we know? Compare the time of a frame with and without the new types. Findings with severity, evidence (your own stills) and fix. Verdict "at the bar" only if you would show it to the owner.`, { label: 'look:app', phase: 'Look in the app', schema: REV })
+Default replay pack, desktop and phone layout: ramp, tower, overview, follow and chase of each new type over a taxi, take-off, landing and pattern where the recording has one (otherwise put one there with the test tools and say so); day, low sun, dusk, night; level switches and paint over consecutive frames; rows of one type; cards and list. Is anything floating, sunken, flickering, popping or see-through; wheels sliding or in the ground; propeller or rotor wrong; lamps off the airframe; paint ugly or unreadable; does a text claim more than we know? Compare the time of a frame with and without the new types. Findings with severity, evidence (your own stills) and fix. Verdict "at the bar" only if you would show it to the owner.`, { label: 'look:app', phase: 'Look in the app', model: M, schema: REV })
 let last = null, again = null
 if (look && serious(look.findings).length) {
   last = await agent(`${COMMON}
-YOUR JOB: repair what the independent look in the app found on ${A.types.map(t => t.names).join(' and ')}, at its cause (app, library or type; you own the files of the installation plus tools/models/fleet/types/{${A.types.map(t => t.id).join(',')}}/), rebuild what changes, install again, repeat the tests that the change can touch (test_fleet, strict harness if wheels or frame changed, views) and the whole tools/check_airport.py. Findings: ${JSON.stringify(look.findings)}`, { label: 'repair:app', phase: 'Look in the app', schema: FIX })
+YOUR JOB: repair what the independent look in the app found on ${A.types.map(t => t.names).join(' and ')}, at its cause (app, library or type; you own the files of the installation plus tools/models/fleet/types/{${A.types.map(t => t.id).join(',')}}/), rebuild what changes, install again, repeat the tests that the change can touch (test_fleet, strict harness if wheels or frame changed, views) and the whole tools/check_airport.py. Findings: ${JSON.stringify(look.findings)}`, { label: 'repair:app', phase: 'Look in the app', model: M, schema: FIX })
   again = await agent(`${COMMON}
-YOUR JOB: second independent look at ${A.types.map(t => t.names).join(' and ')} in the running app. Check each finding of the first look with your own stills, and that nothing else got worse. Findings: ${JSON.stringify(look.findings)} Repairs: ${JSON.stringify(last)}`, { label: 'look2:app', phase: 'Look in the app', schema: REV })
+YOUR JOB: second independent look at ${A.types.map(t => t.names).join(' and ')} in the running app. Check each finding of the first look with your own stills, and that nothing else got worse. Findings: ${JSON.stringify(look.findings)} Repairs: ${JSON.stringify(last)}`, { label: 'look2:app', phase: 'Look in the app', model: M, schema: REV })
 }
 return { reviewed: ok, integ, look, last, again }

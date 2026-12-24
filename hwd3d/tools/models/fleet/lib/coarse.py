@@ -266,7 +266,7 @@ def mid_wheel(p_axle, R, W, r_rim, squat=0.0, n=8, material="gear_leg", hub="whe
     prof = [(0.77, r_rim + 0.2 * fl), (1.0, rm), (0.78, crown(0.78))]
     prof = A(prof + [(0.0, R)] + [(-s, r) for s, r in prof[::-1]])
     end = np.arccos(1 - squat / R) if squat > 0.002 else 0.0
-    low = np.linspace(end, 0.5 * np.pi, 1 + max(2, int(round(0.5 * n * (1 - 2 * end / np.pi)))))
+    low = np.linspace(end, 0.5 * np.pi, 1 + max(2, int(np.ceil(0.5 * n * (1 - 2 * end / np.pi) - 1e-9))))
     if not end:
         low = low[1:]
     th = np.r_[0.0, low, np.linspace(0.5 * np.pi, 1.5 * np.pi, n + 1)[1:-1], 2 * np.pi - low[::-1]] if end else np.linspace(0, 2 * np.pi, 2 * n, endpoint=False)

@@ -35,7 +35,7 @@ single with one call per part. There must never be a `types/__init__.py`: a pack
 - **Numbers.** Every number is `V(value, 'obs' | 'inf', fact id)` in SI units, every table `Tab(rows, tag, fact id)`; both behave as float and tuple. `P.check()` finds bare numbers, ids
   without a row, values that differ from their row by more than rounding, obs rows without source or quoted figure, quotes missing from `FACTS.md` and rows nobody cites. The row
   schema is in the header of `lib/params.py`. A row with `value: null` and a `basis` line carries a fitted table or a modelling choice.
-- **Never committed:** readings digitised from manufacturer drawings (they stay in `out/` or `refs/cache/local/models/`). A committed table is our own fitted line, tagged inf.
+- **Never committed:** makers' drawings and the raw records of measuring them (they stay in `out/` or `refs/cache/local/models/`). The parameters of a type follow the drawings as closely as possible (`docs/PLAN.md` OD18); what is not printed is tagged inf with an honest basis.
 - **`ctx`:** `.att` (Attitude), `.fast`, `.out`, `.options`, `.use(call, stand_in)`: runs the stand-in while a library function is a stub and lists it; `.checks`: append rows of `lib/verify.py` that need the type's Body and
   Wing (`movers_clear`, `surface_travel`, `gear_sweep`, `interior_inside`, `planform_area`, `pane_bulges`); `.body`, `.root`: set them and the layouts are checked against the fuselage and the wing root.
 - **Result:** all parts in *parked* axes.
@@ -232,7 +232,7 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 |---|---|
 | `pack/levels.mjs` `gapWalls` | the underside of a raised spoiler and the floor of its recess were baked at rest, face to face, and came out black. They now get at most 112 / 255 and 140 / 255 of the light and keep their normals; the edges round the lid stay dark as in any gap. 112 / 255 is 0.439 and the test row "walls inside the gaps are dark" allows 0.45: both jets pass it at 0.439, so this number leaves no room; the recess floor (0.549) lies in the tenth of the area that the row lets off |
 
-**E55P, 2026-12-23, evening** (nothing here changes what a single or a helicopter builds; of the packs only the last line does)
+**E55P, 2026-12-23, evening** (nothing here changes what a single or a helicopter builds; of the packs only the last two lines do)
 
 | file | change |
 |---|---|
@@ -240,6 +240,7 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | `nacelle.py` | a scoop has inside walls between its mouth and its dark end (one saw the back of its cover). Types with an engine only: E55P, GLF4 |
 | `pack/levels.mjs` | a tyre pressed in by more than 16 mm keeps its round shape for the air in L2 too (parts `tyre_*`, `tyre_*_air`); before, L2 drew it flat in flight, 23 mm off on the E55P. All singles are pressed in by 10 to 15 mm: their packs do not change |
 | `pack/levels.mjs` `upright` | L0 of **every** type: where a thin edge collapsed, a corner of the skin could keep the normal of the edge's own face, and a triangle as large as a hand at the end of a flap's lip mirrored the blue sky (E55P, seen from below). Triangles with a corner normal more than 72 degrees off get the normals of the original again, as all of L1 does; shape and triangle count stay as they are. The number is `L0_relit` in the meta. What was packed before 23:55 is not wrong otherwise: pack it again when it is packed anyway |
+| `pack/levels.mjs` `shade`, `test_fleet.mjs` `gapLight` | a wall that faces straight down never sees the sun: it counts as shut now (it counted as open, 3 % of the walls of the E55P, most of it the foot of the rudder); nothing looks different. The row "walls inside the gaps are dark" leaves out walls that are black anyway (materials `seal`, `black`, `inlet_dark`): the nose of the Phenom's rudder lies in a slot of 4 cm, which the sun does reach |
 
 **GLF4, 2026-12-23, evening** (every line is optional or starts only beyond a type's limit: nothing here changes what another type builds or packs)
 
@@ -283,16 +284,16 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | `js/aircraft/livery_tables.js` `EXCLUDE` | R44: `split` in Skyway, Foothill, Goldfield, Linen, Dusk, Nightfall. B06: `split:Poppy`, `wave:Poppy` | **r44, b06: the same pairs in `livery=dict(exclude=[...])` of `params.py`**, or `registry.mjs` and the row "exclusions as in livery_tables.js" refuse the type |
 | `dev/model.js` | `splits=60,400,2500`: the ends of the three shadow maps. The viewer takes finer maps for its close cameras than the app does | for a still that shows shadows as the app draws them |
 
-**Library, 2026-12-24** (what the packed C172 still showed of A-573; "build" = build and pack again, nothing to change in the type's own files)
+**Library, 2026-12-24** (what the packed C172 still showed of A-573; "build" = build and pack again, nothing to change in the type's own files unless it says so)
 
 | file | change | types | what a type has to do |
 |---|---|---|---|
-| `wing.py` `Wing._refair`, `junction(fade=)` | where a rudder or an elevator is hinged right down to the root, the fin's or stabiliser's root fairing runs out to a tenth of its size over the last stretch ahead of the lips (four times its foot or height). It ended there at full size in a wall 2 cm high that faces aft: a dark hook with a dashed line up the hull, seen from behind. `junction()` alone keeps the old end (`fade=0`) | the fairing of the fin: c172, c182, c152, sr22, p28a, e55p, glf4 where the rudder's cut-out reaches the root; of the stabiliser: c172, c182, c152, sr22, and the jets where the elevator does | build |
-| `wing.py` `Wing._refair`, `junction(clear=)` | the fairing of a wing whose planform dives into the body, or that meets it at a flat angle, ran up to 7 mm under the wing's own skin near the leading edge and behind mid chord; what one saw there was the wavy edge of the skin's facets. There the fairing is drawn flatter now, both edges where they were. Nothing changes, to the last bit, where it does not lie more than 0.5 mm under the skin, and a place that this does not cure (the nose of the C152's wing, 1 mm) stays as it was. Only root fairings ask for it: struts, legs and pylons do not | wing: c172, c182, c152 (its rear end only); fin: c182 | build |
-| `wing.py` `Wing.skin`, `body.py` `refine(sag_in=)` | under a fairing cured that way, and 15 mm beyond its foot, the skin follows its hollow within 0.4 mm. Its wide facets stood up to 2.5 mm off it, over the edge of the fairing. 300 to 1,000 triangles a wing in the build | the same | build |
+| `wing.py` `Wing._refair`, `junction(fade=)` | where a rudder or an elevator is hinged right down to the root, the root fairing of the fin or stabiliser runs out to a tenth of its size over the last stretch ahead of the lips (four times its foot or height). It ended there at full size in a wall 2 cm high that faces aft: a dark hook with a dashed line up the hull, seen from behind. `junction()` alone keeps the old end (`fade=0`) | fin: c172, c152, sr22, p28a, e55p, glf4; stabiliser: c172, c182, c152, sr22 | build |
+| `wing.py` `Wing._refair`, `junction(clear=)` | the fairing of a wing whose planform dives into the body, or that meets it at a flat angle, ran up to 7 mm under the wing's own skin near the leading edge and behind mid chord; what one saw there was the wavy edge of the skin's facets. There the fairing is drawn flatter now, both edges where they were. Nothing changes, to the last bit, where it does not lie more than 0.5 mm under the skin, and a place that this does not cure (the nose of the C152's wing, 1 mm) stays as it was. Only root fairings ask for it: struts, legs and pylons do not | wing: c172, c182, c152 (its rear end only), e55p, glf4 (a few points at the nose); fin: c182 | build |
+| `wing.py` `Wing.skin`, `body.py` `refine(sag_in=)` | under a fairing cured that way, and 15 mm beyond its foot, the skin follows its hollow within 0.4 mm. Its wide facets stood up to 2.5 mm off it, over the edge of the fairing. 500 to 1,100 triangles a wing in the build of a high-wing type | the same | build |
+| `wing.py` `plain(horn=dict(..., lid=True))` | closes both walls of a horn's slot where they go 4 mm past the joint of the tip: they stand up to 3 mm off the tip's own end walls there, and seen along the span or from above one looks behind them. The eye does not find it at the distances of the app, but the row "closed" of `test_fleet.mjs` does, by the luck of its grid (one row of three rays each at the fin cap and the tailplane's tip of the C172, after its tailplane was drawn anew). The same as `horn_ledge` of `types/c182` and the lids of `lean_tip_gap` of `types/c152`: a type uses one or the other | **c172: `lid=True` in both horns of `make_tail`** | optional |
 
-Seen on this occasion and left, because the app's camera never comes closer than 12 m, where 4 mm are half a pixel: the step of 4 mm in the gap of the tailplane's tip ahead of the elevator's horn (c172, c182; the C152 has `lean_tip_gap`). The lower wall of a
-slanted horn (`slant=`) is a fan that cuts through the hollow side of the bend: the C152, the only type that uses it, exchanges it with its own `rung_wall`. A second type with `slant=` has to take that function over.
+Left as it is: the lower wall of a slanted horn (`slant=`) is a fan that cuts through the hollow side of the bend. The C152, the only type with a slanted horn, exchanges it with its own `rung_wall`; a second one has to take that function over.
 
 **Renderer, 2026-12-24** (rotors of helicopters: R-101, R-102; no type has to be packed again, packs made before are drawn the same way)
 
@@ -314,10 +315,8 @@ What the pilot found, for the next types:
 - `sheet.mjs <type> --src=<dir> --packed=<dir>` draws a type from its owner's own directories, without a second pack; a changed viewer or packer in out/fleet/wtP needs `--refresh` once.
 - Lay the outlines of the level model over the levelled drawings first (side, plan) and correct there; look at perspective pictures afterwards.
 - Let `flap` y1 and `aileron` y0 be the same number; the `gap` keywords make the slot.
-- **Outlines are readings too, and rounding them does not change that.** A corner table read from a drawing and moved to a 5 mm lattice is still the drawing (the second review compared it vertex by vertex: 1 to 5 mm).
-  Draw the outline instead, with the helpers of `lib/params.py`: printed sizes on printed stations where there are any (both doors of the C172 are the printed openings hung on the printed frames; its wing follows from the
-  printed mean chord, its leading edge and the taper), else straight sides with a slope in half degrees, radii, one arc. Then lay it on the picture and state how far it stays off. Aeroplanes are drawn this way themselves: five
-  to seven numbers met every outline of the C172 within 1 to 10 mm. Say in the basis line what was really done, with the method that was really used.
+- **Outlines: as close to the drawing as possible** (`docs/PLAN.md` OD18, 2026-12-24; until then an outline that lay on read points had to be drawn anew, which is no longer asked). Printed sizes on printed stations come first (both doors of the C172 are the printed openings hung on the printed frames).
+  Straight sides, slopes, radii and arcs (helpers of `lib/params.py`) keep an outline clean where single points would make it wobble. Lay it on the drawing and state how far it stays off.
 - **Tyres**: the flattening follows from the printed pressure and the empty weight (`facts.json` `axle_main` of c172), not from half the rated load; about 12 mm on a light single, not 20.
 - **Windshields**: section exponents that dip and rise again under the pane make it hollow. Search for them with the water-line sections in view (`pane_bulges`); the drawn lower edge can be kept.
 - `glass_far` is set per type in `materials=` of `params.py`: render L1 and L2 at the switch and match the panes (c172: section 9 of its `FACTS.md`).

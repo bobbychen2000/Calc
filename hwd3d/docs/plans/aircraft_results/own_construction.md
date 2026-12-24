@@ -1,5 +1,9 @@
 # Own construction: check of the finished types against the material on the main machine
 
+**Closed on 2026-12-24 by a decision of the owner (`docs/PLAN.md` OD18): the shape follows the makers' drawings as closely as possible, and nothing is redrawn any more because it lies on a drawing.** What follows is the record. Of use from it are the measured distances of the shapes and the sentences that were not true.
+What was redrawn and finished before the decision stays (body lines and outlines of all seven smaller types, the last points of the SR22 and the PA-28). The replacement of small fittings of the C172, C182, C152, R44 and Bell 206B ("Second look at the first five types") was half done and is taken back;
+only three things of it stay, for another reason: closed horn slots on the C172 (failed test row), the R44's panel that glowed like a display, and the rear edge of the R44's roof panel, which leaned the wrong way.
+
 Done on 2026-12-23 by a reader who built none of the types (list P-001). The rule: numbers read from makers' drawings are never committed; what is not printed is drawn by us, with a place on our own lattice and a slope or radius of our own.
 **What each session does with it:** the major points, the minor ones if they are small; keep the outline within about 1 cm of today's; build, pack, `test_fleet.mjs`, look at the changed places; note the result in the type's own page; push. No new review round is needed: the main
 session has the same reader look at the changed places again.

@@ -840,11 +840,7 @@ def make_tail_rotor(P):
         fins.add(details.ring_plate(c + [0, -0.075 + 0.013 * k, 0], (0, 1, 0), 0.050, 0.070, 0.004), "metal_dark")
     mast.add(rod(c + [0, -0.075, 0], c + [0, 0.003, 0], 0.0665, n=20), "metal_dark")          # (between them; farther away it is all one sees)
     x1 = float(P.tail.crown[-1][0])
-    zc = 0.5 * float(P.tail.crown[-1][1] + P.tail.keel[-1][1])                                # the flange sits in the middle of the cone's end; its neck rises into the lower half of the casting
-    neck = rev([(0.0, 0.074), (0.012, 0.074), (0.030, 0.050), (0.060, 0.044)], (x1, 0, zc), (1.0, 0, 0.06))
-    mast.add(Mesh(neck.V + np.clip((neck.V[:, :1] - x1 - 0.012) / 0.048, 0, 1) * [0, 0, c[2] - 0.022 - zc], neck.F, neck.N), "metal_dark")
-    z0, z1 = float(P.tail.stab_z) - 0.004, c[2] - 0.052                                      # the foot of the casting on the plate that carries the fins
-    mast.add(rbox([c[0], -0.030, 0.5 * (z0 + z1)], (0.070, 0.090, z1 - z0), 0.008, None, 1), "metal_dark")
+    mast.add(rev([(0.0, 0.074), (0.012, 0.074), (0.030, 0.050), (0.060, 0.044)], (x1, 0, c[2] - 0.022), (1.0, 0, 0.06)), "metal_dark")
     return [g, nuts, mast, fins]
 
 
@@ -962,8 +958,8 @@ def instrument_pod(q, z):
     out.add(rbox([x, y, zc], (0.012, 0.84 * wp, top - 0.095 - zh), 0.004, None, 1), "panel_dark")
     for yy, zz in ((yy, zz) for yy in (-0.115, 0.0, 0.115) for zz in (-0.043, 0.043)):
         p, r = A([x + 0.006, y + yy, zc + zz]), 0.037
-        out.add(rev([(0.0, 1.10 * r), (0.004, 1.08 * r), (0.006, 1.02 * r), (0.003, r)], p, (1.0, 0, 0), 10), "black").add(rev([(0.0025, r), (0.0025, 0)], p, (1.0, 0, 0), 10), "screen")                    # ten corners: the packer works within 2.5 mm and makes a pentagon of a finer circle
-    return out.add(rbox([x + 0.002, y, 0.5 * (z0 + zh) + 0.02], (0.012, 0.75 * neck, 0.8 * (zh - z0)), 0.005, None, 1), "panel_dark")                  # (not "screen": the app lights that one up as a display)
+        out.add(rev([(0.0, 1.10 * r), (0.004, 1.08 * r), (0.006, 1.02 * r), (0.003, r)], p, (1.0, 0, 0), 10), "black").add(rev([(0.0025, r), (0.0025, 0)], p, (1.0, 0, 0), 10), "panel_dark")                    # ten corners: the packer works within 2.5 mm and makes a pentagon of a finer circle
+    return out.add(rbox([x + 0.002, y, 0.5 * (z0 + zh) + 0.02], (0.012, 0.75 * neck, 0.8 * (zh - z0)), 0.005, None, 1), "panel_dark")   # (not "screen": the app lights that one up as a display)
 
 
 def rear_wall(lining, x, z0):

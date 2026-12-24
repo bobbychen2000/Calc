@@ -5,7 +5,7 @@ sibling of `sfo3d/` (SFO Live 3D) and was **forked from sfo3d @ commit a967f9b**
 WebGL2 renderer (no framework, no bundler), offline Python and Node tools, and a Python-stdlib relay. The repository is public.
 Work happens on the branch `claude/hwd-live-3d`. All paths and commands below are relative to `hwd3d/`.
 
-**In work (`docs/PLAN.md` OD11 to OD17): the nine aircraft (all in parallel; seven of them in sessions of their own, `docs/plans/aircraft_session.md`), then traffic round 9, the airport details, the picture
+**In work (`docs/PLAN.md` OD11 to OD18): the nine aircraft (all in parallel; seven of them in sessions of their own, `docs/plans/aircraft_session.md`), then traffic round 9, the airport details, the picture
 round, the last version of the page and both films.** No scope creep: new finds go into `docs/OPEN_ITEMS.md` for later. Where everything stands: the top of `docs/OPEN_ITEMS.md`.
 
 **Read next** (this file is the top-level guide):
@@ -60,8 +60,8 @@ and a recorder that saw only ~14 s of every minute, so motion is interpolated be
   2026-12-23). No phone "lite" version and no `quality=low` path; the owner checks performance on a laptop. The published page must
   still open and be usable on an iPhone (layout + touch, OD2), without phone performance work.
 - **Aircraft models** (OD5): detailed exteriors at the level of the newest PC-12 model, **the cockpit as seen from outside included**. Own work or
-  openly licensed only. Paint without logo, name or registration. Readings taken from manufacturers' drawings are never committed
-  (`docs/PLAN.md` 6b (b)): they stay in the gitignored `refs/cache/local/models/`.
+  openly licensed only. Paint without logo, name or registration. The shape follows the makers' drawings as closely
+  as possible (OD18): nothing is redrawn because it is close to a drawing. The drawings themselves and the raw records of measuring them are never committed: they stay in the gitignored `refs/cache/local/models/`.
 - **Never modify `sfo3d/`, `sha3d/` or `pc12/`** (read them freely). Wishes for sfo3d go to `docs/requests_to_sfo3d.md`; what concerns shared
   aircraft parts goes to `docs/shared_parts/VOTES.md`.
 - **Only with the owner's word:** a scored visual review, a rewrite of the pushed history, a pull request, and everything under "Open owner

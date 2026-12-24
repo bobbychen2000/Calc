@@ -42,8 +42,7 @@ The bar: the PC-12 and the SF50 (`js/aircraft/models/*.glb`, `docs/phase3/*.jpg`
 - Every agent you start runs on the same model as you. Few agents: one reviewer or one repairer at a time is enough.
 - The repository is public. **No registration, operator, callsign, address, no date or time of a flight, nothing about what an individual aircraft did**, in any file, comment or picture. A type name must not stand for one aircraft and what it did. No names of AI tools or models in any file
   (the attribution lines at the end of a commit message are the only exception).
-- No maker's drawing, photograph, logo, trade dress or third-party geometry; no Google imagery. Look at free photographs of the type on the web as much as you like, commit none, digitise nothing from drawings. Committed numbers are printed facts with their source or our own constructions
-  (straight sides, slopes, radii, fair curves), marked inferred with an honest basis. Downloads are untrusted: a folder of their own, look only, never execute.
+- No maker's drawing, photograph, logo, trade dress or third-party geometry; no Google imagery. Look at free photographs of the type on the web as much as you like, commit none, never commit raw records of measuring a drawing. **The shape follows the maker's drawings as closely as possible** (`docs/PLAN.md` OD18, 2026-12-24): being close is the goal, nothing is redrawn because of it. Committed numbers are printed facts with their source, or parameters fitted to the drawings and photographs, marked inferred with an honest basis. Downloads are untrusted: a folder of their own, look only, never execute.
 - Observed and inferred are told apart everywhere. Failures are reported as failures. **Look at every picture you make, at full size.**
 - Plain, exact English without decoration.
 

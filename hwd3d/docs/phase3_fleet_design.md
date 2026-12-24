@@ -171,7 +171,7 @@ step, tie_ring, fuel_cap, beacon, strobe, nav_lamp, landing_lamp   (each lamp re
 `types/<type>/params.py` holds numbers only; `build_type.py` holds the calls. Every number is a `V`. `facts.json` is the machine-readable twin of the
 facts table (id, value, unit, tag, tolerance, source, quoted figure); `test_fleet.mjs` fails when a fact id is missing, when a value differs
 from its fact, or when a `facts.json` figure does not occur in `FACTS.md`. The facts files being written now under `out/fleet/facts/` become `FACTS.md`
-(same columns and obs / inf discipline as `tools/models/sf50/SF50_FACTS.md`); readings digitised from manufacturer drawings stay in the
+(same columns and obs / inf discipline as `tools/models/sf50/SF50_FACTS.md`); raw records of measuring manufacturer drawings stay in the
 gitignored `refs/cache/local/models/` (PLAN 6b (b), `docs/PLAN.md`).
 
 ```python

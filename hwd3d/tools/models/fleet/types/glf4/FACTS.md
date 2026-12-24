@@ -105,8 +105,8 @@ The finished model was projected through the two solved cameras of P1 and its ed
 | item | deviation |
 |---|---|
 | Outline of the body from the nose to the tail lens, fin, dorsal ridge, rudder, bullet | on both pictures within one pixel, single places two |
-| Entrance door | one pixel on the picture from the left, two on the one from below |
-| Side windows of the flight deck | their lower edge about one and a half pixels too low on the first, as much too high on the second: the two pictures do not agree better |
+| Entrance door | within one pixel on both pictures; its width there is the printed 36 in |
+| Side windows of the flight deck | outline within one pixel, but the lower edge one pixel low on the picture from the left and about two pixels (up to 6 cm) high on the one from below. Its height is right: the rays of both pictures meet at it. The wall of the real aircraft is flat there and lies about 7 cm farther in than the drawn round section [inf] |
 | Cabin windows, frame of the windshield | within one pixel |
 | Engine cowls with lip, joint, bare rear end, linkage housing and heat shield | within one pixel, the lower edge of the nozzle two |
 | Wing, flap, aileron, wheel doors | within two pixels as far as half span; farther out the model lies 0.1 to 0.4 m lower: the wing in the pictures is bent up by the load of flight, the model has the shape for the ground |

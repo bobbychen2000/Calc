@@ -306,6 +306,14 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
   have a session on a machine of their own since 22:05 UTC; both business jets and everything shared stay with the main session. How it works: `docs/plans/aircraft_session.md`; their results:
   `docs/plans/aircraft_results/`. The main session builds the finished types once more, puts them into the app and names them.
 
+- **OD18 (2026-12-24, 03:06 UTC, makers' drawings; answers Q-051 and replaces the "own construction" part of (b) below):**
+  1. The shape of every aircraft follows the makers' drawings as closely as possible. Being close to the drawing is the goal, not a fault.
+  2. Nothing is redrawn, replaced or repaired any more because it is "too close to the drawing" or sits on a read point. That is no reason to fail a review or to wait for the app. This holds for both jets and the seven smaller types.
+  3. Small parts may still be replaced for another reason: a visible fault, a wrong shape, a failed test.
+  4. What is finished is not reworked. The seven smaller aircraft are finished and put into the app.
+  5. The drawings themselves and the raw records of measuring them stay out of the public repository, as before.
+  Everything else is unchanged: order, quality bar, no scope creep, stop when told at 90 % of the weekly limit.
+
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are
 recorded here next to OD1–OD3 but did not come from the owner directly, and **the owner may overrule them**.
 
@@ -320,7 +328,7 @@ recorded here next to OD1–OD3 but did not come from the owner directly, and **
   window (by name or date) when every aircraft of that type in that hour within 8 nm is LADD/PIA-flagged; such aircraft
   are named by class only ("a business jet", "a single-engine piston"), and type labels of such aircraft in committed
   screenshots are masked. `tools/check_airport.py` checks it.
-- **(b) Digitised manufacturer-drawing measurements stay local.** Readings digitised from the Pilatus drawing
+- **(b) Digitised manufacturer-drawing measurements stay local** (narrowed by OD18: the raw records stay local; parameters of a model may lie on the drawing). Readings digitised from the Pilatus drawing
   190.10.40.432 / Model Building Plan sheets and from the Cirrus AFM figures (outline tables, per-butt-line water lines,
   window centres, raster registrations and scales) are never committed. They live in the gitignored
   `refs/cache/local/models/{pilatus_pc12_meas,afm_sf50_meas}.json` (each with a `src` note). Committed files keep only

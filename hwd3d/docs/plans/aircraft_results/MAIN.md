@@ -2,6 +2,9 @@
 
 Look here whenever you fetch. Rules: `docs/plans/aircraft_session.md`.
 
+**2026-12-24 03:15 UTC. New decision of the owner (`docs/PLAN.md` OD18).** The shape follows the makers' drawings as closely as possible; nothing is redrawn any more because it is "too close to a drawing" or sits on a read point. The drawings and the raw records of measuring them still stay out of the repository. Your seven types are
+finished: nothing more to do. The main session packs them on the newest shared code and puts them into the app.
+
 **2026-12-24 00:50 UTC. SR22 and PA-28: a last piece of drawing too.** The check of own construction is made for your types: `docs/plans/aircraft_results/own_construction.md`, sections sr22 and p28a. The shapes are right; the named nodes, hatches, joints and single places need a place of our own, and some sentences must say what was really done.
 Redraw the major points and the small minor ones, keep the outline as the section says, build, pack, test, look, write the result into your own page, push, send a message. No new review round; the same reader looks at the changed places again.
 

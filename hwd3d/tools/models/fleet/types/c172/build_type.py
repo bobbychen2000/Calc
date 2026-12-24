@@ -145,11 +145,11 @@ def make_tail(P, ctx, b):
     q = P.tail
     F = tail.fin(wing.Planform(q.fin, [(0, naca4c(0, 0, float(q.t_stab[0]))), (float(q.fin[-1][0]), naca4c(0, 0, float(q.t_stab[1])))], axis="z"), body=b,
                  tip_kw=dict(length=float(q.fin_tip[0]), rake=float(q.fin_tip[1]), te=0.012), fairing=dict(foot=0.03, height=0.03))
-    tail.rudder(F, *q.z_rudder, q.xh_rudder, q.rudder_range, horn=dict(zip(("s", "x"), q.horn_rudder)), foot=Outline.poly(q.foot, q.foot_r).pts)
+    tail.rudder(F, *q.z_rudder, q.xh_rudder, q.rudder_range, horn=dict(zip(("s", "x"), q.horn_rudder), lid=True), foot=Outline.poly(q.foot, q.foot_r).pts)
     H = tail.stabiliser(wing.Planform(q.stab, [(0, naca4c(0, 0, float(q.t_stab[0]))), (float(q.stab[-1][0]), naca4c(0, 0, float(q.t_stab[1])))]), body=b,
                         tip_kw=dict(length=float(q.stab_tip)), fairing=dict(foot=float(q.root[0]), height=float(q.root[1])))
     y0, y1, x0, x1 = q.elevator_tab
-    el = tail.elevator(H, *q.y_elevator, q.xh_elevator, q.elevator_range, horn=dict(zip(("s", "x"), q.horn_elevator)), corrugated=bead(q.bead), tab=dict(y0=y0, y1=y1, xt=(x0, x1), gearing=0.0, range=q.tab_range), inner=q.elevator_inner)
+    el = tail.elevator(H, *q.y_elevator, q.xh_elevator, q.elevator_range, horn=dict(zip(("s", "x"), q.horn_elevator), lid=True), corrugated=bead(q.bead), tab=dict(y0=y0, y1=y1, xt=(x0, x1), gearing=0.0, range=q.tab_range), inner=q.elevator_inner)
     F.take(F.seams(ribs=(float(q.fin[-1][0]) - 0.004,), spars=()), F.seams(ribs=(1.72, 2.08, 2.44), spars=(0.30, 0.60), rivets="only"))
     H.take(H.seams(ribs=(0.45, 0.80, 1.15, 1.50), spars=(0.16, 0.50), rivets="only"), H.seams(ribs=(float(q.stab[-1][0]) - 0.004,), spars=(0.16,)))
     parts = F.build() + H.build()[:1] + el + [tail.dorsal(b, F, q.dorsal, half=float(q.dorsal_half))]
