@@ -4,7 +4,8 @@ firewall), y + starboard, z = water line (WL 100 = propeller axis).  Evidence: f
 How the tables tagged inf came about (facts.json `lines`, `drawn`, `wing_plan`, `place`):
   lines   the body's control lines are cubics through a few design nodes (station, height on a 5 mm lattice, slope in half degrees; lib/params.py fair()), chosen so that the curve lies on the maker's
           side and plan view; no point of them is a reading
-  drawn   every outline is a construction: straight sides (x, z, slope in half degrees), corner radii, quarter ellipses, one arc (lib/params.py sides, ramp), laid on the side view afterwards
+  drawn   straight sides (x on a 50 mm step, z on a 5 mm step, slope in half degrees), corner radii, quarter ellipses, one arc (lib/params.py sides, ramp).  A first version was fitted to the side view,
+          then every side was set on these steps; exceptions and distances: FACTS.md section 8
   wing    the leading edge runs through the printed leading edge of the mean chord; the printed area over the printed span is the chord half way out; sweeps in half degrees, a step of 30 mm at the cuff
   place   fittings and control surfaces: estimated from the views and pictures, on round values
 The aircraft stands 1.3 deg nose-up (attitude) and 9 cm lower than the level drawing with unloaded gear; the gear is built where it stands: gear.* sizes count in parked axes, attach points in level ones."""
@@ -89,7 +90,7 @@ P = TypeParams(
         door=D(sides((3.45, 2.99, 69.0), (3.80, 3.285, 0.0), (4.15, 3.04, 72.5), (3.80, 2.795, 0.0))), door_r=D((0.075, 0.070, 0.070, 0.070)),
         rear=D(sides((4.30, 2.945, 74.0), (4.70, 3.21, -11.0), (5.10, 2.945, 83.0), (4.70, 2.82, 5.5))), rear_r=D((0.060, 0.135, 0.190, 0.060)), frame=P_(0.014)),
     # the doors reach far over the roof: corners in side view (x, z) below, in plan (x, |y|) on the roof, listed round the outline; radii in the skin
-    doors=dict(side_front=D((meet(SILL, DOOR_LOW), meet(DOOR_LOW, DOOR_UP), meet(DOOR_UP, DOOR_TOP))), top=D(((3.45, 0.075), (4.40, 0.150))), side_rear=D((meet(DOOR_TOP, DOOR_REAR), meet(DOOR_REAR, SILL))), r=D((0.130, 0.300, 0.100, 0.170, 0.190, 0.100, 0.130)),
+    doors=dict(side_front=D((meet(SILL, DOOR_LOW), meet(DOOR_LOW, DOOR_UP), meet(DOOR_UP, DOOR_TOP))), top=D(((3.45, 0.075), (4.40, 0.150))), side_rear=D((meet(DOOR_TOP, DOOR_REAR), meet(DOOR_REAR, SILL))), r=D((0.130, 0.300, 0.400, 0.170, 0.190, 0.400, 0.130)),
                handle=Q((3.865, 2.590)), hinges=Q(((3.170, 2.725), (3.150, 2.545))), baggage=D(sides((4.985, 2.500, 90.0), (5.110, 2.725, 31.0), (5.450, 2.820, 0.0), (5.605, 2.500, 90.0), (5.300, 2.195, 0.0))), baggage_r=D((0.160, 0.140, 0.110, 0.120, 0.130)),
                baggage_latch=Q((5.555, 2.560)), power=D(box(2.485, 2.390, 0.090, 0.155)), oil=D(box(2.00, 0.25, 0.240, 0.215)), oil_r=D((0.020, 0.020, 0.100, 0.100)),
                chute=D(sides((5.30, 0.0, 90.0), (5.55, 0.235, -6.0), (5.80, 0.0, 90.0), (5.55, -0.235, 6.0))), chute_r=P_(0.130)),
