@@ -294,6 +294,14 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 Seen on this occasion and left, because the app's camera never comes closer than 12 m, where 4 mm are half a pixel: the step of 4 mm in the gap of the tailplane's tip ahead of the elevator's horn (c172, c182; the C152 has `lean_tip_gap`). The lower wall of a
 slanted horn (`slant=`) is a fan that cuts through the hollow side of the bend: the C152, the only type that uses it, exchanges it with its own `rung_wall`. A second type with `slant=` has to take that function over.
 
+**Renderer, 2026-12-24** (rotors of helicopters: R-101, R-102; no type has to be packed again, packs made before are drawn the same way)
+
+| file | change | what a type has to do |
+|---|---|---|
+| `js/aircraft/fleet.js` `rotorGeo`, programs `acrotor`, `acrotsh` | the blur of a running main or tail rotor hides what the blades hide in every direction, and shows their upper side from above, the lower one from below. Before, both sides were mixed to one grey (black above and white below on the 206B, the bright bands of the R44 with its black underside) and only the chord counted, so the main rotor was gone from level to 30 degrees above. A pale shadow of the main rotor lies on the ground | nothing. The blades are measured in the file: give each side its real colour (`bands=`, `under=` of `main_rotor`), it shows in flight now |
+| `js/aircraft/fleet.js` `speedOf` | the blur of a tail rotor follows its own speed: the main rotor's times `ratio` of its pivot | `ratio` has to be right |
+| propellers and fans of aeroplanes | not changed. Their discs mix the two sides of the blades too (white tip bands in front, black behind: grey from both sides) and are thinnest edge-on; the two film aircraft wear them | nothing |
+
 What the pilot found, for the next types:
 
 - **Give `pant()` the free tyre** (`tyre_size=(free diameter, width)`), not twice the parked axle height: otherwise the crown of the tyre stands out of the top.

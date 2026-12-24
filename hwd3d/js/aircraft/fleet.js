@@ -108,7 +108,8 @@ void main(){
   if (A.a > 0.01 * w) col += lit(A, N * M.x + T * M.y, V, sh) * A.a; if (B.a > 0.01 * w) col += lit(B, N * M.z + T * M.w, V, sh) * B.a;
   writeOut(applyFog(col / w, vWP), vWP, al);
 }`;
-// The shadow of the disc on the ground: the share of the sun that the blades take away, laid on the ground's own light: 1 - share x sun / (sun + sky)
+// The shadow of the disc on the ground: the share of the sun that the blades take away. The ground keeps 1 - share x sun / (sun + sky) of its light, more of the blue than of the red: the red share is laid on as black, and what
+// is then missing in green and blue is given back as light from pavement (the ground's own colour is not known here; on grass that is a little too much of a few percent)
 const ROTOR_SHADOW_FS = `
 #include <common>
 #include <shadow>
@@ -117,8 +118,9 @@ in vec3 vGP;
 ${ROTOR_SHARE}
 void main(){
   float A = length(cross(dFdx(vWP), dFdy(vWP))), F = length(cross(dFdx(vGP), dFdy(vGP))); if (vClip.w < uRange.x || vClip.w > uRange.y) discard;
-  float n = dot(normalize(vN), uSunDir), t = dot(normalize(vT), uSunDir), a = rotorShare(bladeAt(n, t, 0).a + bladeAt(n, t, 1).a, F * uSunDir.y / max(A, 1e-12)); if (a < 0.0005) discard; vec3 lum = vec3(0.2126, 0.7152, 0.0722), U = vec3(0.0, 1.0, 0.0);
-  float sun = dot(uSunColor, lum) * max(uSunDir.y, 0.0) / PI * getShadowGround(vGP, U, length(uCamPos - vGP)) * cloudShadow(vGP); writeOut(vec3(0.0), vGP, a * sun / (sun + dot(uSkyUp, lum)));
+  float n = dot(normalize(vN), uSunDir), t = dot(normalize(vT), uSunDir), a = rotorShare(bladeAt(n, t, 0).a + bladeAt(n, t, 1).a, F * uSunDir.y / max(A, 1e-12)); if (a < 0.0005) discard;
+  vec3 sun = uSunColor * max(uSunDir.y, 0.0) / PI * getShadowGround(vGP, vec3(0.0, 1.0, 0.0), length(uCamPos - vGP)) * cloudShadow(vGP), E = sun + uSkyUp, k = sun / max(E, vec3(1e-6)); float m = max(max(k.r, k.g), k.b); if (m < 0.001) discard;
+  writeOut(vec3(0.295, 0.285, 0.258) * E * (m - k) / m, vGP, a * m);
 }`;
 export function installFleetPrograms(R) {
   if (!installAircraftPrograms(R)) return false; const P = R.progs;
@@ -142,20 +144,20 @@ function fanBlades(d, pv, tip = 0) {
 }
 /** GeoData with only some of its triangles (the vertices are shared). */
 const part = (d, keep) => { const idx = []; for (let t = 0; t < d.idx.length; t += 3) if (keep(d.idx[t])) idx.push(d.idx[t], d.idx[t + 1], d.idx[t + 2]); return idx.length ? { pos: d.pos, nrm: d.nrm, ao: d.ao, mat: d.mat, idx: Uint32Array.from(idx), bbox: d.bbox } : null; };
-/** The disc of a helicopter's rotor and what its blades show: { mesh (a flat ring about the axis), table, rough, spec }. thick (m); table: Float32Array of 3 layers x RINGS x VIEWS x 4. A ring gets the triangles of the blades that lie in it;
+/** The disc of a helicopter's rotor and what its blades show: { mesh (a flat ring about the axis), table, rough, spec }. thick (m); blades: their geometry, or one of `times` equal ones; table: Float32Array of 3 layers x RINGS x VIEWS x 4. A ring gets the triangles of the blades that lie in it;
  *  for each direction in the plane of a section (0 = along the axis, a quarter = from ahead of the blade) those that face it, upper and lower side apart: colour x width and width (as shares of the ring), and the sum of their
  *  normals x width x brightness (upper: along the axis, along the way of the blade; lower: the same). A side has its own colour: the blades of the 206B are black above and white below. */
 const RINGS = 64, VIEWS = 128;
-export function rotorGeo(model, disc, blades, origin) {
+export function rotorGeo(model, disc, blades, origin, times = 1) {
   const N = disc.axis, R = disc.R, W4 = VIEWS * 4, tab = new Float32Array(3 * RINGS * W4), sum = [0, 0, 0], X = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], cs = Array.from({ length: VIEWS }, (_, v) => [Math.cos((v + 0.5) / VIEWS * TAU), Math.sin((v + 0.5) / VIEWS * TAU)]);
-  let r00 = R; for (const d of blades) { const pt = [0, 1, 2].map(() => [0, 0, 0, 0]);
-    for (let i = 0; i < d.idx.length; i += 3) {
-      for (let k = 0; k < 3; k++) { const p = pt[k], v = d.idx[i + k] * 3; for (let e = 0; e < 3; e++) p[e] = d.pos[v + e] - disc.centre[e]; const t = dot(p, N); p[3] = Math.sqrt(Math.max(0, dot(p, p) - t * t)); }
-      const [a, b, c] = pt, n = X([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]), T = X(N, [a[0] + b[0] + c[0], a[1] + b[1] + c[1], a[2] + b[2] + c[2]]), nn = dot(n, N) / 2, nt = dot(n, T) / (Math.hypot(...T) || 1) / 2, l = Math.hypot(...n) / 2 || 1, m = model.materials[d.mat[d.idx[i]]], low = nn > 0 ? 0 : 1, lum = 0.2126 * m.base[0] + 0.7152 * m.base[1] + 0.0722 * m.base[2] + 0.01;
-      const [r0, r1, r2] = [a[3], b[3], c[3]].sort((x, y) => x - y), upTo = (r) => (r <= r0 ? 0 : r >= r2 ? 1 : r < r1 ? (r - r0) ** 2 / ((r1 - r0) * (r2 - r0)) : 1 - (r2 - r) ** 2 / ((r2 - r0) * (r2 - r1))), q1 = Math.min(RINGS - 1, Math.floor(r2 / R * RINGS)); r00 = Math.min(r00, r0);   // (upTo: the share of a triangle inside a radius)
-      for (let q = Math.min(RINGS - 1, Math.floor(r0 / R * RINGS)), f0 = 0; q <= q1; q++) { const f = q === q1 ? 1 : upTo((q + 1) / RINGS * R), k = (f - f0) * RINGS * RINGS / (Math.PI * R * R * (2 * q + 1)), o = (low * RINGS + q) * W4, o2 = (2 * RINGS + q) * W4 + 2 * low; f0 = f;
-        for (let v = 0; v < VIEWS; v++) { const w = (nn * cs[v][0] + nt * cs[v][1]) * k; if (w <= 0) continue; const j = o + v * 4, j2 = o2 + v * 4; tab[j] += m.base[0] * w; tab[j + 1] += m.base[1] * w; tab[j + 2] += m.base[2] * w; tab[j + 3] += w; tab[j2] += nn / l * w * lum; tab[j2 + 1] += nt / l * w * lum; } }
-      sum[0] += l; sum[1] += l * m.rough; sum[2] += l * (m.spec ?? 1); } }
+  let r00 = R; const C = cs.map(c => c[0]), S = cs.map(c => c[1]), rad = (p) => { const t = dot(p, N); return Math.sqrt(Math.max(0, dot(p, p) - t * t)); }, add = (o, o2, a, b, m, l, lum) => { for (let i = 0, v = Math.floor((Math.atan2(b, a) / TAU - 0.25) * VIEWS - 0.5 + 2 * VIEWS); i <= VIEWS / 2; i++, v++) { const q = v % VIEWS, w = a * C[q] + b * S[q]; if (w <= 0) continue;   // (half the directions see a triangle)
+    const j = o + q * 4, k = o2 + q * 4; tab[j] += m[0] * w; tab[j + 1] += m[1] * w; tab[j + 2] += m[2] * w; tab[j + 3] += w; tab[k] += a / l * w * lum; tab[k + 1] += b / l * w * lum; } };
+  for (const d of blades) for (let i = 0; i < d.idx.length; i += 3) {
+    const at = (k) => { const v = d.idx[i + k] * 3; return [d.pos[v] - disc.centre[0], d.pos[v + 1] - disc.centre[1], d.pos[v + 2] - disc.centre[2]]; }, a = at(0), b = at(1), c = at(2), n = X([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]), T = X(N, [a[0] + b[0] + c[0], a[1] + b[1] + c[1], a[2] + b[2] + c[2]]), l = Math.sqrt(dot(n, n)) / 2; if (!(l > 0)) continue;
+    const nn = dot(n, N) / 2, nt = dot(n, T) / (Math.sqrt(dot(T, T)) || 1) / 2, m = model.materials[d.mat[d.idx[i]]], low = nn > 0 ? 0 : 1, lum = 0.2126 * m.base[0] + 0.7152 * m.base[1] + 0.0722 * m.base[2] + 0.01, ra = rad(a), rb = rad(b), rc = rad(c), r0 = Math.min(ra, rb, rc), r2 = Math.max(ra, rb, rc), r1 = ra + rb + rc - r0 - r2, q1 = Math.min(RINGS - 1, Math.floor(r2 / R * RINGS)); r00 = Math.min(r00, r0);
+    for (let q = Math.min(RINGS - 1, Math.floor(r0 / R * RINGS)), f0 = 0; q <= q1; q++) { const r = (q + 1) / RINGS * R, f = q === q1 ? 1 : r < r1 ? (r - r0) ** 2 / ((r1 - r0) * (r2 - r0)) : 1 - (r2 - r) ** 2 / ((r2 - r0) * (r2 - r1)), k = times * (f - f0) * RINGS * RINGS / (Math.PI * R * R * (2 * q + 1)); f0 = f;   // f: the share of the triangle inside the ring's outer radius
+      add((low * RINGS + q) * W4, (2 * RINGS + q) * W4 + 2 * low, nn * k, nt * k, m.base, l * k, lum); }
+    sum[0] += l; sum[1] += l * m.rough; sum[2] += l * (m.spec ?? 1); }
   const t1 = Math.abs(N[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], u0 = X(N, t1), lu = Math.hypot(...u0), U = u0.map(v => v / lu), W = X(N, U), SG = 96, NR = 12, pos = [], uv = [], idx = [], x0 = Math.max(0.01, r00 / R);
   for (let j = 0; j <= NR; j++) for (let i = 0; i <= SG; i++) { const x = x0 + (1 - x0) * (j / NR) ** 1.5, f = i / SG * TAU, c = Math.cos(f), s = Math.sin(f); for (let e = 0; e < 3; e++) pos.push(origin[e] + (U[e] * c + W[e] * s) * x * R); uv.push(c * x, s * x); }
   for (let j = 0; j < NR; j++) for (let i = 0; i < SG; i++) { const p = j * (SG + 1) + i, q = p + SG + 1; idx.push(p, q, p + 1, p + 1, q, q + 1); }
@@ -170,7 +172,7 @@ export function rotorsOf(model, kin) {
   for (const i of kin.movers) { const pv = P[i].pivot; if (pv.kind !== 'spin' && pv.kind !== 'rotor') continue; const blades = kin.movers.filter(j => (P[j].pivot.kind === 'pitch' || P[j].pivot.kind === 'blade_flap') && kin.up[j] === i), tail = pv.kind === 'rotor' && pv.role === 'tail';
     const isOwn = pv.kind === 'rotor' ? (d) => (v) => isBlade(model.materials[d.mat[v]].name) : (d, tip) => { const f = fanBlades(d, pv, tip); return (v) => !!f[v]; }; let own = null;   // blades in one part with their hub: a tail rotor's, a fan's (unless the file has them in a group that shows at low speed only, as the SF50's)
     if (!blades.length && !(pv.kind === 'spin' && model.groups.some(g => g.mover === i && g.show === 'slow'))) { const g = model.groups.find(q => q.mover === i && q.opaque); if (g) { const b = part(g.opaque, isOwn(g.opaque)); own = b ? [b] : null; } }
-    const disc = turningDisc(model, kin, i, own), heli = pv.kind === 'rotor' && disc, geo = heli ? rotorGeo(model, disc, own || model.groups.filter(g => blades.includes(g.mover) && g.opaque).map(g => g.opaque), tail ? disc.centre : pv.origin) : null; out.push({ mover: i, role: pv.kind === 'spin' ? (disc && !disc.fan ? 'prop' : 'fan') : tail ? 'tail' : 'main', ratio: pv.ratio || 1, blades, side: pv.origin[2] < 0 ? 0 : 1, own: own ? isOwn : null, disc, geo, run: (pv.rpm || (tail ? 0 : 400)) * TAU / 60, droop: blades.length ? P[blades[0]].pivot.droop || 0 : 0, cone: blades.length ? P[blades[0]].pivot.cone || 0 : 0 }); }
+    const disc = turningDisc(model, kin, i, own), heli = pv.kind === 'rotor' && disc, geo = heli ? rotorGeo(model, disc, own || model.groups.filter(g => g.mover === blades[0] && g.opaque).map(g => g.opaque), tail ? disc.centre : pv.origin, own ? 1 : blades.length) : null; out.push({ mover: i, role: pv.kind === 'spin' ? (disc && !disc.fan ? 'prop' : 'fan') : tail ? 'tail' : 'main', ratio: pv.ratio || 1, blades, side: pv.origin[2] < 0 ? 0 : 1, own: own ? isOwn : null, disc, geo, run: (pv.rpm || (tail ? 0 : 400)) * TAU / 60, droop: blades.length ? P[blades[0]].pivot.droop || 0 : 0, cone: blades.length ? P[blades[0]].pivot.cone || 0 : 0 }); }
   return out;
 }
 

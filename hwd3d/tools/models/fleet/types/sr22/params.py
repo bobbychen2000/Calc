@@ -51,7 +51,7 @@ LE_IN = (fs(133.1), fs(87.7), 2.0)
 LE_OUT = (edge(LE_IN, Y_CUFF) - 0.030, Y_CUFF, 2.5)
 TE = (edge(LE_IN, SPAN / 4) + AREA / SPAN, SPAN / 4, -6.0)
 FLAP_IN, FLAP_OUT, AIL_OUT, MARGIN = 0.16 * HALF, 0.62 * HALF, 0.855 * HALF, 0.05        # flap, its joint with the aileron, end of the aileron: shares of the half span; the flap's brackets stand a margin inside its ends and in the middle
-rise = lambda y: 2.103 + (y - 0.762) * math.tan(math.radians(DIHEDRAL))
+rise = lambda y: 2.100 + (y - 0.750) * math.tan(math.radians(DIHEDRAL))
 
 
 def station(y, twist, le, up=0.0):
@@ -65,7 +65,7 @@ fin_row = lambda z: (z, on(FIN_LE, z), on(FIN_TE, z) - on(FIN_LE, z), 0.0, 0.0)
 share = lambda z: (on(HINGE, z) + 0.020 - on(FIN_LE, z)) / (on(FIN_TE, z) - on(FIN_LE, z))
 Z_FIN, Z_RUDDER, Z_TIP = 2.560, 2.735, 4.045
 STAB_LE, STAB_TE, STAB_TIP, Y_RIB = (7.40, 0.10, 6.5), (8.20, 0.70, -3.0), 0.108, fs(77.3) - 0.108      # edges (x, y, sweep); the printed half span less the rounded tip
-stab_row = lambda y: (y, edge(STAB_LE, y), edge(STAB_TE, y) - edge(STAB_LE, y), 2.685, 0.0)
+stab_row = lambda y: (y, edge(STAB_LE, y), edge(STAB_TE, y) - edge(STAB_LE, y), 2.690, 0.0)
 STAB_HINGE = edge(STAB_LE, 0.0) + 0.66 * (edge(STAB_TE, 0.0) - edge(STAB_LE, 0.0))      # the elevator's hinge line runs straight across at 66 % of the root chord
 stab_share = lambda y: (STAB_HINGE - edge(STAB_LE, y)) / (edge(STAB_TE, y) - edge(STAB_LE, y))
 # ---- the door leaf in side view: level sill, front edge in two straight pieces, rear edge; it is as high as the printed opening (33.3 in) and reaches over the roof
@@ -83,7 +83,7 @@ KEEL = line((X_COWL, 2.360, -30.0), (1.60, 2.240, -34.0), (1.80, 2.130, -23.0), 
 BELLY_JOINT = (2.65, 2.045, -25.0)                                      # the lower piece of the joint of cowl and hull: from the firewall down to the keel
 X_DORSAL = 6.40                                                        # the dorsal fin begins on the crown here
 # ---- stance: the level height that lies on the ground under the main axle, from the printed height, the attitude and the top of our own fin at its rear end
-PITCH, FIN_RISE = 1.3, 0.137
+PITCH, FIN_RISE = 1.3, 0.150
 Z_STAND = Z_TIP + FIN_RISE - (2.71 + (on(FIN_TE, Z_TIP) - X_MAIN) * math.sin(math.radians(PITCH))) / math.cos(math.radians(PITCH))
 
 # ---- baggage door: middle, half breadth and half height, the printed opening (20.5 by 20.0 in) and 50 mm all round
@@ -130,7 +130,7 @@ P = TypeParams(
         dihedral=DIHEDRAL,
         stations=Tab((station(0.250, 1.0, LE_IN, 0.040), station(0.540, 1.0, LE_IN), station(Y_CUFF - 0.002, 0.0, LE_IN), station(Y_CUFF + 0.002, 0.0, LE_OUT), station(Y_JOINT, -0.8, LE_OUT), station(Y_END, -1.0, LE_OUT)), "inf", "wing_plan"),
         section=Q((0.020, 0.40, 0.172, 0.150, 0.146, 0.122), "wing_section"), droop=Q((0.012, 0.22), "wing_section"),        # camber, its place, thickness at the root, inboard and outboard of the cuff's step, at the rib; droop of the cuffed nose, over this share
-        y_flap=Q((FLAP_IN, FLAP_OUT)), flap_lo=P_(0.700), flap_lip=P_(0.832), flap_hinge=Q((0.810, -0.130)), flap_tracks=Q((FLAP_IN + MARGIN, 0.5 * (FLAP_IN + FLAP_OUT), FLAP_OUT - MARGIN)), flap_max=V(35.5, "obs", "flap_range"), flap_settings=Tab((0, 16, 35.5), "obs", "flap_stops"),
+        y_flap=Q((FLAP_IN, FLAP_OUT)), flap_lo=P_(0.700), flap_lip=P_(0.830), flap_hinge=Q((0.810, -0.130)), flap_tracks=Q((FLAP_IN + MARGIN, 0.5 * (FLAP_IN + FLAP_OUT), FLAP_OUT - MARGIN)), flap_max=V(35.5, "obs", "flap_range"), flap_settings=Tab((0, 16, 35.5), "obs", "flap_stops"),
         gap=Q((0.004, 0.004)), y_aileron=Q((FLAP_OUT, AIL_OUT)), xh_aileron=Q((0.735, 0.735)), aileron_range=Tab((-12.5, 12.5), "obs", "aileron_range"),
         
         # moulded tip: the leading edge curves aft by 0.82 m between the two spans, 1 - (1 - q^3)^0.8 of it at the share q; the trailing edge runs aft by 0.07 m; the whole turns up by 0.075 m
@@ -142,7 +142,7 @@ P = TypeParams(
         horn_elevator=Q((1.755, 0.40)), elevator_range=Tab((-25.0, 15.0), "obs", "elevator_range"), root=Q((0.030, 0.030)), ice_stab=Q((0.230, 1.830, 0.026, 0.026)),
         fin=D((fin_row(Z_FIN), fin_row(Z_TIP))), t_fin=Q((0.170, 0.150)), fin_tip=Q((FIN_RISE, 0.46, 0.020)), z_rudder=Q((Z_RUDDER, Z_TIP)), xh_rudder=Q((share(Z_RUDDER), share(Z_TIP))), horn_rudder=Q((3.975, 0.30)),
         rudder_range=Tab((-20.0, 20.0), "obs", "rudder_range"), foot=D(sides((HINGE[0] - 0.050, HINGE[1], 72.0), (8.20, 2.405, 3.5), (8.40, 2.43, 24.0), FIN_TE, (8.30, 2.80, 0.0))), lip=P_(-0.010), foot_r=D((0.020, 0.250, 0.110, 0.0, 0.0)),
-        hinge=Q(HINGE, "drawn"), dorsal=D(fair((X_DORSAL, where(ROOF, X_DORSAL), -11.5), (7.10, 3.00, 0.0)) + ramp((7.00, 3.00, 0.0), FIN_LE, 0.850, start=7.10)[2:]), dorsal_half=P_(0.016), dorsal_foot=Q((0.120, 0.060)), dorsal_into=P_(0.22), ice_fin=Q((3.440, 4.020, 0.026, 0.026)), tab_rudder=Q((2.920, 3.150, 0.028)), tab_elevator=Q((0.200, 0.320, 0.028))),
+        hinge=Q(HINGE, "drawn"), dorsal=D(fair((X_DORSAL, where(ROOF, X_DORSAL), -11.5), (7.10, 3.00, 0.0)) + ramp((7.00, 3.00, 0.0), FIN_LE, 0.850, start=7.10)[2:]), dorsal_half=P_(0.016), dorsal_foot=Q((0.120, 0.060)), dorsal_into=P_(0.22), ice_fin=Q((3.440, 4.020, 0.026, 0.026)), tab_rudder=Q((2.930, 3.170, 0.028)), tab_elevator=Q((0.200, 0.320, 0.028))),
     gear=dict(
         main=Q((X_MAIN, 1.387), "gear_place"), tyre_main=P_(0.378, "tyre_main"), width_main=V(0.1524, "obs", "tyre_main_w"), axle_main=P_(0.179, "axle_main"), rim_main=V(0.1524, "obs", "rim_main"),
         main_root=Q((3.980, 0.900, 2.075)), main_foot=Q((3.985, 1.330, 0.285)), main_bend=P_(0.030), leg_chord=Q((0.245, 0.205)), leg_t=Q((0.20, 0.19)), leg_wing=Q(((0.0, 0.120, 0.120), (1.0, 0.120, 0.120))), leg_pad=Q(((0.0, 0.115, 0.115), (0.3, 0.090, 0.090), (0.7, 0.090, 0.090), (1.0, 0.115, 0.115))), leg_pant=Q((0.070, 0.075)),
@@ -151,7 +151,7 @@ P = TypeParams(
         main_crown=D(MAIN_SIDE[0]), main_keel=D(MAIN_SIDE[1]), main_half=Q(((0.0, 0.0), (0.012, 0.042), (0.04, 0.074), (0.10, 0.104), (0.20, 0.124), (0.32, 0.130), (0.44, 0.128), (0.60, 0.108), (0.80, 0.070), (1.0, 0.040))), pant_n=Q((3.4, 3.0)),
         nose_crown=D(NOSE_SIDE[0]), nose_keel=D(NOSE_SIDE[1]), nose_half=Q(((0.0, 0.0), (0.012, 0.034), (0.04, 0.060), (0.10, 0.086), (0.20, 0.104), (0.31, 0.110), (0.42, 0.108), (0.60, 0.090), (0.80, 0.058), (1.0, 0.032)))),
     power=dict(kind="prop", blades=V(3, "obs", "prop_blades"), dia=V(1.981, "obs", "prop_dia"), pitch="constant", rpm_run=P_(2500.0, "rpm_run"), rpm_idle=P_(900.0, "rpm_idle"),
-               hub=Q((fs(51.0), 0.0, 2.540)), spinner=Q((0.180, 0.423, 0.098)), chord=Q(((0.19, 0.105), (0.32, 0.148), (0.48, 0.176), (0.64, 0.178), (0.80, 0.158), (0.92, 0.126), (1.0, 0.085))), sweep=Q(((0.19, 0.0), (0.45, -0.012), (0.70, -0.006), (0.88, 0.022), (1.0, 0.060))),
+               hub=Q((1.300, 0.0, 2.540)), spinner=Q((0.180, 0.425, 0.098)), chord=Q(((0.19, 0.105), (0.32, 0.148), (0.48, 0.176), (0.64, 0.178), (0.80, 0.158), (0.92, 0.126), (1.0, 0.085))), sweep=Q(((0.19, 0.0), (0.45, -0.012), (0.70, -0.006), (0.88, 0.022), (1.0, 0.060))),
                twist=Q(((0.19, 46.0), (0.30, 38.0), (0.50, 27.0), (0.75, 18.5), (1.0, 13.5)), "prop_pitch"),
                cowl_end=P_(2.562), cowl_back=D(((FIREWALL, BELLY_JOINT[1] + (FIREWALL - BELLY_JOINT[0]) * math.tan(math.radians(BELLY_JOINT[2]))), crossing(BELLY_JOINT, KEEL))), bowl=P_(0.165), split_z=P_(2.540), inlet=Q((0.340, 2.540, 0.118, 0.086)), lens=D(box(0.0, 2.155, 0.225, 0.110)), lens_r=D((0.032, 0.032, 0.074, 0.074)), leds=Q((0.021, 0.0150, 0.0070, 0.030)),
                # behind the windshield's base the upper section is the outer hull of the deck (the cowl's shape running on: height of its crown, exponent, stations between which it sinks away) and of the bubble (exponent)

@@ -265,3 +265,8 @@ It is not true before that, so changing the text alone does not cure these major
 | C172 | redrawing not in yet | 1 major, 1 minor (old version) | open | not measured again |
 
 The main session enters these replacements itself (two helpers on the main machine); the five sessions have nothing more to do.
+
+# Second look at the SR22 and the PA-28 (2026-12-24)
+
+Every place named as major is redrawn in both types; no body node and no outline place coincides with a reading any more, also with the tolerance widened. The shapes stayed. Left were two figures in each `FACTS.md`, the wedge-shaped air inlet and the round cooling inlets of the PA-28 and a few single values of the SR22;
+the reader gave exact replacements and the main session entered them. Both types pass with that.

@@ -5,11 +5,13 @@ Numbers a builder reads are in `params.py`, their evidence row by row in `facts.
 
 - **obs** = printed in the source named, figure quoted. **inf** = derived or chosen, method given.
 - How the tables of `params.py` tagged inf came about:
-  - *control lines* (`lines`): drafted, not digitised: conics at the nose and the tail cone, cubics between a few nodes of station, height and slope. The fairing under the wing is an ellipse with its own keel and breadth lines.
-  - *outlines* (`drawn`): straight sides with a place and a slope, corner radii, conics.
-  - *wing planform* (`wing_plan`), *engine cowl* (`nacelle`): a few lines and radii.
-  - *fittings* (`place`): estimated from views and photographs, rounded to 10 mm.
-  The numbers were chosen so that the finished shape lies on the published views; no table holds points read from a picture. The views and the measurements stay in gitignored directories (docs/PLAN.md 6b (b)).
+  - *control lines* (`lines`): drafted: conics at the nose and the tail cone, cubics between a few nodes at stations of our own, heights in steps of 5 mm, slopes in half degrees. The hull is built round the printed cabin, its end stands a fixed distance short of the printed length, the
+    foot of the windshield is where two straight lines meet. The fairing under the wing is an ellipse with its own keel and breadth lines.
+  - *outlines* (`drawn`): straight sides with a place and a slope, corner radii, conics, parallels, shares and equal steps; the rule stands beside the numbers.
+  - *wing planform* (`wing_plan`), *engine cowl* (`nacelle`): a few lines and radii of our own; the shares of the cowl's section are a small table of our own.
+  - *gear* (`gear_place`): the main axle at a share of the wing's chord, the nose wheel at the printed wheelbase.
+  - *fittings* (`place`): by a rule beside the number, or estimated by eye from views and photographs and set on a step of 10 mm, thin parts to the millimetre.
+  The numbers were chosen by eye so that the finished shape lies on the published views. Numbers read from those views are not in this repository: the views and the measurements stay in gitignored directories (docs/PLAN.md 6b (b)).
 - Units: metres and degrees in `params.py`; the printed units here.
 
 ## 1. Sources
@@ -33,8 +35,9 @@ Numbers a builder reads are in `params.py`, their evidence row by row in `facts.
 | Length | "15.64 m (51 ft 3.74 in)", P1 p. 9 | obs |
 | Span over the winglets | "15.91 m (52 ft 2.38 in)", P1 p. 9 | obs |
 | Height | "5.10 m (16 ft 8.78 in)", P1 p. 9 | obs |
-| Tail span | "19 ft 7 in (5.97 m)", P4 p. 9 | obs. Measured on the views themselves the tail is 5.8 m wide; the printed figure is followed |
-| Wheelbase | "Wheelbase_ft 20.5", P5 | obs. On the published side view, a studio picture, it measures 6.1 m |
+| Tail span | "19 ft 7 in (5.97 m)", P4 p. 9 | obs. The views draw the tail a little narrower; the printed figure is followed |
+| Wheelbase | "Wheelbase_ft 20.5", P5 | obs. The side view, a studio picture, shows it a little shorter; the printed figure is followed |
+| Cabin | "5 ft 1 in (1.55 m)" wide, "4 ft 11 in (1.50 m)" high, P4 p. 10 | obs; the hull is drawn round it with 70 mm of wall a side and 240 mm of floor and roof [inf] |
 | Main-gear width over the outer tyres | "Main_Gear_Width_ft 10", P5; less a tyre width: track 2.85 m | obs / inf |
 | Stance | 2 deg nose-down | inf, from a photograph of the type on its wheels |
 
@@ -43,7 +46,7 @@ Numbers a builder reads are in `params.py`, their evidence row by row in `facts.
 | fact | printed figure, source | mark |
 |---|---|---|
 | Sweep | "swept the wings to 27.3° and 24.8° at the leading edge and quarter chord points", P7 | obs |
-| Reference area | "28.5 m2 (306.77 ft2)", P1 p. 9 | obs. The drawn planform, trailing edge square to the body out to the break, has 30.3 m2 to the wing tips; the outer panel's lines carried on to the centre line give 28.0: which of them the printed area counts is not said |
+| Reference area | "28.5 m2 (306.77 ft2)", P1 p. 9 | obs. The drawn planform, trailing edge square to the body out to the break, has 30.2 m2 to the wing tips; the outer panel's lines carried on to the centre line give 27.9: which of them the printed area counts is not said |
 | Mean chord | "2.05 m (80.71 in.) (L.E. of MAC at + 6.72 m (264.51 in.)", P1 p. 10 | obs, not used: it belongs to the reference wing |
 | Winglets | "detachable cast aluminium winglets", P7 | obs; shape inf: 0.87 m high, leaning outward by 9 deg |
 | Flaps | "two flap panels with two slots", P7; "Deflexão Externa de Flape: Decolagem 8° +1°/-1°", "Decolagem/Pouso 26° +1°/-1°"; "Deflexão Interna de Flape: Decolagem 7.8° +1/-1°", "Decolagem/Pouso (Interna) 25° +1°/-1°", P2 sheet 4 | obs. A further landing setting of 35 deg appears in a search excerpt of the FAA data sheet, not opened: not drawn |
@@ -84,19 +87,24 @@ The side window has a straight sloping front edge and a broad round rear end; a 
 
 ## 7. How far the drawn shape stays off
 
-Measured in gitignored overlays against the three views of P4 (studio pictures without a printed scale: the scale is set by the printed length and span) [inf].
+Outline of the finished model against the three views of P4, measured in gitignored overlays (studio pictures without a printed scale: the scale is set by the printed length and span) [inf].
 
 | item | deviation |
 |---|---|
-| Crown, keel and half-breadth, station by station | within 26 mm, but for the end of the tail cone (keel 30 mm low at 14.05 m). The tip of the nose lies within 15 mm of the outline of the side view, traced again; an earlier reading 0.05 m behind the tip was 50 mm off that outline and is dropped |
-| Wing and tail from above | the edges lie on the drawn ones within the width of the picture's line, about 20 mm |
-| Wheelbase | P5 prints 20.5 ft, 6.25 m; the side view shows about 6.1 m. The printed figure is followed: the wheels stand up to 0.15 m off that picture |
+| Crown, keel and half-breadth, station by station | within 20 mm over most of the length, up to 30 mm at the foot of the windshield and at the end of the tail cone, up to 40 mm under the nose where the open doors hide the skin in the picture |
+| Windshield and side windows of the flight deck | edges within 20 mm in the side view |
+| Door, cabin windows | the door stands 20 to 30 mm further aft, the windows within 20 mm |
+| Wing from above | the edges lie within 20 mm, 30 to 40 mm at the joint of flap and aileron |
+| Tailplane from above | front edge, elevator hinge and rear edge 10 to 40 mm further forward than drawn |
+| Fin, rudder, ventral fin | within 20 mm; the rear end of the bullet stands about 70 mm short, because the printed length is followed |
+| Winglet from ahead | the outside of the bend is up to 60 mm fuller |
+| Wheelbase | the printed figure is followed: the wheels stand up to 0.15 m off that picture |
 | Stance | in the side view the legs are pressed in about 0.2 m further than drawn. Height 5.10 m (P1) and 2 deg nose-down decide the stance here |
-| Length, span, height of the built model | -6 mm, +3 mm, +3 mm (without antennas, beacon and static wicks) |
+| Length, span, height of the built model | -13 mm, +3 mm, +1 mm (without antennas, beacon and static wicks) |
 | Main bay | the wells of wheel and leg are one dark tub with a flat roof just inside the skin: the folded wheel passes it, inside the hull where nothing shows. The wheel's opening is an oval, 9 cm wider than the tyre in front and behind |
 | Trim tabs of the ailerons | drawn in the skin, they move with the aileron |
 | Slot ahead of the rudder | dark on every picture of P4; the round nose of the rudder inside it is therefore drawn black, not painted. At full rudder a dark strip of it shows beside the hinge |
-| Windshield base | the crown runs smoothly there, up to 11 mm off the readings: the sharper line gave a visible crease on the nose |
+| Windshield base | the corner between the deck of the nose and the windshield is rounded in the skin: a sharp one gave a visible crease on the nose |
 | Triangles and file size | inside every limit for jets (`BUDGETS` in `lib/params.py`, design 4.3); no exception is written into `checks.json` |
 
 ## 8. Privacy

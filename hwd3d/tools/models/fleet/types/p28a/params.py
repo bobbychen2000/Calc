@@ -110,7 +110,7 @@ P = TypeParams(
     # the one cabin door, starboard: its upper edge lies on the roof; corners in side view (x, z) below, in plan (x, |y|) on the roof
     doors=dict(side_front=D(bends((1.800, 0.860, 90.0), (1.800, 1.135, 66.0), start=("z", 0.860), end=("z", 1.660))), top=D(((2.085, 0.250), (2.805, 0.250))), side_rear=D(((2.805, 0.860),)), r=D((0.080, 0.120, 0.120, 0.080, 0.110, 0.080)),
                handle=Q((2.560, 1.155)), hinges=Q(((1.812, 1.110), (1.812, 0.930))), latch=Q((2.500, 0.290)), baggage=D(sides((3.410, 0.900, 90.0), (3.650, 1.180, 0.0), (3.925, 0.900, 90.0), (3.650, 0.720, 0.0))), baggage_r=P_(0.050), baggage_latch=Q((3.870, 0.960)),
-               oil=D(sides((0.660, 0.270, 90.0), (0.770, 0.370, 0.0), (0.880, 0.270, 90.0), (0.770, 0.170, 0.0))), oil_r=D((0.020, 0.090, 0.090, 0.020)), louvre=D(sides((0.330, 0.790, 14.5), (0.740, 0.790, 90.0), (0.330, 0.790, -10.5))), louvre_r=D((0.012, 0.012, 0.020))),
+               oil=D(sides((0.660, 0.270, 90.0), (0.770, 0.370, 0.0), (0.880, 0.270, 90.0), (0.770, 0.170, 0.0))), oil_r=D((0.020, 0.090, 0.090, 0.020)), louvre=D(sides((0.350, 0.800, 14.0), (0.750, 0.800, 90.0), (0.350, 0.800, -11.0))), louvre_r=D((0.012, 0.012, 0.020))),
     wing=dict(
         ws=WS, chord=CHORD, dihedral=DIHEDRAL, incidence=INCIDENCE,
         stations=Tab((station(0.420), station(WS[0]), station(WS[1]), station(WS[2]), station(Y_JOINT), station(Y_END)), "inf", "wing_plan"),
@@ -135,7 +135,7 @@ P = TypeParams(
         nose_crown=D(NOSE_SIDE[0]), nose_keel=D(NOSE_SIDE[1]), nose_half=Q(((0.0, 0.0), (0.012, 0.034), (0.04, 0.062), (0.10, 0.092), (0.20, 0.112), (0.33, 0.120), (0.50, 0.119), (0.68, 0.106), (0.85, 0.080), (1.0, 0.050))), nose_hole=Q((0.046, 0.040, 0.030, 0.0))),
     power=dict(kind="prop", blades=V(2, "obs", "prop_blades"), dia=V(1.930, "obs", "prop_dia"), pitch="fixed", rpm_run=P_(2400.0, "rpm_run"), rpm_idle=P_(800.0, "rpm_idle"),
                hub=Q((0.085, 0.0, 1.035)), spinner=Q((0.175, 0.3825, 0.078)), chord=Q(((0.18, 0.100), (0.35, 0.135), (0.55, 0.152), (0.75, 0.148), (0.92, 0.122), (1.0, 0.100))), twist=Q(((0.18, 54.0), (0.30, 41.0), (0.50, 27.5), (0.75, 19.2), (1.0, 14.6)), "prop_pitch"),
-               cowl_end=P_(COWL), cowl_back=D(((COWL, 0.565), (COWL, 0.531))), bowl=P_(0.150), split_z=P_(1.020), inlet=Q((0.315, 1.045, 0.070)),
+               cowl_end=P_(COWL), cowl_back=D(((COWL, 0.565), (COWL, 0.531))), bowl=P_(0.150), split_z=P_(1.020), inlet=Q((1.75 * 0.175, 1.045, 0.42 * 0.175)),   # the two round inlets: centre at 1.75, radius at 0.42 of the spinner's radius (ours)
                cheek=Q((0.115, 47.0, 22.0, 0.090, 19.0, 11.0, fs(8), fs(40))), deck=Q((1.392, 4.4, fs(76), fs(92), 0.035)), bubble=Q(((X_BASE, 1.90), (fs(54), 2.00), (fs(58), 2.10), (fs(65), 2.45), (fs(72), 3.00), (fs(80), 3.50), (fs(100), 3.80), (fs(268.6), 3.00)), "section"),
                # the cabin roof and the turtledeck: a flat arch (half axis in half breadths) over slab sides, joined with this sharpness; taking over between two stations
                arch=Q(((fs(72), 1.64, 11.0), (fs(130), 1.60, 10.0), (fs(170), 1.45, 7.0), (fs(210), 1.25, 5.0), (fs(268.6), 1.10, 4.0)), "section"), arch_from=Q((fs(70), fs(90)), "section"), dome=Q((1.28, 9.0, fs(22), fs(46)), "section"),
@@ -143,7 +143,7 @@ P = TypeParams(
     interior=dict(floor=P_(0.650), front=Q((2.090, 0.265)), rear=Q((2.830, 0.98)), panel=Q((1.735, 0.900, 1.330)), shield=Q((1.330, 1.790)), roof=P_(0.020), back=P_(3.980)),
     lamps=dict(tail=Q((7.050, 2.520)), strobe=Q((6.560,))),
     details=dict(rivet_pitch=P_(0.0254, "rivets"), rivet_head=P_(0.0031, "rivets"), frames=Q((1.300, 2.805, 4.040, 4.560, 5.100, 5.640, 6.160)), stringers=Q((0.105, 0.190, 0.300, 0.385)),
-                 com=Q((4.020, 0.0, 0.50, 48.0)), pucks=Q(((2.480, -0.170), (2.680, 0.170))), puck_size=Q((0.115, 0.085, 0.020)), belly=Q(((3.300, 0.090, 0.090), (4.300, 0.085, 0.085))), vee=Q((6.560, 2.520, 0.52, 42.0)), pitot=Q((2.560, 3.050)), tie=Q((2.430, 2.390)), tail_ring=P_(6.350),
+                 com=Q((4.020, 0.0, 0.50, 48.0)), pucks=Q(((2.480, -0.170), (2.680, 0.170))), puck_size=Q((0.115, 0.085, 0.020)), belly=Q(((3.300, 0.090, 0.090), (4.300, 0.085, 0.085))), vee=Q((6.560, 2.520, 0.52, 42.0)), pitot=Q((2.560, 3.050)), tie=Q((2.430, 2.400)), tail_ring=P_(6.350),
                  cap=Q(CAP), vane=Q((3.600,)), step=Q(((3.980, 0.400, 0.640), (3.900, 0.535, 0.450), (3.900, 0.645, 0.445))), grab=Q((3.450, 1.625)), slots=Q((4.350, 1.415, 7, 0.036, 0.110, 0.008)), wicks=Q((2.980, 4.900, 1.480, 1.880)), air=Q((0.760, 0.840, 0.020, 0.024)), length_level=V(7.32, "obs", "length")),
     livery=dict(exclude=["sweep:Harbor", "sweep:Copperline", "sweep:Sandbar", "sweep:Poppy"]),
     materials=dict(glass_far=((0.063, 0.067, 0.074), 0.0, 0.08)),

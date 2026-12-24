@@ -99,8 +99,8 @@ Compared with the three views of P3 p. 1-2, the side view turned level by 3.1 de
 | foot of the windshield, chin | after photographs: the crown is 4 to 5 cm higher at the foot of the windshield, the keel ahead of the firewall 5 to 7 cm lower than drawn |
 | rear joint of the cowl | one station of our own (1.225 m) all round, about 3 cm behind the drawn one |
 | section of the cabin, front view | sides and belly inside the drawn line; the shoulders of the roof about 1 cm lower |
-| wing | the printed stations and chords; edges inside the drawn line. Flap, aileron, tank panel and fuel cap follow from the printed chords by the rules in `params.py`, 1 to 4 cm from the figure at most |
-| stabilator | placed by its hinge line at 6.45 m, 1.25 m high, both our own: about 2 cm from the figure |
+| wing | the printed stations and chords; edges inside the drawn line. Lip over the flap, nose of the aileron, tank panel and fuel cap follow from the printed chords by the rules in `params.py` and lie 1 to 4 cm from the figure. The joint of flap and aileron follows the printed flap span and lies 5 to 11 cm further outboard than drawn; the aileron ends just inside the joint of our moulded tip, about 15 cm further in than drawn |
+| stabilator | placed by its hinge line at 6.45 m, 1.25 m high, both our own: the leading edge about 2 cm, the height 3 to 4 cm from the figure |
 | wing tip | the figure still shows the flat cap of the older models; the moulded tip with its lamp follows photographs of P7 by eye |
 | top of fin and rudder | follows photographs of P7, not the figure: straight, rising a little to the rear, with a sharp rear corner |
 | foot of the rudder | follows the line of the tail cone at a finger's width, after photographs |

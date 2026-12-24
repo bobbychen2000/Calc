@@ -63,7 +63,7 @@ WS = meet(DECK, SHIELD)
 CROWN = conic((0.0, TIP), (0.55, 1.480, 21.0), 1.55)[:-1] + corner(((0.55, 1.480, 21.0), (1.20, 1.715, 19.0), (*WS, DECK[2])),
         ((*WS, SHIELD[2]), (2.40, 2.305, 29.0), (2.95, 2.505, 13.5), (3.45, CREST, 0.0), (9.10, CREST, 0.0), (10.7, 2.520, -3.0), (12.7, 2.400, -4.5), (13.80, 2.280, -9.0))) \
         + tuple(reversed(conic((END, TAIL_Z), (13.80, 2.280, -9.0), 3.0)))[1:]
-KEEL = line(((0.0, TIP), 1.25), ((0.55, 0.895, -2.5), (2.10, 0.855, -1.0), (3.40, FLOOR, 0.0), (9.40, FLOOR, 0.0), (11.2, 1.010, 9.0), (12.6, 1.265, 10.5), (13.4, 1.455, 16.0), (13.85, 1.600, 21.0)), ((END, TAIL_Z), 1.80))
+KEEL = line(((0.0, TIP), 1.25), ((0.55, 0.895, -2.5), (2.10, 0.855, -1.0), (3.40, FLOOR, 0.0), (9.40, FLOOR, 0.0), (11.2, 1.010, 9.0), (12.6, 1.265, 10.5), (13.35, 1.440, 15.5), (13.85, 1.600, 21.0)), ((END, TAIL_Z), 1.80))
 BREADTH = line(((0.0, 0.0), 1.0), ((0.85, 0.530, 15.5), (1.65, 0.705, 9.0), (2.60, 0.815, 4.5), (3.40, HALF, 0.0), (8.20, HALF, 0.0), (9.15, 0.825, -3.0), (10.65, 0.685, -6.5), (11.85, 0.525, -9.5), (12.90, 0.330, -11.5), (13.80, 0.150, -11.5)), ((END, 0.0), 1.3))
 
 # ---- wing: straight leading edge at the printed sweep, trailing edge unswept inboard of the break; dihedral growing outboard in even steps
@@ -159,13 +159,13 @@ P = TypeParams(
         winglet_rows=D([(l, wl_le(l) - wl_le(0.0), wl_te(l) - wl_le(l)) for l in (0.0, 0.06, 0.14, 0.22, 0.35, 0.48, 0.70, LW)]), root=Q([(0.0, 0.200, 0.200), (0.10, 0.210, 0.160), (0.45, 0.210, 0.080), (0.80, 0.170, 0.060), (1.0, 0.130, 0.050)]), root_height=Q([(0.0, 0.330, 0.090), (0.10, 0.330, 0.070), (0.45, 0.300, 0.050), (0.80, 0.240, 0.045), (1.0, 0.170, 0.040)]), root_tail=P_(0.45),
         ribs=Q((2.820, 5.255)), spars=Q((0.16, 0.62)), cap=Q((x_le(0.58 * Y_TIP) + 0.15 * (x_te(0.58 * Y_TIP) - x_le(0.58 * Y_TIP)), 0.58 * Y_TIP)), seal=P_(0.038)),
     tail=dict(
-        fin=D([*(fin_row(z) for z in (2.10, 3.10, 3.60, 3.82, KNEE[1], CAP - 0.004)), *(fin_row(z, CAP_TE) for z in (CAP, 4.05, 4.20))]), t_fin=Q(((2.10, 0.105), (3.90, 0.115), (4.20, 0.125)), "section"), gap=P_(0.014), rudder_gap=P_(0.045), z_rudder=Q(Z_RUDDER), rudder_foot=D(FOOT), xh_rudder=Q((HINGE, HINGE)), rudder_slot=P_(0.040), rudder_range=Tab((-34.0, 34.0), "obs", "rudder_range"),
+        fin=D([*(fin_row(z) for z in (2.10, 3.10, 3.85, KNEE[1], CAP - 0.004)), *(fin_row(z, CAP_TE) for z in (CAP, 4.20))]), t_fin=Q(((2.10, 0.105), (3.90, 0.115), (4.20, 0.125)), "section"), gap=P_(0.014), rudder_gap=P_(0.045), z_rudder=Q(Z_RUDDER), rudder_foot=D(FOOT), xh_rudder=Q((HINGE, HINGE)), rudder_slot=P_(0.040), rudder_range=Tab((-34.0, 34.0), "obs", "rudder_range"),
         rudder_tab=Q((2.400, 3.500, 0.934)), rudder_tab_range=Tab((-17.0, 17.0), "obs", "rudder_tab"), root=Q((0.035, 0.030)),
         dorsal=D(fair((10.00, 2.535, 9.5), (11.88, 2.855, 10.0), (12.12, 2.925, 24.0), (on(FIN_LE, 3.060), 3.060, FIN_LE[2]), step=0.06)), dorsal_half=Q([(10.00, 0.010), (11.30, 0.030), (on(FIN_LE, 3.060), 0.062)]),
         stab=D([(y, out(STAB_LE, y), out(STAB_TE, y) - out(STAB_LE, y), 4.370 + 0.010 * y, -1.0) for y in (0.0, Y_RIB)]), t_stab=Q((0.110, 0.095), "section"), stab_tip=Q((0.5 * TAIL - Y_RIB, 0.55, 0.0)), y_elevator=Q((0.190, Y_RIB)), xh_elevator=Q((0.650, 0.645)), horn=Q((2.430, 0.470)),
         elevator_range=Tab((-25.0, 15.0), "obs", "elevator_range"), elevator_tab=Q((0.230, 1.220, 0.880)), elevator_tab_range=Tab((-2.7, 9.3), "obs", "elevator_tab"), edge=Q((0.330, 2.420, 0.060, 0.050)),
         # bullet: nose and tail conics, straight runs; it is cut at the gap in front of the moving tailplane
-        bullet_crown=D(conic((13.120, 4.290), (13.390, 4.550, 4.0), 1.6, 8)[:-1] + fair((13.390, 4.550, 4.0), (14.10, 4.550, -1.0), (15.46, 4.480, -5.0), step=0.12) + tuple(reversed(conic((15.745, 4.340), (15.46, 4.480, -5.0), 1.9, 8)))[1:]),
+        bullet_crown=D(conic((13.120, 4.290), (13.450, 4.555, 3.0), 1.6, 8)[:-1] + fair((13.450, 4.555, 3.0), (14.10, 4.550, -1.0), (15.46, 4.480, -5.0), step=0.12) + tuple(reversed(conic((15.745, 4.340), (15.46, 4.480, -5.0), 1.9, 8)))[1:]),
         bullet_keel=D(conic((13.120, 4.290), (13.340, 4.150, -2.0), 1.3, 8)[:-1] + fair((13.340, 4.150, -2.0), (14.60, 4.140, 1.0), (15.46, 4.190, 5.0), step=0.12) + tuple(reversed(conic((15.745, 4.340), (15.46, 4.190, 5.0), 1.7, 8)))[1:]),
         bullet_half=D(conic((13.120, 0.0), (13.40, 0.135, 7.0), 1.3, 8)[:-1] + fair((13.40, 0.135, 7.0), (13.90, 0.160, 0.0), (14.60, 0.155, -2.5), (15.46, 0.080, -7.0), step=0.12) + tuple(reversed(conic((15.745, 0.0), (15.46, 0.080, -7.0), 1.2, 8)))[1:]), bullet_gap=Q((13.405, 0.010)), bullet_collar=P_(0.004),
         ventral=D(sides((13.00, VEN, 0.0), (V_JOINT[0] - 0.020, *V_JOINT[1:]), (12.60, VEN + 0.180, 10.5), (12.45, 1.300, 90.0))), ventral_rudder=D(sides((13.85, VEN, 0.0), (14.060, 1.300, 40.0), (14.150, 1.450, 70.0), (13.95, 1.598, 15.0), V_JOINT)), ventral_t=P_(0.060)),
