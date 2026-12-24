@@ -88,7 +88,7 @@ P = TypeParams(
         box=D(((fs(6.5), 0.0, 0.15, 0.15, 0.0), (fs(28), 0.0, 0.15, 0.15, 0.25), (fs(47), 0.0, 0.15, 0.13, 1.0), (fs(150), 0.0, 0.15, 0.115, 1.0), (fs(220), 0.0, 0.10, 0.085, 1.0), (fs(268.6), 0.0, 0.05, 0.05, 1.0)), "section"),
         creases={"crown": D((X_BASE,), "lines")}, ends=("open", "tip")),
     glazing=dict(
-        ws_front=D([(WS_B * math.sin(a), WS_X - WS_A * math.cos(a)) for a in (math.radians(8.0 * i) for i in range(11))]), ws_sill=P_(1.325, "drawn"), ws_post=D(bends((1.815, 1.350, 62.0), start=("z", 1.325), end=("z", 1.664))), ws_top=D(((0.0, 1.885), (0.25, 1.915), (0.50, 2.005))),
+        ws_front=D([(WS_B * math.sin(a), WS_X - WS_A * math.cos(a)) for a in (math.radians(8.0 * i) for i in range(11))]), ws_sill=P_(1.325, "drawn"), ws_post=D(bends((1.815, 1.350, 62.0), start=("z", 1.325), end=("z", 1.664))), ws_top=D([(0.0625 * i, 1.885 + 0.48 * (0.0625 * i) ** 2) for i in range(10)]),
         ws_r=D((0.080, 0.035, 0.022)), ws_frame=P_(0.016), ws_center=P_(0.026),
         w1=D(sides((1.995, 1.400, 70.0), (2.350, 1.655, -2.5), (2.735, 1.480, 90.0), (2.350, 1.325, 0.0))), w1_r=D((0.055, 0.075, 0.060, 0.060)),
         w2=D(sides((2.875, 1.480, 92.0), (3.140, 1.615, -5.0), (3.410, 1.480, 90.0), (3.140, 1.340, 0.0))), w2_r=D((0.055, 0.055, 0.060, 0.060)),
