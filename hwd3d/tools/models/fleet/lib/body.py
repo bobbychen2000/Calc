@@ -152,10 +152,10 @@ def _box_radius(s, c, w, h, r):
 LINE_TOL = 0.00035                # a cut line may bow this far from its chord (m) before the mesh along it is split further
 
 
-def refine(surf, m, fields=(), levels=7, sag=None, sag_levels=3, reach=8.0, tol=LINE_TOL, poles=()):
+def refine(surf, m, fields=(), levels=7, sag=None, sag_levels=3, reach=8.0, tol=LINE_TOL, poles=(), sag_in=None):
     """surf.refine with the cut lines measured: along the zero set of a field (g(P, uv), h) an edge is split while it is longer than reach * h, and down to h only where the line turns
     (g at the edge's middle differs from the mean of its ends by more than tol): straight window edges stay cheap, corners round.  sag as in surf.refine;
-    poles = values of u at which the surface shrinks to a point: the fan of short edges there is not split for its sag.  -> Mesh"""
+    poles = values of u at which the surface shrinks to a point: the fan of short edges there is not split for its sag;  sag_in(uv) -> bool: only edges whose middle lies there are.  -> Mesh"""
     UV, F = m.UV, m.F
     P = surf.P(UV)
     vals = [g(P, UV) for g, _ in fields]
@@ -176,6 +176,8 @@ def refine(surf, m, fields=(), levels=7, sag=None, sag_levels=3, reach=8.0, tol=
         if sag is not None and lv < sag_levels:
             mid = surf.P(0.5 * (UV[ea] + UV[eb]))
             bow = np.linalg.norm(mid - 0.5 * (P[ea] + P[eb]), axis=1) > sag
+            if sag_in is not None:
+                bow &= sag_in(0.5 * (UV[ea] + UV[eb]))
             for u in poles:
                 bow &= (np.abs(UV[ea, 0] - u) > 1e-7) & (np.abs(UV[eb, 0] - u) > 1e-7)
             on |= bow

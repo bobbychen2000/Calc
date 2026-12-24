@@ -2,7 +2,10 @@
 
 Look here whenever you fetch. Rules: `docs/plans/aircraft_session.md`.
 
-**2026-12-24 01:00 UTC. The shared repairs are on the branch: build on them.** Merge first, then build and pack; what changed for whom stands in the change list of `tools/models/fleet/README.md` ("Library and packer" and "Renderer", 2026-12-23, night). The two rows "walls inside the gaps" pass now.
+**2026-12-24 00:50 UTC. SR22 and PA-28: a last piece of drawing too.** The check of own construction is made for your types: `docs/plans/aircraft_results/own_construction.md`, sections sr22 and p28a. The shapes are right; the named nodes, hatches, joints and single places need a place of our own, and some sentences must say what was really done.
+Redraw the major points and the small minor ones, keep the outline as the section says, build, pack, test, look, write the result into your own page, push, send a message. No new review round; the same reader looks at the changed places again.
+
+**2026-12-24 00:15 UTC. The shared repairs are on the branch: build on them.** Merge first, then build and pack; what changed for whom stands in the change list of `tools/models/fleet/README.md` ("Library and packer" and "Renderer", 2026-12-23, night). The two rows "walls inside the gaps" pass now.
 
 - All with flaps: dark, clean gaps; the glareshield is a closed pad; rivet strips and panel lines take the light of the skin. C172, C182, C152: the cowl's joint is one strip. PA-28, Bell 206B: round gauges no longer glow.
 - SR22: one faint bar a side beside the elevators is left; it is in the type: more points on the hull's skin round the root of the tailplane.

@@ -21,8 +21,8 @@ How to use it:
 | Decisions (Q) | 58 | 0 | 4 | 62 |
 | Traffic (T) | 126 | 7 | 44 | 177 |
 | Web page (W) | 22 | 1 | 22 | 45 |
-| Aircraft (A) | 459 | 34 | 84 | 577 |
-| Picture and light (R) | 92 | 10 | 5 | 107 |
+| Aircraft (A) | 463 | 34 | 84 | 581 |
+| Picture and light (R) | 94 | 10 | 5 | 109 |
 | Airport (F) | 75 | 7 | 6 | 88 |
 | App (U) | 23 | 4 | 9 | 36 |
 | Relay and data (D) | 21 | 1 | 6 | 28 |
@@ -30,7 +30,7 @@ How to use it:
 | Shared parts (S) | 63 | 13 | 57 | 133 |
 | Films (V) | 32 | 16 | 19 | 67 |
 | Process and documents (X) | 50 | 7 | 26 | 83 |
-| All | 1031 | 100 | 298 | 1429 |
+| All | 1037 | 100 | 298 | 1435 |
 <!-- counts:end -->
 
 ## Where everything stands (2026-12-24, 00:10 UTC)
@@ -800,6 +800,10 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | A-575 | R44: the box under the panel uses the material that the app lights up like a display, so it may glow at night. | workflow wf_cf28acfa-ce2, shared:library; tools/models/fleet/types/r44/build_type.py about line 962 | builders T1-T4 | being worked on | running: named to its session in docs/plans/aircraft_results/MAIN.md; an agent looks at it in a picture at dusk. |
 | A-576 | PA-28: the rear end of the wing root fillet is ragged, as torn. | docs/plans/aircraft_results/p28a.md, finding 2.9; lib/wing.py junction() | aircraft library F | being worked on | queued: together with A-573, before the type goes into the app. |
 | A-577 | PA-28: small leftovers of its reviews. Two slits about 3 mm wide (fin cap in L0, stabilator cut-out in L1), flat cabin air inlets, plate and opening beside the nose strut, the walkway in L2 through a long lens, faint ripples under the corner of the windshield at low sun, the tilt of the thrust line. | docs/plans/aircraft_results/p28a.md, findings 2.4, 2.10, 2.14 to 2.16 and the two failed test rows | builders T1-T4 | being worked on | queued: later round of the aircraft. None is visible at the distances of the app (third independent review). |
+| A-578 | SR22: small leftovers of its reviews and wishes to the library. Findings 2.4, 3.2, 13, 15, 17, 23 and 24, the mark left at the upper end of the dorsal fin; a lamp kind used twice should stop the build; optional fittings for panel(); collapsed triangles at the poles of the round headrest; lamps in the chin are called lamps of the wing in the meta file. | docs/plans/aircraft_results/sr22.md, Later and wanted 3 to 6 | builders T1-T4 | being worked on | queued: later round of the aircraft. None is seen from the usual distance (third independent review). |
+| A-579 | SR22: the repair of the dorsal fin (finding 3.1, a ragged crack in low sun) was looked at by its builder only. | docs/plans/aircraft_results/sr22.md 3.1 | main session | being worked on | queued: the independent look in the app; cameras stand in the result page. |
+| A-580 | **Major.** Phenom 300: places that are still readings of the maker's views, sentences that are not true, and faults of its shape: tailplane up to 9 cm too far forward, end of the tail cone up to 8 cm too slim, broad post before the side glass. Ten points, most of them major. | docs/plans/aircraft_results/own_construction.md, section e55p | builders T1-T4 | being worked on | queued: the repair after the first independent review of the type. The reviewer takes these points into the findings. Then the same reader looks again. conic(), line() and corner() stay as they are, because the other jet uses them. |
+| A-581 | G-IV: the outlines pass the check of own construction; one major and four minor points of text and of three small corner tables are left. | docs/plans/aircraft_results/own_construction.md, section glf4 | builders T1-T4 | being worked on | queued: the repair after the first independent review of the type. The reviewer takes these points into the findings. |
 
 ## Picture and light (renderer) (R)
 
@@ -907,6 +911,8 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | R-105 | The pictures of PC-12 and SF50 in docs/phase3 show the shadows from before 2026-12-24. | workflow wf_cf28acfa-ce2, shared:renderer | main session | being worked on | queued: the end of the picture round. Then draw them again with the final renderer. |
 | R-106 | The cut-out of the spinner behind a propeller blade stays a sharp dark hole while the propeller runs. | docs/plans/aircraft_results/c152.md, wanted 6 | renderer R | being worked on | queued: the picture round (R-098). |
 | R-107 | The development viewer draws sharp sun shadows under an overcast weather report. Whether the app does too was not checked. | docs/plans/aircraft_results/c152.md, wanted 6; dev/model.js | renderer R | left out | The same fault as R-006 (too much direct sun under a closed cloud deck), which the picture round takes up; nothing is lost. |
+| R-108 | **Major.** Panes of the far levels (L2, L3) of all library types are much too dark on the shaded side, whatever their base colour: they are opaque and follow the sun. At the change from L1 to L2 the windows turn dark, and clear and dark panes mix in dots. | docs/plans/aircraft_results/sr22.md, wanted 1; docs/phase3_models.md 16.11, Open; A-380, A-113, A-176 | renderer R | being worked on | queued: with the installation of the types. Let far panes take the light of the surroundings only, then compare L1 and L2 for each type. |
+| R-109 | Position lights cannot be seen from ahead between the wing tips: within 17 degrees of the nose at 17 m both are gone, because each lamp's own direction decides. | docs/plans/aircraft_results/sr22.md, wanted 2; js/env/aircraft_lights.js SPILL_RAMP_DEG | renderer R | being worked on | queued: the picture round (R-098). A few degrees of overlap ahead, as the rules for real lamps allow. |
 
 ## Airport (F)
 
@@ -1058,7 +1064,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 
 | No. | Item | Found in | Owner | State | Next step, or why left out |
 |---|---|---|---|---|---|
-| P-001 | **Major.** No independent check has confirmed that the outlines of the eight new types are our own drawing, yet their sources are public. The Cessna 172's files were kept off the public branch until a review confirmed that no outline was read from a manufacturer's drawing. The other eight types were pushed in the checkpoint beba88e2 ("The pieces are not reviewed yet"). | main session transcript, line 7087, 7740, 8889 (rule for the C172); main session transcript, line 13591, 13632 (checkpoint); git beba88e2; tools/models/fleet/types/*/FACTS.md | main session | being worked on | running: the reader's check of 2026-12-23 found the shapes of C172, C182, C152, R44 and B06 right and named places to redraw (docs/plans/aircraft_results/own_construction.md); their sessions redraw them. The same check follows for SR22, PA-28, Phenom 300 and G-IV. Must pass before the types go into the app. |
+| P-001 | **Major.** No independent check has confirmed that the outlines of the eight new types are our own drawing, yet their sources are public. The Cessna 172's files were kept off the public branch until a review confirmed that no outline was read from a manufacturer's drawing. The other eight types were pushed in the checkpoint beba88e2 ("The pieces are not reviewed yet"). | main session transcript, line 7087, 7740, 8889 (rule for the C172); main session transcript, line 13591, 13632 (checkpoint); git beba88e2; tools/models/fleet/types/*/FACTS.md | main session | being worked on | running: all nine types are checked (docs/plans/aircraft_results/own_construction.md, 2026-12-23 and 24): shapes right everywhere, named places to draw anew. C182, C152, R44 and B06 have done it and are being looked at again; C172, SR22 and PA-28 are at it; the two jets with their first review. Must pass before a type goes into the app. |
 | P-003 | Planted numbers of the privacy tool, a test address and a paragraph without its area (17.8). Three findings of the last recheck of round 7 (one major, in the privacy tool's own planted numbers) were marked fixed by the fixer after that recheck. | docs/phase2_run.md 17.8 table, rows 1 to 3; wf_926ac2fc-ef3 recheck:r7-3 finding 4; docs/phase2_run.md 17.7; wf_926ac2fc-ef3 recheck:r7-3 finding 2; docs/phase2_run.md 17.8 | traffic (round 8 workflow) | being worked on | to confirm: the recheck of round 8 does not name these three repairs; read them once. |
 | P-004 | What the privacy scan cannot see. Of 18 further wordings tried by a reviewer 15 passed before round 8, some because the event word was not listed; bare values under 10 s and of 60 or 120 s are exempt; an aircraft whose record names no type cannot be matched (8 flagged ones). | wf_926ac2fc-ef3 recheck:r7-2 checks, fix:r7-1 open 8; docs/phase2_run.md 18.5 | traffic (round 8 workflow) | being worked on | queued: Hayward later round, together with P-025. The scan is a filter, so a reader still has to look; eight flagged aircraft without a type cannot be matched (P-005). |
 | P-005 | The privacy scan cannot match eight flagged aircraft whose records name no type. 8 flagged aircraft in the scanned hours have a record without a type; without the Mictronics lookup (not in this container) they cannot be matched to a type named in a text. | docs/phase2_run.md 18.5; refs/cache/local (no registry folder); wf_926ac2fc-ef3 recheck:r7-2 checks, fix:r7-1 open 8; wf_34191c9b-205 restore open 8; out/phase1/g5/check_airport.txt | main session | being worked on | queued: fetch the local type lookup again. Then run the scan once with it. |

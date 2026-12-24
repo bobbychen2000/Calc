@@ -239,7 +239,55 @@ def _tucked(m, nu, nv, lift, flip):
     return Mesh(np.vstack(V), np.vstack(F), np.vstack(N), np.vstack(uv))
 
 
-def junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34, k=(0.60, 0.50), steps=12, rows=None, cut_off=False, lift=0.0005):
+def _walk(implicit, S, d, hg, m=7):
+    """From the points S along the skin of a body (field `implicit`) in the directions d, hg metres far -> (points, directions there)."""
+    Q = S.copy()
+    for _ in range(m):
+        n_ = unit(gradient(implicit, Q))
+        d = unit(d - np.sum(d * n_, 1)[:, None] * n_)
+        Q = Q + d * (hg / m)[:, None]
+        for _ in range(2):
+            g = gradient(implicit, Q)
+            Q = Q - (implicit(Q) / np.maximum(np.sum(g * g, 1), 1e-9))[:, None] * g
+    return Q, d
+
+
+def _handles(F, Q, S, k):
+    """Lengths of the two Bezier handles, k of the distance between the edges as in surf.Fillet, but none reaches past the corner S of the two skins.  -> (n, 1), (n, 1)"""
+    L = np.linalg.norm(Q - F, axis=1)
+    return (np.minimum(k[0] * L, np.linalg.norm(S - F, axis=1))[:, None], np.minimum(k[1] * L, np.linalg.norm(S - Q, axis=1))[:, None])
+
+
+def _above(surf, w, ss, fs, F, tf, Q, tq, h1, h2, n=33):
+    """How far the fairing's section at every w stays above the skin of the surface between the corner (span ss) and the foot (span fs): the smallest distance (m, < 0 = it runs under the skin)."""
+    t = np.linspace(0, 1, n)
+    uv = np.stack([(ss[:, None] + (fs - ss)[:, None] * t).ravel(), np.repeat(w, n)], 1)
+    K, N = surf.P(uv).reshape(-1, n, 3), surf.N(uv).reshape(-1, n, 3)
+    v = np.linspace(0, 1, 15)[1:-1]
+    a, b, c, d = ((1 - v) ** 3, 3 * (1 - v) ** 2 * v, 3 * (1 - v) * v * v, v ** 3)
+    B = sum(p[:, None, :] * q[None, :, None] for p, q in ((F, a), (F + tf * h1, b), (Q + tq * h2, c), (Q, d)))
+    i = np.argmin(np.linalg.norm(B[:, :, None] - K[:, None], axis=3), 2)
+    j = np.arange(len(w))[:, None]
+    return np.sum((B - K[j, i]) * N[j, i], 2).min(1)
+
+
+def _shorter(surf, w, ss, fs, F, tf, Q, tq, S, k):
+    """Where the two skins meet at a flat angle, or the surface's own skin is hollow between corner and foot (a planform that dives into the body at the root), a fairing with handles as long as
+    surf.Fillet makes them runs under that skin, and the facets of the skin make its edge: a wavy line.  Shorter handles lift it out; both edges stay where they are and tangent to the skins.
+    -> share of _handles() for every w, an even line, or None when nothing lies more than 0.5 mm under the skin (the fairing then stays as it is, to the last bit)"""
+    L = np.linalg.norm(Q - F, axis=1)[:, None]
+    if not (_above(surf, w, ss, fs, F, tf, Q, tq, k[0] * L, k[1] * L)[w * w < 0.97] < -5e-4).any():            # (at the trailing edge the fan takes over)
+        return None
+    h1, h2 = _handles(F, Q, S, k)
+    q, ok = np.full(len(w), 0.2), np.ones(len(w), bool)
+    for v in np.linspace(0.2, 1.0, 33):
+        ok &= _above(surf, w, ss, fs, F, tf, Q, tq, v * h1, v * h2) > -1e-4
+        q[ok] = v
+    q = np.min(np.stack([q[np.clip(np.arange(len(q)) + i, 0, len(q) - 1)] for i in range(-4, 5)]), 0)
+    return np.maximum(1 - 1.15 * (1 - _smooth(q, 10)), 0.2)
+
+
+def junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34, k=(0.60, 0.50), steps=12, rows=None, cut_off=False, lift=0.0005, clear=False, fade=0.0):
     """Concave fairing where a surface P(s, w) (wing, fin, strut, pylon; w = -1..1 lower / upper with x = w^2) runs into a body given by its field `implicit` (< 0 inside).
       s_out, s_in   a span outside the body and one inside it: where the intersection is looked for
       foot, height  width (m) on the surface and on the body: a number or [(chord share, upper, lower)];   tail = extra length behind the trailing edge (m)
@@ -247,7 +295,9 @@ def junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34
     body (a wing whose upper skin is the cabin roof) the fairing covers that part and runs out at its ends.
       cut_off       w stops short of the trailing edge, at the lips of a cove: there the fairing keeps its size and ends in a flat wall
       lift          (m) both edges stand this much over the skins and are turned down into them (_tucked): between two points of the edge a rounder skin bulges past the straight line and would show as nicks
-    -> (Mesh, dict(w=, s=, foot_s=, closed=, surf=)) or (None, ...)"""
+      clear         a flatter fairing where it would run under the skin of the surface (_shorter); nothing changes where it does not
+      fade          (m) with cut_off: over so many metres ahead of the cut the fairing runs out to a tenth of its size, so that no wall stands there
+    -> (Mesh, dict(w=, s=, foot_s=, closed=, surf=, flat= where `clear` changed something, or None)) or (None, ...)"""
     w = np.linspace(-1, 1, grid_count(177, 81)) if w is None else np.asarray(w, float)
     ss, hit = pierce(surf, w, implicit, s_out, s_in)
     i0, i1 = _run(hit)
@@ -266,6 +316,11 @@ def junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34
         if i1 < len(w) - 1 and not cut_off:
             r = np.minimum(r, lim(1 - L))
         ft, hg = ft * (0.10 + 0.90 * r), hg * (0.10 + 0.90 * r)
+    if cut_off and fade > 0:
+        c_ = np.linalg.norm(surf.P(np.stack([ss, np.ones(len(ss))], 1)) - surf.P(np.stack([ss, np.zeros(len(ss))], 1)), axis=1)                    # chord
+        far = np.clip(np.where(up, x[-1] - x, x[0] - x) * c_ / fade, 0, 1)
+        far = far * far * (3 - 2 * far)
+        ft, hg = ft * (0.10 + 0.90 * far), hg * (0.10 + 0.90 * far)
     if closed:                                                            # upper and lower side blend round the leading edge
         ft, hg = _smooth(ft, 6), _smooth(hg, 6)
     sg = np.sign(s_out - s_in)
@@ -321,15 +376,7 @@ def junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34
         S, F, tf, d, hg = (np.concatenate([v, v[:1]]) for v in (S, F, tf, d, hg))
     else:
         hg, d = _smooth(hg, 5), unit(_smooth(d, 5))
-    Q = S.copy()
-    m = 7
-    for _ in range(m):                                                     # walk along the body's skin
-        n_ = unit(gradient(implicit, Q))
-        d = unit(d - np.sum(d * n_, 1)[:, None] * n_)
-        Q = Q + d * (hg / m)[:, None]
-        for _ in range(2):
-            g = gradient(implicit, Q)
-            Q = Q - (implicit(Q) / np.maximum(np.sum(g * g, 1), 1e-9))[:, None] * g
+    Q, d = _walk(implicit, S, d, hg)
     n_ = unit(gradient(implicit, Q))
     d = unit(d - np.sum(d * n_, 1)[:, None] * n_)
     if closed:
@@ -339,6 +386,13 @@ def junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34
             g = gradient(implicit, Q)
             Q = Q - (implicit(Q) / np.maximum(np.sum(g * g, 1), 1e-9))[:, None] * g
         Q[-1], d[-1] = Q[0], d[0]
+    n = len(w_)
+    q = _shorter(surf, w_, ss, fs[:n], F[:n], tf[:n], Q[:n], -d[:n], S[:n], k) if clear and not blunt else None
+    if q is not None:                                                     # the handles of the contour in shares of the distance between the edges; behind the trailing edge as ever
+        L, own = np.linalg.norm(Q - F, axis=1)[:, None], np.zeros((len(F), 1))
+        own[:n, 0] = np.clip((1 - x) / 0.05, 0, 1) if closed else 1.0
+        q = np.r_[q, np.ones(len(F) - n)][:, None]
+        k = [v + own * (q * h / np.maximum(L, 1e-9) - v) for h, v in zip(_handles(F, Q, S, k), k)]
     fl = Fillet(F, tf, Q, -d, k[0], k[1])
     j = int(np.argmin(np.abs(w_ - 0.55))) if (w_ > 0.3).any() else len(w_) // 2
     uv = A([[fl.c[j], 0.5]])
@@ -357,7 +411,7 @@ def junction(surf, implicit, s_out, s_in, foot, height, tail=0.0, w=None, fan=34
         for i, c in ((0, S[0]), (-1, S[-1])):
             ring = np.vstack([V[i], c[None]])
             mesh = Mesh.merge([mesh, planar_cap(ring, (1.0, 0.0, 0.0))])
-    return mesh, {"w": w_, "s": ss, "foot_s": fs[:len(w_)], "closed": closed, "hit": hit, "surf": fl.surf, "top": Q, "foot": F}
+    return mesh, {"w": w_, "s": ss, "foot_s": fs[:len(w_)], "closed": closed, "hit": hit, "surf": fl.surf, "top": Q, "foot": F, "flat": None if q is None else q[:n, 0] < 0.98}
 
 
 # ------------------------------------------------------------------------------------------------ loops in chord units
@@ -970,8 +1024,18 @@ class Wing:
         if cut_ is not None:
             back = 0.002 / float(self.pf.chord(self.pf.s0))
             w = np.linspace(-np.sqrt(float(cut_["lo"](self.pf.s0)) - back), np.sqrt(float(cut_["up"](self.pf.s0)) - back), grid_count(161, 73))
-        m, self._fair = junction(self.surf, self.body.implicit, out, self.pf.s0, foot, height, tail, w=w, steps=steps, cut_off=cut_ is not None)
+        m, self._fair = junction(self.surf, self.body.implicit, out, self.pf.s0, foot, height, tail, w=w, steps=steps, cut_off=cut_ is not None, clear=True,
+                                 fade=4.0 * max(float(np.max(np.atleast_2d(foot)[:, -2:])), float(np.max(np.atleast_2d(height)[:, -2:]))))
         self._fair_bag.meshes[:] = [(m, material)] if m is not None else []
+
+    def _under_fairing(self, out=0.015):
+        """Where the root fairing had to be made flatter (junction(clear=True)) the skin under it is hollow, and wide facets of a hollow skin stand up to 2.5 mm off it, over the fairing's edge.
+        -> f(uv) -> bool: there, up to `out` metres beyond the foot; or None"""
+        f = self._fair
+        if f is None or f.get("flat") is None:
+            return None
+        flat = f["flat"].astype(float)
+        return lambda uv: (np.interp(uv[:, 1], f["w"], flat, left=0, right=0) > 0) & (uv[:, 0] < np.interp(uv[:, 1], f["w"], f["foot_s"]) + out) & (uv[:, 0] > np.interp(uv[:, 1], f["w"], f["s"]) - out)
 
     def take(self, *bags) -> "Wing":
         """Add loose geometry (a lamp_bay(), seams(), fittings on the skin) to the fixed part this wing builds.  -> self"""
@@ -1122,6 +1186,9 @@ class Wing:
             root = S.metric(f)
             fields.append((lambda P, uv: self._near(root, f, P, uv), 0.035 * q))
         m = refine(S, m, fields, levels=5) if fields else m
+        under = self._under_fairing()
+        if under is not None:
+            m = refine(S, m, levels=5, sag=4e-4 * q, sag_levels=5, sag_in=under)
         for o, _, _ in ops:
             if o.info and "corners" in o.info:
                 m = pin(S, refine(S, m, [(o.g, 0.7 * q * o.h)], levels=4), o.info["corners"])
