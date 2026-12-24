@@ -95,6 +95,7 @@ Checks that did not go into the fit: mean chord 4.21 m against the printed 4.22 
 - Nose: two pitot tubes ahead of the windshield, a standby one, an angle-of-attack vane and a static plate a side, two ice detectors; square outflow valve and round grille to starboard [obs in kind, C1; places inf].
 - Two wipers at the foot of the windshield, which stands in a riveted frame of bare metal [obs, P1].
 - Two long intakes for cooling air at the foot of the fin, a low ridge from the cabin's crown into the dorsal fin [obs, P1].
+- The rudder's lower edge follows the tail cone about 4 cm above it, with a short steeper piece at its front end [obs, P1; the width of the gap inf].
 - Tail cone: exhaust of the auxiliary power unit, oval outlets, louvres [obs in kind, C1; places inf].
 - The far levels (L2, L3) have opaque panes: `glass_far`, a near-black of 2 to 3 % reflectance with the shine of glass. The value was set by comparing the drawn model on both sides of the change of levels, not from a source [inf].
 

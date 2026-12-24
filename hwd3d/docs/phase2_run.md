@@ -3339,7 +3339,7 @@ at walking pace, a stop 48 degrees off, and the rest turned standing. Before, it
 turns on the spot (T-015, T-093).
 
 **The place at a hangar door** (T-179, later the same day). One parking place lies at the door of a T-hangar (`door_spot`), and the engine let an aircraft there reach into the building, nose in. A light single that reported nose out stood with its tail 4.3 m deep in the closed wall; the harness counted it apart (`door_spot_nose_in_hangar_frames`,
-17,600 frames of the weekend window) and did not gate it. No door is modelled, so `clearOfDoor` (`js/live/traffic.js`) moves the aircraft along its own axis until nothing of it is over the building, and half a metre more, 6.5 m here [inf]; where 12 m do not do, it counts as in the hangar, like everybody else. The count is 0 now, and all
+17,600 frames of the weekend window) and did not gate it. No door is modelled, so `clearOfDoor` (`js/live/traffic.js`) moves the aircraft along its own axis until nothing of it is over the building, and half a metre more, 4 to 6.5 m here, by the position it settles at [inf]; where 12 m do not do, it counts as in the hangar, like everybody else. The count is 0 now, and all
 112 gates have the same value as in the table above in all seven windows.
 
 **Follow and chase** start on a side from which no building hides the aircraft (W-009, `js/live/controls.js` `freeYaw`): the wished direction if it is free, else the nearest one with 12 degrees of free view on both sides. A chase that had to start beside the aircraft goes behind it as soon as nothing stands there.

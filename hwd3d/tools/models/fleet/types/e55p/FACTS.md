@@ -55,7 +55,7 @@ Numbers a builder reads are in `params.py`, their evidence row by row in `facts.
 | Ventral rudder | "Leme Ventral: Direita 30 +1/-1", P2 | obs; drawn as a part of its own, left still: "a rudder on the ventral fin acts as a yaw damper" (P10), so it stands in line whenever the aircraft does not yaw |
 | Tailplane | "Estabilizador Horizontal: Para cima 2, Para baixo 13", P2 | obs; drawn at one setting, with the gap between the fixed cap of the fin and the moving bullet |
 | Spoilers | engineers "include spoilers as well as ailerons in the roll control laws", P7 | obs; two panels a side ahead of the outer flap, 45 deg: inf |
-| Leading edges | bare metal on wing and tailplane, none on the fin (P7: heated wing and tail; photographs of P4). A dark strip where the metal and the wing's fairing meet, all round the root of the wing [seen, P4 pp. 4, 9, 34] | obs (seen) |
+| Leading edges | bare metal on wing and tailplane, none on the fin (P7: heated wing and tail; photographs of P4). A dark strip, 7 cm wide, follows the outer edge of the wing's root fairing in a curve; from the leading edge it runs under the wing into the belly and straight across it ahead of the wheels, and a second, narrower one crosses the belly behind them [seen, P4 pp. 4, 9, 34]. The metal of the leading edge and the hull's colour end at it | obs (seen) |
 | No slats | the bare leading edge is one band from root to tip on every picture of P4, without a joint along the span; P2's table of travels has no slat | obs (seen) |
 
 The quotes of P2 are joined from its table; the figures and words are its own.
@@ -66,18 +66,19 @@ The quotes of P2 are joined from its table; the figures and words are its own.
 |---|---|---|
 | Engines | PW535E: "Diameter 1.082" m, P9 p. 7 | obs, the envelope over the accessories |
 | Fan | 24 blades | inf, counted on the front view of P4 |
+| Inlet | behind the polished lip a wall of light grey sheet, a light grey spinner, blades of dull metal | obs (seen on P4 pp. 9, 38) |
 | Nozzle | plain round rim, no chevrons | obs (seen on P4 pp. 9, 14); the lobed mixer inside with 12 lobes: inf, no picture shows it |
 | Thrust reversers | none: "Neither the Phenom 300 nor the Phenom 100 has thrust reversers", P7 | obs |
 | Tyres | main "H25x8.0-12", nose "15x6.0-6", P8 p. 14 | obs |
-| Main gear | trailing link, one tall door outboard of the leg that leans outward, its lower edge curled outward and cut out in an arc round the hub, retracts inward; the wheel lies open in the belly fairing | link: obs (P7); door with its arc and curl, wheel: seen on P4 pp. 4, 14, 34; direction and open wheel: inf. Drawn as one thing: the door is a piece of the lower skin whose inboard corner runs along the wheel's opening; hanging down it shows the curl of the fairing and the arc |
-| Nose gear | arched fork, torque links aft, two long doors that stay open while the leg is down | obs (seen on P4); retracts forward: inf, from the place of the doors |
+| Main gear | trailing link, one tall door outboard of the leg that leans outward, its lower edge curled outward and cut out in an arc round the hub, retracts inward; the wheel lies open in the belly fairing | link: obs (P7); door with its arc and curl, wheel: seen on P4 pp. 4, 14, 34; direction and open wheel: inf. Drawn as one thing: the door is a piece of the lower skin whose inboard corner runs along the wheel's opening; hanging down it shows the curl of the fairing and the arc. A folding brace runs from the leg to a bracket in the bay, nearly level and straight while the leg is down [seen, P4 pp. 4, 9, 34]; its lengths and how it folds: inf |
+| Nose gear | arched fork, torque links aft, two long doors that stay open while the leg is down, white inside, with a rim round a shallow pan | obs (seen on P4); retracts forward: inf, from the place of the doors |
 
 ## 5. Lights and fittings
 
 Position lamps and strobes behind one clear lens in each wing's leading edge at the corner of the wing tip, red to port and green to starboard [seen lit on P4]. Landing and taxi lamps behind dark lenses low in the front of the wing
 fairing [lenses seen; that they are the landing lamps: inf]. A white lamp that faces aft at the trailing edge of each wing tip [seen on P4]: these two are the rear position lights, none is drawn on the tail. Beacons on the bullet and under the belly: inf. Four air-data probes with square plates, two a side. Two tall blades and four low
-antennas on the crown, two blades under the belly. Two lightning strips on the radome. Louvres on both sides of the tail cone. Tank caps in the upper skin. Static wicks: 3 on each aileron, 3 on each elevator [number inf], 2 on each winglet [seen, P4 p. 14].
-Nose bay hatch on both sides from the belly up to just beside the crown, two latches in its lower edge [seen, P4 p. 34; size inf]. On the nose leg a steering cylinder across the strut, two brace tubes and hoses [seen, P4 p. 34; shapes inf].
+antennas on the crown, two blades under the belly. Two lightning strips on the radome. Louvres on both sides of the tail cone, dark slits, and a second group behind it to starboard [seen, P4 studio picture; the port side is hidden there by the winglet: inf]. Tank caps in the upper skin. Static wicks: 3 on each aileron, 3 on each elevator [number inf], 2 on each winglet [seen, P4 p. 14].
+Nose bay hatch on both sides from the belly up to just beside the crown; on it two dark oblong marks at mid height, the front one tilted, and a dot just above its lower edge, under that edge a third mark, upright [seen, P4 pp. 4, 9, 14; the aircraft on p. 34 shows none of them, only a small tab in the edge: not drawn]. On the nose leg a steering cylinder across the strut, two brace tubes and hoses [seen, P4 p. 34; shapes inf].
 
 ## 6. The flight deck from outside
 

@@ -6,7 +6,6 @@ from lib.livery import Curve, Layer, Layout, Zone
 side = lambda *p, smooth=True: Curve.line(p, smooth)
 plan = lambda *p: Curve.line(p, False)
 TIP = plan((8.0, 7.46), (11.6, 7.46), (11.61, 9.0), (20.0, 9.0))                # from the end of the aileron and of the bare metal on
-ROOT = plan((4.0, 1.325), (9.6, 1.325), (9.61, -1.0))                              # inboard of the dark seal the wing's fairing wears the lower colour of the hull beside it (not the tailplane)
 
 LAYOUTS = {
     "waterline": Layout(
@@ -20,7 +19,7 @@ LAYOUTS = {
     "crest": Layout(
         note="colour below a line that is low at the nose and rises over the engine into the fin, a broad ribbon and a pin line on it",
         side=Zone([side((-0.5, 0.95), (1.5, 1.02), (4.0, 1.20), (7.0, 1.50), (9.5, 1.95), (12.0, 2.65), (14.5, 3.60))], [Layer("lower", 0, hi=0.035), Layer("ribbon", 0, lo=0, hi=0.07), Layer("pin", 0, lo=0.10, hi=0.115)]),
-        plan=Zone([TIP, ROOT], [Layer("upper", 1, lo=0), Layer("tip", 0, lo=0)], base="lower")),
+        plan=Zone([TIP], [Layer("tip", 0, lo=0)])),                                  # (the fairing of the wing wears the colours of the hull, up to the dark strip along its edge)
     "arc": Layout(
         note="light cabin, coloured tail cone and fin behind three raked bands that grow thinner toward the cabin",
         side=Zone([side((9.3, 0.1), (10.0, 1.2), (11.1, 2.2), (12.7, 3.4), (14.2, 5.0))], [Layer("tip", 0, hi=0), Layer("ribbon", 0, lo=0.070, hi=0.200), Layer("tip", 0, lo=0.260, hi=0.320), Layer("pin", 0, lo=0.370, hi=0.395)]),

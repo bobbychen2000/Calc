@@ -75,8 +75,8 @@ export const EXCLUDE = {
   // Harbor, Copperline: white over navy or black with a swoosh into a dark tail is the maker's scheme.  Sandbar, Poppy: on this type 'sweep' keeps the belly in the upper colour, a light band
   // between two darker areas looks patched
   P28A: ['sweep:Harbor', 'sweep:Copperline', 'sweep:Sandbar', 'sweep:Poppy'],
-  // white over navy: nearest to the maker's brochure scheme
-  E55P: ['*:Harbor'],
+  // white over navy: nearest to the maker's brochure scheme.  crest:Granite: the same composition in dark grey, a light top over a dark belly with a red stripe that rises to the engine
+  E55P: ['*:Harbor', 'crest:Granite'],
   // one colour above and below the line leaves only the ribbon with its thin line under it, from the foot of the windshield to the rear of the cowl: the maker's own stripe (Nightfall: two greys, nearly one)
   R44: ['split:Skyway', 'split:Foothill', 'split:Goldfield', 'split:Linen', 'split:Dusk', 'split:Nightfall'],
   // orange over white: near the colours of the type's military trainer
