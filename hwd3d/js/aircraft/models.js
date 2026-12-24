@@ -155,7 +155,7 @@ const FLEET_PART_MAT = (id, part, mat) => (id === 34 ? (part && AC_PART_CABIN.te
 /** What loadModel makes of a fleet file: convertGLB options from its entry. Tyres are built flattened on the ground, so the ground is the file's own plane; skids have no tyres to find the origin from. */
 export const fleetLoadOpts = (e) => ({ name: e.name, exclude: [], groundGl: 0, matId: FLEET_MAT, partMatId: FLEET_PART_MAT, look: paletteLook({ look: { ...LOOK, ...(e.look || {}) } }), seamLines: 'seam', ...(e.originGl ? { originGl: e.originGl } : {}) });
 // share of the down travel by which free elevators hang on a parked light aircraft, by class, or by type where it differs; js/aircraft/fleet.js gives every aircraft its own part of it [inf: the PC-12's value; jets have theirs held].
-// SR22: the springs of its trim hold them in line (handbook 13772-001 p. 7-12: the trim cartridge serves as a gust lock damper) [obs for the springs, inf for the angle at rest]
+// SR22: the springs of its trim hold them in line (handbook 13772-001 p. 7-12: the trim spring cartridges act as a gust damper; as read in the review of the type) [obs for the springs, inf for the angle at rest]
 const FLEET_DROOP = { single: 0.54, SR22: 0 };
 
 export const hasModel = (type) => !!MODELS[type] || !!fleetKey(type);

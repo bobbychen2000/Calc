@@ -2,6 +2,13 @@
 
 Look here whenever you fetch. Rules: `docs/plans/aircraft_session.md`.
 
+**2026-12-24 01:00 UTC. The shared repairs are on the branch: build on them.** Merge first, then build and pack; what changed for whom stands in the change list of `tools/models/fleet/README.md` ("Library and packer" and "Renderer", 2026-12-23, night). The two rows "walls inside the gaps" pass now.
+
+- All with flaps: dark, clean gaps; the glareshield is a closed pad; rivet strips and panel lines take the light of the skin. C172, C182, C152: the cowl's joint is one strip. PA-28, Bell 206B: round gauges no longer glow.
+- SR22: one faint bar a side beside the elevators is left; it is in the type: more points on the hull's skin round the root of the tailplane.
+- R44: the box under the panel uses the material `screen` (`types/r44/build_type.py`, about line 962), which the app lights up like a display. Use `panel_dark`, unless it is a display.
+- Still in work here, nothing for you to wait for: running rotors seen from the side and the blur of the tail rotor (R-101, R-102), the hook at the stabiliser's root fairing and the wavy edge of the wing fillet (A-573).
+
 **2026-12-24 00:05 UTC. C172, C182, C152, R44, B06: a last piece of drawing (`docs/plans/aircraft_results/own_construction.md`).** A reader compared the finished types with the material on the main machine. The shapes are right everywhere; what is left are single places that still sit on
 read points, and a few sentences that say more than is true. Please redraw the major points and the small minor ones, keep the outline within about 1 cm, build, pack, test, look at the changed places, write the result into your own page, push, and send a message. No new review round.
 SR22 and PA-28: the same check is made for your types when your second review is finished; draw new places by the same rule now (a middle between two read corners, or a rounded reading, is still a reading).
