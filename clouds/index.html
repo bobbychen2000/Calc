@@ -227,7 +227,7 @@ const SRC=['https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl
  const ring=()=>{if(!mk||!me)return;const px=156543.03392*Math.cos(me.lat*Math.PI/180)/2**(map.getZoom()+1),d=2*me.acc/px,r=mk.getElement().firstChild;r.style.width=r.style.height=d+'px';r.hidden=d<26;mk.getElement().classList.toggle('old',Date.now()-me.at>45e3)};
  const inMap=()=>me.lon>W+.3&&me.lon<E-.3&&me.lat>B+.3&&me.lat<N-.3;
  const go=first=>map.easeTo({center:[me.lon,me.lat],zoom:first?Math.max(15.5,map.getZoom()):map.getZoom(),duration:still?0:first?1200:500,essential:true});
- const got=p=>{const first=!me,c=p.coords;me={lon:c.longitude,lat:c.latitude,acc:c.accuracy,at:Date.now()};if(!up){face2();return}
+ const got=p=>{const first=!me,c=p.coords;me={lon:c.longitude,lat:c.latitude,acc:c.accuracy,at:Date.now()};if(!up){face2();setTimeout(()=>{if(id!==null)got(p)},500);return}
   if(!mk){const e=document.createElement('div');e.className='me';e.setAttribute('role','img');e.setAttribute('aria-label','Your position');e.append(document.createElement('b'),document.createElement('i'));mk=new maplibregl.Marker({element:e,anchor:'center'}).setLngLat([me.lon,me.lat]).addTo(map);map.on('zoom',ring);map.on('dragstart',()=>{follow=false;face2()})}
   mk.setLngLat([me.lon,me.lat]);ring();if(!inMap()){follow=false;say('You are outside the area this map covers.')}else{say(me.acc>300?`Only a rough position so far, within about ${Math.round(me.acc/100)*100} meters. If it stays rough, turn on Precise Location for Safari Websites in Settings, Privacy & Security, Location Services.`:'');if(follow)go(first||asked)}asked=0;face2()};
  const bad=e=>{if(e.code===1){stop();say('Location is off for this page. On iPhone: Settings, Privacy & Security, Location Services, Safari Websites, choose While Using, then reload this page and tap My location again.')}else if(!me)say('No position yet. Still trying.')};
@@ -235,7 +235,9 @@ const SRC=['https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl
  const stop=()=>{if(id!==null)navigator.geolocation.clearWatch(id);id=null;follow=false;face2()};
  b.onclick=()=>{if(!navigator.geolocation){say('This browser does not offer location.');return}follow=true;asked=1;if(id===null)watch();else if(me&&up){if(inMap())go(true);else{follow=false;say('You are outside the area this map covers.')}}face2()};
  // iPhones pause the position while the page is hidden: start it again on return
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&id!==null){navigator.geolocation.clearWatch(id);id=null;watch()}});setInterval(ring,15e3)}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&id!==null){navigator.geolocation.clearWatch(id);id=null;watch()}});setInterval(ring,15e3);
+ // opened with #me: start at once
+ if(location.hash==='#me')b.click()}
 requestAnimationFrame(tick);
 if(globalThis.__test)globalThis.__s={map:()=>map,set(q){play(false);t=q;draw();words()},get:()=>({lo,hi,t,V,list,on}),near,wx,far};
 }
