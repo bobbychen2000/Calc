@@ -4,7 +4,7 @@
 ones. The numbers a builder reads are in `params.py`, their evidence row by row in `facts.json`. Retrieved 2026-12-22.
 
 - **obs** = printed in the source named; the figure is quoted. **inf** = derived or chosen; the method is given.
-- Tables tagged inf: *control lines* (`lines`) are cubics through a few design nodes; *outlines* (`drawn`) are straight sides, slopes, radii, ellipses and one arc, written out in `params.py`; *fittings* (`place`) are single
+- Tables tagged inf: *control lines* (`lines`) are cubics through a few design nodes; *outlines* (`drawn`) are straight sides, slopes, radii, ellipses, one arc and one parabola, written out in `params.py`; *fittings* (`place`) are single
   estimated positions. They were chosen, partly by a search, so that the construction lies on the maker's three-view; no point of an outline is a point read from a picture. The readings used for that comparison, the drawings and
   the photographs stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)).
 - Units: metres and degrees in `params.py`; the printed units here. Axes: x = fuselage station as the maker counts it, heights from the main-tyre contact with the window sills level.

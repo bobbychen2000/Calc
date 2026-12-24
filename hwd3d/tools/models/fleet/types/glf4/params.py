@@ -57,7 +57,7 @@ P = TypeParams(
         lip=Q((0.600, 0.538, 0.170, 0.130), "nacelle"), fan_x=P_(0.90, "nacelle"), fan_kw=dict(blade="fan_blade", metal="titanium", edge=P_(0.008, "nacelle")), fan_dia=V(44.0 * IN, "obs", "fan_dia"), blades=V(22, "inf", "fan_blades"), hub=P_(0.300, "nacelle"), spinner=P_(0.46, "nacelle"),
         joints=Q((0.38, 3.27), "nacelle"), bare=P_(3.980, "nacelle"), notch=Q((5.020, 0.300, 0.018), "nacelle"), mixer=Q((3.470, 0.400, 0.170, 0.55), "nacelle"), step=P_(0.100, "nacelle"), around=P_(72, "nacelle"),
         beam=Q((2.870, 5.080, 0.160, 0.085), "nacelle"), shield=Q((4.370, 5.440, 0.640, 34.0), "nacelle"), scoop=Q((3.72, 200.0, 0.22, 0.14, 0.050)), drain=Q((2.22, 180.0, 0.09, 0.016, 0.110)),
-        pylon=Q((15.050, 5.450, 3.480, 0.330, 1.560, 1.690, -5.0, 0.070))),
+        pylon=Q((15.050, 4.520, 2.800, 0.330, 1.560, 1.690, -5.0, 0.070))),
     glazing=dict(
         # two windshield panes in a riveted metal frame and one side window on each side; level lines above and below, the posts between them lean 38 and 42 deg
         shield=D(sides((2.16, 1.590, 0.0), (2.527, 1.775, 38.5), (2.50, 1.967, 0.0), (1.30, 1.80, 90.0))), shield_r=D((0.030, 0.035, 0.0, 0.0)), post=P_(0.087), post_r=P_(0.020), frame=P_(0.052),
@@ -89,7 +89,7 @@ P = TypeParams(
         # doors (x, |y|): the one of the leg hangs on its outer edge, the inner one on the centre line
         trough=D(((13.310, 1.205), (14.200, 1.205), (14.200, 2.140), (13.640, 2.140))), trough_r=D((0.003, 0.003, 0.05, 0.05)), leg_door_open=P_(122.0), bay=D(sides((13.90, 0.140, 0.0), (14.340, 0.60, 90.0), (13.90, 1.207, 0.0), (13.250, 0.60, 90.0))), bay_r=P_(0.08), bay_deep=Q((0.47, 0.14)), door_open=P_(80.0), brace=Q((0.385, 0.042, 0.550, 0.291, 0.426, 0.100)),
         nose=P_(2.356, "gear_place"), nose_twin=P_(0.340, "twin"), tyre_nose=P_(20.7 * IN, "tyre_nose"), width_nose=P_(7.05 * IN, "tyre_nose"), axle_nose=V(0.250, "inf", "axles"), rim_nose=V(10 * IN, "obs", "rim_nose"), nose_top=Q((2.760, 0.0, 0.200)), nose_angle=P_(83.0, "gear_angle"), pedal=P_(7.0, "steer"),
-        nose_bay=D(((1.060, 0.0), (1.060, 0.335), (2.200, 0.335), (2.210, 0.235), (3.130, 0.095), (3.130, 0.0))), nose_split=P_(2.200), nose_deep=P_(0.46), nose_brace=Q((0.585, 0.135, -0.160, 0.075)), nose_door_open=P_(86.0)),
+        nose_bay=D(((1.060, 0.0), (1.060, 0.335), (2.200, 0.335), (2.210, 0.235), (3.130, 0.095), (3.130, 0.0))), nose_split=P_(2.200), nose_deep=Q((0.46, 0.36)), nose_brace=Q((0.585, 0.135, -0.160, 0.075)), nose_door_open=P_(86.0)),
     power=dict(kind="jet"), materials=dict(frame_metal=((0.50, 0.51, 0.53), 0.75, 0.36), bucket_metal=((0.46, 0.44, 0.42), 1.0, 0.20), fan_blade=((0.200, 0.205, 0.215), 0.80, 0.42),
                                                   exit_band=((0.55, 0.55, 0.54), 0.0, 0.45), window_ring=((0.62, 0.64, 0.66), 0.85, 0.35), seam_tire=((0.010, 0.010, 0.011), 0.0, 0.85, dict(specular=0.8))),
     interior=dict(floor=P_(0.470), nose_floor=P_(0.985), step=P_(2.820), crew=Q((2.780, 0.440)), seats=Q([(6.25, 0.60, 1.0), (7.45, 0.60, -1.0), (10.05, 0.60, -1.0)]), panel=Q((2.360, 0.980, 1.480)), shield=Q((1.980, 2.390, 1.500)), rear=P_(13.10), pedestal=Q((2.800, 0.860, 0.440, 0.560)), strip=Q((2.370, 0.380, 1.545)), overhead=Q((3.050, 0.480, 0.520)), overhead_drop=P_(0.125), divider=P_(3.45)),

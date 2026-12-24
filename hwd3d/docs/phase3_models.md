@@ -273,7 +273,7 @@ separates the drawn body (nose / tail / gear contacts from `xMain`, `L`, `track`
 override sets described below (fr2, fr3) are retired; the text is kept as the record of what they changed and why (their
 measured deviations of the original from the Pilatus drawing are now the KNOWN items of `tools/models/test_models.mjs`).
 
-**Until fix round 1** `pc12/out/pc12.glb` @ **f097de2** (2026-11-08) was copied unchanged. **Since fix round 2** the PC-12 is
+**Until fix round 1** that same file was copied unchanged. **Since fix round 2** the PC-12 is
 a build of **pc12's own, unchanged builders** (pc12/model, pc12/cad @ HEAD; `git status --porcelain pc12` empty) run by
 `tools/models/pc12/build_pc12_variant.py` with a documented override set (module constants and a few builder functions
 replaced before the build; nothing written into `pc12/`, Python run with `-B`), output in the gitignored `out/pc12_<set>/`,

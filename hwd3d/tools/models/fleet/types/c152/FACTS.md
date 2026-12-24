@@ -6,10 +6,10 @@ tail, cabin and wheel stations; older 150s look different (section 7). The numbe
 - **obs** = printed in the source named; the figure is quoted. **inf** = derived or chosen; the method is given.
 - How the tables of `params.py` that are tagged inf came about:
   - *control lines of the body* (`lines`): fair curves through a few design nodes, each a station, a value and a slope in half degrees (`lib/params.py`, `fair`), chosen so that the curves lie on the views of P10 and P11, which
-    are kept in local files.
+    are kept in local files. The crease at the foot of the rear window is no node but the meeting point of two straight lines, the slope of the window and the top of the tail cone. Section 8 gives the distances from the views.
   - *outlines* (`drawn`: door, windows, cowl joint, fin, rudder foot, tailplane (each edge a place at 0.70 m span and a sweep in half degrees, the hinge line at 61 % of the chord there), dorsal strip, inlets): constructions with few numbers, written out in `params.py`: straight sides, corner radii, arcs. The door is the printed
     opening on the printed station of the door post. No corner of an outline is a point read from a picture.
-  - *wing planform* (`wing_plan`): the root chord follows from the printed area.
+  - *wing planform* (`wing_plan`): the root chord follows from the printed area. The quarter-chord line lies 0.570 m ahead of the printed door post, a figure of our own on a 10 mm lattice: there the nose of the root section just touches our own windshield line.
   - *fittings, control surfaces, struts and legs* (`place`): printed equipment arms where there are any, otherwise estimated from the views and rounded.
   The views and readings stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)).
 - The two views are small scans (about 1 inch on the aircraft per pixel): this model is good to about 4 cm, the C172 and C182 to about 3 cm.
@@ -110,6 +110,10 @@ Lengthwise the two views and the printed figures differ a little as well: with t
 The shape was then compared with five photographs of 152s (local, not reproduced), one of them square from the side in flight: tail group, dorsal strip, rear window, roof and belly lie within about 3 cm of it, with the scale
 taken from the tyres and the overall length. The photographs also gave the slope of the cowl's joint, the one wide outlet lip ahead of the nose
 strut, the place of the tailpipe, how far the cooling inlets reach round the corner of the nose bowl, the size of the rudder's horn balance and the place of the V antenna on the fin cap [inf].
+
+Measured distance of the finished lines from the views: about 3 cm at wing and windshield (the rear edge of the windshield 4 to 5 cm), 2 to 4 cm along the cowl, where the two handbooks show different cowls, and 1 to 2 cm along the rest of the
+hull. Fin, rudder and tailplane stand 6 to 8 cm further forward than drawn, for the reason given above. In the very small plan view of the 152 the trailing edge of the tailplane is up to about 15 cm off; that scan is about 3 % too long by its
+own wing chord. From the front wing, struts and hull lie within 2 to 3 cm, the tailplane stands 3 to 4 cm higher.
 
 ## 9. Privacy
 

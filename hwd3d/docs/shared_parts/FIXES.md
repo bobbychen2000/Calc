@@ -163,7 +163,7 @@ The first ones are seen in a film or on the page at once.
 
 ## Parts you copied from us
 
-We tell you here when one of them changes. **State of 23 December 2026: none has changed since you took it, nothing to do.**
+We tell you here when one of them changes. **State of 24 December 2026: none has changed since you took it, nothing to do.**
 
 | Part | Who took it, from which commit | Changed since? |
 |---|---|---|

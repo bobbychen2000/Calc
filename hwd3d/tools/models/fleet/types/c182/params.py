@@ -22,6 +22,7 @@ door = type_module("c172", "params").door                              # corners
 # ---- doors: the printed openings; the cabin door hangs on the printed station of the door post behind it, the panels lap over the openings
 DOOR, BAG = Tab([v * IN for v in (32.0, 36.5, 41.0, 38.5)], "obs", "door_opening"), Tab([v * IN for v in (15.75, 15.75, 22.0, 20.5)], "obs", "baggage_opening")
 POST, BAG_FRONT, LINTEL, SILL = fs(65.30), 4.010, 1.700, 1.330
+REAR = POST + 0.050                                                    # front edge of the rear side window: 50 mm behind the printed door post; the pane is 0.80 m long
 
 # ---- wing: the 172's, chords from the printed mean aerodynamic chord and the family's taper, place from the printed leading edge of that chord
 Y_ROOT, Y_BREAK, Y_RIB, TIP = 23.62 * IN, 100.5 * IN, 208.0 * IN, 0.156
@@ -83,7 +84,7 @@ P = TypeParams(
 # the glass's lower edge is one plane cut through the hull, tilted 18 deg: a plane curve that turns one way only, so it does so from wherever it is seen
         ws_sill=D(bends((1.700, 1.510, -18.0), start=1.60, end=2.45)), ws_base=P_(1.714), ws_post=D(bends((2.300, 1.500, 73.0), start=("z", 1.27), end=("z", 1.80))), ws_top=P_(2.430), ws_corner=D((2.280, 0.500, 1.690)), ws_r=D((0.055, 0.03, 0.03)),
         door=D(sides((2.516, 1.500, 81.5), (2.900, 1.662, 0.0), (3.287, 1.500, 90.0), (2.900, 1.338, 0.0))), door_r=D((0.055, 0.045, 0.045, 0.050)),
-        rear=D((*fair((3.384, 1.663, 1.0), (3.800, 1.647, -9.0), (4.186, 1.512, -26.0), step=0.08), *reversed(fair((3.384, 1.332, 3.0), (3.740, 1.357, 5.5), (4.120, 1.435, 16.0), step=0.08)))), rear_front_r=D((0.050, 0.045)), rear_tip_r=D((0.012, 0.030)),
+        rear=D((*fair((REAR, 1.665, 1.0), (3.800, 1.645, -9.0), (REAR + 0.80, 1.510, -26.0), step=0.08), *reversed(fair((REAR, 1.330, 3.0), (3.740, 1.355, 5.5), (REAR + 0.735, 1.435, 16.0), step=0.08)))), rear_front_r=D((0.050, 0.045)), rear_tip_r=D((0.012, 0.030)),
         # the rear window lies in the deck: front edge, side edges and rear edge in plan
         back_front=D([(y, 3.965 + 0.15 * y ** 2) for y in (0.0, 0.15, 0.30, 0.45, 0.60)]), back_aft=D([(y, 4.607 - 0.25 * y ** 2) for y in (0.0, 0.15, 0.30, 0.45, 0.60)]), back_side=D(((3.90, 0.462), (4.65, 0.388))), back_r=D((0.060, 0.070)),
         frame=P_(0.011)),
