@@ -28,7 +28,7 @@ Retrieved 2026-12-22.
   - *fittings* (`place`): from printed arms, frames and lengths by simple rules of our own (FITTINGS in `params.py`); where there is no rule, chosen by eye on photographs and on the views, round values. The rules [inf]:
     - struts at the hull 0.70 m ahead of and behind the printed rotor centre, their feet 15 mm further forward; skids flat from 0.60 m ahead of the front foot to 0.05 m behind the rear one;
     - tail rotor's axis 0.09 m above the joint of the fins, beacon 1.40 m ahead of it; fuel caps 0.20 m behind the rotor centre, 0.24 m from the middle;
-    - position lamps 0.25 m above our keel line, landing lamps at mid-height of their nose plate; rear whip 1.30 m behind the front one.
+    - position lamps 0.25 m above our keel line, landing lamps midway between the slanting sides of their nose plate; rear whip 1.30 m behind the front one.
   - The shape was then compared with a perspective photograph of the maker (S5) through a camera fitted to 19 points of the model: the points come out within about 1 cm for the cabin and 5 cm for the skids [inf].
   The readings themselves, the drawings and the photographs stay in gitignored directories and are not reproduced (docs/PLAN.md 6b (b)).
 

@@ -5,10 +5,10 @@ Numbers a builder reads are in `params.py`, their evidence row by row in `facts.
 
 - **obs** = printed in the source named, figure quoted. **inf** = derived or chosen, method given.
 - How the tables of `params.py` tagged inf came about:
-  - *control lines* (`lines`): drafted, not digitised: conics at the nose and the tail cone, cubics between a few nodes of station, height and slope; the cabin is a cylinder.
-  - *outlines* (`drawn`): straight sides with a place and a slope, corner radii, conics; the entrance door and the twelve windows have their printed sizes.
+  - *control lines* (`lines`): conics at the nose and the tail cone, cubics between a few nodes at stations of our own; height and slope of a node were found by a search so that the curve lies on P1. The cabin is a cylinder.
+  - *outlines* (`drawn`): straight sides with a place and a slope, corner radii, conics; the entrance door and the twelve windows have their printed sizes. Two small corner tables, the trough of the main leg and the foot of the rudder, are estimates from P1.
   - *wing planform* (`wing_plan`), *winglet* (`winglet`), *engine cowl* (`nacelle`): a few lines, lengths and radii.
-  - *fittings* (`place`): estimated from views and photographs, rounded to 10 mm.
+  - *fittings* (`place`): estimated on photographs, mostly rounded to 10 mm.
   The numbers were chosen so that the finished shape lies on P1, two public-domain photographs of a G-IV in flight whose cameras were solved from printed sizes (section 3). They are estimates from these pictures, mostly rounded to 10 mm; none is read from a drawing of the maker.
 - Units: metres and degrees in `params.py`; the printed units here.
 
@@ -50,13 +50,13 @@ Numbers a builder reads are in `params.py`, their evidence row by row in `facts.
 
 The first version of the model followed drawings of the G-III (N1, N2), lengthened by the printed differences of the two types: 36 in ahead of the wing (from the jack points of T2), 18 in behind it, 9 in of tailplane [inf].
 
-This version is laid on two photographs of the type (P1), taken from the left and slightly below, and from the right and well below.
+This version is laid on two photographs of the type (P1), taken from the left and slightly below, and from the right and well below. The front part of the fairing under the wing, the roof line behind the cabin, the middle heights of the tail cone and the place of the tailplane's front edge are still those of the first version; they agree with the photographs where these show them.
 
 1. Points that can be named on both pictures (corners and centres of the windows and the door, wing tips, ends of hinge lines, tips of the tail) and the edge lines of the round cabin went into one least-squares fit (bundle adjustment) that solves both cameras
    (place, direction, focal length, centre of the picture, one lens term) and the places of the points together.
 2. The scale and the axes come from printed sizes alone: span, tail span, length, the size of the door and of the windows, symmetry about the middle plane.
 3. Most points come back within one pixel, about 2 cm on the aircraft.
-4. Outlines were then drafted as described above and compared with both pictures, 10 to 30 points a line.
+4. The nodes of the nose and the axis of the engine cowl were found by a least-squares search on edge points of both pictures, the other outlines drafted as described above; all were compared with both pictures, 10 to 30 points a line.
 
 Checks that did not go into the fit: mean chord 4.21 m against the printed 4.22 m, wing area 88 m2 against "88.3 m2" (W2), flap 18.9 ft long against the printed 19 ft of N1.
 
@@ -83,7 +83,7 @@ Checks that did not go into the fit: mean chord 4.21 m against the printed 4.22 
 | fact | printed figure, source | mark |
 |---|---|---|
 | Engines | two Rolls-Royce Tay 611-8; "44 in (111.8 cm) (fan diameter)", "All Tay engines use a 22-blade titanium fan", W1 | obs, secondary |
-| Cowl | 1.70 m wide, 4.9 m long, its rear 1.1 m bare metal: the two shells of the thrust reverser, cut back at the sides; behind them the housing of its linkage outboard and a heat shield toward the body | obs in kind (P1), sizes inf |
+| Cowl | 1.70 m wide, 5.0 m long, its rear 1.0 m bare metal: the two shells of the thrust reverser, cut back at the sides; behind them the housing of its linkage outboard and a heat shield toward the body | obs in kind (P1), sizes inf |
 | Tyres | "twin 18 inch rims and 34x9.25 tyres", "twin 10 inch rims and 21-7.25 tyres", T2 p. 38 | obs |
 | Main gear | straight, upright oleo leg with twin wheels, folding side brace, a door hinged on the outer edge of the leg's trough that hangs slanting beside the leg, an inner door hinged near the centre line that is shut while the leg is down | obs (seen, C1 and P2) |
 | Nose gear | twin wheels, two taxi lamps on the leg, doors beside the leg that stay open | obs (seen, C1); the front pair of doors shut: inf |
@@ -105,7 +105,9 @@ The finished model was projected through the two solved cameras of P1 and its ed
 | item | deviation |
 |---|---|
 | Outline of the body from the nose to the tail lens, fin, dorsal ridge, rudder, bullet | on both pictures within one pixel, single places two |
-| Entrance door, cabin windows, side windows of the flight deck, frame of the windshield | within one pixel |
+| Entrance door | one pixel on the picture from the left, two on the one from below |
+| Side windows of the flight deck | their lower edge about one and a half pixels too low on the first, as much too high on the second: the two pictures do not agree better |
+| Cabin windows, frame of the windshield | within one pixel |
 | Engine cowls with lip, joint, bare rear end, linkage housing and heat shield | within one pixel, the lower edge of the nozzle two |
 | Wing, flap, aileron, wheel doors | within two pixels as far as half span; farther out the model lies 0.1 to 0.4 m lower: the wing in the pictures is bent up by the load of flight, the model has the shape for the ground |
 | Tailplane | its tips 0.1 m lower, for the same reason |

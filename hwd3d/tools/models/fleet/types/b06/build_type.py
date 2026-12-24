@@ -629,7 +629,7 @@ def make_cabin(P, ctx, b, panes):
 def make_details(P, ctx, b, S, parts):
     fit = new_part("details_small", detail=True)
     L_, z = F(P.details.pitot)
-    fit.take(details.pitot((0.012, 0.0, z), (-1.0, 0, -0.03), "nose", (0.0, L_ + 0.012), material="metal"))
+    fit.take(details.pitot((0.040, 0.0, z), (-1.0, 0, -0.03), "nose", (0.0, L_ + 0.040), material="metal"))          # (its open root lies 2 cm and more inside the skin)
     x, y = F(P.details.whip)
     fit.take(details.antenna_whip(*b.on_top(x, y), L=0.30, rake=18.0, r=0.0025, material="black"))
     fit.take(details.antenna_blade(*b.on_belly(2.45, 0.0), h=0.085, chord=0.085, taper=0.55, sweep=24.0), details.puck(*b.on_belly(3.62, 0.0), size=(0.16, 0.10, 0.028)))

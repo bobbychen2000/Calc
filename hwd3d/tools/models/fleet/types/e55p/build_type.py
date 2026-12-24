@@ -145,8 +145,9 @@ def to_crown(b, p, front=None):
     return np.vstack([b.on_top(float(p[0, 0]))[0], p, b.on_top(float(p[-1, 0]))[0]])
 
 
-def skin_dots(b, o, side, gap, pitch, r=0.0042, front=None, lift=0.0004):
-    """Screw heads along skin_path(), `pitch` metres apart: flat discs that fade like the panel lines; front: as in to_crown(), of the outline itself.  -> Bag"""
+def skin_dots(b, o, side, gap, pitch, r=0.0042, front=None, lift=0.0004, taken=None):
+    """Screw heads along skin_path(), `pitch` metres apart: flat discs that fade like the panel lines; front: as in to_crown(), of the outline itself.
+    taken: list of the heads set before; one that comes nearer than 0.7 pitch to them is left out (two rows run side by side where the frame is narrow), the others are added.  -> Bag"""
     p, n = skin_path(b, o, side, gap)
     if front is not None:
         p = to_crown(b, p, front + gap)
@@ -156,6 +157,10 @@ def skin_dots(b, o, side, gap, pitch, r=0.0042, front=None, lift=0.0004):
     k = np.unique(np.searchsorted(s, np.arange(0.5 * pitch, s[-1], pitch)))
     out = []
     for c, m in zip(p[k], n[k]):
+        if taken is not None:
+            if any(np.linalg.norm(c - q) < 0.7 * pitch for q in taken):
+                continue
+            taken.append(c)
         a, l_, m = details.axes_of(m)
         t = 2 * np.pi * np.arange(8) / 8
         out.append(details.fan(c + lift * m + r * (np.cos(t)[:, None] * a + np.sin(t)[:, None] * l_), m))
@@ -426,8 +431,9 @@ def skin_lines(P, b, band):
     out.take(details.outline_seam(b, shape(d.exit, d.exit_r), "side", 1, w=0.005))
     for s in (1, -1):
         out.take(hatch(b, *(float(v) for v in d.baggage), side=s), details.seam(b, to_crown(b, skin_path(b, f, s)[0]), w=0.004))
+        heads = []
         for o, gap in ((f, 0.020), (shape(g.crew, g.crew_r), -0.022), (shape(g.shield, g.shield_r), -0.022)):
-            out.take(skin_dots(b, o, s, gap, 0.048))
+            out.take(skin_dots(b, o, s, gap, 0.048, taken=heads))
         x, z, a = (float(v) for v in g.joint)                                                 # the frame is made in pieces: the joint between windshield and side window runs up the middle of the post
         z0, z1 = (float(v) for v in g.joint_z)
         t = np.linspace(z0, z1, 40)

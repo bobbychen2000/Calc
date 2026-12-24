@@ -111,15 +111,17 @@ FAIRING = sides((FAIR_X - FAIR_HALF, FAIR_TOP, 80.0), (FAIR_X, FAIR_TOP, 0.0), (
 # ---- fins and stabiliser: all three have their root at one joint; both fins are 0.50 m deep there
 JOINT_X, JOINT_Z, ROOT = 8.250, 1.940, 0.500
 TIP_Z = JOINT_Z + 1.080                                                # level tip
+FIN_Y = 0.190                                                          # both fins and the root of the stabiliser, from the middle
 STAB_ROOT = 0.22 * 90 * IN                                             # a share of the printed 90 in
 
 # ---- FITTINGS, simple rules of our own [inf]: the struts stand 0.70 m ahead of and behind the printed rotor centre at the hull, their feet 15 mm further forward; the skids lie flat from 0.60 m ahead of the front foot
-#      to 0.05 m behind the rear one; beacon, fuel caps and tail rotor hang on the rotor axes and the joint of the fins, the position lamps on the keel line, the landing lamps on their nose plate
+#      to 0.05 m behind the rear one; beacon, fuel caps and tail rotor hang on the rotor axes and the joint of the fins, the position lamps on the keel line; the landing lamps lie midway between the slanting sides of their nose plate (at its mid-height
+#      their rims would run into its upper edge)
 NOSE_Z = round(0.48 * ROOF, 3)                                         # height of the nose tip: a share of the printed roof height
 KEEL = profile((0.0, NOSE_Z, 1.000, 0.414, 3.15, 2.0), [(1.800, 0.455, 3.0, 0.80), (3.500, 0.630, 14.5, 0.22)], END)
 STRUT_F, STRUT_R = HUB_X - 0.700, HUB_X + 0.700                        # x of the struts at the hull
 FOOT_F, FOOT_R = STRUT_F - 0.015, STRUT_R - 0.015                      # and on the skids
-PLATE_TOP, PLATE_LOW = 0.925, 0.715                                    # nose plate of the landing lamps
+PLATE_A, PLATE_B, LAMP_Y = (0.090, 0.870, -50.5), (0.110, 0.765, 65.0), 0.060      # nose plate: its slanting sides (y, z, deg); the lamps stand 60 mm from the middle
 NAV_X, WHIP_X = 1.185, 3.660                                           # position lamps, front whip
 
 
@@ -127,6 +129,13 @@ def height(line, x):
     """v of a control line ((x, v), ...) at x, straight between two of its points."""
     a, b = next(q for q in zip(line[:-1], line[1:]) if q[0][0] <= x <= q[1][0])
     return round(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]), 4)
+
+
+def midway(a, b, y):
+    """Height at which a point at y is as far from the straight line a below as from the line b above; lines (y, z, deg) seen from between them."""
+    (ya, za, da), (yb, zb, db) = a, b
+    ca, sa, cb, sb = (f(math.radians(d)) for d in (da, db) for f in (math.cos, math.sin))
+    return round((ca * za + sa * (y - ya) + cb * zb + sb * (y - yb)) / (ca + cb), 3)
 
 
 P = TypeParams(
@@ -170,13 +179,13 @@ P = TypeParams(
         crown=L(spindle(CONE_NOSE, 0.25, 1.655, 1.9, 1.7, CONE_TOP, CONE_END)),
         keel=L(spindle(CONE_NOSE, 0.40, 1.655, 1.35, 1.35, CONE_LOW, CONE_END)),
         half=L(spindle(CONE_NOSE, 0.50, 0.000, 1.0, 2.05, CONE_SIDE, CONE_END, bump=(3.350, 0.350, 0.022))),
-        frames=Q((3.600, 4.200, 4.900, 5.600, 6.250, 6.800, 7.400)), y_fin=P_(0.190), t_fin=P_(0.055),
+        frames=Q((3.600, 4.200, 4.900, 5.600, 6.250, 6.800, 7.400)), y_fin=P_(FIN_Y), t_fin=P_(0.055),
         upper=D(sides((JOINT_X - 0.5 * ROOT, JOINT_Z, 70.0), (JOINT_X, TIP_Z, 0.0), (JOINT_X + 0.5 * ROOT, JOINT_Z, 83.0), (JOINT_X, JOINT_Z, 0.0))), lower=D(sides((JOINT_X - 0.5 * ROOT, JOINT_Z, -63.0), (JOINT_X, JOINT_Z, 0.0), (JOINT_X + 0.5 * ROOT, JOINT_Z, -81.0), (8.400, 1.320, -9.0))), fin_tip=P_(0.020),
         # stabiliser on the starboard side of the fin joint: (y, x_le, chord); its tip follows from the printed 90 in between it and the outside of the port skid
-        # (leading and trailing edge are straight: (x, y, degrees behind the span line), root at y = 0.180, its middle at the joint of the fins)
-        stab=D(sweep((JOINT_X - 0.5 * STAB_ROOT, 0.180, 5.0), (JOINT_X + 0.5 * STAB_ROOT, 0.180, -9.5), 0.180, 45 * IN)), stab_print=V(90 * IN, "obs", "tail_width"), stab_z=P_(JOINT_Z), stab_t=P_(0.09),
+        # (leading and trailing edge are straight: (x, y, degrees behind the span line), root in the fins, its middle at their joint)
+        stab=D(sweep((JOINT_X - 0.5 * STAB_ROOT, FIN_Y, 5.0), (JOINT_X + 0.5 * STAB_ROOT, FIN_Y, -9.5), FIN_Y, 45 * IN)), stab_print=V(90 * IN, "obs", "tail_width"), stab_z=P_(JOINT_Z), stab_t=P_(0.09),
         guard=D(bends((6.930, 1.735, -52.0), (7.250, 1.390, -30.0), (7.700, 1.290, 1.2), (8.500, 1.315, 8.0), start=6.930, end=8.955)), guard_r=P_(0.0152), guard_bend=P_(0.45), guard_y=Q((0.0, 0.020, 0.045, 0.140, 0.0)), guard_band=P_(0.135), skid=D(bends((8.500, 1.250, -45.0), (8.630, 1.155, -25.0), (8.750, 1.125, 0.0), start=8.455, end=8.775))),
-    lamps=dict(landing=Q((0.060, 0.5 * (PLATE_TOP + PLATE_LOW), 0.052)), plate=D(mirrored(bends((0.0, PLATE_TOP, 0.0), (0.090, 0.870, -50.5), (0.110, 0.765, 65.0), (0.0, PLATE_LOW, 0.0), start=0.0, end=0.0))),
+    lamps=dict(landing=Q((LAMP_Y, midway(PLATE_B, PLATE_A, LAMP_Y), 0.052)), plate=D(mirrored(bends((0.0, 0.925, 0.0), PLATE_A, PLATE_B, (0.0, 0.715, 0.0), start=0.0, end=0.0))),
         notch=D(mirrored(bends((0.0, 0.950, 0.0), (0.060, 0.920, -52.5), (0.0, 0.895, 0.0), (0.045, 0.905, -45.0), (0.0, 0.910, 0.0), start=0.0, end=0.0))), nav=Q((NAV_X, height(KEEL, NAV_X) + 0.250)), tail=Q((8.500, 1.920)), beacon=P_(TAIL_X - 1.400)),
     interior=dict(
         floor=P_(0.560), front=Q((0.735, 0.300)), rear=Q((1.560, 0.285)), seat=Q((0.490, 0.520, 0.250)), console=Q((0.330, 0.740, 0.150)), pod=Q((0.565, -0.030, 1.150, 0.440, 0.260)), pedestal=Q((0.250, 0.160)), cyclic=Q((0.700, 0.520)), belts=Q(((1.598, 1.480), (2.165, 1.500))), wall=P_(2.200), roof=P_(0.022)),

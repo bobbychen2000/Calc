@@ -756,7 +756,7 @@ class Wing:
           range   (-up, +down) deg; rudder (-port, +starboard)
           gap     end clearance (m) or a pair (inner, outer end); slot = clearance of nose and cove (m)
           horn    dict(s=..., x=...[, slant=metres]) balance horn: outboard of span s the surface starts at chord share x; slant: its inner edge lies so much further outboard at the front than at
-                  the hinge (the Z of a Cessna's rudder)
+                  the hinge (the Z of a Cessna's rudder);  lid=True: with a tip that is cut by the horn's slot, both walls of the slot are closed where they go past its joint (_ledge)
           inner   (span at the trailing edge, metres) chamfered inner end: at the hinge the surface begins at y0, keeps that for so many metres behind the hinge line and runs from there straight out to
                   the given span at the trailing edge (elevators beside a rudder); the fixed surface ends at the hinge all the way to the root (root_open)
           root_open   the cut-out goes on from y0 to the first station, though the surface begins at y0 (a rudder over its foot): nothing fixed is left behind the hinge line there
@@ -1288,6 +1288,23 @@ class Wing:
         m = grid_surface(np.stack([a, 0.5 * (a + b), b], 1))
         return m if m.N[:, 0].mean() * hint > 0 else m.flipped()
 
+    def _ledge(self, x, fore, up=0.004):
+        """The two walls of a horn's slot go `up` metres past the joint of the tip.  The end wall of the tip's half stands square to the fuselage, the slot's wall at one chord share: with sweep or incidence
+        it stands up to 3 mm off that end wall and its back shows through the slit.  A lid and two cheeks make a solid ledge of what is past the joint.
+        x = chord share of the wall (number or function of the span); fore: the body lies ahead of the wall (the fixed half), else behind it (the horn).  -> Mesh"""
+        s1, d = self.pf.s1, 1.0 if fore else -1.0
+        x = x if callable(x) else (lambda s, v=float(x): v)
+        lo, hi = (A([self.surf.P(A([[s, sg * np.sqrt(float(x(s)))]]))[0] for s in (s1, s1 + up)]) for sg in (-1.0, 1.0))
+        e = unit((hi[0] - lo[0])[None])[0]
+        lo, hi = lo + 4e-4 * e, hi - 4e-4 * e                                                  # just inside the two skins
+        edge = 0.5 * float(lo[0, 0] + hi[0, 0])                                              # where the tip's half ends (Wing._add_tip)
+        far = d * (min(d * edge, float((d * A([lo, hi])[:, :, 0]).min())) - 0.001)            # 1 mm inside the body, behind everything that shows
+        back = lambda q: A([far, q[1], q[2]])
+        ends = [e * -1.0, e]
+        out = [planar_cap(A([lo[1], hi[1], back(hi[1]), back(lo[1])]), self.e_span)]
+        out += [planar_cap(A([q[0], q[1], back(q[1]), back(q[0])]), n) for q, n in zip((lo, hi), ends)]
+        return Mesh.merge(out)
+
     def _end(self, s, x0, x1, sgn, surf=None, n=14):
         """Flat section face at span s between chord shares x0 and x1, its edges on the skins of `surf`."""
         S, w = surf or self.surf, np.sqrt(np.linspace(x0, x1, grid_count(n, 7)))
@@ -1354,6 +1371,8 @@ class Wing:
             if horn:
                 xn = float(horn["x"])
                 ribs.append(self._face(self._spans(ye, y1 + (0.004 if m["tip"] else 0.0), 0.12), xn, 1.0))         # 4 mm into the tip: no slit where the tip's own wall begins
+                if m["tip"] and horn.get("lid"):
+                    ribs.append(self._ledge(xn, True))
                 af = self.pf.airfoil(ye)
                 xl, xu = np.linspace(xn, float(m["lo"](ye)), 14), np.linspace(float(m["up"](ye)), xn, 14)
                 P = np.vstack([np.stack([xl, af.lower(xl)], 1), fn(self._section(ye))[1:-1], np.stack([xu, af.upper(xu)], 1)])          # back to the cove, in which the nose beside the horn goes on
@@ -1488,6 +1507,8 @@ class Wing:
             for up in (True, False):
                 p.add(self.patch(s, fh, 1.0, up, xs=h_in[h_in > float(np.max(fh(s))) + 1e-3]), mat)
             p.add(self._face(self._spans(yh, yb + (0.004 if tip else 0.0), 0.10), fh, -1.0), mat)
+            if tip and horn.get("lid"):
+                p.add(self._ledge(fh, False), mat)
             x, af = np.linspace(float(fh(yh)), max(float(fu(yh)), float(fl_(yh))), 14), self.pf.airfoil(yh)
             p.add(planar_cap(self._pt(yh, np.vstack([np.stack([x, af.lower(x)], 1), np.stack([x, af.upper(x)], 1)[::-1]])), -self.e_span), mat)
             if not tip:

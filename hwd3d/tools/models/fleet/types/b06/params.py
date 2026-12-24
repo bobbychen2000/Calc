@@ -108,6 +108,7 @@ def cone(lead, v1, p, q):
 GRIP = (BELT[0], BELT[1] - 0.130, BELT[2])                             # the door handles lie on one line 0.13 m under the belt line, 0.15 m ahead of the rear edge of their door
 handle = lambda edge: meet((edge[0] - 0.150, edge[1], edge[2]), GRIP)
 hinge = lambda edge, z: (on(edge, z) + 0.023, z)                       # the hinges sit 23 mm behind the front edge of their door
+SCREEN_TOP = 1.450                                                     # rear end of the windshield in plan; the whip antenna stands 45 mm behind it, its foot clear of the frame
 SKID, CROSS, TUBE = 3.7 * FT, (6.0 * FT, 10.5 * FT), 0.035             # printed: tip of the skids behind the nose, cross tubes; radius of the skid tube
 SKID_FLAT = (SKID + 0.200, CROSS[1] + 0.300)                           # flat from 0.20 m behind the tip (its round end, four fifths of the tube's radius, counted in) to 0.30 m behind the rear cross tube
 
@@ -123,7 +124,7 @@ P = TypeParams(
         n_bot=L([(0.0, 2.0), (0.30, 2.30), (0.70, 3.00), (1.20, 3.90), (3.30, 4.20), (4.20, 3.40), (JOINT, 2.50)], "section"),
         creases={"crown": L((WS,))}, ends=("tip", "open")),
     glazing=dict(
-        sill=D(bends((WS, FOOT, -17.5), start=0.2, end=1.4)), post=D(bends(SHIELD, start=("z", 0.7), end=("z", 1.9))), top=P_(1.450), mid_post=P_(0.018), corner=D((0.030, 0.060, 0.050)), frame=P_(0.010), strip=P_(0.018),
+        sill=D(bends((WS, FOOT, -17.5), start=0.2, end=1.4)), post=D(bends(SHIELD, start=("z", 0.7), end=("z", 1.9))), top=P_(SCREEN_TOP), mid_post=P_(0.018), corner=D((0.030, 0.060, 0.050)), frame=P_(0.010), strip=P_(0.018),
         chin_top=D(bends((0.0, NOSE, -6.0), start=-0.2, end=1.2)), chin_rear=D(bends((0.800, 0.600, 180.0 - SHIELD[2]), start=("z", 0.3), end=("z", 0.9))), chin_mid=P_(0.140), chin_r=D((0.050, 0.035)),
         roof=D(sides((1.820, 0.320, 10.0), (2.090, 0.420, 80.0), (1.840, 0.455, 1.0), (1.565, 0.350, 75.0))), roof_r=P_(0.050),
         front=D(FRONT_PANE), front_r=D((0.050, 0.100, 0.060, 0.060, 0.060)), front_bar=P_(1.245), rear=D(REAR_PANE), rear_r=P_(0.060), rear_bar=P_(1.195), bar=P_(0.012)),
@@ -161,7 +162,7 @@ P = TypeParams(
         stinger=D(bends((9.100, 0.545, -12.0), (9.360, 1.6 * FT + 0.012, 0.0), (9.420, 1.6 * FT + 0.012, 25.0), start=9.000, end=9.500)), stinger_r=P_(0.0110)),
     lamps=dict(landing=Q((0.0, 0.660, 0.075, 0.050)), beacon=Q((9.215, FIN_TOP + 0.010)), tail=Q((CONE[3], CONE_END))),
     interior=dict(floor=P_(0.545), front=Q((1.090, 0.320)), bench=Q((2.080, 0.640, 1.180)), seat=Q((0.480, 0.520, 0.290)), panel=Q((0.960, 1.175, 0.560, 0.400)), pedestal=Q((0.620, 0.940, 0.130)), column=Q((1.830, 0.115, 0.130)), wall=P_(2.960), roof=P_(0.021)),
-    details=dict(rivet_pitch=P_(0.0254, "rivets"), rivet_head=P_(0.0028, "rivets"), rows=Q((3.065, 4.300)), pitot=Q((0.250, NOSE - 0.040)), whip=Q((1.480, 0.300)), belly=Q((5.700, 0.300)), strut_fairing=P_(0.030)),
+    details=dict(rivet_pitch=P_(0.0254, "rivets"), rivet_head=P_(0.0028, "rivets"), rows=Q((3.065, 4.300)), pitot=Q((0.250, NOSE - 0.040)), whip=Q((SCREEN_TOP + 0.045, 0.300)), belly=Q((5.700, 0.300)), strut_fairing=P_(0.030)),
     livery=dict(exclude=["split:Poppy", "wave:Poppy"]),
     materials=dict(glass_far=((0.046, 0.050, 0.060), 0.0, 0.08), leather=((0.80, 0.77, 0.71), 0.0, 0.60, dict(specular=0.8)), leather_dark=((0.20, 0.193, 0.185), 0.0, 0.60, dict(specular=0.8)), harness=((0.40, 0.385, 0.345), 0.0, 0.80, dict(specular=0.5)), lining=((0.80, 0.785, 0.75), 0.0, 0.75),
         composite=((0.080, 0.077, 0.072), 0.0, 0.80, dict(specular=0.4)), exhaust=((0.055, 0.046, 0.040), 0.50, 0.70), carpet=((0.050, 0.052, 0.058), 0.0, 0.95), glass_windshield=((0.018, 0.020, 0.022, 0.30), 0.0, 0.02), glass_cabin=((0.016, 0.026, 0.040, 0.46), 0.0, 0.02)),

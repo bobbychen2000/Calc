@@ -125,7 +125,7 @@ float sampleCascade(sampler2DShadow s, mat4 M, vec3 wp, vec3 N, float bias){
   g *= min(1.0, 20.0 * length(rz) / length(rx) / max(length(g), 1e-9));
   int n = k < 2.6 ? 3 : 4; float h = 0.5 * float(n - 1), m = 0.0, all = n == 3 ? 9.0 : 12.0;
   for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) { if (n == 4 && (i == 0 || i == 3) && (j == 0 || j == 3)) continue; m += shTap(s, c, g, (vec2(i, j) - h) * 1.9 / uShadowRes); }
-  if (m < 0.001) return 0.0; if (m > all - 0.001) return 1.0;
+  if (m > all - 0.001) return 1.0;
   float sum = 0.0; for (int j = 0; j < 16; j++) { float a = float(j) * 2.39996, q = (float(j) + 0.5) / 16.0; sum += shTap(s, c, g, vec2(cos(a), sin(a)) * (sqrt(q) * r)) * (1.0 - 0.75 * q); }
   return sum / 10.0;   // (16 x (1 - 0.75 / 2))
 }

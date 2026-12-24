@@ -2325,6 +2325,44 @@ slow move: the running dots are gone, up close the rows look as before.
 
 **New checks** (`test_models.mjs`): every bias is a length, the shadow begins at most 2 cm above the foot, rounded hulls of 10 to 48 flat pieces do not shade themselves (numerical model with the shader's numbers); two rear lights are seen from behind and not from ahead.
 
+**Independent check** (2026-12-24, against the state before the repairs): good. No striped self-shadow at suns of 60 to 3 degrees on aircraft, hangars, tower or ground, tyres and skids stand on their shadows, cabins as before, rivet rows come in without specks. Two small remarks were cured with what the reader had tried:
+the lookup no longer answers "full shadow" from its first 12 samples (single dark dots in thin strips of low sun beside hangars), and stand-in aircraft give the shadow lookup the normal of the flat piece (faint bands on the upper side of the wing). Left: a line of 1 to 2 dark pixels along the foot of sunlit walls, which reads as contact.
+
 **Open.** Cabins still let in sun that a roof would stop within about half a metre; true shadows in there need a new balance of the light behind the panes. Where an aircraft changes from its second level of detail to the
 third (0.08 m a pixel: a C172 at 170 m with a lens of 20 degrees and 720 lines), its panes, some 8 x 4 pixels each, show the dots of the 4 x 4 pattern: one level has clear panes with the ramp behind them, the other opaque dark ones. Between the first two levels nothing of the kind is seen. No small cure: it
 needs far panes that match the clear ones (a value per type, `materials.glass_far`) or another way of fading for glass and what stands behind it.
+
+### 16.12 Helicopter rotors (2026-12-24): R-101, R-102
+
+**The fault.** The running main rotor of the R44 and the Bell 206B was gone from level with the hub up to 30 degrees above it, and it cast no shadow. Two causes, in `js/aircraft/fleet.js`:
+
+- **Both sides of the blades were mixed to one colour.** The 206B's blades are black above and white below, the R44's have white and yellow bands above and are black below. The mean of each is a grey as bright as sunlit pavement: some 4 percent of it over the ramp cannot be seen. This was the
+  larger part from 10 degrees up.
+- **Only the chord counted**, as if a blade had no thickness, on a disc without thickness. Seen flat from the side there was nothing left to see, where a real blade shows 40 to 50 mm of leading or trailing edge, mostly in shade.
+
+**The repair.** What the blades hide is measured on the blades (`rotorGeo`): for 64 rings and 128 directions around a blade's section, how wide the section looks from there, which part of it is upper and which lower side, their colours and the way they face. A ray through the disc loses the share
+
+    width seen from there / (way from blade to blade at this radius x what the disc itself shows of its area from there)
+
+Straight from above that is chord over circumference per blade: 5.0 percent of the ring at 0.32 of the radius and 2.7 percent at 0.63 on the R44 (chord 254 mm, measured 253). At 10 degrees the thickness adds up to as much again on the side where the blade's nose faces the eye, and the pitch of the blade
+opens it on the other side: there one looks on its back. Level with the hub nearly all of it is thickness. The disc is a cone (3 and 2.5 degrees); its near and far half are moved apart by one thickness, so that it is never thinner than a blade.
+
+**In time.** Each blade sweeps a sector during 1/60 s, 41 degrees at 408 rpm, softened at its edges, as before. New: 30 percent of the light at most (27 at flight speed) is spread evenly over the disc, for what the eye keeps of the 1/15 s before [inf]. So a frame shows a faint disc with two soft streaks. The sum over
+the disc is the same as without it.
+
+**Checked against the blades themselves.** The solid blades were drawn at 24 angles within the 1/60 s, and at 64 to 96 angles over half a turn, and averaged in linear light before the tone curve. R44, day, 16 m, change of the light per column of pixels beside the hub, half-turn mean of the real blades / the new disc without its
+sectors / the old one: level, dark side 0.5 to 3.1 / 0.5 to 2.4 / 0 to 0.1; level, bright side 0.6 / 0.45 / 0 (wrong sign); 10 degrees above, bright side 3.8 to 0.6 / 3.8 to 0.6 / 0 to 1.2. Close to the hub, level, a fifth is still missing.
+
+**The shadow.** The same share, taken along the sun, is taken from the sunlight on the ground (`acrotsh`): 3 to 5 percent as a mean, about 10 in the two streaks, less where the sky lights the ground too. It is what the averaged pictures of the real blades show; on bare pavement one sees the streaks, the even part only
+if one looks for it. It lies on the ground alone, not on the aircraft or on other aircraft (not visible there), takes the ground as level from the aircraft on, and fades where a pixel is 0.08 to 0.16 m or the sun carries it 25 to 40 m away. The tail rotor has none.
+
+**The tail rotor** (R-101) turned solid blades into a blur when the main rotor passed 8 to 11 rad/s. It turns about six times as fast, so at a slow start sharp blades jumped by 31 degrees and more from frame to frame. Now each rotor asks its own speed: the tail rotor's blades go at 1.3 to 1.9 rad/s of the main rotor
+(R44), a quarter of a second after the start, and come back when the main rotor is that slow again. The steel leading edge of the 206B's tail blades stood sharp in their blur, at every speed: a piece that reaches
+out to the tips belongs to the blades now, whatever it is made of.
+
+**Propellers and fans of aeroplanes were left as they are.** The same two faults are in their disc (`turningDisc`, `DISC_FS`): the PC-12's tips are white in front and black behind and make a grey ring from both sides, and seen exactly from the side the disc is a line. Its blades are pitched and wide (22 percent of the ring near
+the hub), so the disc never gets lost as the rotor's did. The two films wear it.
+
+**Cost.** Twenty running helicopters in view, 1280 x 720 in software, old and new drawn in turn: 3 percent more time per frame with R44s, none with 206Bs, within the scatter of the measurement; no graphics chip was measured. One texture of 128 x 64 x 3 a rotor, one draw more for each main rotor with a shadow; measuring the blades takes some 60 ms of processor time when a type loads.
+
+**New checks** (`test_models.mjs`): blades of a known section, seen from 128 directions, hide what they should within 1 percent and show the right side; every rotor blurs by its own speed.

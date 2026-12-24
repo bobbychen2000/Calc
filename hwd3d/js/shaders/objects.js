@@ -43,7 +43,7 @@ float gridLine(float x, float period, float w){ float f = abs(fract(x / period +
 void main(){
   if (uAlpha < 0.999 && uAlpha >= 0.0 && bayer4(gl_FragCoord.xy) > uAlpha) discard;
   vec3 wp = vWP; vec3 V = uCamPos - wp; float dist = length(V); V /= dist;
-  vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N; vec3 Ns = N;   // Ns: the surface's own, for the shadow map (ribs and leaves turn N below)
+  vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N; vec3 Ns = normalize(cross(dFdx(vWP - uCamPos), dFdy(vWP - uCamPos))); if (dot(Ns, V) < 0.0) Ns = -Ns;   // Ns: the surface's own, for the shadow map (ribs and leaves turn N below)
   vec3 albedo = vCol.rgb; float rough = vExt.x, metal = vExt.y; int mat = int(vExt.z + 0.5); float emis = vExt.w;
   vec3 LN = normalize(vLN);
   // wall param: u along wall, v = height
