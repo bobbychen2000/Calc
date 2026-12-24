@@ -189,7 +189,10 @@ def make_wing(P, ctx, b):
     W.tip("round", length=0.012)
     y0, y1, u0, l0, u1, l1 = (float(v) for v in q.tip_lens)
     a, c, r = (float(v) for v in q.tip_lamps)
-    W.take(S22.two_sided(W.lamp_bay(y0, y1, (u0, u1), (l0, l1), lamps=[(a, "landR", "white", r, "fwd"), (c, None, "white", r, "fwd")], r=0.022)))
+    bay = S22.two_sided(W.lamp_bay(y0, y1, (u0, u1), (l0, l1), lamps=[(a, "landR", "white", r, "fwd"), (c, None, "white", r, "fwd")], r=0.022))
+    ctx.bay = Bag([(m, mt) for m, mt in bay.meshes if mt != "lens"])                               # what stands behind the window goes into `details`: L2 draws the window opaque
+    bay.meshes[:] = [(m, mt) for m, mt in bay.meshes if mt == "lens"]
+    W.take(bay)
     W.root_fairing([tuple(v) for v in q.root], [tuple(v) for v in q.root_height], tail=float(q.root_tail))
     W.boots(*(float(v) for v in P.details.air), material="vent_dark", r=0.006)                     # cabin air inlet
     laps = tuple(float(v) for v in q.laps)
@@ -295,7 +298,7 @@ def make_tail(P, ctx, b):
         for sg in (1, -1):
             F.take(Bag([(ridge(F.surf, np.stack([np.full(n, z), sg * np.sqrt(np.linspace(xa, xb, n))], 1), float(q.bead[2]), float(q.bead[1])), "livery_side")]))
     # ---- stabilator: one piece with a notch round the tail cone, a smooth plan-view curve at an even distance from it, closed by a wall that follows the curve
-    gap, xe = float(q.stab_gap), b.x1 + 0.024
+    gap, xe = float(q.stab_gap), b.x1 + 0.010              # (22 mm of skin stay between the notch and the slot of the tab)
     xs = np.linspace(6.10, b.x1 - 0.070, 24)
     a = np.linspace(0, np.pi / 2, 40)[1:]
     y_ = float(b.half_w(xs[-1:])[0]) + gap
@@ -497,7 +500,7 @@ def make_details(P, ctx, b, W, F, H, parts):
     for y in w.fences:
         p, n = W.on_chord(float(y), 0.018)
         up.take(Bag([(details.fin_plate(p - 0.004 * n, n, (1.0, 0, 0), hg, ln, taper=0.45, sweep=0.0, t=0.045), "livery_plan")]))
-    big.take(pair(up))
+    big.take(pair(up.take(ctx.bay)))
     p, n = W._pn(A([float(q.vane[0])]), A([-0.10]))
     fit.take(details.stall_tab(p[0], n[0], w=0.03).mirrored())
     p, n = W.on_skin(*q.pitot, upper=False)
