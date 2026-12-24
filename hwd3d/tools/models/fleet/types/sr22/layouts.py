@@ -1,6 +1,6 @@
 """Livery layouts of the SR22 (G5 on): pure data in the form of lib/livery.py.
 Own designs of this project [inf: design values, drawn on outlines, judged on the model]; no factory scheme, operator livery, lettering or number.
-Points are inches in LEVEL axes, FS as printed (datum 100 in ahead of the firewall), positive aft; WL as drawn (propeller axis = WL 100; the unloaded ground line is at WL 49.9);
+Points are inches in LEVEL axes, FS as printed (datum 100 in ahead of the firewall), positive aft; WL as the maker counts (propeller axis = WL 100);
 X0, Z0 (m) shift them to the builder's own datum.  Meant for: fuselage, fin, wheel fairings and the fairings of the main legs in livery_side, wings, tailplane and struts in livery_plan, spinner in slot_accent.
 Looked at on the model in every palette of the class (build.py --liveries).
 Where two colours meet, the ribbon is painted first and the next colour laps over it: bands that only touch would let a hairline of the base colour through."""
