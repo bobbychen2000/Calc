@@ -1,6 +1,10 @@
 # Phase 3, package ART: the app as a page inside Claude
 
-State 2026-12-22: `tools/live/build_artifact.mjs` writes the page (244 files, 16.61 MB, one publish), `jobs/artifact.mjs` checks it. Everything
+State 2026-12-24 (version 4): `tools/live/build_artifact.mjs` writes the page (315 files, 21.68 MB), `jobs/artifact.mjs` checks it. New since version 3: the aircraft, city, lamps, ground and apron of the film, moving flaps (`highlift/*.wasm`) and the
+close paint of the China Eastern 777 (`liveries/CES/b77w-skin.webp`); both are asked for on the high and ultra tiers only, so phones do not load them. Not in the page: the newer aircraft files `*-r2`.
+
+**Publishing an update.** One call takes 256 files at most, so a whole build needs two; an update needs only the files whose sha256 differs from the live version's list, and names those that are gone (24 December: 108 sent, 7
+removed, one call). `index.html` belongs into the last call. The page declares `{ui: {claims: "all"}}`; a publish without a declaration keeps it. Everything
 below was tested in an emulator of the viewer and in a test host of our own, both Chromium with software graphics. Every aircraft is simulated and labelled **inferred** (`src: 'inf'`).
 
 The page is the app of app.md in snapshot mode: it opens at the recorded instant (20 Nov 2026, 12:15), plays, jumps and replays the five recorded days. No relay, no live mode, no
@@ -95,8 +99,11 @@ are from the build before.
 picture comparison), and after the last changes of the layout 45 of 45 (eight scenes); 1280 x 720, start, layout and picture comparison: 16 of 16 (253 of 860,160 pixels of the T2 view differ by more than 8 of
 255; 395 differ in the page by itself between two pictures 6 s apart). New in the job: About and legend name neither relay nor web fonts nor flights observed elsewhere.
 
-**Identity audit.** It has covered only the first build of 127 files. The page has more now: the painted liveries, the day files and texts made since, and changed modules have **not** been audited as a page.
-That has to be done where the local tables are, before the page is published. In those 127 files: no hit in the day files, plan inputs, routes, snapshot or page. The 64 are the same in files that have been public since the fork: 50 are registrations and flight numbers in the
+**24 December 2026, version 4 (315 files):** 1280 x 720 53 of 54 (the picture comparison missed its fixed limit by 9 of 860,160 pixels: people, cars and lamps move by themselves now; the limit is today what each of the two changes by itself in 6 s), iPhone 15
+50 of 50. The app itself on the same state: `jobs/traffic.mjs` checks 24 of 24, days 11 of 11, touch scene 29 of 29, `jobs/integration.mjs` all scenes clean, stand cameras and masts met on both tiers. Identity audit of all 315 files: 50 hits in 7 files, all known: the six of
+before and one chance match in the binary flap file of the A330.
+
+**Identity audit, older builds.** In the first 127 files: no hit in the day files, plan inputs, routes, snapshot or page. The 64 are the same in files that have been public since the fork: 50 are registrations and flight numbers in the
 captions of reference photos (`refs` in `data/brands.js` and `data/liveries/manifest.js`, which the program does not use), 5 stand elsewhere in the livery list, 7 are type names in `data/lookup.js` and comments in `js/live/lookup.js`, 2 are chance
 matches in the binary data of two models (their text headers: none). They say nothing about a flight at Hongqiao. Flagged for a look by eye because the tool cannot
 read them: the 9 models and 3 day files. 20 published flight numbers of Hong Kong and Taipei are allowed on their own dates.
