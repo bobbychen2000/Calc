@@ -4,7 +4,7 @@ firewall), y + starboard, z = water line (WL 100 = propeller axis).  Evidence: f
 How the tables tagged inf came about (facts.json `lines`, `drawn`, `wing_plan`, `place`):
   lines   the body's control lines are cubics through a few design nodes (station, height on a 5 mm lattice, slope in half degrees; lib/params.py fair()), chosen so that the curve lies on the maker's
           side and plan view; no point of them is a reading
-  drawn   straight sides (x on a 50 mm step, z on a 5 mm step, slope in half degrees), corner radii, quarter ellipses, one arc (lib/params.py sides, ramp).  A first version was fitted to the side view,
+  drawn   straight sides (x on a 50 mm step, z on a 5 mm step, slope in half degrees), corner radii, quarter ellipses, one arc (lib/params.py sides, ramp).  A first version was fitted to the side and plan view,
           then every side was set on these steps; exceptions and distances: FACTS.md section 8
   wing    the leading edge runs through the printed leading edge of the mean chord; the printed area over the printed span is the chord half way out; sweeps in half degrees, a step of 30 mm at the cuff
   place   fittings and control surfaces: estimated from the views and pictures, on round values

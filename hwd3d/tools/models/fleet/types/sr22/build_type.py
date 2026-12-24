@@ -473,7 +473,7 @@ def dorsal_grown(b, F, line, thin, foot, into):
         u, k = np.clip((x - x0) / long_, 0, None), long_ / (into * c)
         v = np.where(u < 1, np.clip(u, 1e-9, 1) ** k, 1 + (u - 1) * k)
         t = share(np.stack([np.clip(z, zt_[0], zt_[-1]), np.sqrt(np.clip(into * v, 0, 1))], -1)) * c
-        tuck = 0.0004 * smooth01((k - 1.0) / 0.04) - 0.0020 * (1 - smooth01((k - 1.0) / 0.04)) - 0.0024 * smooth01((u - 0.95) / 0.05)
+        tuck = 0.0010 * smooth01((k - 1.0) / 0.06) - 0.0020 * (1 - smooth01((k - 1.0) / 0.06))                  # a millimetre outside the fin up to its border: two skins that cross at a flat angle show a ragged line
         return np.maximum(t + tuck * smooth01(u / 0.05), 0.0), u
 
     def fn(uv):
@@ -516,8 +516,19 @@ def dorsal_grown(b, F, line, thin, foot, into):
     g = lambda P_, uv: (0.985 - side(P_[:, 0], P_[:, 2])[1]) * into
     m = refine(S, m, [(g, 0.012)], levels=4)
     _, m = cut(S, m, g)
-    near = np.minimum((1 - np.abs(m.UV[:, 1])) / 0.12, (0.985 - side(m.V[:, 0], m.V[:, 2])[1]) / 0.12)
-    p = new_part("dorsal").add(evened(m, 0.060, smooth01(np.clip(near, 0, 1))), "livery_side")             # its borders keep the directions of the hull and of the fin
+    x, z, u = m.V[:, 0], m.V[:, 2], side(m.V[:, 0], m.V[:, 2])[1]
+    xl, d = le(z), into * chord(z)
+    k = (xl + d - np.minimum(np.interp(z, zs, front), xl)) / d
+    m = evened(m, 0.060, smooth01(np.clip(np.minimum.reduce([(1 - np.abs(m.UV[:, 1])) / 0.12, (0.90 - u) / 0.40, (k - 1.1) / 0.4]), 0, 1)))
+
+    def fin_y(x, z):
+        return share(np.stack([np.clip(z, zt_[0], zt_[-1]), np.sqrt(np.clip((x - le(z)) / chord(z), 0, 1))], -1)) * chord(z)
+    e = 1e-3                                                                                       # towards its border it takes the directions of the fin's own skin: the light runs through
+    flat = unit(np.stack([-(fin_y(x + e, z) - fin_y(x - e, z)) / (2 * e), np.ones(len(x)), -(fin_y(x, z + e) - fin_y(x, z - e)) / (2 * e)], 1)) * np.stack([np.ones(len(x)), np.sign(m.V[:, 1]), np.ones(len(x))], 1)
+    u0 = 1 - 0.7 / k
+    w = smooth01(np.clip((u - u0) / (0.9 - u0), 0, 1)) * smooth01(np.clip((x - xl) / (0.10 * d) - 0.2, 0, 1)) * (np.abs(m.V[:, 1]) > 0.002)
+    w = np.where(np.sum(flat * m.N, 1) > 0.8, w, 0.0)[:, None]
+    p = new_part("dorsal").add(Mesh(m.V, m.F, unit((1 - w) * m.N + w * flat), m.UV), "livery_side")
     p.surf = S
     return p
 
