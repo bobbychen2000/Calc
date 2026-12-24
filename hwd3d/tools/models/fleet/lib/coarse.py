@@ -258,8 +258,9 @@ def far_parts(static, movers=()):
 # ------------------------------------------------------------------------------------------------ a leg for L2 and the shadow level
 # A leg with twin wheels is hundreds of small pieces, which no simplifier thins out (G-IV: 9,000 of the 14,000 triangles of its L2).  The packer (pack/levels.mjs) draws these shapes instead of the leg, its
 # wheels and its tyres in L2 and S0; doors and braces stay the real ones.  Polygons are widened to the area of the round shape.
-def mid_wheel(p_axle, R, W, r_rim, squat=0.0, n=8, material="gear_leg", hub="wheel"):
-    """Tyre (six strips round, n segments over the upper half, flat where it stands on z = 0) with a dished disc on both sides.  R = free radius (m).  -> Bag"""
+def mid_wheel(p_axle, R, W, r_rim, squat=0.0, n=8, material="gear_leg", hub="wheel", dish=True):
+    """Tyre (six strips round, n segments over the upper half, flat where it stands on z = 0) with a dished disc (dish=False: a flat one, two thirds of the triangles less) on both sides.
+    R = free radius (m).  -> Bag"""
     c, hw, h0 = A(p_axle, float), 0.5 * W, R - r_rim
     rm, fl = r_rim + 0.46 * h0, 0.006 + 0.075 * r_rim
     crown = lambda s: rm + (R - rm) * (1 - abs(s) ** 2.9) ** (1 / 2.35)               # (the section of gear.tyre)
@@ -283,6 +284,9 @@ def mid_wheel(p_axle, R, W, r_rim, squat=0.0, n=8, material="gear_leg", hub="whe
         N = -N
     out = Bag([(_grid(P, N), "tire")])
     for sg, edge in ((1.0, P[0]), (-1.0, P[-1])):
+        if not dish:
+            out.add(fan(edge, sg * Y), material)
+            continue
         inner = ring(sg * 0.55, 0.90 * r_rim)
         out.add(_grid(A([edge, inner]), np.broadcast_to(0.8 * sg * Y - 0.6 * er, (2,) + er.shape)), material).add(fan(inner, sg * Y), hub)
     return out

@@ -145,6 +145,25 @@ def to_crown(b, p, front=None):
     return np.vstack([b.on_top(float(p[0, 0]))[0], p, b.on_top(float(p[-1, 0]))[0]])
 
 
+def slots_on(b, x, z, side, n, size, pitch, lift=0.0010):
+    """n upright slots (size = height, width) behind one another on the side of the body b, middle at (x, z): thin strips that follow the round skin.  -> Bag"""
+    t = np.linspace(-1, 1, 11)
+    h = 0.5 * size[0] - 0.5 * size[1]
+    zz = np.concatenate([[-0.5 * size[0], -h - 0.35 * size[1]], h * t, [h + 0.35 * size[1], 0.5 * size[0]]])
+    ww = 0.5 * size[1] * np.concatenate([[0.08, 0.72], np.ones(len(t)), [0.72, 0.08]])
+    out = Bag()
+    for i in range(n):
+        P = []
+        for dz, w in zip(zz, ww):
+            row = []
+            for q in (-w, w):
+                p, k = b.on_side(x + (i - (n - 1) / 2) * pitch + q, z + dz, side)
+                row.append(p + lift * k)
+            P.append(row)
+        out.add(details.surface(np.array(P), False, (0, float(side), 0)), "vent_dark")
+    return out
+
+
 def skin_dots(b, o, side, gap, pitch, r=0.0042, front=None, lift=0.0004, taken=None):
     """Screw heads along skin_path(), `pitch` metres apart: flat discs that fade like the panel lines; front: as in to_crown(), of the outline itself.
     taken: list of the heads set before; one that comes nearer than 0.7 pitch to them is left out (two rows run side by side where the frame is narrow), the others are added.  -> Bag"""
@@ -1005,13 +1024,12 @@ def make_details(P, ctx, b, W, F, H, B, n, parts):
     big.take(details.beacon(A([x, 0.0, float(B.z_top(x)) - 0.004]), (0, 0, 1.0), "beaconTop", r=0.034, h=0.036, src="[inf] on the bullet"))
     big.take(details.beacon(*(v + 0.0 for v in b.on_belly(float(la.belly[0]))), "beaconBot", r=0.040, h=0.050, src="[inf] under the belly fairing"))
     p = W.pf.point(float(la.tip[0]), 1.0, 0.0)                                                 # the white rear lights: one at the trailing edge of each wing tip, none on the tail
-    lamp = details.nav_lamp(p - [0.022, 0, 0], (1.0, 0, 0), "tailR", r=0.020, h=0.030, src="[obs] seen at both wing tips")
+    lamp = details.nav_lamp(p - [0.014, 0, 0], (1.0, 0, 0), "tailR", r=0.012, h=0.020, src="[obs] seen at both wing tips")
     big.take(lamp, lamp.mirrored())
     # ---- tail cone: louvres, probes and hinge brackets of the fin
     x, z = (float(v) for v in q.louvre)
     for s in (1, -1):
-        p, nn = b.on_side(x, z, s)
-        fit.take(details.louvre(p, nn, along=(1.0, 0, 0), n_slots=9, size=(0.21, 0.010), pitch=0.020))
+        fit.take(slots_on(b, x, z, s, 9, (0.21, 0.010), 0.020))
     x, z = (float(v) for v in q.fin_probe)
     p, nn = F.on_skin(x, z, upper=True)
     g = Bag([(details.arm([p - 0.004 * nn, p + 0.13 * nn + [0.03, 0, 0]], [[0.040, 0.008], [0.026, 0.006]], fore=(-1.0, 0, 0), n=12), "livery_side"),
@@ -1063,7 +1081,7 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     flaps = [(f"flap_{{}}_{t}", far_fowler(W, f, float(lo))) for t, f, lo in (("in", W.inner, P.wing.lo_in), ("out", W.outer, P.wing.lo_out))]
     movers = [("gear_main_R", main), ("gear_main_L", main.mirrored()), ("gear_nose", nose)]
     for d in info["doors"]:
-        movers += [(d.id, far_door(d, True)), (d.id[:-1] + "L", far_door(d, True).mirrored())]
+        movers += [(d.id, far_door(d, "main" in d.id)), (d.id[:-1] + "L", far_door(d, "main" in d.id).mirrored())]
     movers += [(k.format("R"), g) for k, g in flaps] + [(k.format("L"), g.mirrored()) for k, g in flaps]
     return coarse.far_parts([body], movers)
 
@@ -1283,17 +1301,18 @@ def far_pylons(P, b):
     return [out, out.mirrored()]
 
 
-def far_door(door, middle=False):
-    """A door as built (shut) as one plate through its four corners; middle: the plate stands half way between them and the bulge of a door that follows a curved skin.  -> Bag"""
+def far_door(door, bend=False):
+    """A door as built (shut) as one plate through its four corners; bend: as two plates that meet where its skin leaves the straight line between its long edges most.  -> Bag"""
     V = door.meshes[0][0].V
     x, y = (V[:, 0].min(), V[:, 0].max()), (V[:, 1].min(), V[:, 1].max())
-    k = [int(np.argmin(np.sum((V[:, :2] - c) ** 2, 1))) for c in ((x[0], y[0]), (x[1], y[0]), (x[1], y[1]), (x[0], y[1]))]
-    c = V[k]
-    if middle:
-        n = unit(np.cross(c[2] - c[0], c[3] - c[1])[None])[0]
-        h = (V - c.mean(0)) @ n
-        c = c + 0.5 * (h.min() + h.max()) * n
-    return quad(c, 0.012)
+    near = lambda *c: V[int(np.argmin(np.sum((V[:, :2] - c) ** 2, 1)))]
+    c = A([near(x[0], y[0]), near(x[1], y[0]), near(x[1], y[1]), near(x[0], y[1])])
+    if not bend:
+        return quad(c, 0.012)
+    n = unit(np.cross(c[2] - c[0], c[3] - c[1])[None])[0]
+    y_ = float(V[int(np.argmax(np.abs((V - c.mean(0)) @ n))), 1])
+    m = A([near(x[0], y_), near(x[1], y_)])
+    return Bag().take(quad(A([c[0], c[1], m[1], m[0]]), 0.012), quad(A([m[0], m[1], c[2], c[3]]), 0.012))
 
 
 def far_plate(bag):

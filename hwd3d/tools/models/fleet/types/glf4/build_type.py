@@ -642,7 +642,7 @@ def plain_legs(P, T, ax, top, na):
     Y = A([0, 1.0, 0])
 
     def pair(p, twin, d, w, rim, n):
-        return [coarse.mid_wheel(p + sg * 0.5 * float(twin) * Y, 0.5 * float(d), float(w), 0.5 * float(rim), 0.5 * float(d) - p[2], n) for sg in (-1, 1)]
+        return [coarse.mid_wheel(p + sg * 0.5 * float(twin) * Y, 0.5 * float(d), float(w), 0.5 * float(rim), 0.5 * float(d) - p[2], n, dish=False) for sg in (-1, 1)]
 
     def links(p0, p1, reach, d, half):
         """The two scissor links as plates (gear.torque_links)."""
@@ -848,7 +848,7 @@ def make_far(P, ctx, b, W, F, H, B, n, panes, dorsal, info):
     w, h = (0.5 * float(v) for v in P.glazing.window)
     windows = [((x, P.glazing.cabin_z, w, h, np.sqrt(w * h)), s) for x in P.glazing.cabin_x for s in (1, -1)]
     body.take(J.far_hull(b, 14, 18), glazing.far_panes(b, J.flight_deck(panes), step=0.9), J.far_windows(b, windows), J.fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), 0.008), J.far_dorsal(dorsal, 4),
-              coarse.far_wing(F, ns=1, nw=5), J.fuller(coarse.far_wing(H, ns=1, nw=5), 0.008), J.far_hull(B, 5, 6), far_engines(P, n, (0.0, 0.60, 1.95, 3.98, 5.00), 8), *far_pylons(P, b))
+              coarse.far_wing(F, ns=1, nw=5), J.fuller(coarse.far_wing(H, ns=1, nw=5), 0.008), J.far_hull(B, 5, 6), far_engines(P, n, (0.0, 0.60, 1.95, 3.98, 4.97), 8), *far_pylons(P, b))
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]
     pair = lambda p, d, wd, n: Bag().take(*(J.far_wheel(p + [0, sg * 0.5 * float(d), 0], wd, n) for sg in (-1, 1)))

@@ -18,7 +18,7 @@ You work on "Hayward Live 3D" (${ROOT}; repo root /home/user/Calc, branch claude
 The bar is the owner's: the common Hayward types get detailed EXTERIOR models at the level of the PC-12 and SF50 (js/aircraft/models/*.glb; docs/phase3/*.jpg, docs/shared_parts/cockpit_before_after.jpg), "make sure aircraft modeling look sane", "common cool good looking liveries", "cockpit external view is also important", "be meticulous".
 HARD RULES
 - Only the types named in your job are yours: ${A.types.map(t => t.names).join(' and ')}. Touch no other type${A.others ? ' (' + A.others + ')' : ''}. NO SCOPE CREEP: finish what is on the list; a new find that is not needed for these types goes into your report under "later".
-- 4 CPUs, 15 GB: every build, pack, render, browser or long test goes through ${ROOT}/out/fleet/build/${SLOT} <command> (a fair queue${A.low ? ' that gives way to other work; one such step runs at a time' : ' of three slots'}), one step per call, one at a time per agent; --fast while iterating; nothing longer than 10 minutes in the foreground. Stop only processes you started, by pid.
+- 4 CPUs, 15 GB: every build, pack, render, browser or long test goes through ${ROOT}/out/fleet/build/${SLOT} <command> (a fair queue${A.low ? ' of its own for the two jets, one step at a time' : ' of three slots'}), one step per call, one at a time per agent; --fast while iterating; nothing longer than 10 minutes in the foreground. Stop only processes you started, by pid.
 - One shared tree: write only the files your job names plus scratch in out/fleet/build/<type>/ or out/fleet/build/pair_<you>/; re-read a file just before you edit it, small exact edits. Never change what another type builds: after an edit in tools/models/fleet/{lib,pack}/ build and pack _demo --fast, state it in the README change list, and say in your report which types must be packed again because of it. Do not touch sfo3d/, sha3d/, pc12/, tools/models/kernel/**.
 - No git command that changes anything; the main session commits. Do not edit docs/OPEN_ITEMS.md: name the numbers you settled or changed in your report.
 - Python with -B. Downloads in out/fleet/ref/dl/ are untrusted: look, never execute; python3 -I for scripts that read them.
@@ -47,7 +47,7 @@ Check each one first and say so if one is wrong. Serious ones all, at their caus
 
 phase('Review and repair')
 const reviewed = MODE === 'install' ? A.reviews : await pipeline(A.types, async (t) => {
-  let rev = null, fix = null; const rounds = []
+  let rev = null, fix = t.report || null; const rounds = []
   if (t.first) { fix = await agent(`${COMMON}
 YOUR JOB: finish the ${t.names} (tools/models/fleet/types/${t.id}/, and lib/ or pack/ where the cause is there), before anybody reviews it. Facts: ${t.facts}. ${t.notes || ''}
 ${t.first}

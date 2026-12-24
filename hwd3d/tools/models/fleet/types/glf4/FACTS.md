@@ -73,7 +73,7 @@ Checks that did not go into the fit: mean chord 4.21 m against the printed 4.22 
 | Rudder | "Rudder Right 22 to 22.5 Left 22 to 22.5", T1 p. 47 | obs |
 | Spoilers | "Ground spoiler Up 55 (+4, -3) (all spoilers)", T1 p. 47; three panels a side (printed for the GIV-X) | obs |
 | Tailplane | "Leading edge down: -1 (+1/4, -1/4) to -4.6 (+1/4, -1/4)", T1 p. 47, moving with the flaps | obs; drawn at -2 deg, left still |
-| Vortex generators | "There are 31 VGs on the standard GIII wing", N3; one row on the outer half of each wing, P1 | row: obs; drawn 27 a side at the spacing P1 shows [inf] |
+| Vortex generators | "There are 31 VGs on the standard GIII wing", N3; one row on the outer half of each wing, P1 | row: obs; the 31 are drawn on each side at the places P1 shows [inf] |
 | Underside of the wing | no fairings over the flap tracks; one row of oval access panels; four small fins under the leading edge on each side; a dark line about 2 cm wide ahead of the flap, P1 | obs; places inf. The drawn gap ahead of the shut flap is 18 to 20 mm wide |
 | Leading edges of wing, winglet, fin and tailplane | bare metal | obs (seen, C1 and P1) |
 | Slats, chevrons on the nozzles | none on P1 | obs |
@@ -115,7 +115,7 @@ The finished model was projected through the two solved cameras of P1 and its ed
 | Length, span, height of the built model | -38 mm (tolerance 46), -1 mm, +29 mm (without antennas, beacon and static wicks) |
 | Exits over the wing | two windows a side as printed for the type (A1: "Two emergency windows are located on each side over wings"), windows 4 and 5 counted from the front [inf] |
 | Main gear | the leg folds about an axis tilted 13 deg in plan; its door hangs 32 deg off the vertical as on P1 and P2, the outer edge of that door lies 35 mm farther out than on P1 so that it clears the leg. Lengths, bearings and the place of the side brace (0.1 m ahead of the leg): inf, chosen so that it folds without touching leg or skin |
-| Nose gear | the leg leans forward by 17 deg and folds by 83 deg, two struts behind it ride on the leg and end where they enter the bay: how the real ones fold was not found |
+| Nose gear | the leg leans forward by 15 deg and folds by 83 deg, two struts behind it ride on the leg and end where they enter the bay: how the real ones fold was not found |
 | Spoilers | the three panels of a side move as one part |
 | Trim tabs of the ailerons | drawn in the skin, they move with the aileron |
 | Tyres | four grooves on the main wheels, two on the nose wheels: inf; photographs show about that many |

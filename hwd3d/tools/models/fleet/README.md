@@ -247,7 +247,7 @@ No clock time and no git state: the same sources give the same bytes. A file wit
 | file | change |
 |---|---|
 | `wing.py` `slotted_flap`, `fowler_flap` | `nose=` (metres): how far the round of the flap's nose may reach ahead of its lower skin. Default as before, 1.2 % of the chord; on a jet's inner wing that is 6 cm and left a dark slit under the wing along a flap that is up (S-122). The G-IV asks for 16 mm |
-| `coarse.py` `mid_wheel`, `mid_rod`, `mid_plate`, `mid_door`, `mid_parts`, `assemble.py` `count_tris`, `pack/levels.mjs` | a type may bring plain shapes of its retractable legs (parts `l3_mid_<leg>`): the packer draws them in L2 and S0 in place of the leg, its wheels and its tyres (ground and air). Twin wheels are hundreds of small pieces that no simplifier thins out: 9,000 of the 14,000 triangles of L2 on the G-IV. Keep them within 8 mm of the real leg: the outline test measures L2 against L0. They do not count as L3 |
+| `coarse.py` `mid_wheel`, `mid_rod`, `mid_plate`, `mid_door`, `mid_parts`, `assemble.py` `count_tris`, `pack/levels.mjs` | a type may bring plain shapes of its retractable legs (parts `l3_mid_<leg>`): the packer draws them in L2 and S0 in place of the leg, its wheels and its tyres (ground and air). Twin wheels are hundreds of small pieces that no simplifier thins out: 9,000 of the 14,000 triangles of L2 on the G-IV. Keep them within 8 mm of the real leg: the outline test measures L2 against L0. `mid_wheel(dish=False)`: flat discs, two thirds of the triangles of a dished one They do not count as L3 |
 | `coarse.py` `far_wing` | a tip surface of the type's own (`wing._tip` with `.surf`) may carry `.far_rows`, the five parameters along the tip at which its far shape has its rows; without it they are evenly spread as before |
 | `pack/levels.mjs` `TYRE`, `FOLD` | three new material names, each only where a type defines it in its `materials`: `seam_tire`, the grooves of a tyre as strips on a smooth tread, drawn in L0 alone, on the flat tyre and on the round one; `exit_band`, a painted band that takes the hull's paint in L2; `window_ring`, a frame that is part of the dark pane in L2 |
 | `pack/levels.mjs` L2 | two more settings at the end of the search, 10 and 12 mm of error with the same 16 mm of reach as before, tried only by a type for which nothing else came under its limit |
@@ -598,7 +598,7 @@ far_wheel(p_axle, R, W, n=12, pant=None)
 far_tube(p0, p1, r, n=6, material='slot_upper')
 far_blade(R, chord, t=0.02, root=0.1, material='blade_black')
 far_parts(static, movers=())
-mid_wheel(p_axle, R, W, r_rim, squat=0.0, n=8, material='gear_leg', hub='wheel')
+mid_wheel(p_axle, R, W, r_rim, squat=0.0, n=8, material='gear_leg', hub='wheel', dish=True)
 mid_rod(p0, p1, r, r1=None, n=8, material='gear_leg', cap=True)
 mid_plate(p0, p1, w0, w1, t, across, material='gear_leg')
 mid_door(door)
