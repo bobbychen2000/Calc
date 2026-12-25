@@ -22,7 +22,7 @@ How to use it:
 | Traffic (T) | 1 | 123 | 72 | 196 |
 | Web page (W) | 7 | 12 | 27 | 46 |
 | Aircraft (A) | 14 | 370 | 211 | 595 |
-| Picture and light (R) | 18 | 72 | 36 | 126 |
+| Picture and light (R) | 19 | 71 | 36 | 126 |
 | Airport (F) | 25 | 13 | 81 | 119 |
 | App (U) | 6 | 19 | 16 | 41 |
 | Relay and data (D) | 1 | 19 | 8 | 28 |
@@ -30,7 +30,7 @@ How to use it:
 | Shared parts (S) | 2 | 64 | 70 | 136 |
 | Films (V) | 12 | 28 | 27 | 67 |
 | Process and documents (X) | 8 | 33 | 44 | 85 |
-| All | 145 | 762 | 621 | 1528 |
+| All | 146 | 761 | 621 | 1528 |
 <!-- counts:end -->
 
 ## Where everything stands (2026-12-25, 23:00 UTC)
@@ -752,7 +752,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | R-086 | Lamp kinds nobody draws are only kept. The ice-inspection light of the SF50. | js/aircraft/glb.js 50, 452; docs/phase3_models.md 2 | renderer R | left out | The lamp is part of the file, but no rule of the app ever switches it on. |
 | R-087 | Sheen of the PC-12 cabin fabric is not drawn. KHR_materials_sheen. | js/aircraft/glb.js 226 | renderer R | left out | The fabric lies behind the cabin glass. Nobody can see its sheen from outside. |
 | R-088 | Rotor blades fade between 8 and 11 rad/s instead of 8 to 20. The dither pattern stayed visible during a long run-down. | wf_738893b9-8b3 R:renderer open 10 | renderer R | left out | The planned range left a visible pattern during the long run-down. The shorter range avoids it. |
-| R-092 | On a grey day an aircraft floats: the ground under it gets no less sky light, only the sun's shadow. | docs/shared_parts/TAKE.md; work:judge and check:judge, 2026-12-23 | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md C4. |
+| R-092 | On a grey day an aircraft floats: the ground under it gets no less sky light, only the sun's shadow. | docs/shared_parts/TAKE.md; work:judge and check:judge, 2026-12-23 | main session | being worked on | running: moved from later to now by the owner, 2026-12-25; run wf_ec48a257-260: build, independent check, last repairs. Starts from the light job's state and goes in after it (R-006). |
 | R-093 | One model of the air instead of six separate light items (R-013, R-023, R-038, R-040, R-042, R-078): Hongqiao's js/atmosphere.js with SFO's monthly haze. | docs/shared_parts/TAKE.md; work:judge and check:judge, 2026-12-23 | Hayward later round | being worked on | running: judged worth fixing now (OD19); run wf_7f060e00-a8c, job light. |
 | R-094 | renderer.js resize() leaves the old text layer behind; only js/live/app.js cleans up around it. Pages that call R.resize themselves were not checked. | work:tell, 2026-12-23 | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md I7. |
 | R-095 | Detailed aircraft and stand-ins take the evening light differently: at a sun 12 degrees down white paint on a detailed aircraft is clearly darker than on a stand-in beside it. The detailed one looks more plausible. | workflow wf_3b2030f5-a79, repair:light, later; js/aircraft/detailed.js acSky; js/shaders/common.js shadePBR | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md C5. |

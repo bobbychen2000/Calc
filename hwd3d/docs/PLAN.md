@@ -323,6 +323,7 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
   every helper, for the findings of reviews too, and for the picture round: it takes the rows on light and details that are marked "now" only. The main session decides.
   **Same bar as SFO** (relayed with the owner's Allow, 2026-12-25 22:17 UTC): "the runway lights are perhaps worth fixing (your row F-016 ...). But keep the bar consistent across SFO and Hayward." F-016 had been built with the airport
   phase. Small paint and small structures that SFO's list leaves undrawn (its A13, B5, B8) are left for later here too: F-104 and F-105.
+  **Both lists approved** (owner, relayed with the Allow, 2026-12-25): "Your fix-now and punt lists are good", with one change: R-092 (the ground under aircraft on grey days and at night) moves from later to now. Everything else stays as sorted.
   **One exception to "never modify sfo3d/"** (owner, relayed with the Allow, 2026-12-25 22:44 UTC): `sfo3d/data/snapshot.js` was replaced by SFO's clean version, that one file only. The rule stands for everything else.
 
 - **OD20 (2026-12-25, relayed with the owner's Allow; the answer to Q-063):** "Add parked planes": where the aerial photograph shows them, clearly marked as inferred. Position, direction and
