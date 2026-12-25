@@ -321,6 +321,8 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
   (owner, 22:03:55 UTC): "things like the floating terminal hall or missing runway markers absolutely need to be fixed. Don't punt flaws of that kind": what stands plainly wrong or is plainly missing at the airport.
   **Later** is everything else, however real it is: it goes into `docs/KNOWN_FLAWS.md` with what is known and where to start, and is not repaired before the owner says so. This holds for
   every helper, for the findings of reviews too, and for the picture round: it takes the rows on light and details that are marked "now" only. The main session decides.
+  **Same bar as SFO** (relayed with the owner's Allow, 2026-12-25 22:17 UTC): "the runway lights are perhaps worth fixing (your row F-016 ...). But keep the bar consistent across SFO and Hayward." F-016 had been built with the airport
+  phase. Small paint and small structures that SFO's list leaves undrawn (its A13, B5, B8) are left for later here too: F-103 to F-105.
 
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are
 recorded here next to OD1–OD3 but did not come from the owner directly, and **the owner may overrule them**.
