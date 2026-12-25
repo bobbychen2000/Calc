@@ -102,6 +102,7 @@ Outline of the finished model against the three views of P4, measured in gitigno
 | Engines | cowl, inlet and nozzle within 20 mm, 40 mm in one place |
 | Engine pylons | from ahead both edges within 12 mm, 17 mm at the fillet on the cowl; from above the rear end up to 70 mm |
 | Bare metal of the leading edges | from above the rear edge of the band within 20 mm on wing and tailplane, its outer ends within 10 mm; the edge underneath good to about 30 mm only |
+| Clear cover over the lamps in the wing tip | a rounded rectangle on the slanting edge, 0.15 m long, reaching 55 mm back above and 45 mm below [inf]; its distance from the pictures was not measured |
 | Slit ahead of the elevator's balance | from above both its edges within 15 mm; it runs on to the edge of the tip, which stands further out than in the picture |
 | Lightning strips on the radome | from the side within 10 mm |
 | Wheelbase | the printed figure is followed: the wheels stand up to 0.15 m off that picture |
