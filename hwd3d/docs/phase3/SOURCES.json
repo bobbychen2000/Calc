@@ -1340,7 +1340,7 @@
  "e55p_render.jpg": {
   "caption": "Phenom 300 of the aircraft library in the hwd3d renderer (SwiftShader, drawn at 5120x2880 with MSAA 4 and scaled to 2560x1440; three 4096 shadow maps), front 3/4 on the Green Ramp, sun about 9 degrees high, paint crest:Vineyard (an own design); gear down, flaps up, engines stopped. The finished model of 2026-12-25. Hangars in the background are plain blocks.",
   "subject": "E55P",
-  "pack_sha256": "abda7880cfe267e63bab254d00cb68da1b490537403e2aa39bf5c7f2cb911a6f",
+  "pack_sha256": "d4881e50a13beaf0cf2fab7b7df34ee93ea58d0c23a0e3a5e6cc3f0162d6dc6e",
   "made_by": "dev/model_shot.mjs",
   "d1_labels": "checked 2026-12-25 by eye: a still of the model viewer with one aircraft; no label, list or other text in the picture",
   "d1_clock": "checked 2026-12-25 by eye: no clock and no element derived from elapsed time in the picture",
