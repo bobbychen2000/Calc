@@ -126,7 +126,17 @@ function rollLimOf(T) {
   if (T.cls === 'turboprop' && m > 5700) return Math.max(tab, Math.min(base, 3.0));
   return Math.max(base, tab);
 }
-export { speedsOf, PERF_CLS, PERF_TYPE, rollLimOf };
+// (round 9, T-004) the same limit for ONE forced plan between the reports a (ground) and b (first airborne): when the two reports alone need a harder mean
+// acceleration than the weight's limit, wherever the aircraft lifted off - the gain of v^2 over the longest straight way between them, or the gain of
+// speed over the time between them - the limit contradicts the data, and the plan may roll up to FORCE_ACC_MAX = 2.5 m/s2 (the limit of the lightest jets),
+// never harder than the class's own limit (that need is a lower bound: the roll begins on the runway, nearer to b than a is). Every sample of such a plan stays inferred.
+const FORCE_ACC_MAX = 2.5;
+function rollLimFor(T, a, b) {
+  const lim = rollLimOf(T); if (!T || !a || !b || !((b.gsm || 0) > 0) || !(b.t > a.t)) return lim;
+  const va = Math.max(0, a.gsm || 0), d = Math.hypot(b.px - a.px, b.pz - a.pz), dt = (b.t - a.t) / 1000, need = Math.max((b.gsm * b.gsm - va * va) / (2 * Math.max(50, d)), (b.gsm - va) / dt);
+  return need > lim ? Math.max(lim, Math.min(FORCE_ACC_MAX, LIM.rollAcc[T.cls] || FORCE_ACC_MAX)) : lim;
+}
+export { speedsOf, PERF_CLS, PERF_TYPE, rollLimOf, rollLimFor };
 export const STORE_KEY = 'hwdlive.parked.v1';
 // kinematic limits [inf: typical GA handling, not measured; tools/traffic reports what the drawn motion does]
 const LIM = {
@@ -285,7 +295,7 @@ const EXIT_DEG = 50;
 const turnR = (T) => { if (!T || T.gearKind === 'tail') return 5; const r = 1.2 * Math.abs((T.xMain || 0) - (T.xNose || 0)); return r < 4.5 ? 5 : Math.min(r, 18); }, rTight = (T) => T && turnR(T) === 5 ? 4 : null;
 export { ATT_CLS };
 // (round 6 iteration 2, K8) the plan builders' scratch fields that prebuild() swaps; ms of data past a hole, or ms without a new report, before its plan is built ahead [inf]
-const PRE_CTX = ['_forceTO', '_forceAny', '_luRung', '_bankTol', '_tkMemo', '_fcMemo', '_forceCost', '_why', '_taWhy', '_taCls', '_tgStrictP', '_peekKeys'], PRE_AFTER_MS = 15000, PRE_QUIET_MS = 6000;
+const PRE_CTX = ['_forceTO', '_forceAny', '_luRung', '_rollCap', '_bankTol', '_tkMemo', '_fcMemo', '_forceCost', '_why', '_taWhy', '_taCls', '_tgStrictP', '_peekKeys'], PRE_AFTER_MS = 15000, PRE_QUIET_MS = 6000;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const D_OK = (c) => [c.x, c.z, c.y, c.vx, c.vz].every(Number.isFinite);
 const wrapPi = (a) => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
@@ -1534,7 +1544,7 @@ export class Traffic {
     // it has joined the track again
     if (tr.xplan && !o.noX) { const X = tr.xplan;
       if (t > X.t1 && !X.hoSet && !o.peek && X.segs && X.segs.length && X.segs[X.segs.length - 1].kind === 'air' && t - X.t1 < 1000) { X.hoSet = true; tr._ho = { X, t1: X.t1 }; }
-      if (t >= X.t0 && t <= X.t1) { this.samplePlan(X, t, o); o.mode = 'xplan:' + X.kind + ':' + o.seg; o.recon = true; o.forced = !!X.forcedPlan; o.planEnd = X.end || null; if (X.hideSeg || X.hidden) o.hideSeg = true; return o; }
+      if (t >= X.t0 && t <= X.t1) { this.samplePlan(X, t, o); o.mode = 'xplan:' + X.kind + ':' + o.seg; o.recon = true; o.forced = !!X.forcedPlan; o.rollCap = X.rollCap || 0; o.planEnd = X.end || null; if (X.hideSeg || X.hidden) o.hideSeg = true; return o; }
       if (t > X.t1 + 2000 && !o.peek) tr.xplan = null; }
     let i = n - 1; while (i > 0 && F[i - 1].t > t) i--;
     if (t <= F[0].t) {   // before the first fix: hidden (alpha stays 0); airborne: back along its velocity (sfo3d), <= 10 s
@@ -1563,7 +1573,7 @@ export class Traffic {
     // a take-off or landing inside a polling hole: a timed plan - taxi path, runway roll from the ground fix's own speed,
     // climb-out / approach curve, roll-out and exit (transitionFor)
     if (a.ground !== b.ground && dt > HOLE_S && tr.dims && !heli) {
-      const P = this.transitionFor(tr, a, b, dt); if (P) { if (tr.xplan === P && !o.noX) return this.target0(tr, t, o); this.samplePlan(P, t, o); o.mode = 'plan:' + P.kind + (P.fallback ? 'F' : '') + ':' + o.seg; o.forced = !!P.forcedPlan; o.planEnd = P.end || null; if ((P.far && o.ground) || P.hidden) { o.hideSeg = true; if (P.hideFade) o.hideFade = P.hideFade; } o.recon = true; return o; }
+      const P = this.transitionFor(tr, a, b, dt); if (P) { if (tr.xplan === P && !o.noX) return this.target0(tr, t, o); this.samplePlan(P, t, o); o.mode = 'plan:' + P.kind + (P.fallback ? 'F' : '') + ':' + o.seg; o.rollCap = P.rollCap || 0; o.forced = !!P.forcedPlan; o.planEnd = P.end || null; if ((P.far && o.ground) || P.hidden) { o.hideSeg = true; if (P.hideFade) o.hideFade = P.hideFade; } o.recon = true; return o; }
     }
     if (a.ground && b.ground) {
       // a take-off roll that starts inside the hole (taxiing / holding at a, rolling fast on the runway at b): taxi, line up
@@ -3078,7 +3088,7 @@ export class Traffic {
     const OPTS = [[1, keepDef, 1.2, 0], [1.15, keepDef, 1.2, 0], [1.3, keepDef, 1.2, 0], [1, 250, 1.2, 0], [1.3, 250, 1.2, 0], [1.3, 150, 1.2, 0], [1.6, 150, 1.2, 0], [1.6, 150, 1.3, 1], [2.0, 150, 1.3, 1]];
     // (round 5, decision (e)) a forced take-off from a taxi / hold may also roll at the class's roll limit and fly up to FORCE_KMAX x the reported speed
     // (round 5 iteration 2, G4: up to the TYPE's limit rollLimOf, not the class's; every rung above it is skipped below)
-    if (this._forceAny) { const fMax = rollLimOf(T) / Math.max(0.3, SP.accTO); if (fMax > 2.0) OPTS.push([fMax, 150, FORCE_KMAX, 1]); OPTS.push([Math.min(2.0, fMax), 150, FORCE_KMAX, 1]); }
+    if (this._forceAny) { const fMax = this.rollCap(T) / Math.max(0.3, SP.accTO); if (fMax > 2.0) OPTS.push([fMax, 150, FORCE_KMAX, 1]); OPTS.push([Math.min(2.0, fMax), 150, FORCE_KMAX, 1]); }
     // the first airborne fix on the climb-out (aligned within 45 deg, <= 150 m beside the extended centreline): the lift-off must
     // lie BEFORE it, by at least the distance to climb to its height at twice the type's climb rate + 30 m (a heavy jet's
     // table roll ended past such a fix - the body flew on and the plan turned back to the fix behind it) [inf]
@@ -3092,7 +3102,7 @@ export class Traffic {
       if (pick) break;
       if (gentle && (f > 1.3 || fast || VT !== VR)) continue;
       if (this._forceTO && !this._forceAny && (fast || f > 1.3 || !rolling)) continue;
-      if (this._forceTO && SP.accTO * f > rollLimOf(T) * 1.001) continue;
+      if (this._forceTO && SP.accTO * f > this.rollCap(T) * 1.001) continue;
       const ACC = SP.accTO * f, DEC = 1.5;   // DEC: the roll-out braking of a touch-and-go that has time to spare [inf]
       const tx = taxi && fast ? (this.profiled(tr, taxi.R.pts, 1e-3, a, null, 'taxi', true, { v1: 3, taxiV: TAXI_V_FAST, lineup: true }) || taxi) : taxi;
       const vE = taxi ? 3 : v0;
@@ -3206,16 +3216,17 @@ export class Traffic {
   // airborne fix - when the least implausible such plan stays within the physical limits (forcedOk); only when none does is it hidden with
   // the 1.5-s fade (M3). Live mode (adaptive delay) keeps M3
   recorded() { return !this.adaptDelay && this.delay >= REC_LOOK_S * 1000; }
+  rollCap(T) { return Math.max(rollLimOf(T), this._rollCap || 0); }   // (round 9, T-004: rollLimFor() of the plan being made)
   forcedOk(tr, P) {
     const S = P && P.segs[P.segs.length - 1]; if (!S || S.kind !== 'air') return false;
     const D = (S.t1 - S.t0) / 1000, gy = this.groundY(S.C.at(0).x, S.C.at(0).z), vsMax = LIM.airVs[tr.dims.cls] || LIM.airVs.default;
-    return this.segBankExcess(S, gy, forcedBankLim) <= 0.5 && S.k <= FORCE_KMAX && S.k >= 0.7 && (S.y1 - S.y0) / Math.max(1, D) <= vsMax && P.acc <= rollLimOf(tr.dims) * 1.001;
+    return this.segBankExcess(S, gy, forcedBankLim) <= 0.5 && S.k <= FORCE_KMAX && S.k >= 0.7 && (S.y1 - S.y0) / Math.max(1, D) <= vsMax && P.acc <= this.rollCap(tr.dims) * 1.001;
   }
   // (round 5 iteration 2, G4) the same test on a candidate climb-out S (its t0 not yet set: from the lift-off time air.tL) and roll ACC
   forcedFits(tr, S, ACC, b) {
     if (!S || !S.C) return false;
     const D = (b.t - (S.t0 ?? S.tL ?? b.t - 1000)) / 1000, gy = this.groundY(S.C.at(0).x, S.C.at(0).z), vsMax = LIM.airVs[tr.dims.cls] || LIM.airVs.default;
-    return this.segBankExcess(S, gy, forcedBankLim) <= 0.5 && S.k <= FORCE_KMAX && S.k >= 0.7 && (S.y1 - S.y0) / Math.max(1, D) <= vsMax && ACC <= rollLimOf(tr.dims) * 1.001;
+    return this.segBankExcess(S, gy, forcedBankLim) <= 0.5 && S.k <= FORCE_KMAX && S.k >= 0.7 && (S.y1 - S.y0) / Math.max(1, D) <= vsMax && ACC <= this.rollCap(tr.dims) * 1.001;
   }
   planTakeoffForced(tr, a, b, dt) { return drain(this.planTakeoffForcedG(tr, a, b, dt)); }
   * planTakeoffForcedG(tr, a, b, dt) {
@@ -3223,11 +3234,12 @@ export class Traffic {
     const U = this.runwayAt(a.px, a.pz, 3), hR = U ? bearR(U.r.dir[0], U.r.dir[1]) : 0;
     const rolling = (a.gsm || 0) >= FORCE_V && !!U && Math.abs(Math.cos(a.dir - hR)) >= Math.cos(20 * D2R);
     if (!rolling && !this.recorded()) return null;
-    this._forceTO = true; this._forceAny = !rolling; this._fcMemo = null; let P = null, cost = null;
+    this._forceTO = true; this._forceAny = !rolling; this._fcMemo = null; let P = null, cost = null; const rCap = this._rollCap = rolling ? 0 : rollLimFor(tr.dims, a, b);
     try { if (rolling) { P = yield* this.planTakeoff1(tr, a, b, dt, a.t, false); cost = this._forceCost; }
       else for (const g of [2, 3, 4]) { this._luRung = g; const Q = yield* this.planTakeoff1(tr, a, b, dt, a.t, false);
         if (Q && this.forcedOk(tr, Q) && (!P || this._forceCost < cost)) { P = Q; cost = this._forceCost; if (LU_RUNGS[g]) P.lineup = LU_RUNGS[g]; } } }
-    finally { this._forceTO = false; this._forceAny = false; this._luRung = 0; }
+    finally { this._forceTO = false; this._forceAny = false; this._luRung = 0; this._rollCap = 0; }
+    if (P && rCap > rollLimOf(tr.dims)) { P.rollCap = rCap; this.counters.takeoffForcedNeeded = (this.counters.takeoffForcedNeeded || 0) + 1; }
     if (!rolling && !P) this.counters.takeoffForcedNoFit = (this.counters.takeoffForcedNoFit || 0) + 1;
     if (P) { P.forced = cost; P.forcedPlan = true; P.forcedAny = !rolling; this.counters.takeoffForcedCost = Math.max(this.counters.takeoffForcedCost || 0, +(cost || 0).toFixed(2)); if (!rolling) this.counters.takeoffForcedAny = (this.counters.takeoffForcedAny || 0) + 1; }
     return P;
@@ -3875,7 +3887,7 @@ export class Traffic {
     // parking pose (fix round 1: a stop on a taxiway used to inherit the pose of the spot the aircraft had left)
     tr.restPose = o.stop && o.rest ? o.rest : null;
     tr._planPh = o.planPh; tr._hideSeg = !!o.hideSeg; tr._recon = !!o.recon;
-    tr._tgtV = o.gs || 0; tr._tgtAir = !o.ground; tr._tgtMode = o.mode; tr._tgtForced = !!o.forced; tr._planEnd = o.planEnd || null;   // (the target the body follows: tools/traffic reads it)
+    tr._tgtV = o.gs || 0; tr._tgtAir = !o.ground; tr._tgtMode = o.mode; tr._tgtForced = !!o.forced; tr._tgtRollCap = o.forced ? o.rollCap || 0 : 0; tr._planEnd = o.planEnd || null;   // (the target the body follows: tools/traffic reads it)
     this.displayPhase(tr, tDisp);
   }
   // Ground body = TRAIL FOLLOWING (new for HWD; replaces sfo3d's pursuit of the target point): the target's positions are

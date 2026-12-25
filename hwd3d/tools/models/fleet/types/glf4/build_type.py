@@ -11,7 +11,7 @@ from scipy.spatial import cKDTree
 
 from lib import coarse, details, gear, glazing, interior, nacelle, tail, verify, wing
 from lib.assemble import both, new_part
-from lib.body import Body, SmoothLine, cut, refine, tidy, unpinched, wall
+from lib.body import Body, SmoothLine, cut, refine, tidy, unpinched, wall, welded
 from lib.kernel import Airfoil, Bag, Mesh, Opening, Outline, boundary_loops, fast, grid_count, naca4c, planar_cap
 from lib.params import type_module
 from lib.surf import Surf, rounded_and
@@ -369,9 +369,22 @@ def thin_rings(m, by=2):
     return Mesh.merge([details._grid(V[[i, j]], N[[i, j]]) for i, j in rows])
 
 
+def hollow(patch, room=0.10):
+    """Wing.patch() with three more chord samples at the front of a lower skin that begins far ahead of the upper one: the flap's is hollow there, and one flat step of 0.7 m stood 4 mm above the edge of its end rib."""
+    def f(s, x0, x1, upper, **kw):
+        xs = kw.get("xs")
+        if not upper and xs is not None and len(xs) and callable(x0):
+            a = float(np.max(x0(np.asarray(s, float))))
+            if xs[0] - a > room:
+                kw["xs"] = np.r_[np.linspace(a, xs[0], 5)[1:-1], xs]
+        return patch(s, x0, x1, upper, **kw)
+    return f
+
+
 def make_wing(P, ctx, b):
     q = P.wing
     W = wing.Wing(planform(P), body=b)
+    W.patch = hollow(W.patch)
     W.flap = W.fowler_flap(*q.flap, x_lo=tuple(q.flap_lo), x_lip=tuple(q.flap_lip), max=q.flap_max, settings=q.flap_set, travel=(float(q.travel), 0.0), gap=float(q.gap), aft_first=2.0, nose=float(q.flap_nose), tracks=[dict(y=float(y), t=0.012) for y in q.tracks])
     ail = W.plain(*q.y_aileron, float(q.xh_aileron), "aileron", q.aileron_range, gap=float(q.gap))
     y0, y1, xt = q.aileron_tab
@@ -658,15 +671,49 @@ def heat_shield(n, side, spec):
 
 
 def behind_shield(pylon, n, side, spec):
-    """The rear end of a pylon pressed back behind the heat shield of heat_shield(): it stood through it and showed inside the jet.  -> the Part"""
-    s0, r = float(spec[0]), float(spec[2]) + 0.020
-    p, e, _, _ = n._axes(side)
-    for m, _ in pylon.meshes:
-        s = (m.V - p) @ e
-        out = m.V - p - s[:, None] * e
+    """The rear end of a pylon pressed back behind the heat shield of heat_shield(): it stood through it and showed inside the jet.  The foot that this lifts off the cowl gets a skirt down to
+    the cowl again, as far as the shield, and a dark wall across its end there.  -> the Part"""
+    s0, r = float(spec[0]), float(spec[2]) + 0.008                                                 # in the middle of the plate: behind it a slit stayed open
+    p, e, u, o = n._axes(side)
+    at = lambda V: (V - p) @ e
+
+    def press(V):
+        s = at(V)
+        out = V - p - s[:, None] * e
         d = np.linalg.norm(out, axis=1)
         f = np.clip((s - s0 + 0.25) / 0.20, 0, 1)                                                  # over 20 cm, which end 5 cm ahead of the shield
-        m.V += ((np.maximum(d, r) - d) * f * f * (3 - 2 * f) / np.maximum(d, 1e-6))[:, None] * out
+        return V + ((np.maximum(d, r) - d) * f * f * (3 - 2 * f) / np.maximum(d, 1e-6))[:, None] * out
+    q = welded(Mesh.merge([m for m, _ in pylon.meshes]))
+    far = lambda V: np.linalg.norm(V - p - at(V)[:, None] * e, axis=1)
+    foot = min((q.V[k] for k in boundary_loops(q)), key=lambda V: far(V).mean())
+    ends, skirt = [], []
+    for a, b in zip(foot, np.roll(foot, -1, 0)):                                                   # along the foot, straight from corner to corner as the skin itself
+        (a1, b1), (sa, sb) = press(A([a, b])), at(A([a, b]))
+        if min(sa, sb) >= s0 or max(np.linalg.norm(a1 - a), np.linalg.norm(b1 - b)) < 1e-5:
+            continue
+        if max(sa, sb) > s0:
+            k = (s0 - sa) / (sb - sa)
+            c, c1 = a + k * (b - a), a1 + k * (b1 - a1)
+            ends.append((c, c1))
+            a, a1, b, b1 = (c, c1, b, b1) if sa > s0 else (a, a1, c, c1)
+        skirt.append((a, b, b1, a1))
+    for m, _ in pylon.meshes:
+        m.V = press(m.V)
+    mid, V, N = float((foot.mean(0) - p) @ u), [], []
+    into = lambda x: x - 0.010 * details.unit((x - p - (x - p) @ e * e)[None])[0]                   # 1 cm into the cowl
+    for a, b, b1, a1 in skirt:
+        c = A([into(a), into(b), b1, a1])
+        w = details.unit(np.cross(c[2] - c[0], c[3] - c[1])[None])[0]
+        N.append(w if (w @ u) * (0.5 * (a + b - 2 * p) @ u - mid) > 0 else -w)                     # it looks away from the pylon's middle
+        V.append(c if N[-1] is w else c[::-1])
+    k = 4 * np.arange(len(V))[:, None]
+    pylon.add(Mesh(np.concatenate(V), np.vstack([k + [0, 1, 2], k + [0, 2, 3]]), np.repeat(N, 4, 0)), "livery_side")
+    ang = sorted(float(np.arctan2((x - p) @ u, -(x - p) @ o)) for x, _ in ends)
+    w = np.linspace(ang[0] + 0.0005, ang[-1] - 0.0005, 9)
+    ring = lambda k: p + (s0 - 0.001) * e + k * (np.cos(w)[:, None] * -o + np.sin(w)[:, None] * u)
+    G = np.stack([ring(float(n.radius(s0)) - 0.02), ring(r)])
+    cap = details._grid(G, np.broadcast_to(e, G.shape), closed=False)
+    pylon.add(cap, "metal_dark")
     return pylon
 
 
@@ -1058,13 +1105,26 @@ def far_glass(P, b, lift=0.055):
     return out
 
 
+def far_hull(b):
+    """The hull of the farthest level: 14 stations and 18 points round it, at the places where its flat faces miss the round hull least (searched over all of them at once: at most 5 cm outside; J.far_hull()
+    places them one by one and left 18 cm at the rear end of the wing's fairing).  -> Bag"""
+    x = b.x0 + (b.x1 - b.x0) / 24.05 * A([0.0, 0.626, 2.138, 3.207, 8.727, 9.153, 10.589, 14.054, 15.514, 15.926, 18.047, 20.603, 23.908, 24.05])
+    t = A([0, 15, 30, 45, 59, 65, 66, 67, 73, 90, 107, 113, 114, 115, 121, 135, 150, 165, 180]) / 180
+    out = coarse.far_surf(b.surf, x, t)
+    for k, sg in ((0, -1.0), (-1, 1.0)):
+        V = b.surf.P(np.stack([np.full(len(t) - 1, x[k]), t[:-1]], 1))
+        if np.ptp(V, axis=0).max() > 0.004:
+            out.add(planar_cap(V, (sg, 0, 0)), "livery_side")
+    return out
+
+
 def make_far(P, ctx, b, W, F, H, B, n, dorsal, info):
     q, at, body = P.gear, ctx.att, Bag([])
     w, h = (0.5 * float(v) for v in P.glazing.window)
     windows = [((x, P.glazing.cabin_z, w, h, np.sqrt(w * h)), s) for x in P.glazing.cabin_x for s in (1, -1)]
     rows = W.pf.rows                                                                              # of the hollow trailing edge beside the body one break is enough here
     W.pf.rows = rows[(rows[:, 0] < 0.1) | (np.abs(rows[:, 0] - 1.30) < 1e-6) | (rows[:, 0] > 2.0)]
-    hull = Bag([(Mesh(m.V + 0.007 * m.N, m.F, m.N), mt) for m, mt in J.far_hull(b, 14, 18, tuned=True).meshes])    # (its flat faces lie up to 8 cm inside the round hull)
+    hull = Bag([(Mesh(m.V + 0.007 * m.N, m.F, m.N), mt) for m, mt in far_hull(b).meshes])                          # (its flat faces lie up to 8 cm inside the round hull)
     body.take(hull, far_glass(P, b), J.far_windows(b, windows), J.fuller(coarse.far_wing(W, ns=1, nw=7, without=[W.flap]), 0.008), far_lip(W, W.flap), far_lip(W, W.flap).mirrored(), far_ridge(dorsal, (14.60, 20.10)),
               coarse.far_wing(F, ns=1, nw=5), J.fuller(coarse.far_wing(H, ns=1, nw=5), 0.008), J.far_hull(B, 5, 6, tuned=True), far_engines(P, n, (0.0, 0.60, 1.95, 3.98, 4.97), 8), *far_pylons(P, b))
     W.pf.rows = rows

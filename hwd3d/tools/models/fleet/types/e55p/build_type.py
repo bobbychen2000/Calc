@@ -805,8 +805,7 @@ def tip_lens(W, y0, y1, up, low, r, lamps):
         return np.where(np.abs(R[:, 1] - 0.5 * (y0 + y1)) < 0.35, rounded_and(q @ n - np.where(uv[:, 1] >= 0, up, low), np.maximum(-s, s - L), r), 1.0)
     W._band = lambda *_: g
     try:
-        bag = W.lamp_bay(y0, y1, 0.16, 0.07, lamps)                                              # (the two widths only size the grid and the depth of the housing here)
-        return bag.add(wall(bag.meshes[0][0], 0.010, hole=True), "gloss_black")                  # the back wall cuts the rounded corners of the cover short: a dark strip along the rim closes the wedge that is left
+        return W.lamp_bay(y0 - 0.04, y1 + 0.02, 0.16, 0.07, lamps)                               # (these numbers only size the grid and the depth of the housing here; the slanting rectangle reaches farther inboard than y0)
     finally:
         del W._band
 

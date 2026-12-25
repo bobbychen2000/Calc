@@ -1,4 +1,4 @@
-State: **the repair of the first review is entered; full build and pack run since 2026-12-25, 01:29 UTC.** Not in the app yet.
+State: **the repair of the first review is entered; the first full test found four faults of it, all cured in the sources (2026-12-25, 02:20 UTC); full pack and whole test run again.** Not in the app yet.
 
 # The larger jet (glf4): where to pick up
 
@@ -11,7 +11,7 @@ State: **the repair of the first review is entered; full build and pack run sinc
 **Next steps**
 
 1. Done: the row `wing_plan` of `facts.json` is worded anew, the file is pushed.
-2. Full pack (over half an hour, `--threads=2`), whole test, stills of the changed places.
+2. Full pack (`--threads=2`) and whole test. The first one after the repair failed at: the foot of the pylon beside the heat shield (a wedge and a slit of 6 mm; a skirt and a small wall close them), the end of the flap (its lower skin made one flat step of 0.7 m where the section is hollow; three more rows), the outline of the farthest level at the wing fairing (its 14 stations were placed anew), L1 1,477 triangles over the limit and the outline of L2 at the foot of the winglet (both change with every build; look at the new numbers first). Then stills of the changed places.
 3. Second independent review, at most a third. Then the installation.
 
 ## Findings of the first review

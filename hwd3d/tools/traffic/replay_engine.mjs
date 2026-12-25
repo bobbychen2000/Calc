@@ -754,7 +754,7 @@ function r5i2Frame(tr, D, td, t, s1, agl, kt, lab) {
         PL.bank_rock_episodes++; r5i2Log('bank_rock', t, lab, +E[0][1].toFixed(1), +E[1][1].toFixed(1), +E[2][1].toFixed(1), Math.round(agl), tr._tgtMode || ''); P.ext = [E[2]]; } } }
   if (!ok) return;
   // G4
-  if (D.ground && tr._tgtForced && kt > 30) { const q = at(1.0); if (q && q[2] && td - q[0] < 1200) { const acc = (D.gs - q[1]) / ((td - q[0]) / 1000), lim = rollLimOf(tr.dims);
+  if (D.ground && tr._tgtForced && kt > 30) { const q = at(1.0); if (q && q[2] && td - q[0] < 1200) { const acc = (D.gs - q[1]) / ((td - q[0]) / 1000), lim = Math.max(rollLimOf(tr.dims), tr._tgtRollCap || 0);   // (round 9, T-004: a plan whose two reports need a harder roll than the weight's limit has its own, <= 2.5 m/s2: traffic.js rollLimFor)
       if (acc > lim + 0.1) { PL.forced_roll_acc_frames++; if (!P.fr || td - P.fr > 1000) { P.fr = td; r5i2Log('forced_roll_acc', t, lab, +acc.toFixed(2), +lim.toFixed(2), +kt.toFixed(0), tr._tgtMode || ''); } } } }
   // G5
   const q3 = at(0.3), q6 = at(0.6);
