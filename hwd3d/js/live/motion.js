@@ -115,7 +115,7 @@ export function drivePath(R0, opt) {
   if (opt.only) { for (let s = 4; s < L0 - 4; s += 0.5) { const p = polyAt(R, s), g = chord(s - 1.5, s + 1.5), gl = opt.lag ? chord(Math.max(0, s - opt.lag), s) : g; if (opt.only(p.x, p.z, Math.sin(g), -Math.cos(g)) && (!opt.lag || opt.only(p.x, p.z, Math.sin(gl), -Math.cos(gl)))) continue; const Q = I[I.length - 1]; if (Q && s - Q.b <= 2 * r) Q.b = s; else I.push({ a: s, b: s }); } }
   else for (let s = 0.5; s < L0 - 0.4; s += 0.5) if (Math.abs(wrapPi(hA(s + 1.5) - hA(s - 1.5))) > thr) { const Q = I[I.length - 1]; if (Q && s - Q.b <= 2 * r) Q.b = s; else I.push({ a: s, b: s }); }
   if (!opt.only && opt.h0 != null && Math.abs(wrapPi(chord(0, Math.min(3, L0)) - opt.h0)) > tol0) { if (I.length && I[0].a <= 2 * r) { I[0].a = 0; I[0].start = true; } else I.unshift({ a: 0, b: 0, start: true }); }
-  if (!opt.only && opt.h1 != null && Math.abs(wrapPi(chord(Math.max(0, L0 - 3), L0) - opt.h1)) > tol1) { const Q = I[I.length - 1]; if (Q && L0 - Q.b <= 2 * r) { Q.b = L0; Q.end = true; } else I.push({ a: L0, b: L0, end: true }); }
+  if (!opt.only && opt.h1 != null && Math.abs(wrapPi(chord(Math.max(0, L0 - 3), L0) - opt.h1)) > tol1) { const Q = I[I.length - 1]; if (Q && L0 - Q.b <= Math.max(2 * r, 2.5 * (opt.rEnd || 0))) { Q.b = L0; Q.end = true; } else I.push({ a: L0, b: L0, end: true }); }
   if (!I.length) return null;
   const sub = (a, b) => { const out = []; if (b - a < 1e-6) return out; const p = polyAt(R, a), q = polyAt(R, b); out.push([p.x, p.z]); for (let k = 0; k < R.cum.length; k++) if (R.cum[k] > a + 1e-6 && R.cum[k] < b - 1e-6) out.push(R.pts[k]); out.push([q.x, q.z]); return out; };
   // (the first and last 4 m may start / end beside the pavement's edge or a building, where the fix is: the centre only)
@@ -129,12 +129,12 @@ export function drivePath(R0, opt) {
     const end1 = Q.end && opt.h1 != null, last = hi >= L0 - 1e-6;   // (keepEnd: never)
     for (const p of Q.start ? [0] : DP_OFF) { const sa = Q.a - p; if (sa < lo - 1e-6) break;
       const P0 = polyAt(R, sa), g0 = Q.start && opt.h0 != null && p === 0 ? opt.h0 : hA(sa - 0.01), d0 = [Math.sin(g0), -Math.cos(g0)], a = [P0.x, P0.z];
-      const add = (b, d1, sb) => { for (const rr of opt.rT ? [1.5 * r, r, opt.rT] : opt.only ? [1.5 * r, 1.2 * r, r] : [1.5 * r, r]) { const K = dubinsCSC(a, d0, b, d1, rr, 0, true); if (!K || K.A0 + K.A1 > maxTurn) continue;
+      const add = (b, d1, sb) => { for (const rr of opt.rT ? [1.5 * r, r, opt.rT] : opt.only ? [1.5 * r, 1.2 * r, r] : [1.5 * r, r]) { const K = dubinsCSC(a, d0, b, d1, rr, 0, true); if (!K || K.A0 + K.A1 > maxTurn + (end1 && last && opt.rEnd && rr >= opt.rEnd - 1e-6 ? 50 * D2 : 0)) continue;
           C.push({ sa, sb, a, d0, b, d1, rr, cost: sa + K.plen + (hi - sb) + 1.5 * r * (K.A0 + K.A1) + (rr < r ? 5 * r : rr === r ? 2.5 * r : 0) }); } };
       for (const q of end1 ? [0] : DP_OFF) { const sb = Q.b + q; if (sb > hi + 1e-6) break; if (sb - sa < 0.5) continue;
         const P1 = polyAt(R, sb), g1 = end1 ? opt.h1 : hA(sb + 0.01); add([P1.x, P1.z], [Math.sin(g1), -Math.cos(g1)], sb); }
       if (last && !end1 && hi - Q.b < 60) { const E = R.pts[R.pts.length - 1]; for (let k = 0; k < 12; k++) { const g = opt.h1 != null ? opt.h1 : k * Math.PI / 6; add(E, [Math.sin(g), -Math.cos(g)], hi); if (opt.h1 != null) break; } } }
-    C.sort((x, y) => x.cost - y.cost);
+    const nar = (c) => (end1 && last && c.rr < (opt.rEnd || 0) - 1e-6 ? 1 : 0); C.sort((x, y) => nar(x) - nar(y) || x.cost - y.cost);   // (round 10: opt.rEnd - a last turn at least that wide first, and up to 50 deg more of it)
     let best = null; for (const c of C) { const K = dubinsCSC(c.a, c.d0, c.b, c.d1, c.rr); if (clear(K.pts, c.sa, c.sa + K.plen + (hi - c.sb) + (tail ? 1e3 : 0)) && (!(opt.only && opt.lag) || lagOk(K.pts, c.sa))) { best = { ...c, pts: K.pts }; break; } }
     if (!best) { left++; continue; }
     tail = best.pts.concat(sub(best.sb, hi), tail || []); hi = best.sa; n++; }
@@ -159,8 +159,9 @@ export function shortcutS(R0, opt) {
   for (let sb = 6; sb <= S + 1e-6; sb = sb < S && sb + 3 > S ? S : sb + 3) { const P = polyAt(R, sb), T1 = tvOf(R, null, sb, S);
     for (const rr of opt.rT ? [3 * r, 3 * opt.rT, 2 * r, 2 * opt.rT, 1.5 * r, r, opt.rT] : [3 * r, 2 * r, 1.5 * r, r]) { const K = dubinsCSC(a, d0, [P.x, P.z], [P.ux, P.uz], rr, 0, true); if (!K || K.A0 + K.A1 > 250 * D2) continue;
       const cost = K.plen + 1.5 * r * (K.A0 + K.A1 + T1.tv) + (S - sb) + (rr < r ? r : rr === r ? 0.5 * r : 0); if (cost <= 0.85 * base) C.push({ cost, sb, rr, b: [P.x, P.z], d1: [P.ux, P.uz] }); } if (sb >= S) break; }
-  C.sort((x, y) => x.cost - y.cost);
-  for (const c of C) { const P = dubinsCSC(a, d0, c.b, c.d1, c.rr).pts, Q = polyOf(P), T1 = tvOf(Q, h0, 0, Q.len), T2 = tvOf(R, T1.h, c.sb, S); if (Math.min(T1.rt + T2.rt, T1.lt + T2.lt) > 0.5 * sw0) continue;
+  // (round 10: opt.rEnd, the radius the speed at the end asks for: the wide ones first, and no narrow one where the path already ends in a turn that wide)
+  const nar = (c) => (c.rr < (opt.rEnd || 0) - 1e-6 ? 1 : 0), e0 = polyAt(R, 0.5), e1 = polyAt(R, 7), wide = opt.rEnd > 0 && Math.abs(wrapPi(Math.atan2(e1.ux, -e1.uz) - Math.atan2(e0.ux, -e0.uz))) < 1.15 * 6.5 / opt.rEnd; C.sort((x, y) => nar(x) - nar(y) || x.cost - y.cost);
+  for (const c of C) { if (wide && nar(c)) break; const P = dubinsCSC(a, d0, c.b, c.d1, c.rr).pts, Q = polyOf(P), T1 = tvOf(Q, h0, 0, Q.len), T2 = tvOf(R, T1.h, c.sb, S); if (Math.min(T1.rt + T2.rt, T1.lt + T2.lt) > (opt.rEnd && !nar(c) ? 0.7 : 0.5) * sw0) continue;
     let s = 0, good = true; for (let k = 1; k < P.length && good; k++) { const l = Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); if (l < 1e-6) continue; const tx = sg * (P[k][0] - P[k - 1][0]) / l, tz = sg * (P[k][1] - P[k - 1][1]) / l, n = Math.max(1, Math.ceil(l));
       for (let q = 1; q <= n && good; q++) { const x = P[k - 1][0] + (P[k][0] - P[k - 1][0]) * q / n, z = P[k - 1][1] + (P[k][1] - P[k - 1][1]) * q / n; good = ok(x, z, tx, tz) || (s + l * q / n < 4 && ok(x, z, 0, 0, true)); } s += l; }
     if (!good) continue; const out = P.map(q => [q[0], q[1]]); for (let k = 0; k < R.cum.length; k++) if (R.cum[k] > c.sb + 0.2) out.push(R.pts[k]);

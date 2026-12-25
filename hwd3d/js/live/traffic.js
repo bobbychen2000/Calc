@@ -158,7 +158,7 @@ const TG_BRAKE = [2.0, 1.5, 2.5], TG_VM_MAX = 0.75, TG_VM_HI = 0.88, TG_HOLD_S =
 const SLOW_FAST_K = 0.75, SLOW_FAST_S = 12;
 // (round 4, E1) airborne speed changes of a fixed-wing body: <= AIR_ACC_K x the type's take-off acceleration (speedsOf accTO) gained,
 // <= max(AIR_DEC_MIN, that) lost per second; a reconstructed climb-out (take-off, touch-and-go) accelerates at <= AIR_ACC_K x accTO [inf]
-const AIR_ACC_K = 1.15, AIR_DEC_MIN = 1.5;
+const AIR_ACC_K = 1.15, AIR_DEC_MIN = 1.5, CLIMB_DEC = 1.0;   // (round 10) CLIMB_DEC m/s2: the most a climb-out slows down, about what raising the nose by 6 deg does [inf]
 const FAST_AIR_K = 1.1;        // (round 4, E4) an accelerating fixed-wing 'ground' fix this many x VR is flying [inf]
 // (round 4 iteration 2, F1 / F4) a reconstructed climb-out (take-off, touch-and-go) is rejected when it banks more than LOW_BANK_DEG below
 // LOW_BANK_FT above the ground - the limit rising linearly to BANK_HI_DEG (LIM.bankMax, 35 deg) at BANK_HI_FT (a crosswind turn of the
@@ -239,6 +239,9 @@ const TUG_W = 5, TUG_ACC = 3, TUG_LEAD = 7, TUG_MIN = 12, STAY_M = 8, STAY_DEG =
 const GF_ZIG = 30, GF_STEP = 0.4, GF_LEN = 15, GF_SCAT = 12, GF_Q = 0.2, GF_SLOW_V = 3.1, GF_SLOW_Z = 25, GF_SLOW_S = 1.2, GF_SLOW_Q = 0.02;   // (round 7 iteration 2, groundFit) deg; -; m; m; m2/s3; m/s; deg; m; m2/s3 [inf]
 const FWD_DEG = 60, FWD_M = 40, FWD_V = 1.5, FWD_CH = 200, FAST_RT = 6.7, APRON_V = 7.7, TD_CLEAR = 3;   // (round 7 iteration 3, Q1: routeFwd, crossApron) deg, m, m/s, m; m/s; m/s (15 kt): the most on an apron or a taxi lane where the time allows; m beside a tie-down [inf]
 const LK_D = 2.5, LK_DM = 4.2, LK_OWN = 2, LK_DH = 12, LK_NEED = 6;   // (round 7 iteration 3, Q2: lineLock) m, m, m, deg, deg [inf]
+const ROLL_OUT_V = 1.5;   // m/s (ctlGround) [inf]
+const ROLL_GAP_M = 25;   // m (ctlGround) [inf]
+const BACK_M = 10, DOOR_M = 8;   // m, m (cutBack, parkablePlace) [inf]
 const HOP_MIN_M = 5;   // m: two standing reports closer than this are one place (Q2) [inf]
 const CREEP_M = 2.5;   // (round 7, creepOf) m
 const TSM_V = 1.5, TSM_W = 6, TSM_HC = 4, TSM_VH = 2.0, TSM_RAMP = 3.5, TSM_HANGAR_M = 15;
@@ -289,6 +292,10 @@ const SENSE_S = 3, SENSE_V = 10, SENSE_NX = 1000, TO_DEP_S = 180, AWAY_S = 1.5; 
 const NOSE_EDGE = 0.5;   // m (profiled) [inf]
 const HELI_DEC = 1.0, HELI_TD_V = 1.0;   // m/s2, m/s: how a helicopter slows to a report on the ground, and the speed at which it sets down where it stands (target0) [inf]
 const LINE_ACROSS = 60, LINE_LOW = 152, FINAL_BANK = 10;   // m, m, deg (lineCurve, lineFinal)
+const EVEN_A0 = 0.25, EVEN_A = 0.5;   // (round 10) m/s2: no ramp of evenRamps() is gentler than the first; no last one steeper than the second where the first ramp can take the rest [inf]
+// (round 10, planLanding) kt: the most the speed of a planned approach changes within 6 s below 100 ft before other ways to plan it are tried; those ways - up: the touchdown of a touch-and-go is not given the speed of the
+// report on the runway after it; k: a touchdown at this part of the usual speed; fast: from a report below 100 ft at no less than 0.9 x its speed, however slowly the type is taken to touch down; how many touchdown points each of them tries [inf]
+const SURGE_KT = 6, FINAL_ALTS = [{ fast: true }, { up: true }, { up: true, k: 0.93 }, { up: true, k: 0.86 }, {}], ALT_TRIES = 12;
 const PRE_CTX = ['_forceTO', '_forceAny', '_early', '_luRung', '_bankTol', '_tkMemo', '_fcMemo', '_forceCost', '_why', '_taWhy', '_taCls', '_tgStrictP', '_peekKeys'], PRE_AFTER_MS = 15000, PRE_QUIET_MS = 6000;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const D_OK = (c) => [c.x, c.z, c.y, c.vx, c.vz].every(Number.isFinite);
@@ -298,6 +305,10 @@ const bearR = (x, z) => Math.atan2(x, -z);                 // world (x, z) -> ra
 const toDeg = (r) => ((r / D2R) % 360 + 360) % 360;
 const median = (a) => { if (!a.length) return null; const s = a.slice().sort((p, q) => p - q); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const circMedianDeg = (hs) => { if (!hs.length) return null; let sx = 0, sz = 0; for (const h of hs) { sx += Math.sin(h * D2R); sz += Math.cos(h * D2R); } const m = Math.atan2(sx, sz) / D2R; return ((m + median(hs.map(h => ((h - m + 540) % 360) - 180))) % 360 + 360) % 360; };
+// the tangent of a path at a report between two of them close together: its reported velocity v, or the chord's (kx, kz; speed ks) where the two are farther apart than max(3 m/s, 0.35 x the chord's speed).
+// (round 10) From 0.85 to 1.15 of that limit the one goes over into the other: it was one or the other, and 0.1 m in the place of a report, which came from the height of the ground under it, took 5 m/s off a
+// climbing single for half a second [inf]
+const tanSoft = (v, kx, kz, ks) => { const w = clamp((Math.hypot(v[0] - kx, v[1] - kz) / Math.max(3, 0.35 * ks) - 0.85) / 0.3, 0, 1); return [v[0] + (kx - v[0]) * w, v[1] + (kz - v[1]) * w]; };
 // runs a generator to its end (the sliced plan builders, Traffic.prebuild): -> its return value
 const drain = (G) => { let r = G.next(); while (!r.done) r = G.next(); return r.value; };
 function inRing(r, x, z) { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
@@ -554,13 +565,16 @@ export class TaxiNet {
 // a1, a2 }
 // (round 6, H2: lin - after the first ramp the speed goes on changing evenly to s1 at the end, instead of one steady speed and a last ramp: a forced
 // climb-out ran 99 kt and then 99 -> 117 kt in its last 5 s)
-function retimePath(C, D, s0, acc, s1 = null, lin = false) {
+// (round 10: dec - the last ramp, where it slows down, at that gentler rate as far as the time allows, at acc where it does not; acc0 - the first ramp at that rate, or as slowly as the last one leaves it time for)
+function retimePath(C, D, s0, acc, s1 = null, lin = false, dec = acc, acc0 = acc) {
   const N = 96, pts = []; for (let j = 0; j <= N; j++) { const q = C.at(D * j / N); pts.push([q.x, q.z]); }
   const R = polyOf(pts), L = R.len;
-  let parts2 = null; const parts = (vc) => { if (parts2) return parts2(vc); let t1 = Math.abs(vc - s0) / acc, t2 = s1 != null ? Math.abs(s1 - vc) / acc : 0; if (t1 + t2 > D) { const f = D / (t1 + t2); t1 *= f; t2 *= f; } return [t1, t2]; };
+  let parts2 = null; const parts = (vc) => { if (parts2) return parts2(vc); let t1 = Math.abs(vc - s0) / acc0, t2 = s1 != null ? Math.abs(s1 - vc) / acc : 0; if (dec < acc && s1 != null && vc > s1) t2 = clamp(D - t1, t2, (vc - s1) / dec); if (acc0 < acc) t1 = Math.min(t1, Math.max(D - t2, Math.abs(vc - s0) / acc)); if (t1 + t2 > D) { const f = D / (t1 + t2); t1 *= f; t2 *= f; } return [t1, t2]; };
   const lenOf = (vc) => { const [t1, t2] = parts(vc); return [(s0 + vc) / 2 * t1 + vc * (D - t1 - t2) + (s1 != null ? (vc + s1) / 2 * t2 : 0), t1, t2]; };
   if (lin && s1 != null) { parts2 = (vc) => { const t1 = Math.min(0.8 * D, Math.abs(vc - s0) / acc); return [t1, D - t1]; }; }
-  let vc = L / D; for (let it = 0; it < 60; it++) { const [len, t1, t2] = lenOf(vc); vc += (L - len) / Math.max(1, D - 0.5 * t1 - 0.5 * t2); }
+  // (round 10: C.ramps - the two ramps and the steady speed of evenRamps(), taken as they are)
+  const ev = C.ramps; if (ev) parts2 = (vc) => [Math.abs(vc - s0) / ev.a1, Math.abs(s1 - vc) / ev.a2];
+  let vc = ev ? ev.vc : L / D; for (let it = 0; it < 60 && !ev; it++) { const [len, t1, t2] = lenOf(vc); vc += (L - len) / Math.max(1, D - 0.5 * t1 - 0.5 * t2); }
   const [Ltot, t1, t2] = lenOf(vc), a1 = t1 > 1e-6 ? (vc - s0) / t1 : 0, a2 = t2 > 1e-6 ? ((s1 ?? vc) - vc) / t2 : 0, tB = D - t2;
   const at = (t) => { const tt = clamp(t, 0, D); let sA, v;
     if (tt <= t1) { sA = s0 * tt + 0.5 * a1 * tt * tt; v = s0 + a1 * tt; }
@@ -575,6 +589,19 @@ function retimePath(C, D, s0, acc, s1 = null, lin = false) {
   // (round 5 iteration 2: atRaw - the segment direction, as before polyAtSmooth: the plan validators' bank checks read it)
   const atRaw = (t) => { const q = at(t), p = polyAt(R, q.s * L / Math.max(1e-6, Ltot)); return { ...q, vx: p.ux * q.v, vz: p.uz * q.v }; };
   return { at, atRaw, len: L, vc, a1, a2, dubins: C.dubins, k: C.k };
+}
+
+// (round 10, T-189) the gentlest change of speed on a way of length L flown in D s, from s0 to s1: a ramp to one steady speed vc and a ramp to s1, both with the smallest acceleration that fits. vc lies between s0
+// and s1 where the mean speed does. Where the mean is lower than both it lies below them, down to lo and no further, where it is higher than both above them, and the ramps begin at EVEN_A, so that it strays no more than it must.
+// Where even ramps would be steeper than EVEN_A, the first one, high above the ground, takes the greater part (up to aMax) and the last one only what is left -> { a1, a2, vc } | null (nothing within aMax fits)
+function evenRamps(L, D, s0, s1, lo, aMax) {
+  const vm = L / D, mn = Math.min(s0, s1), mx = Math.max(s0, s1), A = vm < mn ? Math.min(lo, vm) : mn, B = vm > mx ? Math.max(1.08 * mx, 1.02 * vm) : mx;
+  const fit = (a1, a2) => { const w = 1 / a1 + 1 / a2, m = s0 / a1 + s1 / a2, vl = (m - D) / w, vu = (m + D) / w, F = (v) => v * D + (s0 - v) * Math.abs(s0 - v) / (2 * a1) + (s1 - v) * Math.abs(s1 - v) / (2 * a2) - L;
+    let p = vl < mn ? Math.max(A, vl) : A, q = vu > mx ? Math.min(B, vu) : B; if (!(p <= q)) return null; for (let k = 0; k < 40; k++) { const v = (p + q) / 2; if (F(v) < 0) p = v; else q = v; }
+    const v = (p + q) / 2; return Math.abs(F(v)) < 0.5 && Math.abs(s0 - v) / a1 + Math.abs(s1 - v) / a2 <= D + 1e-6 ? { a1, a2, vc: v } : null; };
+  const least = (f, x0) => { let q = f(aMax), p = x0; if (!q) return null; const e = f(p); if (e) return e; let h = aMax; for (let k = 0; k < 24; k++) { const x = (p + h) / 2, g = f(x); if (g) { q = g; h = x; } else p = x; } return q; };
+  const E = least((a) => fit(a, a), Math.min(vm < mn || vm > mx ? EVEN_A : EVEN_A0, aMax)); if (!E || E.a2 <= EVEN_A) return E;
+  const Q = least((a) => fit(aMax, a), Math.min(EVEN_A, aMax)); return Q ? least((a) => fit(a, Q.a2), Q.a2) || Q : E;
 }
 
 // a vertical profile across a recorder hole (iteration 2 of review round 3): from the vertical speed v0 at the first fix, a ramp
@@ -680,6 +707,9 @@ export class Traffic {
   }
   pavedNear(x, z, r = PAVED_NEAR_M) { const P = this.paved; if (!this.site) return true; if (P(x, z)) return true; for (const [dx, dz] of [[r, 0], [-r, 0], [0, r], [0, -r]]) if (P(x + dx, z + dz)) return true; return false; }
   // replay / pack: display lookahead_s behind, fixed (fork map 2.7)
+  // is there pavement half a track and 0.3 m round (x, z), whichever way the aircraft points?
+  // (eight points round it: with four, an aircraft on a slanting edge stood with one wheel over it)
+  wheelsOn(tr, x, z) { const hw = tr.dims ? tr.dims.track / 2 + 0.3 : 1.5, d = hw * Math.SQRT1_2; return this.paved(x, z) && [[hw, 0], [-hw, 0], [0, hw], [0, -hw], [d, d], [d, -d], [-d, d], [-d, -d]].every(q => this.paved(x + q[0], z + q[1])); }
   setLookahead(s) { this.delay = this.delayTarget = s * 1000; this.adaptDelay = false; }
   event(e) { if (e.key && (e.kind === 'touch_and_go' || e.kind === 'low_pass' || e.type === 'stop_and_go')) { const q = this.tracks.get(e.key); if (q) q.patternT = Math.max(q.patternT || 0, e.t); }
     this.events.push(e); if (this.events.length > 2000) this.events.splice(0, 500); if (this.onEvent) try { this.onEvent(e); } catch (err) { } }
@@ -1136,8 +1166,7 @@ export class Traffic {
     // not have, 15 m of position error - is drawn at the nearest point within 25 m where its wheels stand on pavement: routes
     // then end on pavement, and the body no longer drives across the grass to a placement offset [inf: SEEK_MAX_M of ground.js]
     if (f.ground && !heli && !tr.vehicle && this.site) {
-      const px0 = f.px ?? x, pz0 = f.pz ?? z, hw = tr.dims ? tr.dims.track / 2 + 0.3 : 1.5;
-      const okAt = (qx, qz) => this.paved(qx, qz) && this.paved(qx + hw, qz) && this.paved(qx - hw, qz) && this.paved(qx, qz + hw) && this.paved(qx, qz - hw);
+      const px0 = f.px ?? x, pz0 = f.pz ?? z, okAt = (qx, qz) => this.wheelsOn(tr, qx, qz);
       // (not a fix inside a building footprint: an aircraft entering its hangar is detected and faded there - step() inH)
       if (!okAt(px0, pz0) && !this.site.buildingAt(px0, pz0)) { let best = null;
         for (let r = 1; r <= 25 && !best; r += 1) { const n = Math.max(8, Math.round(r * 2)); for (let k = 0; k < n; k++) { const an = k / n * 2 * Math.PI, qx = px0 + Math.cos(an) * r, qz = pz0 + Math.sin(an) * r; if (okAt(qx, qz)) { best = [qx, qz]; break; } } }
@@ -1360,11 +1389,14 @@ export class Traffic {
   }
   // where an aircraft can be left standing: an apron / helipad, or a taxilane at a hangar door (T-hangar rows); never a
   // runway or a taxiway (data/hwd_airport.json: every Phase 1 spot lies on 'apron' or 'helipad') [inf]
-  parkablePlace(x, z, heli) {
+  // (round 10) ended: the signal ended here - on a taxi lane too, between the hangars, the aircraft has been left there. It took the lane's mapped strip for a taxiway, and one that fell silent 3 to 4 m beside the
+  // line was parked on one map and not on the next. An aircraft that is still heard stands on a lane at a hangar's door only within DOOR_M of it (was 15 m: between two rows of T-hangars every place of the lane, its
+  // centre line too, lies within 15 m of one, and an aircraft standing there has stopped) [inf]
+  parkablePlace(x, z, heli, ended = false) {
     if (!this.site) return true;
     const s = this.site.surface(x, z);
     if (s === 'apron' || s === 'helipad') return true;
-    if (s === 'taxilane') return !!(this.parking && this.parking.hangarNear(x, z, 15));
+    if (s === 'taxilane') return ended || !!(this.parking && this.parking.hangarNear(x, z, DOOR_M));
     return heli && s === 'grass';
   }
   groundLost(tr, now, lf) {
@@ -1380,7 +1412,7 @@ export class Traffic {
     }
     // fix round 2: the aircraft STAYS where it was last placed, whatever the surface - it is drawn there, stale, until it is
     // heard again (then it moves on from this pose: the continuation anchor of ingest) or LOST_KEEP_MS / PARK_KEEP_MS pass.
-    // Standing still on an apron / helipad / hangar-door taxilane it is parked there; elsewhere (a taxiway, a run-up pad, a
+    // Standing still on an apron / helipad / taxilane it is parked there; elsewhere (a taxiway, a run-up pad, a
     // runway) its phase is 'no_signal' (inferred). Before, it faded out and reappeared minutes later where it had stood.
     if (Math.hypot(P.x, P.z) > GROUND_VIEW_M) { this.gone(tr, 'ground lost off the HWD site'); return; }   // (OAK: not drawn anyway)
     // (review round 3, M1) a take-off that continued silently (runwayCont) has left: hidden, kept until heard again
@@ -1389,7 +1421,7 @@ export class Traffic {
     tr.stale = true; tr.staleSince = now; tr.stalePose = { x: P.x, z: P.z, hdg: P.hdg, rule: P.rule, src: 'inf' };
     // the park record is the one at this pose; a record of another (older) pose is released
     if (tr.park && tr.park.pose && Math.hypot(tr.park.pose.x - P.x, tr.park.pose.z - P.z) > REACQ_PARK_M) this.releasePark(tr, lf.t, 'left the spot');
-    if ((lf.gs ?? 0) < 1 && !lf.strip && this.parkablePlace(P.x, P.z, heli)) { if (!tr.park) this.parkAt(tr, P, lf.t, 'signal ended standing here'); }
+    if ((lf.gs ?? 0) < 1 && !lf.strip && this.parkablePlace(P.x, P.z, heli, true)) { if (!tr.park) this.parkAt(tr, P, lf.t, 'signal ended standing here'); }
     else this.counters.groundLostKept = (this.counters.groundLostKept || 0) + 1;
     this.saveParkedSoon();
   }
@@ -1421,7 +1453,9 @@ export class Traffic {
   restOf(tr, f) {
     if (!f || !f.stillRun) return null; const k = f.stillRun[0];
     let P = tr.rests.get(k); const run = tr.fx.filter(q => q.stillRun && q.stillRun[0] === k);
-    if (P && (P.n === run.length || run.length < P.n)) return P;   // (fewer: older fixes dropped from the buffer)
+    // (round 10: a heading that was only assumed is looked at again with every new report as long as nothing of the aircraft has been drawn: the first report of a stand comes before the one that shows its way out)
+    const tN = tr.fx[tr.fx.length - 1].t, again = P && P.assumed && P.assumed !== tN && !(tr.disp.valid && tr.disp.alpha > 0.01);
+    if (P && !again && (P.n === run.length || run.length < P.n)) return P;   // (fewer: older fixes dropped from the buffer)
     // median antenna position of the still fixes -> main-gear origin (dims.ant behind the nose, xMain behind the nose)
     // (fix round 2: the DISPLAY positions - px / pz, snapped onto the pavement where the GNSS fix fell beside it)
     const xs = run.map(q => q.px ?? q.x), zs = run.map(q => q.pz ?? q.z); const ax = median(xs), az = median(zs);
@@ -1437,12 +1471,18 @@ export class Traffic {
       if (m && m.ok) { spot = m.spot; const pp = this.parking.parkPose(spot, T, toOrigin(pose, hdg)); pose = { ...pose, x: pp.x, z: pp.z, hdg: pp.hdg ?? hdg, src: pp.src, rule: pp.rule, headed: spot.hdg != null && (spot.ref === 'tee_junction' || spot.ref === 'rule_point') };
         if (pose.hdg == null) { pose.hdg = this.faceTaxi(pose.x, pose.z); hsrc = 'inf (nose toward the nearest taxi line)'; } else if (pose.headed) hsrc = 'spot heading (' + (spot.hdgSrc || 'inf') + ')'; }
     }
-    if (!spot) { if (pose.hdg == null) { pose.hdg = this.faceTaxi(ax, az); hsrc = 'inf (nose toward the nearest taxi line)'; } pose = toOrigin(pose, pose.hdg); }
+    // (round 10: no true heading and never heard moving before it stood here: it faces the way it leaves by, where the reports already received show it (leaveDir), else the nearest taxi line as before. Facing the line,
+    // two aircraft of the pat window turned through 175 and 200 deg within a few metres to set off)
+    // (and one that was not heard moving since its last stand, a position error away, still stands the way it stood there: the search above ends six reports back, and a single at its hold for eight minutes
+    // was turned to 120, 217 and 213 deg from one stand to the next, by the taxi lines beside it)
+    let q0 = null; if (!spot && T && T.cls !== 'heli') { const i0 = tr.fx.indexOf(run[0]); for (let i = i0 - 1; i >= 0; i--) { const q = tr.fx[i]; if (!q.ground || (q.gsm || 0) > 1) break; if (q.stillRun && q.stillRun[0] !== k) { q0 = tr.rests.get(q.stillRun[0]); break; } } if (q0 && (q0.hdg == null || q0.inHangar)) q0 = null; }
+    const nac = Math.min(...run.map(q => q.nacp ?? 8)), lim = nac >= 11 ? 3 : nac >= 10 ? 10 : nac >= 9 ? 20 : 25;
+    if (!spot) { if (pose.hdg == null) { const st = q0 && !q0.assumed && Math.hypot(ax - q0.x, az - q0.z) <= lim, lv = !st && T && T.cls !== 'heli' && !tr.vehicle && !isPark ? this.leaveDir(tr, run[run.length - 1]) : null;
+        pose.hdg = st ? q0.hdg : lv != null ? toDeg(lv) : this.faceTaxi(ax, az); hsrc = st ? 'inf (as at its last stand)' : lv != null ? 'inf (the way it leaves by)' : 'inf (nose toward the nearest taxi line)'; if (!st) pose.assumed = tN; } pose = toOrigin(pose, pose.hdg); }
     // (round 7, N3) an aircraft does not back up under its own power: a rest run whose positions lie behind or beside the last rest pose (more than 60 deg off its nose), no
     // farther than the reported position accuracy (NACp 8: 25 m, 9: 20 m, 10: 10 m, 11: 3 m), with no fix faster than 1 m/s between them, is the same place - a single holding
     // short with NACp 9 was driven 18 m back and forth across its hold bar, turning 215 deg each time [inf: the angle, the use of NACp]
-    if (!spot && pose.hdg != null && T && T.cls !== 'heli') { const i0 = tr.fx.indexOf(run[0]); let q0 = null; for (let i = i0 - 1; i >= 0; i--) { const q = tr.fx[i]; if (!q.ground || (q.gsm || 0) > 1) break; if (q.stillRun && q.stillRun[0] !== k) { q0 = tr.rests.get(q.stillRun[0]); break; } }
-      if (q0 && q0.hdg != null && !q0.inHangar) { const dx = pose.x - q0.x, dz = pose.z - q0.z, d = Math.hypot(dx, dz), nac = Math.min(...run.map(q => q.nacp ?? 8)), lim = nac >= 11 ? 3 : nac >= 10 ? 10 : nac >= 9 ? 20 : 25;
+    if (q0 && pose.hdg != null) { { const dx = pose.x - q0.x, dz = pose.z - q0.z, d = Math.hypot(dx, dz);
         if (d > 0.5 && d <= lim && Math.abs(wrapPi(bearR(dx, dz) - q0.hdg * D2R)) > 60 * D2R && !(hdgReal && Math.abs(wrapPi((hdg - q0.hdg) * D2R)) > 60 * D2R)) { pose = { ...pose, x: q0.x, z: q0.z, hdg: hdgReal ? hdg : q0.hdg, rule: 'the last rest pose (scatter behind the nose)' }; this.counters.restScatter = (this.counters.restScatter || 0) + 1; } } }
     if (spot && spot.door && T) pose = this.clearOfDoor(pose, T);
     P = { ...pose, n: run.length, spot, isPark, hsrc, t0: k };   // t0 = the run's stable start (classifier run0)
@@ -1581,7 +1621,8 @@ export class Traffic {
       const d = Math.hypot(B0[0] - A0[0], B0[1] - A0[1]);
       // (round 7 iteration 2, Q1 / Q2) a hop of 3.5 to 12 m across a recorder hole: one move of its own (shortHop), or none - not a creep over the whole hole at 0.1 m/s, which the body
       // followed with a turn on the spot
-      if (d > (a.gsm > 0.3 || b.gsm > 0.3 ? 3.5 : 2.5) && d <= ROUTE_MIN_M && dt > 20 && !heli && !tr.vehicle && (a.gsm || 0) < 2.5 && (b.gsm || 0) < 2.5 && Math.hypot(A0[0], A0[1]) < GROUND_VIEW_M) { const G = this.shortHop(tr, a, b, dt);
+      // (round 10: of up to 6 m also to a report that has it taxiing already: a single in front of the runway crept 3 m in a minute, turned 34 deg toward its way on, back, and there again)
+      if (d > (a.gsm > 0.3 || b.gsm > 0.3 ? 3.5 : 2.5) && d <= ROUTE_MIN_M && dt > 20 && !heli && !tr.vehicle && (a.gsm || 0) < 2.5 && (b.gsm || 0) < (d <= 6 ? TAXI_V : 2.5) && Math.hypot(A0[0], A0[1]) < GROUND_VIEW_M) { const G = this.shortHop(tr, a, b, dt);
         if (G) { this.sampleGround(G, (t - a.t) / 1000, o); if (G.kind === 'hold') o.route = false; o.mode = G.kind; return o; } }
       // (only on the HWD site: elsewhere - OAK, 10 km away - there is no pavement model and the body is not drawn)
       if (d > ROUTE_MIN_M && !heli && Math.hypot(A0[0], A0[1]) < GROUND_VIEW_M && (dt > HOLE_S || this.offPaveSeg(tr, a, b))) {
@@ -1623,14 +1664,13 @@ export class Traffic {
     const [apx, apz] = a.ground ? this.endPt(tr, a) : [a.px, a.pz], [bpx, bpz] = b.ground ? this.endPt(tr, b) : [b.px, b.pz];
     const cx = (bpx - apx) / dt, cz = (bpz - apz) / dt, cs = Math.hypot(cx, cz);
     let va = [a.vx, a.vz], vb = [b.vx, b.vz];
-    const ok = (v) => Math.hypot(v[0] - cx, v[1] - cz) < Math.max(3, 0.35 * cs);
     const lin = dt > (a.ground ? 20 : 60) || a.ground !== b.ground; o.mode = (a.ground ? 'g' : 'a') + (b.ground ? 'g' : 'a') + (lin ? ':lin' : ':herm');
     // a take-off or landing away from HWD (OAK, 10 km; no pavement model) in a SHORT hole (the long ones fly the fallback plan
     // above): drawn in the air, faded only while it is on the ground (fix round 2: the whole segment used to be hidden, so OAK
     // arrivals faded out at 125-460 ft on short final)
     const farX = a.ground !== b.ground && !heli && Math.hypot((a.ground ? a : b).px, (a.ground ? a : b).pz) > GROUND_VIEW_M;
     const jump = !lin && a.ground && b.ground && cs * dt > 1.6 * Math.max(a.gsm || 0, b.gsm || 0, 0.8) * dt + 3;
-    if (lin || (!ok(va) && !jump)) va = [cx, cz]; if (lin || (!ok(vb) && !jump)) vb = [cx, cz];
+    if (lin) { va = [cx, cz]; vb = [cx, cz]; } else if (!jump) { va = tanSoft(va, cx, cz, cs); vb = tanSoft(vb, cx, cz, cs); }
     // (round 6, H2) a SHARED TANGENT at a fix whose two intervals' tangents disagree by more than TAN_JUMP_DEG: a fix whose reported velocity
     // agrees with one chord and not the other got the report on one side and the chord on the other, so the target's direction jumped at the
     // fix (25 deg in one frame, pat window) and swung back inside the next interval - an S the wings rocked through. There both intervals take
@@ -1639,8 +1679,8 @@ export class Traffic {
     // round-5 shared tangent (at every fix, the mean of the chords) moved every fix-following path and was dropped [inf: TAN_JUMP_DEG, 45 deg]
     if (!a.ground && !b.ground && !lin && !heli && a === F[i - 1]) {
       const tanOf = (p, q) => { if (!p || !q || p.ground || q.ground) return null; const d = (q.t - p.t) / 1000; if (!(d > 0) || d > HOLE_S || d > 60) return null;
-        const kx = (q.px - p.px) / d, kz = (q.pz - p.pz) / d, ks = Math.hypot(kx, kz), okk = (v) => Math.hypot(v[0] - kx, v[1] - kz) < Math.max(3, 0.35 * ks);
-        return { ch: [kx, kz], va: okk([p.vx, p.vz]) ? [p.vx, p.vz] : [kx, kz], vb: okk([q.vx, q.vz]) ? [q.vx, q.vz] : [kx, kz] }; };
+        const kx = (q.px - p.px) / d, kz = (q.pz - p.pz) / d, ks = Math.hypot(kx, kz);
+        return { ch: [kx, kz], va: tanSoft([p.vx, p.vz], kx, kz, ks), vb: tanSoft([q.vx, q.vz], kx, kz, ks) }; };
       const share = (f, vL, vR, chL, chR) => { const sL = Math.hypot(vL[0], vL[1]), sR = Math.hypot(vR[0], vR[1]); if (!(sL > 1) || !(sR > 1)) return null;
         if (Math.abs(wrapPi(bearR(vR[0], vR[1]) - bearR(vL[0], vL[1]))) <= TAN_JUMP_DEG * D2R) return null;
         const rv = [f.vx || 0, f.vz || 0], rs = Math.hypot(rv[0], rv[1]), dev = (ch) => Math.abs(wrapPi(bearR(rv[0], rv[1]) - bearR(ch[0], ch[1])));
@@ -2067,8 +2107,10 @@ export class Traffic {
     const at = (L) => (t) => { const x = al * clamp(t / D, 0, 1), u = Math.min(1, x / L), y = ac * (2 * u * u * u - 3 * u * u + 1) + m0 * L * (u * u * u - 2 * u * u + u); return { x: E[0] - dir[0] * (al - x) - dir[1] * y, z: E[1] - dir[1] * (al - x) + dir[0] * y }; };
     for (const bank of [FINAL_BANK, LAND_BANK_DEG]) { const kMax = GRAV * Math.tan(bank * D2R) / (Math.max(s0, s1) ** 2); let L = 40; const kOf = (l) => Math.max(Math.abs(6 * ac / l + 4 * m0), Math.abs(6 * ac / l + 2 * m0)) / l; while (L < 0.8 * al && kOf(L) > kMax) L += 10;
       if (kOf(L) > kMax) continue; L = Math.min(Math.max(L, 3 * s0), 0.8 * al);
-      const C = retimePath({ at: at(L) }, D, s0, aMax, s1); if (!C || !isFinite(C.vc) || !(C.vc > 0) || Math.max(Math.abs(C.a1), Math.abs(C.a2)) > 1.05 * aMax) return null; C.k = C.len / (D * Math.max(1, (s0 + s1) / 2));
-      const S = { kind: 'air', t0, t1, C, y0, y1, vy0, vy1 }; if (this.segLowBankDrawn(S, y1, () => LAND_BANK_DEG, 1e9) > 0) continue; this.counters.lineFinal = (this.counters.lineFinal || 0) + 1; return S; }
+      let C = retimePath({ at: at(L) }, D, s0, aMax, s1); if (!C || !isFinite(C.vc) || !(C.vc > 0) || Math.max(Math.abs(C.a1), Math.abs(C.a2)) > 1.05 * aMax) return null;
+      // (round 10, T-189) one steady speed and the whole change in the last seconds above the runway: light singles gained 15 kt in the 6 s before the wheels touched. The change is spread over the approach
+      { const SP = this.spd(tr), ev = evenRamps(C.len, D, s0, s1, Math.max(0.935 * this.airFloor(tr, s0), LO_STALL_K * SP.vapp / 1.3), aMax); if (ev) C = retimePath({ at: at(L), ramps: ev }, D, s0, aMax, s1); } C.k = C.len / (D * Math.max(1, (s0 + s1) / 2));
+      const S = { kind: 'air', t0, t1, C, y0, y1, vy0, vy1, line: true }; if (this.segLowBankDrawn(S, y1, () => LAND_BANK_DEG, 1e9) > 0) continue; this.counters.lineFinal = (this.counters.lineFinal || 0) + 1; return S; }
     return null;
   }
   // (round 6: plain - the shortest path, without the one-way rule of turnFlight (opt.noRev); a low pass re-timed on the hole's path keeps it)
@@ -2366,6 +2408,8 @@ export class Traffic {
       const ux = L.vx / v0, uz = L.vz / v0, dec = v0 > TAXI_BODY_MAX ? LIM.rollDec : LIM.taxiDec;
       let sMax = v0 * v0 / (2 * dec);
       if (this.site) for (let sq = 2; sq <= sMax + 2; sq += 2) { if (!this.paved(x0 + ux * sq, z0 + uz * sq)) { sMax = Math.max(0, sq - 4); break; } }
+      // (round 10: with its wheels, by the rule that places a report beside the pavement (wheelsOn): it stopped with one of them over the edge of the taxiway, and no way led on from there)
+      if (this.site && tr.dims && tr.dims.cls !== 'heli' && !tr.vehicle) for (let sq = 0.25; sq <= sMax + 0.249; sq += 0.25) if (!this.wheelsOn(tr, x0 + ux * Math.min(sq, sMax), z0 + uz * Math.min(sq, sMax))) { sMax = Math.max(0, sq - 0.25); break; }
       const decE = sMax > 0.1 ? v0 * v0 / (2 * sMax) : 1e9;          // the deceleration that stops within sMax
       C = { ux, uz, dec: Math.max(dec, decE), sMax }; this.cacheSet(tr, k, C);
     }
@@ -2394,6 +2438,7 @@ export class Traffic {
     if (!R) R = this.net.routeXY(A0[0], A0[1], h0, B0[0], B0[1], h1, { span: null, runway: true, far: true, v0: a.gsm, v1: b.gsm, block });   // relaxed: no span limit, runway links, 60 m
     const long = R && R.len > ROUTE_RATIO * chord + ROUTE_EXTRA_M;
     if (R && fwG) { const Q = this.roundStanding(tr, R.pts); if (Q !== R.pts) R = { ...R, pts: Q, len: polyOf(Q).len }; }
+    if (R && fwG && !onRwy) { const Q = this.cutBack(tr, R.pts, h1); if (Q !== R.pts) R = { ...R, pts: Q, len: polyOf(Q).len }; }
     if (fwG && !onRwy && !(a.gsm > TSM_V)) { const c0 = tr.ctl, still = c0 && c0.ground && Math.abs(c0.v) < 0.5 && Math.hypot(c0.x - A0[0], c0.z - A0[1]) < 6, H = this.directHop(tr, a, b, A0, B0, still ? c0.psi : h0, h1 ?? (b.gsm > 0.5 ? null : this.leaveDir(tr, b)), R && R.pts);
       if (H) { G = this.profiled(tr, H, dt, a, b, 'route'); if (G) this.counters.directHop = (this.counters.directHop || 0) + 1; } }
     // (round 7 iteration 3, Q1) an aircraft that taxies when it falls silent goes on the way it moves: a route that begins with a turn of more than FWD_DEG deg there, or back, is replaced by the way
@@ -2453,6 +2498,19 @@ export class Traffic {
   offMotion(R, h0, v) { let q0 = R.pts; while (q0.length > 2 && Math.hypot(q0[1][0] - q0[0][0], q0[1][1] - q0[0][1]) < 10 && Math.abs(wrapPi(bearR(q0[2][0] - q0[1][0], q0[2][1] - q0[1][1]) - bearR(q0[1][0] - q0[0][0], q0[1][1] - q0[0][1]))) > 30 * D2R) q0 = [q0[0], ...q0.slice(2)];   // (its lateral connector, as in profiled())
     const P = polyOf(q0), d0 = Math.max(4, (v * v - 6.25) / 3); let far = 0; for (let s = 0; s <= Math.min(P.len - 3, 40); s += 1) { const p = polyAt(P, s), q = polyAt(P, Math.min(P.len, s + 6)), al = (p.x - P.pts[0][0]) * Math.sin(h0) - (p.z - P.pts[0][1]) * Math.cos(h0); far = Math.max(far, al);
     if (s <= d0 && Math.abs(wrapPi(bearR(q.x - p.x, q.z - p.z) - h0)) > FWD_DEG * D2R) return true; if (al < far - 4) return true; } return false; }
+  // (round 10) a way along the taxi lines that drives past its end and comes back to it (more than BACK_M m beyond it, no more than 40 m beside it, over its last 160 m) although the apron lies open: it leaves the lines
+  // sooner, by a straight leg to its end, or two with a bend of up to 10 m between them, that asks for no turn of more than 60 deg at either end, saves 20 m or more and holds to pathOk; the shortest of them. None:
+  // the way as it was. The taxi lines join the places of the ramp on one side only, and a high-wing single went round a parked one to a place that lay straight ahead of it [inf: every value]
+  cutBack(tr, pts, h1) {
+    const P = polyOf(pts), B = pts[pts.length - 1]; if (!(P.len > 50)) return pts; const N = [], s0 = Math.max(0, P.len - 160); for (let s = s0; s < P.len; s += 4) { const p = polyAt(P, s), q = polyAt(P, Math.min(P.len, s + 2)), l = Math.hypot(q.x - p.x, q.z - p.z) || 1; N.push([s, p.x, p.z, (q.x - p.x) / l, (q.z - p.z) / l]); }
+    const back = N.some(([, x, z, ux, uz], i) => { const al = (B[0] - x) * ux + (B[1] - z) * uz; return al > 0 && Math.abs((B[0] - x) * uz - (B[1] - z) * ux) < 40 && N.some((q, k) => k > i && (q[1] - x) * ux + (q[2] - z) * uz > al + BACK_M); }); if (!back) return pts;
+    const C = []; N.forEach(([s, x, z, ux, uz], i) => { if (i % 2) return; const dx = B[0] - x, dz = B[1] - z, l = Math.hypot(dx, dz); if (l < 12 || s + l > P.len - 20) return;
+      for (const off of [0, 5, -5, 10, -10]) { if (off && l < 40) continue; const V = off ? [x + dx / 2 - dz / l * off, z + dz / 2 + dx / l * off] : B, l1 = Math.hypot(V[0] - x, V[1] - z), l2 = off ? Math.hypot(B[0] - V[0], B[1] - V[1]) : 0, e = off ? [B[0] - V[0], B[1] - V[1]] : [dx, dz];
+        if (s + l1 + l2 > P.len - 20 || ((V[0] - x) * ux + (V[1] - z) * uz) / l1 < 0.5 || (h1 != null && Math.abs(wrapPi(bearR(e[0], e[1]) - h1)) > Math.PI / 3)) continue; C.push([s + l1 + l2, s, x, z, off ? [V, B] : [B]]); } });
+    C.sort((p, q) => p[0] - q[0]); for (const [, s, x, z, E] of C) { if (!this.pathOk(tr, [[x, z], ...E], B)) continue; const out = []; let c = 0;
+      for (let k = 0; k < pts.length; k++) { if (k) c += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); if (c < s - 0.5) out.push(pts[k]); else break; } if (!out.length && s > 0.5) out.push(pts[0]); out.push([x, z], ...E); this.counters.cutBack = (this.counters.cutBack || 0) + 1; return out; }
+    return pts;
+  }
   // (Q1) straight across the apron: on along h0 until it has braked, then one turn-straight-turn path to B0, clear of buildings, standing aircraft, runways and unpaved ground -> { pts (drv), cost } | null
   crossApron(tr, a, b, A0, B0, h0, h1) {
     const T = tr.dims, r = turnR(T), ch = Math.hypot(B0[0] - A0[0], B0[1] - A0[1]); if (ch < 8 || ch > FWD_CH || this.onRunway(B0[0], B0[1], 3)) return null; const u = hvR(h0), dB = Math.max(0, (a.gsm * a.gsm - 6.25) / 3), C = [];
@@ -2617,7 +2675,7 @@ export class Traffic {
     // just off the pavement): case W1's planned taxi out of a run-up area crossed grass at 6-9 kt
     if (!(a && a.gsm > TAXI_V) && pts.length >= 3) pts = this.pavedEnds(tr, pts);
     }
-    let even = false, R = polyOf(drv ? pts : filletPath(pts, FILLET_M, ok)); if (drv) R.pts.drv = true;
+    let hEnd = null, even = false, R = polyOf(drv ? pts : filletPath(pts, FILLET_M, ok)); if (drv) R.pts.drv = true;
     // (round 7, N1 / N3) the path a nose wheel can follow (motion.js drivePath): the sharp corners and spurs of the route, and a start / end off the direction the
     // aircraft moves in there, become turn-straight-turn arcs. A start from rest at a parking place more than 45 deg off keeps its one slow pivot (dwell0 below: pushed or
     // pulled round by its nose wheel); an end at rest takes the path's own direction, unless the true heading there is reported
@@ -2634,7 +2692,10 @@ export class Traffic {
       const wb = tr.dims.gearKind === 'tail' || tr.dims.gearKind === 'skid' ? 0 : Math.max(0, (tr.dims.xMain || 0) - (tr.dims.xNose || 0)); let obs = null;
       const ok3 = (x, z, tx, tz, light) => ok(x, z, tx, tz, light) && (light || ((wb < 0.5 || this.paved(x + tx * wb, z + tz * wb)) && this.offStanding(tr, obs || (obs = this.standing(tr)), x, z, tx, tz)));
       // (round 7 iteration 2, Q1: an aircraft that stops there and is heard taxiing on arrives facing its way on - it turned round on the spot when its next route began)
-      const V = drivePath(R, { r: turnR(tr.dims), rT: rTight(tr.dims), ok: ok3, h0, h1, keepEnd: o2.lineup ? 8 : 0 });
+      // (round 10: and comes out of its last turn as fast as the report there says, so the turn is as wide as that speed asks for at TAXI_LAT_G, where there is room: an aircraft heard at 6 kt had
+      // turned round at 2 kt on a radius of 4 m just before)
+      hEnd = h1; const rEnd = b && b.gsm > 0.5 && !(b.gsm > TAXI_V) ? Math.min(1.5 * turnR(tr.dims), b.gsm * b.gsm / TAXI_LAT_G) : 0;
+      const V = drivePath(R, { r: turnR(tr.dims), rT: rTight(tr.dims), ok: ok3, h0, h1, keepEnd: o2.lineup ? 8 : 0, rEnd });
       if (V && V.n) { R = V.R; R.pts.drv = true; this.counters.drivePath = (this.counters.drivePath || 0) + V.n; }
       // (round 9, T-180) and a turn in which the nose wheel leaves the pavement, whatever its radius, is taken wider or sooner where there is room for it: the main wheels cut the corner and the nose stays
       // on the line. NOSE_EDGE m of pavement are kept round the wheel: the body's heading is the mean of its way, so its nose swings out a little beyond the path's [inf]
@@ -2648,7 +2709,7 @@ export class Traffic {
       const okS = (e) => { const g0 = grR(e); return (x, z, tx, tz, light) => ok3(x, z, tx, tz, light) && !this.onRunway(x, z, 0) && (g0 || !gr(x, z)); };
       // (iteration 3, Q2: the way out of a run-up pad to a line-up too, up to 40 m before its end - a single turned 170 deg right and then 130 deg left on the pad for the graph's way round)
       if (h0 != null && !(o2.rwyHead > 0) && (!o2.lineup || R.len > 60)) { const Q = shortcutS(R, { r: turnR(tr.dims), rT: rTight(tr.dims), ok: okS(false), h0, reach: o2.lineup ? Math.min(90, R.len - 40) : 90 }); if (Q) { R = Q; R.pts.drv = true; this.counters.shortcutS = (this.counters.shortcutS || 0) + 1; } }
-      if (h1 != null && !o2.lineup && !(o2.rwyHead > R.len - 60)) { const Q = shortcutS(R, { r: turnR(tr.dims), rT: rTight(tr.dims), ok: okS(true), h0: h1, end: true, reach: 110 }); if (Q) { R = Q; R.pts.drv = true; this.counters.shortcutSEnd = (this.counters.shortcutSEnd || 0) + 1; } }
+      if (h1 != null && !o2.lineup && !(o2.rwyHead > R.len - 60)) { const Q = shortcutS(R, { r: turnR(tr.dims), rT: rTight(tr.dims), ok: okS(true), h0: h1, end: true, reach: 110, rEnd }); if (Q) { R = Q; R.pts.drv = true; this.counters.shortcutSEnd = (this.counters.shortcutSEnd || 0) + 1; } }
       // (and its small jogs in one shallow S - not on a line-up, nor on the runway part of a roll-out)
       if (!o2.lineup && !(v0J > TAXI_V && o2.rwyHead == null)) { const J = straightenJogs(R, { ok: ok3, s0: o2.rwyHead > 0 ? Math.min(o2.rwyHead, R.len) : 0 }); if (J) { R = J; R.pts.drv = true; this.counters.jogs = (this.counters.jogs || 0) + 1; } }
       // (round 7 iteration 2, Q7) and an aircraft taxiing IN after its landing turns evenly (smoothPath): the turn off 28L and the corner into the hangar row of video P were driven in
@@ -2658,7 +2719,7 @@ export class Traffic {
       if (V && V.left) this.counters.drivePathLeft = (this.counters.drivePathLeft || 0) + V.left; }
     // the fix's speed along the path's direction near the end it is at (a fix moving against it: 0, a turn-around)
     const along = (f, at, sg) => { if (!f || !(f.gsm > 0.3)) return 0; let best = 0; for (const d of [2, 8, 15]) { const p = polyAt(R, clamp(at + sg * d, 0, R.len)); const c = Math.cos(f.dir - bearR(p.ux, p.uz)); best = Math.max(best, c); } return best > 0.5 ? f.gsm * best : 0; };
-    const v0 = o2.v0 ?? along(a, 0, 1), v1 = o2.v1 ?? along(b, R.len, -1);
+    const v0 = o2.v0 ?? along(a, 0, 1), v1 = o2.v1 ?? Math.max(along(b, R.len, -1), hEnd != null && b && b.gsm > 0.5 && !(b.gsm > TAXI_V) && Math.cos(bearR(polyAt(R, R.len - 2).ux, polyAt(R, R.len - 2).uz) - hEnd) > 0.85 ? 0.9 * b.gsm : 0);   // (round 10: a way laid to end in the direction hEnd in which the reports go on does not stop there: the report's own direction, in a turn, was 60 deg off it)
     const TV = o2.taxiV || TAXI_V;
     // speed caps: a runway part at the start (a roll-out) or the end keeps its speed; elsewhere TAXI_V
     let sR0 = -1, sR1 = R.len + 1;
@@ -2876,7 +2937,7 @@ export class Traffic {
     if (!P && a.ground) { const segs = [], v = a.gsm || 0;
       if (v > 0.5) { let dir = hvR(a.dir); const U = this.runwayAt(a.px, a.pz, 3); if (U) { const sg = Math.cos(a.dir - bearR(U.r.dir[0], U.r.dir[1])) >= 0 ? 1 : -1; if (Math.abs(Math.cos(a.dir - bearR(U.r.dir[0], U.r.dir[1]))) > Math.cos(30 * D2R)) dir = [U.r.dir[0] * sg, U.r.dir[1] * sg]; }
         const tC = Math.min((b.t - a.t) / 1000, HIDE_FADE_S + 0.5), E = [a.px + dir[0] * v * tC, a.pz + dir[1] * v * tC];
-        segs.push({ kind: 'roll', t0: a.t, t1: a.t + tC * 1000, R: polyOf([[a.px, a.pz], [E[0] + dir[0], E[1] + dir[1]]]), s0: 0, v0: v, acc: 0, hidCont: true });
+        segs.push({ kind: 'roll', t0: a.t, t1: a.t + tC * 1000, R: polyOf([[a.px, a.pz], [E[0] + dir[0], E[1] + dir[1]]]), s0: 0, v0: v, acc: 0, hidCont: true, ...(v < TAXI_V ? { ph: 'taxi' } : {}) });
         if (b.t > a.t + tC * 1000) segs.push({ kind: 'wait', t0: a.t + tC * 1000, t1: b.t, x: E[0], z: E[1], hd: a.dir }); }
       else segs.push({ kind: 'wait', t0: a.t, t1: b.t, x: a.px, z: a.pz, hd: a.dir });
       P = { segs, kind: 'takeoff', rwy: null, hidden: true, hideFade: HIDE_FADE_S, fallback: true, t0: a.t, t1: b.t };
@@ -3171,6 +3232,8 @@ export class Traffic {
       if (gentle && (f > 1.3 || fast || VT !== VR)) continue;
       if (this._forceTO && !this._forceAny && (fast || f > 1.3 || !rolling)) continue;
       if (this._forceTO && SP.accTO * f > rollLimOf(T) * 1.001) continue;
+      // (round 10: no harder than the body can follow: at 2.0 x a light single's plan rolled at 3.1 m/s2, the body at 2.5, and it left the ground at 0.8 x the speed of the plan)
+      if (f > 1 && SP.accTO * f > (LIM.rollAcc[T.cls] || 2.5) * 1.02) continue;
       const ACC = SP.accTO * f, DEC = 1.5;   // DEC: the roll-out braking of a touch-and-go that has time to spare [inf]
       const tx = taxi && fast ? (this.profiled(tr, taxi.R.pts, 1e-3, a, null, 'taxi', true, { v1: 3, taxiV: TAXI_V_FAST, lineup: true }) || taxi) : taxi;
       const vE = taxi ? 3 : v0;
@@ -3359,10 +3422,13 @@ export class Traffic {
     // slowing to the fix's in the last seconds - the hand-over blend, target(), takes the difference out over 5-12 s); a forced homebuilt
     // single ran 49 -> 112 -> 92 -> 117 kt in 46 s. (A plan within the limits keeps its end ramp at <= accA: it flies <= 1.2-1.3 x the
     // reported speed, and a 12-s blend of a 12-kt difference braked a single at 2 m/s2 after the hand-over)
-    let C = retimePath(C0, D, air.vLO, air.accA ?? 1.2, vc, !!air._lin); if (force && !air._lin && C.vc > vc + 0.05) { const C2 = retimePath(C0, D, air.vLO, air.accA ?? 1.2, null); if (C2 && isFinite(C2.vc)) C = C2; }
+    // (round 10: that end ramp, where it slows down, at CLIMB_DEC as far as the time allows: two climb-outs flown 7 kt over the reported speed lost them in their last 2 s, at 1.5 m/s2, still climbing)
+    let C = retimePath(C0, D, air.vLO, air.accA ?? 1.2, vc, !!air._lin, Math.min(air.accA ?? 1.2, CLIMB_DEC)); if (force && !air._lin && !air._end && C.vc > vc + 0.05) { const C2 = retimePath(C0, D, air.vLO, air.accA ?? 1.2, null); if (C2 && isFinite(C2.vc)) C = C2; }
     // (round 5, V6) and one whose steady speed is BELOW its lift-off speed eases down to it at <= FORCE_DEC m/s2 (the pitch-up to the climb
     // speed; a forced light single slowed 62 -> 60 kt at 0.35 m/s2 at 18-39 ft) [inf: 0.2 m/s2]
-    if (force && !air._lin && C.vc < air.vLO - 0.05) { const C3 = retimePath(C0, D, air.vLO, FORCE_DEC, null); if (C3 && isFinite(C3.vc) && Math.abs(C3.a1) <= FORCE_DEC * 1.02) C = C3; }
+    // (round 10: with the ramp to the reported speed at its end where the time allows both, else without it as before, but only where its steady speed then stays the lower one, else with the ramp and up to 0.5 m/s2
+    // [inf]: one steady speed, 0.1 m/s below its lift-off speed, came out above it without the ramp, and the plan reached the first report 16 kt too slow)
+    if (force && !air._lin && C.vc < air.vLO - 0.05) for (const [s1, aM] of [[vc, FORCE_DEC * 1.02], [null, FORCE_DEC * 1.02], [vc, 0.5]]) { const C3 = retimePath(C0, D, air.vLO, air.accA ?? 1.2, s1, false, Math.min(air.accA ?? 1.2, CLIMB_DEC), FORCE_DEC); if (C3 && isFinite(C3.vc) && Math.abs(C3.a1) <= aM && C3.vc <= air.vLO) { C = C3; break; } }
     const k = C.vc / Math.max(1, vc);
     this._taWhy = this._taCls = null;
     if (!force && C.vc < 0.98 * this.spd(tr).vmin) { this._taWhy = 'slow ' + C.vc.toFixed(1); this._taCls = 'slow'; return null; }
@@ -3398,11 +3464,13 @@ export class Traffic {
   // fix, which the hand-over blend (target()) takes out over up to 12 s at <= 7 deg of bank. It must fly no faster than allowed, bank no more below
   // 300 ft than the low-height rule or than the plan it replaces, <= 30 deg above, and keep the runway heading for its first 8 s; null when
   // nothing fits. Run once, on the plan that is about to be drawn [inf: 3 deg, the rungs, 40 m]
+  // (round 10: a plan within the limits keeps the ramp to the reported speed at its end (_end). Drawn anew it lost it, came to the first report 6 kt too fast, and the hand-over blend then flew a light single at 50 kt,
+  // below its stall speed, to give the distance back)
   easeJoin(tr, S, air, c, kMax, forced = false) {
     if (!S || !(this.segOvershoot(S) > 3)) return null;
     const lim = forced ? forcedBankLim : (h) => Math.max(bankLimAt(h), CLIMB_BANK_MIN), D = (c.t - air.tL) / 1000, vAvg = 0.5 * (air.vLO + Math.max(c.gsm || 0, 0.8 * air.vLO)), all30 = (Q) => this.segLowBankDrawn(Q, air.gyLO, () => 30, 1e9);
     const hR = bearR(air.dirR[0], air.dirR[1]), dev = (Q, t) => { const q = Q.C.at(Math.min(t, 0.4 * D)); return Math.abs(wrapPi(Math.atan2(q.vx, -q.vz) - hR)) / D2R; }, low0 = Math.max(0.5, this.segLowBankDrawn(S, air.gyLO, lim)), dev0 = Math.max(10, dev(S, 8) + 2);
-    const tryIt = (o) => { const S2 = this.takeoffAir(tr, { ...air, _noRev: true, ...o }, c, true, kMax); if (!S2 || this.segOvershoot(S2) > 3) return null;
+    const tryIt = (o) => { const S2 = this.takeoffAir(tr, { ...air, _noRev: true, _end: !forced, ...o }, c, true, kMax); if (!S2 || this.segOvershoot(S2) > 3) return null;
       if (S2.k > Math.max(S.k, kMax) + 0.05 || S2.k < 0.75 || dev(S2, 8) > dev0 || this.segLowBankDrawn(S2, air.gyLO, lim) > low0 || all30(S2) > 0.5) return null;
       if (!forced && (Math.max(Math.abs(S2.C.a1 || 0), Math.abs(S2.C.a2 || 0)) > (air.accA ?? 1.2) * 1.02 + 0.02 || S2.C.vc < 0.98 * this.spd(tr).vmin || !this.climbOutOk(tr, S2, air, c))) return null;
       return S2; };
@@ -3632,7 +3700,25 @@ export class Traffic {
     pts.push([b.px, b.pz]);
     return { pts, head: Math.abs(alT - alTD) - Math.max(40, 4 * Math.abs(y0)), Rt };
   }
-  planLanding(tr, a, b0, dt) {
+  // (round 10, T-189) a landing whose speed would change by more than SURGE_KT within 6 s below 100 ft is planned once more in other ways that the reports allow as well (FINAL_ALTS), and the first calm one, or the calmest, is flown. The
+  // first plan squeezed the approach where its roll left it too much or too little time: the touchdown of a touch-and-go was given the speed of the report on the runway, 67 kt on its way to the next lift-off, and the
+  // approach before it was flown at 52; others flew in at up to 100 kt between reports of 75 and 33 kt, and braked in the last seconds. No other plan is touched
+  planLanding(tr, a, b, dt) {
+    const P = this.planLandingAt(tr, a, b, dt); let q = P ? this.finalSurge(P.segs[0], a.gsm, P.vTD) : 0, best = P; if (!P || q <= SURGE_KT * KT) return P;
+    const why = this._why, lo = Math.min(...P.segs.filter(s => s.kind === 'roll').map(s => Math.min(s.v0, s.v0 + s.acc * s.dtN)));   // (no slower roll of a touch-and-go for it)
+    const low = a.y - this.groundY(a.px, a.pz) < 100 * FT;
+    for (const alt of FINAL_ALTS) { if (alt.fast && !low) continue; const Q = this.planLandingAt(tr, a, b, dt, { ...alt, lo }); if (!Q || (Q.fs || 0) > (P.fs || 0) + 0.5 || (P.segs[0].line && !Q.segs[0].line)) continue; const z = this.finalSurge(Q.segs[0], a.gsm, Q.vTD);
+      if (z < q - 0.25) { best = Q; q = z; } if (q <= SURGE_KT * KT) break; }
+    this._why = why; if (best !== P) this.counters.finalEvened = (this.counters.finalEvened || 0) + 1; return best;
+  }
+  // the largest change of speed within 6 s of an approach below 100 ft above its touchdown point, or, if that is more, what it gains from its slowest place to the touchdown (m/s)
+  // (s0, v1: the speed of the report it begins at and the one its roll begins with, which not every curve meets)
+  finalSurge(S, s0, v1) {
+    if (!S || S.kind !== 'air') return 0; const D = (S.t1 - S.t0) / 1000, n = Math.ceil(D / 0.5), V = []; let m = 0, lo = 1e9;
+    for (let j = 0; j <= n; j++) { const v = j === 0 ? s0 : j === n && v1 != null ? v1 : S.C.at(D * j / n).v; lo = Math.min(lo, v); if (j === n) m = v - lo; if (glideY(S, D * j / n, D).y - S.y1 < 100 * FT) V.push(v); }
+    const w = Math.max(1, Math.round(6 * n / D)); for (let j = 0; j < V.length; j++) m = Math.max(m, Math.abs(V[Math.min(V.length - 1, j + w)] - V[j])); return m;
+  }
+  planLandingAt(tr, a, b0, dt, alt = null) {
     const T = tr.dims, SP = this.spd(tr);
     const ep = this.endPt(tr, b0); const b = ep[0] === b0.px && ep[1] === b0.pz ? b0 : { ...b0, px: ep[0], pz: ep[1] };
     // the runway: aligned with the approach fix a (within 150 m of its axis), else the runway beside the ground fix b in the
@@ -3672,7 +3758,11 @@ export class Traffic {
     // (a landing roll does not speed up: the touchdown is at least as fast as the roll fix b, up to 1.3 x vtd)
     // (iteration 3: from a fix already low (< 100 ft) the flare bleeds 4.5 % of the speed - it used to be held, a float at one speed) [inf]
     const hA0 = (a.y - this.groundY(a.px, a.pz)) / FT, flr = hA0 < 100 ? 0.955 : 1;
-    const vTD = clamp(Math.max(flr * Math.min(a.gsm, SP.vtd), bOn && !back ? (b.gsm || 0) + 0.5 : 0), Math.min(SP.vr, 0.955 * (a.gsm || SP.vr)), SP.vtd * 1.3);
+    const tgNext = (() => { const i = tr.fx.indexOf(b0), nx = i >= 0 ? tr.fx[i + 1] : null; return !!(nx && nx.t - b0.t < 20000 && (!nx.ground || ((nx.gsm || 0) >= (b0.gsm || 0) - 0.5 && (b0.gsm || 0) > 0.6 * SP.vr))); })();
+    // (round 10: not where the report belongs to a touch-and-go - it is then speeding up for its next lift-off; alt.k: and a slower touchdown, not below the lowest speed of an approach)
+    const up = !!(alt && alt.up && tgNext && bOn && !back), vLow = LO_STALL_K * SP.vapp / 1.3;
+    let vTD = clamp(Math.max(flr * Math.min(a.gsm, SP.vtd), bOn && !back && !up ? (b.gsm || 0) + 0.5 : 0), Math.min(SP.vr, 0.955 * (a.gsm || SP.vr)), SP.vtd * 1.3); if (alt && alt.k && (up || !bOn || back || (b.gsm || 0) + 0.5 < alt.k * vTD)) vTD = Math.max(Math.min(vTD, vLow), alt.k * vTD);
+    if (alt && alt.fast) vTD = Math.max(vTD, 0.9 * (a.gsm || 0));
     const vFloor = this.airFloor(tr, a.gsm), tot = (b.t - a.t) / 1000, sa = Math.max(1, Math.hypot(a.vx, a.vz)), dA0 = [a.vx / sa, a.vz / sa];
     const okLine = (S) => S && this.segMinV(S) >= 0.93 * vFloor && S.C.k <= 1.35 ? S : null;
     if (tdAtB) {   // the approach ends at b, on the runway at b's speed; b's own segment rolls on
@@ -3697,13 +3787,12 @@ export class Traffic {
       if ((lo - alMin) * sgn >= -0.5 && (lo - pa) * sgn > 30) { cands.push(lo); any = true; }
       if ((alMax - hi) * sgn >= -0.5 && hi >= 0 && hi <= r.length) { cands.push(hi); any = true; }
       if (!any) break; }
-    const tgNext = (() => { const i = tr.fx.indexOf(b0), nx = i >= 0 ? tr.fx[i + 1] : null; return !!(nx && nx.t - b0.t < 20000 && (!nx.ground || ((nx.gsm || 0) >= (b0.gsm || 0) - 0.5 && (b0.gsm || 0) > 0.6 * SP.vr))); })();
-    let best = null, lastWhy = 7, fastBest = null, EXL = null;
+    let best = null, soft = null, nSoft = 0, lastWhy = 7, fastBest = null, EXL = null;
     for (const al of cands) {
       const TD = this.axisPt(r, clamp(al, 0, r.length));
       let pts, rwyHead, straight = false;
       if (back) { const U = this.uTurnPts(tr, r, sgn, al, b, pb, acB, vTD); if (!U) { lastWhy = 13; continue; } pts = U.pts; rwyHead = Math.max(0, U.head); }
-      else if (bOn) { const Bx = this.axisPt(r, clamp(pb, 0, r.length)); pts = [TD, Bx]; if (Math.hypot(b.px - Bx[0], b.pz - Bx[1]) > 3) pts.push([b.px, b.pz]); rwyHead = 1e9; straight = pts.length === 2 && (b.gsm || 0) <= vTD; }
+      else if (bOn) { const Bx = this.axisPt(r, clamp(pb, 0, r.length)); pts = [TD, Bx]; if (Math.hypot(b.px - Bx[0], b.pz - Bx[1]) > 3) pts.push([b.px, b.pz]); rwyHead = 1e9; straight = pts.length === 2 && ((b.gsm || 0) <= vTD || up); }
       else {
         // exit: where the ground fix b projects on the runway, but not before the roll-out has slowed to a turn-off speed
         // (2.5 m/s2 to 4 m/s + 20 m) [inf]
@@ -3722,13 +3811,14 @@ export class Traffic {
       }
       const dAir = Math.hypot(TD[0] - a.px, TD[1] - a.pz), alongA = (TD[0] - a.px) * dirR[0] + (TD[1] - a.pz) * dirR[1], latA = Math.abs((TD[0] - a.px) * dirR[1] - (TD[1] - a.pz) * dirR[0]);
       const lined = alongA > 0 && latA < 0.3 * alongA, Lair = dAir * (lined ? 1.0 : 1.12);
-      const vb = b.gsm || 0, vHi = 1.1 * Math.max(a.gsm || 0, vTD);
+      const vb = b.gsm || 0, vHi = (alt ? 1.02 : 1.1) * Math.max(a.gsm || 0, vTD);
       const tAirNat = Lair / Math.max(10, ((a.gsm || 0) + vTD) / 2), tAirLo = Lair / vHi, tAirHi = Lair / vFloor;
       // the ground part's shortest time
       // (and its longest: a straight roll to a FAST ground fix b brakes early to b's speed at most - it does not slow below it and
       // speed up again; to a slow b, a touch-and-go, an exit or a back-taxi it can roll slower or stop: no bound)
       let tGmin, tGmax = 1e9, dR = 0;
-      if (straight) { dR = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]); const aMax = 2.5, sB = (vTD * vTD - vb * vb) / (2 * aMax);
+      if (straight && vb > vTD) { dR = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]); const aUp = Math.max(0.8, SP.accTO), sC = (vb * vb - vTD * vTD) / (2 * aUp); if (sC > dR) { lastWhy = 14; continue; } tGmin = (vb - vTD) / aUp + (dR - sC) / vTD; }
+      else if (straight) { dR = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]); const aMax = 2.5, sB = (vTD * vTD - vb * vb) / (2 * aMax);
         tGmin = sB <= dR ? (dR - sB) / vTD + (vTD - vb) / aMax : 2 * dR / (vTD + vb);
         if (!tgNext && vb > TAXI_V) tGmax = sB <= dR ? (vTD - vb) / aMax + (dR - sB) / Math.max(0.5, vb) : 2 * dR / (vTD + vb); }
       else { const G0 = this.profiled(tr, pts, 1e-3, null, bb, 'rollout', true, { v0: vTD, rwyHead }); if (!G0) { lastWhy = 7; continue; } tGmin = G0.P.tmin; dR = G0.R.len; }
@@ -3751,7 +3841,7 @@ export class Traffic {
         const tG = tot - tAir; let G = null;
         if (straight && dR > 2) {
           const nat = 2 * dR / (vTD + vb);
-          if (Math.abs(tG - nat) < 0.3) G = { roll: true, R: polyOf(pts), parts: [{ s0: 0, v0: vTD, acc: (vb * vb - vTD * vTD) / (2 * dR), dt: nat }] };
+          if (Math.abs(tG - nat) < 0.3 && !(vb > vTD && (vb * vb - vTD * vTD) / (2 * dR) > Math.max(0.8, SP.accTO))) G = { roll: true, R: polyOf(pts), parts: [{ s0: 0, v0: vTD, acc: (vb * vb - vTD * vTD) / (2 * dR), dt: nat }] };
           else {
             // longer than one constant deceleration: a full stop brakes to b's speed early (or below it and taxis up again); a
             // touch-and-go (airborne again within 20 s of b) brakes, rolls slower and accelerates again to b's speed; shorter:
@@ -3771,6 +3861,7 @@ export class Traffic {
         if (fs <= 0) break;
       }
       if (!Gk) { lastWhy = why2; continue; }
+      if (alt && tgNext && Gk.G.roll && Gk.G.parts.some(p => Math.min(p.v0, p.v0 + p.acc * p.dt) < Math.min(alt.lo, 0.6 * SP.vr) - 0.5)) { lastWhy = 14; continue; }   // (no slower roll of a touch-and-go for a calmer approach: T-185)
       // (round 7: nor is an aircraft already in its flare carried far along the runway for it - 7 s at 1-4 ft, up and down again, for a slower roll-out: a second in the air beyond 4 s
       // weighs as much as 2 s of too fast a roll) [inf: 4 s, 2]
       const cF = Gk.fs + (hA0 < 50 && lined ? 2 * Math.max(0, tAirNat - 4) : 0);
@@ -3794,19 +3885,21 @@ export class Traffic {
           const e2 = this.segBankExcess(S2, gyT, limL); if (e2 < ex && this.segMinV(S2) >= 0.93 * vFloor) { S = S2; ex = e2; this.counters.landingLongFinal = (this.counters.landingLongFinal || 0) + 1; } }
         if (ex > 0.5) this.counters.landingBankOver = (this.counters.landingBankOver || 0) + 1; }
       const mv = this.segMinV(S); if (mv < 0.93 * vFloor) { lastWhy = 12; continue; }
+      if (alt) { const z = this.finalSurge(S, a.gsm, vTD); if (z > SURGE_KT * KT) { if (!soft || z < soft.z) soft = { S, G, t1, al, TD, z }; if (++nSoft >= ALT_TRIES) break; lastWhy = 12; continue; } }
       best = { S, G, t1, al, TD }; break;
     }
+    if (!best && soft) best = soft;
     // (no touchdown point keeps the fast roll short: the one that comes closest)
     if (!best && fastBest) { const F = fastBest, t1 = b.t - F.tG * 1000, finDef = T.cls === 'jet' ? 800 : 400, fin = F.lined ? Math.min(finDef, 0.6 * F.alongA) : finDef;
       const S = okLine(this.lineFinal(tr, a.t, t1, [a.px, a.pz], dA0, Math.max(a.gsm, 10), F.TD, dirR, vTD, a.y, this.groundY(F.TD[0], F.TD[1]), a.vsm || -3, -1.0)) || this.airSeg(a.t, t1, [a.px, a.pz], dA0, Math.max(a.gsm, 10), F.TD, dirR, vTD, a.y, this.groundY(F.TD[0], F.TD[1]), a.vsm || -3, -1.0, tr, { final: fin, keepFinal: Math.min(fin, 0.6 * F.dAir) }); S.vglide = true;
-      if (this.segMinV(S) >= 0.93 * vFloor) { best = { S, G: F.G, t1, al: F.al, TD: F.TD }; this.counters.landingFastRoll = (this.counters.landingFastRoll || 0) + 1; } }
+      if (this.segMinV(S) >= 0.93 * vFloor) { best = { S, G: F.G, t1, al: F.al, TD: F.TD, fs: F.fs }; this.counters.landingFastRoll = (this.counters.landingFastRoll || 0) + 1; } }
     if (!best) return this.why(lastWhy);
     const { S, G, t1 } = best; const segs = [S];
     if (best.al !== cands[0]) this.counters.landingTDMoved = (this.counters.landingTDMoved || 0) + 1;
     if (back) this.counters.landingBackTaxi = (this.counters.landingBackTaxi || 0) + 1;
     if (G.roll) { let tq = t1; G.parts.forEach((q, k) => { const t2 = k === G.parts.length - 1 ? b.t : tq + q.dt * 1000; segs.push({ kind: 'roll', t0: tq, t1: t2, dtN: q.dt, R: G.R, s0: q.s0, v0: q.v0, acc: q.acc, landing: q.acc <= 0, takeoff: q.acc > 0 }); tq = t2; }); }
     else segs.push({ kind: 'prof', t0: t1, t1: b.t, G });
-    return { segs, kind: 'landing', rwy: r.id, bOn, back, recon: true, t0: a.t, t1: b.t };
+    return { segs, kind: 'landing', rwy: r.id, bOn, back, recon: true, t0: a.t, t1: b.t, fs: best.fs, vTD };
   }
   why(k) { this._why = 'plan fail ' + k; this.counters['planFail' + k] = (this.counters['planFail' + k] || 0) + 1; if (this.debugPlan) console.log('plan fail', k); return null; }
   samplePlan(P, t, o) {
@@ -4225,7 +4318,8 @@ export class Traffic {
         const aTs = tr._ogsB != null ? (tr._ogsB - (o.gs || 0)) / dt : 0, aT = Math.max(0, aTs); tr._ogsB = o.gs || 0;
         // (round 6, H1: a target that speeds up for take-off again - a touch-and-go - while the body is still ahead of it: the body rolls on with it; braked to
         // 0.8 x its speed for its lead, a single 25 m ahead slowed to 37 kt and lifted off at 44 kt, below its stall speed)
-        const tUp = aTs < -0.2 && Math.max(o.gs || 0, c.v) > 15 && T && T.cls !== 'heli';
+        // (round 10, T-186: not on a roll-out whose reports take off no more: the last of them made a target gain 2 kt, and the body, braked for its lead, gained 4)
+        const tUp = aTs < -0.2 && Math.max(o.gs || 0, c.v) > 15 && T && T.cls !== 'heli' && this.fliesOn(tr) !== false;
         if (tUp) vT = Math.max(vT, 0.97 * og);
         const antB = vA < vT; if (antB) { vT = vA; this.counters.groundAnticip = (this.counters.groundAnticip || 0) + 1; }
         // (braking toward it at <= 2 m/s2 while the lead is the follower's own - the 3.5-m/s2 roll limit was a jolt right after
@@ -4297,8 +4391,11 @@ export class Traffic {
         this.counters.restWaitBehind = (this.counters.restWaitBehind || 0) + 1; return; } }
     // (round 6, H7) a body that has stopped (or creeps) with its nearly standing target just behind it - the step back to the main-gear origin above, a
     // Hermite creeping back into its rest pose - waits there for the rest lock instead of turning round for it
-    if (Math.abs(c.v) < 0.6 && !c.pivotObs && !o.planWait && (o.gs || 0) < 0.6 && T && T.cls !== 'heli' && !tr.vehicle && dAnt > 1.5) { const f = hvR(c.psi), dx = o.x + c.po[0] - c.x, dz = o.z + c.po[1] - c.z, ahead = dx * f[0] + dz * f[1];
-      if (Math.hypot(dx, dz) < rLock && ahead < 0 && Math.abs(dx * f[1] - dz * f[0]) < 0.5 * -ahead + 0.5) {
+    // (round 10) and every fixed-wing body still rolling out (< ROLL_OUT_V) when its target comes to rest at a pose within the lock distance that is not ahead of its nose: the way in ends at the first report of
+    // the stand, the rest pose is the median of all of them, up to 1.5 m away. A body that had already stopped was locked and stood; one that came half a second later, at 0.3 m/s, turned round for it (38 deg in 2 s)
+    const rst = !!(o.stop && o.rest && !c.push);
+    if (Math.abs(c.v) < (rst ? ROLL_OUT_V : 0.6) && !c.pivotObs && !o.planWait && (o.gs || 0) < 0.6 && T && T.cls !== 'heli' && !tr.vehicle && (dAnt > 1.5 || rst)) { const f = hvR(c.psi), dx = o.x + c.po[0] - c.x, dz = o.z + c.po[1] - c.z, ahead = dx * f[0] + dz * f[1], dq = Math.hypot(dx, dz);
+      if (dq < rLock && ((ahead < 0 && Math.abs(dx * f[1] - dz * f[0]) < 0.5 * -ahead + 0.5) || (rst && dq > 0.05 && ahead < Math.cos(STAY_DEG * D2R) * dq))) {
         c.v = Math.max(0, Math.abs(c.v) - LIM.taxiDec * dt); c.x += f[0] * c.v * dt; c.z += f[1] * c.v * dt; c.vx = f[0] * c.v; c.vz = f[1] * c.v; c.w = 0; c.pv = 0; c.trail = { x: [c.x], z: [c.z], s: [0] }; c.s = 0; c.hw = 0; c.po = [0, 0]; c.y = this.groundY(c.x, c.z);
         this.counters.restStepBack = (this.counters.restStepBack || 0) + 1; return; } }
     // (round 7, N1) a body that starts from rest beside its target's line - its rest pose is held within REST_LOCK_M of the reported one - joins the line gradually: the new trail
@@ -4379,7 +4476,9 @@ export class Traffic {
     // anyway; the catch-up made a landing roll accelerate by ~1.5 kt right after the touchdown
     if (roll && c.v >= o.gs) vDes = Math.min(vDes, c.v);
     // (round 4: nor while the target decelerates on a landing roll - the body waits for the gap to close instead of speeding up)
-    if (roll && ((o.planPh === 'landing_roll' && (o.gs || 0) < c.v + 2) || (tr.phase === 'landing_roll' && (o.gs || 0) <= (tr._ogsG ?? 1e9) + 0.01))) vDes = Math.min(vDes, c.v);
+    // (round 10, T-186: nor while it follows its reports on a roll-out that takes off no more (fliesOn), unless it falls ROLL_GAP_M behind: the scatter of the last reports of a roll, and the step from them to
+    // the way off the runway, made two landing rolls slow by 1 and 4 m/s too much and gain it back)
+    if (roll && ((o.planPh === 'landing_roll' && (o.gs || 0) < c.v + 2) || (tr.phase === 'landing_roll' && ((o.gs || 0) <= (tr._ogsG ?? 1e9) + 0.01 || (gap < ROLL_GAP_M && this.fliesOn(tr) === false))))) vDes = Math.min(vDes, c.v);
     tr._ogsG = o.gs || 0;
     // curvature ahead: braking distance + 10 m, sampled every 2 m
     if (!roll && gap > 2) {
@@ -4578,7 +4677,9 @@ export class Traffic {
     // on its arrival - or a plan, which is itself limited)
     { const og = o.gs || 0, ta = tr._ogs != null ? (og - tr._ogs) / dt : 0; tr._ogs = og; tr._oacc = (tr._oacc ?? ta) + (clamp(ta, -4, 4) - (tr._oacc ?? ta)) * Math.min(1, dt / 0.5); }
     const fwA = T && T.cls !== 'heli' && !tr.vehicle, SPa = fwA ? this.spd(tr) : null, oa = tr._oacc || 0;
-    const aUpL = fwA ? Math.max(0.95, AIR_ACC_K * SPa.accTO, oa + 0.05) : LIM.airAcc, aDnL = fwA ? Math.min(LIM.airAcc, Math.max(AIR_DEC_MIN, AIR_ACC_K * SPa.accTO, -oa + 0.05)) : LIM.airAcc;
+    const aUpL = fwA ? Math.max(0.95, AIR_ACC_K * SPa.accTO, oa + 0.05) : LIM.airAcc, co = !landing && tr._loT != null && this._stepT >= tr._loT && this._stepT - tr._loT < 30000 && (o.vy || 0) > 0,
+      // (round 10: in the first 30 s of a climb-out no faster than CLIMB_DEC, or as fast as its target does)
+      aDnL = fwA ? Math.min(LIM.airAcc, Math.max(co ? CLIMB_DEC : Math.max(AIR_DEC_MIN, AIR_ACC_K * SPa.accTO), -oa + 0.05)) : LIM.airAcc;
     // (round 6, H1: a body that has just lifted off AHEAD of its planned target does not slow down to fall back to it - 50 -> 47 kt at 3 ft)
     const upNo = !landing && fwA && o.recon && /^x?plan:takeoff[^:]*:air/.test(o.mode || '');
     { const sp0 = Math.hypot(c.vx, c.vz); if (sp0 > 5) { const ux = c.vx / sp0, uz = c.vz / sp0, at = ax * ux + az * uz; let atC = clamp(at, -aDnL, aUpL); if (upNo && atC < 0 && sp0 < (o.gs || 0)) atC = 0; if (atC !== at) { ax += (atC - at) * ux; az += (atC - at) * uz; } } }
@@ -4892,8 +4993,11 @@ export class Traffic {
     if (c0 && Math.abs(c0.v) > 0.5) tr._movedT = t;   // (not a pivot at a parking place: it stays 'Parked' until it leaves)
     // (round 4, E7: after STOP_LABEL_S still - or at once when the body has not moved since it was drawn - and 'Parked' when the rest
     // pose is a parking pose: case S was 'Taxiing' at its FBO spot before it moved, case P 'Taxiing' at 0 kt in its parking spot)
-    if ((ph === 'taxi' || ph === 'runway_taxi') && tr._stillSince != null && (t - tr._stillSince > STOP_LABEL_S * 1000 || tr._movedT == null || (t - tr._stillSince > STOP_SURE_S * 1000 && this.staysPut(tr, t)))) {
-      const RP = tr.restPose, parkP = ph === 'taxi' && RP && (RP.isPark || RP.spot) && !this.runwayStrict(c0.x, c0.z, 0);
+    // (round 10: not for the first time when its target drives off already: two singles read 'Stopped' for half a second as they set off, after a stop of 3 s)
+    if (c0 && c0.ground && vS < 0.3 && Math.abs(c0.w || 0) < D2R) { if (tr._stN == null) tr._stN = t; } else tr._stN = null;
+    const tvP = tr._tgtVp; tr._tgtVp = tr._tgtV || 0; const goes = tr._tgtVp >= 0.3 && tr._tgtVp > (tvP ?? 0) && (tr._stN == null || t - tr._stN < 3000), stS = tr._stS; tr._stS = false;
+    if ((ph === 'taxi' || ph === 'runway_taxi') && tr._stillSince != null && (stS || !goes) && (t - tr._stillSince > STOP_LABEL_S * 1000 || tr._movedT == null || (t - tr._stillSince > STOP_SURE_S * 1000 && this.staysPut(tr, t)))) {
+      tr._stS = true; const RP = tr.restPose, parkP = ph === 'taxi' && RP && (RP.isPark || RP.spot) && !this.runwayStrict(c0.x, c0.z, 0);
       tr.phaseInfo.label = parkP ? 'Parked' : ph === 'taxi' ? 'Stopped' : 'Stopped on the runway'; tr.phaseInfo.src = 'inf'; tr.phaseInfo.rule = 'drawn state: standing still' + (tr._movedT == null ? ' (has not moved)' : ' for ' + Math.round((t - tr._stillSince) / 1000) + ' s') + (parkP ? ' at a parking position' : ''); tr.phaseInfo.provisional = true; }
     // (round 7 iteration 2, Q1) a label that says the aircraft stands does not stay on a body that turns: more than 10 deg off the heading it stood at, and still turning, it is 'Taxiing'
     // (iteration 3: 'Taxiing on the runway' where its label is one of a runway: it read 'Taxiing 28R' between 'Taxiing on the runway 28R' and 'Lined up 28R')
@@ -4901,9 +5005,10 @@ export class Traffic {
       // (the heading counts from where the label began, or where it last stood still; the label holds for TURN_HOLD_S after the turn, so it does not flicker)
       const stL = /^(Parked|Stopped|Holding short|Engine run-up|Lined up)/.test(tr.phaseInfo.label), held = tr._stT != null && t >= tr._stT && t - tr._stT < TURN_HOLD_S * 1000;
       if (stL && !tr._stL) tr._stH = c0.psi; tr._stL = stL;
-      if (wA < 0.5 && vS < 0.3 && !held) { tr._stH = c0.psi; tr._stT = null; }
+      if (wA < 0.5 && vS < 0.3 && !held && !(goes && tr._stT != null)) { tr._stH = c0.psi; tr._stT = null; }
       else { if (wA > 1 && tr._stH != null && Math.abs(wrapPi(c0.psi - tr._stH)) > 10 * D2R) tr._stT = t;
-        if (tr._stT != null && t - tr._stT < TURN_HOLD_S * 1000 && t >= tr._stT && stL) { tr.phaseInfo.label = PHASES[RWY_LABELS.includes(ph) ? 'runway_taxi' : 'taxi'].label; tr.phaseInfo.src = 'inf'; tr.phaseInfo.rule = 'drawn state: turning'; tr.phaseInfo.provisional = true; } } }
+        // (round 10: and until it stands again: the hold ran out on a single that had turned at its run-up place and was driving off at 3 kt, and it read 'Engine run-up' again for half a second)
+        if (tr._stT != null && (t - tr._stT < TURN_HOLD_S * 1000 || vS >= 0.3 || goes) && t >= tr._stT && stL) { tr.phaseInfo.label = PHASES[RWY_LABELS.includes(ph) ? 'runway_taxi' : 'taxi'].label; tr.phaseInfo.src = 'inf'; tr.phaseInfo.rule = 'drawn state: turning'; tr.phaseInfo.provisional = true; } } }
     // (round 7 iteration 2, Q1) a body being turned at rest: 'Being repositioned' at a parking place, else 'Taxiing'
     if (c0 && c0.ground && tr._tugT != null && t - tr._tugT >= 0 && t - tr._tugT < TURN_HOLD_S * 1000) { const pkL = ph === 'parked' || /^Parked/.test(tr.phaseInfo.label); if (pkL || /^(Stopped|Holding|Engine run-up|Taxiing)/.test(tr.phaseInfo.label)) {
       tr.phaseInfo.label = pkL && Math.abs(c0.v) < 0.5 ? 'Being repositioned' : PHASES[RWY_LABELS.includes(ph) ? 'runway_taxi' : 'taxi'].label; tr.phaseInfo.src = 'inf'; tr.phaseInfo.rule = 'drawn state: turned at rest toward ' + (tr.restPose && tr.restPose.hdgReal ? 'its reported heading' : 'its way out'); tr.phaseInfo.provisional = true; } }
@@ -4984,7 +5089,8 @@ export class Traffic {
       // (iteration 3: and above 20 kt one that is more than 8 deg off it: 'Take-off roll 10L/28R' for 0.5 s on a single taxiing across 28R at 20 kt)
       const hRt = U && tr.phase !== 'takeoff_roll' ? bearR(U.r.dir[0], U.r.dir[1]) : null, off = hRt != null && Math.min(Math.abs(wrapPi(c.psi - hRt)), Math.abs(wrapPi(c.psi - hRt - Math.PI))) > (v < 10 ? 2 : 8) * D2R;
       if (off && !back) r = mk(this.runwayStrict(c.x, c.z, 0) ? 'runway_taxi' : 'taxi', 'turning onto the runway');
-      else if (back || (v1 != null && acc1 < 0.3) || (v1 == null && !(tr._planPh === 'takeoff_roll'))) r = mk(this.runwayStrict(c.x, c.z) ? 'runway_taxi' : 'taxi', back ? 'moving against the runway direction' : 'rolling slowly, not accelerating');
+      // (round 10: nor one that is only as fast as it was 2 s before: a rolling start whose taxi onto the runway ended 1 m/s faster than the roll begins)
+      else if (back || (v1 != null && acc1 < 0.3) || (tr.phase !== 'takeoff_roll' && tr.phase !== 'line_up' && vAgo(2.0) != null && v - vAgo(2.0) < 0.5) || (v1 == null && !(tr._planPh === 'takeoff_roll'))) r = mk(this.runwayStrict(c.x, c.z) ? 'runway_taxi' : 'taxi', back ? 'moving against the runway direction' : 'rolling slowly, not accelerating');
     }
     // (round 4 iteration 3, F6) a body accelerating (> 0.3 m/s over 1 s) with its nose up (> 2 deg, the rotation) is taking off, never
     // 'Landing roll' (0.1 s at 59 kt and 7.2 deg on weekday 'case A')
@@ -5000,19 +5106,21 @@ export class Traffic {
   // stood on jets climbing at 1,400 to 2,500 ft/min after their take-off, and for up to a minute on aircraft that had crossed the field and flew away from it; 'Departing' stood on others that flew in
   // to land. The drawn body decides: for SENSE_S it climbs by more than 500 ft/min, or flies away from the field without descending by more than 300 ft/min -> 'Departing'; it flies toward it without
   // climbing by more than 300 ft/min -> 'Arriving' (not in the first TO_DEP_S after a take-off above the traffic pattern and without a descent since: a departure that turns back over the field).
+  // (round 10, T-190) A climb toward the field is a departure only of an aircraft that belongs to it, took off here in view or flew away before. One that is first seen climbing in from outside is on its way across:
+  // it read 'Departing' for 13 s, and 'Arriving' would be as wrong (T-175) -> 'Overflight', provisional, until the classifier has its own answer or the body does something else.
   // The last answer stands while the body does neither; a descent of SENSE_S ends 'Departing'. Where the label before was another one (a leg, a climb-out) there is nothing to wait for. And a base leg
   // flies toward the runway's line: a body that has flown away from it for AWAY_S (one crossed both runways at 430 ft and read 'Base') is on none [inf: every threshold]
   senseLabel(tr, c, t, r, vsf) {
     const rr = (c.x * c.vx + c.z * c.vz) / Math.max(1, Math.hypot(c.x, c.z)), away = rr > SENSE_V && vsf > -300, on = (k, q) => { tr[k] = q ? tr[k] ?? t : null; return tr[k] != null && t - tr[k] >= SENSE_S * 1000; };
     if (tr._toT !== tr._toS) { tr._toS = tr._toT; tr._toDn = false; } if (vsf < -300) tr._toDn = true;
     const dep = tr._toT != null && t - tr._toT < TO_DEP_S * 1000 && !tr._toDn && c.y - this.groundY(c.x, c.z) > 1500 * FT, toward = rr < -SENSE_V && vsf < 300 && !dep;
-    const up = on('_climbT', vsf > 500), out = on('_outT', away), into = on('_inT', toward), down = on('_dnT', vsf < -300);
+    const cin = vsf > 500 && rr < -SENSE_V && tr._toT == null && tr.scope !== 'hwd' && tr._sense !== 'departing', up = on('_climbT', vsf > 500 && !cin), over = on('_overT', cin), out = on('_outT', away), into = on('_inT', toward), down = on('_dnT', vsf < -300);
     // (not in the last SENSE_NX before a report that brings a label of its own: 'Arriving' showed for 0.4 s between 'Departing' and 'Downwind')
-    const S0 = tr._sense; if (up || out || dep) tr._sense = 'departing'; else if (into) tr._sense = 'arriving'; else if (down && S0 === 'departing') tr._sense = null;
+    const S0 = tr._sense; if (up || out || dep) tr._sense = 'departing'; else if (over) tr._sense = 'overflight'; else if (into) tr._sense = 'arriving'; else if (down && S0 === 'departing') tr._sense = null;
     if (S0 != null && tr._sense !== S0) { const q = tr.fx.find(f => f.t > t); if (q && q.t - t < SENSE_NX && q.ph && q.ph !== 'arriving' && q.ph !== 'departing') tr._sense = S0; }
     const as = (p, why) => [p, { ...r[1], src: 'inf', rule: 'drawn state: ' + why, provisional: true, rwy: null, leg: null }], now = () => { if (away || toward) tr._sense = away ? 'departing' : 'arriving'; return tr._sense; };
-    if (r[0] === 'arriving' || r[0] === 'departing') { if (tr.phase !== 'arriving' && tr.phase !== 'departing' && !up && !dep) now(); if (r[0] === 'departing' && tr._sense === 'arriving' && vsf < -150) { const e = this.onFinalEnd(c, 5000); if (e) return ['final', { ...as('final', 'lined up with the runway, descending')[1], rwy: e, leg: 'final' }]; }
-      return tr._sense && tr._sense !== r[0] ? as(tr._sense, tr._sense === 'departing' ? 'climbing or flying away from the field' : 'flying toward the field') : r; }
+    if (r[0] === 'arriving' || r[0] === 'departing') { if (tr.phase !== 'arriving' && tr.phase !== 'departing' && tr._sense !== 'overflight' && !up && !dep) now(); if (r[0] === 'departing' && tr._sense === 'arriving' && vsf < -150) { const e = this.onFinalEnd(c, 5000); if (e) return ['final', { ...as('final', 'lined up with the runway, descending')[1], rwy: e, leg: 'final' }]; }
+      return tr._sense && tr._sense !== r[0] ? as(tr._sense, tr._sense === 'departing' ? 'climbing or flying away from the field' : tr._sense === 'overflight' ? 'climbing toward the field, no take-off seen here' : 'flying toward the field') : r; }
     const E = r[0] === 'base' && r[1] ? this.endAxis(r[1].rwy) : null; if (!E) { tr._awayT = null; tr._awayOn = false; return r; }
     const X = E.r, ac = (c.x - X.origin[0]) * X.right[0] + (c.z - X.origin[1]) * X.right[1], side = Math.sign(ac) * (c.vx * X.right[0] + c.vz * X.right[1]);
     tr._awayT = side > 10 || (tr._awayOn && side > -10) ? tr._awayT ?? t : null; tr._awayOn = tr._awayT != null && t - tr._awayT >= AWAY_S * 1000; if (!tr._awayOn) return r;   // (once away, a base leg again only when it flies toward the line: 'Base' showed for 0.3 s before 'Final')
@@ -5033,7 +5141,7 @@ export class Traffic {
       // (round 5, V4) inside the lift-off latch the climb-out wins over the plan phase too: a fix-to-fix low-pass curve (aa:low, planPh
       // 'low_pass') between the climbing fixes after a touch-and-go labelled the body 'Low pass' for 2.4-4.5 s at 4-50 ft while it climbed
       // at 430-910 ft/min
-      let p0 = toAct && (!pp || ['low_pass', 'final', 'go_around', 'arriving', 'base'].includes(pp)) ? 'initial_climb' : pp || (vsf > 150 ? 'initial_climb' : vsf < -150 ? 'final' : 'low_pass');
+      let p0 = toAct && (!pp || ['low_pass', 'final', 'go_around', 'arriving', 'base'].includes(pp)) ? 'initial_climb' : pp || (vsf > 150 ? 'initial_climb' : vsf < -150 || (tr.phase === 'final' && hAgl < 50 && ph !== 'takeoff_roll' && ph !== 'line_up') ? 'final' : 'low_pass');   // (round 10: a body that holds off over the runway on its final, its wheels a few feet up while the reports roll already, is still on its final: 'Low pass' stood there for 0.1 to 0.6 s in front of 'Landing roll')
       if (!pp && hAgl > 200 && v > 10) { const Lg = this.classifier.legOf(c.x, c.z, hAgl, toDeg(bearR(c.vx, c.vz)));
         p0 = Lg && !((Lg.ph === 'base' || Lg.ph === 'final') && vsf > 300) && !(Lg.ph === 'initial_climb' && vsf < -300) ? Lg.ph : (c.x * c.vx + c.z * c.vz > 0 ? 'departing' : 'arriving');
         if (Lg && p0 === Lg.ph) return [p0, { ...pi, src: 'inf', rule: 'drawn state: pattern leg of the drawn position and track', provisional: true, rwy: Lg.end, leg: Lg.ph }]; }
@@ -5118,6 +5226,9 @@ export class Traffic {
     return best ? best.end : null;
   }
 
+  // does an aircraft that rolls on the ground now take off before it is back at taxi speed? By the reports after the display time: true = the next change is a report in the air, false = one on the ground
+  // slower than 7.7 m/s (where a landing roll ends, below) or standing, null = the reports end before either
+  fliesOn(tr) { for (const f of tr.fx) { if (f.t <= this._stepT) continue; if (!f.ground) return true; if (f.stillRun || (f.gsm || 0) < 7.7) return false; } return null; }
   // the label of the fix the display is at, checked against the DRAWN body (fix round 1): a label that contradicts it (an
   // airborne leg for a body rolling on the runway, 'taxi' for a body 60 ft up, 'parked' for a body moving at 4 m/s) is
   // replaced by the phase the body shows, marked provisional and inferred - the fix label catches up when the classifier
@@ -5130,9 +5241,11 @@ export class Traffic {
     let out = r ? r[0] : ph;
     // (round 7 iteration 3) nor does a roll-out become a take-off roll before the body speeds up again: a single that braked from 39 to 27 kt and turned off read 'Take-off roll' for 31 s,
     // the classifier's label of its reports. It stays 'Landing roll' until it is 1 m/s over its slowest [inf]
+    // (round 10, T-186) and to the end where the reports after it slow down to taxi speed before any of them is in the air (fliesOn): it never took off. The scatter of the reports alone makes a roll-out dip and
+    // recover by about 1 m/s: 0.4 on the old ground, 1.1 on the measured one, and the second read 'Take-off roll' for 26 s, down to 15 kt
     if (c && c.ground && !(tr.dims && tr.dims.cls === 'heli') && Math.abs(c.v) >= 0.3) { const v = Math.abs(c.v);
       if (tr.phase === 'landing_roll' || tr._ldV != null) tr._ldV = Math.min(tr._ldV ?? 1e9, v);
-      if (out === 'takeoff_roll' && tr._ldV != null && v < tr._ldV + 1.0) { out = 'landing_roll'; r = [out, { ...(r ? r[1] : pi), src: 'inf', rule: 'drawn state: a roll-out that has not sped up again', provisional: true }]; }
+      if (out === 'takeoff_roll' && tr._ldV != null && (v < tr._ldV + 1.0 || (tr._planPh !== 'takeoff_roll' && this.fliesOn(tr) === false))) { out = 'landing_roll'; r = [out, { ...(r ? r[1] : pi), src: 'inf', rule: 'drawn state: a roll-out that has not sped up again', provisional: true }]; }
     } else tr._ldV = null;
     // (iteration 2 of review round 3, F6) the label follows the drawn motion: a fixed-wing body holding short / running up / in a
     // hangar that moves faster than 3 kt is taxiing; 'lined up' faster than 15 kt is running along the runway; 'runway taxi' off
