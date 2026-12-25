@@ -1,4 +1,4 @@
-State: **paused on 2026-12-24, 16:51 UTC, in the repair of the first review.** Not in the app yet.
+State: **the repair of the first review is entered; full build and pack run since 2026-12-25, 01:29 UTC.** Not in the app yet.
 
 # The larger jet (glf4): where to pick up
 
@@ -7,11 +7,10 @@ State: **paused on 2026-12-24, 16:51 UTC, in the repair of the first review.** N
 | Last pack that was tested in full | before the first review (13:10 UTC): 79 rows passed, 1 failed (the loader's, list A-588), 1 skipped (not in the index yet) |
 | First review | close, 6 major and 6 minor points, below |
 | Repair of the first review | **entered, committed as work in progress**: the full build has no fault, the geometry checks and the gear sweep pass, the lower skin of the wing lies within about 1 cm of the photographs. The final full pack had just begun and was stopped |
-| Held back | one changed line block of `types/glf4/facts.json` (row `wing_plan` and neighbours): the privacy check reads a sentence about a photograph as the event of a single aircraft. The new text is not pushed; the older text stands in the repository. Until it is worded anew, `FACTS.md` and `facts.json` do not agree and the build reports it |
 
 **Next steps**
 
-1. Word the row `wing_plan` of `facts.json` anew (what it has to say: less rise beside the body, more incidence toward the root, 3.0 degrees there, both from the same places of the lower skin as the section; the trailing edge turns aft beside the body in a hollow curve), likewise the rows `section`, `drawn` and `gear_angle`.
+1. Done: the row `wing_plan` of `facts.json` is worded anew, the file is pushed.
 2. Full pack (over half an hour, `--threads=2`), whole test, stills of the changed places.
 3. Second independent review, at most a third. Then the installation.
 

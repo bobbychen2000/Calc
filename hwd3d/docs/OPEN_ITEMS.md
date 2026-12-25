@@ -29,19 +29,18 @@ How to use it:
 | Privacy (P) | 9 | 0 | 17 | 26 |
 | Shared parts (S) | 65 | 13 | 57 | 135 |
 | Films (V) | 32 | 16 | 19 | 67 |
-| Process and documents (X) | 50 | 7 | 27 | 84 |
-| All | 1018 | 100 | 341 | 1459 |
+| Process and documents (X) | 49 | 7 | 28 | 84 |
+| All | 1017 | 100 | 342 | 1459 |
 <!-- counts:end -->
 
-## Where everything stands (PAUSED since 2026-12-24, 16:51 UTC)
+## Where everything stands (in work again since 2026-12-25, 01:26 UTC)
 
-**Paused on the owner's word: the shared weekly limit stood at 92 %. Nothing runs: helpers and reviewers are stopped, the hourly check is off. The work goes on only when the owner says so (the limit resets on Friday, 2026-12-25, 6 AM Eastern).** Rows that begin with "running:" stood at that point when the pause came.
+The pause of 2026-12-24 is over (owner, 2026-12-25 01:26 UTC). Little is left of the weekly limit until it resets on Friday, 2026-12-25, 11:00 UTC: the work can be cut off at any moment, so every small step is committed and pushed. The hourly check is on and picks the work up again.
 
-**Where to pick up**
+**Where to pick up after a cut-off**
 
-1. **Both jets.** `docs/plans/aircraft_results/e55p.md` and `glf4.md`: findings, state of the repair, next steps, the prepared installation. The Phenom 300 needs a look at the changed places, a full pack and its third review; the larger jet a full pack and its second review.
-2. **One file is held back.** The new text of `tools/models/fleet/types/glf4/facts.json` trips the privacy check (a sentence about a photograph reads like the event of a single aircraft). It is committed only on the main machine; what it has to say stands in `glf4.md`, step 1.
-3. Switch the hourly check on again, then go on in the order under "Left".
+1. **Both jets.** `docs/plans/aircraft_results/e55p.md` and `glf4.md`: findings, state of the repair, next steps, the prepared installation. The full builds and packs of both run on the main machine since 01:29 UTC (logs `out/fleet/build/pair_e55r3/b9.log`, `p9.log`, `p9.log.test`; `out/fleet/build/pair_glf4fix/full_r.log`, `pack.log`, `test.log`).
+2. Then the order under "Left".
 
 **Finished**
 
@@ -1200,7 +1199,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | No. | Item | Found in | Owner | State | Next step, or why left out |
 |---|---|---|---|---|---|
 | X-001 | **Major.** The one written list of all open items. Asked for: every review finding, promised fix, running check and unmerged piece, each with an owner and a state. Seven readers collect, one merges, a fresh reader looks for gaps. Target docs/OPEN_ITEMS.md with tools/check_items.py. | main session transcript, line 13763, 13850, 13814; task #9; wf_78698ea9-2a9 | main session | being worked on | queued: the owner's word to start again. The list is complete up to the pause and the checker passes; it stays open as long as the work goes on. |
-| X-002 | **Major.** Go through the list at least once an hour. A scheduled task runs at 18 minutes past every hour; the first one is due at 04:18 UTC. If the list is not there by then, the check has nothing to go through. | main session transcript, line 13763, 13813, 13850 | main session | being worked on | queued: switched off at the pause of 2026-12-24. The scheduled task stands ready (18 minutes past every hour) and is switched on again when the work goes on. |
+| X-002 | **Major.** Go through the list at least once an hour. A scheduled task runs at 18 minutes past every hour; the first one is due at 04:18 UTC. If the list is not there by then, the check has nothing to go through. | main session transcript, line 13763, 13813, 13850 | main session | being worked on | running: switched on again on 2026-12-25, 18 minutes past every hour. |
 | X-003 | **Major.** The visual review of the whole app (phase 6) has not run. Phase 6 needs the owner's approval before any scored visual check. Only models, videos and the page were reviewed so far, not the whole app. | main session transcript, line 8, 10541 (binding constraints: "Ask the owner before any scored visual-QA loop"); docs/PLAN.md section 7, Phase 6; docs/PLAN.md:312; docs/PLAN.md:282 | main session | being worked on | queued: your answer to the question on the scored review, then the page and the aircraft. |
 | X-004 | **Major.** Most open questions were never put to the owner. Only one stood at the top of the last result. More than twenty others were kept in summaries. | main session transcript, line 13763, 13850; main session transcript, line 10541 (Owner questions to surface) | main session | being worked on | queued: next result to the owner. Put the decisions of this list at its top. |
 | X-005 | **Major.** Phase 2 (the traffic app with selectable identity) was never accepted. No text records an acceptance or the criterion for it. The standalone app with its local relay was never accepted either. | CLAUDE.md "Status / next steps"; docs/phase2_run.md 8 (round 3 is not accepted), 18.5; CLAUDE.md:118; main session transcript, line 8, 873, 1355 (original brief as kept in the summaries); CLAUDE.md, Status / next steps; docs/phase2_run.md 18.5 | main session | being worked on | queued: round 8 recheck, page and aircraft. Then write down the criterion and ask for acceptance. |
@@ -1255,7 +1254,6 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | X-061 | Agents broke small working rules. A kill by name pattern was tried twice and blocked or without effect; batches held a slot for an hour before the queue rule changed. | wf_926ac2fc-ef3 fix:r7-3 open; wf_738893b9-8b3 F working note 22:07; out/fleet/build/slot.sh | main session | left out | The queue now takes one step per call. The main session keeps the rules in its briefs. |
 | X-081 | **Major.** Reports are cut to a fixed length when one agent hands over to the next. In the running aircraft workflow the integration gets at most 14,000 characters for the findings and summaries of all eight types together, 3,000 for the library and 5,000 for the renderer; the renderer's report is already 5,482 long, and one review alone had up to 11,000. What stands at the end is lost without a word. The page and engine workflow cuts at 9,000 and 12,000. | workflow scripts of wf_738893b9-8b3 (lines 34, 65-69, 94, 102, 107) and wf_732ae7c5-4cc (lines 22, 50, 55, 63, 68); lengths measured in the journals | main session | being worked on | to confirm: the full reports now lie in out/fleet/reports (make.py writes them), and the first lines of the fleet README and the fleet design, which every later step reads first, point to them and to this list. Confirm when the integration names them in its report. |
 | X-083 | A fresh copy of the repository shows one hit of the privacy check that this machine does not show: a number beside privacy words in docs/phase3_models.md line 276. | session of the Cessna 182, 2026-12-23 | main session | being worked on | queued: today. Look why the two machines differ; reword the line if it is a real hit. |
-| X-084 | Held back at the pause: the new text of tools/models/fleet/types/glf4/facts.json. The privacy check reads a sentence about a photograph as the event of a single aircraft, so the file is committed on the main machine only and the older text stands in the repository. | tools/check_airport.py, 2026-12-24 16:53 UTC; docs/plans/aircraft_results/glf4.md | main session | being worked on | queued: when the work goes on. Word the row anew, then build, test and push. |
 
 ## Done and confirmed
 
@@ -1604,3 +1602,4 @@ These items are finished. They stay here so that anybody can see that they were 
 | W-009 | The follow camera can stand behind a hangar at first. One finger turns it away. No check moves the camera out of a building. | docs/phase6_page.md:144; docs/phase6_page.md 8 | Follow and Chase start on the free side of a building; confirmed on desktop and phone by an independent reader. The next page build carries it. |
 | U-037 | List and card of the helicopters show 'B06 helicopter' and 'R44 helicopter' instead of their proper names. | independent look in the app of 2026-12-24, finding 8 | 'Bell 206 JetRanger' and 'Robinson R44' in list and card, confirmed on desktop and phone. |
 | A-581 | G-IV: the outlines pass the check of own construction; one major and four minor points of text and of three small corner tables are left. | docs/plans/aircraft_results/own_construction.md, section glf4 | The sentences on distances and the lengths of the engine cowl are corrected (builder's report of 2026-12-24); the points on small tables are void (docs/PLAN.md OD18). |
+| X-084 | Held back at the pause: the new text of tools/models/fleet/types/glf4/facts.json. The privacy check reads a sentence about a photograph as the event of a single aircraft, so the file is committed on the main machine only and the older text stands in the repository. | tools/check_airport.py, 2026-12-24 16:53 UTC; docs/plans/aircraft_results/glf4.md | The sentence is worded anew on 2026-12-25 (the shape of the wing's rear edge, without a verb the check reads as an event); the check passes and the file is pushed. |
