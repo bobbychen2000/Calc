@@ -13,7 +13,7 @@ round, the last version of the page and both films.** No scope creep: new finds 
 | Page | What it holds |
 |---|---|
 | `docs/OPEN_ITEMS.md` | the one list of everything that is open, with owner and state |
-| `docs/KNOWN_FLAWS.md` | the short list of what is left for later: flaws, untested points, questions (being made on 2026-12-25) |
+| `docs/KNOWN_FLAWS.md` | the list of what is left for later (OD19): flaws, untested points, questions, each with what is known and where to start; nothing in it is repaired without the owner's word |
 | `docs/PLAN.md` | facts, risks, defaults D1–D6 (6a), the owner's decisions (6b), phases and what is left of them (7) |
 | `docs/phase2_fork_map.md` | the contract between the packages; write-ups `docs/phase2_{relay,world,traffic,app}.md` |
 | `docs/phase2_run.md` | the traffic engine, round by round, with every measurement; the newest round is the last section |

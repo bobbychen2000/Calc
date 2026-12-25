@@ -16,8 +16,9 @@ def done_start(L): return next(k for k, x in enumerate(L) if x.startswith('## Do
 def table_end(L, k):
     while k + 1 < len(L) and L[k + 1].startswith('|'): k += 1
     return k
-def put_done(L, c):
-    k = next(i for i in range(done_start(L), len(L)) if L[i].startswith('| No.')); L.insert(table_end(L, k) + 1, '| ' + ' | '.join(c) + ' |')
+def put_done(L, c):   # traffic has a table of its own: its rows name recorded hours, and the privacy check reads a table as one text
+    a = done_start(L); a = next((i for i in range(a, len(L)) if L[i].startswith('### Done: traffic')), a) if c[0].startswith('T-') else a
+    k = next(i for i in range(a, len(L)) if L[i].startswith('| No.')); L.insert(table_end(L, k) + 1, '| ' + ' | '.join(c) + ' |')
 
 def set_row(L, no, state, last, owner=None):
     at = [k for k, x in enumerate(L) if x.startswith(f'| {no} |')]
