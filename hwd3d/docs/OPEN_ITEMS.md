@@ -18,22 +18,22 @@ How to use it:
 <!-- counts:begin -->
 | Area | Being worked on | Left out | Done | All |
 |---|---|---|---|---|
-| Decisions (Q) | 51 | 3 | 9 | 63 |
+| Decisions (Q) | 50 | 3 | 10 | 63 |
 | Traffic (T) | 0 | 123 | 72 | 195 |
 | Web page (W) | 7 | 12 | 27 | 46 |
 | Aircraft (A) | 14 | 370 | 211 | 595 |
 | Picture and light (R) | 18 | 72 | 36 | 126 |
-| Airport (F) | 24 | 13 | 81 | 118 |
+| Airport (F) | 25 | 13 | 81 | 119 |
 | App (U) | 7 | 19 | 15 | 41 |
 | Relay and data (D) | 1 | 19 | 8 | 28 |
 | Privacy (P) | 1 | 6 | 19 | 26 |
 | Shared parts (S) | 2 | 64 | 70 | 136 |
 | Films (V) | 12 | 28 | 27 | 67 |
 | Process and documents (X) | 8 | 33 | 44 | 85 |
-| All | 145 | 762 | 619 | 1526 |
+| All | 145 | 762 | 620 | 1527 |
 <!-- counts:end -->
 
-## Where everything stands (2026-12-25, 22:50 UTC)
+## Where everything stands (2026-12-25, 23:00 UTC)
 
 The weekly limit was reset at 11:00 UTC. Three jobs run at the same time on the main machine, each on its own files; the hourly check is on and picks the work up again.
 
@@ -43,7 +43,8 @@ The weekly limit was reset at 11:00 UTC. Three jobs run at the same time on the 
 2. **Traffic rounds 9 and 10** are in the engine (`docs/phase2_run.md` sections 20 and 21). Left: the independent check of the engine on the measured airport (run wf_d1957b62-153) and what it finds.
 3. **The airport details**: built and **switched on in the app on 2026-12-25** (`out/phase4/work_ramp/switch.sh --back` takes it back on the main machine; design `docs/phase4_design.md`). Both independent reviews are in (run wf_010d6754-e93, stopped after them so that the findings could be sorted; in full in `out/phase4/reviews.json`). What is plainly wrong is being repaired in run wf_8e214519-83c (jobs ground and buildings, then a check and its repairs); the rest is in `docs/KNOWN_FLAWS.md` section D.
 4. **Flaws worth fixing now** (OD19): every open row was judged on 2026-12-25; what is left for later stands in `docs/KNOWN_FLAWS.md`, its rows here are "left out". The repairs run in wf_7f060e00-a8c (light, stand-ins, app, film; then an independent look and its repairs).
-5. Then the order under "Left".
+5. **Parked planes** where the aerial photograph shows them, marked as inferred (OD20, F-119): run wf_f0745388-9dd.
+6. Then the order under "Left".
 
 **Finished**
 
@@ -132,7 +133,6 @@ Every line waits for the owner; only Q-003 is decided by the main session, and t
 | Q-056 | Please confirm: only own or openly licensed models are used. | docs/PLAN.md 6a D5 | you | being worked on | queued: your answer. Meanwhile: in force. All detailed models are own work. |
 | Q-059 | Please confirm: the SF50 film is 0.8 stops brighter than the app was. | main session transcript, line 8057, 8616; docs/phase3_video.md section 25 | you | left out | No flaw any more, looked at again on 2026-12-25: No longer true: the app opens its exposure by the same amount by itself and the new film uses no correction (tools/video/jobs/S.template.json, ev 0). What is left to decide is Q-028. |
 | Q-061 | Please confirm: the page has no live mode. Live data cannot reach a published page, because its host allows no other server. | docs/phase6_page.md section 3; main session transcript, line 12721; docs/PLAN.md:311; docs/phase6_page.md:42 | you | being worked on | queued: your answer. Meanwhile: as built: one recorded hour in quarters, no live mode, no sound. |
-| Q-063 | The ramps look empty: only aircraft that transmitted in the shown hour are drawn (one or two on the 102 places of the Green Ramp), while aerial photographs show 35 to 46 there. May still aircraft be shown at the places seen on the photographs, marked as inferred? | second review of the new airport, the eye of somebody who flies there, 2026-12-25 (run wf_010d6754-e93, review:eye), finding 6 | you | being worked on | queued: your answer. Meanwhile: no invented aircraft; the About sheet says why the ramps are so empty. |
 
 
 
@@ -817,6 +817,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | F-116 | Walking pace: the grass border of the taxiways trembles, and the ribs of the hangar doors shimmer at 10 to 20 m. | second review of the new airport, the eye of somebody who flies there, 2026-12-25 (run wf_010d6754-e93, review:eye), finding 12 | main session | being worked on | to confirm: the ribs belong to R-125 (light job); look at the walk along row F again after it. If the border still trembles then, it is for later. |
 | F-117 | At night the floor of an open hangar glows like a light box while its walls stay dark, and from above the lamps of the hangar rows are brighter than the runway lights. | second review of the new airport, the eye of somebody who flies there, 2026-12-25 (run wf_010d6754-e93, review:eye), finding 13 | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md D5. |
 | F-118 | From the street the town looks like a toy: round tree crowns on bare straight trunks, houses with the same dark windows on all sides, cars smeared in the photograph, street lamps without poles. | second review of the new airport, the eye of somebody who flies there, 2026-12-25 (run wf_010d6754-e93, review:eye), finding 17 | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md D6. |
+| F-119 | Add parked planes where the aerial photograph of 2024 shows them, clearly marked as inferred. Real aircraft go first; no identity, no list, no count; the same planes and paint in every session. | docs/PLAN.md OD20; Q-063 | main session | being worked on | running: script wf/parked.js: two readings of the photograph, build, independent check, last repairs. |
 
 ## App (U)
 
@@ -1601,6 +1602,7 @@ These items are finished. They stay here so that anybody can see that they were 
 | F-095 | White vehicle roads with zipper edges cross the aprons (about 3.4 km of edge lines), the brightest marks on the ramps; they are not drawn. Also missing: a compass rose, a VOR check point circle, closed X marks, an old segmented circle, run-up bars. | airport facts, paint, 2026-12-25 | Built with the measured airport, in the app since 2026-12-25; the independent review checked it against the original sources in full or on samples (run wf_010d6754-e93, review:facts). |
 | F-094 | Scene and engine disagree on pavement over 91,300 m2, and the engine counts 39,200 m2 of grass and dirt as pavement. One measured surface now exists for both. | airport facts, paint, 2026-12-25 | Scene and engine use one measured pavement since 2026-12-25; the independent review checked it against the original sources in full or on samples (run wf_010d6754-e93, review:facts). Two small pieces of old asphalt are left: F-103, later. |
 | S-136 | Our branch still carries SFO's old flight sample sfo3d/data/snapshot.js, which mixes in adsb.fi records (personal use only). SFO replaced it with one from adsb.lol alone and expects Hayward to take it with the next merge. | SFO's docs/KNOWN_FLAWS.md E1; SFO commit 5f88d635; looked at on 2026-12-25 | Replaced on 2026-12-25 with the owner's word (relayed with the owner's Allow, 22:44 UTC: only that one file) by the file of SFO's branch, commit 5f88d635, byte for byte the same: 57 aircraft, every record from adsb.lol, ODbL notice in its head. The old one stays in the history. |
+| Q-063 | The ramps look empty: only aircraft that transmitted in the shown hour are drawn (one or two on the 102 places of the Green Ramp), while aerial photographs show 35 to 46 there. May still aircraft be shown at the places seen on the photographs, marked as inferred? | second review of the new airport, the eye of somebody who flies there, 2026-12-25 (run wf_010d6754-e93, review:eye), finding 6 | The owner's answer of 2026-12-25 (relayed with the Allow, 22:51 UTC): add parked planes where the aerial photographs show them, clearly marked as inferred (docs/PLAN.md OD20). |
 
 ### Done: traffic
 

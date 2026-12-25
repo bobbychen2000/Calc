@@ -325,6 +325,9 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
   phase. Small paint and small structures that SFO's list leaves undrawn (its A13, B5, B8) are left for later here too: F-104 and F-105.
   **One exception to "never modify sfo3d/"** (owner, relayed with the Allow, 2026-12-25 22:44 UTC): `sfo3d/data/snapshot.js` was replaced by SFO's clean version, that one file only. The rule stands for everything else.
 
+- **OD20 (2026-12-25, 22:51 UTC, relayed with the owner's Allow; the answer to Q-063):** "Add parked planes": where the aerial photograph shows them, clearly marked as inferred. Position, direction and
+  size come from USDA NAIP 2024 (107 of the 286 places were taken); type and paint are inferred. Aircraft of the feed always go first; the parked planes carry no identity, send no signal, and stand in no list and no count.
+
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are
 recorded here next to OD1–OD3 but did not come from the owner directly, and **the owner may overrule them**.
 
