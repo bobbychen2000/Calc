@@ -315,9 +315,10 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
   Everything else is unchanged: order, quality bar, no scope creep, stop when told at 90 % of the weekly limit.
 - **OD19 (2026-12-25, 21:58 and 22:00 UTC, relayed with the owner's Allow; how much is still repaired):** "avoid scope creep: stick to what's already planned and don't add new features or extra work beyond it", and:
   "Look at SFO's flaws list as the example ... decide for yourself which of your flaws are critical and which are nits. Fix the critical ones. Nits don't need fixing, but log and document every one of them in a list like SFO's."
-  Critical is what (1) a viewer notices as wrong or ugly in ordinary use of the app, the page or the two films, (2) keeps the app or the page from working or loading, (3) breaks privacy or a licence, (4) is a false statement to
-  the viewer, or (5) can lose work for good. Everything else is a nit: it goes into `docs/KNOWN_FLAWS.md` with what is known and where to start, and is not repaired. This holds for every helper, for the findings of reviews
-  too, and for the picture round: it takes the critical rows on light and details only.
+  Put better by the owner at 22:00:37 UTC: "decide what's worth fixing now and what to punt until later. Punted ones still get logged and documented."
+  So every flaw is weighed: **now** when the gain for the viewer is worth the effort before the last page and the films; always now: what keeps the app or the page from working, breaks privacy or a licence, is a false statement to
+  the viewer, or can lose work for good. **Later** is everything else, however real it is: it goes into `docs/KNOWN_FLAWS.md` with what is known and where to start, and is not repaired before the owner says so. This holds for
+  every helper, for the findings of reviews too, and for the picture round: it takes the rows on light and details that are marked "now" only. The main session decides.
 
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are
 recorded here next to OD1–OD3 but did not come from the owner directly, and **the owner may overrule them**.
