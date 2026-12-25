@@ -33,14 +33,16 @@ How to use it:
 | All | 1017 | 101 | 342 | 1460 |
 <!-- counts:end -->
 
-## Where everything stands (in work again since 2026-12-25, 01:26 UTC)
+## Where everything stands (2026-12-25, 11:35 UTC)
 
-The pause of 2026-12-24 is over (owner, 2026-12-25 01:26 UTC). Little is left of the weekly limit until it resets on Friday, 2026-12-25, 11:00 UTC: the work can be cut off at any moment, so every small step is committed and pushed. The hourly check is on and picks the work up again.
+The weekly limit was reset at 11:00 UTC. Three jobs run at the same time on the main machine, each on its own files; the hourly check is on and picks the work up again.
 
 **Where to pick up after a cut-off**
 
-1. **Both jets.** `docs/plans/aircraft_results/e55p.md` and `glf4.md`: findings, state of the repair, next steps, the prepared installation. The full builds and packs of both run on the main machine since 01:29 UTC (logs `out/fleet/build/pair_e55r3/b9.log`, `p9.log`, `p9.log.test`; `out/fleet/build/pair_glf4fix/full_r.log`, `pack.log`, `test.log`).
-2. Then the order under "Left".
+1. **The two jets** (run wf_5c905231-794, script `docs/plans/aircraft_review_install.workflow.txt` with small changes): third and last review of the Phenom 300, which is in the app since today; second review of the G-IV, repairs, then into the app; then an independent look at both in the running app. State of each: `docs/plans/aircraft_results/e55p.md` and `glf4.md`.
+2. **Traffic round 9** (run wf_621dc90d-d41): T-176 and T-180, gates for today's repairs, then an independent recheck. State: `docs/phase2_run.md` section 20.
+3. **The airport details** (run wf_010d6754-e93, script `docs/plans/phase4_airport.workflow.txt`): facts, design, four builders, reviews, repairs. Reports on the main machine under `out/phase4/`.
+4. Then the order under "Left".
 
 **Finished**
 
@@ -51,7 +53,8 @@ The pause of 2026-12-24 is over (owner, 2026-12-25 01:26 UTC). Little is left of
 **The nine aircraft types (OD16 to OD18)**
 
 - **In the app since 2026-12-24:** Cessna 172, 182 and 152 (also for the C150), Cirrus SR22 (also for the S22T), Piper PA-28, Robinson R44, Bell 206B. Reviewed by independent readers, looked at twice in the running app (`docs/phase3_fleet.md`).
-- Phenom 300: two reviews made (close, close); one larger point and eight small ones of the second are entered, not yet packed in full. G-IV: first review made (close); its repairs are entered, the final pack is to be made. Then the last reviews, and both go into the app with the strict harness again (T-006).
+- **In the app since 2026-12-25:** Phenom 300. Two reviews made, every finding cured, whole test 80 passed and 0 failed; the last review runs.
+- G-IV: first review made, every finding cured, whole test 72 passed, 0 failed, 8 known; the second review runs, then it goes into the app with the strict harness again (T-006).
 - The page does not show them yet: it is built once at the end (OD13).
 
 **Left, in this order**
