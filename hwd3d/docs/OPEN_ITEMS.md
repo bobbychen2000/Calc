@@ -19,7 +19,7 @@ How to use it:
 | Area | Being worked on | Left out | Done | All |
 |---|---|---|---|---|
 | Decisions (Q) | 57 | 0 | 5 | 62 |
-| Traffic (T) | 133 | 8 | 46 | 187 |
+| Traffic (T) | 134 | 8 | 46 | 188 |
 | Web page (W) | 21 | 1 | 23 | 45 |
 | Aircraft (A) | 396 | 58 | 136 | 590 |
 | Picture and light (R) | 96 | 10 | 15 | 121 |
@@ -30,18 +30,19 @@ How to use it:
 | Shared parts (S) | 64 | 13 | 58 | 135 |
 | Films (V) | 32 | 16 | 19 | 67 |
 | Process and documents (X) | 49 | 7 | 28 | 84 |
-| All | 985 | 125 | 371 | 1481 |
+| All | 986 | 125 | 371 | 1482 |
 <!-- counts:end -->
 
-## Where everything stands (2026-12-25, 14:30 UTC)
+## Where everything stands (2026-12-25, 16:40 UTC)
 
 The weekly limit was reset at 11:00 UTC. Three jobs run at the same time on the main machine, each on its own files; the hourly check is on and picks the work up again.
 
 **Where to pick up after a cut-off**
 
 1. **The larger jet, G-IV** (run wf_5c905231-794, script `docs/plans/aircraft_review_install.workflow.txt` with small changes): the second review is worked in, the new pack is being tested; then into the app, then an independent look at both jets in the running app. The Phenom 300 is finished.
-2. **Traffic round 9** (run wf_621dc90d-d41): repairs and gates done, the independent recheck found three points (T-004, T-181, T-182); the last repairs run. State: `docs/phase2_run.md` section 20.
+2. **Traffic round 9** (run wf_621dc90d-d41): repairs and gates done, the findings of the independent recheck (T-004, T-181, T-182) repaired; the second look runs. State: `docs/phase2_run.md` section 20.
 3. **The airport details** (run wf_010d6754-e93, script `docs/plans/phase4_airport.workflow.txt`): the facts are measured and the design is written (`docs/phase4_design.md`); four builders work on ground, buildings, signs and lights, ramp. Two reviews and repairs follow. Reports on the main machine under `out/phase4/`.
+   The switch to the new airport in the app waits for the traffic engine (T-186, T-188): run wf_d1957b62-153 cures it on the measured ground, then the switch follows.
    Decided by the main session on 2026-12-25, as the design asks: the ground follows the public laser survey everywhere, the runways too, which differ from today's straight lines by up to 1.5 m. The earlier rule "runway profile unchanged within 2 cm" is dropped, because the survey agrees with the FAA's own runway points within 0.12 m.
 4. Then the order under "Left".
 
@@ -285,8 +286,9 @@ The seven numbers of a gate stand for the test windows heli / pat / night / week
 | T-183 | **Major.** Live mode with gaps of about 46 s: a jet that has just landed is predicted to take off in the opposite direction and then flashes back over the field. 8 such cases in the weekend hour; it matters because the relay may stretch its polls to about 60 s. | independent recheck of traffic round 9, 2026-12-25 (workflow wf_621dc90d-d41); cases in out/rc9/ev/CASES.txt (local), later | main session | being worked on | queued: before live mode is called finished. |
 | T-184 | Helicopters: some fly backwards at up to 42 kt when they leave a hover and swing round within 3 to 4 s; one whose report gives no vertical speed sinks into the ground at a constant rate. | independent recheck of traffic round 9, 2026-12-25 (workflow wf_621dc90d-d41); cases in out/rc9/ev/CASES.txt (local), later | main session | being worked on | queued: later. |
 | T-185 | One touch-and-go of the weekday window brakes to about 7 kt while the next report says 43 kt. | independent recheck of traffic round 9, 2026-12-25 (workflow wf_621dc90d-d41); cases in out/rc9/ev/CASES.txt (local), later | main session | being worked on | queued: later. |
-| T-186 | A landing roll that dips and then gains more than 1 m/s is labelled 'Take-off roll' for some seconds. It shows as soon as the measured ground is switched on. | design of the airport phase, 2026-12-25 (docs/phase4_design.md); js/live/traffic.js, the test _ldV + 1.0 | main session | being worked on | queued: before the switch to the measured ground (phase 4). |
+| T-186 | A landing roll that dips and then gains more than 1 m/s is labelled 'Take-off roll' for some seconds. It shows as soon as the measured ground is switched on. | design of the airport phase, 2026-12-25 (docs/phase4_design.md); js/live/traffic.js, the test _ldV + 1.0 | main session | being worked on | running: the engine on the measured ground (run wf_d1957b62-153). In the weekend window label_takeoff_slow goes from 1 to 22 with the measured ground. |
 | T-187 | Aircraft on the ground are drawn level. On the real aprons a wheel then stands 1 to 5 cm in the air or in the ground; pitch and roll have to come from the ground under the wheels. | design of the airport phase, 2026-12-25 (docs/phase4_design.md); js/live/aircraft.js | main session | being worked on | queued: airport phase (phase 4), with the measured ground. |
+| T-188 | **Major.** The switch to the measured airport waits for the traffic engine. On the new site a few gates rise that were 0: a turn on the spot and a changed rest pose of one body at a run-up place (weekend), two frames at a hand-over (night), and the wrong roll label (T-186). Everything else holds or gets better (weekend 23 to 21 failed gates, wheels off the pavement near 0). | report of the builder of the ramp, 2026-12-25; docs/phase4_design.md 3.2 and 4.4 | main session | being worked on | running: the engine is cured first (run wf_d1957b62-153), then the switch is made with the script the builder leaves. Until then the app keeps the old site; ?site=new shows the new one. |
 
 ## Web page (W)
 
