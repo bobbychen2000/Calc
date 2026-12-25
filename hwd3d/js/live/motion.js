@@ -403,6 +403,24 @@ export function geoHermite(p0, d0, s0, p1, d1, s1, D) {
 //                                                            downwind / upwind) until it is as long as the reported speeds fly
 //                                                            in D; opt.final = m of straight final into p1 (a landing);
 //                                                            opt.initial = m straight on d0 before the first turn (a climb-out)
+//   climbTurn(p0, d0, s0, p1, d1, s1, D, q, Lr) -> the same (round 9) for one turn onto p1: straight on d0, rolled into over Lr m, then a constant radius that reaches p1 along d1 - the widest there
+//                                                            is for q = 1, q x that one with a roll-out and a straight behind it for q < 1. null: p1 does not lie on the side d1 turns to, or
+//                                                            leaves no room for it
+export function climbTurn(p0, d0, s0, p1, d1, s1, D, q, Lr) {
+  const n = [-d0[1], d0[0]], px = p1[0] - p0[0], pz = p1[1] - p0[1], along = px * d0[0] + pz * d0[1], ac = px * n[0] + pz * n[1], dA = Math.atan2(d1[0] * n[0] + d1[1] * n[1], d1[0] * d0[0] + d1[1] * d0[1]), sg = Math.sign(dA), A = Math.abs(dA), lat = ac * sg;
+  if (!(A > 0.05 && A < 2 && lat > 1 && along > 0)) return null;
+  // the turn alone, from its first metre: rolled into over Lr, out over Lo -> points [along, beside]
+  const turn = (r, Lo) => { const Li = Math.min(Lr, r * A * (Lo > 0 ? 0.9 : 1.9)), Le = Math.min(Lo, Li), Lc = Math.max(0, r * A - (Li + Le) / 2), L = Li + Lc + Le, m = Math.max(16, Math.ceil(L / 6)), h = L / m, k = (s) => (s < Li ? s / Li : s > L - Le ? (L - s) / Math.max(1e-6, Le) : 1) / r, P = [[0, 0]]; let a = 0, x = 0, y = 0;
+    for (let j = 0; j < m; j++) { const am = a + k((j + 0.25) * h) * h / 2; x += Math.cos(am) * h; y += Math.sin(am) * h; a += k((j + 0.5) * h) * h; P.push([x, y]); } return P; };
+  const beside = (r, Lo) => turn(r, Lo).at(-1)[1], root = (f, lo, hi) => { for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (f(m) < lat) lo = m; else hi = m; } return lo; };
+  let R = root((r) => beside(r, 0), 50, 20000), Lo = 0, s = 0; if (q < 1) { R *= q; Lo = beside(R, Lr) <= lat ? Lr : root((l) => beside(R, l), 0, Lr); }
+  const P = turn(R, Lo), E = P.at(-1); if (Lo >= Lr) s = Math.max(0, lat - E[1]) / Math.sin(A);
+  const e = along - E[0] - s * Math.cos(A); if (!(e >= 0)) return null;
+  const pts = e > 0.5 ? [p0] : []; for (const [x, y] of P) pts.push([p0[0] + d0[0] * (e + x) + n[0] * sg * y, p0[1] + d0[1] * (e + x) + n[1] * sg * y]);
+  if (s > 0.5) pts.push(p1); else pts[pts.length - 1] = p1;
+  const W = polyOf(pts), k = W.len / (D * Math.max(1e-3, (s0 + s1) / 2)), on = (g) => (t) => { const tt = clamp(t, 0, D), v = k * (s0 + (s1 - s0) * tt / D), l = k * (s0 * tt + (s1 - s0) * tt * tt / (2 * D)), p = g(W, l); return { x: p.x, z: p.z, vx: p.ux * v, vz: p.uz * v, s: l, v }; };
+  return { at: on(polyAtSmooth), atRaw: on(polyAt), atS: (l) => polyAtSmooth(W, l), len: W.len, k, R, e, gentle: true };
+}
 export function hermiteMaxCurv(G, D, n = 48) {
   let kMax = 0, prev = null, pp = null;
   for (let j = 0; j <= n; j++) { const q = G.at(D * j / n); if (pp && prev) { const a1 = Math.atan2(prev[0] - pp[0], prev[1] - pp[1]), a2 = Math.atan2(q.x - prev[0], q.z - prev[1]), ds = Math.hypot(q.x - prev[0], q.z - prev[1]); if (ds > 0.5) kMax = Math.max(kMax, Math.abs(wrapPi(a2 - a1)) / ds); } pp = prev; prev = [q.x, q.z]; }

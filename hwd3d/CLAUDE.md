@@ -148,7 +148,7 @@ Run what your change touches; before a push the first two always.
 |---|---|
 | `python3 -I -B tools/check_airport.py` | airport data, sources of every committed file, D1. About 2 minutes; must end with `ALL HARD CHECKS PASSED`. `--d1-windows`: D1 in text alone, seconds; run it after every page or comment you write |
 | `python3 -I tools/check_items.py` | the list of open items: columns, owners, states, no lost number. `--write-counts` updates its table, `--owner "you"` prints one owner's items |
-| `node tools/traffic/replay_engine.mjs <window> --strict` | the traffic engine on a recorded hour: 119 gates, limit 0. Windows heli, pat, night, weekday, weekend; for the film windows add `--pack out/od3/packs/pack_od3s.json.gz` (or `od3p`). **Also after a new aircraft model**: the engine takes its wheels from the drawn models |
+| `node tools/traffic/replay_engine.mjs <window> --strict` | the traffic engine on a recorded hour: 121 gates, limit 0. Windows heli, pat, night, weekday, weekend; for the film windows add `--pack out/od3/packs/pack_od3s.json.gz` (or `od3p`). **Also after a new aircraft model**: the engine takes its wheels from the drawn models |
 | `node tools/models/test_models.mjs` | the PC-12 and the SF50, the aircraft shaders, the records of the pictures in `docs/phase3/` |
 | `node tools/models/fleet/test_fleet.mjs [type]` | a packed library type: size, movers, closed surfaces, levels, budget, paint, privacy |
 | `python3 -B tools/models/fleet/parts/test_parts.py`, `node tools/models/fleet/parts/test_parts_kin.mjs`, `node tools/models/fleet/parts/test_shared_state.mjs` | the single parts the other two projects take |
@@ -209,7 +209,7 @@ What is left of phases 4 to 6 is in `docs/PLAN.md` section 7. Every single item 
 4. Round 7 (17): taxi paths a nose wheel can drive, turn-offs for the landing direction, steady headings, painted pavement gaps (`pave_gaps.js`).
 5. Round 8 (18): labels are checked against the drawn body, no side slip, wheels from the drawn model, nearly the same picture at 10 and at 30 frames a second. Its independent recheck is section 18.6; round 9 starts with that table.
 
-Round 9 has begun (20). At 120 s of lookahead 15 / 16 / 10 / 19 / 23 / 5 / 9 of the 119 gates fail (heli / pat / night / weekday / weekend / od3s / od3p; section 20). Three
+Round 9 (20): parked aircraft no longer fade, no swing to the other runway on final, labels that follow the drawn flight; its recheck is worked in, a second look runs. At 120 s of lookahead 15 / 15 / 9 / 17 / 23 / 5 / 9 of the 121 gates fail (heli / pat / night / weekday / weekend / od3s / od3p; section 20). Two
 take-offs that no plan fits stay hidden (16.7, a question for the owner). Never tried: live mode with real daytime traffic, east flow.
 
 **Aircraft library** (`tools/models/fleet/`; OD5). `lib/` holds the parts, `types/<type>/` the numbers with their evidence (`FACTS.md`, `facts.json`), `pack/` turns a build into the

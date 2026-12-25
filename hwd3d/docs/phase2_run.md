@@ -3300,7 +3300,7 @@ above (before, the nose still points along the runway while the aircraft moves o
 - **Not run**: live mode, a real phone, the full videos (the video snapshot does not hold this engine).
 - **What the privacy scan does not see**: it runs here without the local Mictronics lookup (not in this container), so an aircraft whose record names no type is not matched to one: 8 flagged ones in the hours scanned.
 
-### 18.6 Independent recheck (finished; its repairs have not started)
+### 18.6 Independent recheck (finished; its repairs are round 9, section 20)
 
 A second reader measured round 8 with rules and scripts of its own on a frozen copy of the engine. The five items hold, every gate of the strict run equals
 the figures of 18.3 (seven windows at 120 s, the default window also at 60 s), and nothing got worse in the default window. The engine is still not accepted:
@@ -3315,7 +3315,7 @@ a viewer can see three larger faults there. All of them were in the engine befor
 | A helicopter's stop depends on the frame rate; the 0 samples of 18.3 count **fixed wing only** | `traffic.js` helicopter stop | T-176 |
 | The privacy scan misses many plain ways to write an instant (19 of 63 invented sentences found; no such text is in the tree) | `tools/check_airport.py` | P-025 |
 
-Not run by the second reader: live mode, a real phone, the films. The work paused here on the owner's word; the next round starts with this table.
+Not run by the second reader: live mode, a real phone, the films. The work paused here on the owner's word. What became of every line of this table is in section 20.
 
 ## 19. The strict harness with seven aircraft of the library (2026-12-24)
 
@@ -3346,12 +3346,13 @@ turns on the spot (T-015, T-093).
 
 ## 20. Round 9 (2026-12-25)
 
-What was left of the table of 18.6 and what its repairs brought to light. Changed: `js/live/{traffic,motion}.js`, `tools/traffic/replay_engine.mjs` (seven new gates, 119 in all), `js/aircraft/glb.js` (A-588). Every place drawn
-between two reports is inferred, as before; every limit named here is an estimate [inf].
+What was left of the table of 18.6 and what its repairs brought to light. Changed: `js/live/{traffic,motion}.js`, `tools/traffic/replay_engine.mjs` (nine new gates, 121 in all), `js/aircraft/glb.js` (A-588). Every place drawn
+between two reports is inferred, as before; every limit named here is an estimate [inf]. An independent reader measured the first state of this round with rules of its own; what it found, and what was done about it, is in 20.5, and the
+text below holds the corrected statements.
 
 ### 20.1 Items
 
-**The swing between the runways is gone (T-174).** When two reports low on one runway's line lay closer together than their speeds fly, `flightCurve()` made up the time with turns: a single
+**The swing between the runways is gone between two reports in the air (T-174).** When two reports low on one runway's line lay closer together than their speeds fly, `flightCurve()` made up the time with turns: a single
 swung to the parallel runway and back at 100 ft, with 24 degrees of bank each way. New: `lineCurve()` in `js/live/traffic.js`. Both reports within 60 m of the centreline, within 20 degrees of
 its direction and below 500 ft: the way is one shallow curve along the line, flown slower in the middle (`retimePath`), as long as it stays above the type's air floor and needs no more than 15 degrees of bank; otherwise as before.
 The new gates and a comparison with the engine before round 9 found two faults of the first version of this repair, which no failed-gate count had shown. It was laid straight along the line, so a body whose first report pointed 16 degrees
@@ -3359,9 +3360,17 @@ off turned onto it within two seconds, with 22 degrees of bank at 160 ft; the cu
 them flown at stalling speed for 48 s (`air_substall_samples` 4 to 8). Where the first way is too slow for the type the touch-and-go comes first again, and the line takes the place of the re-timed low pass only when none fits. In the case the swing was
 found in, the wings are never more than 9 degrees off level now, and that only while the turn before the first report ends.
 
-**The three hidden take-offs stay hidden (T-004).** Tried: a harder roll where the reports themselves need one (up to 2.5 m/s2), a lift-off 10 m before the first airborne report, and one right at
-it. None gives a plan. Two of the three need 8 to 26 degrees more bank close to the ground than the rule allows. For the third the reports leave 809 m of runway for a speed that takes
-3.6 m/s2 on average. The engine is as before; whether to loosen the limits is question Q-016.
+**The same fault in planned landings (T-182).** `flightCurve()` also drew the approach of a planned landing. Where the last report in the air lies on the runway's line but points 10 to 20 degrees off its direction, it took that angle out with full turns: in the
+largest case 23 degrees of bank to the left and 20 to the right at about 300 ft, 53 m beside the line. Seven planned landings in the weekend, pat and weekday windows had more than 15 degrees that no report asks for. This is older than round 9, and no gate showed it. New: `lineFinal()`. The approach is one shallow
+curve onto the centreline, the shortest that needs no more than 10 degrees of bank (15 where the way is short), then straight to the touchdown; where the type would fly too slowly on it, the way is as before. On such a landing the wings are now never more than
+8 degrees off level below 500 ft in the seven windows, but for one in the heli window, where they come level from the turn onto the final that the reports themselves give.
+
+**One of the three hidden take-offs is drawn now, two stay hidden (T-004).** This page first gave a wrong reason for one of them. The reports of the take-off in the weekday window do not ask for more bank than the rule allows. The planner found no plan because it
+kept 13 s of straight climb after every lift-off, a measure of its own against turns away from the runway, not a limit of an aircraft. Where a take-off would be hidden, the ladder now runs once more with one climbing turn that begins sooner (`climbTurn()` in
+`js/live/motion.js`, `takeoffAirForced()`). It banks 15 degrees at most, no more than the engine draws after any lift-off (5 degrees at 60 ft, 15 at 110 ft), and the first 2 to 12 s still run within 14 degrees of the runway. No limit was loosened. The take-off is now
+drawn with a roll at 2.0 m/s2 (the limit for its class is 3.5) and the lift-off at 72 kt; the turn begins at about 50 ft, with 9 degrees of bank at 100 ft and 14 at the first report in the air, and the reports after it go on turning the same way. All of it is inferred.
+The other two stay hidden: the light single in the heli window needs about 16 degrees more bank than the rule allows (the reader's own bound, for an aircraft ready to roll after 6 s), and for the jet in the weekend window the reports leave 809 m of runway for a speed
+that takes 3.6 m/s2 on average. Question Q-016 is about these two.
 
 **A parked aircraft no longer fades because somebody drives through its place (T-173).** `routeBlock()` kept routes off the taxi lines on which an aircraft stands, but the free pieces between
 a stand and the lines were never tested; `staleAhead()` then faded the parked one. New: `roundStanding()`. A route that touches a standing aircraft gets the shortest way round it: two points
@@ -3371,13 +3380,15 @@ in the reports themselves: another aircraft's reports, three seconds apart, lead
 **A long aircraft keeps its nose wheel on the pavement in a turn (T-180).** The parked jet of the weekend window that stays since T-173 cut a corner when it drove off: not a main wheel but the nose wheel, far ahead of them, swung over the grass
 beside the taxi line for 5 s. `filletPath()` rounds a corner with the main wheels tested only, and `drivePath()`, which tests the nose wheel too, looked only at corners tighter than about 6 m. New: a pass of `drivePath()` of its own (`opt.only`)
 over the stretches on which the nose wheel is less than half a metre from the pavement's edge. They are turned wider or sooner where there is room: the main wheels cut the corner, the nose stays on the line. The test is asked for the direction of the way
-and for that of its last metres, because a body close behind its target points a little behind the way (20.4). The jet now crosses the open apron to the line, all wheels on the pavement. It applies to five paths of the weekend window, one of the pat window and none elsewhere; each planned path costs about 1 ms more on
-average, and the dearest one took 99 ms instead of 64.
+and for that of its last metres, because a body close behind its target points a little behind the way (20.4). The jet now crosses the open apron to the line, all wheels on the pavement. It applies to five paths of the weekend window, one of the pat window and none elsewhere; the time a planned path takes did not
+change measurably (by the reader's timer 3.8 ms on average in the weekend window, before round 9 too); the dearest one took 99 ms instead of 75.
 
-**Labels that contradict the flight (T-175).** 'Arriving' only meant "closer to the field than three reports before", so it stood on aircraft that climbed away. New: `senseLabel()`. A climb of
-more than 500 ft/min for 3 s, or a take-off less than 3 minutes before without a descent since, reads 'Departing'; a base leg that has flown away from the runway's line for 1.5 s is none; and no
-label of a flight stands on a body on the ground. Seconds in the pat, weekday and weekend windows, before and after: 'Arriving' in a climb 134 to 6, 'Base' while flying away 72 to 22, a flight label
-on the ground 11 to 0 (counted before a last change that lets a base leg return later, so the middle figure is an upper bound). What is left lies inside the 1.5 to 3 s the rule waits.
+**Labels that contradict the flight (T-175, T-181).** 'Arriving' only meant "closer to the field than three reports before", and it stood until the next report. So it stood on aircraft that climbed away, and for up to a minute on aircraft that had crossed the field and
+flew away from it; 'Departing' stood on others that flew in to land. The first repair of this round read steep climbs only and cured neither of the last two; it even wrote a new wrong 'Departing' on an overflight. Now the drawn body decides (`senseLabel()`). A climb of more
+than 500 ft/min, or a flight away from the field at more than 10 m/s that does not sink by more than 300 ft/min, reads 'Departing'; a flight toward it that does not climb by more than 300 ft/min reads 'Arriving'. Each has to last 3 s, and the last answer stands while the body
+does neither. One exception: within 3 minutes after a take-off, above 1,500 ft and without a descent since, an aircraft that turns back over the field is still departing. That happens once (22 s, weekend window), and the harness names it. A base leg that has flown away
+from the runway's line for 1.5 s is none, and no label of a flight stands on a body on the ground. Seconds in all seven windows with the reader's own rule (more than 10 m/s for 5 s or longer, 1 to 9 km out), first state of this round → now: 'Arriving' while flying away
+152 → **0**, 'Departing' while flying in 144 → **22**, all of it the departure just named.
 
 **A helicopter stops at its place at every frame rate (T-176).** Between two reports far apart it flew at the mean speed right up to the second one, and stood still from that instant, or went on at the walking pace the report gives. No body can follow that. At
 30 frames a second it was clamped to the end of its trail, 12 m/s to 0 within a frame or two; at 10 it slid 12 m past, turned round and came back. The figure of 0 samples in 18.3 counts fixed wing only and now says so. The rule of the wheeled body,
@@ -3396,21 +3407,24 @@ What is left is a turn at rest that begins up to a second apart, and one creep a
 **The place of a wheel** is now the middle of its lowest corners, not their mean (A-588, `js/aircraft/glb.js`): the track of the two larger types with twin or unevenly simplified tyres came out
 wrong, by 3 mm at most on the types in the app. `tools/models/fleet/pack/reframe.mjs` wrote their stored frames anew.
 
-### 20.2 New gates (limit 0; 119 in all)
+### 20.2 New gates (limit 0; 121 in all)
 
-They measure the drawn places and labels, not the engine's own speeds, and none reads a counter of the engine.
+They measure the drawn places, bank and labels, and none reads a counter of the engine. Three of them take something else from it: `parked_driven_through` its speed, to tell an aircraft that stands (up to 0.3 m/s) from one that drives, `heli_overrun_episodes` the resting place and whether
+the target stands, `line_swing_frames` the kind of way it flies (between two reports, or a planned landing). The reader's rules for the last two read the drawn places and the reports alone; they find no helicopter that runs past its place, and no such bank on either kind of way.
 
 | Gate | Counts |
 |---|---|
 | `parked_driven_through` | T-173: an aircraft that has stood for 5 s or more fades from its place, and another drawn one drives through that place within 30 s. Not counted, but named in the log: the reports of the other one lead through it |
-| `line_swing_frames` | T-174: between two reports more than 8 s apart, both below 500 ft on one runway's line: more than 15 degrees of bank (what a plan may bank close to the ground), or a place more than 40 m farther beside the line than both reports |
+| `line_swing_frames` | T-174: between two reports more than 8 s apart, both below 500 ft on one runway's line: more than 15 degrees of bank (what a plan may bank close to the ground), or a place more than 40 m farther beside the line than both reports. Also (T-182), below 500 ft, on the approach of a planned landing whose report in the air lies on that line at any height. Not counted there: the first 2.5 s, as long as the wings only come level from the bank they had at the report |
 | `label_arriving_climb_frames` | T-175: 'Arriving' on a body that has climbed by more than 500 ft/min in each of the last 4 s |
+| `label_arriving_away_frames` | T-181: 'Arriving' more than 1 km out on a body that has flown away from the field by more than 10 m/s, and has not sunk by more than 300 ft/min, in each of the last 5 s |
+| `label_departing_in_frames` | T-181: 'Departing' on one that has flown toward it by more than 10 m/s, and has not climbed by more than 300 ft/min, in each of the last 5 s. Named, not counted: the departure that turns back over the field (20.1) |
 | `label_base_away_frames` | T-175: 'Base' on a body that has moved away from the runway's line by more than 10 m/s in each of the last 3 s |
 | `label_flight_on_ground_frames` | T-175: a label of a flight on a fixed-wing body on the ground, at any speed |
 | `heli_overrun_episodes` | T-176: a helicopter on the ground runs more than 3 m past its resting place |
 | `planted_round9` | each rule fires on a planted fault and stays quiet on a sound case |
 
-The 4 and 3 seconds are honest limits, not allowances: the engine lets a label stand for 3 and 1.5 s before it calls it wrong, or it would flicker at every gust. The gates count what lasts a second longer.
+The 5, 4 and 3 seconds are honest limits, not allowances: the engine lets a label stand for 3 and 1.5 s before it calls it wrong, or it would flicker at every gust. The gates count what lasts one or two seconds longer.
 
 ### 20.3 Results
 
@@ -3418,31 +3432,47 @@ The engine before round 9 (`traffic.js` of commit 383a68c4 in a copy of today's 
 
 | Gate (limit 0) | heli | pat | night | weekday | weekend | od3s | od3p |
 |---|---|---|---|---|---|---|---|
-| `bank_reversal_episodes` | 3 | 9 | 1 | 4 → **3** | 16 → **13** | 2 | 2 |
+| `air_float_runway_frames` | 0 | 7 → **4** | 0 | 0 | 0 | 0 | 0 |
+| `air_substall_samples` | 1 | 2 → **0** | 0 | 4 | 2 | 0 | 0 |
+| `bank_reversal_episodes` | 3 | 9 → **6** | 1 → **0** | 4 → **2** | 16 → **8** | 2 | 2 |
 | `grass_route_frames` | 0 | 6 → **7** | 0 | 2 | 38 → **15** | 0 | 0 |
+| `ground_fast_roll_frames` | 20 | 5 → **13** | 0 | 4 | 2 | 0 | 0 |
 | `ground_pos_step_frames` | 3 → **1** | 0 | 0 | 0 | 3 → **0** | 0 | 3 → **0** |
 | `ground_wag_episodes` | 12 | 17 → **15** | 1 | 7 | 9 → **11** | 3 | 1 |
+| `handover_rate_frames` | 9 | 5 | 0 | 16 → **19** | 22 | 0 | 6 |
 | `heli_overrun_episodes` | 2 → **0** | 0 | 0 | 1 → **0** | 0 | 0 | 2 → **0** |
+| `label_arriving_away_frames` | 0 | 91 → **0** | 0 | 0 | 754 → **0** | 603 → **0** | 0 |
 | `label_arriving_climb_frames` | 0 | 579 → **0** | 0 | 0 | 664 → **0** | 0 | 0 |
 | `label_base_away_frames` | 16 → **0** | 10 → **0** | 0 | 0 | 357 → **0** | 0 | 16 → **0** |
+| `label_departing_in_frames` | 0 | 636 → **0** | 0 | 0 | 355 → **0** | 0 | 0 |
+| `label_flicker` | 5 | 3 | 0 | 5 → **4** | 9 | 1 | 5 |
 | `label_flight_on_ground_frames` | 0 | 36 → **0** | 0 | 0 | 65 → **0** | 0 | 0 |
-| `line_swing_frames` | 0 | 156 → **0** | 0 | 0 | 414 → **0** | 0 | 0 |
+| `line_swing_frames` | 9 → **0** | 191 → **0** | 0 | 11 → **0** | 528 → **0** | 0 | 0 |
+| `low_bank_landing_frames` | 0 | 0 | 0 | 9 → **0** | 21 | 0 | 0 |
+| `m3_hidden_runway_consistent` | 1 | 0 | 0 | 1 → **0** | 1 | 0 | 0 |
 | `off_pavement_moving_frames` | 16 | 6 → **7** | 0 | 2 | 38 → **15** | 0 | 16 |
 | `parked_driven_through` | 0 | 1 → **0** | 0 | 0 | 1 → **0** | 0 | 0 |
 | `planted_round9` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `roll_turn_samples` | 0 | 0 | 0 | 2 → **1** | 0 | 0 | 0 |
 
-Failed gates (heli / pat / night / weekday / weekend / od3s / od3p), before → this morning → now: on the 112 old gates 15 / 16 / 10 / 19 / 24 / 5 / 10 → the same → **15 / 16 / 10 / 19 / 23 / 5 / 9**; on all 119 gates 17 / 21 / 10 / 20 / 29 / 5 / 12 → not run →
-**15 / 16 / 10 / 19 / 23 / 5 / 9**. The seven new gates are 0 in every window, and the harness finds the old faults: on the engine before round 9 they are not 0 in 15 cells of the table, in five of the seven windows.
+Failed gates (heli / pat / night / weekday / weekend / od3s / od3p): on the 112 old gates 15 / 16 / 10 / 19 / 24 / 5 / 10 before round 9, 15 / 16 / 10 / 19 / 23 / 5 / 9 in the state that the independent reader measured, **15 / 15 / 9 / 17 / 23 / 5 / 9** now; on all 121 gates 18 / 23 / 10 / 21 / 31 / 6 / 12 before and
+**15 / 15 / 9 / 17 / 23 / 5 / 9** now. The nine new gates are 0 in every window, and the harness finds the old faults: on the engine before round 9 they are not 0 in 22 cells of the table, in six of the seven windows.
 
-**Rises**, every one:
+**Rises** against the engine before round 9, every one:
 
 - `ground_wag_episodes` weekend 9 → 11: the way round the parked jet turns out and back inside the gate's 8 s, two wags. In the pat window the same detour takes two away (17 → 15).
 - `grass_route_frames` and `off_pavement_moving_frames` pat 6 → 7: one main wheel for one frame at the end of the detour. In the weekend window the detour had raised both to 82; T-180 is cured there, and the 29 frames of an older corner of the same kind are 15 now.
-- `bank_reversal_episodes` weekday 2 → 3 against this morning, not against the engine before round 9 (4): the touch-and-goes that the first version of `lineCurve()` had taken away are back, and one of them turns on its way up.
+- `ground_fast_roll_frames` pat 5 → 13: a touch-and-go between two reports on the runway, drawn at 48 to 49 kt as they give it. The wheels touch at the same place as before and half a knot faster, so the roll stays above the gate's speed for 0.8 s longer.
+- `handover_rate_frames` weekday 16 → 19: the three frames in which the take-off that was hidden (T-004) goes over to the reports, which turn harder than the plan did.
 
-`ground_pos_step_frames` fell in three windows with the helicopters' new way to the ground (the one frame left in the heli window is another one, 0.2 m at walking pace); `bank_reversal_episodes` with the shallow line.
+`ground_pos_step_frames` fell in three windows with the helicopters' new way to the ground (the one frame left in the heli window is another one, 0.2 m at walking pace). `bank_reversal_episodes` and `low_bank_landing_frames` fell with the shallow lines, `m3_hidden_runway_consistent` with the take-off
+that is drawn now, `air_float_runway_frames` and `air_substall_samples` in the pat window with the straighter approaches.
 
-Looked at: the turn of T-180 from above, before and after (`tools/traffic/shoot.mjs --cases`). Before, the nose hangs over the grass; after, the jet crosses the apron and joins the line. No picture is committed, every one shows an instant of a recording.
+**At 60 s of lookahead**, weekend, pat and weekday windows only: 25 / 15 / 19 of the 121 gates fail, and the nine new ones are 0 there too. The take-off of T-004 stays hidden there: forced plans are for recordings with 120 s (`docs/PLAN.md` 6b (c)). The second pass of the planner costs the
+app no visible stop: with the plans built ahead in slices, as the app does, the longest step of the engine in the weekday window is 115 ms, the only one over 100.
+
+Looked at: the turn of T-180 from above, before and after (`tools/traffic/shoot.mjs --cases`). Before, the nose hangs over the grass; after, the jet crosses the apron and joins the line. And the take-off of T-004 at four places from the roll to about 170 ft: wheels on the runway in the roll, a straight climb after the lift-off (350 m
+from the start of the roll), then the turn away to the right, banked to the side of the turn. No picture is committed, every one shows an instant of a recording.
 
 ### 20.4 Left open
 
@@ -3450,6 +3480,27 @@ Looked at: the turn of T-180 from above, before and after (`tools/traffic/shoot.
 - A body close behind its target points a few degrees behind its way in a turn, 9 at the most seen here: its heading is the mean from 6 m behind it to the end of its trail, 1 m ahead (`ctlGround`, `trailHdg`). At one narrow taxiway corner that leaves the nose wheel of a long aircraft up
   to half a metre beside the pavement for 1.5 s (the 15 frames of the weekend window). A cure turns the nose of every taxiing aircraft a little and belongs to a round of its own.
 - A helicopter in the air that speeds up at the end of a hole lies up to 24 m apart at 10 and at 30 frames a second for 5 to 20 s, on the same way. Its stops do not.
-- The frame rate still decides one fixed-wing case, before this round too: in the weekend window a single stands at another heading at its run-up place (63 degrees apart) and is given another way to its line-up, up to 122 m apart. 18.3 compared the weekday window only; that one still has 0 samples.
-- The three take-offs that no plan fits (T-004, Q-016) and the choice between a turn on the spot and one curve (T-178) are as they were.
-- **Not run**: 60 s of lookahead, live mode, a real phone, the films.
+- The frame rate still decides two fixed-wing cases on the ground, before this round too. Weekend window: a single stands at another heading at its run-up place (up to 93 degrees apart, 2,387 of 309,302 samples by more than 10) and is given another way to its line-up, up to 122 m apart.
+  Pat window: a single stands 17 to 26 degrees apart for about two minutes, then turns differently, 3.2 m apart at the most (1,339 of 218,639 samples). The weekday window, the one that 18.3 compared, still has none in 199,866.
+- The two take-offs that no plan fits (T-004, Q-016) and the choice between a turn on the spot and one curve (T-178) are as they were.
+- Found by the reader and left for later, all older than this round: live mode with gaps of about 46 s between two reports predicts a take-off in the opposite direction after a landing (T-183), helicopters that leave a hover backwards (T-184), a touch-and-go that brakes to 7 kt although the next
+  report says 43 (T-185).
+- **Not run after the repairs of 20.5**: live mode, a real phone, the films; at 60 s of lookahead the heli, night and film windows.
+
+### 20.5 Independent recheck, and what it changed
+
+A second reader measured the first state of this round on frozen copies of the engine, with recordings and rules of its own, at 120 s of lookahead in all seven windows and at 60 s in three. The repairs of T-173, T-174 (between two reports in the air), T-176 and T-180 hold. It had eight findings, and
+each of them was right:
+
+| Finding | What became of it |
+|---|---|
+| One hidden take-off does not need more bank than the rule allows; the reason given here was false | the text is corrected, and the take-off is drawn, inside every limit (T-004, 20.1) |
+| 'Arriving' on aircraft that fly away from the field, 'Departing' on aircraft that fly in; the new gates do not look for it | repaired, with a gate for each direction (T-181, 20.1) |
+| The swing of T-174 is left in planned landings, and no gate reads them above 200 ft | repaired, and `line_swing_frames` reads them now (T-182, 20.1) |
+| The repair of T-175 writes a wrong 'Departing' on an overflight | gone with the rule of T-181 |
+| A second fixed-wing case depends on the frame rate | named in 20.4 |
+| Two of the new gates read something of the engine | said in 20.2 |
+| The cost of the planned paths was that of an earlier version | corrected in 20.1 |
+| The heading and the last line of 18.6 were out of date | corrected |
+
+The reader's own rules on the engine as it is now, all seven windows, before → after these repairs: seven → **none** planned landings on a runway's line with more than 15 degrees of bank that no report asks for; the seconds of wrong labels stand in 20.1.

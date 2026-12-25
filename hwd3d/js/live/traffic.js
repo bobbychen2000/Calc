@@ -29,7 +29,7 @@ import { identity, isVehicle } from './lookup.js';
 import { MODELS, modelDims, fleetEntry } from '../aircraft/models.js';
 import { pavedWith, bodyOf, overlaps, samples } from './ground.js';
 import { drawnGrass } from './paving.js';
-import { polyOf, polyAt, polyAtSmooth, filletPath, drivePath, dubinsCSC, straightenJogs, shortcutS, smoothPath, evenStart, profilePath, profAt, geoHermite, hermiteMaxCurv, turnFlight, straightHermite, smoothHeights } from './motion.js';
+import { polyOf, polyAt, polyAtSmooth, filletPath, drivePath, dubinsCSC, straightenJogs, shortcutS, smoothPath, evenStart, profilePath, profAt, geoHermite, hermiteMaxCurv, turnFlight, climbTurn, straightHermite, smoothHeights } from './motion.js';
 
 export const DELAY_MS = 3000;                 // initial live display delay
 export const DELAY_MIN = 1500, DELAY_MAX = 65000;   // live: adapted to the report ages, up to the relay's poll period (fork map 2.7)
@@ -246,7 +246,7 @@ const TSM_V = 1.5, TSM_W = 6, TSM_HC = 4, TSM_VH = 2.0, TSM_RAMP = 3.5, TSM_HANG
 // join; the speed ratio the forced climb-out may fly over the reported one (FORCE_KMAX); decision (e): recorded packs (display lookahead >=
 // REC_LOOK_S) also force a take-off of an aircraft that was not yet rolling, within FORCE_ACC x the class roll limit [inf]
 const forcedBankLim = (hFt) => hFt < 100 ? 15 : hFt < 300 ? 15 + 5 * (hFt - 100) / 200 : 30;
-const FORCE_BANKS = [[15, 1], [18, 1], [20, 1], [25, 1], [30, 0.6]], FORCE_KMAX = 1.5, REC_LOOK_S = 90, FORCE_DEC = 0.2, TO_OVER_V = 0.25, FORCE_STRAIGHT_S = 13;
+const FORCE_BANKS = [[15, 1], [18, 1], [20, 1], [25, 1], [30, 0.6]], FORCE_KMAX = 1.5, REC_LOOK_S = 90, FORCE_DEC = 0.2, TO_OVER_V = 0.25, FORCE_STRAIGHT_S = 13, EARLY_BANK = 15;
 // (round 5 iteration 2, G3; round 6, H2) s: the smoothing of the body's own turn rate where it sets the drawn bank, and the half-width of the
 // window over which a PLAN's low-height bank is judged (segLowBankDrawn); s: the drawn bank's lag behind that bank; deg: the band around the coordinated bank of the
 // body's own turn (smoothed over 0.4 s) that the drawn bank stays in [inf]
@@ -285,11 +285,11 @@ const EXIT_DEG = 50;
 const turnR = (T) => { if (!T || T.gearKind === 'tail') return 5; const r = 1.2 * Math.abs((T.xMain || 0) - (T.xNose || 0)); return r < 4.5 ? 5 : Math.min(r, 18); }, rTight = (T) => T && turnR(T) === 5 ? 4 : null;
 export { ATT_CLS };
 // (round 6 iteration 2, K8) the plan builders' scratch fields that prebuild() swaps; ms of data past a hole, or ms without a new report, before its plan is built ahead [inf]
-const CLIMB_S = 3, TO_DEP_S = 180, AWAY_S = 1.5;   // s (senseLabel)
+const SENSE_S = 3, SENSE_V = 10, SENSE_NX = 1000, TO_DEP_S = 180, AWAY_S = 1.5;   // s, m/s, ms, s, s (senseLabel)
 const NOSE_EDGE = 0.5;   // m (profiled) [inf]
 const HELI_DEC = 1.0, HELI_TD_V = 1.0;   // m/s2, m/s: how a helicopter slows to a report on the ground, and the speed at which it sets down where it stands (target0) [inf]
-const LINE_ACROSS = 60, LINE_LOW = 152;   // m (lineCurve)
-const PRE_CTX = ['_forceTO', '_forceAny', '_luRung', '_bankTol', '_tkMemo', '_fcMemo', '_forceCost', '_why', '_taWhy', '_taCls', '_tgStrictP', '_peekKeys'], PRE_AFTER_MS = 15000, PRE_QUIET_MS = 6000;
+const LINE_ACROSS = 60, LINE_LOW = 152, FINAL_BANK = 10;   // m, m, deg (lineCurve, lineFinal)
+const PRE_CTX = ['_forceTO', '_forceAny', '_early', '_luRung', '_bankTol', '_tkMemo', '_fcMemo', '_forceCost', '_why', '_taWhy', '_taCls', '_tgStrictP', '_peekKeys'], PRE_AFTER_MS = 15000, PRE_QUIET_MS = 6000;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const D_OK = (c) => [c.x, c.z, c.y, c.vx, c.vz].every(Number.isFinite);
 const wrapPi = (a) => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
@@ -2056,6 +2056,21 @@ export class Traffic {
       this.counters.lineCurve = (this.counters.lineCurve || 0) + 1; return G; }
     return null;
   }
+  // (round 9, T-182) the approach part of a planned landing whose report lies on the line of the runway it lands on (<= LINE_ACROSS beside the centreline, within 20 deg of it): one shallow
+  // curve onto the centreline (a cubic, leaving in the direction of the report), then straight to the touchdown point E. flightCurve() took the 10 to 20 deg the report points off the line with
+  // full turns: 23 deg of bank to the left and 20 to the right at 300 ft, 53 m beside the line. The shortest curve that asks for no more than FINAL_BANK is flown, so that it strays least from the line;
+  // up to LAND_BANK_DEG where the way is short. Arguments as for airSeg. null: no such report, or no such curve - then as before [inf: every value]
+  lineFinal(tr, t0, t1, p0, d0, s0, E, dir, s1, y0, y1, vy0, vy1) {
+    if (!tr.dims || tr.dims.cls === 'heli') return null; const D = (t1 - t0) / 1000, px = E[0] - p0[0], pz = E[1] - p0[1], al = px * dir[0] + pz * dir[1], ac = px * dir[1] - pz * dir[0], cs = d0[0] * dir[0] + d0[1] * dir[1];
+    if (!(D > 2) || al < 100 || Math.abs(ac) > LINE_ACROSS || cs < Math.cos(20 * D2R)) return null;
+    const m0 = (d0[1] * dir[0] - d0[0] * dir[1]) / cs, aMax = clamp(AIR_ACC_K * this.spd(tr).accTO, 0.6, 1.5);   // metres beside the line per metre along it, to the right; ac: the report's place, to the right
+    const at = (L) => (t) => { const x = al * clamp(t / D, 0, 1), u = Math.min(1, x / L), y = ac * (2 * u * u * u - 3 * u * u + 1) + m0 * L * (u * u * u - 2 * u * u + u); return { x: E[0] - dir[0] * (al - x) - dir[1] * y, z: E[1] - dir[1] * (al - x) + dir[0] * y }; };
+    for (const bank of [FINAL_BANK, LAND_BANK_DEG]) { const kMax = GRAV * Math.tan(bank * D2R) / (Math.max(s0, s1) ** 2); let L = 40; const kOf = (l) => Math.max(Math.abs(6 * ac / l + 4 * m0), Math.abs(6 * ac / l + 2 * m0)) / l; while (L < 0.8 * al && kOf(L) > kMax) L += 10;
+      if (kOf(L) > kMax) continue; L = Math.min(Math.max(L, 3 * s0), 0.8 * al);
+      const C = retimePath({ at: at(L) }, D, s0, aMax, s1); if (!C || !isFinite(C.vc) || !(C.vc > 0) || Math.max(Math.abs(C.a1), Math.abs(C.a2)) > 1.05 * aMax) return null; C.k = C.len / (D * Math.max(1, (s0 + s1) / 2));
+      const S = { kind: 'air', t0, t1, C, y0, y1, vy0, vy1 }; if (this.segLowBankDrawn(S, y1, () => LAND_BANK_DEG, 1e9) > 0) continue; this.counters.lineFinal = (this.counters.lineFinal || 0) + 1; return S; }
+    return null;
+  }
   // (round 6: plain - the shortest path, without the one-way rule of turnFlight (opt.noRev); a low pass re-timed on the hole's path keeps it)
   airCurveFor(tr, a, b, dt, plain = false) {
     const k = 'h' + a.t + (plain ? 'p' : ''); if (tr.routeCache.has(k)) return tr.routeCache.get(k);
@@ -3007,12 +3022,16 @@ export class Traffic {
     if (land) {
       // (iteration 3, F1: the approach is never flown slower than airFloor - with more time than that, the touchdown is earlier and
       // the roll-out takes the rest; a jet's fallback approach was flown far below its stall speed, low over the runway)
-      let tE2 = tE; const Lch = distAE * 1.05, vF = this.airFloor(tr, sA), tAirMax = Lch / vF;
-      if ((tE - a.t) / 1000 > tAirMax) { const tAir = clamp(Lch / Math.max(10, (sA + vfly) / 2), Lch / (1.1 * Math.max(sA, vfly)), tAirMax); tE2 = a.t + tAir * 1000; this.counters.fallbackEarlyTD = (this.counters.fallbackEarlyTD || 0) + 1; }
+      const vF = this.airFloor(tr, sA), tdAt = (Lch) => { const tM = Lch / vF; return (tE - a.t) / 1000 > tM ? a.t + clamp(Lch / Math.max(10, (sA + vfly) / 2), Lch / (1.1 * Math.max(sA, vfly)), tM) * 1000 : tE; };
+      // (round 9, T-182: and where the shallow way of lineFinal(), hardly longer than the chord, would be flown below LO_STALL_K x the stall estimate in the time of a way 5 % longer, the time is its own)
+      const sl = (t) => this.lineFinal(tr, a.t, t, [a.px, a.pz], dA, sA, E, dir, vfly, a.y, gyE, a.vsm || -3, -1.0);
+      let tE2 = tdAt(distAE * 1.05), SL = sl(tE2); if (SL && this.segMinV(SL) < LO_STALL_K * SP.vapp / 1.3) { tE2 = tdAt(distAE * 1.002); SL = sl(tE2); }
+      if (tE2 < tE) this.counters.fallbackEarlyTD = (this.counters.fallbackEarlyTD || 0) + 1;
       // (round 4 iteration 3, F9) the fallback approach keeps the landing bank limit too (LAND_BANK_DEG below LAND_BANK_FT): longer straight
       // finals (1.5-3 x, <= 0.8 x the distance) are tried and the least steep kept - a weekday twin's fallback final banked 16-24 deg at 55-59 ft
-      let SA = this.airSeg(a.t, tE2, [a.px, a.pz], dA, sA, E, dir, vfly, a.y, gyE, a.vsm || -3, -1.0, tr, { final: fin });
-      { const limL = (hf) => hf < LAND_BANK_FT ? LAND_BANK_DEG : Math.max(bankLimAt(hf), CLIMB_BANK_MIN); let ex = this.segBankExcess(SA, gyE, limL);
+      const okL = SL && this.segMinV(SL) >= 0.93 * vF;
+      let SA = okL ? SL : this.airSeg(a.t, tE2, [a.px, a.pz], dA, sA, E, dir, vfly, a.y, gyE, a.vsm || -3, -1.0, tr, { final: fin });
+      if (!okL) { const limL = (hf) => hf < LAND_BANK_FT ? LAND_BANK_DEG : Math.max(bankLimAt(hf), CLIMB_BANK_MIN); let ex = this.segBankExcess(SA, gyE, limL);
         for (const kF of [1.5, 2, 2.5, 3]) { if (ex <= 0.5) break; const f2 = Math.min(kF * fin, 0.8 * distAE); if (f2 <= fin + 20) continue;
           const S2 = this.airSeg(a.t, tE2, [a.px, a.pz], dA, sA, E, dir, vfly, a.y, gyE, a.vsm || -3, -1.0, tr, { final: f2, keepFinal: f2 }); const e2 = this.segBankExcess(S2, gyE, limL);
           if (e2 < ex && this.segMinV(S2) >= 0.93 * vF) { SA = S2; ex = e2; this.counters.fallbackLongFinal = (this.counters.fallbackLongFinal || 0) + 1; } }
@@ -3284,11 +3303,12 @@ export class Traffic {
     if (!rolling && !this.recorded()) return null;
     this._forceTO = true; this._forceAny = !rolling; this._fcMemo = null; let P = null, cost = null;
     try { if (rolling) { P = yield* this.planTakeoff1(tr, a, b, dt, a.t, false); cost = this._forceCost; }
-      else for (const g of [2, 3, 4]) { this._luRung = g; const Q = yield* this.planTakeoff1(tr, a, b, dt, a.t, false);
-        if (Q && this.forcedOk(tr, Q) && (!P || this._forceCost < cost)) { P = Q; cost = this._forceCost; if (LU_RUNGS[g]) P.lineup = LU_RUNGS[g]; } } }
-    finally { this._forceTO = false; this._forceAny = false; this._luRung = 0; }
+      // (round 9: and where the take-off would be hidden, once more with a climbing turn that begins sooner after the lift-off, takeoffAirForced)
+      else for (const early of [false, true]) { if (P) break; this._early = early; this._fcMemo = null; for (const g of [2, 3, 4]) { this._luRung = g; const Q = yield* this.planTakeoff1(tr, a, b, dt, a.t, false);
+        if (Q && this.forcedOk(tr, Q) && (!P || this._forceCost < cost)) { P = Q; cost = this._forceCost; if (LU_RUNGS[g]) P.lineup = LU_RUNGS[g]; } } } }
+    finally { this._forceTO = false; this._forceAny = false; this._early = false; this._luRung = 0; }
     if (!rolling && !P) this.counters.takeoffForcedNoFit = (this.counters.takeoffForcedNoFit || 0) + 1;
-    if (P) { P.forced = cost; P.forcedPlan = true; P.forcedAny = !rolling; this.counters.takeoffForcedCost = Math.max(this.counters.takeoffForcedCost || 0, +(cost || 0).toFixed(2)); if (!rolling) this.counters.takeoffForcedAny = (this.counters.takeoffForcedAny || 0) + 1; }
+    if (P) { P.forced = cost; P.forcedPlan = true; P.forcedAny = !rolling; if (P.segs[P.segs.length - 1].early) this.counters.forcedEarly = (this.counters.forcedEarly || 0) + 1; this.counters.takeoffForcedCost = Math.max(this.counters.takeoffForcedCost || 0, +(cost || 0).toFixed(2)); if (!rolling) this.counters.takeoffForcedAny = (this.counters.takeoffForcedAny || 0) + 1; }
     return P;
   }
   forceCost(tr, S, air, b, kMax) {
@@ -3298,7 +3318,8 @@ export class Traffic {
     const k = S.k, kE = k > kMax ? k - kMax : k < 0.75 ? 0.75 - k : 0, D = (S.t1 - S.t0) / 1000, vsMax = Math.max(2 * (air.climb || 3), 1.25 * (b.vsm || 0)), vsE = Math.max(0, (S.y1 - S.y0) / Math.max(1, D) - vsMax);
     // (round 6 iteration 2, K5) and, lightly, the drawn bank over 8 deg below 100 ft: of two plans within the rule the one that turns higher up
     const low = Math.max(0, this.segLowBankDrawn(S, gy, () => 8, 100));
-    return bank / 10 + acc / 0.5 + kE / 0.2 + vsE / 2 + low / 40;
+    // (round 9: and of an early turn (takeoffAirForced) the speeds that lie nearest to the reported one - at 0.75 x it the body had to gain 24 kt after its first airborne report)
+    return bank / 10 + acc / 0.5 + kE / 0.2 + vsE / 2 + low / 40 + (S.early ? 2 * Math.abs(1 - k) : 0);
   }
   // the distance to reach VR from v at 1.3 x the table take-off acceleration (the shortest roll the plans allow) [inf]
   dToVR(SP, v) { return Math.max(0, (SP.vr * SP.vr - v * v) / (2 * 1.3 * SP.accTO)); }
@@ -3322,13 +3343,13 @@ export class Traffic {
     // (the path is sized for the climb speed at both ends - the re-timing below adds the acceleration from the lift-off speed;
     // sized for a linear VR -> vc profile it came out short and was flown below the minimum flying speed)
     // (round 5, V6: a forced climb-out joins with the gentlest bank of FORCE_BANKS that flies the path at <= 1.3 x the reported speed)
-    if (force && !air._rung) return this.takeoffAirForced(tr, air, c, kMax, ini, keep, dist, vc, dC, D);
+    if (force && !air._rung && !air._turn) return this.takeoffAirForced(tr, air, c, kMax, ini, keep, dist, vc, dC, D);
     // (round 6, H5) the straight the climb-out keeps at least: to ~CLIMB_LEVELS_FT above the lift-off at the climb the plan flies there (the
     // type's climb, or the forced plan's mean climb to the fix), never more than 0.5 x the distance to the fix
     // (K5: with the time the climb itself takes to build up from level, at 1 m/s2 as vTrap does)
     const vsLO = Math.max(1, Math.min((this.spd(tr).climb || 3), Math.max(0.5, (c.y - (air.y ?? air.gyLO)) / D))), minIni = (air._lv || CLIMB_LEVELS_FT).map(h => Math.min(0.5 * dist, Math.max(0, air.vLO * (h * FT / vsLO + vsLO / 2 + 0.5) - (air.flown || 0))));
     const pJ = air._off ? [c.px - dC[1] * air._off, c.pz + dC[0] * air._off] : [c.px, c.pz];   // (easeJoin: m to the right of the fix's track)
-    const C0 = air._rung ? this.flightCurve(tr, air.LO, air.dirR, vc, pJ, dC, vc, D, { initial: Math.max(ini, air._rung.e), keepInitial: air._rung.e, banks: [[air._rung.bank, 1]], kOk: 9, minInitial: minIni, ...(air._noRev === true ? {} : { noRev: false }) })
+    const C0 = air._turn ? climbTurn(air.LO, air.dirR, vc, [c.px, c.pz], dC, vc, D, air._turn, 3 * vc) : air._rung ? this.flightCurve(tr, air.LO, air.dirR, vc, pJ, dC, vc, D, { initial: Math.max(ini, air._rung.e), keepInitial: air._rung.e, banks: [[air._rung.bank, 1]], kOk: 9, minInitial: minIni, ...(air._noRev === true ? {} : { noRev: false }) })
       : this.flightCurve(tr, air.LO, air.dirR, vc, pJ, dC, vc, D, { initial: Math.max(ini, Math.min(keep, 0.7 * dist)), keepInitial: Math.min(keep, 0.7 * dist), minInitial: minIni, ...(force ? { banks: FORCE_BANKS, kOk: 1.3 } : {}), ...(air._noRev === true ? {} : { noRev: false }) });
     if (!C0) return null;
     // (re-timed: after lift-off the aircraft accelerates at <= 1.2 m/s2 from its lift-off speed and then flies the path at one
@@ -3421,7 +3442,14 @@ export class Traffic {
       }
       return { best, bestC }; };
     // (round 6: chosen on the shortest joins; the plan that is about to be drawn is then turned onto its fix one way where that fits - easeJoin)
-    const { best } = rungs(false);
+    let { best, bestC } = rungs(false); const b0 = best;
+    // (round 9, T-004; second pass of planTakeoffForcedG) none of them inside the forced rule: one climbing turn onto the fix (motion.js climbTurn) that begins earlier. The FORCE_STRAIGHT_S of straight climb are this
+    // builder's own measure against a turn off the runway heading, not a limit of an aircraft: a take-off in the weekday window was hidden for it, though 15 deg of bank do. What holds in its place:
+    // the first 2-12 s run along the runway (axisChord), the turn asks for no more bank than is drawn after a lift-off (liftBankMax: 5 deg at 60 ft, 15 deg at 110 ft), and for EARLY_BANK at the most [inf]
+    if (this._early && !(best && this.forcedFits(tr, best, 0, c))) { const eB = (h) => h < LIFT_BANK_FT ? liftBankMax(h) + 0.5 : EARLY_BANK; best = null; bestC = Infinity;
+      for (const q of [1, 0.93, 0.86, 0.78, 0.7, 0.6]) { const S0 = this.takeoffAir(tr, { ...air, _turn: q }, c, true, kMax); if (!S0 || !this.forcedFits(tr, S0, 0, c) || !this.axisChord(S0, air.dirR, D) || this.segLowBankDrawn(S0, y0, eB, 1e9) > 0) continue;
+        S0.early = true; const cost = this.forceCost(tr, S0, air, c, kMax); if (cost < bestC - 1e-6) { best = S0; bestC = cost; } }
+      if (!best) best = b0; }
     if (best) this.counters.forcedRung = (this.counters.forcedRung || 0) + 1;
     if (FM.m.size > 4000) FM.m.clear(); FM.m.set(mk, best); return best;
   }
@@ -3453,6 +3481,8 @@ export class Traffic {
       prev = { t: tau, h: hd }; }
     return worst;
   }
+  // the first 2-12 s after a lift-off run along the runway: within 14 deg of it, as a chord (the harness's misaligned-transition rule)
+  axisChord(S, dirR, D) { if (!(dirR && D > 2.5)) return true; const p0 = S.C.at(2), p1 = S.C.at(Math.min(12, D)), cx = p1.x - p0.x, cz = p1.z - p0.z, L = Math.hypot(cx, cz); return L < 30 || (cx * dirR[0] + cz * dirR[1]) / L >= Math.cos(14 * D2R); }
   climbOutOk(tr, S, air, c) {
     const SP = this.spd(tr), D = (S.t1 - S.t0) / 1000, gy = air.gyLO ?? S.y0, vSt = SP.vapp / 1.3;
     const vMin = Math.min(LO_STALL_K * vSt, Math.max(SP.vmin, 0.97 * ((c && c.gsm) || 1e9)));
@@ -3467,8 +3497,7 @@ export class Traffic {
       prev = { t: tau, h: Math.atan2(q.vx, -q.vz) }; }
     // (round 4 iteration 2: and the first 2-12 s after the lift-off run along the runway - within 14 deg, as a chord, the harness's
     // misaligned-transition rule; a climb-out allowed BANK_TOL more bank otherwise turned off the axis within 12 s of a touch-and-go)
-    if (air.dirR && D > 2.5) { const p0 = S.C.at(2), p1 = S.C.at(Math.min(12, D)), cx = p1.x - p0.x, cz = p1.z - p0.z, L = Math.hypot(cx, cz);
-      if (L >= 30 && (cx * air.dirR[0] + cz * air.dirR[1]) / L < Math.cos(14 * D2R)) { this._taWhy = 'earlyturn'; return false; } }
+    if (!this.axisChord(S, air.dirR, D)) { this._taWhy = 'earlyturn'; return false; }
     // (over more than CLIMB_MIN_S: right after the lift-off a low first fix may be reached at a shallow climb - case S reached 84 ft in 10 s)
     if (hTop > 3 && tTop != null && tTop > CLIMB_MIN_S && hTop / tTop < CLIMB_MIN_K * (SP.climb || 3)) { this._taWhy = 'climb ' + (hTop / tTop / FT * 60).toFixed(0) + ' ft/min'; return false; }
     return true;
@@ -3645,10 +3674,11 @@ export class Traffic {
     const hA0 = (a.y - this.groundY(a.px, a.pz)) / FT, flr = hA0 < 100 ? 0.955 : 1;
     const vTD = clamp(Math.max(flr * Math.min(a.gsm, SP.vtd), bOn && !back ? (b.gsm || 0) + 0.5 : 0), Math.min(SP.vr, 0.955 * (a.gsm || SP.vr)), SP.vtd * 1.3);
     const vFloor = this.airFloor(tr, a.gsm), tot = (b.t - a.t) / 1000, sa = Math.max(1, Math.hypot(a.vx, a.vz)), dA0 = [a.vx / sa, a.vz / sa];
+    const okLine = (S) => S && this.segMinV(S) >= 0.93 * vFloor && S.C.k <= 1.35 ? S : null;
     if (tdAtB) {   // the approach ends at b, on the runway at b's speed; b's own segment rolls on
       const alongA = (b.px - a.px) * dirR[0] + (b.pz - a.pz) * dirR[1], dAir = Math.hypot(b.px - a.px, b.pz - a.pz);
       const fin = Math.min(T.cls === 'jet' ? 800 : 400, alongA > 0 ? 0.6 * alongA : 400);
-      const S = this.airSeg(a.t, b.t, [a.px, a.pz], dA0, Math.max(a.gsm, 10), [b.px, b.pz], dirR, Math.max(b.gsm, SP.vr), a.y, this.groundY(b.px, b.pz), a.vsm || -3, -0.8, tr, { final: fin, keepFinal: Math.min(fin, 0.6 * dAir) });
+      const S = okLine(this.lineFinal(tr, a.t, b.t, [a.px, a.pz], dA0, Math.max(a.gsm, 10), [b.px, b.pz], dirR, Math.max(b.gsm, SP.vr), a.y, this.groundY(b.px, b.pz), a.vsm || -3, -0.8)) || this.airSeg(a.t, b.t, [a.px, a.pz], dA0, Math.max(a.gsm, 10), [b.px, b.pz], dirR, Math.max(b.gsm, SP.vr), a.y, this.groundY(b.px, b.pz), a.vsm || -3, -0.8, tr, { final: fin, keepFinal: Math.min(fin, 0.6 * dAir) });
       if (!(S.C.k != null ? S.C.k <= 1.35 : S.C.len / Math.max(1e-3, S.C.Ld) <= 1.35)) return this.why(10);
       if (this.segMinV(S) < 0.93 * vFloor) return this.why(12);
       S.vglide = true;
@@ -3750,14 +3780,15 @@ export class Traffic {
       // already lined up; the turn onto it at a 25-deg-bank radius (flightCurve). (review round 3: the final straight is kept -
       // the last ~12 s before the wheels touch - so the touchdown is aligned with the runway; keepFinal) [inf]
       const finDef = T.cls === 'jet' ? 800 : 400, fin = lined ? Math.min(finDef, 0.6 * alongA) : finDef;
-      let S = this.airSeg(a.t, t1, [a.px, a.pz], dA0, Math.max(a.gsm, 10), TD, dirR, vTD, a.y, this.groundY(TD[0], TD[1]), a.vsm || -3, -1.0, tr, { final: fin, keepFinal: Math.min(fin, 0.6 * dAir) });
+      const SL = okLine(this.lineFinal(tr, a.t, t1, [a.px, a.pz], dA0, Math.max(a.gsm, 10), TD, dirR, vTD, a.y, this.groundY(TD[0], TD[1]), a.vsm || -3, -1.0));
+      let S = SL || this.airSeg(a.t, t1, [a.px, a.pz], dA0, Math.max(a.gsm, 10), TD, dirR, vTD, a.y, this.groundY(TD[0], TD[1]), a.vsm || -3, -1.0, tr, { final: fin, keepFinal: Math.min(fin, 0.6 * dAir) });
       S.vglide = true;
       // (round 4 iteration 2, F1) the turn onto final is not flown steeply near the ground: when it banks more than the climb-out limit below
       // 300 ft, longer straight finals (1.5 x, 2 x, <= 0.8 x the distance) are tried and the first within it - else the least steep - is
       // kept (turns onto the 400-m final banked 20-28 deg at 94-146 ft) [inf]
       // (round 4 iteration 3, F9: with the landing limit - LAND_BANK_DEG below LAND_BANK_FT, where a reconstructed final turned at 26 deg at 73 ft -
       // and finals up to 3 x as long)
-      { const gyT = this.groundY(TD[0], TD[1]), limL = (hf) => hf < LAND_BANK_FT ? LAND_BANK_DEG : Math.max(bankLimAt(hf), CLIMB_BANK_MIN); let ex = this.segBankExcess(S, gyT, limL);
+      if (!SL) { const gyT = this.groundY(TD[0], TD[1]), limL = (hf) => hf < LAND_BANK_FT ? LAND_BANK_DEG : Math.max(bankLimAt(hf), CLIMB_BANK_MIN); let ex = this.segBankExcess(S, gyT, limL);
         for (const kF of [1.5, 2, 2.5, 3]) { if (ex <= 0.5) break; const f2 = Math.min(kF * finDef, 0.8 * dAir); if (f2 <= fin + 20) continue;
           const S2 = this.airSeg(a.t, t1, [a.px, a.pz], dA0, Math.max(a.gsm, 10), TD, dirR, vTD, a.y, gyT, a.vsm || -3, -1.0, tr, { final: f2, keepFinal: Math.min(f2, 0.8 * dAir) }); S2.vglide = true;
           const e2 = this.segBankExcess(S2, gyT, limL); if (e2 < ex && this.segMinV(S2) >= 0.93 * vFloor) { S = S2; ex = e2; this.counters.landingLongFinal = (this.counters.landingLongFinal || 0) + 1; } }
@@ -3767,7 +3798,7 @@ export class Traffic {
     }
     // (no touchdown point keeps the fast roll short: the one that comes closest)
     if (!best && fastBest) { const F = fastBest, t1 = b.t - F.tG * 1000, finDef = T.cls === 'jet' ? 800 : 400, fin = F.lined ? Math.min(finDef, 0.6 * F.alongA) : finDef;
-      const S = this.airSeg(a.t, t1, [a.px, a.pz], dA0, Math.max(a.gsm, 10), F.TD, dirR, vTD, a.y, this.groundY(F.TD[0], F.TD[1]), a.vsm || -3, -1.0, tr, { final: fin, keepFinal: Math.min(fin, 0.6 * F.dAir) }); S.vglide = true;
+      const S = okLine(this.lineFinal(tr, a.t, t1, [a.px, a.pz], dA0, Math.max(a.gsm, 10), F.TD, dirR, vTD, a.y, this.groundY(F.TD[0], F.TD[1]), a.vsm || -3, -1.0)) || this.airSeg(a.t, t1, [a.px, a.pz], dA0, Math.max(a.gsm, 10), F.TD, dirR, vTD, a.y, this.groundY(F.TD[0], F.TD[1]), a.vsm || -3, -1.0, tr, { final: fin, keepFinal: Math.min(fin, 0.6 * F.dAir) }); S.vglide = true;
       if (this.segMinV(S) >= 0.93 * vFloor) { best = { S, G: F.G, t1, al: F.al, TD: F.TD }; this.counters.landingFastRoll = (this.counters.landingFastRoll || 0) + 1; } }
     if (!best) return this.why(lastWhy);
     const { S, G, t1 } = best; const segs = [S];
@@ -4910,7 +4941,7 @@ export class Traffic {
     if (c.ground && v < 0.75 * this.spd(tr).vr) tr._toT = null;
     tr._lpG = !!c.ground;
     if (!c.ground) return this.senseLabel(tr, c, t, this.lineLabel(tr, c, this.airLabel(tr, c, ph, pi, t, mk, hAgl, vsf, v), hAgl, vsf), vsf);
-    tr._depT = tr._climbT = tr._awayT = null;
+    tr._sense = tr._climbT = tr._outT = tr._inT = tr._dnT = tr._awayT = null;
     // ---- on the ground (round 4, E5 / E6)
     const U = this.runwayAt(c.x, c.z, 3);
     // the runway end of a runway label is the one the body moves along (at rest: the one its nose points to) - a 28R landing was
@@ -4965,18 +4996,27 @@ export class Traffic {
     if (PHASES[r[0]] && PHASES[r[0]].airborne) r = mk(U && this.runwayStrict(c.x, c.z, 0) ? 'runway_taxi' : 'taxi', 'on the ground', { rwy: U ? endOfBody() : null, leg: null });
     return r;
   }
-  // (round 9, T-175) the sense of an airborne label against the drawn flight. The classifier's 'Arriving' only means closer to the field than three reports before: it stood on jets climbing at 1,400 to
-  // 2,500 ft/min after their take-off that turned back over the field. A climb of more than 500 ft/min that lasts CLIMB_S, or a take-off less than TO_DEP_S before without a descent since, is
-  // 'Departing', until the body descends by more than 300 ft/min. And a base leg flies toward the runway's line: a body that has flown away from it for AWAY_S (one crossed both runways at
-  // 430 ft and read 'Base') is on none: departing, or arriving when it comes closer or descends [inf: every threshold]
+  // (round 9, T-175 and T-181) the sense of an airborne label against the drawn flight. The classifier's 'Arriving' only means closer to the field than three reports before, and it stands until the next report: it
+  // stood on jets climbing at 1,400 to 2,500 ft/min after their take-off, and for up to a minute on aircraft that had crossed the field and flew away from it; 'Departing' stood on others that flew in
+  // to land. The drawn body decides: for SENSE_S it climbs by more than 500 ft/min, or flies away from the field without descending by more than 300 ft/min -> 'Departing'; it flies toward it without
+  // climbing by more than 300 ft/min -> 'Arriving' (not in the first TO_DEP_S after a take-off above the traffic pattern and without a descent since: a departure that turns back over the field).
+  // The last answer stands while the body does neither; a descent of SENSE_S ends 'Departing'. Where the label before was another one (a leg, a climb-out) there is nothing to wait for. And a base leg
+  // flies toward the runway's line: a body that has flown away from it for AWAY_S (one crossed both runways at 430 ft and read 'Base') is on none [inf: every threshold]
   senseLabel(tr, c, t, r, vsf) {
-    tr._climbT = vsf > 500 ? tr._climbT ?? t : null; if (vsf < -300) tr._depT = null;
-    const as = (p, why) => [p, { ...r[1], src: 'inf', rule: 'drawn state: ' + why, provisional: true, rwy: null, leg: null }];
-    if (r[0] === 'arriving') { if ((tr._climbT != null && t - tr._climbT >= CLIMB_S * 1000) || (tr._toT != null && t - tr._toT < TO_DEP_S * 1000 && vsf > -300)) tr._depT = tr._depT ?? t; return tr._depT != null ? as('departing', 'climbing away') : r; }
+    const rr = (c.x * c.vx + c.z * c.vz) / Math.max(1, Math.hypot(c.x, c.z)), away = rr > SENSE_V && vsf > -300, on = (k, q) => { tr[k] = q ? tr[k] ?? t : null; return tr[k] != null && t - tr[k] >= SENSE_S * 1000; };
+    if (tr._toT !== tr._toS) { tr._toS = tr._toT; tr._toDn = false; } if (vsf < -300) tr._toDn = true;
+    const dep = tr._toT != null && t - tr._toT < TO_DEP_S * 1000 && !tr._toDn && c.y - this.groundY(c.x, c.z) > 1500 * FT, toward = rr < -SENSE_V && vsf < 300 && !dep;
+    const up = on('_climbT', vsf > 500), out = on('_outT', away), into = on('_inT', toward), down = on('_dnT', vsf < -300);
+    // (not in the last SENSE_NX before a report that brings a label of its own: 'Arriving' showed for 0.4 s between 'Departing' and 'Downwind')
+    const S0 = tr._sense; if (up || out || dep) tr._sense = 'departing'; else if (into) tr._sense = 'arriving'; else if (down && S0 === 'departing') tr._sense = null;
+    if (S0 != null && tr._sense !== S0) { const q = tr.fx.find(f => f.t > t); if (q && q.t - t < SENSE_NX && q.ph && q.ph !== 'arriving' && q.ph !== 'departing') tr._sense = S0; }
+    const as = (p, why) => [p, { ...r[1], src: 'inf', rule: 'drawn state: ' + why, provisional: true, rwy: null, leg: null }], now = () => { if (away || toward) tr._sense = away ? 'departing' : 'arriving'; return tr._sense; };
+    if (r[0] === 'arriving' || r[0] === 'departing') { if (tr.phase !== 'arriving' && tr.phase !== 'departing' && !up && !dep) now(); if (r[0] === 'departing' && tr._sense === 'arriving' && vsf < -150) { const e = this.onFinalEnd(c, 5000); if (e) return ['final', { ...as('final', 'lined up with the runway, descending')[1], rwy: e, leg: 'final' }]; }
+      return tr._sense && tr._sense !== r[0] ? as(tr._sense, tr._sense === 'departing' ? 'climbing or flying away from the field' : 'flying toward the field') : r; }
     const E = r[0] === 'base' && r[1] ? this.endAxis(r[1].rwy) : null; if (!E) { tr._awayT = null; tr._awayOn = false; return r; }
-    const X = E.r, ac = (c.x - X.origin[0]) * X.right[0] + (c.z - X.origin[1]) * X.right[1], out = Math.sign(ac) * (c.vx * X.right[0] + c.vz * X.right[1]);
-    tr._awayT = out > 10 || (tr._awayOn && out > -10) ? tr._awayT ?? t : null; tr._awayOn = tr._awayT != null && t - tr._awayT >= AWAY_S * 1000; if (!tr._awayOn) return r;   // (once away, a base leg again only when it flies toward the line: 'Base' showed for 0.3 s before 'Final')
-    return as(c.x * c.vx + c.z * c.vz > 0 && vsf > -150 ? 'departing' : 'arriving', 'flying away from the runway line');
+    const X = E.r, ac = (c.x - X.origin[0]) * X.right[0] + (c.z - X.origin[1]) * X.right[1], side = Math.sign(ac) * (c.vx * X.right[0] + c.vz * X.right[1]);
+    tr._awayT = side > 10 || (tr._awayOn && side > -10) ? tr._awayT ?? t : null; tr._awayOn = tr._awayT != null && t - tr._awayT >= AWAY_S * 1000; if (!tr._awayOn) return r;   // (once away, a base leg again only when it flies toward the line: 'Base' showed for 0.3 s before 'Final')
+    return as((tr.phase === 'base' ? now() : tr._sense) || (rr > 0 && vsf > -150 ? 'departing' : 'arriving'), 'flying away from the runway line');
   }
   // the label of an airborne fixed-wing body (labelPost's first half, to round 7)
   airLabel(tr, c, ph, pi, t, mk, hAgl, vsf, v) {
