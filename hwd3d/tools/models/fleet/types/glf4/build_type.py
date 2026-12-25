@@ -139,13 +139,14 @@ def flat(bag, axis, at, frames=True):
     return bag
 
 
-def inside(bag, b, by=0.035):
+def inside(bag, b, belly, by=0.035):
     """The upper part of a well that reaches past the side of the hull b drawn in to `by` metres inside it: over the wing it stood out of the skin.  -> the Bag"""
     low = bag.meshes[0][0].V[:, 2].min() + 0.10
     for m, _ in bag.meshes:
         up = m.V[:, 2] > low
         x, z = m.V[up, 0], m.V[up, 2]
-        m.V[up, 1] = np.minimum(np.minimum(m.V[up, 1], b.side_y(x, z) - by), b.side_y(x, z + 0.10) - 0.012)        # (and 10 cm farther up: between two rows the wall leaned out through the skin, 2 mm in the corner over the wing)
+        off = z > belly.P(m.V[up][:, :2])[:, 2] + 0.03                                              # not the foot, which stays on the edge of the opening
+        m.V[up, 1] = np.minimum(np.minimum(m.V[up, 1], b.side_y(x, z) - by), np.where(off, b.side_y(x, z + 0.10) - 0.012, 9.0))        # (and 10 cm farther up: between two rows the wall leaned out through the skin, 2 mm in the corner over the wing)
     return bag
 
 
@@ -444,7 +445,7 @@ def make_wing(P, ctx, b):
     W._holes.append((Opening("under_fairing", lambda R, uv: np.where(uv[:, 1] < 0, np.maximum(inner(uv), 0.055 - out(R)), inner(uv)), 0.012), "", 0.0))
     edge = 0.5 * (float(wheel.hi[1]) + float(trough.lo[1]))                                          # the two openings are one; the wells have a wall in common
     W.take(flat(gear.well(W.belly, within(J.grow(trough, 0.004).pts, lo=(-9.0, edge)), float(P.gear.bay_deep[1])), 1, edge, False),
-           inside(flat(gear.well(W.belly, within(J.grow(wheel, 0.004).pts, hi=(99.0, edge)), float(P.gear.bay_deep[0])), 1, edge, False), b))
+           inside(flat(gear.well(W.belly, within(J.grow(wheel, 0.004).pts, hi=(99.0, edge)), float(P.gear.bay_deep[0])), 1, edge, False), b, W.belly))
     W.take(W.seams(ribs=q.ribs, spars=q.spars), tank_panels(W, q.panels))
     # vortex generators on the outer wing, small fins under the leading edge, NACA vent
     y0, y1, xc, n = (float(v) for v in q.generators)
@@ -789,6 +790,21 @@ def twin_tyres(part, axle, twin, d, w, rim, n, grooves):
                     part.add(details._grid(P_, N[e]), "seam_tire")
 
 
+def plain_holes(web):
+    """gear._web() with 12 corners a hole instead of 16 (1 mm off the circle): six wheels with 12 holes a face took 7,000 triangles of level L1."""
+    if getattr(web, "plain", False):
+        return web
+
+    def f(*a, **k):
+        was, gear.fast = gear.fast, lambda: True
+        try:
+            return web(*a, **k)
+        finally:
+            gear.fast = was
+    f.plain = True
+    return f
+
+
 def make_gear(P, ctx, b, W):
     q, att = P.gear, ctx.att
     nose_o, wheel, trough = bays(P)
@@ -799,6 +815,7 @@ def make_gear(P, ctx, b, W):
     C = A([*q.main_turn], float)
     C, ang, axis = att.point(C), float(q.main_angle), details.u1(att.point(C + details.u1(q.main_axis)) - att.point(C))
     holes = dict(holes=int(q.wheel_holes), style="split", material="gear_leg")
+    gear._web = plain_holes(gear._web)
     leg = gear.main_leg("oleo", T, ax, dm, wm, float(q.rim_main), twin=float(q.twin), r=float(q.leg_r), r_piston=0.045, stroke_shown=0.17, span=0.14, n=48, bolts=0, hub_r=0.085, cap=(0.060, 0.024), **holes)
     twin_tyres(leg, ax, q.twin, dm, wm, q.rim_main, 44, (-0.29, -0.10, 0.10, 0.29))
     # side brace: in a plane ahead of the leg, so that the leg swings past it, from the body to a pin on the leg
@@ -1135,10 +1152,11 @@ def make_far(P, ctx, b, W, F, H, B, n, dorsal, info):
     pair = lambda p, d, wd, n: Bag().take(*(J.far_wheel(p + [0, sg * 0.5 * float(d), 0], wd, n) for sg in (-1, 1)))
     main = lev(Bag().take(pair(ax, q.twin, q.width_main, 8), coarse.far_tube(T, ax, float(q.leg_r), 4, "gear_leg"), coarse.far_tube(*info["arm"], 0.030, 4, "gear_leg")))
     links = na + A([[0.18, 0, 0.36], [0.32, 0, 0.135], [0.05, 0, 0.07]])                                   # the scissor links behind the nose leg: one flat piece
+    back = na + A([[0.514, 0.045, 1.21], [0.514, -0.045, 1.21], [0.204, -0.090, 0.58], [0.204, 0.090, 0.58]])      # the broad link over them, across
     y_, r_, u_ = (float(v) for v in P.lamps.taxi)
     k_ = top + (na[2] + u_ - top[2]) / (na[2] - top[2]) * (na - top) - [0.115, 0, 0]                       # the two lamps on the leg: one flat piece
     lamps_ = k_ + A([[0, sy * (y_ + r_), sz * r_] for sy, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
-    nose = lev(Bag([(planar_cap(links, (0, sg, 0)), "gear_leg") for sg in (1.0, -1.0)] + [(planar_cap(lamps_, (sg, 0, 0)), "gear_leg") for sg in (1.0, -1.0)]).take(pair(na, q.nose_twin, q.width_nose, 7), coarse.far_tube(top, na, 0.095, 4, "gear_leg")))
+    nose = lev(Bag([(planar_cap(links, (0, sg, 0)), "gear_leg") for sg in (1.0, -1.0)] + [(planar_cap(lamps_, (sg, 0, 0)), "gear_leg") for sg in (1.0, -1.0)] + [(planar_cap(back, (0.9 * sg, 0, -0.44 * sg)), "gear_leg") for sg in (1.0, -1.0)]).take(pair(na, q.nose_twin, q.width_nose, 7), coarse.far_tube(top, na, 0.095, 4, "gear_leg")))
     flap = J.far_fowler(W, W.flap, float(P.wing.flap_lo[0]))
     movers = [("gear_main_R", main), ("gear_main_L", main.mirrored()), ("gear_nose", nose), ("flap_R", flap), ("flap_L", flap.mirrored())]
     for d in info["doors"]:
