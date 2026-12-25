@@ -27,10 +27,10 @@ How to use it:
 | App (U) | 7 | 19 | 15 | 41 |
 | Relay and data (D) | 1 | 19 | 8 | 28 |
 | Privacy (P) | 1 | 6 | 19 | 26 |
-| Shared parts (S) | 3 | 64 | 69 | 136 |
+| Shared parts (S) | 2 | 64 | 70 | 136 |
 | Films (V) | 12 | 28 | 27 | 67 |
 | Process and documents (X) | 8 | 33 | 44 | 85 |
-| All | 146 | 762 | 618 | 1526 |
+| All | 145 | 762 | 619 | 1526 |
 <!-- counts:end -->
 
 ## Where everything stands (2026-12-25, 22:50 UTC)
@@ -956,7 +956,6 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | S-133 | Shared list: strike [inf] for the GEnx-1B, and tell SFO which open points of its first rows are settled (787 fan, round cowls, fin fillet, dark panes). | check:tell, 2026-12-23; S-029, S-071 | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md H10. |
 | S-134 | Three small repairs of Hongqiao, free to take: rounded belly doors of the 777 (not for us), tyre smoke drawn after the shading of folds and faded by distance, hot air behind the engines with a shift of 7 cm instead of 0.3 m. | sha3d/docs/shared_parts/VOTES.md, 2026-12-24 01:00Z; commits d527fcd5 and 62df9835 | main session | left out | No flaw any more, looked at again on 2026-12-25: We have no 777 and draw neither tyre smoke nor hot air; adding them would be new work. |
 | S-135 | A library of aircraft for all three projects is being planned, ordered by type and then by livery. Only the plan is written now, building waits. Our side was asked six questions. | relayed message of the owner, 2026-12-24 01:17 UTC | main session | being worked on | to confirm: answered in the chat on 2026-12-24 (types and their state, liveries, what a loader needs, costs, licences, what to build first). Nothing is built for it until the owner says so. |
-| S-136 | Our branch still carries SFO's old flight sample sfo3d/data/snapshot.js, which mixes in adsb.fi records (personal use only). SFO replaced it with one from adsb.lol alone and expects Hayward to take it with the next merge. | SFO's docs/KNOWN_FLAWS.md E1; SFO commit 5f88d635; looked at on 2026-12-25 | you | being worked on | queued: your answer, because sfo3d/ must not be changed by this project. Proposal: take over SFO's one clean file. Hayward's app does not use the file. |
 
 ## Films (V)
 
@@ -1601,6 +1600,7 @@ These items are finished. They stay here so that anybody can see that they were 
 | F-093 | Aircraft on the ramps stand with the main wheels on the bar of the painted tee. On the photographs they stand 0.9 to 2.2 m behind it, depending on the ramp. | airport facts, paint, 2026-12-25 | Built with the measured airport, in the app since 2026-12-25; the independent review checked it against the original sources in full or on samples (run wf_010d6754-e93, review:facts). |
 | F-095 | White vehicle roads with zipper edges cross the aprons (about 3.4 km of edge lines), the brightest marks on the ramps; they are not drawn. Also missing: a compass rose, a VOR check point circle, closed X marks, an old segmented circle, run-up bars. | airport facts, paint, 2026-12-25 | Built with the measured airport, in the app since 2026-12-25; the independent review checked it against the original sources in full or on samples (run wf_010d6754-e93, review:facts). |
 | F-094 | Scene and engine disagree on pavement over 91,300 m2, and the engine counts 39,200 m2 of grass and dirt as pavement. One measured surface now exists for both. | airport facts, paint, 2026-12-25 | Scene and engine use one measured pavement since 2026-12-25; the independent review checked it against the original sources in full or on samples (run wf_010d6754-e93, review:facts). Two small pieces of old asphalt are left: F-103, later. |
+| S-136 | Our branch still carries SFO's old flight sample sfo3d/data/snapshot.js, which mixes in adsb.fi records (personal use only). SFO replaced it with one from adsb.lol alone and expects Hayward to take it with the next merge. | SFO's docs/KNOWN_FLAWS.md E1; SFO commit 5f88d635; looked at on 2026-12-25 | Replaced on 2026-12-25 with the owner's word (relayed with the owner's Allow, 22:44 UTC: only that one file) by the file of SFO's branch, commit 5f88d635, byte for byte the same: 57 aircraft, every record from adsb.lol, ODbL notice in its head. The old one stays in the history. |
 
 ### Done: traffic
 
