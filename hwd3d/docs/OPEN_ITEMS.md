@@ -22,7 +22,7 @@ How to use it:
 | Traffic (T) | 126 | 8 | 46 | 180 |
 | Web page (W) | 21 | 1 | 23 | 45 |
 | Aircraft (A) | 444 | 34 | 110 | 588 |
-| Picture and light (R) | 96 | 10 | 13 | 119 |
+| Picture and light (R) | 97 | 10 | 13 | 120 |
 | Airport (F) | 75 | 7 | 6 | 88 |
 | App (U) | 22 | 4 | 12 | 38 |
 | Relay and data (D) | 21 | 1 | 6 | 28 |
@@ -30,7 +30,7 @@ How to use it:
 | Shared parts (S) | 65 | 13 | 57 | 135 |
 | Films (V) | 32 | 16 | 19 | 67 |
 | Process and documents (X) | 49 | 7 | 28 | 84 |
-| All | 1017 | 101 | 342 | 1460 |
+| All | 1018 | 101 | 342 | 1461 |
 <!-- counts:end -->
 
 ## Where everything stands (2026-12-25, 11:35 UTC)
@@ -902,6 +902,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | R-115 | SR22, port side in the shade from 4 m: a faint grey hook-shaped mark on the fin above the tailplane, not there in low sun; probably the mirrored shadow on the ground, not traced. | workflow wf_6de6a25f-382, install, later | main session | being worked on | queued: the picture round (R-098). |
 | R-118 | PC-12 at night, from the port rear quarter at 8 m: one display shows through a cabin window as a small bright sliver. | second independent look in the app, 2026-12-24 | main session | being worked on | queued: the picture round (R-098), when the PC-12 is changed before the films (R-110). |
 | R-119 | Phenom 300, nose gear doors in slanting sun: the change from shade to light runs in saw teeth. The cause is the shadow map (the pitch of the teeth changes with its size), not the model. | first review and repair of the Phenom 300, 2026-12-24 (workflow wf_641698ab-3a8), finding 3; R-062 | main session | being worked on | queued: the picture round (R-098), with the other rows on shadow edges (R-011, R-062). |
+| R-120 | Night pictures are weak in three ways: a lamp that points at the camera is a flat white ball without a soft glow, an aircraft on the dark apron is almost black, and landing and taxi lights throw no visible pool of light on the ground (seen in the page for a single model; to be looked at in the app too). | large stills of the Vision Jet at dusk and at night for the owner, 2026-12-25 | main session | being worked on | queued: the picture round (R-098), together with R-097, R-109 and R-117. The owner has been told. |
 
 ## Airport (F)
 
