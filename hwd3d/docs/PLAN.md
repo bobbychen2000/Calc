@@ -317,7 +317,9 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
   "Look at SFO's flaws list as the example ... decide for yourself which of your flaws are critical and which are nits. Fix the critical ones. Nits don't need fixing, but log and document every one of them in a list like SFO's."
   Put better by the owner at 22:00:37 UTC: "decide what's worth fixing now and what to punt until later. Punted ones still get logged and documented."
   So every flaw is weighed: **now** when the gain for the viewer is worth the effort before the last page and the films; always now: what keeps the app or the page from working, breaks privacy or a licence, is a false statement to
-  the viewer, or can lose work for good. **Later** is everything else, however real it is: it goes into `docs/KNOWN_FLAWS.md` with what is known and where to start, and is not repaired before the owner says so. This holds for
+  the viewer, or can lose work for good. Also always now
+  (owner, 22:03:55 UTC): "things like the floating terminal hall or missing runway markers absolutely need to be fixed. Don't punt flaws of that kind": what stands plainly wrong or is plainly missing at the airport.
+  **Later** is everything else, however real it is: it goes into `docs/KNOWN_FLAWS.md` with what is known and where to start, and is not repaired before the owner says so. This holds for
   every helper, for the findings of reviews too, and for the picture round: it takes the rows on light and details that are marked "now" only. The main session decides.
 
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are

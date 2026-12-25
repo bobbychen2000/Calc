@@ -66,7 +66,7 @@ and a recorder that saw only ~14 s of every minute, so motion is interpolated be
   as possible (OD18): nothing is redrawn because it is close to a drawing. The drawings themselves and the raw records of measuring them are never committed: they stay in the gitignored `refs/cache/local/models/`.
 - **Never modify `sfo3d/`, `sha3d/` or `pc12/`** (read them freely). Wishes for sfo3d go to `docs/requests_to_sfo3d.md`; what concerns shared
   aircraft parts goes to `docs/shared_parts/VOTES.md`.
-- **Worth fixing now, or later** (OD19). Now: the gain for the viewer is worth the effort before the last page and the films; always now: it keeps the app or the page from working, breaks privacy or a licence, is a false statement, or
+- **Worth fixing now, or later** (OD19). Now: the gain for the viewer is worth the effort before the last page and the films; always now: something stands plainly wrong or is plainly missing at the airport (a hall that floats, a runway marking that is not there), it keeps the app or the page from working, breaks privacy or a licence, is a false statement, or
   can lose work for good. Later: everything else, however real; it goes into `docs/KNOWN_FLAWS.md` (in the style of SFO's list) with what is known and where to start, and is **not repaired** now. No new features, no extra work.
 - **Only with the owner's word:** a scored visual review, a rewrite of the pushed history, a pull request, and everything under "Open owner
   decisions" at the end of this file.
