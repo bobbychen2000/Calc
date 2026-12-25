@@ -285,6 +285,7 @@ const EXIT_DEG = 50;
 const turnR = (T) => { if (!T || T.gearKind === 'tail') return 5; const r = 1.2 * Math.abs((T.xMain || 0) - (T.xNose || 0)); return r < 4.5 ? 5 : Math.min(r, 18); }, rTight = (T) => T && turnR(T) === 5 ? 4 : null;
 export { ATT_CLS };
 // (round 6 iteration 2, K8) the plan builders' scratch fields that prebuild() swaps; ms of data past a hole, or ms without a new report, before its plan is built ahead [inf]
+const CLIMB_S = 3, TO_DEP_S = 180, AWAY_S = 1.5;   // s (senseLabel)
 const LINE_ACROSS = 60, LINE_LOW = 152;   // m (lineCurve)
 const PRE_CTX = ['_forceTO', '_forceAny', '_luRung', '_bankTol', '_tkMemo', '_fcMemo', '_forceCost', '_why', '_taWhy', '_taCls', '_tgStrictP', '_peekKeys'], PRE_AFTER_MS = 15000, PRE_QUIET_MS = 6000;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -4888,7 +4889,8 @@ export class Traffic {
     tr._lpV = c.ground ? v : null;
     if (c.ground && v < 0.75 * this.spd(tr).vr) tr._toT = null;
     tr._lpG = !!c.ground;
-    if (!c.ground) return this.lineLabel(tr, c, this.airLabel(tr, c, ph, pi, t, mk, hAgl, vsf, v), hAgl, vsf);
+    if (!c.ground) return this.senseLabel(tr, c, t, this.lineLabel(tr, c, this.airLabel(tr, c, ph, pi, t, mk, hAgl, vsf, v), hAgl, vsf), vsf);
+    tr._depT = tr._climbT = tr._awayT = null;
     // ---- on the ground (round 4, E5 / E6)
     const U = this.runwayAt(c.x, c.z, 3);
     // the runway end of a runway label is the one the body moves along (at rest: the one its nose points to) - a 28R landing was
@@ -4939,7 +4941,22 @@ export class Traffic {
     if (RWY_LABELS.includes(r[0]) && U) { const e = endOfBody(); if (e && r[1].rwy !== e) r = [r[0], { ...r[1], rwy: e }]; }
     // (and off the runway inside a plan: its runway end, as in the air above)
     else if (r[1] && r[1].rwy && r[1].rwy.includes('/') && tr._planEnd && r[1].rwy.split('/').includes(tr._planEnd)) r = [r[0], { ...r[1], rwy: tr._planEnd }];
+    // (round 9, T-175) no label of a flight on a body that is on the ground, at any speed: 'Arriving' stood on one that had stopped
+    if (PHASES[r[0]] && PHASES[r[0]].airborne) r = mk(U && this.runwayStrict(c.x, c.z, 0) ? 'runway_taxi' : 'taxi', 'on the ground', { rwy: U ? endOfBody() : null, leg: null });
     return r;
+  }
+  // (round 9, T-175) the sense of an airborne label against the drawn flight. The classifier's 'Arriving' only means closer to the field than three reports before: it stood on jets climbing at 1,400 to
+  // 2,500 ft/min after their take-off that turned back over the field. A climb of more than 500 ft/min that lasts CLIMB_S, or a take-off less than TO_DEP_S before without a descent since, is
+  // 'Departing', until the body descends by more than 300 ft/min. And a base leg flies toward the runway's line: a body that has flown away from it for AWAY_S (one crossed both runways at
+  // 430 ft and read 'Base') is on none: departing, or arriving when it comes closer or descends [inf: every threshold]
+  senseLabel(tr, c, t, r, vsf) {
+    tr._climbT = vsf > 500 ? tr._climbT ?? t : null; if (vsf < -300) tr._depT = null;
+    const as = (p, why) => [p, { ...r[1], src: 'inf', rule: 'drawn state: ' + why, provisional: true, rwy: null, leg: null }];
+    if (r[0] === 'arriving') { if ((tr._climbT != null && t - tr._climbT >= CLIMB_S * 1000) || (tr._toT != null && t - tr._toT < TO_DEP_S * 1000 && vsf > -300)) tr._depT = tr._depT ?? t; return tr._depT != null ? as('departing', 'climbing away') : r; }
+    const E = r[0] === 'base' && r[1] ? this.endAxis(r[1].rwy) : null; if (!E) { tr._awayT = null; tr._awayOn = false; return r; }
+    const X = E.r, ac = (c.x - X.origin[0]) * X.right[0] + (c.z - X.origin[1]) * X.right[1], out = Math.sign(ac) * (c.vx * X.right[0] + c.vz * X.right[1]);
+    tr._awayT = out > 10 || (tr._awayOn && out > -10) ? tr._awayT ?? t : null; tr._awayOn = tr._awayT != null && t - tr._awayT >= AWAY_S * 1000; if (!tr._awayOn) return r;   // (once away, a base leg again only when it flies toward the line: 'Base' showed for 0.3 s before 'Final')
+    return as(c.x * c.vx + c.z * c.vz > 0 && vsf > -150 ? 'departing' : 'arriving', 'flying away from the runway line');
   }
   // the label of an airborne fixed-wing body (labelPost's first half, to round 7)
   airLabel(tr, c, ph, pi, t, mk, hAgl, vsf, v) {

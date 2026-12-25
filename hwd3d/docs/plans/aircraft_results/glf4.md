@@ -1,4 +1,4 @@
-State: **repaired after the first review and tested four times (2026-12-25, 04:05 UTC); looked at in stills by the main session. The final build with one last correction of the farthest level runs. Next: the second independent review, then the installation.** Not in the app yet.
+State: **repaired after the first review; the whole test of the last pack (2026-12-25, 04:24 UTC): 72 passed, 0 failed, 8 known (the two allowances in `checks.json`), 1 skipped (not in the index yet). Next: the second independent review, then the installation.** Not in the app yet.
 
 # The larger jet (glf4): where to pick up
 

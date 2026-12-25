@@ -3360,9 +3360,14 @@ a stand and the lines were never tested; `staleAhead()` then faded the parked on
 6 to 32 m beside it, every leg on pavement and clear of buildings and of all that stand there. In the seven windows there were two such cases (pat, weekend); both parked aircraft now stay. What the
 weekend case shows now and did not before: the parked jet itself, when it drives off later, cuts a corner with one wheel on the grass for 5 s (`grass_route_frames` 38 to 82, T-180).
 
+**Labels that contradict the flight (T-175).** 'Arriving' only meant "closer to the field than three reports before", so it stood on aircraft that climbed away. New: `senseLabel()`. A climb of
+more than 500 ft/min for 3 s, or a take-off less than 3 minutes before without a descent since, reads 'Departing'; a base leg that has flown away from the runway's line for 1.5 s is none; and no
+label of a flight stands on a body on the ground. Seconds in the pat, weekday and weekend windows, before and after: 'Arriving' in a climb 134 to 6, 'Base' while flying away 72 to 22, a flight label
+on the ground 11 to 0. No gate changed in any window.
+
 **The place of a wheel** is now the middle of its lowest corners, not their mean (A-588, `js/aircraft/glb.js`): the track of the two larger types with twin or unevenly simplified tyres came out
 wrong, by 3 mm at most on the types in the app. `tools/models/fleet/pack/reframe.mjs` wrote their stored frames anew.
 
 Strict harness at 120 s of lookahead with these changes and the Phenom 300 in the app: **15 / 16 / 10 / 19 / 24 / 5 / 10** of 112 gates fail (heli / pat / night / weekday / weekend / od3s / od3p),
 the same figures as in section 19. The Phenom and the straight way changed no gate at all; the detour changed the values named above and the count of wags (pat 17 to 15,
-weekend 9 to 11), not the number of failed gates. Open in this round: T-178 and T-180 first.
+weekend 9 to 11), not the number of failed gates. Open in this round: T-176, T-178 and T-180 first.
