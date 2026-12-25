@@ -23,14 +23,14 @@ How to use it:
 | Web page (W) | 21 | 1 | 23 | 45 |
 | Aircraft (A) | 398 | 58 | 137 | 593 |
 | Picture and light (R) | 97 | 10 | 16 | 123 |
-| Airport (F) | 84 | 7 | 6 | 97 |
+| Airport (F) | 86 | 7 | 6 | 99 |
 | App (U) | 25 | 4 | 12 | 41 |
 | Relay and data (D) | 21 | 1 | 6 | 28 |
 | Privacy (P) | 9 | 0 | 17 | 26 |
 | Shared parts (S) | 64 | 13 | 58 | 135 |
 | Films (V) | 32 | 16 | 19 | 67 |
 | Process and documents (X) | 49 | 7 | 28 | 84 |
-| All | 990 | 125 | 379 | 1494 |
+| All | 992 | 125 | 379 | 1496 |
 <!-- counts:end -->
 
 ## Where everything stands (2026-12-25, 18:35 UTC)
@@ -985,6 +985,8 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | F-095 | White vehicle roads with zipper edges cross the aprons (about 3.4 km of edge lines), the brightest marks on the ramps; they are not drawn. Also missing: a compass rose, a VOR check point circle, closed X marks, an old segmented circle, run-up bars. | airport facts, paint, 2026-12-25 | main session | being worked on | queued: airport phase (phase 4), run wf_010d6754-e93: the builders take it from the facts. |
 | F-096 | Lights of aircraft on and across a runway do not follow the rule of the AIM (4-3-24). | airport facts, signs, 2026-12-25; js/env/aircraft_lights.js | main session | being worked on | queued: airport phase (phase 4), run wf_010d6754-e93: whoever changes js/env/aircraft_lights.js reads the rule in the facts. |
 | F-097 | Tower view: the round dish on the tower's own walkway covers the lower middle of the picture. | main session's own look at the pictures of the buildings' builder, 2026-12-25 | main session | being worked on | running: the reviews and repairs of the airport phase (run wf_010d6754-e93). Move the eye or leave the dish out of this one view. |
+| F-098 | **Major.** New airport: the white hall left of the terminal floats above the bank it stands on: a dark gap is open under its wall toward the Green Ramp, and a thin one under the terminal. Walls have to go down to the ground everywhere. | main session's own look at the large pictures of the new airport, 2026-12-25 | main session | being worked on | running: the reviews and repairs of the airport phase (run wf_010d6754-e93). |
+| F-099 | New airport: from a place inside a hangar row the walls are missing toward the outside (seen by a camera that stood in the building by mistake). It matters only where a camera of the app can get into a building. | main session's own look at the large pictures of the new airport, 2026-12-25 | main session | being worked on | queued: the reviews of the airport phase; check whether the free camera can enter a building. |
 
 ## App (U)
 
