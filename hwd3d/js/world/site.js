@@ -168,12 +168,12 @@ export function drapeOn(y, pts, tol = 0.004, step = 2) {
 }
 
 // how a body stands on the ground with all wheels down: its main wheels track / 2 to each side of the place, the third wheel xMain - xNose ahead (+) or behind (-);
-// a helicopter stands on the four ends of its skids. pitch, roll in rad (nose up, right side down), dy = height of the body's origin above y(x, z)
+// (a tail wheel: wb < 0, so the pitch is the slope and not atan2, which would turn the body over); a helicopter stands on the four ends of its skids. pitch, roll in rad (nose up, right side down), dy = height of the body's origin above y(x, z)
 export function tiltOn(y, x, z, hdg, T = {}) {
   const h = hdg * Math.PI / 180, f = [Math.sin(h), -Math.cos(h)], r = [-f[1], f[0]], P = (a, s) => y(x + f[0] * a + r[0] * s, z + f[1] * a + r[1] * s), ht = Math.max(0.3, (T.track || 2) / 2);
   if (T.gearKind === 'skid') { const hl = (T.skidLen || 2.6) / 2, a = P(hl, ht), b = P(hl, -ht), c = P(-hl, ht), d = P(-hl, -ht); return { pitch: Math.atan2(a + b - c - d, 4 * hl), roll: Math.atan2(b + d - a - c, 4 * ht), dy: (a + b + c + d) / 4 - y(x, z) }; }
   const R = P(0, ht), L = P(0, -ht), m = (R + L) / 2, wb = (T.xMain || 0) - (T.xNose || 0) || 2;
-  return { pitch: Math.atan2(P(wb, 0) - m, wb), roll: Math.atan2(L - R, 2 * ht), dy: m - y(x, z) };
+  return { pitch: Math.atan((P(wb, 0) - m) / wb), roll: Math.atan2(L - R, 2 * ht), dy: m - y(x, z) };
 }
 
 // paved half-width of a taxiway / taxilane: the NAIP grey-test width where Phase 1 marked it obs (6 ways), else the
