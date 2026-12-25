@@ -2363,6 +2363,7 @@ export class Traffic {
     let R = this.net.routeXY(A0[0], A0[1], h0, B0[0], B0[1], h1, { span, runway: onRwy, v0: a.gsm, v1: b.gsm, noRunway: !!RWa, block });
     if (!R) R = this.net.routeXY(A0[0], A0[1], h0, B0[0], B0[1], h1, { span: null, runway: true, far: true, v0: a.gsm, v1: b.gsm, block });   // relaxed: no span limit, runway links, 60 m
     const long = R && R.len > ROUTE_RATIO * chord + ROUTE_EXTRA_M;
+    if (R && fwG) { const Q = this.roundStanding(tr, R.pts); if (Q !== R.pts) R = { ...R, pts: Q, len: polyOf(Q).len }; }
     if (fwG && !onRwy && !(a.gsm > TSM_V)) { const c0 = tr.ctl, still = c0 && c0.ground && Math.abs(c0.v) < 0.5 && Math.hypot(c0.x - A0[0], c0.z - A0[1]) < 6, H = this.directHop(tr, a, b, A0, B0, still ? c0.psi : h0, h1 ?? (b.gsm > 0.5 ? null : this.leaveDir(tr, b)), R && R.pts);
       if (H) { G = this.profiled(tr, H, dt, a, b, 'route'); if (G) this.counters.directHop = (this.counters.directHop || 0) + 1; } }
     // (round 7 iteration 3, Q1) an aircraft that taxies when it falls silent goes on the way it moves: a route that begins with a turn of more than FWD_DEG deg there, or back, is replaced by the way
@@ -2502,6 +2503,29 @@ export class Traffic {
   // (round 7, N3: the same test for a path of its own - a chord across an apron, the arcs of drivePath) does tr's planform at (x, z), moving along (tx, tz), keep 0.3 m off them?
   offStanding(tr, obs, x, z, tx, tz) { const T = tr.dims, R0 = Math.max(T.L, T.span) / 2; let B = null;
     for (const O of obs) { if (Math.hypot(x - O.x, z - O.z) > R0 + Math.max(O.T.L, O.T.span) / 2 + 1) continue; if (overlaps(B || (B = bodyOf(T, x, z, toDeg(bearR(tx, tz)))), O, 0.3)) return false; } return true; }
+  // (round 9, T-173) routeBlock() keeps a route off the taxi lines on which an aircraft stands; the free pieces between a stand and the lines were never tested, and the parked
+  // aircraft in the way faded from the ramp (staleAhead). A route that touches one gets the shortest way round it: two points 6-32 m beside it, every leg on pavement, clear of
+  // buildings and of all that stand there. No such way: the route as it was [inf: distances]
+  roundStanding(tr, pts, depth = 0) {
+    const obs = this.standing(tr); if (!obs.length || !pts || pts.length < 2 || depth > 2) return pts;
+    const P = polyOf(pts), at = (s) => { const q = polyAt(P, clamp(s, 0, P.len)); return [q.x, q.z]; }; let s0 = null, s1 = null;
+    for (let s = 3; s < P.len - 3; s += 1.5) { const p = at(s), q = at(s + 0.5), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; if (this.offStanding(tr, obs, p[0], p[1], (q[0] - p[0]) / l, (q[1] - p[1]) / l)) { if (s0 != null && s - s1 > 12) break; continue; } if (s0 == null) s0 = s; s1 = s; }
+    if (s0 == null) return pts;
+    const leg = (A, B) => { const L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (L < 0.5) return true; const tx = (B[0] - A[0]) / L, tz = (B[1] - A[1]) / L; if (!this.chordClear(tr, A, B)) return false; for (let q = 0; q <= L; q += 1.5) if (!this.offStanding(tr, obs, A[0] + tx * q, A[1] + tz * q, tx, tz)) return false; return true; };
+    // (its corners are rounded later, inside or outside of the legs: pavement 7 m round each of them, 2 m beside the wheels on the legs)
+    const hw2 = tr.dims.track / 2 + 2, room = (V) => { for (let k = 0; k < 8; k++) if (!this.paved(V[0] + 7 * Math.cos(k * Math.PI / 4), V[1] + 7 * Math.sin(k * Math.PI / 4))) return false; return true; };
+    const wide = (A, B) => { const L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, tx = (B[0] - A[0]) / L, tz = (B[1] - A[1]) / L; for (let q = 0; q <= L; q += 3) for (const h of [-hw2, hw2]) if (!this.paved(A[0] + tx * q - tz * h, A[1] + tz * q + tx * h)) return false; return true; };
+    let best = null; for (const m of [8, 14, 22, 32]) { const a0 = Math.max(0, s0 - m), a1 = Math.min(P.len, s1 + m), A = at(a0), B = at(a1), L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (L < 4) continue; const ux = (B[0] - A[0]) / L, uz = (B[1] - A[1]) / L, k = Math.min(0.8 * m, 0.4 * L);
+      for (const off of [6, 9, 12, 16, 20, 26, 32]) for (const sd of [1, -1]) { const V = [A[0] + ux * k - uz * off * sd, A[1] + uz * k + ux * off * sd], W = [B[0] - ux * k - uz * off * sd, B[1] - uz * k + ux * off * sd], c = Math.hypot(V[0] - A[0], V[1] - A[1]) + Math.hypot(W[0] - V[0], W[1] - V[1]) + Math.hypot(B[0] - W[0], B[1] - W[1]) - (a1 - a0);
+        if ((!best || c < best.c) && room(V) && room(W) && wide(A, V) && wide(V, W) && wide(W, B) && leg(A, V) && leg(V, W) && leg(W, B)) best = { c, a0, a1, A, V, W, B }; } }
+    if (!best) { this.counters.roundNone = (this.counters.roundNone || 0) + 1; return pts; }
+    this.counters.roundStanding = (this.counters.roundStanding || 0) + 1; const out = []; let s = 0;
+    for (let k = 0; k < pts.length; k++) { if (k) s += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); if (s < best.a0 - 0.5) out.push(pts[k]); }
+    if (best.a0 <= 0.5) out.push(pts[0]); else out.push(best.A); out.push(best.V, best.W); s = 0; let first = true;
+    for (let k = 0; k < pts.length; k++) { if (k) s += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); if (s > best.a1 + 0.5) { if (first) out.push(best.B); first = false; out.push(pts[k]); } }
+    if (first) out.push(pts[pts.length - 1]);
+    return this.roundStanding(tr, out, depth + 1);
+  }
   routeBlock(tr) {
     if (!tr.dims || tr.vehicle) return null;
     const obs = this.standing(tr);

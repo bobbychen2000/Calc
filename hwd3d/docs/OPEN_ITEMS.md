@@ -19,7 +19,7 @@ How to use it:
 | Area | Being worked on | Left out | Done | All |
 |---|---|---|---|---|
 | Decisions (Q) | 57 | 0 | 5 | 62 |
-| Traffic (T) | 125 | 8 | 46 | 179 |
+| Traffic (T) | 126 | 8 | 46 | 180 |
 | Web page (W) | 21 | 1 | 23 | 45 |
 | Aircraft (A) | 444 | 34 | 110 | 588 |
 | Picture and light (R) | 96 | 10 | 13 | 119 |
@@ -30,7 +30,7 @@ How to use it:
 | Shared parts (S) | 65 | 13 | 57 | 135 |
 | Films (V) | 32 | 16 | 19 | 67 |
 | Process and documents (X) | 49 | 7 | 28 | 84 |
-| All | 1016 | 101 | 342 | 1459 |
+| All | 1017 | 101 | 342 | 1460 |
 <!-- counts:end -->
 
 ## Where everything stands (in work again since 2026-12-25, 01:26 UTC)
@@ -269,12 +269,13 @@ The seven numbers of a gate stand for the test windows heli / pat / night / week
 | T-132 | One common tangent at every report. Tried and dropped in round 5 because it moved every path in the air; round 6 uses it only where two tangents differ by more than 6 degrees. | docs/phase2_run.md 15.3 G3, 16.3 H2 | Hayward later round | left out | It was tried and moved every path in the air. A later rule cures only the corners that need it. |
 | T-133 | A run past a standing target. Tried and dropped: it doubled the speed mismatches for about 5 fewer hard stops. | js/live/traffic.js line 4376; docs/phase2_run.md 14.3 G5 | Hayward later round | left out | It was tried. It removed about 5 hard stops and doubled the speed mismatches. |
 | T-134 | Push-back or a tug that pulls an aircraft backwards. Hongqiao has a rule for it; our engine turns the body on the spot instead. | wf_5a10f849-b6c survey:sha part 18; out/fleet/design/requests/ADOPT.md last table | Hayward later round | left out | No push-back is drawn at Hayward. It is only worth building if one is. |
-| T-173 | **Major.** A parked silent aircraft fades from the ramp when another one's inferred taxi way leads straight through its place, and comes back elsewhere. Older than round 8; no gate counts it. T-147 lists vanishing aircraft as done; this kind was not covered. | workflow wf_732ae7c5-4cc, engine:recheck1 finding 1; js/live/traffic.js staleAhead; case W-1 in out/rc8_1/ev/CASES.txt (local) | Hayward later round | being worked on | queued: traffic round 9. Treat a parked silent aircraft as an obstacle when a taxi way is planned: go round it or wait. Let staleAhead fade moving bodies and bodies on a runway only. New gate: a drawn parked aircraft fades while another drives through its place. |
+| T-173 | **Major.** A parked silent aircraft fades from the ramp when another one's inferred taxi way leads straight through its place, and comes back elsewhere. Older than round 8; no gate counts it. T-147 lists vanishing aircraft as done; this kind was not covered. | workflow wf_732ae7c5-4cc, engine:recheck1 finding 1; js/live/traffic.js staleAhead; case W-1 in out/rc8_1/ev/CASES.txt (local) | Hayward later round | being worked on | to confirm: repaired on 2026-12-25 (roundStanding() in js/live/traffic.js, docs/phase2_run.md section 20). Both cases of the seven windows are gone, the parked aircraft stay. Not done: a gate of its own; the counter staleAhead shows the cases. |
 | T-174 | **Major.** An aircraft on final for one runway swings over to the parallel runway's centreline at low height and back, with 24 degrees of bank each way. The reports on both ends lie on the first runway's line. Older than round 8; the low-bank gate reads planned landings only. | workflow wf_732ae7c5-4cc, engine:recheck1 finding 2; js/live/motion.js turnFlight; js/live/traffic.js path aa:geo; case W-2 in out/rc8_1/ev/CASES.txt (local) | Hayward later round | being worked on | to confirm: repaired on 2026-12-25 (docs/phase2_run.md section 20). In the case it was found in the wings stay level for the whole gap; no gate changed in seven windows. Not done: the low-bank gate still reads planned landings only. |
 | T-175 | Labels away from the runway line can still contradict the flight. 'Arriving' on aircraft that climb after take-off, 'Base' on aircraft that fly away from the runway, 'Arriving' or 'Departing' on two that stand on the ground. The rule is only: closer than the last report means arriving. | workflow wf_732ae7c5-4cc, engine:recheck1 finding 4; js/live/classifier.js 322; js/live/traffic.js lineLabel; cases W-4 to W-6 in out/rc8_1/ev/CASES.txt (local) | Hayward later round | being worked on | queued: traffic round 9. A climb above about 500 ft/min or a take-off just before reads 'Departing'; 'Base' ends when the body moves away from the runway line; no airborne label on a body on the ground at any speed. |
 | T-176 | A helicopter's stop still depends on the frame rate. At 10 frames a second it slides past its place and turns round, at 30 it stands. The document's figure of 0 samples counts fixed wing only and does not say so. | workflow wf_732ae7c5-4cc, engine:recheck1 finding 5; docs/phase2_run.md 18.3; case D-1 in out/rc8_1/ev/CASES.txt (local) | Hayward later round | being worked on | queued: traffic round 9. Say 'fixed wing' in 18.3 and give the helicopter's stop the rule of the wheeled body: a target whose place stands still stands. |
 | T-177 | The strict harness does not know the classes that stand for flagged types in the page's pack. It has to be started with --import ./js/live/replay_classes.js, or import that file itself. | workflow wf_3b2030f5-a79, repair:page, later; tools/traffic/replay_engine.mjs | Hayward later round | being worked on | queued: traffic round 9. |
 | T-178 | The inferred way to a parking place prefers a turn on the spot to one curve, depending on the wheelbase. Since the drawn models give the wheels, one such way in the weekday window turns 224 degrees within 15 m instead of 139, and two gates rose by one (pirouette, spot turn). | docs/phase2_run.md section 19; T-015, T-093 | Hayward later round | being worked on | queued: traffic round 9. Prefer one curve to a turn on the spot, whatever the wheelbase. |
+| T-180 | A parked jet that drives off cuts a corner with one wheel on the grass for about 5 s. It was hidden before, because that aircraft had faded (T-173). | docs/phase2_run.md section 20; gate grass_route_frames, weekend window | Hayward later round | being worked on | queued: traffic round 9, with T-178. |
 
 ## Web page (W)
 

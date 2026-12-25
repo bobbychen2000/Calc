@@ -3355,8 +3355,14 @@ found in the wings now stay level for the whole gap. It applies at 8 places in t
 it. None gives a plan. Two of the three need 8 to 26 degrees more bank close to the ground than the rule allows. For the third the reports leave 809 m of runway for a speed that takes
 3.6 m/s2 on average. The engine is as before; whether to loosen the limits is question Q-016.
 
+**A parked aircraft no longer fades because somebody drives through its place (T-173).** `routeBlock()` kept routes off the taxi lines on which an aircraft stands, but the free pieces between
+a stand and the lines were never tested; `staleAhead()` then faded the parked one. New: `roundStanding()`. A route that touches a standing aircraft gets the shortest way round it: two points
+6 to 32 m beside it, every leg on pavement and clear of buildings and of all that stand there. In the seven windows there were two such cases (pat, weekend); both parked aircraft now stay. What the
+weekend case shows now and did not before: the parked jet itself, when it drives off later, cuts a corner with one wheel on the grass for 5 s (`grass_route_frames` 38 to 82, T-179).
+
 **The place of a wheel** is now the middle of its lowest corners, not their mean (A-588, `js/aircraft/glb.js`): the track of the two larger types with twin or unevenly simplified tyres came out
 wrong, by 3 mm at most on the types in the app. `tools/models/fleet/pack/reframe.mjs` wrote their stored frames anew.
 
 Strict harness at 120 s of lookahead with these changes and the Phenom 300 in the app: **15 / 16 / 10 / 19 / 24 / 5 / 10** of 112 gates fail (heli / pat / night / weekday / weekend / od3s / od3p),
-the same figures as in section 19, and not one gate has another value than before the Phenom came in. Open in this round: T-173 and T-178 first.
+the same figures as in section 19. The Phenom and the straight way changed no gate at all; the detour changed the values named above and the count of wags (pat 17 to 15,
+weekend 9 to 11), not the number of failed gates. Open in this round: T-178 and T-179 first.
