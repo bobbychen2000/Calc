@@ -26,12 +26,12 @@
    "tools/models/fleet/lib/verify.py": "34e31b1900cf13fa855c5fe7f8372a26296c920a7b8c976eee72850bfbf997bd",
    "tools/models/fleet/lib/wing.py": "3f8142cc2f56ea187dbc05a8aca156405336eefac58e2e4daae9819146176c3b",
    "tools/models/fleet/parts/fan.py": "cdc2788997b05d419478e381b4d330c9508749fbeeaf77c2c15cc7609799bbfe",
-   "tools/models/fleet/types/e55p/FACTS.md": "d4f2afe5832b9af301e7c8ae99a5f7734ca6036d43379d9a34bfd7f58c9c1560",
-   "tools/models/fleet/types/e55p/build_type.py": "c4bb122c56483e07770a8976b5d21714a1f0d96bb69aa9031d4eb681374ad192",
+   "tools/models/fleet/types/e55p/FACTS.md": "1dcebff52b873189421a95058b48e59af22e281a1fbd1f996ed8b3d295fc2eec",
+   "tools/models/fleet/types/e55p/build_type.py": "a7aec202f8f8e4d122cc8578675b4386c57c20229b3f02d4f7564e8503a6bd8f",
    "tools/models/fleet/types/e55p/checks.json": "e7229671928185f9f1601c292482a41f4147f7f709e28efcffcbc46c2b39e7db",
    "tools/models/fleet/types/e55p/facts.json": "5dd48b020d41f379ffc75566d54dd0edb1e44a8098b8a99e6314cd5652c9197b",
    "tools/models/fleet/types/e55p/layouts.py": "b28ba6e005b0f42d6117b3065b25fab30a6e279a982339944e1036c90738ba40",
-   "tools/models/fleet/types/e55p/params.py": "40159b875c970e31524be1bfa6299b66325b2230c62d67982665681a52a2c5a9",
+   "tools/models/fleet/types/e55p/params.py": "e6de43cceaf8cd8cc8d672a12427c5f4edfc4711ed7ac9480abc23bc2a258919",
    "tools/models/kernel/cad/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "tools/models/kernel/cad/glb.py": "e7ab7f424674955a8930e7fe0cdc8944d3906048fe5bd711e8487b83bec1fd7d",
    "tools/models/kernel/cad/mesh.py": "69d4b4e1e1f2993adedd05dae53f3efce455af91196900a128bd4c52d1e11f35",
@@ -43,11 +43,11 @@
    "tools/models/kernel/model/lifting.py": "0ad481d8557a28f9a321076d5b7b92e04e1f4daf8702f523ac4b03be1e7bfadb",
    "tools/models/kernel/model/parts.py": "41801a05d2135951fefcaeae6de66c07ebb83a945d0de2e23de5cd148c842db8"
   },
-  "sources_tree_sha256": "68b417600ce4a39bea9cf45f817be241bce34a60a84e94f90e3c80e029f4469c",
-  "glb_sha256": "d4881e50a13beaf0cf2fab7b7df34ee93ea58d0c23a0e3a5e6cc3f0162d6dc6e",
+  "sources_tree_sha256": "85546fe947a254ca918cd9ac0b561b6de930cdb68a60ba4b37ce93bc18803807",
+  "glb_sha256": "bb7e3b10801257544a53cd8b4f6536fcf8a3607d6f7e44687835f16fff2564a7",
   "facts": "tools/models/fleet/types/e55p/FACTS.md",
   "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
-  "builder_glb_sha256": "635c0f73ba34d37f41a0f1c5b84fdfab12e34ba9df138c025ac529929db532ff",
+  "builder_glb_sha256": "aedcaefe72d83e6db61d66387c999bee0578cd9e896d211ef7dcd4af185220a1",
   "packer_sha256": {
    "hwd3d/tools/models/fleet/pack/common.mjs": "735a77caeade297fc101ef420167c04ec2cf6e29cec67f7406f828827017ae1d",
    "hwd3d/tools/models/fleet/pack/fleet_pack.mjs": "dfc78fa8a7a3ffda34cdb065a3fe2ce224593161b9f5a1913a15ba6c04b197c5",
@@ -9641,7 +9641,7 @@
   "bytes": 3500000
  },
  "tris": {
-  "L0": 512155,
+  "L0": 512355,
   "interior": 27831,
   "L3": 1394
  },
@@ -10391,10 +10391,9 @@
    "step": "details",
    "group": "Systems",
    "parent": null,
-   "tris": 10229,
+   "tris": 10429,
    "materials": [
     "chrome",
-    "lens",
     "light_white",
     "metal",
     "metal_dark",
@@ -11874,30 +11873,14 @@
   },
   "landR": {
    "p": [
-    6.09718,
-    0.795,
-    0.95981
+    5.89866,
+    0.75617,
+    0.93798
    ],
    "p_gl": [
-    0.795,
-    0.95981,
-    6.09718
-   ],
-   "part": "details_lines",
-   "colour": "white",
-   "src": "inf",
-   "basis": "[obs] lens in the front of the wing fairing; [inf] use and place of the lamps"
-  },
-  "taxi": {
-   "p": [
-    6.14877,
-    0.745,
-    0.91509
-   ],
-   "p_gl": [
-    0.745,
-    0.91509,
-    6.14877
+    0.75617,
+    0.93798,
+    5.89866
    ],
    "part": "details_lines",
    "colour": "white",
@@ -11906,14 +11889,14 @@
   },
   "landL": {
    "p": [
-    6.09718,
-    -0.795,
-    0.95981
+    5.89866,
+    -0.75617,
+    0.93798
    ],
    "p_gl": [
-    -0.795,
-    0.95981,
-    6.09718
+    -0.75617,
+    0.93798,
+    5.89866
    ],
    "part": "details_lines",
    "colour": "white",
@@ -13308,11 +13291,16 @@
     "tag": "inf",
     "fact": "place",
     "v": [
-     6.12,
-     0.795,
-     6.17,
-     0.745
+     5.932,
+     0.758,
+     6.03,
+     0.763
     ]
+   },
+   "head_r": {
+    "v": 0.03,
+    "tag": "inf",
+    "fact": "place"
    },
    "beacon": {
     "rows": 1,
@@ -14200,18 +14188,18 @@
  "problems": [],
  "stubs": [],
  "stats": {
-  "vertices": 339255,
-  "triangles": 514645
+  "vertices": 339455,
+  "triangles": 514845
  },
  "packed": {
   "form": "HWD_mesh_pack (js/aircraft/glb.js; lod 0 L0, 1 L1, 2 S0, 4 L2, 5 L3)",
   "quality": "full",
   "step": 0.0001,
   "nbits": 13,
-  "source": 512155,
-  "hidden": 16571,
+  "source": 512355,
+  "hidden": 16567,
   "welded": 1742,
-  "stitched": 5997,
+  "stitched": 6181,
   "split": 66318,
   "tyres": {
    "gear_main_R": {
@@ -14333,8 +14321,8 @@
   "S0_error_mm": 4,
   "l3": "far shapes of the builder",
   "triangles": {
-   "L0": 303138,
-   "L1": 95534,
+   "L0": 303442,
+   "L1": 95950,
    "S0": 21303,
    "L2": 12842,
    "L3": 1394,
@@ -14410,18 +14398,18 @@
    ]
   },
   "lamps": {
-   "n": 12,
-   "bytes": 68699
+   "n": 10,
+   "bytes": 52567
   },
   "bytes": {
-   "file": 3002104,
-   "L0": 1490401,
-   "L1": 1037231,
+   "file": 2997764,
+   "L0": 1498874,
+   "L1": 1042214,
    "S0": 92430,
-   "L2": 227932,
+   "L2": 227933,
    "L3": 13299
   },
-  "vertices": 385170,
+  "vertices": 386153,
   "movers_L0": 31,
   "over_limits": [],
   "frame": {

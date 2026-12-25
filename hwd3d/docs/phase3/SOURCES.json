@@ -1329,7 +1329,7 @@
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "glf4_render.jpg": {
-  "caption": "Gulfstream G-IV of the aircraft library in the hwd3d renderer (SwiftShader, 2560x1440, MSAA 4), front 3/4 on the Green Ramp, daylight, an own design as paint; gear down, flaps up, engines stopped. The finished model of 2026-12-25. Buildings in the background are plain blocks.",
+  "caption": "Gulfstream G-IV of the aircraft library in the hwd3d renderer (SwiftShader, 2560x1440, MSAA 4), front 3/4 on the Green Ramp, daylight, an own design as paint; gear down, flaps up, engines stopped. The finished model of 2026-12-25, before the last change of its lamps the same day. Buildings in the background are plain blocks.",
   "subject": "GLF4",
   "pack_sha256": "88d408982ff870b7ee510170116c1330a6dc95a213b6d19ca6d7573ac50756b8",
   "made_by": "dev/model_shot.mjs",
@@ -1338,7 +1338,7 @@
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (invented paint, no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "e55p_render.jpg": {
-  "caption": "Phenom 300 of the aircraft library in the hwd3d renderer (SwiftShader, drawn at 5120x2880 with MSAA 4 and scaled to 2560x1440; three 4096 shadow maps), front 3/4 on the Green Ramp, sun about 9 degrees high, paint crest:Vineyard (an own design); gear down, flaps up, engines stopped. The finished model of 2026-12-25. Hangars in the background are plain blocks.",
+  "caption": "Phenom 300 of the aircraft library in the hwd3d renderer (SwiftShader, drawn at 5120x2880 with MSAA 4 and scaled to 2560x1440; three 4096 shadow maps), front 3/4 on the Green Ramp, sun about 9 degrees high, paint crest:Vineyard (an own design); gear down, flaps up, engines stopped. The finished model of 2026-12-25, before the last change of its lamps the same day. Hangars in the background are plain blocks.",
   "subject": "E55P",
   "pack_sha256": "d4881e50a13beaf0cf2fab7b7df34ee93ea58d0c23a0e3a5e6cc3f0162d6dc6e",
   "made_by": "dev/model_shot.mjs",

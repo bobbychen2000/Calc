@@ -991,9 +991,16 @@ def make_gear(P, ctx, b, W):
     y, r, up = (float(v) for v in P.lamps.taxi)
     k = top + (na[2] + up - top[2]) / (na[2] - top[2]) * (na - top)
     legn = gear.oleo_nose(top, na, "twin", twin=float(q.nose_twin), tyre_d=dn, tyre_w=wn, rim_d=float(q.rim_nose), r_cyl=0.072, r_piston=0.045, stroke_shown=0.24, pedal_deg=float(q.pedal), n=48, bolts=0,
-                          lamp=[dict(p=k + [-0.115, s * y, 0.0], r=r, src="[obs] two round lamps on the nose leg; [inf] place") for s in (-1, 1)], **dict(holes, holes=8))
+                          **dict(holes, holes=8))
     legn[0].take(leg_stays(top, na), nose_panel(top, na, q.nose_panel))
     d_ = details.u1(na - top)
+    for s in (-1, 1):                                                                              # the two taxi lamps: a flat bowl (depth 0.3 r), so that its rim hides the bulb only from the side; port has the anchor
+        p = k + [-0.115, s * y, 0.0]
+        lamp = details.landing_lamp(p, kind="taxi", r=r, housing="pod", depth=0.3 * r, src="[obs] two round lamps on the nose leg; [inf] place")
+        if s > 0:
+            lamp.anchors = {}
+        p = p + [0.8 * r, 0, 0]
+        legn[0].take(lamp).add(details.arm([p, top + float((p - top) @ d_) * d_], [[0.010, 0.012]] * 2, fore=(0, 0, 1), n=10), "gear_leg")
     s_ = float((top[2] - na[2] - 2.2 * 0.045) / -d_[2]) - 0.24 - 0.046                              # the collar of the torque links (gear.oleo_nose) is open above
     legn[1].add(details.rev([(-0.0102, 0.95 * 0.072), (-0.0102, 1.22 * 0.072 - 0.002)], top + s_ * d_, d_, 24), "gear_leg")
     nose = gear.retract_leg("gear_nose", top, (0, 1.0, 0), float(q.nose_angle), legn)

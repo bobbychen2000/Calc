@@ -26,10 +26,10 @@
    "tools/models/fleet/lib/verify.py": "34e31b1900cf13fa855c5fe7f8372a26296c920a7b8c976eee72850bfbf997bd",
    "tools/models/fleet/lib/wing.py": "3f8142cc2f56ea187dbc05a8aca156405336eefac58e2e4daae9819146176c3b",
    "tools/models/fleet/parts/fan.py": "cdc2788997b05d419478e381b4d330c9508749fbeeaf77c2c15cc7609799bbfe",
-   "tools/models/fleet/types/e55p/build_type.py": "c4bb122c56483e07770a8976b5d21714a1f0d96bb69aa9031d4eb681374ad192",
-   "tools/models/fleet/types/e55p/params.py": "40159b875c970e31524be1bfa6299b66325b2230c62d67982665681a52a2c5a9",
-   "tools/models/fleet/types/glf4/FACTS.md": "72ca551e1ba8953673353ccf55129e5a13ecbffd7fa19a424513ae6ca1f87793",
-   "tools/models/fleet/types/glf4/build_type.py": "4b7f225848933078cf060a72000b4a59d5c8e95017529f4ac9ddc9e737c0dcf8",
+   "tools/models/fleet/types/e55p/build_type.py": "a7aec202f8f8e4d122cc8578675b4386c57c20229b3f02d4f7564e8503a6bd8f",
+   "tools/models/fleet/types/e55p/params.py": "e6de43cceaf8cd8cc8d672a12427c5f4edfc4711ed7ac9480abc23bc2a258919",
+   "tools/models/fleet/types/glf4/FACTS.md": "b463336aa8b8bbbacb7eea79823758582eda5db6e71fdba841e8156fd19b8aba",
+   "tools/models/fleet/types/glf4/build_type.py": "1971a0ad7abd645888255da681cb08eb1dcd8ab747ca4d6d920acf2d45fee963",
    "tools/models/fleet/types/glf4/checks.json": "fae04d827229fadb0d69ab18caa3c0887f4a4346aa61267ac3eb2322c9bb089e",
    "tools/models/fleet/types/glf4/facts.json": "bd7162998aab6593853bf5b4a331fbed1f848eb16d3ba9801aa848b8b50cc284",
    "tools/models/fleet/types/glf4/layouts.py": "c5a0bcddc27151faeb13ad6b15151709c9f7fdd51d4f00dfcabed13f8b5f06f1",
@@ -45,11 +45,11 @@
    "tools/models/kernel/model/lifting.py": "0ad481d8557a28f9a321076d5b7b92e04e1f4daf8702f523ac4b03be1e7bfadb",
    "tools/models/kernel/model/parts.py": "41801a05d2135951fefcaeae6de66c07ebb83a945d0de2e23de5cd148c842db8"
   },
-  "sources_tree_sha256": "a44a42e9981d1b038ca8448d7db8b78a3544db75705f747321ad6acfdf10f904",
-  "glb_sha256": "88d408982ff870b7ee510170116c1330a6dc95a213b6d19ca6d7573ac50756b8",
+  "sources_tree_sha256": "11f8955ee08a4525f8a3af604c2e44bbf04a50b4c18d0fa5c0755a86f48e4122",
+  "glb_sha256": "f496bb0ed7387967fb47661e45b09d8a3545ea2b5dcbaa4be4ae1ed432ea954d",
   "facts": "tools/models/fleet/types/glf4/FACTS.md",
   "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
-  "builder_glb_sha256": "a92cca58aa72f101ce780b6b040669b947cbc0989a2f87cd4f8ac32571a95936",
+  "builder_glb_sha256": "3bf54cc2d940bf0f2c3db703731e5ff1d42207858a3cfbb254a2651b94069799",
   "packer_sha256": {
    "hwd3d/tools/models/fleet/pack/common.mjs": "735a77caeade297fc101ef420167c04ec2cf6e29cec67f7406f828827017ae1d",
    "hwd3d/tools/models/fleet/pack/fleet_pack.mjs": "dfc78fa8a7a3ffda34cdb065a3fe2ce224593161b9f5a1913a15ba6c04b197c5",
@@ -16214,14 +16214,14 @@
   },
   "taxi": {
    "p": [
-    2.40795,
+    2.38995,
     -0.056,
     0.75
    ],
    "p_gl": [
     -0.056,
     0.75,
-    2.40795
+    2.38995
    ],
    "part": "gear_nose",
    "colour": "white",
@@ -18608,8 +18608,8 @@
   "S0_error_mm": 6,
   "l3": "far shapes of the builder",
   "triangles": {
-   "L0": 318744,
-   "L1": 109249,
+   "L0": 318649,
+   "L1": 109173,
    "S0": 21027,
    "L2": 13733,
    "L3": 1386,
@@ -18690,17 +18690,17 @@
   },
   "lamps": {
    "n": 11,
-   "bytes": 48420
+   "bytes": 49208
   },
   "bytes": {
-   "file": 3119080,
-   "L0": 1607153,
-   "L1": 1077193,
-   "S0": 94770,
+   "file": 3118600,
+   "L0": 1607064,
+   "L1": 1076428,
+   "S0": 94771,
    "L2": 231849,
    "L3": 12520
   },
-  "vertices": 405833,
+  "vertices": 405664,
   "movers_L0": 32,
   "over_limits": [],
   "frame": {

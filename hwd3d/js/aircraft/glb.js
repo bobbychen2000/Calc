@@ -489,7 +489,7 @@ function lightAnchors(prims, parts, toLocalPt, partIndex, nodes, world, extra) {
   set('beaconTop', midR[0], 'lens cluster light_red (centreline, upper)'); if (midR.length > 1) set('beaconBot', midR[midR.length - 1], 'lens cluster light_red (centreline, lower)');
   const tipsW = byZ(white.filter(c => Math.abs(c.p[2]) > 1.5)), midW = white.filter(c => Math.abs(c.p[2]) <= 1.5).sort((u, v) => u.p[0] - v.p[0]);
   set('strobeL', tipsW[0], 'lens cluster light_white (port tip)'); if (tipsW.length > 1) set('strobeR', tipsW[tipsW.length - 1], 'lens cluster light_white (starboard tip)');
-  set('tail', midW[0], 'lens cluster light_white (aft-most)');
+  if (!L.tailL && !L.tailR) set('tail', midW[0], 'lens cluster light_white (aft-most)');   // (with a rear light at each wing tip there is none on the tail: the aft-most white lamp was a landing lamp then)
   const lamps = clusters(pr => pr.mat.name === 'lens' && pr.part >= 0 && parts[pr.part].pivotRaw && /gear/.test(parts[pr.part].pivotRaw.kind));
   if (lamps.length) { const c = lamps.sort((u, v) => v.p[0] - u.p[0])[0]; set('taxi', c, 'lens on the nose gear (strut lamp)'); set('landL', { p: [c.p[0], c.p[1], c.p[2] - 0.02], part: c.part }, 'lens on the nose gear (strut lamp)'); set('landR', { p: [c.p[0], c.p[1], c.p[2] + 0.02], part: c.part }, 'lens on the nose gear (strut lamp)'); }
   return L;

@@ -51,7 +51,7 @@ Numbers a builder reads are in `params.py`, their evidence row by row in `facts.
 
 The first version of the model followed drawings of the G-III (N1, N2), lengthened by the printed differences of the two types: 36 in ahead of the wing (from the jack points of T2), 18 in behind it, 9 in of tailplane [inf].
 
-This version is laid on two photographs of the type (P1), taken from the left and slightly below, and from the right and well below. The roof line behind the cabin, the middle heights of the tail cone and the place of the tailplane's front edge are still those of the first version; they agree with the photographs where these show them.
+This version is laid on two photographs of the type (P1), taken from the left and a little above, and from the right and well below. The roof line behind the cabin, the middle heights of the tail cone and the place of the tailplane's front edge are still those of the first version; they agree with the photographs where these show them.
 
 1. Points that can be named on both pictures (corners and centres of the windows and the door, wing tips, ends of hinge lines, tips of the tail) and the edge lines of the round cabin went into one least-squares fit (bundle adjustment) that solves both cameras
    (place, direction, focal length, centre of the picture, one lens term) and the places of the points together.
@@ -94,12 +94,12 @@ Checks that did not go into the fit: the oval panels of the wing lie at 0.40 of 
 
 ## 6. Lights and fittings
 
-- One large lamp behind glass in each wing's leading edge close to the body, two taxi lamps on the nose leg, position lamps and a strobe behind a long lens at each wing tip [obs, C1].
+- One large lamp behind glass in each wing's leading edge close to the body, two taxi lamps on the nose leg, position lamps and a strobe behind a long lens at each wing tip [obs, C1]. The bowls of the taxi lamps are flat, so that they can be seen up to about 75 deg from ahead [inf].
 - White position lamp and strobe behind the clear end of the tail cone; red beacon on the crown ahead of the dorsal fin and one under the belly [obs, P1].
 - Nose: two pitot tubes ahead of the windshield, a standby one, an angle-of-attack vane and a static plate a side, two ice detectors; square outflow valve and round grille to starboard [obs in kind, C1; places inf].
 - Two wipers at the foot of the windshield, which stands in a riveted frame of bare metal [obs, P1].
 - Two long intakes for cooling air at the foot of the fin, a low ridge from the cabin's crown into the dorsal fin [obs, P1].
-- The rudder keeps its flat section down to its lower edge. The front 13 cm of that edge are square to the hinge and lie 1 cm over the fixed skin of the fin, which runs on behind its lip below them; from there it runs straight to the trailing edge, 9 cm over the crown of the tail cone in front and 2 cm at the rear [obs in kind and place, P1, both pictures; the width of the front gap inf].
+- The rudder keeps its flat section down to its lower edge. The front 13 cm of that edge are square to the hinge and lie 1 cm over the fixed skin of the fin, which runs on behind its lip below them; from there it runs straight to the trailing edge, 9 cm over the crown of the tail cone in front and 2 cm at the rear [the edge obs in kind and place, P1, both pictures; the width of the front gap inf]. On both pictures the fixed skin runs on under that edge and leaves a slit of 2 to 3 cm; the model has open air there, 7 cm in front, less toward the rear.
 - Tail cone: exhaust of the auxiliary power unit, oval outlets, louvres [obs in kind, C1; places inf].
 - The far levels (L2, L3) have opaque panes: `glass_far`, a near-black of 2 to 3 % reflectance with the shine of glass. The value was set by comparing the drawn model on both sides of the change of levels, not from a source [inf].
 
@@ -115,6 +115,7 @@ The finished model was projected through the two solved cameras of P1 and its ed
 | Side windows of the flight deck | within one pixel on the picture from the left; on the one from below the lower edge is up to three pixels (6 cm) too high. Its height is right: the rays of both pictures meet at it. The wall of the real aircraft is flat there and lies about 7 cm farther in than the drawn round section [inf] |
 | Cabin windows, frame of the windshield | within one pixel |
 | Engine cowls with lip, joint, bare rear end, linkage housing and heat shield | within one pixel, but the lower edge of the bare rear end: it runs up toward its end and the model's stays straight, up to 0.1 m too low there |
+| Engine pylon | its rear end runs on 0.39 m behind the heat shield; both pictures show smooth hull there |
 | Wing, flap, aileron, wheel doors | within two pixels as far as half span; farther out the model lies 0.1 to 0.4 m lower: the wing in the pictures is bent up by the load of flight, the model has the shape for the ground. The inner end of the flap is cut along the line of flight; the real one runs slanting and its rear corner lies 0.2 m farther out. On its way down the flap slides 17 mm toward the body in step with its angle: its swept hinge swings its outer end toward the aileron, and so the gaps at both ends can be as narrow as they are [inf] |
 | Tailplane | its tips 0.1 m lower, for the same reason |
 | Quarter chord sweep | 26.6 deg against the printed 27 |

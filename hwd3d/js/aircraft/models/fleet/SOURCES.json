@@ -65,8 +65,8 @@
  },
  "e55p.glb": {
   "url": null,
-  "source": "tools/models/fleet/build.py e55p (sources tree sha256 68b417600ce4a39bea9cf45f817be241bce34a60a84e94f90e3c80e029f4469c), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in e55p_meta.json _provenance",
-  "sha256": "d4881e50a13beaf0cf2fab7b7df34ee93ea58d0c23a0e3a5e6cc3f0162d6dc6e",
+  "source": "tools/models/fleet/build.py e55p (sources tree sha256 85546fe947a254ca918cd9ac0b561b6de930cdb68a60ba4b37ce93bc18803807), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in e55p_meta.json _provenance",
+  "sha256": "bb7e3b10801257544a53cd8b4f6536fcf8a3607d6f7e44687835f16fff2564a7",
   "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
   "facts": "hwd3d/tools/models/fleet/types/e55p/FACTS.md",
   "rebuild": "cd hwd3d && python3 -B tools/models/fleet/build.py e55p && node tools/models/fleet/pack/fleet_pack.mjs e55p",
@@ -75,14 +75,14 @@
  "e55p_meta.json": {
   "url": null,
   "source": "written with e55p.glb",
-  "sha256": "bbabb842e179a2e6a8eeadfa2a9b31017d26d46a156002827c57dd29e9b7cd8e",
+  "sha256": "d03a459c7cda9a14027c7a2daf4ca9c1091d0bdf4f8d04fa1b4abc94afe1720e",
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  },
  "glf4.glb": {
   "url": null,
-  "source": "tools/models/fleet/build.py glf4 (sources tree sha256 a44a42e9981d1b038ca8448d7db8b78a3544db75705f747321ad6acfdf10f904), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in glf4_meta.json _provenance",
-  "sha256": "88d408982ff870b7ee510170116c1330a6dc95a213b6d19ca6d7573ac50756b8",
+  "source": "tools/models/fleet/build.py glf4 (sources tree sha256 11f8955ee08a4525f8a3af604c2e44bbf04a50b4c18d0fa5c0755a86f48e4122), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in glf4_meta.json _provenance",
+  "sha256": "f496bb0ed7387967fb47661e45b09d8a3545ea2b5dcbaa4be4ae1ed432ea954d",
   "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
   "facts": "hwd3d/tools/models/fleet/types/glf4/FACTS.md",
   "rebuild": "cd hwd3d && python3 -B tools/models/fleet/build.py glf4 && node tools/models/fleet/pack/fleet_pack.mjs glf4",
@@ -91,7 +91,7 @@
  "glf4_meta.json": {
   "url": null,
   "source": "written with glf4.glb",
-  "sha256": "cdf477ad777d64360253fcc82f84f2a915f87b61c5a5e75f17f075d207cefdcb",
+  "sha256": "18f16b2450cf8578b4010c23186af4d6428f8e72b4ba83eba156d1204c924eb7",
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  },

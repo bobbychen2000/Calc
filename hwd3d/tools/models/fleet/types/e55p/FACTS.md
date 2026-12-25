@@ -25,6 +25,8 @@ Numbers a builder reads are in `params.py`, their evidence row by row in `facts.
 | P8 | Aviation Data Book 2022 | Goodyear | tyres | facts cited |
 | P9 | Type Certificate Data Sheet IM.E.048, issue 04 | EASA | engine envelope | facts cited |
 | P10 | "Embraer Phenom 300", encyclopedia article, read 2026-12-22 | Wikipedia | what the lower rudder does | CC BY-SA 4.0: one fact cited, no text taken over |
+| P11 | "Duncan Aviation Installs First LoPresti BoomBeam Lighting System in Phenom 300", company news, read 2026-12-25 | Duncan Aviation | number of landing and taxi lamps | facts cited |
+| P12 | "Taxi and landing lights system", product sheet of service bulletin SB 505-33-0010, read 2026-12-25 | Embraer | on which side the lamps shine | copyright: looked at, nothing reproduced |
 
 ## 2. Overall
 
@@ -77,7 +79,9 @@ The quotes of P2 are joined from its table; the figures and words are its own.
 ## 5. Lights and fittings
 
 Position lamps and strobes behind one clear lens in each wing's leading edge at the corner of the wing tip, red to port and green to starboard [seen lit on P4]. Landing and taxi lamps behind dark lenses low in the front of the wing
-fairing [lenses seen; that they are the landing lamps: inf]. A white lamp that faces aft at the trailing edge of each wing tip [seen on P4]: these two are the rear position lights, none is drawn on the tail. Beacons on the bullet and under the belly: inf. Four air-data probes with square plates, two a side. Two tall blades and four low
+fairing [lenses seen; that they are the landing lamps: inf]. There are four of them: the upgrade of P11 takes "a four-light system to a more robust six-light system"; on P12, from behind at night, the light lies evenly on both sides of the nose.
+So two heads stand behind each lens [place and size inf]; the lens faces down and only a little forward, and the heads lie flat close behind it, so that their light can be seen from ahead and from their own side up to about 15 deg above the aircraft
+[inf]; straight ahead of the nose the skin in front of the lens hides them from more than about 8 deg up. The app lights the front head of each side, bright for take-off and landing, dimmer for taxiing: which of the four is the taxi lamp was not found. A white lamp that faces aft at the trailing edge of each wing tip [seen on P4]: these two are the rear position lights, none is drawn on the tail. Beacons on the bullet and under the belly: inf. Four air-data probes with square plates, two a side. Two tall blades and four low
 antennas on the crown, two blades under the belly. Two lightning strips on the radome. Louvres on both sides of the tail cone, dark slits, and a second group behind it to starboard [seen, P4 studio picture; the port side is hidden there by the winglet: inf]. Tank caps in the upper skin. Static wicks: 3 on each aileron, 3 on each elevator [number inf], 2 on each winglet [seen, P4 p. 14].
 Nose bay hatch on both sides from the belly up to just beside the crown; on it two dark oblong marks at mid height, the front one tilted, and a dot just above its lower edge, under that edge a third mark, upright [seen, P4 pp. 4, 9, 14; the aircraft on p. 34 shows none of them, only a small tab in the edge: not drawn]. On the nose leg a steering cylinder across the strut, two brace tubes and hoses [seen, P4 p. 34; shapes inf].
 

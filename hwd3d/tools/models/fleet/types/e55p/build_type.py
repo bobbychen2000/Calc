@@ -470,7 +470,7 @@ def make_body(P, ctx):
     fus.add(Mesh(hem.V - 0.0005 * hem.N, hem.F, hem.N).flipped(), "gear_bay").take(backed(trimmed(hem, lambda m: np.abs(m.V[:, 1]) - 0.975), 0.0015))
     shield = new_part("windshield").take(*(glazing.glaze(b, o, pc[o.name]) for o in deck))
     panes = new_part("cabin_windows").take(*(glazing.glaze(b, o, pc[o.name]) for o in cabin))
-    lamps = [lamp_window(b, pc[f"lens_{t}"], s, P.lamps.heads) for t, s in (("R", 1), ("L", -1))]
+    lamps = [lamp_window(b, pc[f"lens_{t}"], s, P.lamps.heads, float(P.lamps.head_r)) for t, s in (("R", 1), ("L", -1))]
     for g in lamps:                                                                            # far away the pane alone stands for the lamps
         fus.add(*g.meshes.pop(0))
     # wells
@@ -481,16 +481,28 @@ def make_body(P, ctx):
     return b, [*deck, *cabin], [fus, shield, panes, lines]
 
 
-def lamp_window(b, piece, side, heads):
-    """A lamp behind glass flush with the skin: pane, walls, dark back and two lamp heads (landing outboard, taxi inboard).  -> Bag"""
+def lamp_window(b, piece, side, heads, r):
+    """Lamps behind glass flush with the skin: pane, walls, dark back and two lamp heads of radius r; heads = their places (x, |y|), the first one gives the anchor.  The glass faces down and only a little forward: heads that
+    looked out straight ahead lay so deep behind it that the skin in front hid their light from every eye above them.  So they lie flat, close behind the glass.  -> Bag"""
     back = b.finish(piece, -0.075)
     out = Bag([(Mesh(piece.V, piece.F, piece.N), "lens"), (b.reveal(piece, 0.075), "metal_dark"), (Mesh(back.V, back.F, back.N), "metal_dark")])
-    for (x, y), kind in zip([[float(v) for v in r] for r in heads], ("landR" if side > 0 else "landL", "taxi" if side > 0 else None)):
-        near = np.argsort(np.hypot(piece.V[:, 0] - x, np.abs(piece.V[:, 1]) - y))[:3]
-        c = A([x, side * y, piece.V[near, 2].mean() + 0.030])                                    # the glass lies aslant under it, rising forward: the head looks out through its front half
-        g = details.landing_lamp(c, (-1.0, 0.0, -0.05), kind or "taxi", 0.022, src="[obs] lens in the front of the wing fairing; [inf] use and place of the lamps")
-        out.take(g if kind else Bag(g.meshes))
+    for i, (x, y) in enumerate([float(v) for v in q] for q in heads):
+        j = int(np.argmin(np.hypot(piece.V[:, 0] - x, np.abs(piece.V[:, 1]) - y)))
+        n, g = details.u1(piece.N[j]), piece.V[j]
+        g = A([x, side * y, g[2] - ((x - g[0]) * n[0] + (side * y - g[1]) * n[1]) / n[2]])           # the point of the glass over the middle of the head
+        out.take(lamp_head(g - (0.0015 + 0.20 * r) * n, n, r))
+        if not i:
+            out.lamp("landR" if side > 0 else "landL", g - 0.004 * n, "white", "[obs] lens in the front of the wing fairing; [inf] use and place of the lamps")
     return out
+
+
+def lamp_head(p, k, r):
+    """A lamp head that shines along k: bezel with its middle at p, a flat bowl, a round housing behind it and in the middle, on a short foot, a bulb that stands wholly proud of the bezel, so that no rim hides it from the
+    side.  -> Bag"""
+    s = np.linspace(0.40, 1, 5)
+    return Bag([(details.rev([(-0.004 - 0.30 * r * (1 - v ** 2), 0.93 * r * v) for v in s], p, k, crease=80), "chrome"), (details.rev([(0.0, 1.07 * r), (0.0015, 1.05 * r), (0.0015, 0.97 * r), (-0.004, 0.93 * r)], p, k), "metal"),
+                (details.rev([(-1.5 * r, 0), (-1.5 * r, 0.60 * r), (-0.9 * r, 0.95 * r), (0.0, 1.07 * r)], p, k, crease=60), "metal_dark"),
+                (details.rev([(-0.004 - 0.30 * r, 0.42 * r), (0.0, 0.42 * r)], p, k), "chrome"), (details._dome(p, k, 0.42 * r, 0.20 * r, 5), "light_white")])
 
 
 def skin_lines(P, b, band):

@@ -30,6 +30,7 @@
 //    ground - only BEFORE a departure: after a landing roll (the engine's tr._postLand, until a departure, the air, parking or
 //    5 min at rest) a hold-short gets no take-off flaps (round 5); the same setting on a downwind below 1,500 ft; the approach
 //    setting (the second highest) on base and on final above 500 ft; the landing setting (the highest) on final below 500 ft,
+//    on a low pass below 15 m until it climbs,
 //    kept through the landing roll and on the runway until the aircraft has left it (the exit / taxi-in, timing inferred; an
 //    aircraft first drawn on its landing roll starts with it); up (0) otherwise; js/aircraft/detailed.js moves them at 11 deg/s;
 //  - propeller / fan: off when parked, in a hangar or silent at rest; else spooling (time constant SPOOL_S) to the idle
@@ -83,6 +84,7 @@ export function powerOf(type) {
 export const FLAP_RATE_OF = { GLF4: 2, E55P: 2 }, FLAP_RATE_SINGLE = 4;
 const flapRateOf = (type) => { const e = fleetEntry(type); return !e ? null : e.flapRate || (e.look && e.look.flapRate) || FLAP_RATE_OF[fleetKey(type)] || (e.livery === 'single' ? FLAP_RATE_SINGLE : null); };
 export const rotorSpeedOf = (type) => { const e = fleetEntry(type); return e && e.rotor && e.rotor.rpm ? e.rotor.rpm * RPM : 40; };   // (40 rad/s = 382 rpm; R44 II 400, 206B 394, EC145 383: tools/models/fleet/types/<type>/FACTS.md)
+const LOW_PASS_M = 15;   // m: below this a 'low pass' that does not climb (> 0.5 m/s) keeps the flaps of the approach [inf]
 const FLAP_FALLBACK = { PC12: [0, 15, 30, 40], SF50: [0, 15, 39] };   // the models' pivot settings (until the model has loaded)
 const TILT_S = 0.15, FLAT = { pitch: 0, roll: 0, dy: 0 };   // s: how fast a body takes up the slope it rolls onto, and gives it back at lift-off [inf]
 const LIGHTS_OFF = { nav: false, beacon: false, strobe: false, landing: false, taxi: false };
@@ -218,7 +220,7 @@ export class AircraftViews {
       if (v && v.error) return 'Placeholder shown, the detailed model failed to load'; if (v && v.loaded === false) return 'Placeholder shown, detailed model still loading';   // (K7)
       if (v && v.liveryText) { const n = fleetEntry(T.type).name; return `Drawn as ${/^[AEIOU]/.test(n) ? 'an' : 'a'} ${n}: this project's own model, ${fleetKey(T.type) !== T.type ? 'also ' : ''}used for every ${T.type}. Paint: generic design "${v.liveryText()}", chosen at random ${tr.ident && tr.ident.masked ? 'each time the page is opened' : 'for this browser'}; it is not this aircraft's real paint [inferred]. ${T.cls === 'heli' ? 'Rotor and lights' : `${T.retract ? 'Gear, flaps' : 'Flaps'}, ${powerOf(T.type).fan ? 'spoilers, fans' : 'propeller'} and lights`} follow the drawn motion by rule [inferred].`; }
       if (!MODELS[T.type]) return null;   // (a library type that is not drawn at the moment: U-035)
-      return `Drawn with the detailed ${T.type} model (${MODELS[T.type].note}); gear, flaps, propeller and lights follow the drawn motion by rule [inferred]`; }
+      return `Drawn with the detailed ${T.type} model (${MODELS[T.type].note}); gear, flaps, ${powerOf(T.type).feather != null ? 'propeller' : 'fan'} and lights follow the drawn motion by rule [inferred]`; }
     return dimsNote(T);
   }
   dispose() { for (const v of this.map.values()) { this.scene.remove(v); v.dispose(); } this.map.clear(); this.drv.clear(); }
@@ -253,6 +255,8 @@ export function flapRuleOf(set, prev, D, agl, phase, S = null, tr = null) {
     if (phase === 'runway_taxi') return prev != null ? prev : 0;
     return 0;
   }
+  // (a 'low pass' moves nothing before the aircraft climbs: that label can stand for a quarter of a second just before the wheels touch, and the landing roll then kept the take-off setting it had chosen)
+  if (phase === 'low_pass' && prev != null && prev > to && agl < LOW_PASS_M && !((D.vs || 0) > 0.5)) return prev;
   if (CLIMB_OUT.has(phase)) return agl < 400 * FT ? to : 0;
   if (phase === 'downwind') return agl < 1500 * FT ? to : 0;
   if (phase === 'base') return ap;
