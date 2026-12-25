@@ -20,7 +20,7 @@ States: **open** · **not checked** (somebody reported it or it was never tried;
 
 ## Being repaired now, so not in the tables
 
-- **Airport:** the hall beside the terminal that seems to float (F-098: an old shadow in the aerial photograph) and two doors that really do; taxiway edge lines that run over grass and yellow lines over the white paint of the runways; the smeared ground under long final and behind every arrival; the dish in the tower view; hangars that the free camera can enter; a flag pole with a false height; aircraft that stand across taxi lanes on the ramps.
+- **Airport:** the hall beside the terminal that seems to float (F-098: an old shadow in the aerial photograph) and two doors that really do; taxiway edge lines that run over grass and yellow lines over the white paint of the runways; the smeared ground under long final and behind every arrival; the dish in the tower view; hangars that the free camera can enter; a flag pole with a false height; aircraft that stand across taxi lanes on the ramps (T-196).
 - **Light:** the overview shows only cloud on a cloudy day; sharp dark shadows under a closed cloud deck; grainy high clouds; rings on the ribbed hangar walls at a low sun; shadows too dark and too blue; hard white discs for lamps; no glow round the sun.
 - **Aircraft:** stand-ins of propeller aircraft have no propeller, stand-ins of helicopters a plank for a rotor; the PC-12 and the SF50 appear late; strobes stay off while an aircraft crosses a runway.
 - **App and page:** the picture on a phone became too coarse; four false sentences in the About sheet; a green "Live" without any data source; a name shown before both sources have answered; the first picture and "28L Final" are badly framed.

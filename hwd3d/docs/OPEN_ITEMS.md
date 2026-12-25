@@ -19,7 +19,7 @@ How to use it:
 | Area | Being worked on | Left out | Done | All |
 |---|---|---|---|---|
 | Decisions (Q) | 50 | 3 | 10 | 63 |
-| Traffic (T) | 0 | 123 | 72 | 195 |
+| Traffic (T) | 1 | 123 | 72 | 196 |
 | Web page (W) | 7 | 12 | 27 | 46 |
 | Aircraft (A) | 14 | 370 | 211 | 595 |
 | Picture and light (R) | 18 | 72 | 36 | 126 |
@@ -30,7 +30,7 @@ How to use it:
 | Shared parts (S) | 2 | 64 | 70 | 136 |
 | Films (V) | 12 | 28 | 27 | 67 |
 | Process and documents (X) | 8 | 33 | 44 | 85 |
-| All | 145 | 762 | 620 | 1527 |
+| All | 146 | 762 | 620 | 1528 |
 <!-- counts:end -->
 
 ## Where everything stands (2026-12-25, 23:00 UTC)
@@ -265,6 +265,7 @@ The seven numbers of a gate stand for the test windows heli / pat / night / week
 | T-193 | The frame rate still decides a few cases, 10 against 30 frames a second: a single at its run-up place stands up to 63 degrees apart and then takes another way to its line-up (weekend), one more in pat (at most 26 degrees); helicopters in the air that speed up at the end of a hole lie up to 24 m apart for some seconds. | repair and second look of traffic round 9, 2026-12-25; docs/phase2_run.md 20.4 | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md A24. |
 | T-194 | The main wheels slide sideways in turns on the ground: the nose lags behind the way as if the aircraft turned about a point behind its main wheels (3.1 m on the longest type, 0.9 m on a C172). The strict gate counts only 25 degrees and more. | independent look at the two last types in the running app, 2026-12-25 (run wf_5c905231-794), finding 4; js/live/traffic.js, js/live/motion.js; T-191 | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md A2. |
 | T-195 | The shift of a body onto the pavement is dropped as soon as its last report is passed: the body steps back by up to 1 m and may turn on the spot. The same shift adds two wag counts on one long aircraft. | report of the engine job on the measured airport, 2026-12-25 (run wf_d1957b62-153); js/live/ground.js edgeAhead() | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md A45. |
+| T-196 | **Major.** Planes stand on or across the yellow taxi lanes between the parking places, plain in the Tower view and on the Green Ramp. 19 stands in the seven test hours: the aircraft is left where its last report was. In 8 of them a tie-down lies 9 to 10 m away; the pilot probably pushed the aircraft back by hand after switching off. | independent check of the engine on the measured airport, 2026-12-25 (run wf_d1957b62-153, finding 2); second airport review, finding 1 | main session | being worked on | running: worth fixing now (OD19): run wf_d1957b62-153, job repair:last (Traffic.handBack in js/live/traffic.js): when the signal ends on a lane beside a free place that fits, the aircraft is pushed back onto it, marked inferred. Written, being tested on the seven hours. Then: count the stands that are left, look again at the Green Ramp from above and from the tower, and decide on those without a place near by. |
 
 ## Web page (W)
 
