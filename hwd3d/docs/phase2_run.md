@@ -3344,3 +3344,19 @@ turns on the spot (T-015, T-093).
 
 **Follow and chase** start on a side from which no building hides the aircraft (W-009, `js/live/controls.js` `freeYaw`): the wished direction if it is free, else the nearest one with 12 degrees of free view on both sides. A chase that had to start beside the aircraft goes behind it as soon as nothing stands there.
 
+## 20. Round 9, begun (2026-12-25)
+
+**The swing between the runways is gone (T-174).** When two reports low on one runway's line lay closer together than their speeds fly, `flightCurve()` made up the time with turns: a single
+swung to the parallel runway and back at 100 ft, with 24 degrees of bank each way. New: `lineCurve()` in `js/live/traffic.js`. Both reports within 60 m of the centreline, within 20 degrees of
+its direction and below 500 ft: the way is the line itself, flown slower in the middle (`retimePath`), as long as it stays above the type's air floor; otherwise as before. In the case it was
+found in the wings now stay level for the whole gap. It applies at 8 places in the weekday and weekend windows. No gate of the strict harness changes in any window.
+
+**The three hidden take-offs stay hidden (T-004).** Tried: a harder roll where the reports themselves need one (up to 2.5 m/s2), a lift-off 10 m before the first airborne report, and one right at
+it. None gives a plan. Two of the three need 8 to 26 degrees more bank close to the ground than the rule allows. For the third the reports leave 809 m of runway for a speed that takes
+3.6 m/s2 on average. The engine is as before; whether to loosen the limits is question Q-016.
+
+**The place of a wheel** is now the middle of its lowest corners, not their mean (A-588, `js/aircraft/glb.js`): the track of the two larger types with twin or unevenly simplified tyres came out
+wrong, by 3 mm at most on the types in the app. `tools/models/fleet/pack/reframe.mjs` wrote their stored frames anew.
+
+Strict harness at 120 s of lookahead with these changes and the Phenom 300 in the app: **15 / 16 / 10 / 19 / 24 / 5 / 10** of 112 gates fail (heli / pat / night / weekday / weekend / od3s / od3p),
+the same figures as in section 19, and not one gate has another value than before the Phenom came in. Open in this round: T-173 and T-178 first.

@@ -3,7 +3,7 @@
 What the app draws from `tools/models/fleet/`, with sizes, sources and limits. How a type is built: `tools/models/fleet/README.md`; the design: `docs/phase3_fleet_design.md`; the shaders: `docs/phase3_models.md` section 16;
 what was checked on each type and what stays open: `docs/plans/aircraft_results/<type>.md`.
 
-## What is in the app (2026-12-24)
+## What is in the app (2026-12-25)
 
 | Type code | Drawn as | Also for | Length / span / height (m) | File (MB) | Triangles L0 / L1 / L2 / L3 | Shadow level |
 |---|---|---|---|---|---|---|
@@ -14,6 +14,7 @@ what was checked on each type and what stays open: `docs/plans/aircraft_results/
 | P28A | Piper PA-28-181 Archer III | | 7.40 / 10.82 / 2.23 | 1.57 | 170,210 / 42,877 / 7,467 / 1,200 | 11,675 |
 | R44 | Robinson R44 II | | 8.97 without the main rotor / - / 3.27 | 1.17 | 109,503 / 52,512 / 7,803 / 1,236 | 9,161 |
 | B06 | Bell 206B-3 JetRanger III | | 9.51 without the main rotor / - / 2.90 | 1.39 | 134,653 / 48,218 / 7,942 / 1,221 | 11,498 |
+| E55P | Embraer Phenom 300 | | 15.65 / 15.92 / 5.14 | 3.00 | 302,904 / 95,484 / 13,024 / 1,394 | 20,758 |
 
 Lengths are those of the aircraft as it stands on its wheels. The PC-12 and the SF50 are files of their own (`js/aircraft/models/`, sha256 79f52116... and 985f36f6...; `docs/phase3_models.md`, `docs/phase3_sf50.md`). The two jets of the library are not in the app yet. Types without a model
 are drawn as plain stand-ins (`js/aircraft/placeholder.js`).

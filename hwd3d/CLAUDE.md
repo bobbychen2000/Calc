@@ -189,13 +189,13 @@ detail card (registration / type / model / operator / phase / parking spot / run
 aircraft; on phones it opens small), follow / chase / free camera, and About / statistics / ATC / settings sheets. One finger
 turns the view, two fingers move and zoom. `window.HWD.qa` drives the harness.
 
-## Status (2026-12-24)
+## Status (2026-12-25)
 
 | Phase | State |
 |---|---|
 | 1 airport data | done |
 | 2 app, relay, traffic | runs on recorded and live data; never formally accepted; the strict traffic harness still fails in every window |
-| 3 aircraft and films | PC-12, SF50, seven types of the library (C172, C182, C152, SR22, PA-28, R44, Bell 206B) and both films done; the two jets of the library are being finished |
+| 3 aircraft and films | PC-12, SF50, eight types of the library (C172, C182, C152, SR22, PA-28, R44, Bell 206B, Phenom 300) and both films done; the G-IV of the library is being finished |
 | 4 airport fidelity | not started as a phase: hangars, tower and FBOs are plain blocks, signs are missing, hills and Bay are flat pictures |
 | 5 physics and behaviour | large parts are in the engine; not closed as a phase |
 | 6 review and delivery | the first version of the page is out (private); the last version follows when everything is in; the scored visual review waits for the owner's word |
@@ -209,12 +209,12 @@ What is left of phases 4 to 6 is in `docs/PLAN.md` section 7. Every single item 
 4. Round 7 (17): taxi paths a nose wheel can drive, turn-offs for the landing direction, steady headings, painted pavement gaps (`pave_gaps.js`).
 5. Round 8 (18): labels are checked against the drawn body, no side slip, wheels from the drawn model, nearly the same picture at 10 and at 30 frames a second. Its independent recheck is section 18.6; round 9 starts with that table.
 
-At 120 s of lookahead 15 / 16 / 10 / 18 / 24 / 5 / 10 of the 112 gates fail (heli / pat / night / weekday / weekend / od3s / od3p; section 18.3). Three
+Round 9 has begun (20). At 120 s of lookahead 15 / 16 / 10 / 19 / 24 / 5 / 10 of the 112 gates fail (heli / pat / night / weekday / weekend / od3s / od3p; section 20). Three
 take-offs that no plan fits stay hidden (16.7, a question for the owner). Never tried: live mode with real daytime traffic, east flow.
 
 **Aircraft library** (`tools/models/fleet/`; OD5). `lib/` holds the parts, `types/<type>/` the numbers with their evidence (`FACTS.md`, `facts.json`), `pack/` turns a build into the
 file of the app (four levels, shadow level, baked light, lamp tables), `parts/` exports single parts. Nine types of the first wave: c172, c182, c152, sr22, p28a, e55p, glf4, r44,
-b06. Seven are in the app since 2026-12-24 (`docs/phase3_fleet.md`): c172, c182, c152 (also for the C150), sr22 (also for the S22T), p28a, r44, b06. The two jets are in work; until then they are drawn as stand-ins. The
+b06. Eight are in the app (`docs/phase3_fleet.md`): c172, c182, c152 (also for the C150), sr22 (also for the S22T), p28a, r44, b06, e55p. The ninth (glf4) is still being built; the app has a stand-in for it. The
 state of each type is in `docs/plans/aircraft_results/`.
 
 **Films** (`docs/phase3_video.md` 25). SF50 take-off (132 s) and PC-12 landing (107.6 s), both sent to the owner; the files are not in the repository. `tools/video/render.mjs`

@@ -144,7 +144,8 @@ def inside(bag, b, by=0.035):
     low = bag.meshes[0][0].V[:, 2].min() + 0.10
     for m, _ in bag.meshes:
         up = m.V[:, 2] > low
-        m.V[up, 1] = np.minimum(m.V[up, 1], b.side_y(m.V[up, 0], m.V[up, 2]) - by)
+        x, z = m.V[up, 0], m.V[up, 2]
+        m.V[up, 1] = np.minimum(np.minimum(m.V[up, 1], b.side_y(x, z) - by), b.side_y(x, z + 0.10) - 0.012)        # (and 10 cm farther up: between two rows the wall leaned out through the skin, 2 mm in the corner over the wing)
     return bag
 
 
@@ -393,7 +394,7 @@ def make_wing(P, ctx, b):
     slot, rec = W._cove_curve, W._record(W.flap)
 
     def cove(m):
-        """The skin between the recess under the spoilers and the bay of the flap up to 2 mm thicker, the lip behind it a wedge: they were double sheets 1.3 and 0.8 mm thick, whose two sides level L1 may
+        """The skin between the recess under the spoilers and the bay of the flap up to 3.5 mm thicker, the lip behind it a wedge: they were double sheets 1.3 and 0.8 mm thick, whose two sides level L1 may
         move through each other."""
         f = slot(m)
 
@@ -411,7 +412,7 @@ def make_wing(P, ctx, b):
 
         def g(sec):
             c, s, (y0, y1, x0, x1) = np.array(f(sec)), W._s_of(sec), (float(v) for v in q.spoiler)
-            more = np.interp(s, (2.5, 5.0, 7.0, 7.6), (0.0020, 0.0015, 0.0008, 0.0004))               # (farther out the flap's nose passes closer)
+            more = np.interp(s, (2.5, 5.0, 7.0, 7.6), (0.0035, 0.0030, 0.0010, 0.0004))               # (farther out the flap's nose passes closer)
             over = (np.arange(len(c)) > int(np.argmin(c[:, 0]))) & (c[:, 0] > x0 - 0.010 / sec.chord) & (c[:, 0] < x1 + 0.006 / sec.chord)
             if y0 - 0.03 < s < y1 + 0.03:
                 c[over, 1] -= more / sec.chord
@@ -806,6 +807,7 @@ def make_gear(P, ctx, b, W):
     h = np.cross(d, axis) * (1.0 if np.cross(d, axis)[1] < 0 else -1.0)
     fore = axis if axis[0] < 0 else -axis
     leg.add(gear.rod(T + down * d, T + down * d + (off + 0.045) * fore, 0.017, n=18), "gear_leg").add(gear.rod(T + down * d + 0.05 * fore, T + down * d + (off - 0.042) * fore, 0.032, n=18), "gear_leg")
+    arm = (T + down * d + 0.05 * fore, T + down * d + (off + 0.045) * fore)                             # the pin on the leg that the brace holds on to, for the coarse levels
     br = gear.brace("main_R", "gear_main_R", T + into * h - up * d + off * fore, T + down * d + off * fore, l1, l2, axis, (0, 0.93, -0.366), r=0.022)   # its knee swings out and down: folded it lies beside the leg
     main = gear.retract_leg("gear_main_R", C, axis, ang, leg, braces=[br])
     dn, wn = float(q.tyre_nose), float(q.width_nose)
@@ -856,10 +858,10 @@ def make_gear(P, ctx, b, W):
                 y = ax[1] + 0.5 * float(q.twin) * np.sign(m.V[:, 1].mean() - ax[1])
                 m.V[:, 1] = y + np.clip(m.V[:, 1] - y, -0.150 * wm, 0.150 * wm)
     posed = both(att.pose(doors))
-    return both(parts) + plain_legs(P, T, ax, top, na) + coarse.mid_parts([(d.id, coarse.mid_door(d)) for d in posed]), posed, dict(ax=ax, na=na, T=T, top=top, doors=doors)
+    return both(parts) + plain_legs(P, T, ax, top, na, arm) + coarse.mid_parts([(d.id, coarse.mid_door(d)) for d in posed]), posed, dict(ax=ax, na=na, T=T, top=top, arm=arm, doors=doors)
 
 
-def plain_legs(P, T, ax, top, na):
+def plain_legs(P, T, ax, top, na, arm):
     """The legs with their wheels as plain shapes for level L2 and the shadow (coarse.mid_parts), parked axes: within 8 mm of make_gear()'s.  -> [Part]"""
     q, rod, plate = P.gear, coarse.mid_rod, coarse.mid_plate
     Y = A([0, 1.0, 0])
@@ -880,7 +882,7 @@ def plain_legs(P, T, ax, top, na):
     s1, at = L - stroke, lambda s: T + s * d
     aft = A([1.0, 0, 0])
     main = Bag().take(*pair(ax, q.twin, q.tyre_main, q.width_main, q.rim_main, 5, 0.003), rod(T - 0.14 * aft, T + 0.14 * aft, 0.90 * r, n=6), rod(T, at(0.13 * L), 1.17 * r, n=6), rod(at(0.13 * L), at(s1), 1.03 * r, n=6), rod(at(s1), ax, 1.18 * rp, 1.30 * rp, 6),
-                      rod(ax - 0.070 * Y, ax + 0.070 * Y, 1.12 * rp, n=6), *links(at(s1 - 0.022) + 1.05 * r * aft, at(L - 0.005) + 1.15 * rp * aft, 0.55 * (stroke + 0.017) + 0.015, aft, 0.80 * r))
+                      rod(ax - 0.070 * Y, ax + 0.070 * Y, 1.12 * rp, n=6), rod(*arm, 0.032, 0.022, 5), *links(at(s1 - 0.022) + 1.05 * r * aft, at(L - 0.005) + 1.15 * rp * aft, 0.55 * (stroke + 0.017) + 0.015, aft, 0.80 * r))
     r, rp, stroke = 0.072, 0.045, 0.24
     d = details.u1(na - top)
     X = top + (na[2] + 2.2 * rp - top[2]) / d[2] * d
@@ -1131,7 +1133,7 @@ def make_far(P, ctx, b, W, F, H, B, n, dorsal, info):
     lev = lambda g: g.moved(at.Mi)
     ax, na, T, top = info["ax"], info["na"], info["T"], info["top"]
     pair = lambda p, d, wd, n: Bag().take(*(J.far_wheel(p + [0, sg * 0.5 * float(d), 0], wd, n) for sg in (-1, 1)))
-    main = lev(Bag().take(pair(ax, q.twin, q.width_main, 8), coarse.far_tube(T, ax, float(q.leg_r), 4, "gear_leg")))
+    main = lev(Bag().take(pair(ax, q.twin, q.width_main, 8), coarse.far_tube(T, ax, float(q.leg_r), 4, "gear_leg"), coarse.far_tube(*info["arm"], 0.030, 4, "gear_leg")))
     links = na + A([[0.18, 0, 0.36], [0.32, 0, 0.135], [0.05, 0, 0.07]])                                   # the scissor links behind the nose leg: one flat piece
     y_, r_, u_ = (float(v) for v in P.lamps.taxi)
     k_ = top + (na[2] + u_ - top[2]) / (na[2] - top[2]) * (na - top) - [0.115, 0, 0]                       # the two lamps on the leg: one flat piece

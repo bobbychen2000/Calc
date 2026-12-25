@@ -359,13 +359,15 @@ export function convertGLB(buf, opts = {}) {
   // ---- origin: main-gear ground contact (gear-down rest pose), measured from the wheels
   const gearParts = parts.map((p, i) => i).filter(i => parts[i].pivotRaw && parts[i].pivotRaw.kind === 'gear');
   const subtreeOf = (pi) => { const s = new Set([pi]); let grow = true; while (grow) { grow = false; parts.forEach((p, i) => { if (!s.has(i) && s.has(p.parent)) { s.add(i); grow = true; } }); } return s; };
+  // the middle of their extents, not their mean: two tyres of one leg may keep different numbers of corners after the simplification (the track came out up to 11 mm wrong)
+  const middle = (pts, y) => { const at = (k) => { let a = Infinity, b = -Infinity; for (const p of pts) { a = Math.min(a, p[k]); b = Math.max(b, p[k]); } return (a + b) / 2; }; return [at(0), y, at(2)]; };
   const lowest = (set, tyreOnly) => {   // lowest vertices of the parts in `set` (tyre materials preferred) -> contact point
     let minY = Infinity; const pts = [];
     const air = (pr) => pr.part >= 0 && parts[pr.part].extras.show === 'air';   // (OD5: the round tyres of the flying aircraft)
     for (const pr of prims) { if (!set.has(pr.part) || air(pr) || (tyreOnly && pr.mat.cls !== 'tyre')) continue; for (let i = 0; i < pr.nv; i++) if (pr.pos[i * 3 + 1] < minY) minY = pr.pos[i * 3 + 1]; }
     if (!isFinite(minY)) return null;
     for (const pr of prims) { if (!set.has(pr.part) || air(pr) || (tyreOnly && pr.mat.cls !== 'tyre')) continue; for (let i = 0; i < pr.nv; i++) if (pr.pos[i * 3 + 1] < minY + 0.004) pts.push([pr.pos[i * 3], pr.pos[i * 3 + 1], pr.pos[i * 3 + 2]]); }
-    const c = [0, 0, 0]; for (const p of pts) for (let k = 0; k < 3; k++) c[k] += p[k] / pts.length; c[1] = minY; return c;
+    return middle(pts, minY);
   };
   let contactsGl = null;
   if (gearParts.length) {
@@ -380,7 +382,7 @@ export function convertGLB(buf, opts = {}) {
     const skip = (pr) => pr.mat.cls !== 'tyre' || (pr.part >= 0 && parts[pr.part].extras.show === 'air'), at = (s, x) => (s ? s * x > 0.3 : Math.abs(x) < 0.3);   // (not the round tyres of the flying aircraft; s = 0: the nose or tail wheel)
     const side = (s) => { let minY = Infinity, pts = []; for (const pr of prims) { if (skip(pr)) continue; for (let i = 0; i < pr.nv; i++) { const x = pr.pos[i * 3]; if (at(s, x) && pr.pos[i * 3 + 1] < minY) minY = pr.pos[i * 3 + 1]; } }
       for (const pr of prims) { if (skip(pr)) continue; for (let i = 0; i < pr.nv; i++) { const x = pr.pos[i * 3]; if (at(s, x) && pr.pos[i * 3 + 1] < minY + 0.004) pts.push([x, pr.pos[i * 3 + 1], pr.pos[i * 3 + 2]]); } }
-      if (!pts.length) return null; const c = [0, 0, 0]; for (const p of pts) for (let k = 0; k < 3; k++) c[k] += p[k] / pts.length; c[1] = minY; return c; };
+      return pts.length ? middle(pts, minY) : null; };
     const l = side(-1), r = side(1); if (l && r) contactsGl = { mainL: l, mainR: r, nose: side(0), ids: {} };
   }
   const originGl = opts.originGl || (contactsGl ? [(contactsGl.mainL[0] + contactsGl.mainR[0]) / 2, (contactsGl.mainL[1] + contactsGl.mainR[1]) / 2, (contactsGl.mainL[2] + contactsGl.mainR[2]) / 2] : null);

@@ -27,7 +27,7 @@
  "c152_meta.json": {
   "url": null,
   "source": "written with c152.glb",
-  "sha256": "737b5e4edeaf683816d2bb4fe46d16f97ace14f305a913546f4ba059e9c85df7",
+  "sha256": "f2e7f657a1c9c31857d3f7454bccdd6535de741ee53d40586eb81e64fbeba208",
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  },
@@ -43,7 +43,7 @@
  "c172_meta.json": {
   "url": null,
   "source": "written with c172.glb",
-  "sha256": "94127eaadc8c96560101570ea2b9abac464de2df4a1804646841917227727cbc",
+  "sha256": "2da3748ddd2fbfc26f7f4259f421bc62f51c1fc6add9a77037f21dfdf514dd6d",
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  },
@@ -63,6 +63,22 @@
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  },
+ "e55p.glb": {
+  "url": null,
+  "source": "tools/models/fleet/build.py e55p (sources tree sha256 9aa181e34308c032b4047bd6c9ddcef346ac46b2c87177a05093836eaa2a0730), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in e55p_meta.json _provenance",
+  "sha256": "abda7880cfe267e63bab254d00cb68da1b490537403e2aa39bf5c7f2cb911a6f",
+  "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
+  "facts": "hwd3d/tools/models/fleet/types/e55p/FACTS.md",
+  "rebuild": "cd hwd3d && python3 -B tools/models/fleet/build.py e55p && node tools/models/fleet/pack/fleet_pack.mjs e55p",
+  "note": "Embraer Phenom 300: exterior model with four levels and a shadow level, lamp tables, no registration, logo or lettering (D1); dimensions with their sources in tools/models/fleet/types/e55p/FACTS.md"
+ },
+ "e55p_meta.json": {
+  "url": null,
+  "source": "written with e55p.glb",
+  "sha256": "83a99f61ac287ee568ca316355c17d6c3d566e46d515153b913e90260bfbdb5c",
+  "licence": "own work (this repository)",
+  "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
+ },
  "p28a.glb": {
   "url": null,
   "source": "tools/models/fleet/build.py p28a (sources tree sha256 7a99d272b4c5628fd65a450e51ea49ab2bf2fa594ff21b73ea1af92738c48ba9), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in p28a_meta.json _provenance",
@@ -75,7 +91,7 @@
  "p28a_meta.json": {
   "url": null,
   "source": "written with p28a.glb",
-  "sha256": "d2ed8f07fcc7d806103e8bf899d9229ed27e8bc3ffa3e688e89790b540c726b3",
+  "sha256": "5261fe84152d9cb316ac0beb0061fb962200895b0681345639ded41a895d7ca4",
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  },
@@ -107,7 +123,7 @@
  "sr22_meta.json": {
   "url": null,
   "source": "written with sr22.glb",
-  "sha256": "7ba227e76eaee25e80a95e9af876969c0bfc4988a6da6e7578658553412c7c1d",
+  "sha256": "2e5e7df2ce74854c0b79a826ccae8e11e4a50cb11da0dcc7ff05b9c6353c889a",
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  }
