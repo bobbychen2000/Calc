@@ -434,15 +434,17 @@ def make_wing(P, ctx, b):
     even_light(W, 0.9, 2.10)
     W.patch = hollow(W.patch)
     W.flap = W.fowler_flap(*q.flap, x_lo=tuple(q.flap_lo), x_lip=tuple(q.flap_lip), max=q.flap_max, settings=q.flap_set, travel=(float(q.travel), 0.0), gap=float(q.gap), aft_first=2.0, nose=float(q.flap_nose), tracks=[dict(y=float(y), t=0.012) for y in q.tracks])
-    ail = W.plain(*q.y_aileron, float(q.xh_aileron), "aileron", q.aileron_range, gap=float(q.gap))
+    e0, e1, e2 = (float(v) for v in q.flap_ends)
+    ail = W.plain(*q.y_aileron, float(q.xh_aileron), "aileron", q.aileron_range, gap=(e2, float(q.gap)))
     y0, y1, xt = q.aileron_tab
     W.tab(ail, y0, y1, xt, gearing=0.0, range=q.aileron_tab_range)
     lid, = W.spoiler(*q.spoiler, open=q.spoiler_open)
-    slot, rec = W._cove_curve, W._record(W.flap)
+    slot, rec, deep = W._cove_curve, W._record(W.flap), wing.SPOILER_PAN
     # room at the two ends of the flap.  Its hinge is swept: going down it swings outboard, by 25 mm where it stands beside the aileron.  Wing takes half of the way of its rear corner back and leaves room for the
-    # other half at both ends (86 and 98 mm of daylight with the flap up); but that corner has long left the wing by then.  Here the track carries it `flap_slide` sideways, in step with its angle
-    (e0, e1), g, t = (float(v) for v in q.flap_ends), float(q.gap), W.flap.pivot["travel"]
-    W.flap.pivot["travel"], rec["slip"] = (t[0], float(q.flap_slide), t[2]), (e0 - g, e1 - 2 * g)
+    # other half at both ends (86 and 98 mm of daylight with the flap up); but that corner has long left the wing by then.  Here the track carries it `flap_slide` sideways, in step with its angle.
+    # flap_ends = air at its inner end, between it and the aileron, between the aileron and the wing ahead of it
+    g, t = float(q.gap), W.flap.pivot["travel"]
+    W.flap.pivot["travel"], rec["slip"] = (t[0], float(q.flap_slide), t[2]), (e0 - g, e1 - e2 - g)
 
     def cove(m):
         """The skin between the recess under the spoilers and the bay of the flap up to 3.5 mm thicker, the lip behind it a wedge: they were double sheets 1.3 and 0.8 mm thick, whose two sides level L1 may
@@ -462,7 +464,9 @@ def make_wing(P, ctx, b):
             return lips if m["type"] == "plain" else f
 
         def g(sec):
+            own, wing.SPOILER_PAN = wing.SPOILER_PAN, deep                                         # the bay stays where Wing lays it under a recess of 9 mm, the recess itself is shallower (below)
             c, s, (y0, y1, x0, x1) = np.array(f(sec)), W._s_of(sec), (float(v) for v in q.spoiler)
+            wing.SPOILER_PAN = own
             more = np.interp(s, (2.5, 5.0, 7.0, 7.6), (0.0035, 0.0030, 0.0010, 0.0004))               # (farther out the flap's nose passes closer)
             over = (np.arange(len(c)) > int(np.argmin(c[:, 0]))) & (c[:, 0] > x0 - 0.010 / sec.chord) & (c[:, 0] < x1 + 0.006 / sec.chord)
             if y0 - 0.03 < s < y1 + 0.03:
@@ -511,7 +515,11 @@ def make_wing(P, ctx, b):
     for x, y, k in P.details.wing_louvre:                                                                # two groups of slots behind the leg's door
         p, nn = W.on_skin(float(x), float(y), upper=False)
         W.generators.take(details.louvre(p, nn, n_slots=int(k), size=(0.075, 0.018), pitch=0.036))
-    parts = W.build(step=0.50, around=73)
+    wing.SPOILER_PAN = 0.0068                                                                    # the recess under the spoilers 2 mm shallower: its floor and the bay of the flap below it were a double sheet that
+    try:                                                                                         # levels L0 and L1 moved through each other in single places
+        parts = W.build(step=0.50, around=73)
+    finally:
+        wing.SPOILER_PAN = deep
     for m, _ in next(p for p in parts if p.id == "details_tracks_R").meshes:                     # the track plates stay clear of the recess under the spoilers
         P_, _n = W.on_skin(m.V[:, 0], m.V[:, 1])
         m.V[:, 2] = np.minimum(m.V[:, 2], P_[:, 2] - 0.030)
@@ -522,7 +530,22 @@ def make_wing(P, ctx, b):
     W.flap.meshes[:] = [(Mesh(m.V + [0.002, 0.0, -0.0026], m.F, m.N), mt) for m, mt in W.flap.meshes]          # some air between its nose and the shroud's lip: a flap of 6 m lies closer than L0 is exact
     J.ease(W.flap)
     parts = J.fixed_tab(parts, "aileron_tab_R", "aileron_R")
+    dark_ends(right, (float(q.flap[0]), float(q.flap[1])))
+    dark_ends(next(p for p in parts if p.id == "aileron_R"), (float(q.y_aileron[0]) + e2,))
     return W, both([q for p in parts for q in (J.fine(p, 0.170, ("gloss_black",)) if p.id == "wing_R" else [p])])
+
+
+def dark_ends(part, spans, material="seal"):
+    """The upright walls of a part at the butt lines `spans`, beside the ends of the flap, dark: in the sun they stood in its joints as white lines."""
+    for m, mt in list(part.meshes):
+        if mt != "livery_plan":
+            continue
+        k = np.zeros(m.nf, bool)
+        for y in spans:
+            k |= (np.abs(m.V[m.F][..., 1] - y) < 2e-4).all(1)
+        if k.any():
+            part.add(Mesh(m.V, m.F[k], m.N, m.UV), material)
+            m.F = m.F[~k]
 
 
 def tank_panels(W, spec):
