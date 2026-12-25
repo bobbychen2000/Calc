@@ -45,7 +45,7 @@ Numbers a builder reads are in `params.py`, their evidence row by row in `facts.
 | Entrance door, windows | "MAIN ENTRANCE DOOR 36” X 62”", "WINDOWS (12) 19” X 26”", A1 p. C-20H.4 | obs; the windows are wider than high |
 | Colour band round door and exits | "2-inch colored band outlining the exit", R1; grey on P1 | obs |
 | Fuselage | round, 2.388 m | inf, from N2 and H1; agrees with P1 |
-| Stance | 0.9 deg nose-down, keel of the cabin 1.58 m over the ground at the main wheels | inf: puts the fin's top at the printed height and the crown at the height P2 shows. (The first version had 1.56 deg from H1, a drawing of the longer GV) |
+| Stance | 0.9 deg nose-down, keel of the cabin 1.58 m over the ground at the main wheels | inf: puts the fin's top at the printed height. The crown then stands 3.82 m over the ground just behind the windshield (station 4 m), 3.90 m in the middle of the cabin and 3.96 m over the main wheels. The front view of a parked G-III (P2) shows the crown at the first of these places, at 3.82 to 3.86 m: its scale comes from the printed width over the main tyres together with the breadth of the cabin (3.82) or with the printed height (3.86). (The first version had 1.56 deg from H1, a drawing of the longer GV) |
 
 ## 3. How the shape was found
 
@@ -77,7 +77,7 @@ Checks that did not go into the fit: the oval panels of the wing lie at 0.40 of 
 | Spoilers | "Ground spoiler Up 55 (+4, -3) (all spoilers)", T1 p. 47; three panels a side (printed for the GIV-X) | obs |
 | Tailplane | "Leading edge down: -1 (+1/4, -1/4) to -4.6 (+1/4, -1/4)", T1 p. 47, moving with the flaps | obs; drawn at -2 deg, left still |
 | Vortex generators | "There are 31 VGs on the standard GIII wing", N3; one row on the outer half of each wing, P1 | row: obs; the 31 are drawn on each side at the places P1 shows [inf] |
-| Underside of the wing | no fairings over the flap tracks; one row of oval access panels; four small fins under the leading edge on each side; a dark line about 2 cm wide ahead of the flap, P1 | obs; places inf. The drawn gap ahead of the shut flap is 18 to 20 mm wide |
+| Underside of the wing | no fairings over the flap tracks; one row of oval access panels; four small fins under the leading edge on each side; a dark line about 2 cm wide ahead of the flap, P1 | obs; places inf. The drawn gap ahead of the shut flap is 18 to 20 mm wide, those at its two ends 24 mm (P1 shows hairlines of about 2 to 3 cm there) |
 | Leading edges of wing, winglet, fin and tailplane | bare metal; on the wing from the body to the winglet, with the windows of the landing lamp and of the tip lamps inside it | obs (seen, C1, P1 and P2) |
 | Wing root | the underside runs on flat from one wing to the other, 0.31 m under the cabin's keel line 1.1 m from the middle and 0.4 m at the middle; beside the body the trailing edge turns aft in a hollow curve of about half a metre | inf, measured on P1 and P3 |
 | Slats, chevrons on the nozzles | none on P1 | obs |
@@ -99,7 +99,7 @@ Checks that did not go into the fit: the oval panels of the wing lie at 0.40 of 
 - Nose: two pitot tubes ahead of the windshield, a standby one, an angle-of-attack vane and a static plate a side, two ice detectors; square outflow valve and round grille to starboard [obs in kind, C1; places inf].
 - Two wipers at the foot of the windshield, which stands in a riveted frame of bare metal [obs, P1].
 - Two long intakes for cooling air at the foot of the fin, a low ridge from the cabin's crown into the dorsal fin [obs, P1].
-- The rudder's lower edge follows the tail cone about 4 cm above it, with a short steeper piece at its front end [obs, P1; the width of the gap inf].
+- The rudder keeps its flat section down to its lower edge. The front 13 cm of that edge are square to the hinge and lie 1 cm over the fixed skin of the fin, which runs on behind its lip below them; from there it runs straight to the trailing edge, 9 cm over the crown of the tail cone in front and 2 cm at the rear [obs in kind and place, P1, both pictures; the width of the front gap inf].
 - Tail cone: exhaust of the auxiliary power unit, oval outlets, louvres [obs in kind, C1; places inf].
 - The far levels (L2, L3) have opaque panes: `glass_far`, a near-black of 2 to 3 % reflectance with the shine of glass. The value was set by comparing the drawn model on both sides of the change of levels, not from a source [inf].
 
@@ -109,13 +109,13 @@ The finished model was projected through the two solved cameras of P1 and its ed
 
 | item | deviation |
 |---|---|
-| Outline of the body | nose to wing: within one pixel on both pictures. Behind the wing both edges of the underside lie within 3 cm of the outline on the picture from below. Tail lens, fin, dorsal ridge, rudder, bullet: within one pixel, single places two |
+| Outline of the body | nose to wing: within one pixel on both pictures. Behind the wing both edges of the underside lie within 3 cm of the outline on the picture from below. Tail lens, fin, dorsal ridge, bullet: within one pixel, single places two; rudder with its hinge line and its lower edge: within one pixel |
 | Underside | floor of the fairing and keel at seventeen places: fourteen within 2 cm, two 3 cm too low, the one at the tail cone 5 cm too high; lower skin of the wing at fifteen places within 3 cm, ten of them within 1 cm; upper skin at the three places known 2 to 5 cm too high |
 | Entrance door | outline within one pixel on the picture from the left, up to one and a half (3 cm) on the one from below; its width there is the printed 36 in |
 | Side windows of the flight deck | within one pixel on the picture from the left; on the one from below the lower edge is up to three pixels (6 cm) too high. Its height is right: the rays of both pictures meet at it. The wall of the real aircraft is flat there and lies about 7 cm farther in than the drawn round section [inf] |
 | Cabin windows, frame of the windshield | within one pixel |
 | Engine cowls with lip, joint, bare rear end, linkage housing and heat shield | within one pixel, but the lower edge of the bare rear end: it runs up toward its end and the model's stays straight, up to 0.1 m too low there |
-| Wing, flap, aileron, wheel doors | within two pixels as far as half span; farther out the model lies 0.1 to 0.4 m lower: the wing in the pictures is bent up by the load of flight, the model has the shape for the ground. The inner end of the flap is cut along the line of flight; the real one runs slanting and its rear corner lies 0.2 m farther out |
+| Wing, flap, aileron, wheel doors | within two pixels as far as half span; farther out the model lies 0.1 to 0.4 m lower: the wing in the pictures is bent up by the load of flight, the model has the shape for the ground. The inner end of the flap is cut along the line of flight; the real one runs slanting and its rear corner lies 0.2 m farther out. On its way down the flap slides 11 mm toward the body in step with its angle: its swept hinge swings its outer end toward the aileron, and so the gaps at both ends can be as narrow as they are [inf] |
 | Tailplane | its tips 0.1 m lower, for the same reason |
 | Quarter chord sweep | 26.6 deg against the printed 27 |
 | Length, span, height of the built model | -33 mm (tolerance 46), -11 mm, +29 mm (without antennas, beacon and static wicks) |

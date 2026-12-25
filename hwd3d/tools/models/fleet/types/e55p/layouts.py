@@ -5,7 +5,7 @@ from lib.livery import Curve, Layer, Layout, Zone
 
 side = lambda *p, smooth=True: Curve.line(p, smooth)
 plan = lambda *p: Curve.line(p, False)
-TIP = plan((8.0, 7.46), (11.6, 7.46), (11.61, 9.0), (20.0, 9.0))                # from the end of the aileron and of the bare metal on
+TIP = plan((8.0, 7.495), (11.6, 7.495), (11.61, 9.0), (20.0, 9.0))                # from the end of the aileron and of the bare metal on
 
 LAYOUTS = {
     "waterline": Layout(

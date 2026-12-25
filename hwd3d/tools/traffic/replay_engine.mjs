@@ -135,7 +135,9 @@ const PL = { teleports: 0, teleports_hwd: 0, teleports_engine: 0, teleports_sign
   // round 7 iteration 3: see r7i3Frame
   doubleback_episodes: 0, doubleback_reported: 0, stop_surge_episodes: 0, r7Log: [],
   // round 8: see r8Frame
-  label_wrong_end_episodes: 0, label_downwind_final_episodes: 0, label_leg_direction_episodes: 0, label_parallel_episodes: 0, side_slip_episodes: 0, tail_low_frames: 0, model_frame_missing: 0, r8Log: [] };
+  label_wrong_end_episodes: 0, label_downwind_final_episodes: 0, label_leg_direction_episodes: 0, label_parallel_episodes: 0, side_slip_episodes: 0, tail_low_frames: 0, model_frame_missing: 0, r8Log: [],
+  // round 9: see r9All / r9Frame
+  parked_driven_through: 0, parked_driven_through_reported: 0, line_swing_frames: 0, line_low_bank_max: 0, line_low_pairs: 0, label_arriving_climb_frames: 0, label_base_away_frames: 0, label_flight_on_ground_frames: 0, heli_overrun_episodes: 0, r9Log: [] };
 // runway rectangle test (site.runways axes; m = extra half-width) - the pavement a take-off / landing roll uses
 const onRwy = (x, z, m = 3) => (site.runways || []).some(r => { const px = x - r.origin[0], pz = z - r.origin[1], al = px * r.dir[0] + pz * r.dir[1], ac = px * r.right[0] + pz * r.right[1]; return al >= 0 && al <= r.length && Math.abs(ac) <= r.halfWidth + m; });
 const newLog = (...a) => { if (PL.newLog.length < 400) PL.newLog.push(a); };
@@ -344,6 +346,7 @@ function extraFrame(now) {
     if (fw) r5i2Frame(tr, D, td, t, s1, agl, kt, lab);
     if (fw) r5i3Frame(tr, D, td, t, s1, agl, kt, lab);
     r6Frame(tr, D, td, t, s1, agl, kt, lab, fw);
+    r9Frame(tr, D, td, t, s1, agl, lab, fw);
     if (fw) r6i2Frame(tr, D, td, t, agl, lab);
     if (fw) { r7Frame(tr, D, td, t, lab); r7i2Frame(tr, D, td, t, lab, (tr.phaseInfo && tr.phaseInfo.label) || ''); r7i3Frame(tr, D, td, t, lab); r8Frame(tr, D, td, t, agl, lab); }
     // (round 7 iteration 2, Q9) a helicopter above 100 ft and 40 kt labelled hovering or hover-taxiing
@@ -982,6 +985,51 @@ function r8Frame(tr, D, td, t, agl, lab) {
     if (!P.s.n && td - P.s.t0 >= 399) { P.s.n = true; PL.side_slip_episodes++; r8Log('side_slip', t, lab, Math.round(P.s.mx), +P.s.kn.toFixed(1), tr._tgtMode || ''); } }
   const W = TAIL_OF(tr.dims); if (W) { const lim = Math.atan2(W.h + Math.max(0, D.y - site.groundY(D.x, D.z)), W.d); PL.tail_checked = (PL.tail_checked || 0) + 1; if ((D.pitch || 0) > lim + 1e-6) { PL.tail_low_frames++; if (!P.tl || td - P.tl > 1000) { P.tl = td; r8Log('tail_low', t, lab, +((D.pitch || 0) * 180 / Math.PI).toFixed(1), +(lim * 180 / Math.PI).toFixed(1)); } } }
 }
+// ---- round 9 (docs/phase2_run.md section 20), 10-Hz frames; every frame-to-frame figure comes from the drawn positions, not from the engine's own speeds:
+//   parked_driven_through           T-173: an aircraft drawn standing (>= 5 s on one place, alpha > 0.5, outside of hangars) fades or vanishes from it, and another drawn aircraft drives through that place
+//                                   within 30 s before it is drawn there again. Counted once a case. Where a report of the one that drives lies in the place, or its two reports there are <= 10 s apart (its
+//                                   way is then reported, not chosen), the reports themselves say that the standing one has left unheard: INFO parked_driven_through_reported
+//   line_swing_frames               T-174: airborne between two reports more than 8 s apart (a recorder hole: closer reports are followed as they come) that both lie below 500 ft on one runway's line (<= 60 m beside its centreline, moving within 20 deg of its
+//                                   direction, the later one farther along), on a fix-to-fix path (aa:*): a drawn bank of more than LINE_BANK deg - what a plan may bank close to the ground -, or a place
+//                                   more than LINE_OFF m farther beside the line than both reports. Such a line needs no turn
+//   label_arriving_climb_frames     T-175: 'Arriving' on a fixed-wing body whose height has grown by more than 500 ft/min in each of the last 4 seconds
+//   label_base_away_frames          T-175: 'Base' on a fixed-wing body that has moved away from the line of the runway it names by more than 10 m/s in each of the last 3 seconds
+//   label_flight_on_ground_frames   T-175: the label of a flight on a fixed-wing body on the ground, at any speed (label_air_on_ground sees only > 5 kt)
+//   heli_overrun_episodes           T-176: a helicopter on the ground whose resting target is left behind: the drawn place moves more than 3 m farther from it than it has been
+// (4 and 3 s: the engine lets a label stand for 3 and 1.5 s before it calls it wrong, so that it does not flicker at every gust; what lasts a second longer is a fault) [inf: every limit]
+const LINE_BANK = 15, LINE_OFF = 40, R9 = new Map(), STAND = new Map(), LEFT = [];
+const r9Log = (...a) => { if (PL.r9Log.length < 300) PL.r9Log.push(a); };
+const inPlace = (T, x, z, hdg, S) => Math.hypot(x - S.x, z - S.z) < 60 && overlaps(bodyOf(T, x, z, hdg), bodyOf(S.T, S.x, S.z, S.hdg), 0);
+const climbing = (ys, fpm) => ys.length > 1 && ys.every((y, i) => !i || y - ys[i - 1] > fpm * 0.3048 / 60);   // heights one second apart
+const leaving = (acs, v) => acs.length > 1 && acs.every((a, i) => !i || (Math.abs(a) - Math.abs(acs[i - 1]) > v && a * acs[i - 1] > 0));   // distances beside a runway's line one second apart
+const linePair = (a, b) => (site.runways || []).find(r => { const [la, ca] = axOf(r, a.x, a.z), [lb, cb] = axOf(r, b.x, b.z), sg = Math.sign(lb - la) || 1, h = hdgOf(r, sg), dir = (f) => Math.atan2(f.vx, -f.vz) * 180 / Math.PI;
+  return Math.abs(ca) <= 60 && Math.abs(cb) <= 60 && Math.abs(lb - la) > 50 && angDiff(dir(a), h) <= 20 && angDiff(dir(b), h) <= 20 && Math.max(aglOf(a), aglOf(b)) < 500; });
+// every track every frame: who stands, who has faded from his place, who drives through it
+function r9All(now) {
+  const td = traffic.displayTime(now), t = Math.round(td / 1000 - pack.from), drawn = (tr) => !!tr && tr.disp.valid && tr.inView && !tr.hidden && tr.dims && !tr.vehicle && tr.disp.alpha > 0.5;
+  for (const [k, S] of STAND) { const tr = traffic.tracks.get(k); if (drawn(tr)) continue; STAND.delete(k);
+    if (td - S.t0 >= 5000 && !(tr && (tr.inHangarRest || (tr.park && tr.park.inside)))) LEFT.push({ ...S, k, t: td }); }
+  for (const tr of traffic.tracks.values()) { if (!drawn(tr)) continue; const D = tr.disp, S = STAND.get(tr.key);
+    if (!D.ground || D.gs > 0.3 || tr.inHangarRest) { STAND.delete(tr.key); continue; }
+    if (!S || Math.hypot(D.x - S.x, D.z - S.z) > 1) STAND.set(tr.key, { x: D.x, z: D.z, hdg: D.hdg, T: tr.dims, t0: td, lab: tr.info.icao || '?' }); else S.hdg = D.hdg; }
+  for (let i = LEFT.length - 1; i >= 0; i--) { const S = LEFT[i], own = traffic.tracks.get(S.k); if (td - S.t > 30000 || drawn(own)) { LEFT.splice(i, 1); continue; }
+    for (const tr of traffic.tracks.values()) { const D = tr.disp; if (tr.key === S.k || !drawn(tr) || !D.ground || D.gs < 0.3 || !inPlace(tr.dims, D.x, D.z, D.hdg, S)) continue;
+      const Rp = repAt(tr, td), rep = (Rp && Rp.gap <= 10000) || tr.fx.some(f => f.ground && Math.abs(f.t - td) < 120000 && inPlace(tr.dims, f.x, f.z, D.hdg, S)); PL[rep ? 'parked_driven_through_reported' : 'parked_driven_through']++; r9Log(rep ? 'parked_driven_through_reported' : 'parked_driven_through', t, S.lab, tr.info.icao || '?', tr._tgtMode || '', +((td - S.t) / 1000).toFixed(1)); LEFT.splice(i, 1); break; } }
+}
+function r9Frame(tr, D, td, t, s1, agl, lab, fw) {
+  let P = R9.get(tr.key); if (!P || td - P.t > 250) R9.set(tr.key, P = { H: [] }); P.t = td; const H = P.H; H.push([td, D.x, D.y, D.z, !!D.ground]); while (H.length && H[0][0] < td - 4100) H.shift();
+  const at = (s) => { for (let k = H.length - 1; k >= 0; k--) if (H[k][0] <= td - s * 1000 + 1) return td - H[k][0] < s * 1000 + 150 ? H[k] : null; return null; };
+  const note = (k, ...a) => { PL[k]++; if (!P[k] || td - P[k] > 1000) r9Log(k, t, lab, ...a); P[k] = td; };
+  if (!fw) { const g = D.ground && tr._raw && (tr._tgtV || 0) < 0.05 && !tr._tgtAir && D.alpha > 0.5; if (!g) { P.o = null; return; } const d = Math.hypot(D.x - tr._raw[0], D.z - tr._raw[1]);
+    if (!P.o || Math.hypot(P.o.x - tr._raw[0], P.o.z - tr._raw[1]) > 1) P.o = { x: tr._raw[0], z: tr._raw[1], lo: d, n: false }; P.o.lo = Math.min(P.o.lo, d); if (d > P.o.lo + 3 && !P.o.n) { P.o.n = true; PL.heli_overrun_episodes++; r9Log('heli_overrun', t, lab, +d.toFixed(1)); } return; }
+  if (!(D.alpha > 0.5)) return; const text = phaseLabel(tr, td);
+  if (D.ground) { if ((PHASES[tr.phase] || {}).airborne) note('label_flight_on_ground_frames', text, +(D.gs / KN).toFixed(1)); return; }
+  if (/^aa:/.test(tr._tgtMode || '') && agl < 500) { const R = repAt(tr, td); if (R && R.a !== R.b && !R.a.ground && !R.b.ground && R.gap > 8000) { if (P.pa !== R.a.t) { P.pa = R.a.t; P.on = linePair(R.a, R.b); if (P.on) { PL.line_low_pairs++; P.ac = Math.max(...[R.a, R.b].map(f => Math.abs(axOf(P.on, f.x, f.z)[1]))); } }
+    if (P.on) { const b = Math.abs(D.roll || 0) * 180 / Math.PI, off = Math.abs(axOf(P.on, D.x, D.z)[1]) - P.ac; PL.line_low_bank_max = Math.max(PL.line_low_bank_max, +b.toFixed(1)); if (b > LINE_BANK || off > LINE_OFF) note('line_swing_frames', Math.round(b), Math.round(off), Math.round(agl), tr._tgtMode); } } }
+  if (/^Arriving/.test(text)) { const q = [4, 3, 2, 1, 0].map(at); if (q.every(e => e && !e[4]) && climbing(q.map(e => e[2]), 500)) note('label_arriving_climb_frames', Math.round(agl)); }
+  const E = /^Base/.test(text) && tr.phaseInfo && tr.phaseInfo.rwy ? rwyEnd(tr.phaseInfo.rwy) : null;
+  if (E) { const q = [3, 2, 1, 0].map(at); if (q.every(e => e && !e[4]) && leaving(q.map(e => axOf(E.r, e[1], e[3])[1]), 10)) note('label_base_away_frames', text, Math.round(agl)); }
+}
 function r8End() { const seen = new Set(); for (const tr of EVER.values()) { const T = tr.dims; if (!T || !REG || !REG.hasModel || !REG.hasModel(T.type) || seen.has(T.type)) continue; seen.add(T.type); if (T.frameSrc !== 'model') { PL.model_frame_missing++; r8Log('model_frame_missing', 0, T.type); } } PL.model_types = seen.size; }
 const R43 = new Map();
 const r43Log = (...a) => { if (PL.r4i3Log.length < 900) PL.r4i3Log.push(a); };
@@ -1071,7 +1119,7 @@ for (let t = tStart; t <= tEnd; t += DT) {
   const a = performance.now();
   traffic.update(t * 1000, DT); physics.resolve(traffic, DT); lastNowMs = t * 1000;
   M.updMs.push(performance.now() - a);
-  sampleFrame(t * 1000); extraFrame(t * 1000); r4i3All(t * 1000);
+  sampleFrame(t * 1000); extraFrame(t * 1000); r4i3All(t * 1000); r9All(t * 1000);
 }
 iter3End(); r8End();
 r4End(lastNowMs);
@@ -1147,7 +1195,10 @@ const CHECKS = { teleports_engine: [PL.teleports_engine, 0], teleports_signal_hw
   doubleback_episodes: [PL.doubleback_episodes, 0], stop_surge_episodes: [PL.stop_surge_episodes, 0],
   // round 8 (r8Frame)
   label_wrong_end_episodes: [PL.label_wrong_end_episodes, 0], label_downwind_final_episodes: [PL.label_downwind_final_episodes, 0], label_leg_direction_episodes: [PL.label_leg_direction_episodes, 0], label_parallel_episodes: [PL.label_parallel_episodes, 0],
-  side_slip_episodes: [PL.side_slip_episodes, 0], tail_low_frames: [PL.tail_low_frames, 0], model_frame_missing: [PL.model_frame_missing, 0] };
+  side_slip_episodes: [PL.side_slip_episodes, 0], tail_low_frames: [PL.tail_low_frames, 0], model_frame_missing: [PL.model_frame_missing, 0],
+  // round 9 (r9All / r9Frame)
+  parked_driven_through: [PL.parked_driven_through, 0], line_swing_frames: [PL.line_swing_frames, 0], label_arriving_climb_frames: [PL.label_arriving_climb_frames, 0], label_base_away_frames: [PL.label_base_away_frames, 0],
+  label_flight_on_ground_frames: [PL.label_flight_on_ground_frames, 0], heli_overrun_episodes: [PL.heli_overrun_episodes, 0] };
 // (round 8) planted: the label rule fires on 'Downwind 28R' flown at 271 deg on a final, on 'Final 10L' and 'Low pass 28L' the wrong way, below 300 ft on the line; not on the same labels flown rightly
 { const F = labelFault, ok = F('Downwind 28R', 29, 900, false) === 'downwind' && F('Downwind 28R', 45, 200, true) === 'downwind' && F('Final 10L (provisional)', 180, 40, true) === 'end' && F('Low pass (touch-and-go or low approach) 28L', 92, 600, false) === 'end'
     && F('Downwind 28R', 175, 800, false) === null && F('Final 28R', 3, 40, true) === null && F('Base 28R', 90, 500, false) === null && F('Crosswind 28L', 88, 500, false) === null && F('Taxiing', 180, 0, true) === null
@@ -1156,6 +1207,11 @@ const CHECKS = { teleports_engine: [PL.teleports_engine, 0], teleports_signal_hw
   // and the tail limit: a tail 4.34 m behind the wheels and 0.63 m up allows 7.76 deg on the ground, more with the wheels up, and nothing is limited where no tail point is known
   const TL = TRAFFIC.tailLimit, okT = !TL || (Math.abs(TL({ tail: { d: 4.34, h: 0.63 } }) * 180 / Math.PI - 7.76) < 0.02 && TL({ tail: { d: 4.34, h: 0.63 } }, 1) > TL({ tail: { d: 4.34, h: 0.63 } }) && TL({ type: 'ZZZZ' }) === null);
   CHECKS.planted_round8 = [ok && okT ? 0 : 1, 0]; }
+// (round 9) planted: each rule fires on a planted fault and stays quiet on a sound case
+{ const S = { x: 0, z: 0, hdg: 90, T: { L: 8, span: 11, R: 0.6, xMain: 2.7, xNose: 1, track: 2.5 } }, r = site.runways[0], u = r.dir, n = r.right, P0 = (al, ac, v = [u[0] * 40, u[1] * 40], up = 60) => { const x = r.origin[0] + u[0] * al + n[0] * ac, z = r.origin[1] + u[1] * al + n[1] * ac; return { x, z, y: site.groundY(x, z) + up, vx: v[0], vz: v[1] }; };
+  const ok = inPlace(S.T, 3, 1, 0, S) && !inPlace(S.T, 0, 25, 90, S) && climbing([0, 3, 6, 9, 12], 500) && !climbing([0, 3, 6, 6.5, 9], 500) && leaving([100, 115, 130, 145], 10) && leaving([-100, -115, -130, -145], 10) && !leaving([100, 85, 70, 55], 10) && !leaving([-20, 5, 30, 55], 10)
+    && linePair(P0(-800, 5), P0(200, -20)) && !linePair(P0(-800, 5), P0(200, 200)) && !linePair(P0(-800, 5), P0(200, 5, [n[0] * 40, n[1] * 40])) && !linePair(P0(-800, 5, undefined, 250), P0(200, 5));
+  CHECKS.planted_round9 = [ok ? 0 : 1, 0]; }
 // (iteration 2, F4) planted cases: each gate below must FIRE on its planted input and must NOT fire on its planted
 // exception - a gate that cannot fire is dead code (ground_air_reappear read a field that was never stored)
 { const last = { t: 0, x: 0, y: 12, z: 0, gs: 0, ground: true, cls: 'single_hw' }, Dp = { x: -800, y: 45, z: -400, gs: 36, ground: false };

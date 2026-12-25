@@ -4,16 +4,19 @@ Source survey: USGS 3DEP lidar project CA_AlamedaCounty_2021_B21, work unit CA_A
 newer survey with points over the field (checked 2026-12-25: TNM product list and the EPT hierarchy of every CA project of
 usgs-lidar-public; CA_CaliforniaGaps_3_B23 of 2023 and CA_AlamedaCo_1/3_2021 have no point near the ARP).
 Horizontal: NAD83(2011) / California zone 3 (ftUS) = EPSG:6420. Vertical: NAVD88 height (ftUS) = EPSG:6360, GEOID18.
-Both are stated in the FGDC metadata of the tiles and in the USGS validation report of the work unit (2022-04-07).
+Both are stated in the FGDC metadata of the tiles and in the USGS validation report of the work unit (2022-04-07). The points are read
+from the EPT copy on S3 (the original LAZ host gives some 0.1 MB/s): its EPSG:3857 metres come from the NAD83(2011) latitudes and
+longitudes with a null datum shift. lidar_control.py proves that on one original tile, point by point.
 
 World frame: ltp-nad83-2011-hwd (tools/common/hwd_frame.py): x east, z south, y = NAVD 88 height, metres. The survey is in the same
 datum as the frame, so no shift is applied anywhere.
 
 Run every script with the interpreter of the local environment (numpy scipy shapely pillow laspy lazrs pyproj rasterio pyogrio):
   hwd3d/out/phase4/pyenv_heights/bin/python3 -I hwd3d/tools/world/heights/<script>.py
-Order: fetch_lidar.py, rasters.py, ground.py, buildings.py, objects.py, terrain.py, shore.py, checks.py, write_readme.py
+Order: fetch_lidar, lidar_control, rasters, ground, buildings, doors, objects, sun_naip, around, terrain, shore, checks, write_readme.
+The whole run takes about half an hour and 1 GB of disk; out/phase4/work_heights/ can be deleted afterwards.
 """
-import hashlib, json, os, sys, time, urllib.request
+import hashlib, json, math, os, sys, time, urllib.error, urllib.request
 import numpy as np
 
 HWD = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))   # hwd3d/
@@ -28,9 +31,9 @@ for _d in (OUT, WORK, DL):
     os.makedirs(_d, exist_ok=True)
 
 FTUS = 1200 / 3937                               # US survey foot in metres (EPSG:9003)
+EPT = 'https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/'      # the survey's points as Entwine point tiles
 LAZ = ('https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_AlamedaCounty_2021_B21/'
-       'CA_AlamedaCo_2_2021/LAZ/USGS_LPC_CA_AlamedaCounty_2021_B21_{}.laz')
-TILES = ['w6087n2067', 'w6090n2067', 'w6093n2067', 'w6087n2064', 'w6090n2064', 'w6093n2064']
+       'CA_AlamedaCo_2_2021/LAZ/USGS_LPC_CA_AlamedaCounty_2021_B21_w6090n2064.laz')       # one original tile: control of the datum handling
 # window of the point extract, world metres: site.rect of js/world/site.js (-890..900, -820..680) and at least 60 m around it
 WIN = (-960.0, -900.0, 980.0, 745.0)             # x0, z0, x1, z1
 CELL = 250.0                                     # size of a point cell (m)
@@ -84,6 +87,17 @@ def load_points(x0, z0, x1, z1):
     return {k: (np.concatenate(v) if v else np.zeros(0)) for k, v in R.items()}
 
 
+def tidy(o):
+    """src fields hold only obs or inf; whatever else was said goes into <field>_note. A mixed statement counts as inf."""
+    if isinstance(o, list): return [tidy(v) for v in o]
+    if not isinstance(o, dict): return o
+    r = {}
+    for k, v in o.items():
+        if (k == 'src' or k.endswith('_src')) and isinstance(v, str) and v not in ('obs', 'inf'): r[k] = 'inf' if v.startswith('inf') or ', inf ' in v or '; inf ' in v else 'obs'; r[k + '_note'] = v
+        else: r[k] = tidy(v)
+    return r
+
+
 def dump(path, obj, **kw):
     with open(path, 'w') as f:
-        json.dump(obj, f, **({'indent': 1} | kw)); f.write('\n')
+        json.dump(tidy(obj), f, **({'indent': 1} | kw)); f.write('\n')

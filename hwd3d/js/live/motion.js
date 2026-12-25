@@ -101,7 +101,7 @@ export function filletPath(pts, r, ok = null) {
 // (dubinsCSC, radius 1.5 r, else - as if 2.5 r longer - r) between a point of R up to 35 m before it and one up to 35 m after it - cost: length + 1.5 r per radian turned -
 // whose points all pass opt.ok (wheels on pavement, wings clear of buildings) and which turns by no more than maxTurn. A start at h0 with no end
 // heading may also run straight to the path's end (12 end directions tried). What finds no such path stays as it was (left counts them).
-//   opt: { r, rT (a tighter one, tried last | null), ok(x, z, tx, tz), h0, h1 (rad | null), tol0, tol1, maxTurn, keepEnd (m) } -> { R, n (replaced), left } | null (nothing to replace) [inf: all]
+//   opt: { r, rT (a tighter one, tried last | null), ok(x, z, tx, tz), h0, h1 (rad | null), tol0, tol1, maxTurn, keepEnd (m), only(x, z, tx, tz), lag (m) } -> { R, n (replaced), left } | null (nothing to replace) [inf: all]
 const DP_OFF = [0, 2, 4, 6, 9, 13, 18, 25, 35];
 export function drivePath(R0, opt) {
   const D2 = Math.PI / 180, r = opt.r, ok = opt.ok, tol0 = opt.tol0 ?? 8 * D2, tol1 = opt.tol1 ?? 12 * D2, maxTurn = opt.maxTurn ?? 250 * D2;
@@ -109,14 +109,19 @@ export function drivePath(R0, opt) {
   const hA = (s) => { const p = polyAt(R, clamp(s, 0, R.len)); return Math.atan2(p.ux, -p.uz); };
   const chord = (a, b) => { const p = polyAt(R, a), q = polyAt(R, b); return Math.atan2(q.x - p.x, -(q.z - p.z)); };
   const thr = Math.max(30 * D2, 3 / (1.25 * r) + 5 * D2), I = [];
-  for (let s = 0.5; s < L0 - 0.4; s += 0.5) if (Math.abs(wrapPi(hA(s + 1.5) - hA(s - 1.5))) > thr) { const Q = I[I.length - 1]; if (Q && s - Q.b <= 2 * r) Q.b = s; else I.push({ a: s, b: s }); }
-  if (opt.h0 != null && Math.abs(wrapPi(chord(0, Math.min(3, L0)) - opt.h0)) > tol0) { if (I.length && I[0].a <= 2 * r) { I[0].a = 0; I[0].start = true; } else I.unshift({ a: 0, b: 0, start: true }); }
-  if (opt.h1 != null && Math.abs(wrapPi(chord(Math.max(0, L0 - 3), L0) - opt.h1)) > tol1) { const Q = I[I.length - 1]; if (Q && L0 - Q.b <= 2 * r) { Q.b = L0; Q.end = true; } else I.push({ a: L0, b: L0, end: true }); }
+  // (round 9, T-180: opt.only(x, z, tx, tz) - a pass of its own for the stretches where that test fails, whatever their radius, instead of the tight ones: a rounded corner is tested for the main wheels
+  // only (filletPath), and the nose wheel of a long aircraft, far ahead of them, swung over the grass beside the taxi line. opt.lag: the heading of a body close behind its target is the mean of its last lag
+  // metres, so the test is asked for that direction too)
+  if (opt.only) { for (let s = 4; s < L0 - 4; s += 0.5) { const p = polyAt(R, s), g = chord(s - 1.5, s + 1.5), gl = opt.lag ? chord(Math.max(0, s - opt.lag), s) : g; if (opt.only(p.x, p.z, Math.sin(g), -Math.cos(g)) && (!opt.lag || opt.only(p.x, p.z, Math.sin(gl), -Math.cos(gl)))) continue; const Q = I[I.length - 1]; if (Q && s - Q.b <= 2 * r) Q.b = s; else I.push({ a: s, b: s }); } }
+  else for (let s = 0.5; s < L0 - 0.4; s += 0.5) if (Math.abs(wrapPi(hA(s + 1.5) - hA(s - 1.5))) > thr) { const Q = I[I.length - 1]; if (Q && s - Q.b <= 2 * r) Q.b = s; else I.push({ a: s, b: s }); }
+  if (!opt.only && opt.h0 != null && Math.abs(wrapPi(chord(0, Math.min(3, L0)) - opt.h0)) > tol0) { if (I.length && I[0].a <= 2 * r) { I[0].a = 0; I[0].start = true; } else I.unshift({ a: 0, b: 0, start: true }); }
+  if (!opt.only && opt.h1 != null && Math.abs(wrapPi(chord(Math.max(0, L0 - 3), L0) - opt.h1)) > tol1) { const Q = I[I.length - 1]; if (Q && L0 - Q.b <= 2 * r) { Q.b = L0; Q.end = true; } else I.push({ a: L0, b: L0, end: true }); }
   if (!I.length) return null;
   const sub = (a, b) => { const out = []; if (b - a < 1e-6) return out; const p = polyAt(R, a), q = polyAt(R, b); out.push([p.x, p.z]); for (let k = 0; k < R.cum.length; k++) if (R.cum[k] > a + 1e-6 && R.cum[k] < b - 1e-6) out.push(R.pts[k]); out.push([q.x, q.z]); return out; };
   // (the first and last 4 m may start / end beside the pavement's edge or a building, where the fix is: the centre only)
   const clear = (P, s0, len) => { let s = 0; for (let k = 1; k < P.length; k++) { const a = P[k - 1], b = P[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1e-6) continue; const tx = (b[0] - a[0]) / l, tz = (b[1] - a[1]) / l, n = Math.max(1, Math.ceil(l));
       for (let q = 1; q <= n; q++) { const x = a[0] + (b[0] - a[0]) * q / n, z = a[1] + (b[1] - a[1]) * q / n, sq = s0 + s + l * q / n; if (!ok(x, z, tx, tz) && !((sq < 4 || len - sq < 4) && ok(x, z, 0, 0, true))) return false; } s += l; } return true; };
+  const lagOk = (P, s0) => { const W = polyOf(sub(Math.max(0, s0 - opt.lag), s0).concat(P)), z0 = Math.min(s0, opt.lag); for (let s = z0 + 0.5; s < W.len; s += 1) { const p = polyAt(W, s), q = polyAt(W, Math.max(0, s - opt.lag)), l = Math.hypot(p.x - q.x, p.z - q.z) || 1; if (s0 - z0 + s > 4 && !opt.only(p.x, p.z, (p.x - q.x) / l, (p.z - q.z) / l)) return false; } return true; };
   const keep = opt.keepEnd || 0;   // (the last keepEnd m stay as they are: the straight of a line-up)
   if (keep > 0 && I[I.length - 1].b > L0 - keep) { I[I.length - 1].b = Math.max(I[I.length - 1].a, L0 - keep); }
   let hi = L0 - keep, n = 0, left = 0, tail = keep > 0 ? sub(L0 - keep, L0) : null;   // tail: the finished points from hi on (null: R itself)
@@ -124,13 +129,13 @@ export function drivePath(R0, opt) {
     const end1 = Q.end && opt.h1 != null, last = hi >= L0 - 1e-6;   // (keepEnd: never)
     for (const p of Q.start ? [0] : DP_OFF) { const sa = Q.a - p; if (sa < lo - 1e-6) break;
       const P0 = polyAt(R, sa), g0 = Q.start && opt.h0 != null && p === 0 ? opt.h0 : hA(sa - 0.01), d0 = [Math.sin(g0), -Math.cos(g0)], a = [P0.x, P0.z];
-      const add = (b, d1, sb) => { for (const rr of opt.rT ? [1.5 * r, r, opt.rT] : [1.5 * r, r]) { const K = dubinsCSC(a, d0, b, d1, rr, 0, true); if (!K || K.A0 + K.A1 > maxTurn) continue;
+      const add = (b, d1, sb) => { for (const rr of opt.rT ? [1.5 * r, r, opt.rT] : opt.only ? [1.5 * r, 1.2 * r, r] : [1.5 * r, r]) { const K = dubinsCSC(a, d0, b, d1, rr, 0, true); if (!K || K.A0 + K.A1 > maxTurn) continue;
           C.push({ sa, sb, a, d0, b, d1, rr, cost: sa + K.plen + (hi - sb) + 1.5 * r * (K.A0 + K.A1) + (rr < r ? 5 * r : rr === r ? 2.5 * r : 0) }); } };
       for (const q of end1 ? [0] : DP_OFF) { const sb = Q.b + q; if (sb > hi + 1e-6) break; if (sb - sa < 0.5) continue;
         const P1 = polyAt(R, sb), g1 = end1 ? opt.h1 : hA(sb + 0.01); add([P1.x, P1.z], [Math.sin(g1), -Math.cos(g1)], sb); }
       if (last && !end1 && hi - Q.b < 60) { const E = R.pts[R.pts.length - 1]; for (let k = 0; k < 12; k++) { const g = opt.h1 != null ? opt.h1 : k * Math.PI / 6; add(E, [Math.sin(g), -Math.cos(g)], hi); if (opt.h1 != null) break; } } }
     C.sort((x, y) => x.cost - y.cost);
-    let best = null; for (const c of C) { const K = dubinsCSC(c.a, c.d0, c.b, c.d1, c.rr); if (clear(K.pts, c.sa, c.sa + K.plen + (hi - c.sb) + (tail ? 1e3 : 0))) { best = { ...c, pts: K.pts }; break; } }
+    let best = null; for (const c of C) { const K = dubinsCSC(c.a, c.d0, c.b, c.d1, c.rr); if (clear(K.pts, c.sa, c.sa + K.plen + (hi - c.sb) + (tail ? 1e3 : 0)) && (!(opt.only && opt.lag) || lagOk(K.pts, c.sa))) { best = { ...c, pts: K.pts }; break; } }
     if (!best) { left++; continue; }
     tail = best.pts.concat(sub(best.sb, hi), tail || []); hi = best.sa; n++; }
   if (!n) return { R: R0, n, left };

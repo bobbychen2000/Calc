@@ -151,21 +151,21 @@ P = TypeParams(
                exit=D(sides((7.20, 1.640, 0.0), (EXIT_X + 0.265, 1.90, 90.0), (7.20, 2.300, 0.0), (EXIT_X - 0.265, 1.90, 90.0))), exit_r=P_(0.11), baggage=Q((0.890, 1.560, 0.200, 1.204, 0.075)),
                # dark marks on the hatch: middle, length, degrees nose-down to nose-up of its long side; a dot (middle, diameter)
                latch=Q([(1.051, 1.397, 0.084, 17.5), (1.364, 1.344, 0.088, 0.0), (1.160, 1.166, 0.078, -79.5)]), dot=Q((1.193, 1.268, 0.018)),
-               radome=Q((0.500, 4.0)), aft=D(sides((10.6, 1.080, 0.0), (10.95, 1.30, 90.0), (10.6, 1.560, 0.0), (10.20, 1.30, 90.0))), aft_r=P_(0.06)),
+               radome=Q((0.610, 4.0)), aft=D(sides((10.6, 1.080, 0.0), (10.95, 1.30, 90.0), (10.6, 1.560, 0.0), (10.20, 1.30, 90.0))), aft_r=P_(0.06)),
     wing=dict(
         sweep=SWEEP, stations=Tab([station(y) for y in (0.0, 1.2, 2.0, Y_BREAK, 3.6, 4.4, Y_JOINT, 6.0, 6.8, *(7.540 + 0.010 * k for k in range(16)), Y_TIP)], "inf", "wing_plan"), sections=L([(0.0, 0.016, 0.135), (2.8, 0.018, 0.118), (Y_TIP, 0.018, 0.092)], "section"),
         fairing_keel=L(fair((3.30, 1.000, -9.5), (4.10, 0.855, -10.5), (5.40, 0.610, -10.0), (6.60, 0.420, -7.0), (7.45, 0.350, 0.0), (8.35, 0.355, 2.0), (9.15, 0.465, 12.5), (10.0, 0.685, 17.0), (11.0, 1.000, 18.0), (12.0, 1.330, 18.5), step=0.12)),
         fairing_half=L(fair((3.30, 0.120, 25.0), (4.40, 0.560, 18.0), (5.60, 0.880, 10.0), (6.70, 0.985, 0.0), (8.40, 0.985, 0.0), (9.40, 0.880, -11.0), (10.5, 0.620, -14.5), (12.0, 0.220, -15.0), step=0.12)), fairing_mid=L(((3.30, 1.330), (4.40, 1.130), (5.60, 0.930), (6.60, 0.810), (8.40, 0.800), (9.60, 0.930), (10.6, 1.180), (12.0, 1.560))), fairing_top=P_(0.580, "lines"), fairing_blend=P_(0.240, "lines"), fairing_clean=P_(1, "lines"),
         flap_in=Q((1.150, 2.740)), flap_out=Q((2.900, 5.255)), lo_in=P_(0.770), lip_in=Q((0.905, 0.867)), lo_out=P_(0.700), lip_out=P_(0.845), vane=P_(0.055), travel_in=P_(0.200), travel_out=P_(0.190),
         flap_max_in=V(25.0, "obs", "flap_in"), flap_set_in=Tab((0, 7.8, 25.0), "obs", "flap_in_set"), flap_max=V(26.0, "obs", "flap_out"), flap_set=Tab((0, 8, 26), "obs", "flap_out_set"), tracks=Q([(1.95, 0.66, 0.985, 0.090, 0.042), (3.45, 0.58, 0.985, 0.085, 0.040), (4.75, 0.58, 0.985, 0.078, 0.038)]),
-        gap=P_(0.010), y_aileron=Q((5.255, 7.440)), xh_aileron=P_(0.770), aileron_range=Tab((-25.0, 15.0), "obs", "aileron_range"), aileron_tab=Q((5.40, 6.20, 0.905)), aileron_tab_range=Tab((-18.0, 18.0), "obs", "aileron_tab"),
-        spoiler=Q((3.05, 5.10, 0.655, 0.790)), spoiler_open=P_(45.0, "spoiler"), edge=Q((1.000, 7.466, 0.200, 0.145, 0.100)),      # bare metal: from, to (6 mm past the border of the wing tip's colour: ending on it, a light line of the wing's paint stayed between them), chordwise width above at the root and at the tip, below
+        gap=P_(0.010), y_aileron=Q((5.255, 7.480)), xh_aileron=P_(0.770), aileron_range=Tab((-25.0, 15.0), "obs", "aileron_range"), aileron_tab=Q((5.40, 6.20, 0.905)), aileron_tab_range=Tab((-18.0, 18.0), "obs", "aileron_tab"),
+        spoiler=Q((3.05, 5.10, 0.655, 0.790)), spoiler_open=P_(45.0, "spoiler"), edge=Q((1.000, 7.501, 0.200, 0.145, 0.100)),      # bare metal: from, to (6 mm past the border of the wing tip's colour: ending on it, a light line of the wing's paint stayed between them), chordwise width above at the root and at the tip, below
         lens=Q((7.565, 7.695, 0.055, 0.045, 0.020)), lamps=Q((7.608, 7.658)),      # clear cover over the lamps: from, to on the leading edge, how far it reaches back from the straight line between the two above and below, corner radius
         winglet=Q((Y_BEND, LW - S_TIP, 11.0, 0.080)),
         # along the winglet's own length from the wing's last station: how far the leading edge lies aft of that station's, and the chord
         winglet_rows=D([(l, edge_le(S_TIP + l) - edge_le(S_TIP), edge_te(S_TIP + l) - edge_le(S_TIP + l)) for l in (0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.075, 0.09, 0.105, 0.12, 0.15, 0.19, 0.24, 0.32, 0.45, 0.70, LW - S_TIP)]), root=Q([(0.0, 0.235, 0.235), (0.05, 0.200, 0.195), (0.10, 0.178, 0.165), (0.20, 0.150, 0.138), (0.30, 0.133, 0.115), (0.45, 0.125, 0.080), (0.60, 0.118, 0.072), (0.80, 0.114, 0.060), (1.0, 0.090, 0.050)]),      # (on the upper side its edge runs under the dark strip)
         root_height=Q([(0.0, 0.200, 0.090), (0.06, 0.160, 0.080), (0.10, 0.140, 0.070), (0.20, 0.120, 0.065), (0.30, 0.110, 0.060), (0.45, 0.110, 0.050), (0.80, 0.105, 0.045), (0.90, 0.090, 0.043), (1.0, 0.080, 0.040)]), root_tail=P_(0.45),      # (higher up the side of the hull is hollow itself, and the fairing ran up to 60 mm under it)
-        ribs=Q((2.820, 5.255)), spars=Q((0.20, 0.62)), seams_to=P_(7.460), cap=Q((7.930, 4.430)),
+        ribs=Q((2.820, 5.255)), spars=Q((0.20, 0.62)), seams_to=P_(7.495), cap=Q((7.930, 4.430)),
         # dark strip where the wing meets its fairing, plan view: its middle on the upper skin as (metres behind the leading edge, y), on the lower one from the leading edge inboard to the belly fairing; half its width
         seal_top=D(SEAL_TOP), seal_low=D(SEAL_LOW), seal_half=P_(0.036),
         # from there it turns into a strip straight across the belly at the first station; a second one, (station, half width), crosses the belly behind the wheels up to the end of the fairing
@@ -197,6 +197,6 @@ P = TypeParams(
     lamps=dict(root=D(LENS), root_r=P_(0.030), heads=Q([(6.12, 0.795), (6.17, 0.745)]), beacon=Q((13.95,)), belly=Q((6.64, 0.0)), tip=Q((7.650,)), inspection=Q((5.530, 1.383))),
     details=dict(vhf=Q([(4.38, 0.250, 0.140, 0.17), (8.22, 0.250, 0.120, 0.0)]), blades=Q([(4.70, 0.045, 0.060), (5.30, 0.045, 0.060), (8.52, 0.045, 0.060)]), pucks=Q([(3.72, 0.190, 0.130, 0.026), (5.57, 0.300, 0.160, 0.034), (6.32, 0.300, 0.160, 0.034), (6.90, 0.140, 0.100, 0.022)]), belly_blade=Q([(3.55, 0.205, 0.130, 0.16), (11.82, 0.100, 0.110, 0.0)]),
                  belly_small=Q([(2.45, 0.05, 0.05), (2.69, 0.07, 0.05), (3.47, 0.06, 0.05)]), probes=Q([(2.055, 1.425), (2.125, 1.050)]), strips=Q((0.255, 0.550, 0.145, 0.210)), louvre=Q([(12.02, 1.614), (12.74, 1.600)]), slots=Q((8, 0.135, 0.013, 0.025)), fin_probe=Q((13.24, 3.535)), rudder_hinges=Q((2.835, 3.545, 3.800)),
-                 wicks=Q([(5.90, 6.70, 7.30), (1.70, 2.15, 2.52)]), wicks_tip=Q((0.42, 0.62)), joints=Q((0.500, 3.420, 9.180, 12.05))),
+                 wicks=Q([(5.90, 6.70, 7.30), (1.70, 2.15, 2.52)]), wicks_tip=Q((0.42, 0.62)), joints=Q((0.610, 3.420, 9.180, 12.05))),
     livery=dict(exclude=["*:Harbor", "crest:Granite"]),
 )

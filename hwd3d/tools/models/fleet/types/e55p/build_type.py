@@ -187,12 +187,22 @@ def skin_dots(b, o, side, gap, pitch, r=0.0042, front=None, lift=0.0004, taken=N
     taken: list of the heads set before; one that comes nearer than 0.7 pitch to them is left out (two rows run side by side where the frame is narrow), the others are added.
     free(x, z) -> metres of bare frame round a point of the side view: a head with less than 2 mm round it goes to the first of the lines `then` (other gaps) where it has them, or is left out.
     crown: the row goes on over the crown at both ends, over_crown(), its steps stretched a little so that they come out even with the other side's.  -> Bag"""
+    square = lambda p: unit(np.stack([b.implicit(p + e) - b.implicit(p - e) for e in 1e-3 * np.eye(3)], 1))
+
+    def second(g):
+        """A line of `then`; at the crown its points lie up to 6 cm apart, and the heads moved to the nearest of them stood at uneven steps there: with `crown` it is drawn anew, a point every 2 mm."""
+        q, m = skin_path(b, o, side, g)
+        if crown:
+            q = over_crown(b, o, q, g)
+            l_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
+            q = np.stack([np.interp(np.arange(0, l_[-1], 0.002), l_, c) for c in q.T], 1)
+            m = square(q)
+        return q, m
     p, n = skin_path(b, o, side, gap)
-    more = [skin_path(b, o, side, g) for g in then] if free is not None else []
+    more = [second(g) for g in then] if free is not None else []
     if crown or front is not None:
         p = over_crown(b, o, p, gap) if crown else to_crown(b, p, front + gap)
-        n = np.stack([b.implicit(p + e) - b.implicit(p - e) for e in 1e-3 * np.eye(3)], 1)
-        n /= np.linalg.norm(n, axis=1, keepdims=True)
+        n = square(p)
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
     if crown:
         step = s[-1] / round(s[-1] / pitch)
@@ -278,7 +288,7 @@ def hatch(b, x0, x1, y, z, r, side, w=0.004):
         lo, hi = np.where(i, m, lo), np.where(i, hi, m)
     m = 0.5 * (lo + hi)
     uv = np.stack([o[:, 0], m if side > 0 else 1.0 - m], 1)
-    return details.seam(b, np.vstack([uv, uv[:1]]), w=w, own=True)
+    return details.seam(b, np.vstack([uv, uv[:1]]), w=w, own=True, closed=True)                 # (closed: an open line fades out at its ends, and a gap of 7 mm stood at one corner)
 
 
 def frame_line(b, x, rake=0.0, t=None):
@@ -492,8 +502,11 @@ def skin_lines(P, b, band):
     door = shape(d.outline, d.r)
     out.take(details.outline_seam(b, door, "side", -1, w=0.014, material="seal"), *(details.handle(*b.on_side(x, z, -1), size=(L, 0.036)) for x, z, L in d.handle))
     out.take(details.outline_seam(b, shape(d.exit, d.exit_r), "side", 1, w=0.005))
+    # round the frame of the flight deck: both sides as one closed line. The renderer fades every line out at its ends, and two halves that met on the middle line left a gap of 13 mm there
+    ring = np.vstack([over_crown(b, f, skin_path(b, f, s)[0])[::s][:-1] for s in (1, -1)])
+    out.take(details.seam(b, np.roll(ring, len(ring) // 4, axis=0), w=0.004, closed=True))
     for s in (1, -1):
-        out.take(hatch(b, *(float(v) for v in d.baggage), side=s), details.seam(b, over_crown(b, f, skin_path(b, f, s)[0]), w=0.004))
+        out.take(hatch(b, *(float(v) for v in d.baggage), side=s))
         heads, panes = [], [shape(g.crew, g.crew_r), shape(g.shield, g.shield_r)]
         free = lambda x, z: np.minimum(-f.sdf(A([x]), A([z])), np.min([o.sdf(A([x]), A([z])) for o in panes], 0) - float(g.seal))[0]           # to the edge of the frame, to the seals of the panes
         for o, gap in ((f, 0.020), *((o, -0.022) for o in panes)):

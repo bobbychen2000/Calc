@@ -286,6 +286,8 @@ const turnR = (T) => { if (!T || T.gearKind === 'tail') return 5; const r = 1.2 
 export { ATT_CLS };
 // (round 6 iteration 2, K8) the plan builders' scratch fields that prebuild() swaps; ms of data past a hole, or ms without a new report, before its plan is built ahead [inf]
 const CLIMB_S = 3, TO_DEP_S = 180, AWAY_S = 1.5;   // s (senseLabel)
+const NOSE_EDGE = 0.5;   // m (profiled) [inf]
+const HELI_DEC = 1.0, HELI_TD_V = 1.0;   // m/s2, m/s: how a helicopter slows to a report on the ground, and the speed at which it sets down where it stands (target0) [inf]
 const LINE_ACROSS = 60, LINE_LOW = 152;   // m (lineCurve)
 const PRE_CTX = ['_forceTO', '_forceAny', '_luRung', '_bankTol', '_tkMemo', '_fcMemo', '_forceCost', '_why', '_taWhy', '_taCls', '_tgStrictP', '_peekKeys'], PRE_AFTER_MS = 15000, PRE_QUIET_MS = 6000;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -1613,9 +1615,9 @@ export class Traffic {
         // one steady speed with gentle ramps from / to the reported speeds (the Hermite speed profile dipped below the stall speed in
         // the middle of the hole: 43 kt for a 51-kt stall)
         // (round 6: on the shortest hole path, as before - the one-way path, longer, put a low pass at the stall speed)
-        const G2 = this.lowPassCurve(tr, G.noRev ? (this.airCurveFor(tr, a, b, dt, true) || G) : G, a, b, dt);
+        const G2 = G.line || this.lowPassCurve(tr, G.noRev ? (this.airCurveFor(tr, a, b, dt, true) || G) : G, a, b, dt);
         if (G2) { const q = G2.at((t - a.t) / 1000); Object.assign(o, { x: q.x, z: q.z, vx: q.vx, vz: q.vz, gs: q.v, ground: false, ex: 0, mode: 'aa:low' }); this.vertHermite(o, a, b, dt, u, G.lowA); o.y = Math.max(o.y, this.groundY(o.x, o.z) + 0.3); o.hd = null; o.recon = true; o.planPh = 'low_pass'; return o; } }
-      if (G) { const q = G.at((t - a.t) / 1000); Object.assign(o, { x: q.x, z: q.z, vx: q.vx, vz: q.vz, gs: q.v, ground: false, ex: 0, mode: 'aa:geo' + (G.lowA ? ':pass' : '') }); this.vertHermite(o, a, b, dt, u, G.lowA); o.y = Math.max(o.y, this.groundY(o.x, o.z) + 0.3); o.hd = null; if (G.lowA || b.lowPass) o.recon = true; return o; }
+      if (G) { const q = (G.line || G).at((t - a.t) / 1000); Object.assign(o, { x: q.x, z: q.z, vx: q.vx, vz: q.vz, gs: q.v, ground: false, ex: 0, mode: 'aa:geo' + (G.lowA ? ':pass' : '') }); this.vertHermite(o, a, b, dt, u, G.lowA); o.y = Math.max(o.y, this.groundY(o.x, o.z) + 0.3); o.hd = null; if (G.lowA || b.lowPass) o.recon = true; return o; }
     }
     // Hermite between real reports (sfo3d sampleReps)
     const [apx, apz] = a.ground ? this.endPt(tr, a) : [a.px, a.pz], [bpx, bpz] = b.ground ? this.endPt(tr, b) : [b.px, b.pz];
@@ -1653,11 +1655,17 @@ export class Traffic {
       const Lf = i >= 2 ? tanOf(F[i - 2], a) : null; if (Lf) { const s2 = share(a, Lf.vb, va, Lf.ch, [cx, cz]); if (s2) { va = s2; this.counters.tanShare = (this.counters.tanShare || 0) + 1; } }
       const Rf = i + 1 < n ? tanOf(b, F[i + 1]) : null; if (Rf) { const s2 = share(b, vb, Rf.va, [cx, cz], Rf.ch); if (s2) vb = s2; }
     }
-    const u2 = u * u, u3 = u2 * u;
-    const h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
+    // (round 9, T-176) a helicopter on its way to a report on the ground that says it is slower there, or stands: the same way, flown at one speed and slowed to the reported one at its end
+    // (HELI_DEC, harder only where the time is too short: the cruise is faster than the mean speed by half the difference at most). It ran at the mean speed right up to the report and stopped dead or
+    // fell to walking pace there. No body can follow that: at 30 frames a second it was clamped to its trail end, 12 m/s to 0 within a frame or two, at 10 it slid 12 m past, turned round and came back [inf]
+    const vE = heli && b.ground ? (b.stillRun ? 0 : Math.min(cs, b.gsm || 0)) : cs, cE = cs - vE, hSlow = cE > 0.5 && Math.hypot(vb[0], vb[1]) > vE + 0.5; let w = u, wv = 1, hDec = 0;
+    if (hSlow) { hDec = Math.max(HELI_DEC, 2.25 * cE / dt); const w1 = hDec * dt - Math.sqrt(Math.max(0, hDec * hDec * dt * dt - 2 * hDec * cE * dt)), v1 = vE + w1, tE = dt * (1 - u), tB = w1 / hDec;
+      w = tE < tB ? 1 - (vE * tE + 0.5 * hDec * tE * tE) / (cs * dt) : v1 * u / cs; wv = (tE < tB ? vE + hDec * tE : v1) / cs; this.counters.heliSlow = (this.counters.heliSlow || 0) + 1; }
+    const u2 = w * w, u3 = u2 * w;
+    const h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + w, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
     o.x = h00 * apx + h10 * dt * va[0] + h01 * bpx + h11 * dt * vb[0];
     o.z = h00 * apz + h10 * dt * va[1] + h01 * bpz + h11 * dt * vb[1];
-    o.vx = va[0] + (vb[0] - va[0]) * u; o.vz = va[1] + (vb[1] - va[1]) * u;
+    o.vx = (va[0] + (vb[0] - va[0]) * w) * wv; o.vz = (va[1] + (vb[1] - va[1]) * w) * wv;
     if (!a.ground && !b.ground) this.vertHermite(o, a, b, dt, u);
     else { o.y = a.y + (b.y - a.y) * u; o.vy = (b.y - a.y) / dt; }
     o.gs = Math.hypot(o.vx, o.vz); o.ex = 0;
@@ -1670,7 +1678,7 @@ export class Traffic {
       const cub = (y0, v0, y1, v1, D, tq) => { const sc = (y1 - y0) / D, lo = Math.min(0, 3 * sc), hi = Math.max(0, 3 * sc), q0 = clamp(v0, lo, hi), q1 = clamp(v1, lo, hi), q = clamp(tq / D, 0, 1), q2 = q * q, q3 = q2 * q;
         o.y = (2 * q3 - 3 * q2 + 1) * y0 + (q3 - 2 * q2 + q) * D * q0 + (3 * q2 - 2 * q3) * y1 + (q3 - q2) * D * q1; o.vy = 6 * (q2 - q) * (y0 - y1) / D + (3 * q2 - 4 * q + 1) * q0 + (3 * q2 - 2 * q) * q1; };
       if (a.ground) { const tl = heli ? Math.min(3, dt * 0.5) : clamp((VR - a.gsm) / 2.5, 0, 0.8 * dt); o.ground = (t - a.t) / 1000 < tl; if (!o.ground && b.vf) cub(a.y, 0, b.y, b.vsm, dt - tl, (t - a.t) / 1000 - tl); }
-      else { const tt = heli ? Math.min(3, dt * 0.5) : clamp((Math.max(a.gsm * 0.9, VR) - b.gsm) / 2.0, 0, 0.8 * dt); o.ground = (b.t - t) / 1000 < tt; if (!o.ground && a.vf) cub(a.y, a.vsm, b.y, -1.0, dt - tt, (t - a.t) / 1000); }
+      else { const tt = heli ? Math.min(hSlow && vE < HELI_TD_V ? (HELI_TD_V - vE) / hDec : 3, dt * 0.5) : clamp((Math.max(a.gsm * 0.9, VR) - b.gsm) / 2.0, 0, 0.8 * dt); o.ground = (b.t - t) / 1000 < tt; if (!o.ground && a.vf) cub(a.y, a.vsm, b.y, -1.0, dt - tt, (t - a.t) / 1000); }
     } else o.ground = a.ground;
     if (o.ground) o.y = this.groundY(o.x, o.z);
     else o.y = Math.max(o.y, this.groundY(o.x, o.z) + 0.3);
@@ -2035,14 +2043,16 @@ export class Traffic {
   }
   // (round 9, T-174) two reports low on ONE runway's line (<= LINE_ACROSS beside its centreline, within 20 deg of it, both below 500 ft) that lie closer together
   // than their speeds fly: the way between them is the line itself, flown slower in the middle (retimePath), as long as it stays above the type's air floor. flightCurve()
-  // makes up the time with turns: a single swung to the parallel runway and back at 100 ft, with 24 deg of bank each way. null: not such a pair [inf: every value]
+  // makes up the time with turns: a single swung to the parallel runway and back at 100 ft, with 24 deg of bank each way. The way leaves and meets the line in the directions the reports give, in one
+  // shallow curve over the whole gap: laid straight along the line it turned the body by 16 deg within 2 s at the first report, 20 deg of bank at 160 ft. null: not such a pair [inf: every value]
   lineCurve(tr, a, b, dA, dB, sa, sb, dt) {
     if (!tr.dims || tr.dims.cls === 'heli') return null; const ch = Math.hypot(b.px - a.px, b.pz - a.pz); if (ch >= 0.98 * 0.5 * (sa + sb) * dt || ch < 50) return null;
     if (Math.max(a.y - this.groundY(a.px, a.pz), b.y - this.groundY(b.px, b.pz)) > LINE_LOW) return null;
     for (const r of this.site.runways || []) { const sg = Math.sign((b.px - a.px) * r.dir[0] + (b.pz - a.pz) * r.dir[1]) || 1, d = [r.dir[0] * sg, r.dir[1] * sg], ac = (f) => Math.abs((f.px - r.origin[0]) * r.right[0] + (f.pz - r.origin[1]) * r.right[1]);
       if (ac(a) > LINE_ACROSS || ac(b) > LINE_ACROSS || Math.min(dA[0] * d[0] + dA[1] * d[1], dB[0] * d[0] + dB[1] * d[1]) < Math.cos(20 * D2R)) continue;
-      const v = ch / dt, G = retimePath(geoHermite([a.px, a.pz], d, v, [b.px, b.pz], d, v, dt), dt, sa, clamp(AIR_ACC_K * this.spd(tr).accTO, 0.6, 1.5), sb), floor = this.airFloor(tr, Math.min(sa, sb));
-      for (let j = 0; j <= 24; j++) if (G.at(dt * j / 24).v < 0.93 * floor) return null;
+      const H = (t) => { const u = clamp(t / dt, 0, 1), u2 = u * u, u3 = u2 * u, h = [2 * u3 - 3 * u2 + 1, (u3 - 2 * u2 + u) * ch, 3 * u2 - 2 * u3, (u3 - u2) * ch]; return { x: h[0] * a.px + h[1] * dA[0] + h[2] * b.px + h[3] * dB[0], z: h[0] * a.pz + h[1] * dA[1] + h[2] * b.pz + h[3] * dB[1] }; };
+      const G = retimePath({ at: H }, dt, sa, clamp(AIR_ACC_K * this.spd(tr).accTO, 0.6, 1.5), sb), floor = this.airFloor(tr, Math.min(sa, sb));
+      for (let j = 0; j <= 24; j++) { const t = clamp(dt * j / 24, 0.5, dt - 0.5), p = G.at(dt * j / 24), p0 = G.at(t - 0.5), p1 = G.at(t + 0.5); if (p.v < 0.93 * floor || p.v * Math.abs(wrapPi(bearR(p1.vx, p1.vz) - bearR(p0.vx, p0.vz))) > 9.81 * Math.tan(LOW_BANK_DEG * D2R)) return null; }
       this.counters.lineCurve = (this.counters.lineCurve || 0) + 1; return G; }
     return null;
   }
@@ -2063,7 +2073,11 @@ export class Traffic {
       dA = dir; if (L0 > 30) { opt.initial = L0; opt.keepInitial = L0; } }
     if (rB && dB) { const sg = b.lowPass.sgn, dir = [rB.dir[0] * sg, rB.dir[1] * sg], back = (b.px - a.px) * dir[0] + (b.pz - a.pz) * dir[1], L1 = Math.max(0, Math.min(400, 0.6 * back));
       dB = dir; if (L1 > 30) { opt.final = L1; opt.keepFinal = L1; } }
-    const G = (sa > 1 && sb > 1 && this.lineCurve(tr, a, b, [a.vx / sa, a.vz / sa], [b.vx / sb, b.vz / sb], sa, sb, dt)) || (dA && dB ? this.flightCurve(tr, [a.px, a.pz], dA, sa, [b.px, b.pz], dB, sb, dt, opt) : null);
+    let G = dA && dB ? this.flightCurve(tr, [a.px, a.pz], dA, sa, [b.px, b.pz], dB, sb, dt, opt) : null;
+    // (round 9, T-174) on one runway's line the straight way - but not in place of a touch-and-go: where the first way is too slow for the type, target0() tries one before anything else, and the line
+    // comes only after it (G.line). Tried first, the line, just fast enough, turned a touch-and-go into a long low pass at stalling speed
+    const Ln = sa > 1 && sb > 1 ? this.lineCurve(tr, a, b, [a.vx / sa, a.vz / sa], [b.vx / sb, b.vz / sb], sa, sb, dt) : null;
+    if (Ln) { if (!plain && G && this.curveMinV(tr, G, dt, a, b) < 0.93 * this.airFloor(tr, Math.min(a.gsm, b.gsm))) G.line = Ln; else G = Ln; }
     if (G) G.lowA = !!rA; this.cacheSet(tr, k, G); return G;
   }
   // the air path between two poses (fix round 2): geoHermite, unless its tightest turn needs more than ~30 deg of bank at the
@@ -2607,6 +2621,12 @@ export class Traffic {
       // (round 7 iteration 2, Q1: an aircraft that stops there and is heard taxiing on arrives facing its way on - it turned round on the spot when its next route began)
       const V = drivePath(R, { r: turnR(tr.dims), rT: rTight(tr.dims), ok: ok3, h0, h1, keepEnd: o2.lineup ? 8 : 0 });
       if (V && V.n) { R = V.R; R.pts.drv = true; this.counters.drivePath = (this.counters.drivePath || 0) + V.n; }
+      // (round 9, T-180) and a turn in which the nose wheel leaves the pavement, whatever its radius, is taken wider or sooner where there is room for it: the main wheels cut the corner and the nose stays
+      // on the line. NOSE_EDGE m of pavement are kept round the wheel: the body's heading is the mean of its way, so its nose swings out a little beyond the path's [inf]
+      if (wb >= 0.5) { const nose = (x, z, tx, tz) => { const nx = x + tx * wb, nz = z + tz * wb; return this.paved(nx, nz) && this.paved(nx - tz * NOSE_EDGE, nz + tx * NOSE_EDGE) && this.paved(nx + tz * NOSE_EDGE, nz - tx * NOSE_EDGE) && this.paved(nx + tx * NOSE_EDGE, nz + tz * NOSE_EDGE); };
+        // (first for the heading a body close behind its target has - the mean of its last metres, ctlGround h1 -, else for the way's own)
+        for (const lag of [clamp(0.25 * tr.dims.L, 1.5, 6), 0]) { const e = polyAt(R, R.len), W = drivePath(R, { r: turnR(tr.dims), ok: (x, z, tx, tz, light) => ok3(x, z, tx, tz, light) && (light || nose(x, z, tx, tz)), h1: h1 ?? bearR(e.ux, e.uz), keepEnd: o2.lineup ? 8 : 0, only: nose, lag });
+          if (W && W.n) { R = W.R; R.pts.drv = true; this.counters.noseWide = (this.counters.noseWide || 0) + W.n; } if (!W || !W.left) break; if (!lag) this.counters.noseLeft = (this.counters.noseLeft || 0) + W.left; } }
       // (and an S out of its parking place or into it as one turn: shortcutS; a path that starts on a runway roll, or ends in a line-up, keeps that end; never over a runway, nor over
       // ground the scene draws unpaved - the imagery shows asphalt in some gaps between the mapped apron and taxiway, the drawn world does not - unless the route itself crosses it there)
       const gr = (x, z) => !!this.site && this.site.surface(x, z) === 'grass', grR = (e) => { for (let q = 4; q < Math.min(90, R.len); q += 2) { const p = polyAt(R, e ? R.len - q : q); if (gr(p.x, p.z)) return true; } return false; };

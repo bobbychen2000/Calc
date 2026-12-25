@@ -101,10 +101,11 @@ Outline of the finished model against the three views of P4, measured in gitigno
 | Fin, rudder, ventral fin | within 15 mm, 30 mm above the root of the dorsal fin; the rear end of the bullet stands about 50 mm short, because the printed length is followed |
 | Engines | cowl, inlet and nozzle within 20 mm, 40 mm in one place |
 | Engine pylons | from ahead both edges within 12 mm, 17 mm at the fillet on the cowl; from above the rear end up to 70 mm |
-| Bare metal of the leading edges | from above the rear edge of the band within 20 mm on wing and tailplane, its outer ends within 10 mm; the edge underneath good to about 30 mm only |
-| Clear cover over the lamps in the wing tip | a rounded rectangle on the slanting edge, 0.15 m long, reaching 55 mm back above and 45 mm below [inf]; its distance from the pictures was not measured |
+| Bare metal of the leading edges | from above the rear edge of the band within 20 mm on wing and tailplane, its outer ends within 10 mm, on the wing together with the border of the tip's colour and the end of the aileron; the edge underneath good to about 30 mm only |
+| Clear cover over the lamps in the wing tip | a rounded rectangle on the slanting edge, 0.15 m long, reaching 55 mm back above and 45 mm below [inf]; from above and from ahead it lies about 30 mm further inboard than in the pictures, 45 mm at most |
 | Slit ahead of the elevator's balance | from above both its edges within 15 mm; it runs on to the edge of the tip, which stands further out than in the picture |
-| Lightning strips on the radome | from the side within 10 mm |
+| Joint of the radome | from the side within 10 mm, its lean within 2 deg; from above it stands, like the tip of the nose, about 60 mm further forward than in that picture |
+| Lightning strips on the radome | from the side within 10 mm; they end about 40 mm ahead of the joint |
 | Wheelbase | the printed figure is followed: the wheels stand up to 0.15 m off that picture |
 | Stance | in the side view the legs are pressed in about 0.2 m further than drawn. Height 5.10 m (P1) and 2 deg nose-down decide the stance here |
 | Length, span, height of the built model | +11 mm, +8 mm, -1 mm (without antennas, beacon and static wicks) |
