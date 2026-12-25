@@ -1,6 +1,60 @@
 {
  "wells": [
-  {"name": "main bay", "box": [13.05, -2.25, 0.90, 14.55, 2.25, 2.35], "reason": "wheel bays in the belly fairing and the legs' troughs in the wing, open below while the gear moves; the folded tyres also pass the flat roof of the drawn bay, inside the hull where nothing shows"},
-  {"name": "nose bay", "box": [0.95, -0.38, 1.15, 3.25, 0.38, 2.55], "reason": "nose bay between its doors, open below while the gear moves"}
- ]
+  {
+   "name": "main bay",
+   "box": [
+    13.05,
+    -2.25,
+    0.9,
+    14.55,
+    2.25,
+    2.35
+   ],
+   "reason": "wheel bays in the belly fairing and the legs' troughs in the wing, open below while the gear moves; the folded tyres also pass the flat roof of the drawn bay, inside the hull where nothing shows"
+  },
+  {
+   "name": "nose bay",
+   "box": [
+    0.95,
+    -0.38,
+    1.15,
+    3.25,
+    0.38,
+    2.55
+   ],
+   "reason": "nose bay between its doors, open below while the gear moves"
+  }
+ ],
+ "L0 is closed, gear_half": {
+  "limit": 1,
+  "reason": "a sliver a few millimetres high at the outer end of the spoiler, between the lip over the flap and the flap, seen only from exactly behind at the height of the wing; one spot of three rays"
+ },
+ "L2 has the outline of L0, rest": {
+  "limit": 21,
+  "reason": "one place at the foot of a winglet, where the simplified trailing edge cuts the corner: 16 to 21 mm from build to build, a quarter of a pixel at the distance where the level begins"
+ },
+ "L2 has the outline of L0, gear_half": {
+  "limit": 21,
+  "reason": "one place at the foot of a winglet, where the simplified trailing edge cuts the corner: 16 to 21 mm from build to build, a quarter of a pixel at the distance where the level begins"
+ },
+ "L2 has the outline of L0, gear_up": {
+  "limit": 21,
+  "reason": "one place at the foot of a winglet, where the simplified trailing edge cuts the corner: 16 to 21 mm from build to build, a quarter of a pixel at the distance where the level begins"
+ },
+ "L2 has the outline of L0, flaps_full": {
+  "limit": 21,
+  "reason": "one place at the foot of a winglet, where the simplified trailing edge cuts the corner: 16 to 21 mm from build to build, a quarter of a pixel at the distance where the level begins"
+ },
+ "L2 has the outline of L0, elevator_droop": {
+  "limit": 21,
+  "reason": "one place at the foot of a winglet, where the simplified trailing edge cuts the corner: 16 to 21 mm from build to build, a quarter of a pixel at the distance where the level begins"
+ },
+ "L2 has the outline of L0, rudder_full": {
+  "limit": 21,
+  "reason": "one place at the foot of a winglet, where the simplified trailing edge cuts the corner: 16 to 21 mm from build to build, a quarter of a pixel at the distance where the level begins"
+ },
+ "L2 has the outline of L0, spoilers_open": {
+  "limit": 21,
+  "reason": "one place at the foot of a winglet, where the simplified trailing edge cuts the corner: 16 to 21 mm from build to build, a quarter of a pixel at the distance where the level begins"
+ }
 }

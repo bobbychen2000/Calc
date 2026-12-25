@@ -1158,6 +1158,8 @@ def make_far(P, ctx, b, W, F, H, B, n, dorsal, info):
     lamps_ = k_ + A([[0, sy * (y_ + r_), sz * r_] for sy, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
     nose = lev(Bag([(planar_cap(links, (0, sg, 0)), "gear_leg") for sg in (1.0, -1.0)] + [(planar_cap(lamps_, (sg, 0, 0)), "gear_leg") for sg in (1.0, -1.0)] + [(planar_cap(back, (0.9 * sg, 0, -0.44 * sg)), "gear_leg") for sg in (1.0, -1.0)]).take(pair(na, q.nose_twin, q.width_nose, 7), coarse.far_tube(top, na, 0.095, 4, "gear_leg")))
     flap = J.far_fowler(W, W.flap, float(P.wing.flap_lo[0]))
+    for m, _ in flap.meshes:                                                                       # its outer end stood 8 cm outside the round flap, seen from the side of the lowered one
+        m.V[m.V[:, 1] > 7.8, 1] -= 0.05
     movers = [("gear_main_R", main), ("gear_main_L", main.mirrored()), ("gear_nose", nose), ("flap_R", flap), ("flap_L", flap.mirrored())]
     for d in info["doors"]:
         g = bent_door(d) if "leg" in d.id else J.far_door(d)
