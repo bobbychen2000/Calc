@@ -1,6 +1,6 @@
 // Headless renders of the HWD world dev page (dev/world.html) into out/phase2/world_*.png.
 //   node dev/shoot.mjs [views=overview,thr10R,thr28L,green,west,tower] [--phone] [--desktop] [--ground=naip|procedural]
-//                      [--prefix=world] [--port=8731] [--q=high|low]
+//                      [--prefix=world] [--port=8731] [--q=high|low] [--site=old|new] (js/world/site_model.js; pictures of the app itself: jobs/airport.mjs)
 // A tiny static server on 127.0.0.1:<port> serves hwd3d/; Chromium runs with SwiftShader (no GPU here) at 1280x720
 // (desktop) and 390x844 CSS px at DPR 2 with a phone UA (phone). Each view is rendered by the page itself
 // (window.HWDW.shot -> PNG data URL from the renderer's final framebuffer), so compositing does not matter.
@@ -18,7 +18,7 @@ const args = process.argv.slice(2); const opt = (k, d) => { const a = args.find(
 const views = (args.find(a => !a.startsWith('--')) || 'overview,thr10R,thr28L,green,west,tower').split(',');
 const port = +opt('port', 8731), prefix = opt('prefix', 'world'), ground = opt('ground', 'naip');
 const modes = args.includes('--phone') && !args.includes('--desktop') ? ['phone'] : args.includes('--desktop') && !args.includes('--phone') ? ['desktop'] : ['desktop', 'phone'];
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 const server = http.createServer((req, res) => {
   const p = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
   if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -35,7 +35,7 @@ try {
     const page = await ctx.newPage();
     page.on('console', m => { const t = m.text(); if (/error|warn|NAIP|world /i.test(t)) console.log(`[${mode}] ${t.slice(0, 400)}`); });
     page.on('pageerror', e => console.log(`[${mode}] PAGEERROR ${e.message}`));
-    const q = new URLSearchParams({ shot: '1', ground, view: views[0] }); if (opt('q')) q.set('q', opt('q')); if (opt('t')) q.set('t', opt('t'));
+    const q = new URLSearchParams({ shot: '1', ground, view: views[0] }); if (opt('q')) q.set('q', opt('q')); if (opt('t')) q.set('t', opt('t')); if (opt('site')) q.set('site', opt('site'));
     const t0 = Date.now();
     await page.goto(`http://127.0.0.1:${port}/dev/world.html?${q}`);
     await page.waitForFunction(() => window.__worldReady || window.__worldError, null, { timeout: 180000 });

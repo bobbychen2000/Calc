@@ -3344,6 +3344,22 @@ turns on the spot (T-015, T-093).
 
 **Follow and chase** start on a side from which no building hides the aircraft (W-009, `js/live/controls.js` `freeYaw`): the wished direction if it is free, else the nearest one with 12 degrees of free view on both sides. A chase that had to start beside the aircraft goes behind it as soon as nothing stands there.
 
+### 19.1 With the two business jets of the library (2026-12-25)
+
+Now all nine types of the library give their wheels, their size and the point where the tail touches to the engine. The drawn wheelbase of both business jets is 1.3 m shorter than the class rule gave, the track 0.33 and 0.58 m narrower. The strict harness ran at 120 s of lookahead in all seven windows before the last installation and after it,
+twice: on frozen copies of the app from the middle of round 9 (119 gates), which differ in nothing else that the engine reads, and with the engine of section 20 (121 gates; "before" is the table of 20.3). Both comparisons give the same four changes and no other:
+
+| Gate (limit 0) | heli | pat | night | weekday | weekend | od3s | od3p |
+|---|---|---|---|---|---|---|---|
+| `grass_route_frames` | 0 | 7 | 0 | 2 | 15 → **0** | 0 | 0 |
+| `off_pavement_moving_frames` | 16 | 7 | 0 | 2 | 15 → **0** | 0 | 16 |
+| `ground_wag_episodes` | 12 | 15 | 1 | 7 | 11 → **9** | 3 | 1 |
+| `stop_surge_episodes` | 4 | 7 | 2 | 8 | 11 → **10** | 1 | 1 |
+| failed gates of 119, frozen copies | 15 | 16 | 10 | 19 | 23 → **21** | 5 | 9 |
+| failed gates of 121, engine of section 20 | 15 | 15 | 9 | 17 | 23 → **21** | 5 | 9 |
+
+No gate rises in any window, and `tail_low_frames` stays 0. The 15 frames at the narrow taxiway corner of 20.4 are gone: with the shorter wheelbase the nose wheel stays on the pavement there. The cause named in 20.4, a body that points a little behind its way in a turn, is still in the engine; a longer aircraft can show it again.
+
 ## 20. Round 9 (2026-12-25)
 
 What was left of the table of 18.6 and what its repairs brought to light. Changed: `js/live/{traffic,motion}.js`, `tools/traffic/replay_engine.mjs` (nine new gates, 121 in all), `js/aircraft/glb.js` (A-588). Every place drawn

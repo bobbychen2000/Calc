@@ -41,6 +41,7 @@ import { initGL, gl } from '../gl.js';
 import { Renderer } from '../renderer.js';
 import { Scene } from '../scene.js';
 import { buildSite } from '../world/site.js';
+import { SITE } from '../world/site_model.js';
 import { buildHwdWorld, releaseAirportMap } from './world.js';
 import { AppEnv } from '../env/app_env.js';
 import { applyEnvToRenderer } from '../env/render_env.js';
@@ -72,7 +73,7 @@ const QUALITY = {
 // depth with MSAA (20 bytes a sample), three RGBA16F and the bloom chain (24 + 5.3), final + overlay + depth copy (12); the canvas itself (4, three buffers);
 // and what does not depend on the size: three D32F shadow maps, the ground photographs and the pavement map with mip levels, the meshes.
 const bytesPerPx = (msaa) => 20 * msaa + 24 + 16 / 3 + 12, CANVAS_BPP = 12;
-const fixedBytes = (Q) => 3 * 4 * Q.shadow * Q.shadow + 125e6 + 90e6;
+const fixedBytes = (Q) => 3 * 4 * Q.shadow * Q.shadow + (SITE.ground === 'new' ? 233e6 + 115e6 : 125e6 + 90e6);   // (phase 4, counted: photographs 148, pavement 77, water 8 MB; meshes with hills and town)
 // A phone's browser is stopped by the system when a page holds too much graphics memory (iOS gives no figure and no warning): on touch devices the sum stays
 // below this, whatever the pixel ratio; laptops keep maxPx only. After a context lost while the page was in view the rendered pixels go down by a third.
 // [inf: chosen by judgement, well below what a phone with 6 GB can hold; not measured on a device]
@@ -174,7 +175,7 @@ export async function startApp(cfg) {
   applyEnv(Date.now(), true);
   releaseAirportMap(world);
   // ---------------------------------------------------------------- camera
-  const rig = new CameraRig(canvas, { heightAt: gy, roofAt: (x, z) => { const b = site.buildingAt(x, z); return b ? gy(x, z) + (b.height_m || 0) : null; }, onTap: (x, y) => tap(x, y), onUserMove: () => { if (followMode && rig.mode !== 'follow') followMode = null; markView(null); } });
+  const rig = new CameraRig(canvas, { heightAt: site.terrainY, roofAt: (x, z) => { const b = site.buildingAt(x, z); return b ? gy(x, z) + (b.height_m || 0) : null; }, onTap: (x, y) => tap(x, y), onUserMove: () => { if (followMode && rig.mode !== 'follow') followMode = null; markView(null); } });
   const P = (x, z) => [x, gy(x, z), z];
   const tw = site.anchors.tower;
   // named views. Orbit views: target, yaw = view heading (deg, where the camera looks), pitch down (deg), dist (m), fov;
@@ -398,6 +399,7 @@ export async function startApp(cfg) {
     if (!cam) { rig.update(dt); cam = rig.camera(); }
     setLightViewer(cam.pos, 2 * Math.tan((cam.fov || 0.8) / 2) / Math.max(1, R.H)); setLightFrame(simT);
     R.curCam = R.computeCamera(cam);   // this frame's camera for the direction-dependent light colours (js/live/world.js staticSprites): with the last frame's, the approach-slope lights flashed for one frame at a camera cut
+    world.frame(simT, { traffic, parking, cam: cam.pos, light: world.lightEnv });
     const fr = scene.frame(simT, cam.pos);
     post.exposure = exposure * Math.pow(2, post.ev);
     if (opts.cut) { R.prev = null; for (const it of fr.items) it.prevModel = null; }   // the first frame of a shot has no motion blur: neither the camera's nor the aircraft's

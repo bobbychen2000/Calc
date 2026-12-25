@@ -3,8 +3,7 @@
 // visibility, exposure) and the HUD lines. Changed: observer = HWD (ephemeris OBSERVER), FIELD_ELEV_FT 52.1 (FAA NASR),
 // routine METAR minute 54 [verify], TWR VIS split height 12 m (HWD tower eye) [inf], the runway configuration (HWD
 // west / east flow from the ADS-B flow or the METAR wind, replacing the SFO West / Southeast plans), IAP_ENDS = {28L}
-// (LOC/DME, NASR), the open-question defaults. Dropped: the SFO airfield-lighting controller (lighting/controller.js:
-// SFO ALS / REIL / TDZ fixtures; HWD fixtures are not sourced) - st.lighting is null.
+// (NASR, FAA procedure charts), the open-question defaults. The airfield-lighting controller is Hayward's own (lighting/controller.js, phase 4): st.lighting = { inputs, out }.
 // EnvState: the one environment object both renderers consume (docs/research/environment_spec.md §3.6). Built from the
 // data clock (js/env/clock.js), the current METAR/SPECI (+ TAF) decoded by js/env/wx/metar.js, the ephemeris
 // (js/env/ephemeris.js) and the runway configuration (§3.5). Pure ES module, no DOM: Node tests in
@@ -15,9 +14,7 @@
 import { skyState, naturalIlluminanceAt, ev100ForIlluminance, OBSERVER } from './ephemeris.js';
 import { decodeMetar, decodeTaf, renderParams, extinctionFromVisibility, FT_M, KT_MS, SM_M } from './wx/metar.js';
 import { tafAt } from './wx/taf.js';
-// HWD: no airfield-lighting controller yet (fixture positions are not sourced, data/hwd_airport.json not_yet_sourced;
-// Phase 4). st.lighting stays null.
-const controllerFromEnv = () => null, controllerHud = () => '';
+import { controllerFromEnv, controllerHud } from './lighting/controller.js';
 import { dropsAbove, medianVolumeDiameter, fallSpeed, DRIZZLE_D, DRIZZLE_V } from './atmo/weather_fx.js';
 
 const DEG = Math.PI / 180;
@@ -106,8 +103,8 @@ export function selectReport(indexed, tEnv, live = false) {
 export const TAILWIND_SE_KT = 5, CROSSWIND_SE_KT = 20, WET_CROSSWIND_KT = 15, WET_CALM_KT = 3;
 /** @deprecated the wet rule's 3 kt is the calm wind speed (WET_CALM_KT), not a tailwind-component limit */
 export const WET_TAILWIND_KT = WET_CALM_KT;
-// HWD: the only charted instrument approach whose type is in the data is the 28L LOC/DME (FAA NASR, js/geo.js RWY_ENDS
-// ils). Other HWD approach plates (RNAV / GPS) were not read [verify]; they are not listed here.
+// HWD has two instrument approaches, both to 28L: LOC RWY 28L (Amdt 3E) and RNAV (GPS) RWY 28L (Amdt 1E). Read in the FAA's list of procedures, d-TPP cycle 2613 (24 Dec 2026 to 21 Jan 2027),
+// and on both charts; none leads to 10R, 10L or 28R [obs] (F-058).
 export const IAP_ENDS = new Set(['28L']);
 // HWD runway configuration (replaces sfo3d's SFO West / Southeast plans, which do not apply): observed ADS-B flow (the
 // caller's runway events) > METAR wind: the direction pair (28L/28R or 10L/10R) with the headwind component, calm or a
@@ -405,7 +402,7 @@ export function buildEnvState(tEnv, inp = {}) {
       taf, forecast, key: wxKey, sw, reports: idx.length, none: !cur && !fc },
     atm, clouds, sunVisibleP: pr.sun_visible_probability, kcRatio: pr.global_irradiance_ratio,
     precip, lightning, surface, wind, nightSky, lightVis, exposure,
-    lighting: null,                                  // set below: JO 7110.65 controller (js/env/lighting/controller.js)
+    lighting: null,                                  // set below: js/env/lighting/controller.js
     runway,
     prov: {
       sun: 'V/T (ephemeris.mjs vs JPL Horizons ≤ 0.01°)', moon: 'V/T', phase: 'V (USNO)', towerNight: 'V (USNO −50′; JO 7110.65 "sunset to sunrise")',
@@ -413,7 +410,7 @@ export function buildEnvState(tEnv, inp = {}) {
       wx: fc ? 'I (forecast: prevailing TAF conditions, AIM 7-1-28; latest METAR stale or none)' : cur ? 'V (METAR, JO 7900.5E decoding)' : 'I (no weather data: no report at or before t_env and no TAF in force; clear default drawn)', atm: 'V (ASOS inversion, 2nd constants) + I (day/night blend, slabs, 10SM clear air)', clouds: 'V (heights, summation) + I (overlap, thickness, drift)',
       sunVisibleP: 'I', kcRatio: '2nd (Kasten & Czeplak 1980)', precip: 'V (Table 9-4, Prrrr) + I (clamp, mid-class)', lightning: 'V (Table 13-7) + I (midpoints)',
       surface: 'I (constants NV)', wind: 'V (true wind) + I (sock shape)', nightSky: 'V (Falchi, Kyba) + I (3 mcd/m², ×10)', lightVis: 'M (Table B-1 fit)',
-      exposure: 'M (EV targets) + I (clamp)', lighting: 'V (JO 7110.65BB 3-4 tables) + I (Q10 TBL 3-4-7, Q6 PAPI 20 %, flasher rule for non-visual arrivals)', runway: runway.tag || 'I',
+      exposure: 'M (EV targets) + I (clamp)', lighting: 'V (JO 7110.65 3-4 tables, NASR LGT_SKED) + I (runways in use, PAPI 20 % by night, taxiway lights without a tower)', runway: runway.tag || 'I',
     },
   };
   st.lighting = controllerFromEnv(st);
@@ -446,9 +443,9 @@ export function envHudLines(st) {
 }
 
 // Short form for the HUD (one line): the HWD defaults
-export const OPEN_QUESTION_SHORT = 'HWD Phase 2: no airfield-lighting controller (fixtures not sourced) · runway flow ADS-B, else METAR wind (west if calm) · KHWD routine minute 54 [verify] · no TAF';
+export const OPEN_QUESTION_SHORT = 'HWD: lights by JO 7110.65 and the NASR remarks for the hours without a tower · runway flow ADS-B, else METAR wind (west if calm) · KHWD routine minute 54 [verify] · no TAF';
 export const OPEN_QUESTION_DEFAULTS = [
-  'Airfield lighting (MIRL, VASI, PAPI, REIL): fixture positions not sourced - not drawn, no controller (Phase 4)',
+  'Airfield lighting: both runways lit while the tower is open, taxiway lights at step 1 when it is closed, nobody raises them over the radio [inf] (js/env/lighting/controller.js)',
   'Runway configuration: ADS-B flow, else the METAR wind: 28L/28R (west) unless the 28 tailwind is >= 5 kt dry (any when wet and not calm), then 10L/10R [inf]',
   'KHWD routine METAR at hh:54 [verify over 24 h]; no KHWD TAF (aviationweather.gov returns none)',
 ];

@@ -27,6 +27,7 @@
 // both types drawn, where WebGL2 guarantees 256 layers (the stacked bands had passed the guaranteed 2,048 rows).
 // Fleet models (docs/phase3_fleet_design.md 4.4): the program of the batches is in the draw order (before the ground, as every occluder; 'acobj' stays where it was, so the PC-12 and SF50 pictures stay the same to the last pixel), the items of extraItemFns are sorted with the rest, and R.sceneFrame counts
 // the frames, so that the batch of a type (js/aircraft/fleet.js) knows a new one when its first aircraft registers.
+// Phase 4 (W3, R-016): the light sprites are drawn in both depth ranges, so an aircraft's lights beyond the split stay on; the lamps of the field are items of js/live/lights.js.
 // Dropped: parkAtGates (video era), the GateSystem / jet bridges, the procedural airliner programs ('aircraft', 'acr':
 // P3 registers its own programs), stDir (SFO airport grid).
 import { Mesh, gl } from './gl.js';
@@ -140,10 +141,10 @@ export class Scene {
       items.push({ mesh: this.smokeMesh, prog: 'smoke', blend: 'alpha', bbox: null, castShadow: false, noCull: true,
         uniforms: () => { const C = R.curCam; const right = v3.norm(v3.cross(C.dir, C.up)); const up = v3.cross(right, C.dir); return { uCamRight: right, uCamUp: up }; } });
     }
-    if (n) items.push({ mesh: this.spriteMesh, prog: 'sprite', blend: 'add', bbox: null, castShadow: false, noCull: true, needsDepth: nPull > 0,
+    if (n) items.push({ mesh: this.spriteMesh, prog: 'sprite', blend: 'add', bothPasses: true, sortKey: () => -1e9, bbox: null, castShadow: false, noCull: true, needsDepth: nPull > 0,
       uniforms: () => { const C = R.curCam; const right = v3.norm(v3.cross(C.dir, C.up)); const up = v3.cross(right, C.dir);
-        const LV = this.lampVis;
-        return { uCamRight: right, uCamUp: up, uFovScale: 2 * Math.tan(C.fov / 2) / R.H, uSceneDepth: R.sceneDepth || R.noDepth, uOcclude: R.sceneDepth ? 1 : 0,
+        const LV = this.lampVis, range = R.curRange || [0, 1e9], far = range[0] > 0;   // phase 4 (R-016): once per depth range; the copy of the depth belongs to the near one
+        return { uCamRight: right, uCamUp: up, uCamDir: C.dir, uRange: range, uFovScale: 2 * Math.tan(C.fov / 2) / R.H, uSceneDepth: (!far && R.sceneDepth) || R.noDepth, uOcclude: !far && R.sceneDepth ? 1 : 0,
           uLampVis: LV.tex || this.noLampVis }; } });
     return { items };
   }

@@ -1,0 +1,20 @@
+{
+ "hwd_airport_base.json": {
+  "url": null,
+  "licence": "ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/) - byte copy of the airport data of phase 2: Derivative Database of (c) OpenStreetMap contributors (https://www.openstreetmap.org/copyright) and of adsb.lol data ('Contains information from ADSB.lol (https://adsb.lol), made available under the ODbL'); FAA and USDA NAIP inputs are U.S. public domain. See docs/ATTRIBUTION.md",
+  "made_by": "hwd3d/tools/build_airport.py (phase 1 and 2); copied by hwd3d/tools/airport/merge_phase4.py --extract",
+  "note": "The input that stays as it was: tools/check_airport.py tests this file in its sections 1 to 9, and tools/airport/merge_phase4.py lays the measurements of phase 4 over it. data/hwd_airport.json is the result."
+ },
+ "phase4_lines_places.json": {
+  "url": null,
+  "licence": "ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). Own measurements on public-domain sources (USGS 3DEP lidar, project CA_AlamedaCo_2_2021 (points of August 2019), U.S. public domain; NAVD 88; USDA NAIP 2022 and 2024, public domain, credit: USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations). Lines and ids that keep map geometry: (c) OpenStreetMap contributors (https://www.openstreetmap.org/copyright). Counts of recorded stays: 'Contains information from ADSB.lol (https://adsb.lol), made available under the ODbL'",
+  "made_by": "hwd3d/tools/airport/merge_phase4.py --extract",
+  "note": "Trimmed copy of the measurements of taxi lines, widths, parking places, rings, helicopter pads and hot spots (read 2026-12-25). Every value is marked obs or inf in the file. Places, sizes and counts only, nothing about one aircraft."
+ },
+ "phase4_ramp.json": {
+  "url": null,
+  "licence": "ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/). Own readings on public-domain pictures (USDA NAIP 2022 and 2024, public domain, credit: USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations; USGS 3DEP lidar, project CA_AlamedaCo_2_2021 (points of August 2019), U.S. public domain; NAVD 88). Fences, gates and their ids: (c) OpenStreetMap contributors (https://www.openstreetmap.org/copyright)",
+  "made_by": "written by hand from hwd3d/out/phase4/work_ramp readings, 2026-12-25; read by hwd3d/tools/ramp/build_ramp.py",
+  "note": "Vehicles at the three fuel places read by eye (within 0.7 m), heights of the mapped fences from the laser points, and the small things that are placed by rule [inf]. Vehicles are kinds and places, no owner and no name."
+ }
+}

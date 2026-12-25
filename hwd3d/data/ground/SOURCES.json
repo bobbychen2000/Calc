@@ -1,0 +1,36 @@
+{
+ "facts_ground.json": {
+  "url": null,
+  "licence": "Own measurements on public-domain pictures and surveys (USGS 3DEP, USDA NAIP, NOAA, U.S. Census). Parts of the pavement keep outlines of OpenStreetMap: (c) OpenStreetMap contributors, ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/",
+  "fetched": "2026-12-25",
+  "made_by": "hwd3d/tools/world/build_ground.py facts",
+  "note": "trimmed copy of facts reports A (water) and D (pavement) of phase 4: pavement polygons, painted boundary lines at the disused taxiways, helicopter pads, water bodies with levels and the addresses and checksums of their sources; input of build_ground.py vectors"
+ },
+ "pavement.js": {
+  "url": null,
+  "licence": "as facts_ground.json: own measurements on public-domain pictures; parts (c) OpenStreetMap contributors, ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/",
+  "made_by": "hwd3d/tools/world/build_ground.py vectors",
+  "note": "the one pavement of picture, site model and engine: airside, closed, old ramp, concrete"
+ },
+ "water.js": {
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/CA_AlamedaCounty_2021_B21/CA_AlamedaCo_2_2021/ (breaklines), https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/ (heights), https://www2.census.gov/geo/tiger/TIGER2025/AREAWATER/, https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9414688/datums.json?units=metric",
+  "licence": "public domain (USGS, U.S. Census Bureau, NOAA)",
+  "fetched": "2026-12-25",
+  "made_by": "hwd3d/tools/world/build_ground.py vectors",
+  "note": "shore lines and levels of the Bay, ponds and lakes; checksums of the downloads in facts_ground.json water_sources"
+ },
+ "field.js": {
+  "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/",
+  "licence": "public domain (USGS 3DEP)",
+  "fetched": "2026-12-25",
+  "made_by": "hwd3d/tools/world/pack_heights.mjs from the grid of hwd3d/tools/world/heights/ground.py",
+  "note": "bare earth of the field, 4 m nodes in centimetres, and both runway surfaces; survey flown 14 and 15 August 2019"
+ },
+ "hills.js": {
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/ (USGS_13_n38w122_20250826, n38w123_20250826, n39w122_20250520, n39w123_20260601)",
+  "licence": "public domain (USGS 3DEP 1/3 arc-second heights)",
+  "fetched": "2026-12-25",
+  "made_by": "hwd3d/tools/world/pack_heights.mjs from the grids of hwd3d/tools/world/heights/terrain.py",
+  "note": "land around the field: 25 m nodes to 12.8 km, 200 m nodes to 40 km"
+ }
+}

@@ -17,5 +17,36 @@
   "fetched": "2026-11-13 (one request; raw kept locally in refs/cache/local/naip/naip_region_24km_8m_raw.jpg, sha256 4b6b46a9...)",
   "made_by": "hwd3d/js/world/tex/fetch_region.py",
   "note": "24 x 24 km regional backdrop: a USDA NAIP image-service MOSAIC INCLUDING UNDATED OVERVIEWS (year_ts IS NULL at 8 m), not a dated 2024 image; the names keep 'naip2024' for the code. sha256 8m e84b428aa0d25131, 16m c6f7ae042db53785"
+ },
+ "naip_in06.webp,naip_out12.webp": {
+  "url": null,
+  "licence": "USDA NAIP, public domain (data.gov 'License: https://www.usa.gov/publicdomain/label/1.0/'; USDA FSA asks for 'appropriate byline/photo/image credits'; quoted from sfo3d/docs/research/imagery.md via refs/cache/naip/SOURCES.json, NOT re-read in hwd3d - the credit wording is kept as requested, its terms text is unverified here). Credit: USDA NAIP (USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations).",
+  "made_by": "hwd3d/tools/world/build_ground.py photos from refs/cache/naip/naip_2024_hwd_rgb.jpg (committed)",
+  "note": "phase 4: USDA NAIP 2024 (flown 2024-05-20) at its full 0.6 m around the field, the pavement filled with the colour beside it; and at 1.2 m with the middle left plain"
+ },
+ "naip_region8.webp": {
+  "url": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage",
+  "licence": "USDA NAIP, public domain (data.gov 'License: https://www.usa.gov/publicdomain/label/1.0/'; USDA FSA asks for 'appropriate byline/photo/image credits'; quoted from sfo3d/docs/research/imagery.md via refs/cache/naip/SOURCES.json, NOT re-read in hwd3d - the credit wording is kept as requested, its terms text is unverified here). Credit: USDA NAIP (USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations). USDA FPAC-BC GEO asks to be credited for derived products (same source, not re-read).",
+  "made_by": "hwd3d/tools/world/build_ground.py photos from naip2024_region_8m.jpg",
+  "note": "the same 24 x 24 km mosaic with undated overviews, packed again"
+ },
+ "asphalt_a.webp,asphalt_b.webp": {
+  "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/",
+  "licence": "public domain (USGS 3DEP)",
+  "fetched": "2026-12-25",
+  "made_by": "hwd3d/tools/world/build_ground.py asphalt",
+  "note": "phase 4: cracks, patches and joints of the pavement: return intensity of the laser survey of August 2019 over its own local mean, paint and aircraft taken out"
+ },
+ "pavement_tone.webp": {
+  "url": null,
+  "licence": "USDA NAIP, public domain (data.gov 'License: https://www.usa.gov/publicdomain/label/1.0/'; USDA FSA asks for 'appropriate byline/photo/image credits'; quoted from sfo3d/docs/research/imagery.md via refs/cache/naip/SOURCES.json, NOT re-read in hwd3d - the credit wording is kept as requested, its terms text is unverified here). Credit: USDA NAIP (USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations).",
+  "made_by": "hwd3d/tools/world/build_ground.py asphalt from refs/cache/naip/naip_2024_hwd_rgb.jpg (committed)",
+  "note": "phase 4: colour of the pavement, 0.7 m a pixel, without paint, aircraft and shadows"
+ },
+ "pictures.json": {
+  "url": null,
+  "licence": "own index of public-domain pictures",
+  "made_by": "hwd3d/tools/world/build_ground.py photos",
+  "note": "names every picture of the ground with size and place; the page builder packs what is named there"
  }
 }

@@ -10,14 +10,11 @@ grass or buildings), hold-short nodes, runway entry nodes, connectors from every
 the network, wingspan limits, closed pavement and connectivity checks.
 
 Inputs (all committed; same inputs -> byte-identical output):
-  data/hwd_airport.json (Phase 1, frozen): taxiways + taxilanes (OSM, snapped to NAIP paint, junctions as shared
-    vertices), runways (NASR ends, widths, outlines), holds, parking, helipads, hangars, buildings, aprons;
-  refs/cache/osm/overpass_khwd_at_20261112T000000Z.json (the Phase 1 OSM pin, ODbL): the aerodrome boundary, car parks
-    (amenity=parking) and fences (barrier=fence) only - to keep connectors airside;
-  refs/cache/naip/naip_2024_hwd_rgb.jpg (USDA NAIP 2024, public domain) through tools/imagery/paintline.py Naip: the
-    Phase 1 grey test for hard surface that OSM does not map (hangar fronts, the strip between an apron and a taxiway).
-  (docs/phase2_fork_map.md 2.3 named data/hwd_airport.json as the only input; the two others were added because OSM
-  aprons stop short of hangar fronts and taxiway edges, and leave three taxilane groups unjoined - docs/phase2_relay.md 6.)
+  data/hwd_airport.json (tools/airport/merge_phase4.py): taxi lines on their measured paint (junctions as shared vertices), runways
+    (NASR ends, widths, outlines), holds, parking places with their stand points, helipads, hangars with their doors, buildings, aprons;
+  data/ground/pavement.js: the measured airside pavement (phase 4) - the one test of what a connector may cross;
+  refs/cache/osm/overpass_khwd_at_20261112T000000Z.json (the Phase 1 OSM pin, ODbL): fences (barrier=fence) only.
+  (Until phase 4 the pavement was guessed from OSM aprons, taxi lines with standard widths and a grey test on NAIP 2024.)
 
 Rules (each with its basis; [obs] = taken from the data, [inf] = a rule of this builder)
   ways      open taxiways and taxilanes are routable (status 'open': 61 + 78); 'abandoned' / 'disused' ways go to
@@ -34,20 +31,16 @@ Rules (each with its basis; [obs] = taken from the data, [inf] = a rule of this 
   holds     each hold bar (data holds[], NAIP-measured) is projected onto its own way (holds[].way), else onto the
             nearest open way within 15 m [inf].
   wingspan  A1 <= 100 ft (30.48 m), Z1 <= 94 ft (28.65 m): ways[].max_span_m from the data (NASR remarks) [obs].
-  pavement  for connectors: OSM aprons + taxi lines (width / 2 + 0.5 m) + helipads, minus car parks; elsewhere the
-            NAIP 2024 grey test (2-m disc, median saturation < 0.16 and excess green < 8, = Phase 1 on_pavement) but only
-            inside the aerodrome boundary and outside car parks, and at most NAIP_MAX_M (15 m) per connector unless it is
-            the element's only way in (then `naip_long`). A leg may not cross > NONGREY_RUN_M (6 m) of NAIP non-grey
-            (OSM apron polygons include some grass), a fence, a runway outline, or come within CLEAR_M (1.0 m) of a
-            building / hangar footprint [inf].
-  spots     each parking spot (177), helipad (9) and hangar side is joined to the network by a 'connector' link to a
+  pavement  for connectors: the measured airside polygons without the closed taxiways (data/ground/pavement.js) [obs]. A leg may not cross a
+            fence, a runway outline, or come within CLEAR_M (1.0 m) of a building / hangar footprint [inf].
+  spots     each parking place (at its stand point), helipad and hangar side is joined to the network by a 'connector' link to a
             point of an open taxi line: the nearest candidate (per way: the closest point and points 5-40 m either side)
             whose straight leg passes the pavement rules; else a two-leg 'dogleg' via a waypoint on pavement (rings of
             8-60 m, 24 bearings, shortest total); else, for helicopter spots and helipads only, an 'air' link (hover /
             air taxi; clear of buildings and runways, not pavement-tested, `air: true`, not in `edges`). None found
             within MAX_CONN_M (150 m) -> node null + why_none [inf].
-  hangars   door side unknown (NAIP does not show doors): both long sides of the minimum rectangle, 2 m out (all four
-            when its aspect < 1.25; the short sides too when neither long side connects) [inf].
+  hangars   every side with doors (data hangar_doors[]): the middle of its doors, 2 m out. A hangar without a known door: both long sides
+            of the minimum rectangle (all four when its aspect < 1.25; the short sides too when neither long side connects) [inf].
   islands   taxi lines that share no vertex with the network (OSM digitised three taxilane groups on aprons without a
             join) are joined by the shortest straight leg that passes the pavement rules, <= ISLAND_M (80 m) [inf].
   crossings a taxiway that crosses a runway carries painted lead-off curves at both runway edges here (C, D and E on both runways)
@@ -55,7 +48,7 @@ Rules (each with its basis; [obs] = taken from the data, [inf] = a rule of this 
             back along the next. The taxiway forks (the first shared vertex past a hold bar of that runway, else the taxiway's end) on the two sides of a runway
             are joined by a straight 'conn:cross' link where no taxi line already does so: at most CROSS_MAX_M apart, within
             CROSS_TURN_DEG of both taxiways' own directions, and the band CROSS_HALF_M either side of it on the runway, the
-            OSM pavement or NAIP grey all along (seg_pavement) [inf: the straight line; it is not painted]. It is cut at the
+            measured pavement all along (seg_pavement) [inf: the straight line; it is not painted]. It is cut at the
             runway outline (the part inside carries `runway`) and has no node on the runway centreline: it is a crossing, not
             an exit.
   lane ends OSM digitised the tie-down lanes of the ramps as lines that end at the last tie-down, short of the taxiway that runs past
@@ -63,9 +56,10 @@ Rules (each with its basis; [obs] = taken from the data, [inf] = a rule of this 
             the first other open taxi line, <= LANE_MAX_M away, where the leg passes the connector rules above [inf: not painted].
   halfWidth 5.33 m: half of the 35-ft AC default width above [inf, AC 150/5300-13B Table 4-2] (TaxiNet.paved).
 Licence: the output is a Derivative Database of data/hwd_airport.json and the OSM extract, ODbL 1.0 (OpenStreetMap
-contributors; adsb.lol for the ADS-B-observed parking spots); NAIP and NASR are public domain.
+contributors; adsb.lol for the ADS-B-observed parking spots); NASR and the pictures behind the pavement are public domain.
 
 usage: python3 tools/live/build_taxigraph.py [--plot]      # --plot also draws out/phase2/taxigraph*.png over NAIP 2024
+       --airport FILE --pavement FILE --out DIR            # another airport file, e.g. out/phase4/next
 """
 import argparse, hashlib, json, math, os, sys
 from collections import defaultdict, deque
@@ -78,13 +72,10 @@ from shapely.prepared import prep
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'common'))
 import hwd_frame as F  # noqa: E402
-sys.path.insert(0, os.path.join(ROOT, 'tools', 'imagery'))
-from paintline import Naip  # noqa: E402  (committed NAIP 2024 mosaic, public domain; exact world->pixel fit)
 
 SRC = os.path.join(ROOT, 'data', 'hwd_airport.json')
 OSM_EXTRACT = os.path.join(ROOT, 'refs', 'cache', 'osm', 'overpass_khwd_at_20261112T000000Z.json')   # Phase 1 pin
-OUT_JSON = os.path.join(ROOT, 'data', 'hwd_taxigraph.json')
-OUT_JS = os.path.join(ROOT, 'data', 'hwd_taxigraph.js')
+PAV_JS = os.path.join(ROOT, 'data', 'ground', 'pavement.js')
 GAP_M = 3.0          # dead end this close to another way: joined [inf]
 TOUCH_M = 1.5        # taxi-line end this close to a runway centreline: joined to it [inf]
 MERGE_M = 0.05       # cut points closer than this are one node
@@ -95,29 +86,19 @@ SQUARE_ASPECT = 1.25  # a hangar footprint this close to square has no 'long' si
 HOLD_SNAP_M = 15.0
 EDGE_MAX_M = 50.0    # `edges` segments are chopped to <= 50 m (TaxiNet grid cells are 40 m)
 PAV_TOL_M = 0.5      # a connector leg may leave the pavement test by at most this much in total [inf]
-NAIP_DISC_M = 2.0    # NAIP grey test disc radius (Phase 1 tools/build_airport.py on_pavement)
-NAIP_STEP_M = 0.5    # sampling step of the grey test along a leg that leaves the OSM pavement
-SAT_MAX, EG_MAX = 0.16, 8.0   # = tools/build_airport.py SAT_MAX / EG_MAX (aprons 0.04-0.14 saturation, grass 0.19-0.36)
 DOGLEG_R = (8.0, 15.0, 25.0, 40.0, 60.0)   # waypoint rings of a two-leg connector [inf]
 ISLAND_M = 80.0      # longest join of a taxi-line island to the main network [inf]
-NONGREY_RUN_M = 6.0  # longest run of NAIP non-grey (vegetation) a connector leg may cross: paint, aircraft and shadows
-                     # make runs of <= 5 m on the paved connectors here (measured 2026-11-13), grass inside an OSM apron
-                     # polygon 22 m [inf]
-NAIP_MAX_M = 15.0    # a connector may bridge at most this much unmapped (NAIP-grey-only) surface, unless it is the
-                     # element's only way in (then flagged naip_long) [inf: OSM aprons stop short of hangar fronts and of
-                     # the taxiway edge by up to ~13 m here]
 MAX_AIR_M = 400.0    # helicopter spot / helipad without a ground connector: air link to the network up to this [inf]
 CROSS_MAX_M = 110.0    # longest straight runway crossing between the two taxiway forks [inf]
 LANE_MAX_M = 45.0      # longest straight prolongation of a taxilane's dead end to the next taxi line [inf]
 CROSS_TURN_DEG = 30.0  # a crossing turns by at most this much against either taxiway [inf]
 CROSS_HALF_M = 4.0     # pavement is also tested this far either side of the crossing line (main gear of the widest GA type here) [inf]
-CROSS_OFF_M = 2.0      # a tested line of a crossing may leave the pavement test by this much in total: C on 10R/28L fails it over 1 m of new
-                       # dark asphalt, 4 m beside the line (looked at on NAIP 2024: paved all the way across) [inf]
+CROSS_OFF_M = 2.0      # a tested line of a crossing may leave the pavement by this much in total [inf]
 HALF_WIDTH = round(10.67 / 2, 2)
 ATTRIBUTION = ['© OpenStreetMap contributors (ODbL 1.0) - https://www.openstreetmap.org/copyright',
                'Contains information from ADSB.lol (https://adsb.lol), made available under the ODbL 1.0 '
                '(parking spots observed from ADS-B stays)',
-               'Runways: FAA NASR (public domain)', 'Pavement test: USDA NAIP 2024 imagery (public domain)']
+               'Runways: FAA NASR (public domain)', 'Lines and pavement measured on USGS 3DEP lidar and USDA NAIP imagery (public domain)']
 
 
 def r2(v): return round(float(v) + 0.0, 2)
@@ -150,10 +131,7 @@ def compass(dx, dz):
 
 
 def width_of(w):
-    W = w.get('width') or {}
-    if W.get('naip_src') == 'obs' and W.get('naip_grey_width_m'):
-        return float(W['naip_grey_width_m']), 'obs'
-    return float(W.get('default_m') or 10.67), 'inf'
+    return float(w['width']['m']), w['width']['src']
 
 
 class Nodes:
@@ -173,24 +151,17 @@ class Nodes:
         return i
 
 
-def landside():
-    """From the pinned Phase 1 OSM extract (ODbL; the same file data/hwd_airport.json was built from): the aerodrome
-    boundary (aeroway=aerodrome), car parks (amenity=parking: landside asphalt that the NAIP grey test cannot tell from an
-    apron) and fences (barrier=fence: an aircraft never taxies through one). -> (aerodrome polygon, parking union, fence
-    union, ids)"""
-    d = json.load(open(OSM_EXTRACT))
-    aero, park, fence, ids = [], [], [], {'aerodrome': [], 'parking': [], 'fence': []}
-    for e in sorted((e for e in d['elements'] if e['type'] == 'way' and e.get('geometry')), key=lambda e: e['id']):
-        t = e.get('tags') or {}
-        pts = [F.wgs84_to_world(g['lat'], g['lon']) for g in e['geometry']]
-        closed = len(pts) >= 4 and math.hypot(pts[0][0] - pts[-1][0], pts[0][1] - pts[-1][1]) < 0.01
-        if t.get('aeroway') == 'aerodrome' and closed:
-            aero.append(Polygon(pts).buffer(0)); ids['aerodrome'].append('osm:way/%d' % e['id'])
-        elif t.get('amenity') == 'parking' and closed:
-            park.append(Polygon(pts).buffer(0)); ids['parking'].append('osm:way/%d' % e['id'])
-        elif t.get('barrier') == 'fence':
-            fence.append(LineString(pts)); ids['fence'].append('osm:way/%d' % e['id'])
-    return unary_union(aero), unary_union(park), unary_union(fence), ids
+def fences():
+    """barrier=fence ways of the pinned Phase 1 OSM extract (ODbL): an aircraft never taxies through one -> (union, ids)"""
+    d = json.load(open(OSM_EXTRACT)); L = sorted((e for e in d['elements'] if e['type'] == 'way' and e.get('geometry') and (e.get('tags') or {}).get('barrier') == 'fence'), key=lambda e: e['id'])
+    return unary_union([LineString([F.wgs84_to_world(g['lat'], g['lon']) for g in e['geometry']]) for e in L]), ['osm:way/%d' % e['id'] for e in L]
+
+
+def measured_pavement(path):
+    """the airside polygons of data/ground/pavement.js ([outer ring, holes ...]) without the closed taxiways"""
+    t = open(path, encoding='utf-8').read(); D = json.JSONDecoder().raw_decode(t[t.index('{', t.index('export const')):])[0]
+    U = lambda k: unary_union([Polygon(p[0], p[1:]).buffer(0) for p in D.get(k) or []])
+    return U('airside').difference(U('closed')), hashlib.sha256(t.encode()).hexdigest()
 
 
 def main():
@@ -198,10 +169,11 @@ def main():
     ap.add_argument('--crop', action='append', default=[], metavar='NAME:X,Z,HW',
                     help='extra close-up plot centred on world x, z (m) with half-width HW (m); repeatable')
     ap.add_argument('--show-pavement', action='store_true', help='plots: shade the pavement mask the connectors are tested on')
-    a = ap.parse_args()
-    raw = open(SRC, 'rb').read(); sha = hashlib.sha256(raw).hexdigest(); A = json.loads(raw)
+    ap.add_argument('--airport', default=SRC); ap.add_argument('--pavement', default=PAV_JS); ap.add_argument('--out', default=os.path.join(ROOT, 'data'))
+    a = ap.parse_args(); OUT_JSON, OUT_JS = (os.path.join(a.out, 'hwd_taxigraph.' + e) for e in ('json', 'js'))
+    raw = open(a.airport, 'rb').read(); sha = hashlib.sha256(raw).hexdigest(); A = json.loads(raw)
     osm_sha = hashlib.sha256(open(OSM_EXTRACT, 'rb').read()).hexdigest()
-    naip_sha = hashlib.sha256(open(os.path.join(ROOT, 'refs', 'cache', 'naip', 'naip_2024_hwd_rgb.jpg'), 'rb').read()).hexdigest()
+    pav, pav_sha = measured_pavement(a.pavement)
     allw = sorted(A['taxiways'] + A['taxilanes'], key=lambda w: (w['kind'], w['id']))
     OPEN = [w for w in allw if w['status'] == 'open']
     CLOSED = [w for w in allw if w['status'] != 'open']
@@ -241,8 +213,7 @@ def main():
         W_CONN[k] = len(ways)
         ways.append({'id': 'conn:' + k, 'ref': None, 'kind': 'connector', 'width_m': None, 'width_src': 'inf',
                      'max_span_m': None, 'restriction': None, 'src': 'inf', 'rule': why, 'air_only': k == 'air',
-                     'pavement': None if k == 'air' else 'OSM aprons / taxi lines (width / 2 + 0.5 m) / helipads, '
-                                 'or NAIP 2024 grey (Phase 1 test, unmapped hard surface)'})
+                     'pavement': None if k == 'air' else 'the measured airside pavement (data/ground/pavement.js)'})
 
     nodes = Nodes()
     cuts = defaultdict(list)      # way index -> [(s, node)]
@@ -363,50 +334,18 @@ def main():
         holds_out.append({'id': h['id'], 'node': n, 'runway': h['runway'], 'x': r2(hx), 'z': r2(hz), 'dir': b.get('dir'),
                           'cl_dist_m': h.get('cl_dist_m'), 'snap_m': r2(lines[wi][2].distance(p)), 'way': wi, 'src': h.get('src', 'obs')})
     # pavement and obstacles for connectors
-    taxi_buf = [lines[i][2].buffer(ways[i]['width_m'] / 2 + 0.5, cap_style=2) for i in range(n_taxi)]
-    AERO, PARK, FENCE, land_ids = landside()
-    pav_osm = unary_union([Polygon(x['ring']) for x in A['aprons']] + taxi_buf + [Polygon(x['ring']).buffer(0.5) for x in A['helipads']])
-    park_overlap = pav_osm.intersection(PARK).area
-    pav = pav_osm.difference(PARK)
-    PAV = prep(pav); PAERO = prep(AERO); PPARK = prep(PARK); PFENCE = prep(FENCE)
+    FENCE, fence_ids = fences(); PAV = prep(pav); PFENCE = prep(FENCE)
     global PAVEMENT
     PAVEMENT = pav
     obst = [(o['id'], Polygon(o['ring'])) for o in A['buildings'] + A['hangars'] if len(o.get('ring') or []) >= 3]
     OBST = dict(obst)
     OB = unary_union([g for _, g in obst])
     rects = unary_union([R['rect'] for R in rw]); PR = prep(rects)
-    naip = Naip('2024')
-    dg = np.linspace(-NAIP_DISC_M, NAIP_DISC_M, 9); DX, DZ = np.meshgrid(dg, dg)
-    msk = np.hypot(DX, DZ) <= NAIP_DISC_M; DX, DZ = DX[msk], DZ[msk]
     stat = defaultdict(int)
 
-    def naip_grey(xs, zs):
-        """NAIP 2024 grey test of Phase 1 (tools/build_airport.py on_pavement): median saturation < SAT_MAX and median
-        excess green < EG_MAX in a 2-m disc around each point -> bool array"""
-        X = np.asarray(xs, float)[:, None] + DX[None, :]; Z = np.asarray(zs, float)[:, None] + DZ[None, :]
-        R_, G_, B_ = (naip.sample(X, Z, k) for k in 'RGB')
-        mx = np.maximum(np.maximum(R_, G_), B_); mn = np.minimum(np.minimum(R_, G_), B_)
-        sat = np.median((mx - mn) / np.maximum(mx, 1.0), axis=1); eg = np.median(G_ - (R_ + B_) / 2.0, axis=1)
-        return (sat < SAT_MAX) & (eg < EG_MAX)
-
     def seg_pavement(a, b):
-        """-> (metres on neither OSM pavement nor NAIP grey, metres accepted by the NAIP grey test only)"""
-        seg = LineString([a, b])
-        off = seg.difference(pav)
-        if off.length <= PAV_TOL_M:
-            return off.length, 0.0
-        pts = []
-        for g in getattr(off, 'geoms', [off]):
-            if g.length < 1e-6:
-                continue
-            n = max(1, int(math.ceil(g.length / NAIP_STEP_M)))
-            for i in range(n):
-                q = g.interpolate((i + 0.5) / n, normalized=True); pts.append((q.x, q.y, g.length / n))
-        arr = np.array(pts); ok = naip_grey(arr[:, 0], arr[:, 1])
-        for k_, (qx, qz, _) in enumerate(pts):      # airside only: inside the aerodrome boundary, never a car park
-            if ok[k_] and (not PAERO.contains(Point(qx, qz)) or PPARK.contains(Point(qx, qz))):
-                ok[k_] = False
-        return float(arr[~ok, 2].sum()), float(arr[ok, 2].sum())
+        """-> metres of the leg off the pavement"""
+        return LineString([a, b]).difference(pav).length
 
     # (g) straight runway crossings (rules: crossings); `shared`: the vertices two or more open ways have in common
     cross_out, cross_no = [], []
@@ -444,7 +383,7 @@ def main():
                 sgm = LineString([(a_[0] - u[1] * o, a_[1] + u[0] * o), (b_[0] - u[1] * o, b_[1] + u[0] * o)]).difference(R['rect'])
                 for g in getattr(sgm, 'geoms', [sgm]):
                     if g.length > 0.01:
-                        c = list(g.coords); off = max(off, seg_pavement(c[0], c[-1])[0])
+                        c = list(g.coords); off = max(off, seg_pavement(c[0], c[-1]))
             if off > CROSS_OFF_M:
                 cross_no.append({'holds': [A_[1], B_[1]], 'why': 'off pavement %.1f m' % off}); continue
             seen_x.add((A_[2], B_[2]))
@@ -456,13 +395,13 @@ def main():
             cross_out.append({'runway': R['id'], 'holds': sorted([A_[1], B_[1]]), 'len_m': r2(d), 'turn_deg': [r2(tA), r2(tB)], 'off_pavement_m': r2(off),
                               'from': [r2(a_[0]), r2(a_[1])], 'to': [r2(b_[0]), r2(b_[1])]})
 
-    def leg(a, b, own=None, air=False, cap=None):
-        """One straight connector leg a -> b. -> (None, clearance, naip_m) when acceptable, else (reason, ...)."""
+    def leg(a, b, own=None, air=False):
+        """One straight connector leg a -> b. -> (None, clearance) when acceptable, else (reason, ...)."""
         seg = LineString([a, b]); d = seg.length
         if PR.intersects(seg) and not PR.contains(Point(a)):
-            return 'enters a runway', None, 0.0
+            return 'enters a runway', None
         if PFENCE.intersects(seg):
-            return 'crosses a fence', None, 0.0
+            return 'crosses a fence', None
         if own is None:
             clr = seg.distance(OB)
         else:   # the first 1.5 m from the own hangar's side are exempt (the side point is 2 m out)
@@ -470,27 +409,14 @@ def main():
             if d > 1.5:
                 clr = min(clr, LineString([seg.interpolate(1.5), b]).distance(OBST[own]))
         if clr < CLEAR_M:
-            return 'building clearance', clr, 0.0
+            return 'building clearance', clr
         if air:
-            return None, clr, 0.0
-        off, nm = seg_pavement(a, b)
-        if off > PAV_TOL_M:
-            return 'off pavement', clr, nm
-        if cap is not None and nm > cap:
-            return 'NAIP-only stretch > %.0f m' % cap, clr, nm
-        if d > NONGREY_RUN_M:          # OSM apron polygons include some grass: NAIP must not see vegetation on the leg
-            n = int(math.ceil(d / 1.0)); t = (np.arange(n) + 0.5) / n
-            ok = naip_grey(a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))
-            run = best = 0
-            for v in ok:
-                run = 0 if v else run + 1; best = max(best, run)
-            if best * d / n > NONGREY_RUN_M:
-                return 'vegetation on the leg (NAIP)', clr, nm
-        return None, clr, nm
+            return None, clr
+        return ('off pavement' if seg_pavement(a, b) > PAV_TOL_M else None), clr
 
-    def connector(x, z, maxd, own=None, air=False, ways_ok=None, cap=NAIP_MAX_M):
+    def connector(x, z, maxd, own=None, air=False, ways_ok=None):
         """Straight connector from (x, z) to the nearest acceptable point of an open taxi line.
-        -> ((way index, s, (px, pz), length, clearance, naip_m), None) or (None, reason)."""
+        -> ((way index, s, (px, pz), length, clearance), None) or (None, reason)."""
         p = Point(x, z); cands = []
         for wi in (range(n_taxi) if ways_ok is None else ways_ok):
             L = lines[wi][2]; d0 = L.distance(p)
@@ -511,49 +437,47 @@ def main():
                 continue
             done.add(k)
             if d < 0.05:
-                return (wi, s, q, d, None, 0.0), None
-            r, clr, nm = leg((x, z), q, own, air, cap)
+                return (wi, s, q, d, None), None
+            r, clr = leg((x, z), q, own, air)
             if r:
                 why[r] += 1; continue
-            return (wi, s, q, d, clr, nm), None
+            return (wi, s, q, d, clr), None
         return None, 'no clear %sstraight line within %.0f m (%s)' % ('' if air else 'paved ', maxd,
                                                                          ', '.join(f'{k}: {v}' for k, v in sorted(why.items())) or 'none tried')
 
-    def dogleg(x, z, maxd, own=None, cap=NAIP_MAX_M):
+    def dogleg(x, z, maxd, own=None):
         """Two legs via a waypoint on pavement (rings of DOGLEG_R m, 24 bearings) when no straight connector exists.
-        -> ((way index, s, (px, pz), total length, clearance, naip_m, waypoint), None) or (None, reason)."""
+        -> ((way index, s, (px, pz), total length, clearance, waypoint), None) or (None, reason)."""
         best = None
         for r in DOGLEG_R:
             for k in range(24):
                 a = math.radians(15.0 * k); wx, wz = x + r * math.sin(a), z - r * math.cos(a)
-                if not (PAV.contains(Point(wx, wz)) or (PAERO.contains(Point(wx, wz)) and not PPARK.contains(Point(wx, wz))
-                                                        and naip_grey([wx], [wz])[0])):
+                if not PAV.contains(Point(wx, wz)):
                     continue
                 if best is not None and r >= best[3]:
                     continue
-                e, c1, n1 = leg((x, z), (wx, wz), own, cap=cap)
+                e, c1 = leg((x, z), (wx, wz), own)
                 if e:
                     continue
-                res, _ = connector(wx, wz, maxd - r, cap=None if cap is None else cap - n1)
+                res, _ = connector(wx, wz, maxd - r)
                 if res is None:
                     continue
-                wi, s, q, d, c2, n2 = res
+                wi, s, q, d, c2 = res
                 tot = r + d
                 if best is None or tot < best[3] - 1e-6:
-                    best = (wi, s, q, tot, min(c1, c2 if c2 is not None else 99.0), n1 + n2, (wx, wz))
+                    best = (wi, s, q, tot, min(c1, c2 if c2 is not None else 99.0), (wx, wz))
         return (best, None) if best else (None, 'no two-leg paved route via a waypoint within %.0f m either' % maxd)
 
-    def join(xy, maxd, own=None, wconn=None, kind=None, air_ok=False, cap=NAIP_MAX_M, **meta):
-        """Connect a point to the network: straight, else dog-leg, else (helicopters) an air link. `cap`: the most a
-        connector may rely on the NAIP grey test alone (None: no cap, the caller's last resort).
+    def join(xy, maxd, own=None, wconn=None, kind=None, air_ok=False, **meta):
+        """Connect a point to the network: straight, else dog-leg, else (helicopters) an air link.
         -> (output record fields, node or None, reason or None)"""
         x, z = xy
-        res, why = connector(x, z, maxd, own, cap=cap)
+        res, why = connector(x, z, maxd, own)
         via = None; mode = 'straight'; why2 = None
         if res is None:
-            r2_, why2 = dogleg(x, z, maxd, own, cap=cap)
+            r2_, why2 = dogleg(x, z, maxd, own)
             if r2_ is not None:
-                wi, s, q, d, clr, nm, via = r2_; res = (wi, s, q, d, clr, nm); mode = 'dogleg'
+                wi, s, q, d, clr, via = r2_; res = (wi, s, q, d, clr); mode = 'dogleg'
             elif air_ok:
                 r3, why3 = connector(x, z, MAX_AIR_M, own, air=True)
                 if r3 is not None:
@@ -562,7 +486,7 @@ def main():
                     why = why + '; ' + why3
             if res is None:
                 return {}, None, why + ('; ' + why2 if why2 else '')
-        wi, s, q, d, clr, nm = res
+        wi, s, q, d, clr = res
         nt = cut(wi, s)
         pts = [(x, z)] + ([via] if via else []) + [q]
         if d < MERGE_M:
@@ -574,27 +498,20 @@ def main():
             if n0 != nt:
                 extra_links.append((n0, nt, W_CONN['air'] if mode == 'air' else wconn, pts, None))
         stat[mode] += 1
-        if nm > 0.05:
-            stat['naip_legs'] += 1; stat['naip_m'] += nm
         rec = {'attach': nt, 'len': r2(d), 'pts': [[r2(a_), r2(b_)] for a_, b_ in pts], 'clear_m': r2(clr) if clr is not None else None,
-               'way': wi, 'mode': mode, 'naip_m': r2(nm)}
-        if cap is None and nm > NAIP_MAX_M:
-            rec['naip_long'] = True; stat['naip_long'] += 1
+               'way': wi, 'mode': mode}
         return rec, n0, None
 
     spots_out, conn_lens = [], []
     for sp in sorted(A['parking'], key=lambda s: s['id']):
-        x, z = sp['x'], sp['z']
+        x, z = sp.get('stand_x', sp['x']), sp.get('stand_z', sp['z'])      # where the aircraft stands, not the bar of the tee
         heli = sp['kind'] == 'helipad'
         rec = {'id': sp['id'], 'kind': sp['kind'], 'src': sp['src'], 'x': r2(x), 'z': r2(z), 'node': None, 'attach': None,
                'len': None, 'pts': None}
         inside = [i for i, g in obst if g.contains(Point(x, z))]
         if inside:
             rec['inside'] = inside[0]
-        f, n0, why = join((x, z), MAX_CONN_M, wconn=W_CONN['spot'], kind='helipad' if heli else 'spot', air_ok=False, spot=sp['id'])
-        if n0 is None:
-            f, n0, why = join((x, z), MAX_CONN_M, wconn=W_CONN['spot'], kind='helipad' if heli else 'spot', air_ok=heli,
-                              cap=None, spot=sp['id'])
+        f, n0, why = join((x, z), MAX_CONN_M, wconn=W_CONN['spot'], kind='helipad' if heli else 'spot', air_ok=heli, spot=sp['id'])
         if n0 is None:
             rec['why_none'] = why
         else:
@@ -603,50 +520,47 @@ def main():
     heli_out = []
     for hp in sorted(A['helipads'], key=lambda h: h['id']):
         rec = {'id': hp['id'], 'x': r2(hp['x']), 'z': r2(hp['z']), 'node': None, 'attach': None, 'len': None}
-        f, n0, why = join((hp['x'], hp['z']), MAX_CONN_M, wconn=W_CONN['helipad'], kind='helipad', air_ok=False, helipad=hp['id'])
-        if n0 is None:
-            f, n0, why = join((hp['x'], hp['z']), MAX_CONN_M, wconn=W_CONN['helipad'], kind='helipad', air_ok=True, cap=None,
-                              helipad=hp['id'])
+        f, n0, why = join((hp['x'], hp['z']), MAX_CONN_M, wconn=W_CONN['helipad'], kind='helipad', air_ok=True, helipad=hp['id'])
         if n0 is None:
             rec['why_none'] = why
         else:
             rec.update(f, node=n0)
         heli_out.append(rec)
-    hang_out = []
+    hang_out = []; DOORS = defaultdict(lambda: defaultdict(list))
+    for d in A['hangar_doors']:
+        DOORS[d['hangar']][round(d['side_hdg'])].append((d['x'], d['z'], d['src']))
     for hg in sorted(A['hangars'], key=lambda h: h['id']):
         poly = Polygon(hg['ring']); mrr = poly.minimum_rotated_rectangle; c = list(mrr.exterior.coords)[:4]
         allsides = sorted(((math.hypot(c[(i + 1) % 4][0] - c[i][0], c[(i + 1) % 4][1] - c[i][1]), i) for i in range(4)), reverse=True)
         aspect = allsides[0][0] / max(allsides[-1][0], 1e-6)
         cx, cz = poly.centroid.x, poly.centroid.y; acc = []
 
-        def try_side(i, role, cap=NAIP_MAX_M):
-            a_, b_ = c[i], c[(i + 1) % 4]; mx, mz = (a_[0] + b_[0]) / 2, (a_[1] + b_[1]) / 2
-            nx, nz = mx - cx, mz - cz; nl = math.hypot(nx, nz) or 1.0; nx, nz = nx / nl, nz / nl
+        def try_side(mx, mz, nx, nz, role):
+            """2 m out of the wall point (mx, mz) along the outward unit direction (nx, nz)"""
             px, pz = mx + 2.0 * nx, mz + 2.0 * nz
             side = {'side': compass(nx, nz), 'role': role, 'x': r2(px), 'z': r2(pz), 'node': None, 'attach': None}
-            f, n0, why = join((px, pz), MAX_HANGAR_M, own=hg['id'], wconn=W_CONN['hangar'], kind='hangar', cap=cap,
-                              hangar=hg['id'], side=side['side'])
+            f, n0, why = join((px, pz), MAX_HANGAR_M, own=hg['id'], wconn=W_CONN['hangar'], kind='hangar', hangar=hg['id'], side=side['side'])
             if n0 is None:
                 side['why_none'] = why
             else:
                 side.update(f, node=n0)
             acc.append(side)
-        first = [i for _, i in allsides] if aspect < SQUARE_ASPECT else [i for _, i in allsides[:2]]
-        for i in sorted(first):
-            try_side(i, 'long' if aspect >= SQUARE_ASPECT else 'square')
-        if aspect >= SQUARE_ASPECT and not any(sd['node'] is not None for sd in acc):
+
+        def rect_side(i, role):
+            a_, b_ = c[i], c[(i + 1) % 4]; mx, mz = (a_[0] + b_[0]) / 2, (a_[1] + b_[1]) / 2
+            nx, nz = mx - cx, mz - cz; nl = math.hypot(nx, nz) or 1.0; try_side(mx, mz, nx / nl, nz / nl, role)
+        DS = DOORS.get(hg['id'])
+        if DS:
+            for h_ in sorted(DS):
+                P_ = sorted(DS[h_]); m = P_[len(P_) // 2]; t = math.radians(h_); try_side(m[0], m[1], math.sin(t), -math.cos(t), 'door')      # the middle door of that side
+        else:
+            for i in sorted([i for _, i in allsides] if aspect < SQUARE_ASPECT else [i for _, i in allsides[:2]]):
+                rect_side(i, 'long' if aspect >= SQUARE_ASPECT else 'square')
+        if not any(sd['node'] is not None for sd in acc):
             for i in sorted(i for _, i in allsides[2:]):
-                try_side(i, 'short')
-        if not any(sd['node'] is not None for sd in acc):      # last resort: longer NAIP-only stretches (flagged)
-            tried = acc[:]; acc.clear()
-            for sd, i in zip(tried, [i for i in sorted(first)] + ([i for i in sorted(i for _, i in allsides[2:])]
-                                                                     if aspect >= SQUARE_ASPECT else [])):
-                try_side(i, sd['role'], cap=None)
-        hang_out.append({'id': hg['id'], 'name': hg.get('name'), 'kind': hg.get('kind'), 'src': 'inf', 'aspect': r2(aspect),
-                         'access': acc,
-                         'rule': 'door side not known (Phase 1: doors not visible on NAIP); both long sides of the minimum '
-                                 'rectangle (all four when its aspect < %.2f; the short sides too when neither long side '
-                                 'connects), 2 m out, joined like spots (max %.0f m)' % (SQUARE_ASPECT, MAX_HANGAR_M)})
+                rect_side(i, 'short')
+        hang_out.append({'id': hg['id'], 'name': hg.get('name'), 'kind': hg.get('kind'), 'src': 'obs' if DS and any(q[2] == 'obs' for L_ in DS.values() for q in L_) else 'inf', 'aspect': r2(aspect),
+                         'access': acc, 'rule': 'sides with doors (hangar_doors[])' if DS else 'no door known: long sides of the minimum rectangle'})
 
     def make_links():
         """links along ways (between consecutive cut nodes) + extra links, deduplicated"""
@@ -724,13 +638,11 @@ def main():
                     best = (n, res, c_)
         if best is None:
             break
-        n, (wi, s, q, d, clr, nm), c_ = best
+        n, (wi, s, q, d, clr), c_ = best
         nt = cut(wi, s)
         extra_links.append((n, nt, W_CONN['island'], [nodes.xy[n], q], None))
         islands_joined.append({'from': [r2(nodes.xy[n][0]), r2(nodes.xy[n][1])], 'to_way': ways[wi]['id'], 'len': r2(d),
-                               'clear_m': r2(clr) if clr is not None else None, 'naip_m': r2(nm), 'island_nodes': size[c_]})
-        if nm > 0.05:
-            stat['naip_legs'] += 1; stat['naip_m'] += nm
+                               'clear_m': r2(clr) if clr is not None else None, 'island_nodes': size[c_]})
     # lane ends: a taxilane's dead end, straight on to the next open taxi line [inf]
     lanes_joined = []; deg = defaultdict(int); LK = make_links()
     for l in LK:
@@ -753,13 +665,11 @@ def main():
                 C += [(Point(p1).distance(q), wj, q) for q in getattr(X, 'geoms', [X]) if not X.is_empty and q.geom_type == 'Point' and Point(p1).distance(q) > 0.5]
             if not C:
                 continue
-            d, wj, q = min(C, key=lambda c: (round(c[0], 3), c[1])); r, clr, nm = leg(tuple(p1), (q.x, q.y), cap=NAIP_MAX_M)
-            lanes_joined.append({'way': ways[wi]['id'], 'from': [r2(p1[0]), r2(p1[1])], 'to_way': ways[wj]['id'], 'len': r2(d), **({'refused': r} if r else {'clear_m': r2(clr), 'naip_m': r2(nm)})})
+            d, wj, q = min(C, key=lambda c: (round(c[0], 3), c[1])); r, clr = leg(tuple(p1), (q.x, q.y))
+            lanes_joined.append({'way': ways[wi]['id'], 'from': [r2(p1[0]), r2(p1[1])], 'to_way': ways[wj]['id'], 'len': r2(d), **({'refused': r} if r else {'clear_m': r2(clr)})})
             if r:
                 continue
             nt = cut(wj, lines[wj][2].project(q)); extra_links.append((n, nt, W_CONN['lane'], [nodes.xy[n], (q.x, q.y)], None))
-            if nm > 0.05:
-                stat['naip_legs'] += 1; stat['naip_m'] += nm
     links = make_links()
     # renumber nodes deterministically (by x, z) and drop unused
     used = sorted({n for l in links for n in l[:2]}, key=lambda i: (round(nodes.xy[i][0], 2), round(nodes.xy[i][1], 2)))
@@ -885,8 +795,6 @@ def main():
         'links_on_runway': sum(1 for l in links_out if l['runway'] and ways[l['way']]['kind'] != 'runway'),
         'hangars_without_access': hang_unreach,
         'connector_modes': {k: stat[k] for k in ('straight', 'dogleg', 'air')},
-        'connector_legs_on_naip_grey': stat['naip_legs'], 'connector_m_on_naip_grey': r2(stat['naip_m']),
-        'connectors_naip_long': stat['naip_long'],
         'islands_joined': islands_joined,
         'lane_ends_joined': [r for r in lanes_joined if 'refused' not in r], 'lane_ends_refused': [r for r in lanes_joined if 'refused' in r],
         'runway_crossings': cross_out, 'runway_crossings_refused': cross_no,
@@ -895,16 +803,13 @@ def main():
         'links_through_buildings': thru,
         'taxi_links_crossing_fences': sorted({ways[l['way']]['id'] for l in links_out if len(l['pts']) >= 2 and
                                               PFENCE.intersects(LineString(l['pts']))}),
-        'landside': {'osm': land_ids, 'apron_or_taxi_area_inside_car_parks_m2': r2(park_overlap),
-                     'rule': 'pavement for connectors = OSM aprons, taxi lines (width / 2 + 0.5 m) and helipads minus '
-                             'car parks; NAIP 2024 grey only inside the aerodrome boundary and outside car parks; no '
-                             'connector crosses a fence'},
+        'fences': fence_ids,
         'wingspan_limited_ways': sorted({(w['ref'] or w['id'], w['max_span_m']) for w in ways if w.get('max_span_m')}),
     }
     G = {'v': 'hwd-taxigraph/1', 'frame': F.FRAME_ID, 'made_by': 'tools/live/build_taxigraph.py',
          'source': f'data/hwd_airport.json sha256 {sha}',
-         'inputs': {'airport': f'data/hwd_airport.json sha256 {sha}', 'osm_landside': f'{os.path.relpath(OSM_EXTRACT, ROOT)} sha256 {osm_sha}',
-                    'naip': f'refs/cache/naip/naip_2024_hwd_rgb.jpg sha256 {naip_sha} (pavement grey test)'}, 'licence': 'ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)',
+         'inputs': {'airport': f'data/hwd_airport.json sha256 {sha}', 'fences': f'{os.path.relpath(OSM_EXTRACT, ROOT)} sha256 {osm_sha}',
+                    'pavement': f'data/ground/pavement.js sha256 {pav_sha}'}, 'licence': 'ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)',
          'attribution': ATTRIBUTION, 'halfWidth': HALF_WIDTH,
          'halfWidth_basis': 'half of 35 ft (10.67 m), AC 150/5300-13B Chg 1 Table 4-2 TDG 2A/2B [inf]',
          'ways': ways, 'edges': edges, 'nodes': nodes_out, 'links': links_out, 'holds': holds_out, 'spots': spots_out,
@@ -915,9 +820,7 @@ def main():
          'closed': [{'id': w['id'], 'ref': w.get('ref'), 'pts': [[r2(p[0]), r2(p[1])] for p in w['pts']], 'status': w['status']} for w in CLOSED],
          'rules': {'GAP_M': GAP_M, 'TOUCH_M': TOUCH_M, 'MERGE_M': MERGE_M, 'CLEAR_M': CLEAR_M, 'MAX_CONN_M': MAX_CONN_M,
                    'MAX_HANGAR_M': MAX_HANGAR_M, 'HOLD_SNAP_M': HOLD_SNAP_M, 'EDGE_MAX_M': EDGE_MAX_M, 'PAV_TOL_M': PAV_TOL_M,
-                   'NAIP_DISC_M': NAIP_DISC_M, 'SAT_MAX': SAT_MAX, 'EG_MAX': EG_MAX, 'DOGLEG_R': list(DOGLEG_R),
-                   'ISLAND_M': ISLAND_M, 'MAX_AIR_M': MAX_AIR_M, 'NAIP_MAX_M': NAIP_MAX_M, 'SQUARE_ASPECT': SQUARE_ASPECT,
-                   'NONGREY_RUN_M': NONGREY_RUN_M,
+                   'DOGLEG_R': list(DOGLEG_R), 'ISLAND_M': ISLAND_M, 'MAX_AIR_M': MAX_AIR_M, 'SQUARE_ASPECT': SQUARE_ASPECT,
                    'LANE_MAX_M': LANE_MAX_M, 'CROSS_MAX_M': CROSS_MAX_M, 'CROSS_TURN_DEG': CROSS_TURN_DEG, 'CROSS_HALF_M': CROSS_HALF_M, 'CROSS_OFF_M': CROSS_OFF_M},
          'checks': checks}
     txt = json.dumps(G, separators=(',', ':'), sort_keys=False, ensure_ascii=False)
@@ -925,8 +828,8 @@ def main():
         f.write(txt + '\n')
     head = ('// generated by tools/live/build_taxigraph.py from data/hwd_airport.json (sha256 %s). Do not edit.\n'
             '// Data (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and contains information\n'
-            '// from ADSB.lol (https://adsb.lol) made available under the ODbL 1.0; runways from FAA NASR, pavement test on USDA NAIP\n'
-            '// 2024 imagery (both public domain).\n'
+            '// from ADSB.lol (https://adsb.lol) made available under the ODbL 1.0; runways from FAA NASR, lines and pavement measured on USGS\n'
+            '// lidar and USDA NAIP pictures (public domain).\n'
             '// This derived database is licensed under the ODbL 1.0 as well.\n') % sha
     with open(OUT_JS, 'w') as f:
         f.write(head + 'export const TAXIGRAPH = ' + txt + ';\n')

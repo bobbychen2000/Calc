@@ -10,7 +10,7 @@
 // tables (iL5.z / w), the near-range blend measures the SEEN part of the lamp (the projected ellipse's minor half-axis x the
 // table's share) and bounds the depth test toward the table; iteration 7, recheck M1-M3, section 15.13: every flap setting and
 // the gear in transit tabulated, uLampVis a texture array, iL5 = first layer, gear travel, layers per flap state, flap
-// position). Dropped: nothing.
+// position). Phase 4 (W3): the batch in both depth ranges (uRange, R-016); the lamps of the airfield and of the town have a program of their own (LAMP_VS / LAMP_FS, js/live/lights.js). Dropped: nothing.
 // Additive light sprites (instanced billboards)
 export const SPRITE_VS = `
 #include <common>
@@ -19,6 +19,7 @@ layout(location=0) in vec3 aPos; // quad corner in [-1,1]
 layout(location=5) in vec4 iM0; layout(location=6) in vec4 iM1; layout(location=7) in vec4 iM2; layout(location=8) in vec4 iData;
 uniform vec2 uViewport; uniform float uFovScale; // 2*tan(fov/2)/H  (world size per pixel at distance 1)
 uniform vec3 uCamRight; uniform vec3 uCamUp;
+uniform vec3 uCamDir; uniform vec2 uRange;   // phase 4 (R-016): the batch is drawn once per depth range; each lamp in the range it lies in (view depth, js/renderer.js curRange)
 const float GLARE_I = 100.0, GLARE_LOG = 0.15; const vec2 GLARE_PX = vec2(4.0, 16.0);   // [inf: by eye]
 out vec2 vQ; out vec3 vCol; out float vI; out float vLens; out float vGlare;
 // OD4 iteration 5 (review F1 / F3; docs/phase3_models.md 15.9): lens occlusion of a light on a detailed aircraft (iData.y
@@ -263,6 +264,7 @@ void main(){
   // (the pulled disc keeps its angular size: s x (d - pull) / d)
   float pull = max(min(2.0, d * 0.05), iData.y > 0.5 ? min(max(s, 3.0), d * 0.5) : 0.0);
   if (iData.y > 0.5) s *= (d - pull) / d;
+  float vd = dot(p - uCamPos, uCamDir); if (vd < uRange.x || vd >= uRange.y) s = 0.0;
   vec3 wp = p + (uCamRight * aPos.x + uCamUp * aPos.y) * s + toCam * pull;
   vQ = aPos.xy; vCol = iM1.rgb; vI = I;
   emitClip(wp, wp);
@@ -310,4 +312,48 @@ void main(){
   col = applyFog(col, vWP);
   oColor = vec4(col, a);
   oAux = vec4(length(vWP - uCamPos), 0.0, 0.0, a);
+}`;
+
+// Lamps that stand still: the airfield's, on poles, in the streets (phase 4, W3; js/live/lights.js). One buffer that is made once; the switch of each group is a number in uLev.
+// Brightness on the screen: the light that arrives, E = cd x beam x air / d^2 (lx), put through a square root, because a screen has a hundredth of the range of an eye: a lamp at
+// 500 m and one at 4 km are both seen, the near one clearly brighter [inf, by eye]. Under the faintest light an eye sees (uEye.w) there is nothing. Never smaller than about two pixels.
+export const LAMP_VS = `
+#include <common>
+#include <vout>
+layout(location=0) in vec3 aPos;
+layout(location=5) in vec4 iM0;   // middle of the lamp, group
+layout(location=6) in vec4 iM1;   // colour A, candela
+layout(location=7) in vec4 iM2;   // colour B, candela
+layout(location=8) in vec4 iData; // axis (x, z): who looks along it sees A, who looks against it B; kind 0 all round | 1 two colours | 2 the candela hold for this camera | 3 street; radius of the lens (m)
+uniform float uFovScale; uniform vec3 uCamRight; uniform vec3 uCamUp; uniform vec3 uCamDir; uniform vec2 uRange;
+uniform float uLev[12]; uniform vec4 uEye; // air (1/m), the light that makes a full bright dot (lx), brightness of that dot, faintest light seen (lx)
+out vec2 vQ; out vec3 vCol; flat out vec4 vR;
+void main(){
+  vec3 p = iM0.xyz, t = uCamPos - p; float d = max(length(t), 0.3); t /= d; float vd = dot(p - uCamPos, uCamDir);
+  float lev = uLev[int(iM0.w + 0.5)], kind = iData.z; vec3 c = iM1.rgb; float cd = iM1.w;
+  if (kind > 0.5 && kind < 1.5) { float h = length(t.xz), a = h > 1e-4 ? -dot(iData.xy, t.xz) / h : 0.0, w = smoothstep(-0.05, 0.05, a); vec3 f = mix(iM2.rgb * iM2.w, iM1.rgb * iM1.w, w); cd = mix(iM2.w, iM1.w, w); c = f / max(cd, 1e-4); }
+  if (kind < 1.5) { float el = asin(clamp(t.y, -1.0, 1.0)); cd *= el < 0.21 ? 1.0 : mix(1.0, 0.2, smoothstep(0.21, 1.2, el)); }            // the beam of an edge lamp lies between 0 and 12 degrees, less above [inf]
+  if (kind > 2.5) { float n = hash12(p.xz); lev = lev > n * 0.9 + 0.02 ? 1.0 : 0.0; cd *= (0.6 + 0.8 * hash12(p.zx + 7.0)) * (0.3 + 1.4 * max(t.y, 0.0)); }   // street lamps come on one by one; most of what goes up comes back from the street, so little of it leaves flat [inf]
+  float E = cd * lev * exp(-uEye.x * d) / (d * d), k = sqrt(E / uEye.y), px = d * uFovScale, S = 0.0, L = 0.0; vR = vec4(1.0, 1.0, 0.0, 1.0);
+  if (E > uEye.w && vd >= uRange.x && vd < uRange.y) {
+    L = uEye.z * min(k, 8.0) * smoothstep(uEye.w, uEye.w * 4.0, E);
+    float over = log2(1.0 + k), rc = max(0.95 + 0.30 * min(over, 4.0), 0.62 * iData.w / px), hr = 2.6 * rc + 3.0 * max(over - 0.6, 0.0); hr = min(hr, max(26.0, 3.0 * rc));   // pixels: core, glow
+    float tau = uEye.x * d, mist = smoothstep(0.12, 0.6, (1.0 - exp(-tau)) * exp(-0.15 * tau)) * smoothstep(0.05, 0.5, k); hr = max(hr, mist * min(0.022 * sqrt(1.0 + tau) / uFovScale, 60.0));   // in mist the light that is thrown forward makes a wide glow, 1.3 degrees and more [inf]
+    S = max(2.3 * rc, hr); vR = vec4(rc / S, hr / S, max(0.05 * smoothstep(0.4, 2.0, over), 0.11 * mist), S);
+    float lum = dot(c, vec3(0.2126, 0.7152, 0.0722)); c *= pow(max(lum, 0.03), -0.45);                                                      // a blue or red lamp of the same candela is as well seen as a white one
+    c = mix(c, vec3(1.0), clamp(0.13 * (over - 2.0), 0.0, 0.5));                                                                            // and turns white in its middle when it dazzles
+  }
+  vCol = c * L; vQ = aPos.xy * S; float pull = min(2.0, d * 0.05);
+  vec3 wp = p + (uCamRight * aPos.x + uCamUp * aPos.y) * S * px * (d - pull) / d + t * pull;
+  emitClip(wp, wp);
+}`;
+export const LAMP_FS = `
+#include <common>
+in vec4 vClip; in vec4 vPrevClip;
+in vec2 vQ; in vec3 vCol; flat in vec4 vR;
+layout(location=0) out vec4 oColor; layout(location=1) out vec4 oAux;
+void main(){
+  float r = length(vQ) / vR.w; if (r >= 1.0) discard;
+  float core = exp(-r * r / (vR.x * vR.x)), g = 1.0 - min(r / vR.y, 1.0), halo = vR.z * g * g * g;
+  oColor = vec4(vCol * (core + halo), 0.0); oAux = vec4(0.0);
 }`;

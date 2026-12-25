@@ -12,6 +12,7 @@
 // Not used and therefore not credited: Google imagery (never), the FAA aircraft registry (not obtained), the City of Hayward layout map (reference only).
 import { LIVEATC_URL, TOWER, FREQS } from './atc.js';
 import { CONTROLS_HTML } from './controls.js';
+import { airportHtml, isNew, CREDITS } from '../world/about_airport.js';   // phase 4: what is measured and what is worked out about the airport itself
 
 const A = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 const ODBL = 'https://opendatacommons.org/licenses/odbl/1-0/';
@@ -59,11 +60,12 @@ export function aboutHtml({ mode, relayInfo, replayInfo, snapshot } = {}) {
 <li><b>Parking spots</b> are tie-downs and ramp spots found on NAIP imagery and in recorded parked stays. Their names are descriptive (“Green Ramp row 1, tie-down 1”), never official numbers. An aircraft whose signal ended next to a hangar is shown as “in hangar”.</li>
 <li><b>HWD traffic or overflight</b>: everything within about 5 NM and below 3,000 ft is drawn; only aircraft that use HWD's runways, taxiways or ramps, or fly its pattern, count as HWD traffic. Oakland and SFO traffic overhead is an overflight.</li>
 </ul>
+${isNew() ? airportHtml() : ''}
 <h4>What's approximate</h4>
 <ul>
 <li>Common types are drawn with <b>this project's own models</b>, built from published dimensions; one model stands for every version of a type (a Cessna 150 is drawn as a 152, an SR22T as an SR22). The others are <b>placeholders</b> sized to their type (FAA Aircraft Characteristics Database where it has the type), whose shape only shows the class (high or low wing, twin, jet, helicopter).</li>
 <li><b>The paint is not the aircraft's own.</b> Every scheme is a generic design of this project, drawn at random and marked [inferred] on the card; no real livery, logo, name or registration is painted.</li>
-<li>Building heights other than the tower's are estimates. Runway edge lights are drawn at the standard spacing (FAA AC 150/5340-30, marked inferred), not at surveyed positions; signs, taxiway edge lights and REILs are not drawn yet (no source for their positions).</li>
+${isNew() ? '' : `<li>Building heights other than the tower's are estimates. Runway edge lights are drawn at the standard spacing (FAA AC 150/5340-30, marked inferred), not at surveyed positions; signs, taxiway edge lights and REILs are not drawn yet (no source for their positions).</li>`}
 ${live ? '<li>To keep parked aircraft in place between visits, <b>this browser remembers parked aircraft</b> (transponder address of aircraft shown with identity, type, position) for up to 8 hours in its own local storage; nothing is sent anywhere. LADD / PIA aircraft are not remembered.</li>' : ''}
 ${typeOnly ? '<li>Which generic paint an aircraft wears is drawn anew <b>every time the page is opened</b>: this holds for the whole recording, because it shows every aircraft by type only. Nothing about it is kept.</li>' : `<li>So that an aircraft wears the same generic paint on your next visit, this browser also keeps <b>one random number</b> (the paint salt) in its local storage. It says nothing about any aircraft and is never sent. LADD / PIA aircraft do not use it: their paint is drawn anew every time the page is opened.</li>`}
 </ul>
@@ -73,7 +75,7 @@ ${CONTROLS_HTML}
 <p>The <b>ATC</b> button opens ${A(LIVEATC_URL, 'LiveATC.net')}'s KHWD page in a new tab; this app never plays, relays or records audio. Tower ${TOWER.hours} local; ${FREQS.filter(f => f.ctaf).map(f => 'CTAF ' + f.mhz.toFixed(1)).join('')} when closed.</p>
 <h4>Sources &amp; licences</h4>
 <ul class="src">
-${NOTICES.map(n => `<li>${n}</li>`).join('\n')}
+${[...NOTICES, ...(isNew() ? CREDITS : [])].map(n => `<li>${n}</li>`).join('\n')}
 <li>Ground imagery: USDA NAIP 2024 (USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations), public domain. The 24 km backdrop beyond the airport is the USDA NAIP image-service mosaic, which includes undated overview imagery.</li>
 <li>Weather: METAR KHWD, NOAA / NWS Aviation Weather Center (aviationweather.gov) or, for recorded hours, NOAA NCEI (GHCN-hourly). U.S. Government work.</li>
 ${usesFi(relayInfo) ? `<li>Live positions also from ${A('https://adsb.fi', 'adsb.fi')} open data (personal, non-commercial use only; never recorded or redistributed by the relay).</li>` : ''}

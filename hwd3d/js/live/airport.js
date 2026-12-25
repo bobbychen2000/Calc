@@ -148,3 +148,38 @@ export function naipAffine(meta, L, half = 2000, step = 250) {
   let res = 0; for (const s of S) res = Math.max(res, Math.hypot((U[0] * s[0] + U[1] * s[1] + U[2] - s[2]) * Wm, (V[0] * s[0] + V[1] * s[1] + V[2] - s[3]) * Hm));
   return { U, V, residual_m: res };
 }
+
+
+// ---------------------------------------------------------------- phase 4: the measured pavement and its pictures (docs/phase4_design.md 4.2, 4.5)
+// js/world/tex/pictures.json names every picture with its size and place; tools/world/build_ground.py makes them.
+const TEX = new URL('../world/tex/', import.meta.url);
+let PICS = null; export const pictures = () => PICS || (PICS = fetch(new URL('pictures.json', TEX)).then(r => { if (!r.ok) throw new Error('pictures.json: HTTP ' + r.status); return r.json(); }));
+async function image(file) { const img = new Image(); img.decoding = 'async'; img.src = new URL(file, TEX).href; await img.decode(); return img; }
+/** one photograph with its place: world (x, z, 1) . U, V -> texture */
+export async function photograph(name) {
+  const P = await pictures(), M = P.photographs[name]; if (!M) throw new Error('no picture ' + name); const img = await image(M.file);
+  const tex = texture(M.width, M.height, { internal: gl.SRGB8_ALPHA8, format: gl.RGBA, type: gl.UNSIGNED_BYTE, source: img, mips: true, aniso: true }), wide = M.width * M.pixel_size_m > 10000, fit = wide ? naipAffine(M, M, 12000, 1000) : naipAffine(M, M, 2000, 250);
+  return { tex, meta: M, U: fit.U, V: fit.V, residual_m: fit.residual_m };
+}
+/** the pavement: tone (colour, 0.7 m) and detail (grey, 0.26 m, a texture array of two layers) */
+export async function asphalt() {
+  const A = (await pictures()).asphalt, [t, a, b] = await Promise.all([A.tone, ...A.files].map(image)), T = gl.TEXTURE_2D_ARRAY;
+  const tone = texture(A.tone_size[0], A.tone_size[1], { internal: gl.SRGB8_ALPHA8, format: gl.RGBA, type: gl.UNSIGNED_BYTE, source: t, mips: true, aniso: true });
+  const d = gl.createTexture(); gl.bindTexture(T, d); gl.texStorage3D(T, Math.floor(Math.log2(Math.max(A.width, A.height))) + 1, gl.R8, A.width, A.height, 2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  [a, b].forEach((im, i) => gl.texSubImage3D(T, 0, 0, 0, i, A.width, A.height, 1, gl.RED, gl.UNSIGNED_BYTE, im)); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.generateMipmap(T);
+  gl.texParameteri(T, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(T, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(T, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(T, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e && window.ANISO > 1) gl.texParameterf(T, e.TEXTURE_MAX_ANISOTROPY_EXT, window.ANISO);
+  return { tone, detail: { tex: d }, P: [A.res, A.half - A.overlap, A.width, A.height], rect: A.rect };
+}
+/** The surface painted from the polygons of data/ground/pavement.js: R pavement (open and closed), G its kind (0 asphalt, 128 closed, 255 concrete),
+ *  and where there is no pavement G = water of the small lake beside the field. rect = the rectangle of the asphalt pictures, so that one coordinate serves all of them. */
+export function paintPavement(PAVEMENT, rect, water = [], { maxTex = 4096 } = {}) {
+  const res = Math.max(rect.w / Math.min(maxTex, 4096), 0.4), W = Math.round(rect.w / res), H = Math.round(rect.h / res), rx = rect.w / W, ry = rect.h / H;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d', { willReadFrequently: true });
+  const poly = (p) => { cx.beginPath(); for (const r of p) { r.forEach((q, i) => { const s = q[0] * GRID.s[0] + q[1] * GRID.s[1], t = q[0] * GRID.t[0] + q[1] * GRID.t[1], u = (s - rect.s0) / rx, v = (t - rect.t0) / ry; i ? cx.lineTo(u, v) : cx.moveTo(u, v); }); cx.closePath(); } cx.fill('evenodd'); };
+  const layer = (fn) => { cx.globalCompositeOperation = 'source-over'; cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#fff'; cx.globalCompositeOperation = 'lighter'; fn(); return cx.getImageData(0, 0, W, H).data; };   // ('lighter': two pieces that touch add up along their common edge)
+  const data = new Uint8Array(W * H * 2), take = (c, px) => { for (let i = 0; i < W * H; i++) data[i * 2 + c] = px[i * 4]; };
+  take(0, layer(() => { for (const p of PAVEMENT.airside) poly(p); for (const p of PAVEMENT.closed) poly(p); }));
+  take(1, layer(() => { cx.fillStyle = '#808080'; for (const p of PAVEMENT.closed) poly(p); cx.fillStyle = '#fff'; for (const c of PAVEMENT.concrete) poly([c.ring]); for (const p of water) poly(p); })); cv.width = cv.height = 1;
+  return { data, w: W, h: H, rect, res: rx };
+}

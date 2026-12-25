@@ -18,6 +18,7 @@
 //   samples(dims, x, z, hdg) / inside(B, q, m) / overlaps(A, B, m) / bodyOf(dims, x, z, hdg)   (also used by tools/traffic)
 import { PAVE_NAIP } from '../aircraft/pave_naip.js';
 import { gapAt } from './paving.js';
+import { SITE } from '../world/site_model.js';
 const D2R = Math.PI / 180;
 const hv = (h) => [Math.sin(h * D2R), -Math.cos(h * D2R)];
 // airside asphalt seen on NAIP 2024 but not in the OSM pavement of the site model (tools/traffic/build_pave_mask.py: grey
@@ -31,7 +32,9 @@ export function naipPaved(x, z) {
   return i >= 0 && j >= 0 && i < P.nx && j < P.nz && NAIPM[j * P.nx + i] === 1;
 }
 // the pavement the physics uses: the site model's (P2) united with the NAIP-seen airside asphalt
-export const pavedWith = (site) => (x, z) => (site ? site.paved(x, z) : false) || naipPaved(x, z) || gapAt(x, z);   // (round 7: and what js/live/pave_gaps.js adds from the photograph)
+// phase 4: the measured surface is the pavement for picture and engine alike, nothing is added to it
+export const pavedWith = (site) => SITE.pavement === 'new' ? site.paved : (x, z) => (site ? site.paved(x, z) : false) || naipPaved(x, z) || gapAt(x, z);   // (round 7: and what js/live/pave_gaps.js adds from the photograph)
+const EDGE = SITE.pavement === 'new';
 export const PHYS_RULES = { PARK_GAP_M: 1.0, OTHER_GAP_M: 3.0, MOVING_M: 1.5, SCATTER_M: 6, SEEK_MAX_M: 25, ROTOR_M: 0.0, LOCK_M: 3.0, PUSH_M: 6.0, BLD_PUSH_V: 8.0 };   // BLD_PUSH_V m/s (round 4 iteration 3, F9): taxi bodies below it are pushed clear of building footprints [inf]   // LOCK_M = traffic.js REST_LOCK_M (round 4)   // SEEK_MAX_M 15 -> 25 m (fix round 1: a GNSS pose 15-20 m off the runway end pavement stayed on the grass) [inf]
 
 // planform sample points of an aircraft whose main-gear origin is at (x, z), nose heading hdg (deg). Local: a = metres
@@ -179,7 +182,9 @@ export class GroundPhysics {
         // 4.5 m behind it, turned round on the spot to drive there, turned back at the end, and was re-placed again: two full turns in 40 s
         // [inf: 8 m]. An overlap (a building, another aircraft) still moves it as before
         const D = tr.disp, arr = !tr.stale && tr.restPose && D.alpha > 0.5 && tr.ctl && tr.ctl.ground && Math.hypot(D.x - P.x, D.z - P.z) < 8 && tr.dims.cls !== 'heli' && this.valid(base, placed, gapOf, false);
-        let o = Bp && this.valid(Bp, placed, gapOf) && !(arr && Math.hypot(prevOff[0], prevOff[1]) > 1) ? prevOff : arr ? [0, 0] : this.seek(base, placed, gapOf, PHYS_RULES.SCATTER_M);
+        // (phase 4) with the measured pavement: the small offset that brought its wheels back onto the asphalt while it rolled in (below) stays while it stands
+        const roll = EDGE && arr && tr.physOff && Math.hypot(tr.physOff[0], tr.physOff[1]) < 2.2 && !this.gearOk(base) ? tr.physOff.slice() : null, Br = roll ? bodyOf(base.T, base.x + roll[0], base.z + roll[1], base.hdg) : null; if (Br) Br.tr = tr;
+        let o = Br && this.valid(Br, placed, gapOf) ? roll : Bp && this.valid(Bp, placed, gapOf) && !(arr && Math.hypot(prevOff[0], prevOff[1]) > 1) ? prevOff : arr ? [0, 0] : this.seek(base, placed, gapOf, PHYS_RULES.SCATTER_M);
         if (arr) this.arrived = (this.arrived || 0) + 1;
         if (!o) o = this.seek(base, placed, gapOf, PHYS_RULES.SEEK_MAX_M);
         tr.phys = { key, off: o || [0, 0], ok: !!o };
@@ -211,6 +216,10 @@ export class GroundPhysics {
         if (nh && Math.abs(side) > 1e-6) { const sg = side > 0 ? -1 : 1, px = B.r[0] * sg, pz = B.r[1] * sg;
           const Bq = bodyOf(B.T, B.x + px * 1.0, B.z + pz * 1.0, B.hdg);
           if (this.gearOk(Bq)) { push[0] += px; push[1] += pz; this.bldPush = (this.bldPush || 0) + 1; } else this.bldPushBlocked = (this.bldPushBlocked || 0) + 1; } }
+      // (phase 4) The measured pavement ends where the asphalt ends. An aircraft heard 1 to 2 m beside its line with a wheel over the edge is brought toward the
+      // asphalt while it rolls, by the shortest way to a side, at most 2 m - never when it stands (H7 above) and never across anything else [inf]
+      if (EDGE && B.T.cls !== 'heli' && (tr.disp.gs || 0) > 0.3 && (tr.disp.gs || 0) < PHYS_RULES.BLD_PUSH_V && !this.gearOk(B)) {
+        for (let d = 0.4, done = false; d <= 2.01 && !done; d += 0.4) for (const sg of [1, -1]) if (this.gearOk(bodyOf(B.T, B.x + B.r[0] * d * sg, B.z + B.r[1] * d * sg, B.hdg))) { push[0] += B.r[0] * sg * 0.7; push[1] += B.r[1] * sg * 0.7; this.edgePush = (this.edgePush || 0) + 1; done = true; break; } }
       // (round 4, E7: the offset fades with the distance driven - 25 m - and at least over 30 s, not over 3 s of time: a 0.3-1 m offset of
       // a body leaving its rest pose (the seek offset at the line-up point) faded under a slow take-off roll start and yawed the nose
       // 5 deg on the centreline, 299.2 -> 294.4 -> 299.7 deg) [inf]

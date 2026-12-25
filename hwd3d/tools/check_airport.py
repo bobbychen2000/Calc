@@ -129,7 +129,12 @@ Checks
      D1 video jobs (d1_video_jobs, docs/phase3_video.md section 19): the job templates tools/video/jobs/*.json, any other committed
      JSON with a video job's shot list, and the code of tools/video/ hold no date, clock time, epoch, job window, pack build window
      or fix count of the two OD3 movements (times are relative to the event) - hard, with planted cases. Also run by --d1-windows.
-usage: python3 hwd3d/tools/check_airport.py [--data FILE] [--paint-only] [--d1-windows]
+  10. The merged file (tools/airport/merge_phase4.py; docs/phase4_design.md section 7). Sections 1 to 8 check the data of phase 1, which stay as they are in
+     refs/cache/airport/hwd_airport_base.json; section 10 checks data/hwd_airport.json (or --merged FILE) that is made from them: the file is what the script makes now;
+     every old way, hold, helipad, hangar, building and place is kept, replaced or listed in `gone` with a reason; ends of touching taxi lines still meet; no two bodies at
+     capacity touch, none stands in a building or off the pavement; aprons hold no yard behind the fence; every hangar door lies on a wall of its hangar; the bar on taxiway F
+     protects 10L/28R; the counts; no aircraft type, no date of an aircraft and no identity in the file - all hard.
+usage: python3 hwd3d/tools/check_airport.py [--data FILE] [--merged FILE] [--paint-only] [--d1-windows]
 """
 import json, math, os, re, subprocess, sys
 from collections import Counter
@@ -187,7 +192,7 @@ def say(s=''):
     print(s); OUT.append(s)
 
 
-D1_FILES = ['refs/cache/registry/*.json', 'data/hwd_airport.json', 'data/hwd_airport.js', 'data/ga_types.json', 'refs/cache/adsb/*.json', 'refs/cache/adsb/*.txt',
+D1_FILES = ['refs/cache/registry/*.json', 'data/hwd_airport.json', 'data/hwd_airport.js', 'data/ga_types.json', 'refs/cache/adsb/*.json', 'refs/cache/adsb/*.txt', 'refs/cache/airport/*.json',
             'docs/phase1/*.json', 'docs/*.md']
 ID_KEYS = {'hex', 'icao', 'icao24', 'icao_hex', 'callsign', 'flight', 'registration', 'reg', 'r', 'owner', 'squawk'}
 TIME_KEYS = {'t', 't0', 't1', 'time', 'ts', 'utc', 'seen', 'seen_pos', 'now', 'timestamp', 'local_h'}
@@ -1828,8 +1833,104 @@ def d1_video_jobs():
     return hits + (['D1 video-job planted cases: %d wrong' % len(bad)] if bad else [])
 
 
+PLACES_MEASURED, PLACES_HELI = 273, 16      # places of the measurement (facts D, refs/cache/airport/phase4_lines_places.json)
+
+
+def merged_check(M, path):
+    """section 10: the merged file against its inputs and against itself -> list of hard failures"""
+    import merge_phase4 as MG
+    h = []; B0 = json.load(open(MG.BASE)); MS = json.load(open(MG.MEAS)); say('\n10. The merged file %s (%d B)' % (os.path.relpath(path, HWD), os.path.getsize(path)))
+    def bad(what, L, note=''):
+        say('   %s: %s%s' % (what, 'yes' if not L else 'NO: %d %s' % (len(L), L[:8]), note))
+        if L: h.append('merged: ' + what)
+    again = MG.merge(MG.PAVEMENT, MG.BUILDINGS); again['inputs'] = M['inputs']; bad('the file is what tools/airport/merge_phase4.py makes from its inputs', [k for k in sorted(set(again) | set(M)) if json.dumps(again.get(k)) != json.dumps(M.get(k))])
+    gone = {g['id']: g for g in M['gone']}; repl = Counter(i for p in M['parking'] for i in p['replaces']); lost = []
+    for k in ('taxiways', 'taxilanes', 'holds', 'aprons', 'hotspots'):
+        A, C = {e['id']: e for e in B0[k]}, {e['id']: e for e in M[k]}
+        lost += [(k, i) for i in set(A) ^ set(C)] + [(k, i, f) for i in set(A) & set(C) for f in ('ref', 'status', 'kind') if A[i].get(f) != C[i].get(f)]
+    houses = {b['id'] for k in ('hangars', 'buildings') for b in M[k]}; lost += [('buildings', b['id']) for k in ('hangars', 'buildings') for b in B0[k] if (b['id'] in houses) == (b['id'] in gone)]
+    pads = {b['id'] for b in M['helipads']}; lost += [('helipads', b['id']) for b in B0['helipads'] if (b['id'] in pads) == (b['id'] in gone)]
+    lost += [('parking', p['id'], repl[p['id']]) for p in B0['parking'] if repl[p['id']] + (p['id'] in gone) != 1]; ids = {p['id'] for p in B0['parking']}; lost += [('replaces', i) for i in repl if i not in ids]
+    bad('every way, hold, apron, hot spot, building, helipad and parking place of phase 1 is kept, replaced once or gone', lost, ' (%d gone, %d places replaced)' % (len(gone), len(repl)))
+    bad('every gone one has a reason', [g['id'] for g in M['gone'] if len(g['why']) < 12 or g['why'].isupper()])
+    dup = [i for i, n in Counter(e['id'] for k in ('taxiways', 'taxilanes', 'parking', 'hangars', 'buildings', 'helipads', 'holds', 'hangar_doors') for e in M[k]).items() if n > 1]; bad('no id twice', dup)
+    # lines
+    W = {w['id']: w for k in ('taxiways', 'taxilanes') for w in M[k]}; L = {i: LineString(w['pts']) for i, w in W.items()}; key = lambda p: (round(p[0], 2), round(p[1], 2)); at = {}
+    for i, w in W.items():
+        for p in w['pts']: at.setdefault(key(p), set()).add(i)
+    near = {}
+    for v in at.values():
+        for i in v: near.setdefault(i, set()).update(v)
+    old = {}
+    for w in [q for k in ('taxiways', 'taxilanes') for q in B0[k]]:
+        for p in w['pts']: old.setdefault(key(p), set()).add(w['id'])
+    touch = {tuple(sorted((a, b))) for v in old.values() for a in v for b in v if a < b and W[a]['status'] == W[b]['status'] == 'open'}
+    bad('taxi lines that touched still meet (at a shared point, or within 8 m through other lines)', [t for t in sorted(touch) if t[1] not in near[t[0]] and not (L[t[0]].distance(L[t[1]]) <= 8 and any(near[a] & near[t[1]] for a in near[t[0]]))], ' (%d pairs)' % len(touch))
+    PV = MG.load_js(MG.PAVEMENT); U = lambda k: unary_union([Polygon(p[0], p[1:]).buffer(0) for p in PV.get(k) or []]); air = U('airside').difference(U('closed')); land = U('landside'); houses_ = unary_union([Polygon(b['ring']).buffer(0) for k in ('hangars', 'buildings') for b in M[k]])
+    bad('open taxi lines lie on the measured pavement (0.5 m)', [(i, round(L[i].difference(air.buffer(0.5)).length, 1)) for i in sorted(L) if W[i]['status'] == 'open' and L[i].difference(air.buffer(0.5)).length > 1.0])
+    bad('no open taxi line runs through a building', [i for i in sorted(L) if W[i]['status'] == 'open' and L[i].intersection(houses_).length > 0.5])
+    say('   taxi lines on their paint: %d of %d; widths measured on %d' % (sum(w['src'] == 'obs' for w in W.values()), len(W), sum(w['width']['src'] == 'obs' for w in W.values())))
+    # the paint of the app (data/signs/marks.js) and the lines the aircraft follow are the same, but for the pieces that were laid by eye (merge_phase4.py STRAIGHT, END_BY)
+    wl = {w['id']: LineString(w['pts']) for k in ('taxiways', 'taxilanes') for w in M[k]}; beside = Counter()
+    for g in MG.load_js(MG.MARKS)['groups']:
+        for i_, c in g['lines'] if g['kind'] == 'taxi line' else []:
+            m_ = re.match(r'w(\d+)(\.\d+)?$', i_); w_ = m_ and 'osm:way/' + m_[1]
+            if not m_ or w_ not in wl or w_ in MG.STRAIGHT or w_ in MG.END_BY: continue
+            q = [[c[0] / 100, c[1] / 100]]
+            for k in range(2, len(c), 2): q.append([q[-1][0] + c[k] / 100, q[-1][1] + c[k + 1] / 100])
+            u = LineString(q); beside[w_] += sum(wl[w_].distance(u.interpolate(t)) > 0.35 for t in range(int(u.length) + 1))
+    bad('the taxi lines run on the drawn paint (0.35 m, at most 3 m of a line beside it where two lines join)', [(w_, n) for w_, n in beside.items() if n > 3], '; %d lines compared, %d with a piece laid by eye' % (len(beside), len(set(MG.STRAIGHT) | set(MG.END_BY))))
+    bad('the bar on taxiway F protects 10L/28R (F-090)', [x['id'] for x in M['holds'] if x['id'] == 'osm:node/12658043097' and x['runway'] != '10L/28R'])
+    # places
+    P = M['parking']; W_ = [p for p in P if p['kind'] != 'helipad']; H = [p for p in P if p['kind'] == 'helipad']; verdict = [i for i, v in MG.PLACE_VERDICT.items() if v[0] == 'gone']; q = {p['id'] for p in MS['parking']['places']}
+    bad('counts: %d aeroplane places measured, %d of them gone by the doors, and %d for helicopters' % (PLACES_MEASURED, len(verdict), PLACES_HELI), [] if len(q) == PLACES_MEASURED and len(W_) == PLACES_MEASURED - len(verdict) and len(H) == PLACES_HELI else [len(q), len(W_), len(H)])
+    def shape(p, sp):
+        q = {'x': p.get('stand_x', p['x']), 'z': p.get('stand_z', p['z']), 'heading': p.get('heading')}
+        return Point(q['x'], q['z']).buffer((p['size'].get('max_rotor_m') or 10.1) / 2) if p['kind'] == 'helipad' else B._shape(q, sp)
+    S = [shape(p, p['size'].get('capacity_span_m') or 0) for p in P]; xy = np.array([[s.centroid.x, s.centroid.y] for s in S]); clash = []; least = (9, None)
+    for i in range(len(P)):
+        for j in np.nonzero((np.hypot(*(xy - xy[i]).T) < 45) & (np.arange(len(P)) > i))[0]:
+            if P[i]['kind'] == P[j]['kind'] == 'helipad': continue
+            d = S[i].distance(S[j]); least = min(least, (round(d, 2), P[i]['id'] + ' / ' + P[j]['id']))
+            if d < 0.25: clash.append((P[i]['id'], P[j]['id'], round(d, 2)))
+    bad('no two bodies at capacity touch (0.25 m)', clash, '; least gap %s m, %s' % least)
+    walls = []
+    for p, s in zip(P, S):
+        if p['kind'] != 'helipad' and p.get('door_spot'): s = B._shape({'x': p['stand_x'], 'z': p['stand_z'], 'heading': (p['heading'] + 180) % 360}, p['size']['capacity_span_m'], nose=False)
+        d = s.distance(houses_)
+        if d < (0.95 if p['kind'] != 'helipad' else 0): walls.append((p['id'], round(d, 2)))
+    bad('no body at capacity within 1 m of a building', walls)
+    bad('every place on the measured pavement', [p['id'] for p in P if not air.contains(Point(p.get('stand_x', p['x']), p.get('stand_z', p['z'])))])
+    bad('a stand point lies 0 to 2.5 m behind the bar of its tee', [p['id'] for p in W_ if p.get('mark') == 'tee' and not -0.1 <= (p['x'] - p['stand_x']) * math.sin(math.radians(p['heading'])) - (p['z'] - p['stand_z']) * math.cos(math.radians(p['heading'])) <= 2.5])
+    lanes_ = [(LineString(w['pts']), (w['width'].get('default_m') or 0) / 2) for k in ('taxiways', 'taxilanes') for w in M[k] if w['status'] == 'open']
+    on_lane = [p for p in W_ if any(g.distance(Point(p['stand_x'], p['stand_z'])) < m for g, m in lanes_)]
+    bad('no place inside the band of a taxi line, except where photographs show aircraft standing on the line', [p['id'] for p in on_lane if not p['strength']['naip_aircraft_years']], '; on the line: %s' % [p['id'] for p in on_lane])
+    small = [p for p in W_ if p['size']['capacity_span_m'] < 10.12]; say('   places with a direction %d of %d; below the span of the smallest common type %d: %s' % (sum(p['heading'] is not None for p in W_), len(W_), len(small), [p['id'] for p in small]))
+    # aprons, doors, hot spots
+    bad('aprons hold no yard behind the fence', [(a['id'], round(Polygon(a['ring']).buffer(0).intersection(land.difference(houses_)).area)) for a in M['aprons'] if Polygon(a['ring']).buffer(0).intersection(land.difference(houses_)).area > 25])
+    ring = {b['id']: Polygon(b['ring']).exterior for b in M['hangars']}; bad('every hangar door lies on a wall of its hangar and looks out', [d['id'] for d in M['hangar_doors'] if ring[d['hangar']].distance(Point(d['x'], d['z'])) > 1.0 or Polygon(ring[d['hangar']]).buffer(-0.3).contains(Point(d['x'] + 1.5 * math.sin(math.radians(d['side_hdg'])), d['z'] - 1.5 * math.cos(math.radians(d['side_hdg']))))], ' (%d doors at %d hangars)' % (len(M['hangar_doors']), len({d['hangar'] for d in M['hangar_doors']})))
+    bad('17 T-hangar rows (F-092)', [] if sum(b['kind'] == 't_hangar_row' for b in M['hangars']) == 17 else [sum(b['kind'] == 't_hangar_row' for b in M['hangars'])])
+    # sources, D1
+    miss = [(k, e.get('id')) for k in ('runways', 'taxiways', 'taxilanes', 'aprons', 'holds', 'hotspots', 'helipads', 'hangars', 'buildings', 'markers', 'parking', 'unspotted_aircraft') for e in M[k] if e.get('src') not in ('obs', 'inf') or not e.get('refs') or not set(e['refs']) <= set(M['sources'])]
+    bad('every element says obs or inf and names its sources', miss)
+    types = set(json.load(open(os.path.join(HWD, 'data', 'ga_types.json')))['types']) - {'A', 'B', 'C'}; found = []
+    def walk(o, p):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in ('types', 'type_spans', 'hex', 'registration', 'callsign') or k.startswith('observed_'): found.append(p + '.' + k)
+                walk(v, p + '.' + k)
+        elif isinstance(o, list): [walk(v, p) for v in o]
+        elif isinstance(o, str):
+            t = [w for w in re.findall(r'\b[A-Z][A-Z0-9]{2,3}\b', o) if w in types]
+            if t or re.search(r'20\d\d-\d\d-\d\dT|\d\d:\d\d', o): found.append(p + ': ' + (t[0] if t else 'a time'))
+    for k in ('taxiways', 'taxilanes', 'aprons', 'helipads', 'hangars', 'hangar_doors', 'buildings', 'parking', 'gone', 'unspotted_aircraft', 'joined_ends'): walk(M[k], k)
+    bad('no aircraft type, no time and no identity in it', sorted(set(found)))
+    return h
+
+
 def main():
-    data = sys.argv[sys.argv.index('--data') + 1] if '--data' in sys.argv else os.path.join(HWD, 'data', 'hwd_airport.json')
+    base = os.path.join(HWD, 'refs', 'cache', 'airport', 'hwd_airport_base.json'); live = os.path.join(HWD, 'data', 'hwd_airport.json')
+    data = sys.argv[sys.argv.index('--data') + 1] if '--data' in sys.argv else base
     D = json.load(open(data))
     if '--d1-windows' in sys.argv:      # D1 decision (d) alone (seconds; the full run takes ~2 min)
         say('D1 decision (d): types named with a dated window (docs/PLAN.md 6b)'); h = d1_dated_windows() + d1_event_times() + d1_history_pointers() + d1_video_jobs(); h += _git_none_probs()
@@ -1841,7 +1942,7 @@ def main():
     CS = json.load(open(os.path.join(HWD, 'refs', 'cache', 'faa', 'chart_supplement_HWD.json')))
     FE = json.load(open(os.path.join(HWD, 'refs', 'cache', 'osm', 'khwd_features.json')))['features']
     hard = []
-    say('check_airport: data/hwd_airport.json (%d B), frame %s' % (os.path.getsize(os.path.join(HWD, 'data', 'hwd_airport.json')), D['frame']['id']))
+    say('check_airport: %s (%d B), frame %s' % (os.path.relpath(data, HWD), os.path.getsize(data), D['frame']['id']))
 
     # ------------------------------------------------------------------------------------------- 1. runways vs NASR
     say('\n1. Runways vs FAA NASR (cycle 2026-10-29), recomputed from the NASR rows')
@@ -2237,8 +2338,8 @@ def main():
     say('   element src shares: %s' % dict(share))
     js = open(os.path.join(HWD, 'data', 'hwd_airport.js'), encoding='utf-8').read()
     body = js[js.index('export const HWD_AIRPORT = ') + len('export const HWD_AIRPORT = '):].rstrip().rstrip(';')
-    same = json.loads(body) == D
-    say('   .js twin carries the same object as the .json: %s' % same)
+    M = json.load(open(live)); same = json.loads(body) == M
+    say('   data/hwd_airport.js carries the same object as data/hwd_airport.json: %s' % same)
     if not same: hard.append('js twin')
     d1 = d1_scan()
     if d1: hard.append('D1')
@@ -2302,6 +2403,10 @@ def main():
         if b: bad_src.append((os.path.relpath(os.path.join(root, f), HWD), b))
     say('   src / *_src values other than obs / inf / null in committed JSON (field-documentation maps skipped): %s' % (bad_src or 'none'))
     if bad_src: hard.append('src values')
+
+    mp = sys.argv[sys.argv.index('--merged') + 1] if '--merged' in sys.argv else live; M = json.load(open(mp))   # 10
+    if 'base' in M: hard += merged_check(M, mp)
+    else: say('\n10. %s is still the file of phase 1' % os.path.relpath(mp, HWD)); hard += [] if open(mp, 'rb').read() == open(base, 'rb').read() else ['data/hwd_airport.json is neither merged nor the file of phase 1']
 
     say('\nRESULT: %s' % ('ALL HARD CHECKS PASSED' if not hard else 'FAILED: ' + '; '.join(hard)))
     os.makedirs(os.path.join(HWD, 'out', 'phase1', 'g5'), exist_ok=True)

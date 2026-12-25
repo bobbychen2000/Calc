@@ -93,6 +93,7 @@ function camera() {
 let frames = 0;
 function render(t = performance.now()) {
   const C = camera();
+  R.curCam = R.computeCamera(C); world.frame(t, { cam: C.pos });
   const fr = scene.frame(t, C.pos);
   R.render(fr, C, t / 1000, post);
   scene.commit();

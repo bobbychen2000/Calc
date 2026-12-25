@@ -107,19 +107,24 @@ export function lightPhase(phase, ground) {
 /** Light states from the traffic phase (AIM 4-3-24, 91.209; choices above). in: {phase (display or internal name, see
  *  lightPhase), ground, gs (kt), altAgl (m), stale}. A parked aircraft that moves (towed, or a silent docking still
  *  driving in) counts as operating. */
-export function aircraftLightStates({ phase, ground, gs = 0, altAgl = 0, stale = false }) {
+// Phase 4 (F-096, R-010): AIM 4-3-24, effective 2026-12-24, as read for the facts of phase 4 (report C, section 11): "all exterior lights should be illuminated when taxiing on or across any runway"; entering the departure runway to
+// line up: all but the landing lights; landing lights with the take-off clearance and below 10,000 ft; clear of the runway strobes and landing lights off, taxi light on; stopped: taxi light off.
+// 14 CFR 91.209(b): the anti-collision light burns whenever the engine runs. So
+//   onRunway   the body is on a runway (site.runwayAt): taxiing on or across it switches strobes, landing and taxi lights on; standing on it all but the landing lights
+//   redBeacon  false for an aircraft whose only anti-collision light is a white strobe: it burns from engine start to shut-down
+export function aircraftLightStates({ phase, ground, gs = 0, altAgl = 0, stale = false, onRunway = false, redBeacon = true }) {
   const moving = !ground || gs > 0.5;
   const ph = lightPhase(phase, ground);
   const parked = stale || ((ph === 'parked' || ph === 'vehicle') && !moving);
   const operating = !parked && ph !== 'vehicle';      // engines in operation: pushback .. parked
   const air = !ground;
-  const onRunwayPhase = ph === 'lineup' || ph === 'takeoff' || ph === 'rollout';
+  const onRunwayPhase = ph === 'lineup' || ph === 'takeoff' || ph === 'rollout', live = !stale && operating, on = live && ground && onRunway && ph !== 'pushback', across = on && gs >= 1;
   return {
     nav: operating,                                      // AIM: before taxi; 91.209(a)(1) at night; parked: off (Q11, I)
     beacon: operating,                                   // AIM 4-3-24 / 91.209(b)
-    strobe: !stale && operating && (air || onRunwayPhase),   // line-up until the runway is vacated (rollout ends off the CL)
-    landing: !stale && operating && ((air && altAgl < ALT_LANDING_M) || ph === 'takeoff' || (ph === 'rollout' && gs > 30)),
-    taxi: !stale && operating && ground && gs >= 1 && ph !== 'pushback' && ph !== 'takeoff' && !(ph === 'rollout' && gs > 30),
+    strobe: live && (air || onRunwayPhase || on || !redBeacon),   // line-up until the runway is vacated, taxiing on or across a runway
+    landing: live && ((air && altAgl < ALT_LANDING_M) || ph === 'takeoff' || (ph === 'rollout' && (gs > 30 || on)) || (across && ph !== 'lineup')),
+    taxi: live && ground && gs >= 1 && ph !== 'pushback' && (across || (ph !== 'takeoff' && !(ph === 'rollout' && gs > 30))),
   };
 }
 

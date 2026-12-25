@@ -195,7 +195,7 @@ turns the view, two fingers move and zoom. `window.HWD.qa` drives the harness.
 |---|---|
 | 1 airport data | done |
 | 2 app, relay, traffic | runs on recorded and live data; never formally accepted; the strict traffic harness still fails in every window |
-| 3 aircraft and films | PC-12, SF50, eight types of the library (C172, C182, C152, SR22, PA-28, R44, Bell 206B, Phenom 300) and both films done; the G-IV of the library is being finished |
+| 3 aircraft and films | PC-12, SF50, all nine types of the library (C172, C182, C152, SR22, PA-28, R44, Bell 206B, Phenom 300, G-IV) and both films done; an independent look at the two jets in the running app is left |
 | 4 airport fidelity | not started as a phase: hangars, tower and FBOs are plain blocks, signs are missing, hills and Bay are flat pictures |
 | 5 physics and behaviour | large parts are in the engine; not closed as a phase |
 | 6 review and delivery | the first version of the page is out (private); the last version follows when everything is in; the scored visual review waits for the owner's word |
@@ -214,7 +214,7 @@ take-offs that no plan fits stay hidden (16.7, a question for the owner). Never 
 
 **Aircraft library** (`tools/models/fleet/`; OD5). `lib/` holds the parts, `types/<type>/` the numbers with their evidence (`FACTS.md`, `facts.json`), `pack/` turns a build into the
 file of the app (four levels, shadow level, baked light, lamp tables), `parts/` exports single parts. Nine types of the first wave: c172, c182, c152, sr22, p28a, e55p, glf4, r44,
-b06. Eight are in the app (`docs/phase3_fleet.md`): c172, c182, c152 (also for the C150), sr22 (also for the S22T), p28a, r44, b06, e55p. The ninth (glf4) is still being built; the app has a stand-in for it. The
+b06. All nine are in the app since 2026-12-25 (`docs/phase3_fleet.md`); the c152 is drawn for the C150 too, the sr22 for the S22T. The
 state of each type is in `docs/plans/aircraft_results/`.
 
 **Films** (`docs/phase3_video.md` 25). SF50 take-off (132 s) and PC-12 landing (107.6 s), both sent to the owner; the files are not in the repository. `tools/video/render.mjs`

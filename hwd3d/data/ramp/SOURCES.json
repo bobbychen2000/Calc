@@ -1,0 +1,14 @@
+{
+ "ramp.js": {
+  "url": null,
+  "licence": "ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/): fences and gates (c) OpenStreetMap contributors (https://www.openstreetmap.org/copyright); vehicles read on USDA NAIP 2022 and 2024, public domain, credit: USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations and on USGS 3DEP lidar, project CA_AlamedaCo_2_2021 (points of August 2019), U.S. public domain; NAVD 88",
+  "made_by": "hwd3d/tools/ramp/build_ramp.py from refs/cache/airport/phase4_ramp.json, the fences of refs/cache/osm/overpass_khwd_at_20261112T000000Z.json, data/hwd_airport.json, data/ground/pavement.js and data/buildings/buildings.js",
+  "note": "Fuel trucks where the photographs show them [obs place, inf look], small things by rule [inf], fences and gates [obs lines, inf look]. Tested by hwd3d/tools/ramp/test_ramp.mjs."
+ },
+ "attach.js": {
+  "url": null,
+  "licence": "own work of this project, no outside data",
+  "made_by": "hwd3d/tools/ramp/measure_attach.mjs from js/aircraft/models/ (own models)",
+  "note": "Where a rope meets the underside of the wing and of the tail, and the wheels for the chocks, for every model of the library. Measured on the drawn model; that the real type has its ring there is inferred."
+ }
+}

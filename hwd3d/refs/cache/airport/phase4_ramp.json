@@ -1,0 +1,46 @@
+{
+ "what": "Readings for the things on the ramps of KHWD (phase 4): vehicles at the fuel places read by eye on NAIP 2022 and 2024 (+-0.7 m) and as bodies in the laser survey of 2019, heights of the mapped fences from the laser survey, and the list of small things that are placed by rule",
+ "licence": "Own readings on public-domain pictures (USDA NAIP, USGS 3DEP lidar); fence and gate ids: (c) OpenStreetMap contributors, ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)",
+ "read": "2026-12-25",
+ "src_legend": {"obs":"seen on a picture or in the laser points","inf":"assumed, the reason stands beside it"},
+ "vehicles": [
+  {"id":"truck/ne_1","kind":"fuel_jet","x":313.3,"z":-131.4,"hdg":209.86,"seen":["lidar2019","naip2024"],"why":"a long tank body on the pad of the east ramp, 11 m; which end is the cab is assumed"},
+  {"id":"truck/ne_2","kind":"fuel_avgas","x":327.0,"z":-140.2,"hdg":209.86,"seen":["naip2024"],"why":"a white vehicle of 7 m on the pad"},
+  {"id":"truck/ne_3","kind":"fuel_avgas","x":304.9,"z":-137.5,"hdg":299.86,"seen":["naip2022","naip2024"],"why":"one of the short vehicles that stand in a row along the west edge of the pad; that it is a fuel truck is assumed"},
+  {"id":"truck/ne_4","kind":"fuel_avgas","x":308.6,"z":-144.4,"hdg":299.86,"seen":["naip2022","naip2024"],"why":"one of the short vehicles that stand in a row along the west edge of the pad; that it is a fuel truck is assumed"},
+  {"id":"truck/s_1","kind":"fuel_avgas","x":216.6,"z":406.8,"hdg":299.86,"seen":["lidar2019","naip2022","naip2024"],"why":"short truck on the pad of the south FBO, cab to the ramp"},
+  {"id":"truck/s_2","kind":"fuel_avgas","x":215.3,"z":412.0,"hdg":299.86,"seen":["lidar2019","naip2022","naip2024"],"why":"short truck on the pad of the south FBO, cab to the ramp"},
+  {"id":"truck/s_3","kind":"fuel_jet","x":214.8,"z":417.9,"hdg":299.86,"seen":["lidar2019","naip2022","naip2024"],"why":"long truck on the pad of the south FBO, cab to the ramp"},
+  {"id":"truck/s_4","kind":"fuel_jet","x":210.6,"z":421.7,"hdg":299.86,"seen":["lidar2019","naip2022","naip2024"],"why":"long truck on the pad of the south FBO, cab to the ramp"},
+  {"id":"truck/self_1","kind":"fuel_avgas","x":-70.4,"z":-543.8,"hdg":239.86,"seen":["naip2022","naip2024"],"why":"a vehicle between the two tanks of the self-serve station; its look changes between the years"},
+  {"id":"cart/s_1","kind":"ext_cart","x":190.3,"z":435.5,"hdg":29.86,"seen":["lidar2019","naip2022","naip2024"],"why":"one of three red to orange things of 1.2 m height at the edge of the tank pad; what they are is assumed"},
+  {"id":"cart/s_2","kind":"gpu","x":193.0,"z":436.5,"hdg":29.86,"seen":["lidar2019","naip2022","naip2024"],"why":"one of three red to orange things of 1.2 m height at the edge of the tank pad; what they are is assumed"},
+  {"id":"cart/s_3","kind":"gpu","x":195.6,"z":438.1,"hdg":29.86,"seen":["lidar2019","naip2022","naip2024"],"why":"one of three red to orange things of 1.2 m height at the edge of the tank pad; what they are is assumed"}
+ ],
+ "fence_heights": [
+  {"osm":1366756207,"length_m":525,"seen_share":1.0,"top_h_median":2.41,"top_h_p10_p90":[2.09,2.61],"offset_to_osm_median":0.43,"use_h":2.41,"h_src":"obs"},
+  {"osm":1366756216,"length_m":385,"seen_share":0.98,"top_h_median":1.85,"top_h_p10_p90":[1.78,2.54],"offset_to_osm_median":0.4,"use_h":1.85,"h_src":"obs"},
+  {"osm":1366760492,"length_m":209,"seen_share":1.0,"top_h_median":1.92,"top_h_p10_p90":[1.7,3.27],"offset_to_osm_median":0.67,"use_h":1.92,"h_src":"obs"},
+  {"osm":1372203796,"length_m":38,"seen_share":1.0,"top_h_median":3.56,"top_h_p10_p90":[2.19,3.94],"offset_to_osm_median":1.17,"use_h":2.44,"h_src":"inf","why":"bushes stand in this line: the highest returns are theirs (median 3.56 m, lowest tenth 2.19 m); 8 ft taken"},
+  {"osm":1372203797,"length_m":28,"seen_share":1.02,"top_h_median":3.2,"top_h_p10_p90":[1.74,3.94],"offset_to_osm_median":1.14,"use_h":2.44,"h_src":"inf","why":"bushes stand in this line (median 3.2 m, lowest tenth 1.74 m); 8 ft taken"}
+ ],
+ "gates_alone": [
+  {"id":"gate/7145579862","fence":null,"osm_nodes":[7145579862],"a":[352.72,-113.81],"b":[355.46,-108.47],"h":1.9,"src":"obs","look_src":"inf","why":"the map has a gate node on the drive to the jet centre, no fence; direction across the road"},
+  {"id":"gate/12706022601","fence":null,"osm_nodes":[12706022601],"a":[24.19,-466.32],"b":[29.46,-469.18],"h":1.9,"src":"obs","look_src":"inf","why":"the map has a gate node on the drive, no fence; direction across the road"}
+ ],
+ "by_rule": [
+  {"building":"osm:way/971132674","kind":"tug","n":1,"seed":"app","why":"a tow tractor at the main hangar of the jet centre: usual, none seen"},
+  {"building":"osm:way/971132676","kind":"tug","n":1,"seed":"sig","why":"a tow tractor at the south FBO: usual, none seen"},
+  {"building":"osm:way/971132674","kind":"gpu","n":1,"seed":"app","why":"a ground power unit at the jet centre: usual, none seen"},
+  {"building":"lidar:fbo_ne_lounge","kind":"golf_cart","n":2,"seed":"app","back":true,"why":"golf carts at the lounge of the jet centre: usual, none seen"},
+  {"building":"osm:way/971132676","kind":"golf_cart","n":2,"seed":"sig","back":true,"why":"golf carts at the south FBO: usual, none seen"},
+  {"building":"osm:way/1372203791","kind":"golf_cart","n":1,"seed":"adm","back":true,"why":"a golf cart of the airport staff at the terminal: usual, none seen"},
+  {"building":"osm:way/204797798","kind":"golf_cart","n":1,"seed":"north","back":true,"why":"a golf cart at the north ramp: usual, none seen"},
+  {"building":"osm:way/971132674","kind":"ext_cart","n":1,"seed":"app","why":"a wheeled extinguisher at the hangar front: usual, none seen"},
+  {"building":"osm:way/971132676","kind":"ext_cart","n":1,"seed":"sig","why":"a wheeled extinguisher at the hangar front: usual, none seen"}
+ ],
+ "cones": [
+  {"id":"ne","why":"cones at the corners of the fuel pad: usual, none seen","at":[[302.4,-131.2],[315.2,-152.4],[334.6,-140.9],[322.2,-119.5]]},
+  {"id":"so","why":"cones at the corners of the truck pad: usual, none seen","at":[[202.7,419.9],[215.0,397.9]]}
+ ]
+}

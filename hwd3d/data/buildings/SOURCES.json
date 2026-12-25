@@ -1,0 +1,26 @@
+{
+ "buildings.js": {
+  "url": null,
+  "licence": "Own work from the two fact files beside it. Building ids and names: (c) OpenStreetMap contributors, ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/. Contains modified Copernicus Sentinel data 2024 to 2026.",
+  "made_by": "tools/buildings/make_buildings.py (generated; two runs give the same bytes)",
+  "note": "70 buildings, the control tower, fuel tanks, bridges and lamps. Every part, door, window and colour is marked obs or inf."
+ },
+ "facts_laser.json": {
+  "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/",
+  "licence": "USGS 3DEP, US public domain. Building ids and names: (c) OpenStreetMap contributors, ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/",
+  "made_by": "tools/world/heights/ (measured), trimmed by tools/buildings/trim_facts.py",
+  "note": "Outlines, eaves, ridges, rims, tower; flown 14 and 15 August 2019. The fire station and the training ground were built later: heights from shadows on NAIP 2024, about 1 m (inf)."
+ },
+ "facts_doors.json": {
+  "url": null,
+  "licence": "Own readings. Figures printed in public papers of the City of Hayward and on company pages (figures only; no plan, map or drawing of them is kept or was measured). USDA NAIP, public domain. Contains modified Copernicus Sentinel data 2024 to 2026. Building ids and names: (c) OpenStreetMap contributors, ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/",
+  "made_by": "read by hand on 2026-12-25, trimmed by tools/buildings/trim_facts.py",
+  "note": "Door sides, bays, kinds, sizes, use, colours. The sources one by one stand in docs/phase4_airport.md. Openly licensed photographs were looked at only; none is kept."
+ },
+ "town.js": {
+  "url": "https://www.openstreetmap.org/copyright",
+  "licence": "Outlines: (c) OpenStreetMap contributors, ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/. Heights and trees: USGS 3DEP, US public domain. Roof and tree colours: USDA NAIP, public domain.",
+  "made_by": "tools/buildings/make_town.py (generated) from the downloads of tools/buildings/fetch_osm_town.py, fetch_town_points.py and fetch_town_photo.py",
+  "note": "Houses, halls and trees out to 4 km. The raw downloads are not kept; their checksums stand in the head of the file."
+ }
+}

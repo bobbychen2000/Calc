@@ -27,7 +27,22 @@
 //   w_i = 1 / (d_i² + 1 m²), d_i = distance to runway i's NASR rectangle;
 // inside a rectangle y is exactly that runway's surface. The blend is continuous at the rectangle edges (the other
 // runway's weight there is < 1e-4) and smooth elsewhere; beyond the runway ends it holds the end elevations.
+//
+// PHASE 4 (docs/phase4_design.md 4; js/world/site_model.js switches it on): the ground is the measured one (js/world/field_ground.js, the triangles the picture draws),
+// the pavement the measured surface of data/ground/pavement.js, the buildings those of data/buildings/. New answers, in both models:
+//   Site.terrainY(x, z) -> y              for cameras and scenery: the field, outside of it the hills once js/world/terrain.js has set Site.hills
+//   Site.normal(x, z), Site.drape(points, tol) -> points       slope of the ground; a line cut where the ground bends
+//   Site.tilt(x, z, hdg, dims) -> { pitch, roll, dy }          how a body stands when all its wheels touch (rad: nose up, right side down; dy m on top of groundY)
+//   Site.solids [{ id, kind, ring, h, src }]                   solid bodies that are no house (tanks, poles, trucks ...); building() is true inside them, too
+// 'closed' pavement is asphalt to look at, paved() is false there (in the old model it counted as paved).
 import { RWY_PAIRS, RWY_DATA, FT, rwyAxis, rwySurfaceY, endWorld, thrWorld } from '../geo.js';
+import { SITE } from './site_model.js';
+import { buildField } from './field_ground.js';
+import { PAVEMENT } from '../../data/ground/pavement.js';
+import { BUILDINGS } from '../../data/buildings/buildings.js';
+import { solids as gearSolids } from './field_gear.js';
+import { solids as rampSolids } from './ramp_life.js';
+import { solids as fenceSolids } from './fences.js';
 
 export const SURFACES = ['grass', 'closed', 'apron', 'taxilane', 'taxiway', 'helipad', 'runway'];   // index = priority
 const S = Object.fromEntries(SURFACES.map((k, i) => [k, i]));
@@ -142,6 +157,25 @@ class Raster {
   }
 }
 
+// the ground's normal at a place, and a line laid on it: extra points where the ground leaves the straight line by more than tol (m)
+export function slopeOf(y, x, z, h = 1) { const gx = (y(x + h, z) - y(x - h, z)) / (2 * h), gz = (y(x, z + h) - y(x, z - h)) / (2 * h), l = Math.hypot(gx, 1, gz); return [-gx / l, 1 / l, -gz / l]; }
+export function drapeOn(y, pts, tol = 0.004, step = 2) {
+  const out = []; if (pts.length < 2) return pts.map(p => [p[0], p[1]]);
+  const cut = (a, ya, b, yb, d) => { let w = 0, k = 0; const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); for (let i = 1; i < n; i++) { const t = i / n, e = Math.abs(y(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) - (ya + (yb - ya) * t)); if (e > w) { w = e; k = t; } }
+    if (w > tol && d < 12) { const m = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], ym = y(m[0], m[1]); cut(a, ya, m, ym, d + 1); cut(m, ym, b, yb, d + 1); } else out.push([b[0], b[1]]); };
+  out.push([pts[0][0], pts[0][1]]); for (let i = 1; i < pts.length; i++) cut(pts[i - 1], y(pts[i - 1][0], pts[i - 1][1]), pts[i], y(pts[i][0], pts[i][1]), 0);
+  return out;
+}
+
+// how a body stands on the ground with all wheels down: its main wheels track / 2 to each side of the place, the third wheel xMain - xNose ahead (+) or behind (-);
+// a helicopter stands on the four ends of its skids. pitch, roll in rad (nose up, right side down), dy = height of the body's origin above y(x, z)
+export function tiltOn(y, x, z, hdg, T = {}) {
+  const h = hdg * Math.PI / 180, f = [Math.sin(h), -Math.cos(h)], r = [-f[1], f[0]], P = (a, s) => y(x + f[0] * a + r[0] * s, z + f[1] * a + r[1] * s), ht = Math.max(0.3, (T.track || 2) / 2);
+  if (T.gearKind === 'skid') { const hl = (T.skidLen || 2.6) / 2, a = P(hl, ht), b = P(hl, -ht), c = P(-hl, ht), d = P(-hl, -ht); return { pitch: Math.atan2(a + b - c - d, 4 * hl), roll: Math.atan2(b + d - a - c, 4 * ht), dy: (a + b + c + d) / 4 - y(x, z) }; }
+  const R = P(0, ht), L = P(0, -ht), m = (R + L) / 2, wb = (T.xMain || 0) - (T.xNose || 0) || 2;
+  return { pitch: Math.atan2(P(wb, 0) - m, wb), roll: Math.atan2(L - R, 2 * ht), dy: m - y(x, z) };
+}
+
 // paved half-width of a taxiway / taxilane: the NAIP grey-test width where Phase 1 marked it obs (6 ways), else the
 // AC 150/5300-13B Table 4-2 default of the data (TDG 2 taxiway 35 ft / TDG 1 taxilane 25 ft, inf)
 export function wayWidth(w) {
@@ -152,7 +186,7 @@ export function wayWidth(w) {
 
 export function buildSite(airport, { res = 0.5, bres = 1.0 } = {}) {
   const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
-  const A = airport;
+  const A = airport, newG = SITE.ground === 'new', newP = SITE.pavement === 'new', newB = SITE.buildings === 'new';
   // ---------------------------------------------------------------- runways (FAA NASR via geo.js)
   const rws = RWY_PAIRS.map(([a, b]) => {
     const id = `${a}/${b}`, ax = rwyAxis(a), hw = RWY_DATA[id].widthFt * FT / 2;
@@ -166,7 +200,7 @@ export function buildSite(airport, { res = 0.5, bres = 1.0 } = {}) {
     }
     return null;
   }
-  function groundY(x, z) {
+  function oldY(x, z) {
     let sw = 0, sh = 0;
     for (const r of rws) {
       const [al, ac] = rwLocal(r, x, z);
@@ -184,15 +218,27 @@ export function buildSite(airport, { res = 0.5, bres = 1.0 } = {}) {
   for (const k of ['taxiways', 'taxilanes']) for (const w of A[k]) pts.push(...w.pts);
   for (const k of ['aprons', 'hangars', 'buildings', 'helipads']) for (const e of A[k]) if (e.ring) pts.push(...e.ring);
   for (const r of A.runways) pts.push(...r.outline.ring);
+  if (newP) for (const k of ['airside', 'closed', 'old_ramp']) for (const p of PAVEMENT[k]) pts.push(...p[0]);
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
   const M = 40; x0 = Math.floor((x0 - M) / 10) * 10; z0 = Math.floor((z0 - M) / 10) * 10; x1 = Math.ceil((x1 + M) / 10) * 10; z1 = Math.ceil((z1 + M) / 10) * 10;
   const nx = Math.round((x1 - x0) / res), nz = Math.round((z1 - z0) / res);
   const rect = { x0, z0, w: nx * res, h: nz * res, res };
   const surf = new Raster(x0, z0, nx, nz, res, Uint8Array);
   const putS = (v) => (k) => { if (surf.a[k] < v) surf.a[k] = v; };
+  const ribbons = { taxiway: 0, taxilane: 0, closed: 0, width_obs: 0 };
+  if (newP) {
+    // the measured surface; what a place is used for comes from the map: 8 m beside a taxiway that is no apron still belongs to it [inf]
+    for (const p of PAVEMENT.airside) surf.fillRings(p, (k) => { surf.a[k] = S.apron; });
+    const air = (v) => (k) => { if (surf.a[k]) surf.a[k] = v; }, open = (l) => l.filter(w => w.status === 'open');
+    for (const w of open(A.taxiways)) surf.fillRibbon(w.pts, wayWidth(w).m / 2 + 8, air(S.taxiway));
+    for (const ap of A.aprons) surf.fillRings([ap.ring], air(S.apron));
+    for (const k of ['taxilanes', 'taxiways']) for (const w of open(A[k])) { const W = wayWidth(w); surf.fillRibbon(w.pts, W.m / 2, air(S[w.kind])); ribbons[w.kind]++; if (W.src === 'obs') ribbons.width_obs++; }
+    for (const c of PAVEMENT.concrete) surf.fillRings([c.ring], air(S.helipad));
+    for (const p of [...PAVEMENT.closed, ...PAVEMENT.old_ramp]) { surf.fillRings(p, (k) => { surf.a[k] = S.closed; }); ribbons.closed++; }
+    for (const r of rws) { const at = (al, ac) => [r.ax.origin[0] + r.ax.dir[0] * al + r.ax.right[0] * ac, r.ax.origin[1] + r.ax.dir[1] * al + r.ax.right[1] * ac]; surf.fillRings([[at(0, -r.hw), at(r.L, -r.hw), at(r.L, r.hw), at(0, r.hw)]], (k) => { surf.a[k] = S.runway; }); }
+  } else {
   // aprons (OSM polygons), closed ways, taxilanes, taxiways, helipads, runways - the higher class wins in each cell
   for (const ap of A.aprons) surf.fillRings([ap.ring], putS(S.apron));
-  const ribbons = { taxiway: 0, taxilane: 0, closed: 0, width_obs: 0 };
   for (const k of ['taxilanes', 'taxiways']) for (const w of A[k]) {
     const W = wayWidth(w); const cls = w.status === 'open' ? S[w.kind] : S.closed;
     surf.fillRibbon(w.pts, W.m / 2, putS(cls)); ribbons[w.status === 'open' ? w.kind : 'closed']++; if (W.src === 'obs') ribbons.width_obs++;
@@ -201,6 +247,15 @@ export function buildSite(airport, { res = 0.5, bres = 1.0 } = {}) {
   surf.fillRings([HELI_APRON_NAIP.ring], putS(S.apron));
   for (const hp of HELI_APRON_NAIP.pads) surf.fillRings([hp.ring], putS(S.helipad));
   for (const r of A.runways) surf.fillRings([r.outline.ring], putS(S.runway));
+  }
+  const paved = newP ? (x, z) => surf.get(x, z) > S.closed : (x, z) => surf.get(x, z) > 0;
+  // ---------------------------------------------------------------- the measured ground, and how it goes over into the land outside
+  const field = newG ? buildField({ paved: newP ? paved : (x, z) => surf.get(x, z) > 0 }) : null, FADE = 200;
+  const groundY = !field ? oldY : (x, z) => {
+    if (field.inside(x, z)) return field.y(x, z);
+    const ex = x < field.x0 ? field.x0 : x > field.x1 ? field.x1 : x, ez = z < field.z0 ? field.z0 : z > field.z1 ? field.z1 : z, d = Math.hypot(x - ex, z - ez); if (d >= FADE) return oldY(x, z);
+    const t = d / FADE, w = t * t * (3 - 2 * t); return field.y(ex, ez) * (1 - w) + oldY(x, z) * w;
+  };
   // ---------------------------------------------------------------- buildings and hangars
   const blds = [];
   const heightOf = (kind, ring, given) => {
@@ -209,6 +264,12 @@ export function buildSite(airport, { res = 0.5, bres = 1.0 } = {}) {
     if (kind === 'box_hangar') { const mr = minRect(ring); const h = Math.min(12, Math.max(6, 4 + 0.12 * mr.wid)); return { h: Math.round(h * 10) / 10, src: 'inf', rule: R.rule }; }
     return { h: R.h, src: R.src, rule: R.rule };
   };
+  if (newB) {
+    // one entry for each part of a building; height_m = its highest point (for the camera)
+    const roles = new Map(A.hangars.map(h => [h.id, h.role || null]));
+    for (const b of BUILDINGS.buildings) b.parts.forEach((p, i) => blds.push({ id: i ? `${b.id}#${i + 1}` : b.id, kind: b.kind, name: b.name || null, letter: b.letter || null, role: roles.get(b.id) || null, ring: p.ring, height_m: p.h, height_src: p.src || b.src, height_rule: null, hangar: /hangar/.test(b.kind) }));
+    const T = BUILDINGS.tower; if (T) for (const [i, q] of [{ ring: T.shaft.ring, h: T.cab.roof_h }, ...(T.blocks || T.base || [])].entries()) blds.push({ id: i ? `${T.id}#${i + 1}` : T.id, kind: i ? 'building' : 'control_tower', name: T.name, letter: null, role: null, ring: q.ring, height_m: q.h ?? q.roof_h ?? q.top_h, height_src: 'obs', height_rule: null, hangar: false });
+  } else {
   for (const h of A.hangars) {
     const H = heightOf(h.kind, h.ring);
     blds.push({ id: h.id, kind: h.kind, name: h.name, letter: h.letter, role: h.role || null, ring: h.ring, height_m: H.h, height_src: H.src, height_rule: H.rule, hangar: true });
@@ -221,10 +282,16 @@ export function buildSite(airport, { res = 0.5, bres = 1.0 } = {}) {
   // the fire station: OSM maps only a node (GNIS import) 45 m west of the AL-5015 FIRE STATION block, where NAIP 2024
   // shows a building with roof solar panels (Phase 1 cross-check section 4 #9); its footprint is read by eye here
   for (const part of FIRE_STATION_NAIP.parts) blds.push({ id: FIRE_STATION_NAIP.id + part.suffix, kind: 'fire_station', name: FIRE_STATION_NAIP.name, ring: part.ring, height_m: part.h, height_src: 'inf', height_rule: FIRE_STATION_NAIP.height_rule, hangar: false, footprint_src: 'inf (by eye on NAIP 2024 at the AL-5015 FIRE STATION block)' });
+  }
   const bnx = Math.round((x1 - x0) / bres), bnz = Math.round((z1 - z0) / bres);
   const occ = new Raster(x0, z0, bnx, bnz, bres, Int16Array); occ.a.fill(-1);
   blds.forEach((b, i) => { b.area_m2 = Math.abs(ringArea(b.ring)); b.centroid = centroid(b.ring); occ.fillRings([b.ring], (k) => { occ.a[k] = i; }); });
-  const buildingAt = (x, z) => { const k = occ.idx(x, z); if (k < 0 || occ.a[k] < 0) return null; const b = blds[occ.a[k]]; return { id: b.id, kind: b.kind, name: b.name, height_m: b.height_m, height_src: b.height_src }; };
+  // solid bodies that are no house, tested exactly (a pole is thinner than a cell); only with the new buildings: the old model stays as it was
+  const solids = !newB ? [] : [...(BUILDINGS.things || []).filter(t => t.solid !== false && t.ring), ...gearSolids({ airport: A }), ...rampSolids({ airport: A }), ...fenceSolids({ airport: A })], cells = new Map(), CELL = 16;
+  solids.forEach((q) => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const p of q.ring) { a = Math.min(a, p[0]); b = Math.max(b, p[0]); c = Math.min(c, p[1]); d = Math.max(d, p[1]); }
+    for (let i = Math.floor(a / CELL); i <= Math.floor(b / CELL); i++) for (let j = Math.floor(c / CELL); j <= Math.floor(d / CELL); j++) { const k = i * 4096 + j; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(q); } });
+  const solidAt = (x, z) => { const L = cells.get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)); if (L) for (const q of L) if (pointInRing(x, z, q.ring)) return q; return null; };
+  const buildingAt = (x, z) => { const k = occ.idx(x, z); if (k < 0 || occ.a[k] < 0) { const q = solidAt(x, z); return q ? { id: q.id, kind: q.kind, name: null, height_m: q.h, height_src: q.src } : null; } const b = blds[occ.a[k]]; return { id: b.id, kind: b.kind, name: b.name, height_m: b.height_m, height_src: b.height_src }; };
   // ---------------------------------------------------------------- aprons, anchors
   const aprons = [...A.aprons, HELI_APRON_NAIP].map(a => {
     let ax0 = 1e9, ax1 = -1e9, az0 = 1e9, az1 = -1e9; for (const p of a.ring) { ax0 = Math.min(ax0, p[0]); ax1 = Math.max(ax1, p[0]); az0 = Math.min(az0, p[1]); az1 = Math.max(az1, p[1]); }
@@ -233,7 +300,10 @@ export function buildSite(airport, { res = 0.5, bres = 1.0 } = {}) {
   const apronAt = (x, z) => { for (const a of aprons) if (x >= a.bb[0] && x <= a.bb[2] && z >= a.bb[1] && z <= a.bb[3] && pointInRing(x, z, a.ring)) return { id: a.id, name: a.name }; return null; };
   const tw = blds.find(b => b.kind === 'control_tower');
   const anchors = { aprons: {}, thresholds: {}, tower: null, windsock: null };
-  if (tw) {
+  if (tw && newB && BUILDINGS.tower) {
+    // the eye stands in the middle of the cab, 18.5 m above the ground [inf: sill 17.79 m, obs, and the eye of a standing controller 0.7 m above it]
+    const c = centroid(BUILDINGS.tower.cab.ring), y = groundY(c[0], c[1]); anchors.tower = { x: c[0], z: c[1], y, eyeY: y + 18.5, top: y + BUILDINGS.tower.cab.roof_h, id: tw.id, src: 'obs (laser survey) / inf eye height', eyeRule: 'sill 17.79 m [obs] + 0.7 m [inf]' };
+  } else if (tw) {
     // the eye stands over the tall part (TOWER_TALL, inf); the ground reference stays the ring centroid as before
     const [gx, gz] = tw.centroid; const y = groundY(gx, gz); const [cx, cz] = centroid(TOWER_TALL.ring);
     tw.tall = TOWER_TALL;
@@ -248,12 +318,17 @@ export function buildSite(airport, { res = 0.5, bres = 1.0 } = {}) {
   const t1 = (typeof performance !== 'undefined' ? performance : Date).now();
   const site = {
     rect, res, bres,
-    groundY,
-    paved: (x, z) => surf.get(x, z) > 0,
+    groundY, field, model: { ...SITE },
+    hills: null,   // set by js/world/terrain.js: (x, z) -> y outside the field window
+    terrainY: (x, z) => (field && site.hills && !field.inside(x, z)) ? site.hills(x, z) : groundY(x, z),
+    normal: field ? field.normal : (x, z) => slopeOf(groundY, x, z), drape: field ? field.drape : (pts, tol) => drapeOn(groundY, pts, tol),
+    tilt: (x, z, hdg, dims) => tiltOn(groundY, x, z, hdg, dims),
+    paved,
     surface: (x, z) => SURFACES[surf.get(x, z)],
     surfaceCode: (x, z) => surf.get(x, z),
     runwayAt, apronAt,
-    building: (x, z) => { const k = occ.idx(x, z); return k >= 0 && occ.a[k] >= 0; },
+    building: (x, z) => { const k = occ.idx(x, z); return (k >= 0 && occ.a[k] >= 0) || (solids.length > 0 && solidAt(x, z) !== null); },
+    solids,
     buildingAt,
     hangars: blds.filter(b => b.hangar).map(b => ({ id: b.id, letter: b.letter || null, name: b.name, kind: b.kind, role: b.role, ring: b.ring, height_m: b.height_m, height_src: b.height_src, height_rule: b.height_rule })),
     buildings: blds,

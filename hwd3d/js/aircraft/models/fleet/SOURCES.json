@@ -79,6 +79,22 @@
   "licence": "own work (this repository)",
   "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
  },
+ "glf4.glb": {
+  "url": null,
+  "source": "tools/models/fleet/build.py glf4 (sources tree sha256 a44a42e9981d1b038ca8448d7db8b78a3544db75705f747321ad6acfdf10f904), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in glf4_meta.json _provenance",
+  "sha256": "88d408982ff870b7ee510170116c1330a6dc95a213b6d19ca6d7573ac50756b8",
+  "licence": "own work (this repository); no third-party geometry, drawing, logo or paint scheme",
+  "facts": "hwd3d/tools/models/fleet/types/glf4/FACTS.md",
+  "rebuild": "cd hwd3d && python3 -B tools/models/fleet/build.py glf4 && node tools/models/fleet/pack/fleet_pack.mjs glf4",
+  "note": "Gulfstream G-IV-SP: exterior model with four levels and a shadow level, lamp tables, no registration, logo or lettering (D1); dimensions with their sources in tools/models/fleet/types/glf4/FACTS.md"
+ },
+ "glf4_meta.json": {
+  "url": null,
+  "source": "written with glf4.glb",
+  "sha256": "cdf477ad777d64360253fcc82f84f2a915f87b61c5a5e75f17f075d207cefdcb",
+  "licence": "own work (this repository)",
+  "made_by": "tools/models/fleet/build.py, then tools/models/fleet/pack/fleet_pack.mjs"
+ },
  "p28a.glb": {
   "url": null,
   "source": "tools/models/fleet/build.py p28a (sources tree sha256 7a99d272b4c5628fd65a450e51ea49ab2bf2fa594ff21b73ea1af92738c48ba9), then tools/models/fleet/pack/fleet_pack.mjs; per-file hashes in p28a_meta.json _provenance",

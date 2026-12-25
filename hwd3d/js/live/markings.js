@@ -1,48 +1,56 @@
-// HWD surface paint as decal geometry: runway markings (FAA AC 150/5340-1M Chg 1), taxiway centrelines, runway holding
-// position markings and the Green Ramp tie-down tees.
-// Forked from sfo3d/js/live/markings.js @ a967f9b. Kept: the anti-aliased decal ribbon technique (MARK_VS / MARK_FS:
-// lines keep a minimum on-screen width with proportionally reduced opacity, dash patterns averaged out far away, lit with
-// the PBR sun + sky + shadows + fog), the Ribbons builder (miter joints, dash period / duty) and its colours. Changed:
-// the vertex y follows the HWD ground (site.groundY + LIFT; sfo3d used the flat GROUND_Y + 0.03) and long lines are
-// subdivided to <= SEG m so they follow the runway profiles; area polygons (runway stripes, bars, arrowheads, the
-// designator glyphs) are drawn by the same program without the minimum-width widening (aExtra.x < 0); all SFO data
-// inputs (sfo_details centrelines / holds / enhanced centrelines, stand lead-ins, red boxes) are replaced by
-// data/hwd_airport.json + js/geo.js. Dropped: stand marks (no stands at HWD), enhanced taxiway centrelines (whether
-// HWD paints them is not established; Part 139 status not read).
+// HWD paint: every line and mark on the pavement as geometry (never a picture). Runway marks (FAA AC 150/5340-1M Chg 1, measured on NAIP 2024 and on the laser picture of 2019),
+// taxi lines, lead lines, taxiway and ramp edges, the boundary of the movement area, vehicle roads, helicopter ramp, apron lines, tie-down tees, hold bars, painted signs and single marks.
+// Phase 4 (W3; docs/phase4_design.md 6.4). Data: data/signs/marks.js, data/signs/signs.js (painted signs), made by tools/signs/build_data.py. Began as a fork of sfo3d/js/live/markings.js @ a967f9b.
 //
-// Every dimension below cites AC 150/5340-1M (Chg 1, 12/23/2020; the full AC is in refs/cache/local/faa/, paras 2.8,
-// 2.9.1 and 3.3.4.1 are also committed in refs/cache/faa/ac150_5340_1m_chg1_p52-54_63.pdf). Re-read on 2026-11-13 against
-// the full AC: Table 2-1 / 2-2 / 2-4, paras 2.3-2.9 and 3.3.4, Figures A-1, A-2, A-6, A-7, A-8, A-10 and A-13. Where the
-// paint on NAIP 2024 differs from the AC figures, the measured value is used (END_PAINT_OBS below). Feet are converted with
-// FT = 0.3048 (geo.js). Where the AC leaves a choice, or the layout is read from NAIP 2024 (public domain), the inventory
-// record says so (src 'inf' / 'obs').
+// One program, two kinds of geometry:
+//  - ribbons: a line with a PROFILE, the pattern across and along it worked out in the fragment shader as the share of the pixel that the paint covers (box filter over the pixel's footprint).
+//    So a double line costs as much as a single one, and dashes and rungs melt into their mean before they get smaller than a pixel. The ribbon is widened by 0.75 pixel to each side, taken ACROSS
+//    THE PROJECTED LINE (SFO's cure, their commit 0f41439b: taken in the ground plane, a line that crosses the view was far under a pixel high from a low camera and broke into pieces: R-005).
+//  - areas (letters, arrows, fields): triangles, cut along the mesh of the ground.
+// Everything lies on the drawn ground: lines are cut where it bends (site.drape), areas at every edge of its triangles (site.field), LIFT above it; tools/signs/test_signs.mjs holds it to 1 to 4 cm.
+// `tone` = the share of the paint that is still there: fresh on the vehicle roads (painted again before 2024), worn on the old aprons [inf, set against NAIP 2024].
+//
+// Every dimension of the runway marks cites AC 150/5340-1M (Chg 1, 12/23/2020; the full AC is in refs/cache/local/faa/, paras 2.8, 2.9.1 and 3.3.4.1 are also committed in
+// refs/cache/faa/ac150_5340_1m_chg1_p52-54_63.pdf). Re-read on 2026-11-13 against the full AC: Table 2-1 / 2-2 / 2-4, paras 2.3-2.9 and 3.3.4, Figures A-1, A-2, A-6, A-7, A-8, A-10 and A-13. Where
+// the paint differs from the figures, the measured value is used (END_PAINT_OBS below). Feet are converted with FT = 0.3048 (geo.js). Where the AC leaves a choice, the inventory record says so.
 import { Mesh } from '../gl.js';
 import { FT, RWY_ENDS, RWY_DATA, RWY_PAIRS, rwyAxis, thrDispM } from '../geo.js';
 import { earcut } from '../world/earcut.js';
+import { rings, widthOf } from '../world/glyphs.js';
+import { MARKS } from '../../data/signs/marks.js';
+import { SIGNS } from '../../data/signs/signs.js';
 
-const IN = 0.0254;
-export const LIFT = 0.03;     // paint above the ground surface (m), as sfo3d (+ polygon offset in the render item)
-const SEG = 8;                // max piece length along a line / runway (m): the ground mesh is a 10 m grid
-// paint albedo (linear): sfo3d markings.js colours (white, yellow FS 33538)
-export const WHT = [0.80, 0.80, 0.78], YEL = [0.85, 0.6, 0.06];
+const IN = 0.0254, DEG = Math.PI / 180;
+export const LIFT = 0.025;    // paint above the ground surface (m); a polygon offset in the render item besides
+const SEG = 8;                // longest piece of a line (m)
+// paint albedo (linear): white; yellow FS 33538; the red of the hold signs, the black of contrast fields and the blue of the compass rose [inf]
+export const WHT = [0.80, 0.80, 0.78], YEL = [0.85, 0.6, 0.06], PALE = [0.78, 0.66, 0.30], RED = [0.46, 0.035, 0.03], BLK = [0.022, 0.022, 0.024], BLU = [0.16, 0.28, 0.46], ORG = [0.80, 0.36, 0.03];
+const COLOUR = { white: WHT, yellow: YEL, pale: PALE, black: [0.075, 0.075, 0.08] };
+const TONE_RWY = 0.86;        // runway marks: NASR says "good"
+export const PROFILE = { line: 0, double: 1, boundary: 2, zipper: 3, enhanced: 4, bar: 5, ladder: 6 };
+// how the kinds of data/signs/marks.js look: tone [inf, against NAIP 2024], and which paint lies on top where two meet (order of the list)
+const LOOK = [
+  [/^vehicle road/, 0.97], [/^old line painted black/, 0.38], [/^old taxi line/, 0.22], [/^taxi line/, 0.80], [/^lead line/, 0.84], [/^taxiway edge/, 0.74], [/^run-up pad/, 0.55], [/^ramp edge/, 0.70], [/^movement area/, 0.82], [/^helicopter lane/, 0.80], [/^helicopter ramp/, 0.72],
+  [/^walkway/, 0.86], [/^car park/, 0.78], [/^apron: pale line/, 0.34], [/^apron: .*(NE pad)/, 0.92], [/^apron/, 0.66], [/^enhanced/, 0.95], [/^run-up bar/, 0.60]];
+const toneOf = (kind) => (LOOK.find(l => l[0].test(kind)) || [0, 0.75])[1];
 
 export const PAINT_VS = `
 #include <common>
 #include <vout>
-layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=3) in vec4 aCol; layout(location=4) in vec4 aExtra;
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec2 aUV; layout(location=3) in vec4 aCol; layout(location=4) in vec4 aExtra;
 uniform float uPxScale; // world size of one pixel at unit distance
-out vec3 vWP; out vec4 vCol; out vec3 vDash; out float vA;
+out vec3 vWP; out vec4 vCol; out vec4 vPat; flat out vec4 vFix;
 void main(){
-  // ribbons: aNrm.xz = unit perpendicular, aExtra = (half width, side -1/+1, distance along line, dash period (0 = solid));
-  // polygons: aExtra.x < 0 (drawn as given)
-  vec3 wp = aPos; vA = 1.0; vDash = vec3(0.0);
+  // ribbons: aNrm.xz = perpendicular (longer at corners), aNrm.y = painted part of a period, aUV = (profile, rise of the ground across the line), aExtra = (half width, side -1 left / +1 right, metres along, period (0 = none));
+  // areas: aExtra.x < 0 (drawn as given)
+  vec3 wp = aPos; vPat = vec4(0.0); vFix = vec4(-1.0);
   if (aExtra.x >= 0.0) {
-    float dist = length(aPos - uCamPos);
-    float px = dist * uPxScale * 0.75;
-    float hw = max(aExtra.x, px);
-    vA = aExtra.x / hw;
-    wp = aPos + vec3(aNrm.x, 0.0, aNrm.z) * aExtra.y * hw;
-    vDash = vec3(aExtra.z, aExtra.w, aNrm.y); // along, period, duty ratio
+    vec3 toC = uCamPos - aPos; float dist = max(length(toC), 1e-2); vec3 vd = toC / dist; vec2 n = normalize(aNrm.xz);
+    // how much smaller the line's width gets in its own picture: height of the view over its angle to the line
+    float dv = vd.x * n.y - vd.z * n.x, fore = clamp(abs(vd.y) / sqrt(max(1.0 - dv * dv, 1e-6)), 0.012, 1.0);
+    float o = aExtra.y * (aExtra.x + min(dist * uPxScale * 0.75 / fore, 12.0));
+    wp = aPos + vec3(aNrm.x * o, aUV.y * o, aNrm.z * o);
+    vPat = vec4(o, aExtra.z, 0.0, 0.0); vFix = vec4(floor(aUV.x + 0.5), 2.0 * aExtra.x, aExtra.w, aNrm.y);
   }
   vWP = wp; vCol = aCol;
   emitClip(wp, wp);
@@ -51,95 +59,107 @@ export const PAINT_FS = `
 #include <common>
 #include <shadow>
 #include <fout>
-in vec3 vWP; in vec4 vCol; in vec3 vDash; in float vA;
+in vec3 vWP; in vec4 vCol; in vec4 vPat; flat in vec4 vFix;
+// share of the pixel [x - f/2, x + f/2] that the strip [a, b] covers
+float strip(float x, float f, float a, float b){ return clamp((min(b, x + 0.5 * f) - max(a, x - 0.5 * f)) / f, 0.0, 1.0); }
+// share of the pixel that a row of dashes covers: D painted of every P, one starts at 0
+float dashInt(float x, float P, float D){ float k = floor(x / P); return k * D + min(x - k * P, D); }
+float dashes(float x, float f, float P, float D){ return P > 0.0 ? clamp((dashInt(x + 0.5 * f, P, D) - dashInt(x - 0.5 * f, P, D)) / f, 0.0, 1.0) : 1.0; }
+const float LN = 0.15;        // a 6 inch line
 void main(){
   vec3 wp = vWP; vec3 V = uCamPos - wp; float dist = length(V); V /= dist;
-  float a = vCol.a * vA;
-  if (vDash.y > 0.0) {
-    float period = vDash.y; float duty = vDash.z * period;
-    float f = mod(vDash.x, period); float fw = fwidth(vDash.x) + 1e-4;
-    a *= smoothstep(-fw, fw, f) * (1.0 - smoothstep(duty - fw, duty + fw, f));
-    a *= 1.0 - smoothstep(0.35 * period, 1.0 * period, fw); // far away the dash pattern averages out
+  float mark = 1.0, field = 1.0;
+  if (vFix.x > -0.5) {
+    float v = vPat.x, s = vPat.y, fv = max(length(vec2(dFdx(v), dFdy(v))), 1e-3), fs = max(length(vec2(dFdx(s), dFdy(s))), 1e-3), W = vFix.y, h = 0.5 * W, P = vFix.z, D = vFix.w; int K = int(vFix.x) % 10; bool blk = vFix.x > 9.5;
+    if (K == 0) mark = strip(v, fv, -h, h) * dashes(s, fs, P, D);
+    else if (K == 1) mark = (strip(v, fv, -h, -h + LN) + strip(v, fv, h - LN, h)) * dashes(s, fs, P, D);
+    else if (K == 2) mark = strip(v, fv, -h, -h + LN) + strip(v, fv, h - LN, h) * dashes(s, fs, P, D);                             // solid left, dashed right
+    else if (K == 3) mark = strip(v, fv, -h, 0.0) * dashes(s, fs, 4.0 * W, 2.0 * W) + strip(v, fv, 0.0, h) * dashes(s + 2.0 * W, fs, 4.0 * W, 2.0 * W);   // blocks of 1.2 x 0.3 m set against each other
+    else if (K == 4) mark = strip(v, fv, -0.5 * LN, 0.5 * LN) + (strip(v, fv, -h, -h + LN) + strip(v, fv, h - LN, h)) * dashes(s, fs, P, D);
+    else if (K == 5) { float u = W / 7.0; mark = strip(v, fv, -h, -h + u) + strip(v, fv, -h + 2.0 * u, -h + 3.0 * u) + (strip(v, fv, h - 3.0 * u, h - 2.0 * u) + strip(v, fv, h - u, h)) * dashes(s, fs, P, D); }
+    else { float r = strip(v, fv, -h, -h + 0.22) + strip(v, fv, h - 0.22, h); mark = r + (1.0 - min(r, 1.0)) * strip(v, fv, -h, h) * dashes(s, fs, P, D); }
+    mark = min(mark, 1.0); field = blk ? max(mark, strip(v, fv, -h, h)) : mark;
   }
-  a *= 1.0 - smoothstep(4000.0, 8000.0, dist);
+  // worn paint: the share vCol.a of it is left, gone in patches of a metre and in specks (no source for its state but the photographs)
+  float worn = 0.6 * texture(uNoise, wp.xz * 0.61).b + 0.25 * texture(uNoise, wp.xz * 0.093).b + 0.15 * texture(uNoise, wp.xz * 2.7).r, t = 0.74 - 0.48 * vCol.a;
+  float left = mix(0.30 + 0.55 * vCol.a, 1.0, smoothstep(t - 0.10, t + 0.10, worn));
+  float a = field * left * (1.0 - smoothstep(4000.0, 8000.0, dist));
   if (a < 0.003) discard;
   vec3 N = vec3(0, 1, 0);
   float sh = getShadowGround(wp, N, dist) * cloudShadow(wp);
-  // worn paint: low-frequency fading and fine grain (no source for the paint condition; NASR marking condition GOOD)
-  vec3 alb = vCol.rgb * (0.80 + 0.2 * texture(uNoise, wp.xz * 0.23).r) * (0.9 + 0.1 * texture(uNoise, wp.xz * 0.011).b);
+  vec3 alb = mix(vec3(0.022), vCol.rgb * (0.86 + 0.14 * texture(uNoise, wp.xz * 0.23).r) * (0.9 + 0.1 * texture(uNoise, wp.xz * 0.011).b), clamp(mark / max(field, 1e-4), 0.0, 1.0));
   vec3 col = shadePBR(alb, N, V, 0.6, 0.0, sh, 1.0, 0.6);
   col = applyFog(col, wp);
   writeOut(col, wp, a);
 }`;
 
 // ------------------------------------------------------------------ geometry accumulator
+export function polyLen(p) { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; }
+const lerp = (a, b, t) => a + (b - a) * t;
 class Paint {
-  constructor(groundY) { this.gy = groundY; this.pos = []; this.nrm = []; this.col = []; this.ext = []; this.idx = []; this.tris = 0; }
+  // site: groundY, drape (lines), field (the mesh of the measured ground; null on the old one)
+  constructor(site) { this.gy = site.groundY; this.site = site; this.pos = []; this.nrm = []; this.uv = []; this.col = []; this.ext = []; this.idx = []; this.tris = 0; }
   y(x, z) { return this.gy(x, z) + LIFT; }
-  // ribbon along polyline pts [[x, z], ...]: hw half width, offset lateral (+ right of travel), dash [period, on]
-  line(pts, hw, color, alpha = 1, dash = null, s0 = 0) {
-    pts = densify(pts, SEG); if (pts.length < 2) return;
-    const n = pts.length; const P = [], N = [], S = []; let s = s0;
+  /** A line. o: { w over all, profile, colour, tone, dash: [period, painted], s0: metres along at the first point, black: contrast paint in the gaps, off: shift to the right (m) } */
+  ribbon(pts, o = {}) {
+    if (o.off) pts = shift(pts, o.off);
+    pts = split(this.site.drape ? this.site.drape(pts, 0.004) : pts, SEG); if (pts.length < 2) return;
+    const n = pts.length, hw = (o.w || 0.15) / 2, prof = (PROFILE[o.profile || 'line'] || 0) + (o.black ? 10 : 0), P = o.dash ? o.dash[0] : 0, D = o.dash ? o.dash[1] : 0, C = o.colour || YEL, tone = o.tone ?? 0.8, base = this.pos.length / 3; let s = o.s0 || 0;
     for (let i = 0; i < n; i++) {
-      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
-      let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-      let nx = -dz, nz = dx;
-      if (i > 0 && i < n - 1) {
-        const d1 = [pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]]; const l1 = Math.hypot(d1[0], d1[1]) || 1; const n1 = [-d1[1] / l1, d1[0] / l1];
-        const k = 1 / Math.max(0.5, n1[0] * nx + n1[1] * nz); nx *= k; nz *= k;
-      }
-      if (i > 0) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-      P.push(pts[i]); N.push([nx, nz]); S.push(s);
-    }
-    const base = this.pos.length / 3; const period = dash ? dash[0] : 0, ratio = dash ? dash[1] / dash[0] : 0;
-    for (let i = 0; i < n; i++) for (const side of [-1, 1]) {
-      this.pos.push(P[i][0], this.y(P[i][0], P[i][1]), P[i][1]); this.nrm.push(N[i][0], ratio, N[i][1]);
-      this.col.push(color[0], color[1], color[2], alpha); this.ext.push(hw, side, S[i], period);
+      const p = pts[i], u = (q, r) => { const x = r[0] - q[0], z = r[1] - q[1], l = Math.hypot(x, z) || 1; return [x / l, z / l]; }, u1 = i ? u(pts[i - 1], p) : u(p, pts[1]), u2 = i < n - 1 ? u(p, pts[i + 1]) : u1;
+      let nx = -(u1[1] + u2[1]), nz = u1[0] + u2[0]; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; { const k = 1 / Math.max(0.5, -u1[1] * nx + u1[0] * nz); nx *= k; nz *= k; }   // the true corner of the two pieces, however long each of them is
+      if (i > 0) s += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]);
+      const h = Math.max(hw, 0.25), y0 = this.gy(p[0], p[1]), yr = this.gy(p[0] + nx * h, p[1] + nz * h), yl = this.gy(p[0] - nx * h, p[1] - nz * h), rise = (yr - yl) / (2 * h), mid = Math.max(y0, (yr + yl) / 2);   // over a ridge the ribbon lies on its top
+      for (const side of [-1, 1]) { this.pos.push(p[0], mid + LIFT, p[1]); this.nrm.push(nx, D, nz); this.uv.push(prof, rise); this.col.push(C[0], C[1], C[2], tone); this.ext.push(hw, side, s, P); }
     }
     for (let i = 0; i < n - 1; i++) { const a = base + i * 2; this.idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); this.tris += 2; }
   }
-  // simple polygon (optionally with holes) in world [x, z]; triangulated with earcut
-  poly(outer, color, holes = []) {
-    const flat = [], hi = []; for (const p of outer) flat.push(p[0], p[1]);
-    for (const h of holes) { hi.push(flat.length / 2); for (const p of h) flat.push(p[0], p[1]); }
-    const tri = earcut(flat, hi.length ? hi : undefined);
-    const base = this.pos.length / 3;
-    for (let i = 0; i < flat.length; i += 2) { const x = flat[i], z = flat[i + 1]; this.pos.push(x, this.y(x, z), z); this.nrm.push(0, 0, 0); this.col.push(color[0], color[1], color[2], 1); this.ext.push(-1, 0, 0, 0); }
-    // earcut winding is irrelevant: the item is drawn without culling
-    for (let i = 0; i < tri.length; i += 3) { this.idx.push(base + tri[i], base + tri[i + 1], base + tri[i + 2]); this.tris++; }
+  /** A filled area with holes; cut along the triangles of the ground */
+  poly(outer, color, holes = [], tone = 0.8) {
+    const flat = [], hi = []; for (const p of outer) flat.push(p[0], p[1]); for (const h of holes) { hi.push(flat.length / 2); for (const p of h) flat.push(p[0], p[1]); }
+    const tri = earcut(flat, hi.length ? hi : undefined), F = this.site.field, put = (q) => {
+      const b = this.pos.length / 3; for (const p of q) { this.pos.push(p[0], this.y(p[0], p[1]), p[1]); this.nrm.push(0, 0, 0); this.uv.push(0, 0); this.col.push(color[0], color[1], color[2], tone); this.ext.push(-1, 0, 0, 0); }
+      for (let i = 1; i < q.length - 1; i++) { this.idx.push(b, b + i, b + i + 1); this.tris++; } };
+    for (let i = 0; i < tri.length; i += 3) { const T = [tri[i], tri[i + 1], tri[i + 2]].map(k => [flat[2 * k], flat[2 * k + 1]]); if (F && T.every(p => F.inside(p[0], p[1]))) onMesh(F, T, put); else for (const q of small(T, SEG)) put(q); }
   }
-  mesh() {
-    if (!this.idx.length) return null;
-    return new Mesh({ pos: new Float32Array(this.pos), nrm: new Float32Array(this.nrm), col: new Float32Array(this.col), extra: new Float32Array(this.ext), idx: new Uint32Array(this.idx) });
-  }
+  disc(x, z, r, color, tone, n = 40) { this.poly(ringPts(x, z, r, n), color, [], tone); }
+  circle(x, z, d, w, o) { const r = (d - w) / 2, p = ringPts(x, z, r, Math.max(20, Math.ceil(r * 7))); p.push(p[0]); this.ribbon(p, { ...o, w }); }
+  data() { return { pos: new Float32Array(this.pos), nrm: new Float32Array(this.nrm), uv: new Float32Array(this.uv), col: new Float32Array(this.col), extra: new Float32Array(this.ext), idx: new Uint32Array(this.idx) }; }
   bbox() { const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < this.pos.length; i += 3) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], this.pos[i + k]); b[k + 3] = Math.max(b[k + 3], this.pos[i + k]); } b[1] -= 1; b[4] += 1; return b; }
 }
-function densify(pts, maxL) {
-  const out = [pts[0]];
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1], b = pts[i]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); const n = Math.max(1, Math.ceil(L / maxL));
-    for (let k = 1; k <= n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
-  }
+const ringPts = (x, z, r, n) => Array.from({ length: n }, (_, k) => { const a = k / n * 2 * Math.PI; return [x + Math.cos(a) * r, z + Math.sin(a) * r]; });
+function split(pts, maxL) {
+  const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-4) continue; const n = Math.max(1, Math.ceil(L / maxL)); for (let k = 1; k <= n; k++) out.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]); }
   return out;
 }
-export function polyLen(p) { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; }
+// a line moved to the right (+) of its own direction
+export function shift(pts, d) { return pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] - (b[1] - a[1]) / l * d, p[1] + (b[0] - a[0]) / l * d]; }); }
+// a convex area cut by a half plane a x + b z >= c
+function half(q, a, b, c) { const o = []; for (let i = 0; i < q.length; i++) { const p = q[i], r = q[(i + 1) % q.length], u = a * p[0] + b * p[1] - c, v = a * r[0] + b * r[1] - c; if (u >= 0) o.push(p); if ((u > 0 && v < 0) || (u < 0 && v > 0)) { const t = u / (u - v); o.push([lerp(p[0], r[0], t), lerp(p[1], r[1], t)]); } } return o; }
+function onMesh(F, T, put) {
+  const i0 = Math.floor((Math.min(T[0][0], T[1][0], T[2][0]) - F.x0) / F.step), i1 = Math.floor((Math.max(T[0][0], T[1][0], T[2][0]) - F.x0) / F.step), j0 = Math.floor((Math.min(T[0][1], T[1][1], T[2][1]) - F.z0) / F.step), j1 = Math.floor((Math.max(T[0][1], T[1][1], T[2][1]) - F.z0) / F.step);
+  for (let j = j0; j <= j1; j++) { const z = F.z0 + j * F.step, R = half(half(T, 0, 1, z), 0, -1, -z - F.step); if (R.length < 3) continue;
+    for (let i = i0; i <= i1; i++) { const x = F.x0 + i * F.step, C = half(half(R, 1, 0, x), -1, 0, -x - F.step); if (C.length < 3) continue;
+      for (const s of [1, -1]) { const q = half(C, s, -s, s * (x - z)); if (q.length > 2 && area(q) > 1e-5) put(q); } } }
+}
+const area = (q) => { let a = 0; for (let i = 0; i < q.length; i++) { const p = q[i], r = q[(i + 1) % q.length]; a += p[0] * r[1] - r[0] * p[1]; } return Math.abs(a) / 2; };
+function small(T, L) { const e = [0, 1, 2].map(i => Math.hypot(T[i][0] - T[(i + 1) % 3][0], T[i][1] - T[(i + 1) % 3][1])), k = e.indexOf(Math.max(...e)); if (e[k] <= L) return [T]; const a = T[k], b = T[(k + 1) % 3], c = T[(k + 2) % 3], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; return [...small([a, m, c], L), ...small([m, b, c], L)]; }
 
 // ------------------------------------------------------------------ runway designator glyphs (AC Figure A-6)
 // In feet, box 20 ft wide x 60 ft high (Fig. A-6 note 2: 60 ft high, 20 ft wide, vertical stroke 5 ft, horizontal
 // stroke 10 ft, diagonal stroke 5 ft); x to the pilot's right, y away from the threshold. Each glyph = [outer, holes].
 // The stroke layout of 0, 2, 8, L, R and the two-digit "1" (7 ft wide: 5 ft stem + 2 ft flag, Fig. A-6 and Painting
-// Note 2 "Numeral 1 is 7 feet wide") follows Fig. A-6 (outline proportions read on a 300 dpi render, +-1 ft) [inf in
-// the details: the AC figure is not fully dimensioned].
+// Note 2 "Numeral 1 is 7 feet wide") follows Fig. A-6. The 2, the 8 and the R are the figures as painted, measured on the laser picture of 2019 to 0.3 ft
+// (data/signs/marks.js runway_figures, obs); 1, 0 and L agree with the drawing.
 const R4 = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+const FIG = MARKS.runway_figures.glyphs;
 export const GLYPHS = {
   '0': { w: 20, parts: [[R4(0, 0, 20, 60), [R4(5, 10, 15, 50)]]] },
   '1': { w: 7, parts: [[[[2, 0], [7, 0], [7, 60], [2, 60], [0, 57], [0, 50], [2, 50]], []]] },
-  '2': { w: 20, parts: [[R4(0, 50, 20, 60), []], [R4(0, 44, 5, 50), []], [R4(15, 34, 20, 50), []],
-    [[[0, 10], [6.5, 10], [20, 36], [13.5, 36]], []], [R4(0, 0, 20, 10), []]] },
-  '8': { w: 20, parts: [[[[0, 0], [20, 0], [20, 30.5], [16.5, 34], [20, 37.5], [20, 60], [0, 60], [0, 37.5], [3.5, 34], [0, 30.5]],
-    [R4(5, 10, 15, 29), R4(5, 39, 15, 49)]]] },
+  '2': { w: 20, parts: [[FIG['2'].outline, []]] },
+  '8': { w: 20, parts: [[FIG['8'].outline, FIG['8'].holes]] },
   'L': { w: 20, parts: [[R4(0, 0, 5, 60), []], [R4(5, 0, 20, 10), []]] },
-  'R': { w: 20, parts: [[[[0, 0], [5, 0], [5, 25], [20, 25], [20, 60], [0, 60]], [R4(5, 35, 15, 50)]], [[[7, 25], [12.5, 25], [20, 0], [14.5, 0]], []]] },
+  'R': { w: 20, parts: [[FIG.R.outline, FIG.R.holes]] },
 };
 
 // ------------------------------------------------------------------ runway markings
@@ -161,11 +181,12 @@ export const END_SCHEME = {
 //   stripeStartFt: threshold stripes start (AC 2.5.3 Location: 20 ft; the superseded practice was 30 ft when a threshold bar is
 //                  painted, AC 2.5.3 "Previously ... increased to 30 feet"). 10L: white run 27.9-178.1 ft -> 30 ft; the
 //                  designation and the first centreline stripe follow it (+10 ft; NAIP: L foot at 217.8-228.2 ft).
+//   letterFt, numberFt, centreFt: base of the letter and of the number, start of the first centre line stripe (laser picture 2019, +-0.3 ft; 28R's centre line follows its number, inf).
 //   aimLenFt:      aiming point length (AC 2.6.5 item 1: 150 ft for >= 4,200 ft between thresholds, else 100 ft; HWD
 //                  10R/28L has 5,694 - 826 - 676 = 4,192 ft, so the AC rule gives 100 ft). NAIP: 10R 1,018.9-1,169.5 ft,
 //                  28L 1,020.1-1,171.6 ft -> both painted 150 ft long.
 //   arrowTipFt:    last displaced-area centreline arrow tip before the threshold (AC Fig. A-7: 100 ft before the threshold
-//                  stripes = 80 ft). NAIP head runs: 10R tip ~83 ft (AC kept), 28L ~67 ft, 200 ft pitch on both.
+//                  stripes = 80 ft). NAIP head runs: 10R tip ~83 ft (AC kept), 28L ~67 ft (70 ft on the laser picture, taken), 200 ft pitch on both.
 //   edgeStartFt:   where the edge stripes begin from the runway end (AC 2.8.5: full length). 28R: a taxiway crosses at
 //                  the end and NAIP shows the stripes from the threshold-stripe start (~20 ft).
 //   tdz:           the touchdown-zone groups as painted, [start ft from the threshold, bars per side] (fix round 1). NAIP
@@ -175,9 +196,9 @@ export const END_SCHEME = {
 //                  the midpoint, 2,096 ft) would leave only the 3-bar groups - the paint does not follow it.
 export const END_PAINT_OBS = {
   '10R': { aimLenFt: 150, tdz: [[520, 3], [1520, 1], [2020, 2]] },
-  '28L': { aimLenFt: 150, arrowTipFt: 67, tdz: [[520, 3], [1520, 2]] },
-  '10L': { stripeStartFt: 30 },
-  '28R': { edgeStartFt: 20 },
+  '28L': { aimLenFt: 150, arrowTipFt: 70, tdz: [[520, 3], [1520, 2]] },
+  '10L': { stripeStartFt: 29.2, letterFt: 219, numberFt: 299, centreFt: 399.4 },
+  '28R': { stripeStartFt: 21.8, letterFt: 212, numberFt: 292, centreFt: 392, edgeStartFt: 20 },
 };
 
 // arrowheads across a runway (Fig. A-7 / A-8 chart): count and spacing by runway width W (ft)
@@ -216,11 +237,10 @@ export function buildRunwayPaint(P) {
     // runway-local helper from end `e` (along from that end, across + = right of a pilot landing on e)
     const AX = { [a]: rwyAxis(a), [b]: rwyAxis(b) };
     const W2 = (e, al, ac) => { const A = AX[e]; return [A.origin[0] + al * A.dir[0] + ac * A.right[0], A.origin[1] + al * A.dir[1] + ac * A.right[1]]; };
-    const rect = (e, al0, al1, ac0, ac1, col) => {   // split along to <= SEG m
-      const n = Math.max(1, Math.ceil((al1 - al0) / SEG));
-      for (let k = 0; k < n; k++) { const u0 = al0 + (al1 - al0) * k / n, u1 = al0 + (al1 - al0) * (k + 1) / n; P.poly([W2(e, u0, ac0), W2(e, u1, ac0), W2(e, u1, ac1), W2(e, u0, ac1)], col); }
-    };
-    const polyFt = (e, base, pts, col, holes = []) => P.poly(pts.map(([u, v]) => W2(e, base + u * FT, v * FT)), col, holes.map(h => h.map(([u, v]) => W2(e, base + u * FT, v * FT))));
+    // a rectangle is a ribbon along its longer side, so that its edges stay smooth and thin ones stay whole from far away
+    const rect = (e, al0, al1, ac0, ac1, col) => { const o = { colour: col, tone: TONE_RWY };
+      if (al1 - al0 >= ac1 - ac0) P.ribbon([W2(e, al0, (ac0 + ac1) / 2), W2(e, al1, (ac0 + ac1) / 2)], { ...o, w: ac1 - ac0 }); else P.ribbon([W2(e, (al0 + al1) / 2, ac0), W2(e, (al0 + al1) / 2, ac1)], { ...o, w: al1 - al0 }); };
+    const polyFt = (e, base, pts, col, holes = []) => P.poly(pts.map(([u, v]) => W2(e, base + u * FT, v * FT)), col, holes.map(h => h.map(([u, v]) => W2(e, base + u * FT, v * FT))), TONE_RWY);
     // --- edge stripes (2.8): outer edge on the runway edge, the full length incl. the displaced areas (2.8.5 item 1)
     const eA = ((END_PAINT_OBS[a] || {}).edgeStartFt || 0) * FT, eB = ((END_PAINT_OBS[b] || {}).edgeStartFt || 0) * FT;
     for (const s of [-1, 1]) rect(a, eA, L - eB, s > 0 ? hw - edgeW : -hw, s > 0 ? hw : -hw + edgeW, WHT);
@@ -233,15 +253,15 @@ export function buildRunwayPaint(P) {
       // --- threshold stripes (2.5): 20 ft from the threshold, 150 ft long, 5.75 ft stripes and gaps, the two central
       // stripes 11.5 ft apart; count from Table 2-2 (12 for 150 ft, 6 for 75 ft)
       const nStr = Wft >= 150 ? 12 : Wft >= 100 ? 8 : Wft >= 75 ? 6 : 4;
-      const OB = END_PAINT_OBS[e] || {}; const sS = OB.stripeStartFt || 20, dS = sS - 20;   // dS: shift of everything past the stripes
+      const OB = END_PAINT_OBS[e] || {}; const sS = OB.stripeStartFt || 20;
       for (let k = 0; k < nStr / 2; k++) for (const s of [-1, 1]) { const c0 = (11.5 / 2 + k * 11.5) * FT; rect(e, disp + sS * FT, disp + (sS + 150) * FT, s > 0 ? c0 : -c0 - 5.75 * FT, s > 0 ? c0 + 5.75 * FT : -c0, WHT); }
       rec(e, 'threshold stripes', nStr, `2.5.3 + 2.5.5 + Table 2-2 + Fig. A-1/A-2 (${sS} ft from the threshold, 150 x 5.75 ft, 11.5 ft central gap)`, OB.stripeStartFt ? 'obs' : 'inf', { note: OB.stripeStartFt ? `start ${sS} ft measured on NAIP 2024 (AC: 20 ft; superseded 30-ft practice, 2.5.3)` : 'AC standard layout; NAIP 2024 shows the stripe groups at all four ends, position matched within 1 m (out/phase2/cmp_rwy*_end.png)' });
       // --- designation (2.3 + Fig. A-1 / A-6): letter 210-270 ft, numerals 290-350 ft from the threshold, stacked
       const num = e.replace(/[LRC]$/, ''), let_ = e.slice(num.length);
-      if (let_) { const g = GLYPHS[let_]; for (const [o2, hs] of g.parts) polyFt(e, disp + (210 + dS) * FT, o2.map(([x, y]) => [y, x - g.w / 2]), WHT, hs.map(h => h.map(([x, y]) => [y, x - g.w / 2]))); }
+      if (let_) { const g = GLYPHS[let_]; for (const [o2, hs] of g.parts) polyFt(e, disp + (OB.letterFt || 210) * FT, o2.map(([x, y]) => [y, x - g.w / 2]), WHT, hs.map(h => h.map(([x, y]) => [y, x - g.w / 2]))); }
       { const gs = [...num].map(ch => GLYPHS[ch]); const tot = gs.reduce((s, g) => s + g.w, 0) + 15 * (gs.length - 1); let x0 = -tot / 2;
-        for (const g of gs) { for (const [o2, hs] of g.parts) polyFt(e, disp + ((let_ ? 290 : 210) + dS) * FT, o2.map(([x, y]) => [y, x0 + x]), WHT, hs.map(h => h.map(([x, y]) => [y, x0 + x]))); x0 += g.w + 15; } }
-      rec(e, `designation ${e}`, 1, `2.3 + Fig. A-1 (stacked: letter ${210 + dS}-${270 + dS} ft, number ${290 + dS}-${350 + dS} ft) + Fig. A-6 (60 x 20 ft glyphs, 15 ft numeral spacing)`, 'inf', { note: 'positions matched on NAIP 2024 within ~2 ft' + (dS ? ' after the measured +10 ft shift' : '') + '; glyph stroke details read from Fig. A-6 (not fully dimensioned)' });
+        for (const g of gs) { for (const [o2, hs] of g.parts) polyFt(e, disp + (let_ ? OB.numberFt || 290 : 210) * FT, o2.map(([x, y]) => [y, x0 + x]), WHT, hs.map(h => h.map(([x, y]) => [y, x0 + x]))); x0 += g.w + 15; } }
+      rec(e, `designation ${e}`, 1, `2.3 + Fig. A-1 (stacked: letter from ${OB.letterFt || 210} ft, number from ${OB.numberFt || 290} ft) + Fig. A-6 (60 x 20 ft glyphs, 15 ft numeral spacing)`, 'obs', { note: 'places and the figures 2, 8, R measured on the laser picture of 2019 (+-0.3 ft)' });
       // --- displaced threshold arrows (2.9.2 + Fig. A-7): 4 / 3 arrowheads (W/4 or W/3 apart) with tips 5 ft before
       // the threshold; centreline arrows (80 ft tail 1.5 ft wide + 45 ft head = 120 ft) every 200 ft, the last tip
       // 100 ft before the start of the threshold stripes (= 80 ft before the threshold)
@@ -291,7 +311,7 @@ export function buildRunwayPaint(P) {
     // --- centreline (2.4): 120 ft stripes, 80 ft gaps, from 40 ft past the designation (390 ft from each threshold,
     // Fig. A-1); adjustments made near the midpoint by shortening stripes (>= 80 ft) and gaps (>= 40 ft) (2.4.5 item 3)
     {
-      const dA = ((END_PAINT_OBS[a] || {}).stripeStartFt || 20) - 20, dB = ((END_PAINT_OBS[b] || {}).stripeStartFt || 20) - 20;
+      const dA = ((END_PAINT_OBS[a] || {}).centreFt || 390) - 390, dB = ((END_PAINT_OBS[b] || {}).centreFt || 390) - 390;
       const s0 = (th[a] / FT + 390 + dA), s1 = (L / FT - th[b] / FT - 390 - dB); const Lc = s1 - s0;
       const n = Math.ceil((Lc + 80) / 200); let ex = n * 120 + (n - 1) * 80 - Lc;
       const st = new Array(n).fill(120), gp = new Array(n - 1).fill(80);
@@ -299,146 +319,98 @@ export function buildRunwayPaint(P) {
       const order = []; const m = (n - 1) / 2; for (let i = 0; i < n; i++) order.push(i); order.sort((p, q) => Math.abs(p - m) - Math.abs(q - m));
       for (const i of order) { if (ex <= 1e-6) break; const d = Math.min(40, ex); st[i] -= d; ex -= d; if (i < n - 1 && ex > 1e-6) { const d2 = Math.min(40, ex); gp[i] -= d2; ex -= d2; } }
       let u = s0; for (let i = 0; i < n; i++) { rect(a, u * FT, (u + st[i]) * FT, -clW / 2, clW / 2, WHT); u += st[i] + (gp[i] || 0); }
-      rec(id, 'centreline', n, `2.4.5 (120 ft / 80 ft, ${prec ? 36 : 18} in wide; starts 390 ft from each threshold per Fig. A-1${dA || dB ? ` (${390 + dA} ft at ${dA ? a : b}, NAIP 2024)` : ''}; midpoint adjustment 2.4.5 item 3)`, 'inf', { note: 'stripe positions matched on NAIP 2024 within ~2 ft (out/phase2/cmp_rwy*_end.png)' });
+      rec(id, 'centreline', n, `2.4.5 (120 ft / 80 ft, ${prec ? 36 : 18} in wide; starts 390 ft from each threshold per Fig. A-1${dA || dB ? ` (${390 + dA} / ${390 + dB} ft, laser picture 2019)` : ''}; midpoint adjustment 2.4.5 item 3)`, 'inf', { note: 'stripe positions matched on NAIP 2024 within ~2 ft (out/phase2/cmp_rwy*_end.png)' });
     }
   }
   return inv;
 }
 
-// ------------------------------------------------------------------ taxiway / taxilane centrelines, holds, tees
-// Runway rectangle test with a margin (m): taxiway centrelines end at the runway edge (4.2.3.2.1). The lead-on / lead-off
-// lines that AC 4.2.3.3 continues onto the runway (curving to 3 ft beside the runway centreline and running 200 ft past
-// the tangent point) are NOT drawn: NAIP 2024 shows them at the HWD runway intersections, but their curve radii are not
-// measured yet (docs/phase2_world.md, known gaps).
-function runwayRects() {
-  return RWY_PAIRS.map(([a, b]) => { const A = rwyAxis(a); return { A, hw: RWY_DATA[`${a}/${b}`].widthFt * FT / 2, L: A.length }; });
-}
-function inRunway(R, x, z, m = 0) { for (const r of R) { const px = x - r.A.origin[0], pz = z - r.A.origin[1]; const al = px * r.A.dir[0] + pz * r.A.dir[1], ac = px * r.A.right[0] + pz * r.A.right[1]; if (al >= -m && al <= r.L + m && Math.abs(ac) <= r.hw + m) return true; } return false; }
-function rwyRectDist(R, x, z) { let d = 1e9; for (const r of R) { const px = x - r.A.origin[0], pz = z - r.A.origin[1]; const al = px * r.A.dir[0] + pz * r.A.dir[1], ac = px * r.A.right[0] + pz * r.A.right[1]; d = Math.min(d, Math.hypot(Math.max(0, Math.abs(ac) - r.hw), Math.max(0, -al, al - r.L))); } return d; }
-// (round 5 iteration 3, G6) the unit direction ALONG a hold's way that leads to a runway rectangle: walked from the bar's projection on the
-// way both ways in 1-m steps (<= 250 m); the direction that enters a rectangle first wins, else the one that comes closest -> [x, z] | null
-function holdWayToRunway(H, RR) {
-  const P = H.way.pts; if (!P || P.length < 2) return null;
-  let bi = 1, bt = 0, bd = 1e9;
-  for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz; if (L2 < 1e-9) continue;
-    const t = Math.max(0, Math.min(1, ((H.x - a[0]) * dx + (H.z - a[1]) * dz) / L2)), d = Math.hypot(H.x - a[0] - dx * t, H.z - a[1] - dz * t); if (d < bd) { bd = d; bi = i; bt = t; } }
-  const res = [];
-  for (const sg of [1, -1]) {
-    let i = bi, t = bt, walked = 0, minD = 1e9, hit = null, dir = null;
-    while (walked < 250) {
-      const a = P[i - 1], b = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      if (L < 1e-6) { i += sg; if (i < 1 || i >= P.length) break; t = sg > 0 ? 0 : 1; continue; }
-      if (!dir) dir = [sg * (b[0] - a[0]) / L, sg * (b[1] - a[1]) / L];
-      t += sg / L; if (t > 1 || t < 0) { i += sg; if (i < 1 || i >= P.length) break; t = sg > 0 ? 0 : 1; continue; }
-      walked += 1; const x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
-      if (inRunway(RR, x, z, 0)) { hit = walked; break; } minD = Math.min(minD, rwyRectDist(RR, x, z));
-    }
-    if (dir) res.push({ dir, hit, minD });
-  }
-  if (!res.length) return null;
-  res.sort((p, q) => (p.hit != null ? p.hit : 1e6 + p.minD) - (q.hit != null ? q.hit : 1e6 + q.minD));
-  return res[0].dir;
-}
-// split a polyline into the pieces where `inside` is false (tested every 0.25 m); the pieces keep the original vertices
-// plus the cut points
-function cutWhere(pts, inside) {
-  const out = []; let cur = []; let prevIn = inside(pts[0][0], pts[0][1]);
-  if (!prevIn) cur.push(pts[0]);
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1], b = pts[i]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); const n = Math.max(1, Math.ceil(L / 0.25));
-    for (let k = 1; k <= n; k++) {
-      const p = [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]; const now = inside(p[0], p[1]);
-      if (now !== prevIn) { if (now) { cur.push(p); if (cur.length > 1) out.push(cur); cur = []; } else cur = [p]; prevIn = now; }
-    }
-    if (!prevIn) { const q = cur[cur.length - 1]; if (!q || q[0] !== b[0] || q[1] !== b[1]) cur.push(b); }
-  }
-  if (cur.length > 1) out.push(cur);
-  return out.filter(q => polyLen(q) > 0.5);
+// ------------------------------------------------------------------ everything else on the ground (data/signs/marks.js, data/signs/signs.js)
+const abs = (q) => { const o = [[q[0] / 100, q[1] / 100]]; for (let i = 2; i < q.length; i += 2) { const p = o[o.length - 1]; o.push([p[0] + q[i] / 100, p[1] + q[i + 1] / 100]); } return o; };
+/** The lines of marks.js in metres: [{ kind, profile, colour, w, dash, src, id, pts, side }] */
+export function* markLines() { for (const g of MARKS.groups) for (const [id, q] of g.lines) yield { ...g, lines: undefined, id, pts: abs(q), side: g.side ? g.side[id.split('.')[0]] : undefined }; }
+// local axes of a mark whose reader moves to `hdg` (deg true): r to his right, f ahead
+const axes = (hdg) => { const a = hdg * DEG, f = [Math.sin(a), -Math.cos(a)]; return { f, r: [-f[1], f[0]] }; };
+const at = (x, z, A, u, v) => [x + A.r[0] * u + A.f[0] * v, z + A.r[1] * u + A.f[1] * v];
+const box = (x, z, A, u0, u1, v0, v1) => [at(x, z, A, u0, v0), at(x, z, A, u1, v0), at(x, z, A, u1, v1), at(x, z, A, u0, v1)];
+// words on the pavement, centred at (x, z); squeezed to `fit` metres where the field is narrower than the words (the FAA lets the painter do that) -> width as drawn
+function words(P, str, x, z, hdg, h, colour, tone, { set = 'P', gap = 0.075, fit = 1e9, up = 0 } = {}) {
+  const T = rings(str, h, { set, gap }), k = Math.min(1, fit / T.width), A = axes(hdg);
+  for (const g of T.glyphs) { const R = g.rings.map(r => r.map(([a, b]) => at(x, z, A, (a - T.width / 2) * k, b - h / 2 + up))); P.poly(R[0], colour, R.slice(1), tone); }
+  return T.width * k;
 }
 
-export function buildTaxiPaint(P, airport, site) {
-  const inv = []; const RR = runwayRects();
-  const holds = airport.holds.map(h => {
-    const way = [...airport.taxiways, ...airport.taxilanes].find(w => w.id === h.way);
-    const bx = h.bar && h.bar.x != null ? h.bar.x : h.x, bz = h.bar && h.bar.z != null ? h.bar.z : h.z;
-    // bar direction: measured (NAIP) or perpendicular to the way at the node [inf]
-    let dir = h.bar && h.bar.dir;
-    let wayDir = null;
-    if (way) { let best = 1e9; for (let i = 1; i < way.pts.length; i++) { const a = way.pts[i - 1], b = way.pts[i]; const dx = b[0] - a[0], dz = b[1] - a[1]; const L2 = dx * dx + dz * dz; if (L2 < 1e-9) continue; const t = Math.max(0, Math.min(1, ((bx - a[0]) * dx + (bz - a[1]) * dz) / L2)); const d = Math.hypot(bx - a[0] - dx * t, bz - a[1] - dz * t); if (d < best) { best = d; const l = Math.sqrt(L2); wayDir = [dx / l, dz / l]; } } }
-    if (!dir && wayDir) dir = [-wayDir[1], wayDir[0]];
-    const width = way ? (way.width && way.width.naip_src === 'obs' && way.width.naip_grey_width_m ? way.width.naip_grey_width_m : (way.width && way.width.default_m) || 10.67) : 10.67;
-    return { h, x: bx, z: bz, dir, width, dirSrc: h.bar && h.bar.dir ? 'obs' : 'inf', way };
-  });
-  // centrelines (4.2: yellow, 6 in = 0.15 m, 4.2.5.1), interrupted at the runways and at the holding position markings
-  let nCl = 0, lenCl = 0;
-  const nearHold = (x, z) => { for (const H of holds) { if (!H.dir) continue; const n = [-H.dir[1], H.dir[0]]; const dx = x - H.x, dz = z - H.z; if (Math.abs(dx * n[0] + dz * n[1]) < 7 * 12 * IN / 2 + 0.3 && Math.abs(dx * H.dir[0] + dz * H.dir[1]) < H.width / 2 + 1) return true; } return false; };
-  for (const k of ['taxiways', 'taxilanes']) for (const w of airport[k]) {
-    if (w.status !== 'open') continue;
-    for (const piece of cutWhere(w.pts, (x, z) => inRunway(RR, x, z, 0) || nearHold(x, z))) { P.line(piece, 6 * IN / 2, YEL, 1); nCl++; lenCl += polyLen(piece); }
-  }
-  inv.push({ element: 'taxiway / taxilane centrelines', count: nCl, length_m: Math.round(lenCl), ac: '4.2 (yellow; 6 in, 4.2.5.1; ends at the runway edge, 4.2.3.2.1; interrupted by holding position markings, 3.3.4.2)', src: 'obs geometry (OSM centrelines, 4 ways moved onto NAIP paint in Phase 1)', note: 'lead-on / lead-off lines on the runways are not drawn' });
-  // runway holding position markings, Pattern A (3.3.4.1): 4 lines x 12 in with 12 in spaces (operating ATCT), two
-  // solid on the holding side, two dashed (3 ft dashes / 3 ft spaces, Fig. A-13) toward the runway, a dash centred on
-  // the taxiway centreline, across the taxiway width
-  let nH = 0, nWaySide = 0;
-  for (const H of holds) {
-    if (!H.dir) continue;
-    const u = H.dir; let n = [-u[1], u[0]];
-    // n must point from the holding side toward the runway: compare with the direction to the runway centreline
-    const r = RR.find(rr => `${rr.A.end}/${rr.A.opp}` === H.h.runway) || RR[0];
-    const px = H.x - r.A.origin[0], pz = H.z - r.A.origin[1]; const ac = px * r.A.right[0] + pz * r.A.right[1];
-    const toRw = [-r.A.right[0] * Math.sign(ac), -r.A.right[1] * Math.sign(ac)];
-    let side = n[0] * toRw[0] + n[1] * toRw[1];
-    // (round 5 iteration 3, G6) a hold on a taxiway that runs PARALLEL to the runway (A1 / Z1 at the 28L end: |n . toRw| 0.02 / 0.00, every
-    // other hold 0.81-1.00) makes the centreline test degenerate - A1 was drawn reversed, an aircraft holding there faced the dashed lines.
-    // There the runway side is the way's direction that leads to the runway rectangle: walked along the way from the bar both ways (1-m
-    // steps, <= 250 m), the direction that enters the rectangle first, or else comes closest to it [inf: 0.3]
-    if (Math.abs(side) < 0.3 && H.way) { const w = holdWayToRunway(H, RR); if (w) { side = n[0] * w[0] + n[1] * w[1]; nWaySide++; } }
-    if (side < 0) n = [-n[0], -n[1]];
-    const half = H.width / 2; const LW = 12 * IN;
-    for (let k = 0; k < 4; k++) {
-      const off = (-1.5 + k) * 2 * LW;     // line centres at -3, -1, +1, +3 x 12 in from the bar centre (toward the runway +)
-      const c = [H.x + n[0] * off, H.z + n[1] * off];
-      const pts = [[c[0] - u[0] * half, c[1] - u[1] * half], [c[0] + u[0] * half, c[1] + u[1] * half]];
-      if (k < 2) P.line(pts, LW / 2, YEL, 1);
-      else {
-        const per = 6 * FT; const s0 = per - ((half - 1.5 * FT) % per);   // a dash centred on the taxiway centreline (3.3.4.1)
-        P.line(pts, LW / 2, YEL, 1, [per, 3 * FT], s0);
-      }
-    }
-    nH++;
-  }
-  inv.push({ element: 'runway holding position markings (Pattern A)', count: nH, ac: '3.3.4.1 + Fig. A-13 (4 x 12 in lines, 12 in spaces, 3 ft dashes)', src: `obs position / direction for ${holds.filter(H => H.dirSrc === 'obs').length} (NAIP-measured bars), inf direction for ${holds.filter(H => H.dirSrc !== 'obs').length} (perpendicular to the way at the OSM node)`, note: `holding side: toward the runway centreline; for ${nWaySide} hold(s) on a taxiway parallel to the runway, toward the way's own approach to the runway rectangle [inf]` });
-  // tie-down tees (Green Ramp): cross-bar 6.0 m on the wing line, stem 4.8 m toward the tail (tools/airport/tiedowns.py,
-  // read by eye on NAIP 2024, +-0.5 m; AC 150/5300-13B E.2.3.2); line width 0.3 m [inf]; white (NAIP: "painted white T
-  // marks", refs/cache/naip/naip_visual_notes.json). Only tees seen on NAIP (src obs) are painted.
-  let nT = 0;
-  for (const s of airport.parking) {
-    if (s.kind !== 'tiedown' || s.ref_point !== 'tee_junction') continue;
-    const seen = s.evidence && s.evidence.tee_seen && s.evidence.tee_seen.length;
-    if (!seen) continue;
-    const h = s.heading * Math.PI / 180; const f = [Math.sin(h), -Math.cos(h)]; const r = [-f[1], f[0]];   // nose direction, its right
-    P.line([[s.x - r[0] * 3.0, s.z - r[1] * 3.0], [s.x + r[0] * 3.0, s.z + r[1] * 3.0]], 0.15, WHT, 1);
-    P.line([[s.x, s.z], [s.x - f[0] * 4.8, s.z - f[1] * 4.8]], 0.15, WHT, 1);
-    nT++;
-  }
-  inv.push({ element: 'tie-down tees (Green Ramp)', count: nT, ac: 'AC 150/5300-13B E.2.3.2 (shape); dimensions read on NAIP 2024 (6.0 / 4.8 m, +-0.5 m)', src: 'obs (tee seen on NAIP 2022 and/or 2024); the 14 inferred tie-downs (no tee seen) are not painted' });
-  inv.push({ element: 'taxiway edge markings', count: 0, src: 'not drawn', note: 'no source locates them (data/hwd_airport.json not_yet_sourced: marking geometry)' });
-  inv.push({ element: 'hot spots', count: 0, src: 'not painted', note: 'chart symbols (AL-5015), not pavement paint' });
+export function buildFieldPaint(P) {
+  const inv = [], count = {}; const S = MARKS.single, add = (element, n, src, extra = {}) => inv.push({ element, count: n, obs: src === 'obs' ? n : 0, inf: src === 'obs' ? 0 : n, src, ...extra });
+  // fields first, so that lines and letters lie on top of them (one mesh, drawn in this order)
+  const field = (x, z, A, w, d, col, tone) => P.poly(box(x, z, A, -w / 2, w / 2, -d / 2, d / 2), col, [], tone);
+  // ---- painted hold signs: red field, black band on the near side, thin black edge [obs: laser picture and NAIP]; words by rule, their order from the place of the dash on the picture
+  for (const s of SIGNS.painted) { const A = axes(s.read);
+    if (s.text) { field(...at(s.x, s.z, A, 0, -0.24), A, s.w + 0.16, s.d + 0.62, BLK, 0.95); field(s.x, s.z, A, s.w, s.d, RED, 0.96); words(P, s.text, s.x, s.z, s.read, 2.74, WHT, 0.96, { fit: s.w - 0.6 }); }
+    else field(s.x, s.z, A, s.w, s.d, RED, 0.7); }
+  add('painted hold signs with words', SIGNS.painted.filter(s => s.text).length, 'obs', { note: 'words inf (AC 150/5340-1M rule); order of the two numbers obs' }); add('red field before the bar of A1', 1, 'obs', { note: 'its pale letters cannot be read: drawn without' });
+  for (const s of SIGNS.surface) { const A = axes(s.read), loc = s.kind === 'location'; field(s.x, s.z, A, s.w, s.d, loc ? YEL : YEL, 0.85);
+    if (loc) { field(s.x, s.z, A, s.w - 0.3, s.d - 0.3, BLK, 0.95); words(P, s.text, s.x, s.z, s.read, s.h, YEL, 0.9); }
+    else if (s.text) { const w = widthOf('A', s.h, { set: 'P' }), a = 1.25; words(P, 'A', s.x, s.z, s.read, s.h, BLK, 0.9);
+      for (const sd of [-1, 1]) words(P, '\u2191', ...at(s.x, s.z, A, sd * (w / 2 + (s.w - w) / 4), 0), s.read + sd * 90, a / 0.53, BLK, 0.8, { up: a / 0.53 / 2 - a / 2 }); } }
+  add('location signs on the ground', SIGNS.surface.filter(s => s.kind === 'location').length, 'obs'); add('direction signs on the ground', SIGNS.surface.filter(s => s.kind === 'direction' && s.text).length, 'obs'); add('yellow sign on the ground, words unknown', SIGNS.surface.filter(s => !s.text).length, 'obs', { note: 'small dark characters that nobody can read at 0.2 m: the field is drawn without them' });
+  // ---- name of the field along F: black, faint
+  { const N = S.field_name; for (const [ch, x, z] of N.letters) { const A = axes(N.hdg - 90), T = rings(ch, N.h, { set: 'D' }); for (const g of T.glyphs) { const R = g.rings.map(r => r.map(([a, b]) => at(x, z, A, a - T.width / 2, b))); P.poly(R[0], [0.10, 0.10, 0.10], R.slice(1), 0.04); } } add('name of the field along F', 1, 'obs', { note: 'seven black letters 19 m high, faint' }); }
+  // ---- discs and pads
+  { const D = S.disc_z; P.disc(D.x, D.z, D.ring / 2, BLK, 0.9, 56); P.disc(D.x, D.z, D.d / 2, YEL, 0.8, 56); P.circle(D.x, D.z, D.inner_circle_d, 0.18, { colour: BLK, tone: 0.2 }); add('yellow disc on Z', 1, 'obs', { note: 'purpose not found' }); }
+  P.disc(S.ne_disc.x, S.ne_disc.z, S.ne_disc.d / 2, ORG, 0.9, 48); add('orange disc, north-east pad', 1, 'obs');
+  for (const [x, z] of S.apron_discs.at) P.disc(x, z, S.apron_discs.d / 2, PALE, 0.5, 20); add('pale discs, north-east pad', S.apron_discs.at.length, 'obs');
+  for (const [x, z, a] of S.south_pads) { const A = axes(119.86); P.ribbon([...box(x, z, A, -a / 2, a / 2, -a / 2, a / 2), at(x, z, A, -a / 2, -a / 2)], { colour: WHT, w: 0.15, tone: 0.55 }); } add('pads of the south area, border', S.south_pads.length, 'obs');
+  // ---- helicopter ramp: circles on the six pads, crossed circles on the ways in; the circle north of the Green Ramp
+  for (const [x, z] of S.heli_pads.at) P.circle(x, z, S.heli_pads.circle_d, S.heli_pads.line, { colour: WHT, tone: 0.74 }); add('circles of the helicopter pads', S.heli_pads.at.length, 'obs');
+  for (const [x, z] of S.crossed_circles.at) { const q = S.crossed_circles, A = axes(q.hdg); P.circle(x, z, q.d, q.line, { colour: YEL, tone: 0.8 }); const r = q.d / 2 - q.line; P.ribbon([at(x, z, A, -r, 0), at(x, z, A, r, 0)], { w: q.line, colour: YEL, tone: 0.8 }); P.ribbon([at(x, z, A, 0, -r), at(x, z, A, 0, r)], { w: q.line, colour: YEL, tone: 0.8 }); } add('crossed circles on the ways to the pads', S.crossed_circles.at.length, 'obs');
+  { const G = S.green_circle, A = axes(209.86); P.circle(G.x, G.z, G.d, G.line, { colour: YEL, tone: 0.85 }); field(G.x, G.z, A, G.box[0], G.box[1], ORG, 0.8); field(G.x, G.z, A, G.box[0] - 0.4, G.box[1] - 0.4, YEL, 0.5); words(P, 'H', G.x, G.z, 209.86, 2.7, WHT, 0.9, { set: 'D' }); add('helicopter circle north of the Green Ramp', 1, 'obs', { note: 'that the letter is an H: inf' }); }
+  // ---- VOR check point: yellow circle in a white one, arrow to the station
+  { const V = S.vor, A = axes(V.arrow_heading), r = V.d / 2, w = 6 * IN; P.circle(V.x, V.z, V.d + 4 * w, w, { colour: WHT, tone: 0.8 }); P.circle(V.x, V.z, V.d + 2 * w, w, { colour: YEL, tone: 0.9 }); const h = 42 * IN; P.poly([[-0.15, -r], [0.15, -r], [0.15, r - h], [0.45, r - h], [0, r], [-0.45, r - h], [-0.15, r - h]].map(([u, v]) => at(V.x, V.z, A, u, v)), YEL, [], 0.9); add('VOR receiver check point', 1, 'obs', { ac: 'AC 150/5340-1M Fig. A-26' }); }
+  // ---- compass rose: blue disc in a white ring, twelve points, white hub, N outside
+  { const R = S.rose, ring = ringPts(R.x, R.z, R.ring[1], 64); P.poly(ring, WHT, [], 0.92); P.disc(R.x, R.z, R.ring[0], BLU, 0.9, 60);
+    for (let k = 0; k < 12; k++) { const A = axes(R.turn_deg + k * 30), long = k % 3 === 0, L = long ? R.long_points : R.short_points, r0 = R.hub * 0.8, half = (b, col, t) => P.poly([at(R.x, R.z, A, 0, r0), at(R.x, R.z, A, b, r0), at(R.x, R.z, A, 0, L)], col, [], t); half(long ? -1.2 : -0.65, WHT, 0.92); half(long ? 1.05 : 0.65, long ? [0.30, 0.42, 0.60] : WHT, 0.9); }   // the long points are white on their left half and blue on the right one [obs]
+    P.disc(R.x, R.z, R.hub, WHT, 0.92, 40); const A = axes(R.turn_deg); words(P, 'N', ...at(R.x, R.z, A, 0, R.n_at), R.turn_deg, 1.3, WHT, 0.8, { set: 'D' }); add('compass rose', 1, 'obs', { note: 'a sign in its middle is left out (no logos, design decision 6)' }); }
+  // ---- closed marks
+  for (const X of S.closed_x) for (const t of [0, 90]) { const A = axes(X.turn + t); P.poly(box(X.x, X.z, A, -X.arm / 2, X.arm / 2, -X.size / 2, X.size / 2), YEL, [], 0.62); } add('closed marks (yellow X)', S.closed_x.length, 'obs');
+  for (const [x, z] of S.covers.at) { P.circle(x, z, S.covers.d, 0.3, { colour: YEL, tone: 0.75 }); const A = axes(30), a = 0.75; P.ribbon([...box(x, z, A, -a, a, -a, a), at(x, z, A, -a, -a)], { w: 0.25, colour: YEL, tone: 0.6 }); } add('rings round covers in the apron', S.covers.at.length, 'obs', { note: 'that a cover lies in them: inf' });
+  // ---- segmented circle (flat blocks, outer half white, inner half red) and the L marks of both circles
+  for (const C of SIGNS.circles) { const c = Math.cos(C.first * DEG), s = Math.sin(C.first * DEG);
+    for (let k = 0; k < C.segments; k++) { const a = k * 2 * Math.PI / C.segments, ca = Math.cos(a) * c - Math.sin(a) * s, sa = Math.sin(a) * c + Math.cos(a) * s, q = (r0, r1) => [[r0, -1], [r1, -1], [r1, 1], [r0, 1]].map(([r, e]) => [C.x + ca * r - sa * e * C.seg_len / 2, C.z + sa * r + ca * e * C.seg_len / 2]); P.poly(q(C.radius - C.seg_w / 2, C.radius), RED.map(v => v * 1.25), [], 0.8); P.poly(q(C.radius, C.radius + C.seg_w / 2), WHT, [], 0.92); }
+    for (const [a, b] of C.bars) { P.poly(a, WHT, [], 0.92); P.poly(b, WHT, [], 0.92); } }
+  add('segmented circle', 1, 'obs', { note: '16 flat blocks, four L marks: right pattern at 10L/28R, left pattern at 10R/28L' }); add('second, old circle: L marks', 1, 'obs');
+  // ---- words on the vehicle roads, read by the driver of the lane
+  { const Q = S.road_words; for (const [str, x, z, hdg, tone] of Q.at) { const [w, h] = Q.size[str], A = axes(hdg), T = rings(str, h, { set: 'P', gap: 0.12 }), k = w / T.width; for (const g of T.glyphs) { const R = g.rings.map(r => r.map(([a, b]) => at(x, z, A, (a - T.width / 2) * k, b - h / 2))); P.poly(R[0], WHT, R.slice(1), tone); } }
+    for (const w of Object.keys(Q.size)) add(`word ${w} on the vehicle roads`, Q.at.filter(q => q[0] === w).length, 'obs', { note: Q.how }); }
+  // ---- tie-down tees
+  let nT = 0; const T = MARKS.tees; for (const r of T.rows) { const F = T.families[r.family], A = axes(r.hdg), o = { w: F.line_width_m, colour: WHT, tone: r.family === 'green' ? 0.74 : r.family === 'west' ? 0.5 : r.family === 'ne' ? 0.55 : 0.66 };
+    for (const [x, z] of r.at) { P.ribbon([at(x, z, A, -F.half_bar_m, 0), at(x, z, A, F.half_bar_m, 0)], o); P.ribbon([at(x, z, A, 0, F.nub_ahead_m || 0), at(x, z, A, 0, -F.stem_m)], o); nT++; } }
+  add('tie-down tees', nT, 'obs', { note: 'five sizes; the size of the 21 tees of the small south-west and north-east groups is inf' });
+  // ---- lines
+  for (const l of markLines()) { const o = { w: l.w, profile: l.profile, colour: COLOUR[l.colour], tone: toneOf(l.kind), dash: l.dash, black: l.black, s0: l.s0 };
+    let pts = l.pts; if (l.profile === 'boundary') { if (l.side < 0) pts = pts.slice().reverse(); o.off = 0.15; o.black = 1; } if (l.profile === 'zipper') o.dash = null;
+    P.ribbon(pts, o); const c = count[l.kind] || (count[l.kind] = { n: 0, len: 0, obs: 0, inf: 0, why: l.why }); c.n++; c.len += polyLen(l.pts); c[l.src]++; if (l.why) c.why = l.why; }
+  for (const [k, c] of Object.entries(count)) inv.push({ element: k, count: c.n, length_m: Math.round(c.len), obs: c.obs, inf: c.inf, src: c.inf ? (c.obs ? 'mixed' : 'inf') : 'obs', ...(c.why ? { note: c.why } : {}) });
+  // ---- runway hold bars (AC 3.3.4.1 pattern A): two solid lines on the side of the taxiway, two dashed ones toward the runway, 12 in lines and spaces, all on black
+  for (const [, , , x, z, dir, u0, u1, dash] of MARKS.hold_bars) { const c = Math.cos(dir * DEG), s = Math.sin(dir * DEG), p = (u) => [x + c * u, z + s * u]; P.ribbon([p(u0 - 0.1), p(u1 + 0.1)], { profile: 'line', w: 7 * 12 * IN + 0.24, colour: BLK, tone: 0.95 }); P.ribbon([p(u0), p(u1)], { profile: 'bar', w: 7 * 12 * IN, colour: YEL, tone: 0.95, black: 1, dash: [6 * FT, 3 * FT], s0: u0 - dash + 1.5 * FT }); }
+  add('runway hold bars', MARKS.hold_bars.length, 'obs', { ac: '3.3.4.1 + Fig. A-13' });
+  // ---- the two rows of small words at the boundary: seen, not readable: a faint band with its black shade, no letters
+  add('small words beside the boundary of the movement area', 0, 'obs', { note: `${S.boundary_texts.at.length} places seen, nobody can read them: not drawn` });
   return inv;
 }
 
 // geometry + inventory without WebGL (Node-testable)
-export function buildPaintData(site, airport) {
-  const P = new Paint(site.groundY);
-  const runway = buildRunwayPaint(P);
-  const taxi = buildTaxiPaint(P, airport, site);
+export function buildPaintData(site) {
+  const P = new Paint(site), runway = buildRunwayPaint(P), taxi = buildFieldPaint(P);
   return { P, inventory: { runway, taxi }, tris: P.tris, verts: P.pos.length / 3 };
 }
 // All paint as one render item (alpha-blended decal, drawn in both range passes, polygon offset as sfo3d markings)
-export function buildPaint(R, site, airport) {
-  const D = buildPaintData(site, airport); const mesh = D.P.mesh();
-  const item = mesh ? { mesh, prog: 'paint', blend: 'alpha', bothPasses: true, noCull: true, sortKey: () => 1e12, bbox: D.P.bbox(), castShadow: false, polyOffset: [-2, -6],
-    uniforms: () => ({ uPxScale: 2 * Math.tan((R.curCam ? R.curCam.fov : 0.9) / 2) / R.H }) } : null;
+export function buildPaint(R, site) {
+  const D = buildPaintData(site), item = { mesh: new Mesh(D.P.data()), prog: 'paint', blend: 'alpha', bothPasses: true, noCull: true, sortKey: () => 1e12, bbox: D.P.bbox(), castShadow: false, polyOffset: [-2, -6],
+    uniforms: () => ({ uPxScale: 2 * Math.tan((R.curCam ? R.curCam.fov : 0.9) / 2) / R.H }) };
   return { item, inventory: D.inventory, tris: D.tris, verts: D.verts };
 }
+
+export const ABOUT = [
+  { what: 'Paint on the ground', src: 'mixed', text: 'About 36 km of lines, and the marks of both runways: taxi lines, edges, vehicle roads, helicopter ramp, tie-downs, painted signs. Their places come from the laser survey of 2019 and the aerial photographs to 2024. The words on the red and yellow fields and how worn each paint is are assumed. Eighteen lines of the map were looked for and not found; they are not drawn.' },
+];

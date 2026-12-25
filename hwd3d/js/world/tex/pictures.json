@@ -1,0 +1,89 @@
+{
+ "what": "Pictures of the ground, made by tools/world/build_ground.py (phase 4, W1). The page builder packs every file named here. Places: UTM zone 10N (EPSG:26910) for the photographs, the HWD grid (js/world/grid.js: s along 10 -> 28, t across) for the pavement",
+ "made_by": "hwd3d/tools/world/build_ground.py asphalt photos",
+ "credit": "Imagery: USDA NAIP (USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations), public domain",
+ "flight_date": [
+  "2024-05-20",
+  "2024-05-20"
+ ],
+ "region": {
+  "dated": false,
+  "note": "image service mosaic, holds undated overviews"
+ },
+ "photographs": {
+  "in06": {
+   "file": "naip_in06.webp",
+   "width": 3420,
+   "height": 2934,
+   "crs": "EPSG:26910",
+   "origin_E": 576448.8,
+   "origin_N": 4169287.2,
+   "pixel_size_m": 0.6,
+   "use": "ground round the field at the full 0.6 m; pavement filled with the colour beside it"
+  },
+  "out12": {
+   "file": "naip_out12.webp",
+   "width": 3186,
+   "height": 2711,
+   "crs": "EPSG:26910",
+   "origin_E": 575664.0,
+   "origin_N": 4169916.6,
+   "pixel_size_m": 1.2,
+   "use": "ground to 1.9 km at 1.2 m, the middle left plain"
+  },
+  "region8": {
+   "file": "naip_region8.webp",
+   "width": 3000,
+   "height": 3000,
+   "crs": "EPSG:26910",
+   "origin_E": 565464.0,
+   "origin_N": 4180336.0,
+   "pixel_size_m": 8.0,
+   "border_linear_rgb": [
+    0.1981,
+    0.2159,
+    0.1301
+   ],
+   "use": "ground to 12 km at 8 m"
+  }
+ },
+ "asphalt": {
+  "files": [
+   "asphalt_a.webp",
+   "asphalt_b.webp"
+  ],
+  "tone": "pavement_tone.webp",
+  "tone_size": [
+   2767,
+   1496
+  ],
+  "rect": {
+   "s0": -924.0,
+   "t0": -664.0,
+   "w": 1937.0,
+   "h": 1047.0
+  },
+  "res": 0.255615234375,
+  "half": 3789,
+  "overlap": 64,
+  "width": 3853,
+  "height": 4096,
+  "source": "USGS 3DEP laser survey CA_AlamedaCo_2_2021 (intensity, flown 2019-08-14 and 15) and USDA NAIP 2024, both public domain"
+ },
+ "files": [
+  "naip_in06.webp",
+  "naip_out12.webp",
+  "naip_region8.webp",
+  "asphalt_a.webp",
+  "asphalt_b.webp",
+  "pavement_tone.webp"
+ ],
+ "bytes": {
+  "naip_in06.webp": 1246806,
+  "naip_out12.webp": 1292262,
+  "naip_region8.webp": 1473390,
+  "asphalt_a.webp": 208462,
+  "asphalt_b.webp": 130964,
+  "pavement_tone.webp": 55330
+ }
+}

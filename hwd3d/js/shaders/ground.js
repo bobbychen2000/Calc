@@ -172,3 +172,137 @@ void main(){
   col = applyFog(col, wp);
   writeOut(col, wp, 1.0);
 }`;
+
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------
+// Phase 4 (W1; docs/phase4_design.md 4.5): the measured ground. One shader for field, land around, hills and water. Lighting as above. What is new:
+//   photographs   uIn (NAIP 2024 at its full 0.6 m round the field, the pavement filled with the colour beside it), uOut (1.2 m), uReg (8 m, 24 km);
+//                 from there to 40 km dry grass, trees and towns by height and slope [inf]
+//   uMap          painted by js/live/airport.js from data/ground/pavement.js: R pavement, G kind (0 asphalt, 0.5 closed, 1 concrete), where
+//                 there is no pavement G = water of the small lake beside the field
+//   uTone         colour of the pavement, 0.7 m a pixel, from NAIP 2024 without paint, aircraft and shadows
+//   uDet          cracks, patches and joints, 0.255 m a pixel, from the laser picture of 2019 (two layers: west and east half)
+//   uWatN, uWatF  signed distance to the shore (js/world/water.js)
+// Below the size of a pixel of those pictures the shader adds grain and grass blades: detail only, mean 1, the colour stays the photograph's.
+defineChunk('hwdwater', `
+uniform sampler2D uWaves; uniform vec4 uWind;   // wind: unit vector it blows to (x, z), speed m/s
+// Sea surface after Cox and Munk (1954): mean square slope 0.003 + 0.00512 U. Four sizes of waves carry it; what is smaller than a pixel goes into the roughness, so the sun's
+// path on the water stays as wide far away as it is near, and nothing flickers. d: metres from the shore; under: colour of the water body.
+vec3 waterCol(vec3 wp, vec3 V, float dist, float fw, float d, vec3 under){
+  float U = clamp(uWind.z, 0.4, 14.0), calm = smoothstep(0.0, 90.0, d) * 0.75 + 0.25, mss = (0.003 + 0.00512 * U) * calm;
+  vec2 w = uWind.xy, q = vec2(-w.y, w.x), p = vec2(dot(wp.xz, w), dot(wp.xz, q)); float t = uTime; vec2 wander = (texture(uNoise, wp.xz / 17000.0).ra - 0.5) * vec2(70.0, 9.0); vec2 s = vec2(0.0); float left = 0.0;
+  vec4 size = vec4(71.0, 26.3, 9.7, 3.3), part = vec4(0.12, 0.26, 0.34, 0.28), sp = vec4(2.6, 1.8, 1.1, 0.7);
+  float gust = 0.62 + 0.76 * texture(uNoise, p / 610.0 - vec2(t * 0.004, 0.0)).b;
+  for (int i = 0; i < 4; i++) { float S = size[i], a = (i == 0 ? 0.0 : i == 1 ? 0.42 : i == 2 ? -0.35 : 0.9), c = cos(a), n = sin(a), v = 1.0 - smoothstep(0.02, 0.16, fw / S); mat2 R = mat2(c, n, -n, c);
+    if (v <= 0.0) { left += mss * part[i]; continue; }   // (all of it is smaller than a pixel)
+    vec2 at = R * (p + wander - vec2(sp[i] * t, 0.0)) / S + float(i) * 0.37, g = texture(uWaves, at).rg * R;
+    if (i < 3) { mat2 Q = mat2(0.921, -0.389, 0.389, 0.921); g = (g + texture(uWaves, Q * at * 0.731 + 0.5).rg * Q * R) * 0.707; } float vr = mss * part[i] * 0.5; s += g * sqrt(vr) * gust * v; left += vr * 2.0 * (1.0 - v * v); }
+  s = s.x * w + s.y * q; vec3 N = normalize(vec3(-s.x, 1.0, -s.y)); float NoV = max(dot(N, V), 0.02), m = sqrt(left + 0.0004), r = sqrt(max(m, 0.03));
+  float F = 0.02 + 0.98 * pow(1.0 - NoV, 5.0 * exp(-2.69 * m)) / (1.0 + 22.7 * pow(m, 1.5));
+  vec3 R = reflect(-V, N); R.y = abs(R.y) + 0.55 * m; vec3 refl = skyEnv(R, r * 5.5);
+  float sh = (dist < uShadowSplits.y ? getShadowGround(wp, vec3(0, 1, 0), dist) : 1.0) * cloudShadow(wp);
+  vec3 L = uSunDir, H = normalize(L + V); float NoL = max(dot(N, L), 0.0), VoH = max(dot(V, H), 0.0);
+  float spec = D_GGX(max(dot(N, H), 0.0), r) * V_Smith(NoV, max(NoL, 0.02), r) * (0.02 + 0.98 * pow(1.0 - VoH, 5.0)) * NoL;
+  vec3 light = uSkyUp + uSunColor / PI * max(uSunDir.y, 0.0) * mix(0.35, 1.0, sh);
+  vec3 col = under * light * (1.0 - F) + refl * F + uSunColor * min(spec, 60.0) * sh;
+  float foam = (1.0 - smoothstep(0.3, 1.2 + 0.18 * U, d + 1.6 * (texture(uNoise, wp.xz * 0.045 + t * 0.006).g - 0.5))) * smoothstep(0.4, 0.75, texture(uNoise, wp.xz * 0.21 - t * 0.012).g) * smoothstep(1.5, 6.0, U);
+  // white caps from some 6 m/s of wind on (share of the sea after Monahan: 3.84e-6 U^3.41)
+  float caps = smoothstep(1.0 - 12.0 * 3.84e-6 * pow(U, 3.41), 1.0, texture(uNoise, p / 47.0 - vec2(t * 0.02, 0.0)).g * 0.7 + texture(uNoise, p * vec2(1.0, 0.4) / 9.0 - vec2(t * 0.05, 0.0)).g * 0.42) * smoothstep(5.0, 8.0, U) * (1.0 - smoothstep(0.6, 4.0, fw));
+  return mix(col, light * 0.6, max(foam * 0.45, caps * 0.6));
+}
+`);
+
+export const LAND_FS = `
+#include <common>
+#include <shadow>
+#include <fout>
+#include <hwdground>
+#include <hwdwater>
+in vec3 vWP; in vec3 vN;
+uniform sampler2D uMap; uniform vec4 uMapRect; uniform vec2 uGs; uniform vec2 uGt; uniform vec2 uMapSize; uniform sampler2D uTone; uniform float uToneOn;
+uniform sampler2DArray uDet; uniform vec4 uDetP;   // metres a pixel, first pixel of the second layer, width, height of a layer; 0: not loaded
+uniform vec4 uRw[2]; uniform vec4 uRwI[2];
+uniform sampler2D uIn; uniform vec3 uInU; uniform vec3 uInV; uniform sampler2D uOut; uniform vec3 uOutU; uniform vec3 uOutV; uniform sampler2D uReg; uniform vec3 uRegU; uniform vec3 uRegV; uniform vec3 uOn;   // which photographs are there
+uniform vec3 uBal; uniform float uSat; uniform float uGain;
+uniform sampler2D uWatN; uniform sampler2D uWatF; uniform vec4 uWatP;   // half size and reach of the near field, of the far one
+uniform float uNight;
+vec2 gX, gY;   // how far the ground runs from pixel to pixel: the noise is read inside branches, where the driver may not take that itself
+vec4 nz(vec2 u, float s){ return textureGrad(uNoise, u, gX * s, gY * s); }
+vec3 photo(vec3 c){ return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, uSat) * uBal * uGain; }
+vec2 uvOf(vec3 U, vec3 V){ return vec2(dot(U, vec3(vWP.xz, 1.0)), dot(V, vec3(vWP.xz, 1.0))); }
+float inUV(vec2 u, float e){ vec2 d = min(u, 1.0 - u); return smoothstep(0.0, e, min(d.x, d.y)); }
+// what no photograph shows: dry grass and trees on the hills, towns in the flat land near the Bay
+vec3 farLand(vec3 wp, vec3 N, float h){
+  float n = nz(wp.xz / 9000.0, 1.0 / 9000.0).b, n2 = nz(wp.xz / 1700.0, 1.0 / 1700.0).b, slope = 1.0 - N.y;
+  // colours and the share of trees measured on the photograph between 4 and 12 km: slopes to the north 65 % trees, to the south 31 % (docs/phase4_airport.md)
+  float n3 = nz(wp.xz / 420.0, 1.0 / 420.0).b; vec3 grass = mix(vec3(0.215, 0.195, 0.113), vec3(0.165, 0.163, 0.098), n2), trees = vec3(0.056, 0.065, 0.040) * (0.8 + 0.4 * n3), town = vec3(0.262, 0.266, 0.232) * (0.66 + 0.34 * n2 + 0.34 * n3);
+  float wood = 0.9 * smoothstep(0.38, 0.64, n * 0.35 + n2 * 0.40 + n3 * 0.25 - N.z * 0.45 + 0.01);
+  return mix(town, mix(grass, trees, wood), smoothstep(35.0, 110.0, h + slope * 900.0));
+}
+// blades of dry grass near the camera: the eye goes down through a layer of noise 7 cm high; -> how deep it got (0 tip .. 1 ground), brightness of the blade it met
+vec2 blades(vec3 wp, vec3 V, float fw){
+  vec2 st = V.xz / max(V.y, 0.10) * 0.07, p = wp.xz; float hit = 1.0, tone = 0.5;
+  float tuft = nz(wp.xz * 0.083, 0.083).a;
+  for (int i = 0; i < 9; i++) { float z = float(i) / 9.0; vec2 u = p + st * (1.0 - z); float b = nz(u * vec2(0.93, 0.86), 0.9).a * 0.55 + nz(u.yx * vec2(2.7, 2.9) + 0.3, 2.8).a * 0.45; if (b > 0.33 + (0.30 + 0.22 * tuft) * (1.0 - z)) { hit = z; tone = b; break; } }
+  return vec2(hit, tone);
+}
+void main(){
+  vec3 wp = vWP; vec3 V = uCamPos - wp; float dist = length(V); V /= dist; vec3 N = normalize(vN); gX = dFdx(wp.xz); gY = dFdy(wp.xz);
+  float fw = length(fwidth(wp.xz)) * 0.7 + 0.0005, h = wp.y + dot(wp.xz, wp.xz) / 14.68e6;
+  // ---- water
+  vec2 gs = vec2(dot(wp.xz, uGs), dot(wp.xz, uGt)), muv = (gs - uMapRect.xy) / uMapRect.zw; vec2 mdx = dFdx(muv), mdy = dFdy(muv); bool onMap = muv.x > 0.0 && muv.x < 1.0 && muv.y > 0.0 && muv.y < 1.0;
+  vec4 m = onMap ? textureGrad(uMap, muv, mdx, mdy) : vec4(0.0);
+  float far = max(abs(wp.x), abs(wp.z)), shore = -1e3;
+  if (uWatP.x > 0.0) { shore = far < uWatP.x ? (texture(uWatN, (wp.xz + uWatP.x) / (2.0 * uWatP.x)).r * 255.0 - 128.0) / 127.0 * uWatP.y : (texture(uWatF, (wp.xz + uWatP.z) / (2.0 * uWatP.z)).r * 255.0 - 128.0) / 127.0 * uWatP.w; }
+  if (onMap) shore = max(shore, ((1.0 - m.r) * m.g - 0.5) * 8.0);
+  float wet = clamp(shore / max(fw * 1.4, 0.4) + 0.5, 0.0, 1.0);
+  // ---- how much of the pixel is pavement
+  float pr = 0.0;
+  for (int i = 0; i < 2; i++) { vec2 d = wp.xz - uRw[i].xy; vec2 q = abs(vec2(dot(d, uRw[i].zw) - 0.5 * uRwI[i].y, dot(d, vec2(-uRw[i].w, uRw[i].z)))) - vec2(0.5 * uRwI[i].y, uRwI[i].x); float o = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0), f = max(fw * 0.6, 1e-3); pr = max(pr, 1.0 - smoothstep(-f, f, o)); }
+  float ragged = (nz(wp.xz * 0.11, 0.11).g * 0.6 + nz(wp.xz * 0.5, 0.5).a * 0.4 - 0.5) * 0.4 * (1.0 - smoothstep(0.1, 0.5, fw));   // a border of asphalt and grass is no drawn line
+  float paved = max(pr, onMap ? crisp(clamp(m.r + ragged * 4.0 * m.r * (1.0 - m.r), 0.0, 1.0), length(vec2(length(mdx * uMapSize), length(mdy * uMapSize))) * 0.7) : 0.0);
+  bool dry = wet < 1.0;
+  // ---- photographs, only where neither asphalt nor water covers the pixel
+  vec2 uI = uvOf(uInU, uInV), uO = uvOf(uOutU, uOutV), uR = uvOf(uRegU, uRegV);
+  vec2 dIx = dFdx(uI), dIy = dFdy(uI), dOx = dFdx(uO), dOy = dFdy(uO), dRx = dFdx(uR), dRy = dFdy(uR);
+  float wI = uOn.x * inUV(uI, 0.02), wO = uOn.y * inUV(uO, 0.02), wR = uOn.z * inUV(uR, 0.05); vec3 land = vec3(0.0);
+  if (dry && paved < 1.0) {
+  if (max(wO, wI) < 1.0) { vec3 f = wR < 1.0 ? farLand(wp, N, h) : vec3(0.0); if (wR > 0.0) f = mix(f, photo(textureGrad(uReg, uR, dRx, dRy).rgb), wR); land = f; }
+  if (wO > 0.0 && wI < 1.0) land = mix(land, photo(textureGrad(uOut, uO, dOx, dOy).rgb), wO);
+  float coarse = (1.0 - wO) * wR * (1.0 - smoothstep(1.0, 5.0, fw)); if (coarse > 0.0) land *= 1.0 + coarse * (0.44 * (nz(wp.xz / 620.0, 1.0 / 620.0).g - 0.5) + 0.34 * (nz(wp.xz / 210.0, 1.0 / 210.0).a - 0.5) + 0.22 * (nz(wp.xz / 71.0 + 0.3, 1.0 / 71.0).a - 0.5));   // [inf: drawn; the photograph has 8 m a pixel there]
+  vec3 lp = land;
+  if (wI > 0.0) { land = mix(land, photo(textureGrad(uIn, uI, dIx, dIy).rgb), wI); lp = photo(textureLod(uIn, uI, 2.0).rgb); }
+  else if (wO > 0.0) lp = photo(textureLod(uOut, uO, 1.5).rgb);
+  // close to the camera a pixel of the photograph covers many of the screen: grass gets a slightly wider mean of the photograph and drawn blades, everything else keeps the photograph
+  float near = 1.0 - smoothstep(0.05, 0.35, fw), veg = smoothstep(0.03, 0.09, (lp.g - lp.b) / max(lp.r + lp.g + lp.b, 1e-3));
+  if (near > 0.0) { float n0 = nz(wp.xz * 0.043, 0.043).g, n1 = nz(wp.xz * 0.19, 0.19).g, n2 = nz(wp.xz * 0.47 + 0.4, 0.47).a;
+    vec3 g = mix(land, lp, 0.6) * (0.74 + 0.20 * n0 + 0.18 * n1 + 0.14 * n2); land = mix(land, g, near * veg); land *= mix(1.0, (0.90 + 0.11 * nz(wp.xz * 0.231, 0.231).a + 0.09 * n2) * (0.93 + 0.14 * nz(wp.xz * 1.13 + 0.2, 1.13).a), near * (1.0 - veg));
+    if (dist < 60.0 && veg > 0.0) { vec2 b = blades(wp, V, fw); float k = veg * (1.0 - smoothstep(18.0, 60.0, dist)); land *= mix(1.0, (1.17 - 0.55 * b.x) * (0.80 + 0.40 * b.y), k); }
+  }
+  }
+  vec3 albedo = land; float rough = 0.95;
+  // ---- pavement
+  if (dry && paved > 0.0) {
+    vec3 tone = uToneOn > 0.5 ? photo(textureGrad(uTone, muv, mdx, mdy).rgb) : vec3(0.29, 0.28, 0.255);
+    float conc = smoothstep(0.7, 0.9, m.g), g0 = nz(wp.xz * 0.231, 0.231).a, g1 = nz(wp.xz * 1.13 + 0.2, 1.13).a, g2 = nz(wp.xz * 0.061, 0.061).a;
+    float k = 1.0;
+    if (uDetP.x > 0.0) { vec2 px = (gs - uMapRect.xy) / uDetP.x; float l = step(uDetP.y + 0.5 * (uDetP.z - (uMapRect.z / uDetP.x - uDetP.y)), px.x); vec2 sz = uDetP.zw, u = vec2(px.x - l * uDetP.y, px.y) / sz; vec2 gx = mdx * uMapRect.zw / uDetP.x / sz, gy = mdy * uMapRect.zw / uDetP.x / sz;
+      float e = (textureGrad(uDet, vec3(u, l), gx, gy).r - 128.5 / 255.0) * 0.502; k = 1.0 + (e < 0.0 ? 3.4 : 1.6) * e; }
+    tone *= max(k, 0.35) * (0.90 + 0.10 * g2 + 0.10 * g0) * (1.0 + (g1 - 0.5) * mix(0.34, 0.16, conc));
+    albedo = mix(albedo, tone, paved); rough = mix(rough, 0.84, paved);
+  }
+  vec3 col = vec3(0.0);
+  if (dry) {
+  float sh = getShadowGround(wp, N, dist) * cloudShadow(wp), NoL = max(dot(N, uSunDir), 0.0);
+  // a photograph of hills already holds the light and shade of its own hour: of the slope only a part is lit again [inf]
+  NoL = mix(NoL, max(uSunDir.y, 0.0), 0.35 * smoothstep(1500.0, 4000.0, far) * step(0.0, uSunDir.y));
+  vec3 amb = mix(uSkyHorizon, uSkyUp, N.y * 0.5 + 0.5); col = albedo / PI * uSunColor * NoL * sh + albedo * amb;
+  vec3 H = normalize(uSunDir + V); col += uSunColor * D_GGX(max(dot(N, H), 0.0), rough) * 0.03 * NoL * sh * (1.0 - rough) * 2.0 * paved;
+  }
+  if (wet > 0.0) { vec3 body = vec3(0.036, 0.050, 0.040); if (wR > 0.0) { vec3 c = textureLod(uReg, uR, 5.0).rgb; c = mix(vec3(dot(c, vec3(0.33))), c, 0.6) / vec3(0.183, 0.206, 0.168); body = mix(body, body * clamp(c, 0.7, 1.7), 0.7 * wR); }
+    body = mix(body * vec3(1.6, 1.45, 1.2), body, smoothstep(0.0, 260.0, shore));   // (mud stirred up in the shallows)
+    col = mix(col, waterCol(wp, V, dist, fw, shore, body), wet); }
+  else if (shore > -4.0) col *= 1.0 - 0.35 * smoothstep(-4.0, -0.5, shore) * (1.0 - smoothstep(2.0, 12.0, fw));   // the wet edge of the shore
+  col = applyFog(col, wp);
+  writeOut(col, wp, 1.0);
+}`;

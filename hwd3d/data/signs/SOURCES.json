@@ -1,0 +1,70 @@
+{
+ "facts.json": {
+  "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/CA_AlamedaCo_2_2021/",
+  "licence": "USGS 3DEP laser survey CA_AlamedaCo_2_2021 (flown 14 and 15 August 2019), public domain; USDA NAIP 2016 to 2024, public domain, credit: USDA NAIP (USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations); FAA NASR and FAA circulars, U.S. Government works, public domain; lines named w<number> were first found with the map of OpenStreetMap: (c) OpenStreetMap contributors, ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/",
+  "fetched": "2026-12-25",
+  "made_by": "hwd3d/tools/signs/build_data.py --take (measurements; lines laid by hwd3d/tools/signs/refine_lines.py)",
+  "note": "trimmed copy of the fact reports A, C and D of phase 4 and of the measurements of the builder; every entry says obs or inf. Only builders read it, the app does not"
+ },
+ "signs.js": {
+  "url": null,
+  "licence": "USGS 3DEP laser survey CA_AlamedaCo_2_2021 (flown 14 and 15 August 2019), public domain; USDA NAIP 2016 to 2024, public domain, credit: USDA NAIP (USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations); FAA NASR and FAA circulars, U.S. Government works, public domain",
+  "made_by": "hwd3d/tools/signs/build_data.py from facts.json",
+  "note": "110 signs, painted signs, wind cones, circles, slope-light boxes, end-light units, cabinets, weather station, localiser, poles. Words by the rules of AC 150/5340-18H (inf)"
+ },
+ "lights.js": {
+  "url": null,
+  "licence": "USGS 3DEP laser survey CA_AlamedaCo_2_2021 (flown 14 and 15 August 2019), public domain; USDA NAIP 2016 to 2024, public domain, credit: USDA NAIP (USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations); FAA NASR and FAA circulars, U.S. Government works, public domain",
+  "made_by": "hwd3d/tools/signs/build_data.py from facts.json",
+  "note": "130 runway, 157 taxiway lights and reflectors, beacon. o = seen by the laser, i = inferred. documents_read: the FAA texts behind colours, brightness, angles, signs, paint and switching, as fetched for phase 4 (first 16 figures of the SHA-256)",
+  "documents_read": [
+   "AC 150/5340-18H Standards for Airport Sign Systems: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC-150-5340-18H-Airport-Signs.pdf (SHA-256 e889e019f80a2264...)",
+   "AC 150/5340-30J Design and Installation Details for Airport Visual Aids: https://www.faa.gov/documentLibrary/media/Advisory_Circular/150-5340-30J.pdf (SHA-256 65d10b7ca60caf45...)",
+   "Errata sheet for AC 150/5340-30J: https://www.faa.gov/documentLibrary/media/Advisory_Circular/errata-sheet-150-5340-30J.pdf (SHA-256 4ed15a29149cab97...)",
+   "AC 150/5345-44L Specification for Runway and Taxiway Signs: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC-150-5345-44L-Signage.pdf (SHA-256 cb9b337f18fe6ac9...)",
+   "AC 150/5345-46F Specification for Runway and Taxiway Light Fixtures: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC-150-5345-46F-Fixtures.pdf (SHA-256 0c85b3c60bbd88b4...)",
+   "AC 150/5345-28H Precision Approach Path Indicator Systems: https://www.faa.gov/documentLibrary/media/Advisory_Circular/150-5345-28H.pdf (SHA-256 1b8ecaafa142748a...)",
+   "AC 150/5345-27F Specification for Wind Cone Assemblies: https://www.faa.gov/documentLibrary/media/Advisory_Circular/150-5345-27F-Wind-Cone.pdf (SHA-256 0ed8a065c9a8e105...)",
+   "AC 150/5345-12F Specification for Airport and Heliport Beacons: https://www.faa.gov/documentLibrary/media/Advisory_Circular/150_5345_12f.pdf (SHA-256 d16f76c3629706fb...)",
+   "AC 150/5345-51B Specification for Discharge-Type Flashing Light Equipment: https://www.faa.gov/documentLibrary/media/Advisory_Circular/150_5345_51b.pdf (SHA-256 d0a6fde907cee37e...)",
+   "AC 150/5340-5D Segmented Circle Airport Marker System: https://www.faa.gov/documentLibrary/media/Advisory_Circular/150_5340_5d.pdf (SHA-256 25774aefa1f6d941...)",
+   "AC 150/5340-1M Change 1 Standards for Airport Markings: https://www.faa.gov/documentLibrary/media/Advisory_Circular/150-5340-1M-Chg-1-Airport-Markings.pdf (SHA-256 c404f3f363a21d4b...)",
+   "AC 150/5345-39E Specification for L-853 Retroreflective Markers: https://www.faa.gov/documentLibrary/media/Advisory_Circular/150-5345-39E-L853-Runway-Taxiway-Retroreflective-Markers.pdf (SHA-256 b16fefa9bf677543...)",
+   "FAA Order JO 6850.2C Visual Guidance Lighting Systems: https://www.faa.gov/documentLibrary/media/Order/FAA_Order_6850.2C.pdf (SHA-256 2161710494426ded...)",
+   "Aeronautical Information Manual, chap2 section 1: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_1.html (SHA-256 03f0a32c072a2416...)",
+   "Aeronautical Information Manual, chap4 section 3: https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap4_section_3.html (SHA-256 910a43f57a2717cd...)",
+   "FAA Order JO 7110.65, chapter 3 section 4 Airport Lighting: https://www.faa.gov/air_traffic/publications/atpubs/atc_html/chap3_section_4.html (SHA-256 25241d03dfe4de54...)",
+   "FAA Order JO 7210.3, chapter 10 section 6: https://www.faa.gov/air_traffic/publications/atpubs/foa_html/chap10_section_6.html (SHA-256 a5bba00cc30e2039...)",
+   "FAA NASR 28-day subscription, APT CSV: https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_APT_CSV.zip (SHA-256 986971fd334d2233...)",
+   "FAA NASR 28-day subscription, ATC CSV: https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_ATC_CSV.zip (SHA-256 0160d5f13db81bf0...)",
+   "FAA NASR 28-day subscription, AWOS CSV: https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_AWOS_CSV.zip (SHA-256 1e9733a9550f773e...)",
+   "FAA NASR 28-day subscription, ILS CSV: https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_ILS_CSV.zip (SHA-256 279a71479f9cba2f...)",
+   "FAA NASR 28-day subscription, NAV CSV: https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_NAV_CSV.zip (SHA-256 5497c81875e341db...)",
+   "FAA NASR 28-day subscription, FRQ CSV: https://nfdc.faa.gov/webContent/28DaySub/extra/24_Dec_2026_FRQ_CSV.zip (SHA-256 f77ee1233cc043c4...)",
+   "Chart Supplement Southwest, page 173: https://aeronav.faa.gov/afd/24dec2026/SW_173_24DEC2026.pdf (SHA-256 7700df2dd7d26432...)",
+   "Airport diagram AL-5015: https://aeronav.faa.gov/d-tpp/2613/05015ad.pdf (SHA-256 0142218686d600ef...)",
+   "Chart Supplement Southwest, hot spots: https://aeronav.faa.gov/afd/24dec2026/ (SHA-256 991f2161823b6017...)",
+   "FAA d-TPP metafile, cycle 2613: https://aeronav.faa.gov/d-tpp/2613/xml_data/d-tpp_Metafile.xml (SHA-256 4e80d28272c7d15b...)"
+  ]
+ },
+ "marks.js": {
+  "url": null,
+  "licence": "USGS 3DEP laser survey CA_AlamedaCo_2_2021 (flown 14 and 15 August 2019), public domain; USDA NAIP 2016 to 2024, public domain, credit: USDA NAIP (USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations); FAA NASR and FAA circulars, U.S. Government works, public domain; lines named w<number> were first found with the map of OpenStreetMap: (c) OpenStreetMap contributors, ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/",
+  "made_by": "hwd3d/tools/signs/build_data.py from facts.json",
+  "note": "every line and mark on the pavement except those of the runways, which js/live/markings.js builds from the FAA figures"
+ },
+ "glyphs.js": {
+  "url": "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC-150-5345-44L-Signage.pdf , https://www.faa.gov/documentLibrary/media/Advisory_Circular/150-5340-1M-Chg-1-Airport-Markings.pdf",
+  "licence": "FAA circulars, U.S. Government works, public domain",
+  "fetched": "2026-12-25",
+  "made_by": "hwd3d/tools/signs/trace_glyphs.py",
+  "note": "letters, numerals and arrows of the signs, traced from the vector figures of the circulars; SHA-256 of the documents: 44L cb9b337f18fe6ac9..., 1M c404f3f363a21d4b..."
+ },
+ "street_lamps.js": {
+  "url": "https://www.openstreetmap.org/ (Overpass, data of 2026-12-25 14:59 UTC)",
+  "licence": "(c) OpenStreetMap contributors, ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/",
+  "fetched": "2026-12-25",
+  "made_by": "hwd3d/tools/signs/build_streets.py",
+  "note": "lamps every 45 m along the mapped streets to 3 km: the streets are obs, the lamps inf; SHA-256 of the answer 9811b2c61047ebef00af8305283ffef571d75439ec5796312a85711ae274a96b"
+ }
+}

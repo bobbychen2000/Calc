@@ -1,4 +1,4 @@
-// Forked from sfo3d/js/world/textures.js @ a967f9b. Kept: wave, cloud and noise textures, solarPosition/sunVector, the EDT used by the glyph atlas. Changed: nothing. Dropped: nothing (the canvas-font glyph atlas is kept for reference only; HWD runway designators are geometry built from AC 150/5340-1M Figure A-6, js/live/markings.js).
+// Forked from sfo3d/js/world/textures.js @ a967f9b. Kept: wave, cloud and noise textures, solarPosition/sunVector, the EDT used by the glyph atlas. Changed: makeSeaTexture is new (phase 4). Dropped: nothing (the canvas-font glyph atlas is kept for reference only; HWD runway designators are geometry built from AC 150/5340-1M Figure A-6, js/live/markings.js).
 import { gl, texture } from '../gl.js';
 import { rng } from '../math.js';
 
@@ -83,6 +83,21 @@ export function makeWaveTexture(windDirRad = 0) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
   const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, (window.ANISO||1));
   return { tex: t };
+}
+
+// Phase 4: slopes of a wind sea for js/shaders/ground.js waterCol: tileable, the waves run along +x with the spread cos^2 of the angle, mean square slope 1 along each axis
+// (the shader scales them after Cox and Munk). RG = slope along x and z.
+export function makeSeaTexture() {
+  const N = 256, r = rng(77), sx = new Float32Array(N * N), sz = new Float32Array(N * N), cu = new Float32Array(N), su = new Float32Array(N), cv = new Float32Array(N), sv = new Float32Array(N);
+  for (let w = 0; w < 110; w++) {
+    let kx, kz, k, a; do { k = 2 * Math.pow(20, r()); a = (r() + r() - 1) * 1.45; kx = Math.round(k * Math.cos(a)); kz = Math.round(k * Math.sin(a)); } while (!kx && !kz); k = Math.hypot(kx, kz);
+    const amp = Math.pow(Math.max(0.12, Math.cos(Math.atan2(kz, kx))), 1) * Math.pow(k, -0.25), ph = r() * 6.2832;   // amplitude of the SLOPE: nearly the same from the long waves to the short
+    for (let i = 0; i < N; i++) { const u = i / N * 6.283185307 * kx + ph, v = i / N * 6.283185307 * kz; cu[i] = Math.cos(u); su[i] = Math.sin(u); cv[i] = Math.cos(v); sv[i] = Math.sin(v); }
+    const ax = amp * kx / k, az = amp * kz / k; for (let j = 0, q = 0; j < N; j++) for (let i = 0; i < N; i++, q++) { const s = su[i] * cv[j] + cu[i] * sv[j]; sx[q] += ax * s; sz[q] += az * s; }
+  }
+  let mx = 0, mz = 0; for (let q = 0; q < N * N; q++) { mx += sx[q] * sx[q]; mz += sz[q] * sz[q]; } mx = Math.sqrt(mx / N / N); mz = Math.sqrt(mz / N / N);
+  const data = new Float32Array(N * N * 4); for (let q = 0; q < N * N; q++) { data[q * 4] = sx[q] / mx; data[q * 4 + 1] = sz[q] / mz; data[q * 4 + 3] = 1; }
+  const t = texture(N, N, { internal: gl.RGBA16F, format: gl.RGBA, type: gl.FLOAT, data, mips: true, aniso: true, repeat: true }); return t;
 }
 
 // Tileable cloud density (periodic fbm)
