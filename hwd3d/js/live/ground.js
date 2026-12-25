@@ -120,15 +120,17 @@ export class GroundPhysics {
     }
     return null;
   }
-  // (phase 4) the shift, across the nose and at most EDGE_M, that puts all wheels on the measured pavement where a rolling fixed-wing body stops next (its next still run within 60 s): reports are
-  // off by a metre or two, the edge of the asphalt is measured to half a metre [inf]; null = none needed, or none does it
+  // (phase 4) the smallest shift, at most EDGE_M, that puts all wheels on the measured pavement where a rolling fixed-wing body stops next within 60 s: at its next still run, or
+  // where its reports end (it brakes from there along its reported velocity, as traffic.js groundStop has it). Reports are off by a metre or two, the edge of the asphalt is measured to half a metre [inf]; null = none needed, or none does it
   edgeAhead(tr, t) {
-    const F = tr.fx; if (!F || !(t > 0)) return null; let f = null; for (const q of F) { if (q.t <= t) continue; if (!q.ground || q.t > t + 60000) break; if (q.stillRun) { f = q; break; } } if (!f) return null;
-    const run = F.filter(q => q.stillRun && q.stillRun[0] === f.stillRun[0]), key = f.stillRun[0] + ':' + run.length; if (tr._edge && tr._edge.key === key) return tr._edge.off;
-    const med = (a) => a.sort((x, y) => x - y)[a.length >> 1], ax = med(run.map(q => q.px ?? q.x)), az = med(run.map(q => q.pz ?? q.z)), T = tr.dims; let hd = null;
-    for (const q of run) if (q.th != null) hd = q.th; if (hd == null) for (let i = F.indexOf(run[0]); i >= 0; i--) if (F[i].gsm > 1 && F[i].dir != null) { hd = F[i].dir / D2R; break; }
-    let off = null; if (hd != null && !run.some(q => q.ph === 'parked')) { const v = hv(hd), d = T.xMain - T.ant, x = ax - v[0] * d, z = az - v[1] * d, ok = (k) => this.gearOk(bodyOf(T, x - v[1] * k, z + v[0] * k, hd));
-      if (!ok(0)) for (let k = 0.25; k <= PHYS_RULES.EDGE_M + 0.01 && !off; k += 0.25) for (const g of [k, -k]) if (ok(g)) { off = [-v[1] * g * (1 + 0.1 / k), v[0] * g * (1 + 0.1 / k)]; break; } }
+    const F = tr.fx; if (!F || !(t > 0)) return null; let f = null, end = false;
+    for (let i = 0; i < F.length; i++) { const q = F[i]; if (q.t <= t) continue; if (!q.ground || q.t > t + 60000) break; if (q.stillRun) { f = q; break; } if ((i + 1 === F.length || F[i + 1].t - q.t > 20000) && (q.gsm || 0) < 5) { f = q; end = true; break; } } if (!f) return null;
+    const run = end ? [f] : F.filter(q => q.stillRun && q.stillRun[0] === f.stillRun[0]), key = (end ? 'e' + f.t : f.stillRun[0]) + ':' + run.length; if (tr._edge && tr._edge.key === key) return tr._edge.off;
+    const med = (a) => a.sort((x, y) => x - y)[a.length >> 1], ax = med(run.map(q => q.px ?? q.x)), az = med(run.map(q => q.pz ?? q.z)), T = tr.dims; let hd = end && f.gsm > 0.3 ? Math.atan2(f.vx, -f.vz) / D2R : null;
+    if (hd == null) for (const q of run) if (q.th != null) hd = q.th; if (hd == null) for (let i = F.indexOf(run[0]); i >= 0; i--) if (F[i].gsm > 1 && F[i].dir != null) { hd = F[i].dir / D2R; break; }
+    let off = null; if (hd != null && !run.some(q => q.ph === 'parked')) { const v = hv(hd), d = end ? 0 : T.xMain - T.ant, on = end ? (f.gsm || 0) ** 2 / 4.2 : 0, ok = (a, b) => [0, 1].every(u => this.gearOk(bodyOf(T, ax + v[0] * (on * u - d + a) - v[1] * b, az + v[1] * (on * u - d + a) + v[0] * b, hd)));
+      if (!ok(0, 0)) for (let k = 0.25; k <= PHYS_RULES.EDGE_M + 0.01 && !off; k += 0.25) for (const [a, b] of [[0, 1], [0, -1], [-1, 0], [-0.7, 0.7], [-0.7, -0.7], [0.7, 0.7], [0.7, -0.7]]) if (ok(a * k, b * k)) {
+        const h = ok(a * (k + 0.4), b * (k + 0.4)) ? k + 0.4 : k; off = [(v[0] * a - v[1] * b) * h, (v[1] * a + v[0] * b) * h]; break; } }
     tr._edge = { key, off }; if (off) this.edgeStops = (this.edgeStops || 0) + 1; return off;
   }
   resolve(traffic, dt) {
@@ -227,9 +229,9 @@ export class GroundPhysics {
         if (nh && Math.abs(side) > 1e-6) { const sg = side > 0 ? -1 : 1, px = B.r[0] * sg, pz = B.r[1] * sg;
           const Bq = bodyOf(B.T, B.x + px * 1.0, B.z + pz * 1.0, B.hdg);
           if (this.gearOk(Bq)) { push[0] += px; push[1] += pz; this.bldPush = (this.bldPush || 0) + 1; } else this.bldPushBlocked = (this.bldPushBlocked || 0) + 1; } }
-      // (phase 4) the place where it is going to stand: a body that rolls cannot step aside in its last metres, so the shift is taken on the way there
+      // (phase 4) the place where it is going to stand: a body that rolls cannot step aside in its last metres, so the shift is taken on the way there, by at most 3 degrees of the way
       const E = EDGE && B.T.cls !== 'heli' && (tr.disp.gs || 0) < PHYS_RULES.BLD_PUSH_V && this.edgeAhead(tr, traffic._stepT);
-      if (E && !push[0] && !push[1]) { const dx = E[0] - cur[0], dz = E[1] - cur[1], l = Math.hypot(dx, dz), st = Math.min(l, 0.3 * dt); if (l > 1e-6) { cur[0] += dx / l * st; cur[1] += dz / l * st; } tr.physOff = cur; continue; }
+      if (E && !push[0] && !push[1]) { const dx = E[0] - cur[0], dz = E[1] - cur[1], l = Math.hypot(dx, dz), st = Math.min(l, Math.min(0.3, 0.05 * (tr.disp.gs || 0)) * dt); if (l > 1e-6) { cur[0] += dx / l * st; cur[1] += dz / l * st; } tr.physOff = cur; continue; }
       // (phase 4) The measured pavement ends where the asphalt ends. An aircraft heard 1 to 2 m beside its line with a wheel over the edge is brought toward the
       // asphalt while it rolls, by the shortest way to a side, at most 2 m - never when it stands (H7 above) and never across anything else [inf]
       if (EDGE && B.T.cls !== 'heli' && (tr.disp.gs || 0) > 0.3 && (tr.disp.gs || 0) < PHYS_RULES.BLD_PUSH_V && !this.gearOk(B)) {

@@ -4,7 +4,7 @@
 // SITE.buildings  map outlines, heights by rule | data/buildings/
 // The default stays 'old' until the switch. For tests and pictures: ?site=new in the address, HWD_SITE=new in Node; a list takes single parts
 // (?site=ground,pavement).
-const DEFAULT = { ground: 'old', pavement: 'old', buildings: 'old' };
+const DEFAULT = { ground: 'new', pavement: 'new', buildings: 'new' };
 function asked() {
   try { if (typeof location !== 'undefined' && location.search) return new URLSearchParams(location.search).get('site'); } catch (e) { }
   return typeof process !== 'undefined' && process.env ? process.env.HWD_SITE || null : null;

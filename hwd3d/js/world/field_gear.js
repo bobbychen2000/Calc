@@ -141,7 +141,8 @@ export function build(ctx) {
   // a lit glass is as bright as the lamp behind it: the level of its circuit, seen by the exposure of the picture
   const glow = (sys, k) => () => { const F = field(); if (!F) return { uEmissiveBoost: 0 }; F.tick(); return { uEmissiveBoost: k * Math.sqrt(F.level(sys)) * F.eye()[2] }; };
   const add = (g, uniforms, extra = {}) => { const d = g.data(); items.push({ mesh: new Mesh(d), prog: 'obj', model: I4, bbox: d.bbox, castShadow: true, shadowMaxCascade: 1, uniforms, ...extra }); };
-  add(G.r0, glow('MIRL 10R/28L', 3)); add(G.r1, glow('MIRL 10L/28R', 3)); add(G.taxi, glow('taxiway', 3)); add(G.gear, { uEmissiveBoost: 1 }, { shadowMaxCascade: 2 }); for (const k in G) tris[k] = G[k].idx.length / 3;
+  // the glass of the lamps does not glow itself: it is smaller than a pixel from 150 m on and flashed at random; js/live/lights.js draws the light at every distance
+  add(G.r0, { uEmissiveBoost: 0 }); add(G.r1, { uEmissiveBoost: 0 }); add(G.taxi, { uEmissiveBoost: 0 }); add(G.gear, { uEmissiveBoost: 1 }, { shadowMaxCascade: 2 }); for (const k in G) tris[k] = G[k].idx.length / 3;
   socks.length = 0; sizes = new Map(); redo = true;
   for (const [i, w] of SIGNS.wind.entries()) { const k = w.sock + '/' + w.throat; if (!sizes.has(k)) sizes.set(k, { L: w.sock, throat: w.throat, mesh: null }); const Y = y(w.x, w.z), at = [w.x, Y + hang(w), w.z], b = w.sock + 0.6;
     const item = { mesh: null, prog: 'obj', model: I4, bbox: [w.x - b, Y, w.z - b, w.x + b, Y + hang(w) + 1, w.z + b], castShadow: true, shadowMaxCascade: 2, uniforms: w.lit ? glow('windsock', 0.8) : { uEmissiveBoost: 0 } }; socks.push({ item, size: k, at, k: i * 2.4 }); items.push(item); }

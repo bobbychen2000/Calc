@@ -73,7 +73,7 @@ const QUALITY = {
 // depth with MSAA (20 bytes a sample), three RGBA16F and the bloom chain (24 + 5.3), final + overlay + depth copy (12); the canvas itself (4, three buffers);
 // and what does not depend on the size: three D32F shadow maps, the ground photographs and the pavement map with mip levels, the meshes.
 const bytesPerPx = (msaa) => 20 * msaa + 24 + 16 / 3 + 12, CANVAS_BPP = 12;
-const fixedBytes = (Q) => 3 * 4 * Q.shadow * Q.shadow + (SITE.ground === 'new' ? 233e6 + 115e6 : 125e6 + 90e6);   // (phase 4, counted: photographs 148, pavement 77, water 8 MB; meshes with hills and town)
+const fixedBytes = (Q) => 3 * 4 * Q.shadow * Q.shadow + (SITE.ground === 'new' ? 241e6 + 115e6 : 125e6 + 90e6);   // (phase 4, counted: photographs 148, pavement 85, water 8 MB; meshes with hills and town)
 // A phone's browser is stopped by the system when a page holds too much graphics memory (iOS gives no figure and no warning): on touch devices the sum stays
 // below this, whatever the pixel ratio; laptops keep maxPx only. After a context lost while the page was in view the rendered pixels go down by a third.
 // [inf: chosen by judgement, well below what a phone with 6 GB can hold; not measured on a device]

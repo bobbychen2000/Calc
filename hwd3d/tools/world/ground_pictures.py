@@ -162,12 +162,16 @@ def tone():
     for ring, _ in B: s_, t_ = to_st(*np.asarray(ring).T); d.polygon(list(zip((s_ - R['s0']) / q, (t_ - R['t0']) / q)), fill=255)
     out_b = ndi.binary_dilation(np.asarray(im_b) > 0, iterations=2)
     for c_ in SEEN:
-        k_ = Image.new('L', (W, H), 0); ImageDraw.Draw(k_).polygon([((a - R['s0']) / q, (b_ - R['t0']) / q) for a, b_ in c_], fill=255); k_ = (np.asarray(k_) > 0) & M & ~out_b; med = np.percentile(Y[k_], 40); seen |= ndi.binary_erosion(k_ & (fine > med * .86) & (fine < med * 1.09))
+        k_ = Image.new('L', (W, H), 0); ImageDraw.Draw(k_).polygon([((a - R['s0']) / q, (b_ - R['t0']) / q) for a, b_ in c_], fill=255); k_ = (np.asarray(k_) > 0) & M & ~out_b; med = np.percentile(Y[k_], 25); seen |= ndi.binary_erosion(k_ & (fine > med * .86) & (fine < med * 1.09))
     green = ndi.binary_dilation(ndi.gaussian_filter((2 * A[..., 1] - A[..., 0] - A[..., 2]) / np.maximum(A.sum(-1), 1e-3), 1.0) > 0.10, iterations=4)   # crowns of trees over the edge
     print('seen patches %d m2, under trees %d m2' % (seen.sum() * q * q, (green & M).sum() * q * q)); ok = (ok | seen) & (sat < 0.42) & ~marks & ~green & ~ndi.binary_dilation(plot, iterations=4)
     print('pavement used for the tone: %.1f %%' % (100 * ok.sum() / M.sum()))
     keep = np.clip(ndi.gaussian_filter(ok.astype(np.float32), .4 / q) * 2 - 1, 0, 1)   # untouched where the photograph shows bare pavement, softer where it is filled in
     tone = np.stack([(lambda f: gauss(f, np.ones_like(M), 0.6 / q)[0] * (1 - keep) + ndi.gaussian_filter(f, 0.5) * keep)(fill(A[..., k], ok, 0.7 / q)) for k in range(3)], -1)
+    # a border between two surfaces is a line on the ground; the photograph and the filling spread it over 2 to 3 m, and white paint beside it then seems to glow. Where the lightest and the
+    # darkest place within 1.5 m differ clearly, the step is made three times as steep, at its place
+    yy, xx = np.mgrid[-3:4, -3:4]; near = yy ** 2 + xx ** 2 <= 9.5; Yt = tone @ np.array([.2126, .7152, .0722]); Ys = ndi.gaussian_filter(Yt, .6); lo, hi = (ndi.gaussian_filter(f(Ys, footprint=near), 1.0) for f in (ndi.minimum_filter, ndi.maximum_filter))
+    c = (hi - lo) / np.maximum((hi + lo) / 2, 1e-3); w = np.clip((c - .15) / .20, 0, 1); w = w * w * (3 - 2 * w); st = lo + (hi - lo) * np.clip(((Ys - lo) / np.maximum(hi - lo, 1e-4) - .5) * 3 + .5, 0, 1); tone = tone * (1 + w * (st / np.maximum(Yt, 1e-3) - 1))[..., None]
     np.save(os.path.join(WORK, 'tone.npy'), tone.astype(np.float32)); np.save(os.path.join(WORK, 'tone_ok.npy'), ok)
     t1 = Image.fromarray(np.uint8(np.clip(srgb(tone), 0, 1) * 255 + .5)).resize((int(round(R['w'] / 0.6)), int(round(R['h'] / 0.6))), Image.LANCZOS); t1.save(os.path.join(TEX, 'pavement_tone.webp'), quality=82, method=6)
     Yt = tone @ np.array([.2126, .7152, .0722]); print('tone', t1.size, os.path.getsize(os.path.join(TEX, 'pavement_tone.webp')), 'median linear', np.round(np.median(tone[ok], 0), 4), 'median Y', round(float(np.median(Yt[ok])), 4))

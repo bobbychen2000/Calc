@@ -110,7 +110,7 @@ export function buildMarkers(site, airport, { R = null, ctx = null } = {}) {
     // ---------------------------------------------------------------- lamps that stand still
     const POLES = poleLamps(), WALLS = 400, N = stand.length + 1 + POLES.length + STREET_LAMPS.n + WALLS, F = new Float32Array(N * 16); let o = 0, used = 0;
     const put = (p, grp, a, ca, b, cb, axis, kind, r) => { F.set([p[0], p[1], p[2], grp, a[0], a[1], a[2], ca, b[0], b[1], b[2], cb, axis[0], axis[1], kind, r], o); o += 16; };
-    for (const l of stand) put(l.p, l.group, COL[l.a], CD[l.a], COL[l.b], CD[l.b], l.axis, l.a === l.b ? 0 : 1, 0.05);
+    for (const l of stand) put(l.p, l.group, COL[l.a], CD[l.a], COL[l.b], CD[l.b], l.axis, l.a === l.b ? 0 : 1, 0.085);
     const ws = SIGNS.wind.find(w => w.lit); put([ws.x, y(ws.x, ws.z) + ws.top + 0.35, ws.z], 3, COL.W, 40, COL.W, 40, [0, 0], 0, 0.06);          // the lamp over the lighted cone [inf: 40 cd]
     for (const p of POLES) put([p[0], y(p[0], p[2]) + p[1] - 0.1, p[2]], 4, WARM, 700, WARM, 700, [0, 0], 0, 0.12);                                // area lamps on poles: 700 cd to the side [inf]
     const base = o; o += STREET_LAMPS.n * 16; const wall = o, lamps = new Mesh({ pos: quad }); used = o / 16; lamps.setInstances(F.subarray(0, o), used);

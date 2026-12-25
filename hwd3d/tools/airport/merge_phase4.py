@@ -4,7 +4,7 @@ The data of phase 1 (tools/build_airport.py) stay as they are, byte for byte, in
 puts the measured lines, places, outlines and doors over them (docs/phase4_design.md section 7):
 
   taxi lines      124 of 143 on their paint (laser picture 2019, looked up on NAIP 2024), 19 keep the OpenStreetMap line; widths. The paint is the one the app draws
-                  (data/signs/marks.js), so an aircraft runs on the drawn line; twelve lines have a piece laid by eye (STRAIGHT, END_BY)
+                  (data/signs/marks.js), so an aircraft runs on the drawn line; ten lines have a piece laid by eye (STRAIGHT, END_BY)
   holds           the bar on taxiway F protects 10L/28R (F-090)
   helipads        11 measured pads and circles; three circles of the map are gone
   aprons          cut back to the measured airside pavement; the yards behind the fence come off
@@ -131,8 +131,6 @@ STRAIGHT = {
     'osm:way/58169875': [((357.6, 24.6), None, 'no paint between the two curves and the line of A')],
     'osm:way/204801027': [((-336.06, -61.99), (-358.1, -23.3), 'the paint is worn off here')],
     'osm:way/204798820': [((358.88, -133.0), (391.46, -147.79), 'worn paint')],
-    'osm:way/490634609': [((-141.9, -651.3), (-176.4, -631.3), 'two lines lie 1 m apart here; the through line is the fainter one, the bright one belongs to the curve')],
-    'osm:way/204801033': [((-192.1, -312.7), (-179.31, -305.75), 'the trace had jumped to the curve that joins here')],
     'osm:way/1366756210': [((214.6, 299.0), None, 'the paint ends at the boundary line; straight on to the taxi line')],
     'osm:way/1372203780': [((-9.07, -255.41), None, 'the lane line forks into two curves; straight on nothing is painted')],
     'osm:way/1372203781': [((9.44, -278.62), None, 'as the lane before')], 'osm:way/1372203782': [((22.7, -304.34), None, 'as the lane before')], 'osm:way/1372203783': [((38.0, -329.14), None, 'as the lane before')],
@@ -222,7 +220,11 @@ def on_paint(M, marks):
                 if math.hypot(q[e][0] - x[0], q[e][1] - x[1]) < 1.0: q[e] = list(x)
                 else: q.insert(0, list(x)) if e == 0 else q.append(list(x))
     for i, (_, _, h) in END_BY.items():
-        p, q = W[i]['pts'][-2:]; d = math.hypot(q[0] - p[0], q[1] - p[1]); g = LineString([q, [q[0] + (q[0] - p[0]) / d * 12, q[1] + (q[1] - p[1]) / d * 12]]).intersection(LineString(W[h]['pts'])); x = [r2(g.x), r2(g.y)]; W[i]['pts'].append(x); put(W[h], x)
+        H = LineString(W[h]['pts']); p, q = W[i]['pts'][-2:]; d = math.hypot(q[0] - p[0], q[1] - p[1])
+        if H.distance(Point(q)) < 0.6: g = H.interpolate(H.project(Point(q))); W[i]['pts'].pop()      # the paint reaches the other line
+        else: g = LineString([q, [q[0] + (q[0] - p[0]) / d * 12, q[1] + (q[1] - p[1]) / d * 12]]).intersection(H)      # straight on
+        if g.geom_type != 'Point': raise SystemExit('END_BY: %s does not meet %s' % (i, h))
+        x = [r2(g.x), r2(g.y)]; W[i]['pts'].append(x); put(W[h], x)
     for w in M: w['pts'] = [p for k, p in enumerate(w['pts']) if k == 0 or key(p) != key(w['pts'][k - 1])]; w['len_m'] = r1(LineString(w['pts']).length)
 
 

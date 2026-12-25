@@ -127,8 +127,8 @@ class Paint {
   data() { return { pos: new Float32Array(this.pos), nrm: new Float32Array(this.nrm), uv: new Float32Array(this.uv), col: new Float32Array(this.col), extra: new Float32Array(this.ext), idx: new Uint32Array(this.idx) }; }
   bbox() { const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < this.pos.length; i += 3) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], this.pos[i + k]); b[k + 3] = Math.max(b[k + 3], this.pos[i + k]); } b[1] -= 1; b[4] += 1; return b; }
 }
-/** The stretches of a line that lie on pavement */
-function onPavement(site, pts) { if (!site.paved) return [pts]; const out = []; let run = []; for (const p of split(pts, 0.5)) { if (site.paved(p[0], p[1])) run.push(p); else { if (run.length > 2) out.push(run); run = []; } } if (run.length > 2) out.push(run); return out; }
+/** The stretches of a line that lie on asphalt or concrete; a closed way is asphalt, too */
+function onPavement(site, pts) { if (!site.surface) return [pts]; const out = []; let run = []; for (const p of split(pts, 0.5)) { if (site.surface(p[0], p[1]) !== 'grass') run.push(p); else { if (run.length > 2) out.push(run); run = []; } } if (run.length > 2) out.push(run); return out; }
 const ringPts = (x, z, r, n) => Array.from({ length: n }, (_, k) => { const a = k / n * 2 * Math.PI; return [x + Math.cos(a) * r, z + Math.sin(a) * r]; });
 function split(pts, maxL) {
   const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-4) continue; const n = Math.max(1, Math.ceil(L / maxL)); for (let k = 1; k <= n; k++) out.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]); }
@@ -415,5 +415,5 @@ export function buildPaint(R, site) {
 }
 
 export const ABOUT = [
-  { what: 'Paint on the ground', src: 'mixed', text: 'About 36 km of lines, and the marks of both runways: taxi lines, edges, vehicle roads, helicopter ramp, tie-downs, painted signs. Their places come from the laser survey of 2019 and the aerial photographs to 2024. The words on the red and yellow fields and how worn each paint is are assumed. Eighteen lines of the map were looked for and not found; they are not drawn.' },
+  { what: 'Paint on the ground', src: 'mixed', text: 'About 37 km of lines, and the marks of both runways: taxi lines, edges, vehicle roads, helicopter ramp, tie-downs, painted signs. Their places come from the laser survey of 2019 and the aerial photographs to 2024. The words on the red and yellow fields and how worn each paint is are assumed. Eighteen lines of the map were looked for and not found; they are not drawn.' },
 ];
