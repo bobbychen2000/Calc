@@ -327,6 +327,15 @@ layout(location=7) in vec4 iM2;   // colour B, candela
 layout(location=8) in vec4 iData; // axis (x, z): who looks along it sees A, who looks against it B; kind 0 all round | 1 two colours | 2 the candela hold for this camera | 3 street; radius of the lens (m)
 uniform float uFovScale; uniform vec3 uCamRight; uniform vec3 uCamUp; uniform vec3 uCamDir; uniform vec2 uRange;
 uniform float uLev[12]; uniform vec4 uEye; // air (1/m), the light that makes a full bright dot (lx), brightness of that dot, faintest light seen (lx)
+uniform sampler2D uSceneDepth; uniform float uOcclude;   // depth of the solid things of this picture (near range only, js/renderer.js)
+// The dot, its glare and its glow in mist arise in the eye and in the air before the lamp, so the ground must not cut them: one asks whether the lamp itself is seen (five points round it), and if it is,
+// the whole sprite is drawn nearer to the eye, where even its lowest edge clears the ground. A lamp behind a hangar stays hidden.
+float lampSeen(vec3 q){
+  vec4 c = uViewProj * vec4(q - uCamPos, 1.0); if (c.w <= 0.0) return 0.0; vec2 n = c.xy / c.w; if (abs(n.x) > 1.0 || abs(n.y) > 1.0) return 1.0;
+  ivec2 sz = textureSize(uSceneDepth, 0), i = ivec2((n * 0.5 + 0.5) * vec2(sz)); float z = 0.5 * c.z / c.w + 0.5, s = 0.0;
+  for (int k = 0; k < 5; k++) { ivec2 o = k == 0 ? ivec2(0) : k == 1 ? ivec2(1, 0) : k == 2 ? ivec2(-1, 0) : k == 3 ? ivec2(0, 1) : ivec2(0, -1); s += step(z, texelFetch(uSceneDepth, clamp(i + o, ivec2(0), sz - 1), 0).r) * (k == 0 ? 2.0 : 1.0); }
+  return smoothstep(0.1, 0.6, s / 6.0);
+}
 out vec2 vQ; out vec3 vCol; flat out vec4 vR;
 void main(){
   vec3 p = iM0.xyz, t = uCamPos - p; float d = max(length(t), 0.3); t /= d; float vd = dot(p - uCamPos, uCamDir);
@@ -343,7 +352,12 @@ void main(){
     float lum = dot(c, vec3(0.2126, 0.7152, 0.0722)); c *= pow(max(lum, 0.03), -0.45);                                                      // a blue or red lamp of the same candela is as well seen as a white one
     c = mix(c, vec3(1.0), clamp(0.13 * (over - 2.0), 0.0, 0.5));                                                                            // and turns white in its middle when it dazzles
   }
-  vCol = c * L; vQ = aPos.xy * S; float pull = min(2.0, d * 0.05);
+  float pull = min(2.0, d * 0.05);
+  if (uOcclude > 0.5 && L > 0.0) {
+    L *= lampSeen(p + t * pull); float a = uCamPos.y - p.y, h = iM0.w > 3.5 && iM0.w < 4.5 ? 7.0 : 0.35, r = S * px;                                // h: the lamp over its ground, at least
+    if (r > h) pull = max(pull, d * (1.0 - clamp(0.9 * (a + h) / max(a + r, 1e-3), 0.03, 1.0)));
+  }
+  vCol = c * L; vQ = aPos.xy * S;
   vec3 wp = p + (uCamRight * aPos.x + uCamUp * aPos.y) * S * px * (d - pull) / d + t * pull;
   emitClip(wp, wp);
 }`;

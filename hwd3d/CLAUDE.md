@@ -209,7 +209,7 @@ What is left of phases 4 to 6 is in `docs/PLAN.md` section 7. Every single item 
 4. Round 7 (17): taxi paths a nose wheel can drive, turn-offs for the landing direction, steady headings, painted pavement gaps (`pave_gaps.js`).
 5. Round 8 (18): labels are checked against the drawn body, no side slip, wheels from the drawn model, nearly the same picture at 10 and at 30 frames a second. Its independent recheck is section 18.6; round 9 starts with that table.
 
-Round 9 (20): parked aircraft no longer fade, no swing to the other runway on final, labels that follow the drawn flight; its recheck is worked in, a second look runs. At 120 s of lookahead 15 / 15 / 9 / 17 / 23 / 5 / 9 of the 121 gates fail (heli / pat / night / weekday / weekend / od3s / od3p; section 20). Two
+Round 9 (20): parked aircraft no longer fade, no swing to the other runway on final, labels that follow the drawn flight; its recheck is worked in, a second look runs. At 120 s of lookahead 15 / 15 / 9 / 17 / 21 / 5 / 9 of the 121 gates fail (heli / pat / night / weekday / weekend / od3s / od3p; section 20). Two
 take-offs that no plan fits stay hidden (16.7, a question for the owner). Never tried: live mode with real daytime traffic, east flow.
 
 **Aircraft library** (`tools/models/fleet/`; OD5). `lib/` holds the parts, `types/<type>/` the numbers with their evidence (`FACTS.md`, `facts.json`), `pack/` turns a build into the

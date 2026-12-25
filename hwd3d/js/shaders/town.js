@@ -22,7 +22,7 @@ void main(){
   if (N.y > 0.25) { col0 = uRoof[roof]; vec3 n1 = texture(uNoise, vWP.xz * 0.043 + float(roof) * 0.137).rgb; float f = 1.0 - smoothstep(0.10, 0.45, fwidth(vH)); col0 *= 0.86 + 0.24 * n1.b; if (N.y < 0.985) col0 *= 1.0 - 0.10 * f * step(0.80, fract(vH * 6.0)); }
   else {
     float ang = float(code >> 13) * 0.00872665; vec2 t = vec2(cos(ang), sin(ang)); N = vec3(-t.y, 0.0, t.x); if (dot(N, V) < 0.0) N = -N; col0 = uWall[wall];
-    float u = dot(vWP.xz, t) + own * 7.0, cw = mix(3.1, 4.3, fract(own * 3.3)), fu = max(fwidth(u), 1e-4), fv = max(fwidth(vH), 1e-4);
+    float u = abs(dot(vWP.xz - vFoot, t)), cw = mix(3.1, 4.3, fract(own * 3.3)), fu = max(fwidth(u), 1e-4), fv = max(fwidth(vH), 1e-4);
     float cell = floor(u / cw), x = u - cell * cw, st = floor(max(vH, 0.0) / 2.9), y = max(vH, 0.0) - st * 2.9, h = hash12(vec2(cell + own * 31.0, st + 1.7));
     float wx = line1(x, 0.95, 0.95 + mix(0.9, 1.7, fract(h * 5.1)), fu), wy = line1(y, 1.0, 2.1, fv) * step(st + 0.5, storeys), near = 1.0 - smoothstep(0.5, 1.6, max(fu, fv)), win = mix(0.14, wx * wy * step(0.22, h), near);
     if (hall) {   // tilt-up panels 7.5 m wide with a joint, a few loading doors and glass at the ground

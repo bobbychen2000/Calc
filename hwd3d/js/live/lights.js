@@ -104,7 +104,7 @@ export function buildMarkers(site, airport, { R = null, ctx = null } = {}) {
     const w = ctx && ctx.world, ex = (w && w._env && w._env.exposure) || ((w && w.nightF) > 0.5 ? 2.4 : 0.45), k = clamp(Math.log(ex / 0.45) / Math.log(2.4 / 0.45), 0, 1), sig = (w && w.lightEnv && w.lightEnv.sigma) || 3.3e-5;
     return [sig, Math.pow(10, lerp(-2.6, -3.9, k)), lerp(1.0, 1.9, k) / ex, Math.pow(10, lerp(-3.5, -7.6, k))];
   }
-  const U = (extra) => { const C = R.curCam, right = v3.norm(v3.cross(C.dir, C.up)); return { uCamRight: right, uCamUp: v3.cross(right, C.dir), uCamDir: C.dir, uFovScale: 2 * Math.tan(C.fov / 2) / R.H, uRange: R.curRange || [0, 1e9], uLev: GROUPS.map(field.level), uEye: eye(), ...extra }; };
+  const U = (extra) => { const C = R.curCam, near = !(R.pass && R.pass.kind === 'far'), right = v3.norm(v3.cross(C.dir, C.up)); return { uCamRight: right, uCamUp: v3.cross(right, C.dir), uCamDir: C.dir, uFovScale: 2 * Math.tan(C.fov / 2) / R.H, uRange: R.curRange || [0, 1e9], uLev: GROUPS.map(field.level), uEye: eye(), uSceneDepth: (near && R.sceneDepth) || R.noDepth, uOcclude: near && R.sceneDepth ? 1 : 0, ...extra }; };
   const items = [];
   if (R) {
     // ---------------------------------------------------------------- lamps that stand still
@@ -120,7 +120,7 @@ export function buildMarkers(site, airport, { R = null, ctx = null } = {}) {
     const town = () => { let x = 0, z = 0, q = base; for (let i = 0; i < STREET_LAMPS.n; i++) { x += STREET_LAMPS.d[2 * i]; z += STREET_LAMPS.d[2 * i + 1]; const wide = i >= STREET_LAMPS.narrow, warm = ((x * 7 + z * 13) % 10 + 10) % 10 < 2; F.set([x, over(x, z) + (wide ? 10 : 8), z, 4, 1, warm ? 0.70 : 0.90, warm ? 0.36 : 0.74, wide ? 100 : 55, 0, 0, 0, 0, 0, 0, 3, 0.2], q); q += 16; } lamps.setInstances(F.subarray(0, used * 16), used); };
     town(); let hills = false, nWall = 0;
     const late = () => { const w = ctx && ctx.world; if (!w) return; if (!hills && w.modules && w.modules.terrain) { hills = true; const r = w.modules.terrain.ready; if (r && r.then) r.then(town); } if (w.lamps && w.lamps.length !== nWall) { nWall = w.lamps.length; walls(); } };
-    const lampItem = (mesh, extra) => ({ mesh, prog: 'lamp', blend: 'add', bothPasses: true, sortKey: () => -1e9, noCull: true, castShadow: false, bbox: null, ...extra });
+    const lampItem = (mesh, extra) => ({ mesh, prog: 'lamp', blend: 'add', bothPasses: true, needsDepth: true, sortKey: () => -1e9, noCull: true, castShadow: false, bbox: null, ...extra });
     items.push(lampItem(lamps, { uniforms: () => { tick(); late(); return U(); } }));
     // ---------------------------------------------------------------- lamps that depend on the eye and the moment
     const B = new Float32Array(16 * 96), live = new Mesh({ pos: quad }); live.setInstances(B.subarray(0, 0), 0);

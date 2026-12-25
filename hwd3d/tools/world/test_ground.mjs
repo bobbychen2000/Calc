@@ -25,6 +25,11 @@ const t0 = Date.now(), site = buildSite(HWD_AIRPORT), F = site.field;
     if (y === null) miss++; else worst = Math.max(worst, Math.abs(y - site.groundY(x, z))); }
   ok(miss === 0 && worst < 0.002, 'ground asked against ground drawn', `100,000 points, worst ${(worst * 1000).toFixed(2)} mm (limit 2), ${miss} outside a triangle`); }
 
+// 3b a tile that is drawn by the shader without pavement or without water has none (js/shaders/ground.js LAND_VARIANTS, js/world/terrain.js reaches)
+{ const wet = [...W.nearPolys(), ...W.farPolys()], hard = [...PAVEMENT.airside, ...PAVEMENT.closed, ...PAVEMENT.old_ramp], inP = (ps, x, z) => ps.some(p => { let o = false; for (const r of p) for (let i = 0, k = r.length - 1; i < r.length; k = i++) { const a = r[i], b = r[k]; if ((a[1] > z) !== (b[1] > z) && x < a[0] + (z - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) o = !o; } return o; });
+  let n = 0, wrong = 0, grass = 0, dry = 0; for (const t of T.fieldTiles(F)) { const b = t.bbox, w = T.reaches(wet, b, 15), p = T.reaches(hard, b, 3); if (!p) grass++; if (!w) dry++; for (let k = 0; k < 60; k++) { const x = b[0] + rnd() * (b[3] - b[0]), z = b[2] + rnd() * (b[5] - b[2]); n++; if ((!p && (site.paved(x, z) || site.surface(x, z) === 'closed')) || (!w && inP(wet, x, z))) wrong++; } }
+  ok(wrong === 0 && grass > 50 && dry > 200, 'tiles without pavement or water are drawn without it', `${grass} without pavement, ${dry} without water, ${n} points, ${wrong} wrong`); }
+
 // 4 no step where the window ends
 { let worst = 0; for (let k = 0; k < 20000; k++) { const s = Math.floor(rnd() * 4), t = rnd(), x = s < 2 ? (s ? F.x1 : F.x0) : F.x0 + t * (F.x1 - F.x0), z = s < 2 ? F.z0 + t * (F.z1 - F.z0) : (s === 2 ? F.z0 : F.z1), nx = s === 0 ? -1 : s === 1 ? 1 : 0, nz = s === 2 ? -1 : s === 3 ? 1 : 0; worst = Math.max(worst, Math.abs(site.groundY(x - nx * 0.01, z - nz * 0.01) - site.groundY(x + nx * 0.01, z + nz * 0.01))); } ok(worst < 0.01, 'groundY at the edge of the window', `worst step ${(worst * 1000).toFixed(1)} mm`); }
 

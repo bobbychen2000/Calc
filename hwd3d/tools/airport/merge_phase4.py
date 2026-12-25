@@ -4,7 +4,7 @@ The data of phase 1 (tools/build_airport.py) stay as they are, byte for byte, in
 puts the measured lines, places, outlines and doors over them (docs/phase4_design.md section 7):
 
   taxi lines      124 of 143 on their paint (laser picture 2019, looked up on NAIP 2024), 19 keep the OpenStreetMap line; widths. The paint is the one the app draws
-                  (data/signs/marks.js), so an aircraft runs on the drawn line; ten lines have a piece laid by eye (STRAIGHT)
+                  (data/signs/marks.js), so an aircraft runs on the drawn line; twelve lines have a piece laid by eye (STRAIGHT, END_BY)
   holds           the bar on taxiway F protects 10L/28R (F-090)
   helipads        11 measured pads and circles; three circles of the map are gone
   aprons          cut back to the measured airside pavement; the yards behind the fence come off
@@ -133,6 +133,7 @@ STRAIGHT = {
     'osm:way/204798820': [((358.88, -133.0), (391.46, -147.79), 'worn paint')],
     'osm:way/490634609': [((-141.9, -651.3), (-176.4, -631.3), 'two lines lie 1 m apart here; the through line is the fainter one, the bright one belongs to the curve')],
     'osm:way/204801033': [((-192.1, -312.7), (-179.31, -305.75), 'the trace had jumped to the curve that joins here')],
+    'osm:way/1366756210': [((214.6, 299.0), None, 'the paint ends at the boundary line; straight on to the taxi line')],
     'osm:way/1372203780': [((-9.07, -255.41), None, 'the lane line forks into two curves; straight on nothing is painted')],
     'osm:way/1372203781': [((9.44, -278.62), None, 'as the lane before')], 'osm:way/1372203782': [((22.7, -304.34), None, 'as the lane before')], 'osm:way/1372203783': [((38.0, -329.14), None, 'as the lane before')],
 }
@@ -146,7 +147,7 @@ def on_paint(M, marks):
     P = {}
     for g in marks['groups']:
         for i, c in g['lines']:
-            m = re.match(r'(w(\d+)|(AP\d+))(\.\d+)?$', i)
+            m = re.match(r'(w(\d+)[a-z]?|(AP\d+))(\.\d+)?$', i)
             if not m or not (m[3] or g['kind'] == 'taxi line'): continue
             q = [[c[0] / 100, c[1] / 100]]
             for k in range(2, len(c), 2): q.append([q[-1][0] + c[k] / 100, q[-1][1] + c[k + 1] / 100])
@@ -164,7 +165,8 @@ def on_paint(M, marks):
         out = []; at = 0.0
         for q in pc + [None]:
             s0 = L.project(Point(q[0])) if q else L.length
-            if s0 - at > 25: out += [p for p, t in zip(w['pts'], S) if at + 3 < t < s0 - 3]
+            part = [p for p, t in zip(w['pts'], S) if at + 1.5 < t < s0 - 1.5]; bow = LineString([L.interpolate(at), L.interpolate(s0)]) if s0 - at > 6 else None
+            if bow is not None and (s0 - at > 25 or max([bow.distance(Point(p)) for p in part] or [0]) > 0.6): out += part      # a curve that is not in the paint file: the first trace
             if q: out += q; at = max(at, L.project(Point(q[-1])))
         free[w['id']] = (L.project(Point(pc[0][0])), L.length - L.project(Point(pc[-1][-1])))      # unpainted at the two ends
         if w['id'] in END_BY: free[w['id']] = (free[w['id']][0], 9.0)

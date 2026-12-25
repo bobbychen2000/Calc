@@ -41,7 +41,7 @@
   "url": null,
   "licence": "USDA NAIP, public domain (data.gov 'License: https://www.usa.gov/publicdomain/label/1.0/'; USDA FSA asks for 'appropriate byline/photo/image credits'; quoted from sfo3d/docs/research/imagery.md via refs/cache/naip/SOURCES.json, NOT re-read in hwd3d - the credit wording is kept as requested, its terms text is unverified here). Credit: USDA NAIP (USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations).",
   "made_by": "hwd3d/tools/world/build_ground.py asphalt from refs/cache/naip/naip_2024_hwd_rgb.jpg (committed)",
-  "note": "phase 4: colour of the pavement, 0.7 m a pixel, without paint, aircraft and shadows"
+  "note": "phase 4: colour of the pavement, 0.6 m a pixel, without paint, aircraft and shadows"
  },
  "pictures.json": {
   "url": null,

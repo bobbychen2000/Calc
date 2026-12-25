@@ -161,9 +161,6 @@ print('trees', len(TREES))
 def weight(t): d = max(200.0, PV.distance(shapely.Point(t[0], t[1])) if PV is not None else math.hypot(t[0], t[1]) - 700); return 1e6 * t[2] * t[3] / (d * d)   # as large as it looks from the nearest pavement of the airport
 TREES.sort(key=lambda t: (-round(weight(t), 3), t[0], t[1])); allt = len(TREES); TREES = TREES[:MAXTREE]
 
-import pickle   # noqa: E402  (own file, own data: only to repeat the packing below without reading the points again)
-pickle.dump((HOUSE, TREES, allt, nolaser, shapes, left, len(drop), (SX, SZ)), open(os.path.join(DL, 'work.pkl'), 'wb'))
-
 # ------------------------------------------------------------------------------------------------ colours: table of 64 by k-means in display space
 K = np.array([h['col'][:3] for h in HOUSE]); rng = np.random.default_rng(7); cen = K[rng.choice(len(K), 64, replace=False)].astype(float)
 for _ in range(40):

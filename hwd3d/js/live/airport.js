@@ -161,7 +161,7 @@ export async function photograph(name) {
   const tex = texture(M.width, M.height, { internal: gl.SRGB8_ALPHA8, format: gl.RGBA, type: gl.UNSIGNED_BYTE, source: img, mips: true, aniso: true }), wide = M.width * M.pixel_size_m > 10000, fit = wide ? naipAffine(M, M, 12000, 1000) : naipAffine(M, M, 2000, 250);
   return { tex, meta: M, U: fit.U, V: fit.V, residual_m: fit.residual_m };
 }
-/** the pavement: tone (colour, 0.7 m) and detail (grey, 0.26 m, a texture array of two layers) */
+/** the pavement: tone (colour, 0.6 m) and detail (grey, 0.26 m, a texture array of two layers) */
 export async function asphalt() {
   const A = (await pictures()).asphalt, [t, a, b] = await Promise.all([A.tone, ...A.files].map(image)), T = gl.TEXTURE_2D_ARRAY;
   const tone = texture(A.tone_size[0], A.tone_size[1], { internal: gl.SRGB8_ALPHA8, format: gl.RGBA, type: gl.UNSIGNED_BYTE, source: t, mips: true, aniso: true });

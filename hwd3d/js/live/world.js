@@ -27,7 +27,7 @@
 //   modules {name: what build returned}, lamps []
 import { gl, Mesh, texture } from '../gl.js';
 import { makeCloudTexture, makeNoiseTexture } from '../world/textures.js';
-import { GROUND_VS, GROUND_FS, LAND_FS } from '../shaders/ground.js';
+import { GROUND_VS, GROUND_FS, LAND_FS, LAND_VARIANTS } from '../shaders/ground.js';
 import { SITE } from '../world/site_model.js';
 import { PAVEMENT } from '../../data/ground/pavement.js';
 import { WATER } from '../../data/ground/water.js';
@@ -125,7 +125,7 @@ export function buildHwdWorld(R, airport, { site, quality = 'high', taxigraph = 
   let t0 = performance.now(); const T = {};
   const lap = (k) => { const t = performance.now(); T[k] = Math.round(t - t0); t0 = t; };
   const land = SITE.ground === 'new';   // phase 4: the measured ground with its own shader, pictures, hills and water
-  R.addProgram('ground', GROUND_VS, land ? LAND_FS : GROUND_FS);
+  if (land) for (const k in LAND_VARIANTS) R.addProgram(k, GROUND_VS, LAND_FS, LAND_VARIANTS[k]); else R.addProgram('ground', GROUND_VS, GROUND_FS);
   R.addProgram('decal', DECAL_VS, DECAL_FS);
   R.addProgram('obj', OBJ_VS, OBJ_FS);
   R.addProgram('objI', OBJ_VS, OBJ_FS, { INSTANCED: 1 });

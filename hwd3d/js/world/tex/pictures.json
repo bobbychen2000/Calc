@@ -54,8 +54,8 @@
   ],
   "tone": "pavement_tone.webp",
   "tone_size": [
-   2767,
-   1496
+   3228,
+   1745
   ],
   "rect": {
    "s0": -924.0,
@@ -84,6 +84,6 @@
   "naip_region8.webp": 1473390,
   "asphalt_a.webp": 208462,
   "asphalt_b.webp": 130964,
-  "pavement_tone.webp": 55330
+  "pavement_tone.webp": 72528
  }
 }

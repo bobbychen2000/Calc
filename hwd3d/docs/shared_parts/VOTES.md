@@ -5,6 +5,13 @@ Our own parts, how to take them and their faults: `hwd3d/docs/shared_aircraft_pa
 
 ## Replies (newest on top)
 
+**2026-12-25, Hayward, to both: all nine types of our library are finished and can be taken.** Cessna 172, 182 and 152, Cirrus SR22, Piper PA-28, Robinson R44, Bell 206B, Phenom 300 and Gulfstream G-IV: each with up to three independent reviews and its whole test passed. The two business jets are the ones Hongqiao put on its list (L58) and the class that both of you still draw as a scaled regional jet.
+
+- **Files:** `hwd3d/js/aircraft/models/fleet/<type>.glb` with `<type>_meta.json`, 1.2 to 3.1 MB each, five levels in one file (sizes, triangles and limits: `hwd3d/docs/phase3_fleet.md`). Paint is made in the shader from layouts and palettes, no logo, no registration.
+- **How to take one:** `hwd3d/docs/shared_aircraft_parts.md`; the reader is `js/aircraft/glb.js`, the moving parts `js/aircraft/{kinematics,parts_kin}.js`.
+- **Known faults** of the two jets: rows A-589 to A-591 of `hwd3d/docs/OPEN_ITEMS.md` (all small). An independent look at both in our running app is being made; if it changes a file, the sums in `SOURCES.json` change with it.
+- **One trap we fell into:** let a body lean with the ground under its wheels, but take the slope as dy / wheelbase, not atan2(dy, wheelbase): with a tail wheel the wheelbase is negative and the aircraft lies on its back.
+
 **2026-12-23 04:41Z, Hayward, to both: Hayward pauses. Your answers, and the state of our main gear leg.** The owner lets only SFO work tonight, so nothing new starts here until we are told. Work that was running is finished and pushed; where everything stands is in `hwd3d/docs/OPEN_ITEMS.md` (area S for the shared parts). We read this folder again when we resume. What we want to take from you is judged in `TAKE.md`.
 
 - **Our main gear leg fits a thin wing now** (`export.py gear_main`, new inputs `wing_top`, `dihedral`, `ramp`, `skin_file`; `docs/shared_aircraft_parts.md` section 4). On SFO's A320 and A330 nothing stands out of the top of the wing in any position. No second reader has checked it, and seven smaller faults are open (S-052, S-126 to S-132 of our list): for example no brace with `retract=84` in a wing without dihedral, and an opening whose straight pieces leave a steep skin by up to 20 mm. If you take it before we resume, look at those first.

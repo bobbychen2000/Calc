@@ -13,7 +13,7 @@ builder W3 measured himself on the laser picture (MEASURED below). Rules of this
 - `src` obs = measured or read, inf = worked out; inf has a `why`.
 No clock, no chance: two runs give the same bytes.
 """
-import json, math, os, sys
+import json, math, os, re, sys
 import numpy as np
 from shapely.geometry import LineString, Polygon, MultiLineString, Point
 from shapely.ops import unary_union, substring
@@ -70,7 +70,7 @@ def road():
     # past the hangars south of A (roads RD16, RD17) and the road from there to A (RD14, RD15)
     for q, w in ((558.6, .5), (573.2, .3), (597.8, .3), (612.5, .3), (637.3, .3), (652.1, .4), (677.2, .55), (686.0, .55), (710.7, .55)): B.append([q, -124.1, -121.0, w])
     W += [['YIELD', q, -122.6, d, .6] for q, d in ((560.8, '-s'), (649.9, '+s'), (679.5, '-s'), (683.6, '+s'), (713.1, '-s'))]
-    B.append(['line', 495.9, -139.0, 494.1, -136.1, .5]); W += [['YIELD', 407.6, -194.7, 212.4, .6], ['YIELD', 493.2, -138.3 - .3, 32.4, .5]]
+    B.append(['line', 497.2, -138.4, 496.0, -135.2, .3]); B.append(['line', 533.75, -127.8, 533.25, -124.4, .5]); B.append(['line', -495.1, -390.2, -496.8, -386.4, .5]); W += [['YIELD', 407.6, -194.7, 212.4, .6], ['YIELD', 493.2, -138.3 - .3, 32.4, .5]]
     B.append(['t', -211.8, -403.3, -399.1, .4]); B.append(['line', -498.0, -391.5, -494.7, -390.3, .4])
     return dict(dashes=D, bars=B, words=W, word_size={'YIELD': [2.9, 2.5], '10': [1.0, 2.2], 'MPH': [1.9, 2.2]}, line=.15, colour='white',
                 how='seen on the laser picture; the words by likeness with the letters of AC 150/5340-1M at the four cleanest places ("10" best of nine numbers at 4 of 4, "MPH" 0.81, "YIELD" 0.82, "STOP" 0.35); at the worn places the pair of blocks has the same size and distance (words there inf)',
@@ -86,7 +86,7 @@ MEASURED = {
         dict(id='ss05', x=-170.54, z=-334.0, w=6.2, d=4.6, read=209.9, kind='direction', text='\u2190A\u2192', h=3.7, text_src='obs'), dict(id='ss06', x=2.98, z=-229.0, w=6.8, d=5.0, read=209.9, kind='direction', text='\u2190A\u2192', h=2.75, text_src='obs'),
         dict(id='ss07', x=492.93, z=150.28, w=2.9, d=4.1, read=151.9, kind='direction', text=None, text_src='unknown', note='yellow field with several small dark characters that nobody can read at 0.2 m; report D took it for a black sign')],
     'boundary': dict(how='rows of dashes 1.8 m apart found by their rhythm on the laser picture; side = where the dashes lie seen along the line, 1 right, -1 left; straight = line laid anew where report D had followed the row of text beside it',
-        side=dict(NM02=-1, NM03=-1, NM04=-1, NM05=-1, NM06=-1, NM07=1, NM08=1, NM09=1, NM10=-1, NM12=-1), shift=dict(NM12=.1), straight={"NM02": [[-286.36, 60.98], [-216.89, 100.86]], "NM03": [[-385.62, 4.29], [-374.84, 10.66]], "NM04": [[-150.96, 135.42], [-131.27, 134.26]], "NM05": [[472.72, 451.27], [513.14, 474.31]], "NM06": [[545.69, 503.73], [559.74, 511.85]]}),
+        side=dict(NM02=-1, NM03=-1, NM04=-1, NM05=-1, NM06=-1, NM07=1, NM08=1, NM09=1, NM10=-1, NM12=-1), shift=dict(NM12=.1), straight={"NM02": [[-286.36, 60.98], [-216.89, 100.86]], "NM03": [[-385.62, 4.29], [-374.84, 10.66]], "NM04": [[-149.95, 135.88], [-146.24, 136.05], [-144.54, 136.11], [-142.53, 136.22], [-140.9, 136.18], [-139.0, 135.89], [-137.1, 135.59], [-135.38, 135.2], [-131.95, 134.46]], "NM09": [[430.39, 23.89], [435.44, 27.12], [437.09, 28.29], [438.67, 29.55], [440.14, 30.92], [442.94, 33.81], [444.22, 35.37], [444.77, 36.23], [446.71, 39.73], [450.76, 46.64], [454.04, 52.83], [475.97, 95.52], [480.45, 104.46], [493.27, 129.36], [496.17, 134.61], [496.64, 135.51], [498.12, 139.22], [500.59, 143.55], [502.92, 147.98], [504.26, 150.67], [505.94, 154.29], [506.94, 155.98], [507.55, 156.74], [509.58, 158.93], [511.69, 161.04], [513.19, 162.35], [516.3, 164.84], [517.93, 165.96], [521.34, 168.05], [534.34, 175.52], [542.1, 180.09], [629.68, 230.39], [638.4, 235.28], [683.47, 261.16]], "NM05": [[472.72, 451.27], [513.14, 474.31]], "NM06": [[545.69, 503.73], [559.74, 511.85]]}),
     'ramp_edges': dict(how='the two long sides of the Green Ramp are lane edge lines, not boundaries: solid, and dashed (0.95 m in 1.83 m) where taxi lines enter; [from, to] in metres along the line', NM01=[[9.0, 29.6], [40.0, 57.0], [67.0, 86.0], [96.4, 115.6]], NM11=[[0, 18.0], [29.4, 47.6], [61.0, 69.6], [92.4, 108.0], [120.4, 138.5]]),
     'vor_check_point': dict(x=593.08, z=241.97, arrow_heading=205.0, d=3.05, note='arrow points to the VOR OSI (bearing 205.6 deg)'),
     'compass_rose': dict(x=614.09, z=541.1, turn_deg=15.0, ring=[6.25, 7.7], long_points=11.4, short_points=9.0, hub=3.0, n_at=13.9, note='its N points 15 deg east of true north: magnetic north when it was painted'),
@@ -97,7 +97,7 @@ MEASURED = {
         drop=['w58169877', 'AP085'] + [f'AP{i}' for i in range(112, 125)] + ['AP133', 'AP134', 'AP135', 'AP136', 'AP137', 'AP138'],
         taxi=[['TA1', [[202, 104], [202, 126]]], ['TA2', [[202, 125], [202.7, 128.2], [203.8, 130.9], [205.7, 134.1], [207.9, 136.8], [210.9, 139.5], [215, 141.8], [219.5, 143.8], [225.5, 145.3]]], ['TA3', [[202, 125], [201.4, 128.2], [200.3, 130.9], [198.5, 133.9], [196.4, 136.4], [193.9, 138.6], [190.5, 140.7], [186.5, 143]]],
               ['TA4', [[-455.6, -458], [-451.7, -458.3], [-449.4, -457.4], [-446, -455.5]]],
-              ['TA5', [[-431, -470], [-427.9, -468.1], [-417.1, -461.4], [-398.6, -450], [-384.3, -442.1], [-368.6, -433.6], [-353.6, -425.3], [-349.3, -418.6], [-341.4, -406.4], [-333.6, -394.3], [-325.7, -385]]]],
+              ['TA5', [[-434.0, -472.2], [-426.09, -467.37], [-422.61, -465.4], [-403.65, -454.23], [-398.56, -451.07], [-388.14, -445.19], [-374.29, -437.19], [-355.15, -426.28], [-353.51, -425.05], [-352.13, -423.5], [-348.61, -418.62], [-344.06, -412.03], [-340.72, -407.04], [-335.49, -398.52], [-333.53, -395.04], [-331.4, -391.66], [-330.26, -390.01], [-329.03, -388.43], [-326.46, -385.37], [-325.26, -383.82], [-323.01, -380.52], [-320.87, -377.14], [-319.6, -373.6]]]],
         apron=[['AN9', 'white border at the end of the planted strip (naip)', 'white', .3, [[-398.6, -216.4], [-390.5, -216.3], [-388.2, -216.9], [-386.6, -218.2]]], ['AX1', 'other yellow line', 'yellow', .15, [[-294, -275.4], [-291.5, -276.5], [-289.5, -279], [-288.3, -282], [-288, -297]]],
                ['AX2', 'hangar bay mark', 'yellow', .15, [[-48.5, -335.2], [-42.4, -335.2]]], ['AX3', 'hangar bay mark', 'yellow', .15, [[-48.5, -318.2], [-42.4, -318.2]]], ['AX4', 'hangar bay mark', 'yellow', .15, [[-48.5, -301.0], [-42.4, -301.0]]],
                ['AX5', 'square on the apron', 'yellow', .2, [[322.6, -213.3], [328.8, -213.3], [328.8, -207.3], [322.6, -207.3], [322.6, -213.3]]], ['AX6', 'square on the apron', 'yellow', .2, [[343.3, -213.3], [349.4, -213.3], [349.4, -207.3], [343.3, -207.3], [343.3, -213.3]]],
@@ -114,11 +114,22 @@ MEASURED = {
                ['AP133', 'stand and guide lines, NE pad 2 (laid 2020-2022)', 'yellow', .3, [[82, -399.3], [90, -393.9], [97.1, -389.3], [104.3, -384.6], [111.4, -379.6], [118.6, -374.6], [125.7, -369.4], [132.9, -364.6], [140, -359.6], [150, -355.7], [158.5, -350]]], ['AP134', 'stand and guide lines, NE pad 2 (laid 2020-2022)', 'yellow', .3, [[82, -402.9], [90, -397.9], [100.7, -392.1], [107.9, -387.1], [115, -382.1], [125.7, -375], [132.9, -370], [140, -365], [147.1, -360.4]]],
                ['AP135', 'stand and guide lines, NE pad 2 (laid 2020-2022)', 'yellow', .2, [[94.6, -385.4], [86.8, -372.3]]], ['AP136', 'stand and guide lines, NE pad 2 (laid 2020-2022)', 'yellow', .2, [[108.2, -376.4], [100.7, -364.3]]], ['AP137', 'stand and guide lines, NE pad 2 (laid 2020-2022)', 'yellow', .2, [[121.8, -367.5], [113.9, -355]]], ['AP138', 'stand and guide lines, NE pad 2 (laid 2020-2022)', 'yellow', .2, [[135.7, -358.9], [127.9, -346.8]]],
                ['AN4', 'bar across the end of NE pad 2 (naip)', 'yellow', .5, [[142.9, -354], [147.1, -360.7]]], ['AN5', 'stand lines, NE pad 2 (laid 2020-2022)', 'white', .15, [[107.1, -363.2], [110.7, -369.0]]], ['AN6', 'stand lines, NE pad 2 (laid 2020-2022)', 'white', .15, [[134.4, -346.2], [138.4, -351.5]]], ['AN7', 'stand lines, NE pad 2 (laid 2020-2022)', 'white', .15, [[100.8, -376.0], [97.9, -371.0]]], ['AN8', 'stand lines, NE pad 2 (laid 2020-2022)', 'white', .15, [[127.8, -357.8], [124.4, -353.6]]]],
-        tees=[[-373.1, -395.0], [-379.7, -384.8]], cover=[-334.3, -379.4]),
+        tees=[[-373.1, -395.0, 'west apron, row G', 330, 'obs'], [-379.7, -384.8, 'west apron, row G', 330, 'obs'], [-452.9, -448.9, 'west apron, new ends of rows A, C, E', 330, 'obs'], [-426.3, -433.6, 'west apron, new ends of rows A, C, E', 330, 'obs'], [-399.9, -418.5, 'west apron, new ends of rows A, C, E', 330, 'obs'],
+            [-441.2, -449.1, 'west apron, new ends of rows B, D, F', 150, 'inf'], [-414.9, -433.9, 'west apron, new ends of rows B, D, F', 150, 'inf'], [-388.1, -418.8, 'west apron, new ends of rows B, D, F', 150, 'inf']], cover=[-334.3, -379.4]),          # inf: an aircraft stood there in 2022 and 2024, in line with the row
     'blacked_out': dict(how='old edge and centre lines painted over in black: the darkest lines of the laser picture; field axes (s, t)', w=.45, lines=[
-        [[733.4, 122], [733.4, 164.5]], [[711, 145.5], [717, 146.5], [724, 149.8], [729, 156.5], [732.5, 163.5]], [[757, 145.5], [750, 146.5], [743, 149.8], [738, 155], [734.5, 162.5]], [[711.5, 151.7], [717, 152.5], [721.5, 155], [725, 160], [727, 166], [727.4, 170]], [[760, 151.7], [752, 152.8], [746, 156], [742, 160.5], [740, 164], [739.3, 170]],
-        [[-95, 175.8], [-85, 176], [-77, 178.2], [-70, 180.5], [-63, 184], [-57, 188], [-51, 192.5], [-46, 198], [-43, 202.5]], [[-95, 182.7], [-89, 183.3], [-80, 184.7], [-72, 187.5], [-65, 191.2], [-59, 195.5], [-53, 202]], [[-58.8, 160], [-58.7, 170], [-57.8, 178], [-55.8, 184.8]], [[-51, 167], [-49, 177], [-47.5, 181.5]],
-        [[361.4, -187.1], [395, -187.3], [407, -185.8], [418, -180.4]], [[366.3, -194.3], [388, -194.3], [401.6, -192.7]], [[337.7, -162.0], [338.9, -163.2], [340.9, -163.9]], [[348.1, -164.3], [353.1, -164.3]], [[360.3, -164.3], [365.3, -164.3]], [[372.4, -164.3], [377.4, -164.3]], [[384.7, -164.1], [386.4, -163.4], [387.6, -162.1]], [[335.6, -156.3], [335.6, -150.4]], [[335.6, -143.5], [335.6, -139]], [[387.7, -156], [387.7, -153]]]),
+        [[733.43, 122.4], [733.52, 124.4], [733.47, 135.4], [733.41, 139.4], [733.4, 148.4], [733.44, 153.4], [733.38, 159.4], [733.4, 164.4]],
+        [[710.9, 145.5], [713.92, 145.55], [715.89, 145.96], [718.81, 146.77], [721.61, 147.96], [724.18, 149.54], [725.86, 150.71], [726.98, 152.43], [727.57, 153.24], [730.63, 158.39], [732.7, 162.95], [733.06, 163.88]],
+        [[757.4, 145.51], [754.4, 145.57], [753.4, 145.65], [751.42, 145.88], [750.45, 146.16], [748.56, 146.77], [745.82, 147.91], [744.06, 148.82], [742.43, 149.96], [740.91, 151.23], [740.21, 151.92], [739.63, 152.71], [738.27, 154.17], [737.72, 155.01], [736.78, 156.77], [735.91, 158.57], [734.87, 161.38], [734.26, 163.29]],
+        [[711.3, 151.67], [714.29, 151.74], [716.26, 152.11], [717.24, 152.39], [719.82, 153.95], [721.44, 155.12], [722.12, 155.84], [723.35, 157.4], [724.36, 159.1], [724.81, 159.96], [725.62, 161.77], [725.97, 162.69], [726.52, 164.61], [727.19, 167.53], [727.43, 169.52]],
+        [[759.5, 151.63], [756.49, 151.77], [753.47, 152], [752.47, 152.21], [750.51, 152.77], [749.55, 153.15], [747.71, 154.05], [746.83, 154.62], [745.19, 155.85], [744.46, 156.59], [743.86, 157.42], [743.4, 158.38], [742.9, 159.26], [741.72, 160.87], [741.07, 161.67], [740.61, 162.58], [739.92, 164.48], [739.43, 166.45], [739.28, 167.46], [739.2, 169.48]],
+        [[-87.28, 176.27], [-82.31, 176.89], [-81.33, 177.1], [-79.4, 177.63], [-76.43, 178.15], [-69.78, 180.38], [-65.2, 182.41], [-64.29, 182.84], [-62.54, 183.8], [-60.8, 184.79], [-56.68, 187.64], [-54.44, 189.68], [-52.09, 191.43], [-50.04, 193.58], [-48.77, 195.13], [-46.15, 198.15], [-43.64, 201.27]],
+        [[-98.01, 182.52], [-91.02, 182.68], [-89.03, 182.83], [-86.06, 183.26], [-78.2, 184.81], [-76.28, 185.4], [-71.54, 187.01], [-67.92, 188.75], [-66.13, 189.65], [-63.5, 191.11], [-61.81, 192.21], [-60.26, 193.49], [-58.05, 195.53], [-53.89, 199.86], [-52.57, 201.37], [-50.66, 203.69]],
+        [[-58.66, 160.7], [-58.85, 164.7], [-58.85, 165.7], [-58.72, 167.7], [-58.67, 169.7], [-58.72, 172.7], [-58.67, 173.7], [-57.84, 178.63], [-57.03, 181.52], [-56.69, 182.47], [-55.91, 184.31]],
+        [[-51.7, 167.7], [-51.59, 168.7], [-51.57, 169.72], [-51.46, 170.72], [-50.94, 172.67], [-50.06, 175.56], [-47.56, 181.05], [-46.61, 182.82]],
+        [[361.1, -186.92], [370.1, -186.97], [375.1, -186.92], [398.1, -186.93], [402.1, -186.77], [405.11, -186.54], [406.13, -186.39], [408.11, -186.01], [410.06, -185.56], [411.01, -185.26], [411.97, -184.87], [412.9, -184.42], [414.77, -183.71], [415.74, -183.39], [417.59, -182.57], [418.42, -182], [419.19, -181.31], [420.02, -180.74]],
+        [[366.75, -194.1], [385.75, -194.07], [388.74, -194.01], [391.7, -193.75], [392.71, -193.71], [393.73, -193.75], [394.73, -193.69], [396.71, -193.36]],
+        [[337.12, -162.37], [337.94, -163.02], [338.77, -163.61], [340.75, -164.24]], [[348, -164.31], [352.75, -164.31]], [[360.3, -164.3], [365.2, -164.3]], [[372.4, -164.27], [377.4, -164.27]],
+        [[384.24, -164.23], [386.1, -163.38], [387.58, -161.98]], [[335.9, -156], [335.91, -151]], [[335.87, -143.6], [335.87, -139]], [[388.11, -155.5], [388.1, -152.8]],]),
     'moved_marks': dict(how='best place of the drawn mark on the laser picture', covers={1: [-75.69, -448.05], 3: [81.06, -372.6], 4: [97.4, -361.72]}, south_pads=[.15, .25]),
     'disc_z': dict(x=-582.34, z=-131.98, d=8.7, ring=9.6, inner_circle_d=2.8),
 }
@@ -148,7 +159,7 @@ PADS = {
     'AP120': [(220.45, -405.03), (222.45, -406.53), (224.65, -407.43), (226.55, -407.83)], 'AP121': [(228.85, -405.93), (232.85, -403.53), (237.15, -400.73)],
     'AP122': [(239.65, -399.03), (243.35, -396.63), (247.05, -394.13)], 'AP123': [(250.15, -392.43), (254.05, -389.93), (257.45, -387.53)],
     'AP125': [(217.95, -400.33), (217.55, -401.43), (220.05, -404.63), (223.55, -403.03), (225.35, -405.13), (226.55, -407.83)], 'AP126': [(257.25, -384.33), (259.95, -385.93)],
-    'AN9': [(256.45, -374.93), (258.15, -375.03), (260.35, -378.43)], 'AP127': [(228.85, -405.93), (226.55, -401.53), (229.45, -398.33), (233.55, -396.33), (235.65, -398.93), (237.15, -400.73)],
+    'AN15': [(256.45, -374.93), (258.15, -375.03), (260.35, -378.43)], 'AP127': [(228.85, -405.93), (226.55, -401.53), (229.45, -398.33), (233.55, -396.33), (235.65, -398.93), (237.15, -400.73)],
     'AP128': [(229.45, -398.33), (227.45, -394.63)], 'AP129': [(239.65, -399.03), (236.55, -394.73), (239.25, -391.63), (243.55, -389.73), (245.65, -392.23), (247.05, -394.13)],
     'AP130': [(239.25, -391.63), (237.45, -388.13)], 'AP131': [(249.65, -392.63), (246.85, -388.33), (249.65, -385.03), (253.55, -383.03), (255.65, -385.63), (257.25, -387.53)],
     'AP132': [(249.65, -385.03), (247.65, -381.53)], 'AP137': [(114.25, -355.13), (122.15, -367.53)], 'AP138': [(128.05, -346.53), (135.75, -358.83)],
@@ -165,9 +176,61 @@ Y_TIPS = {'w204801039': ((-123.1, -117.4), 1.6, False), 'w204801040': ((-322.0, 
           'w204801019': ((-123.2, -163.3), 2.2, True), 'w204801021': ((210.25, -163.1), 2.6, True), 'w204801030': ((-115.6, -193.8), 7.0, True), 'w1366756202': ((733.45, -57.4), 3.2, True)}
 Y_LEGS = {'w204801030': ([(-112.8, -186.2), (-113.9, -188.4), (-114.8, -190.7), (-115.3, -192.2)], [(-116.1, -191.9), (-116.7, -189.7), (-117.7, -187.4)])}
 CROSS_A = [(-123.1, -164.5), (-122.5, -168), (-121.5, -172), (-120.5, -175.5), (-119, -179.5), (-117.75, -183), (-117, -185.4), (-116.5, -189), (-116.1, -191.6), (-115.6, -193.9)]          # the way across A at the Green Ramp, white between black borders
-PADS_GONE = ('AP082', 'AP139', 'AP140', 'AP141')          # AP082: the edge of the yellow field; the others: second tracings of AN5, AN8, AN6
+PADS_GONE = ('AP035', 'AP082', 'AP139', 'AP140', 'AP141')          # AP035: the edge of a patch, AP082: the edge of the yellow field; the others: second tracings of AN5, AN8, AN6
+# The aprons looked at once more tile by tile (14 pixels a metre, laser picture beside the drawn lines, NAIP 2024 where it is newer); field axes
+GONE = {'d_apron': ('AP055 AP124 AP014 AP016 AP017 AP018 AP019 AP020 AP026 AP028 AP029 AP030 AP031 AP052 AP057 AP058 AP067 AP069 AP071 AP074 AP075 AP078 AP081 AP083 AP087 AP088 AP089 AP096 AP099').split(),       # stalls traced by hand (drawn anew below), edges of patches, of a planter, of the yellow fields, second tracings
+        'd_edge': ('EL011', 'EL010_1', 'EL014', 'EL029', 'EL159')}                                              # a joint of the paving blocks, a stray end, the edge of a patch, the wall round the planted island
+ANEW = {'AP015': [(-224.4, -346.3), (-224.6, -344.6), (-225.0, -342.6), (-225.3, -339.9)], 'w204801033': [(-338.2, -175.6), (-303, -175.6)], 
+        'w490634609': [(-390.3, -592.9), (-520.2, -367.8), (-577.1, -269.2), (-578.1, -267.4), (-578.5, -266.5), (-579, -265.1), (-579.8, -263.3), (-581.2, -260.7), (-582.2, -258.4), (-582.9, -256.5), (-583.4, -255.1), (-583.9, -253.2), (-585.3, -247.3), (-585.5, -246.3), (-585.6, -244.4), (-585.6, -199.3)]}
+KEEP = {'w204798825': lambda a, b: b > -393.6 and not (a > 198 and b < -355), 'AP098': lambda a, b: b < -455.2, 'AP092': lambda a, b: a > 320 and b > -228.5, 'AP095': lambda a, b: 321 < a < 412, 'w204802920': lambda a, b: a > -303.5, 'w1366756210': lambda a, b: b > 160, 'EL151': lambda a, b: not -314.5 < b < -285,
+        'w58170416': lambda a, b: not -641 < a < -619, 'EL049': lambda a, b: b < 118.5, 'EL047': lambda a, b: not (a < -800 and b < 147.6)}
+ENDS = {'w204798825': [(196.3, -394.4), (197.71, -395.76), (199.34, -396.7), (201.22, -397.34), (203.19, -397.64), (205.16, -397.83), (209.12, -397.28), (212.86, -395.87), (214.67, -394.98), (218.19, -393.06), (226.44, -387.4), (234.82, -381.96), (238.22, -379.93), (241.52, -377.61), (248, -372.9), (254.4, -368.3)],
+        'TA3': [(183.2, 144.4), (179.5, 145.15), (176, 145.35)], 'EL049': [(-831.6, 125), (-834.8, 130), (-838, 135), (-840, 138.1)], 'EL047': [(-843.1, 143.2), (-841.3, 140.1), (-840, 138.1)], 'w1366756210': [(336.6, 154.9), (335.2, 152.6), (333.9, 151.0), (333.3, 150.4)], 'AP108': [(-451.9, -460.3), (-453.3, -461.8)]}      # added at the end that lies nearer
+GUTTER = [[(-269.4, -394.2), (-187.1, -537.2), (-186, -540.6)], [(-184.2, -501.3), (-103.9, -454.8)]]          # concrete gutters in the lanes between the FBO hangars: bright band 1.2 to 1.5 m wide, measured on the laser picture
+W_ = lambda a, b: (a * C - b * S, a * S + b * C)
+PALE = 'pale line along the border of the lane (worn edge line or joint, not decided)'
+MORE = [  # id, kind, colour, width, obs or inf, points
+    *[(f'ST{i:02d}', 'car stall', 'white', .12, 'obs', [(a, -351.9), (a, -346.5)]) for i, a in enumerate((-227.2, -224.4, -214.9, -212.2, -209.4, -162.7, -149.3, -146.4, -143.6, -140.8, -138.0, -135.1, -132.3))],
+    *[(f'SU{i:02d}', 'car stall', 'white', .12, 'obs', [(a, -351.9), (a, -346.85), (a + .72, -346.85), (a + .72, -351.9)]) for i, a in enumerate((-159.9, -156.3, -152.8))],
+    ('ST13', 'car stall', 'white', .12, 'obs', [(-342.45, -307.1), (-342.45, -301.6)]),
+    ('SX0', 'hatched field at the foot of the stairs', 'yellow', .2, 'obs', [(-221.65, -352), (-221.65, -346.4), (-217.7, -346.4), (-217.7, -352)]),
+    *[(f'SX{i + 1}', 'hatched field at the foot of the stairs', 'yellow', .2, 'obs', p) for i, p in enumerate(([(-221.5, -347.9), (-220.2, -346.5)], [(-221.5, -349.3), (-218.9, -346.5)], [(-221.2, -350.4), (-217.8, -346.8)], [(-219.7, -350.3), (-217.8, -348.3)], [(-218.6, -350.7), (-217.8, -349.9)]))],
+    ('SX6', 'stop mark of a stand', 'yellow', .35, 'obs', [(-220.4, -345.8), (-219, -345.8)]),
+    *[(f'SM{i:02d}', 'stop mark of a stand', 'yellow', .35, 'obs', [(a - .62, b), (a + .62, b)]) for i, (a, b) in enumerate(((-251.1, -312.3), (-220.2, -312.2), (-205, -312.2), (-189.7, -312.2), (-174.5, -312.2), (-159.3, -312.2), (-144.1, -312.2), (-271.9, -339.9), (-241.4, -339.85), (-179.7, -340.1), (-195.5, -339.7)))],
+    ('AX19', 'taxi-through stand, Green Ramp north', 'yellow', .15, 'obs', [(-195.5, -344), (-195.5, -339.7)]),
+    ('AX11', 'lead-in to a hangar door', 'yellow', .15, 'obs', [(-109.9, -459.2), (-108.35, -459.35), (-106.85, -459.97), (-105.45, -461.08), (-104.25, -462.7), (-103.2, -464.6), (-102.2, -466.55)]),
+    ('AX12', 'old line', 'yellow', .15, 'obs', [(-438, -450.5), (-424.5, -443.2)]),
+    ('AX13', 'bar across the lane', 'pale', .45, 'obs', [(359.95, -207.43), (362.75, -211.53)]),
+    ('AX14', PALE, 'pale yellow', .15, 'inf', [(162, -344.5), (161.8, -336), (162.1, -328)]), ('AX15', PALE, 'pale yellow', .15, 'inf', [(163.85, -310.6), (163.75, -302), (163.75, -290), (163.65, -262)]),
+    ('AX17', 'lane end curve, Green Ramp', 'yellow', .15, 'obs', [(-306.2, -244.7), (-303.65, -245.5), (-301.35, -246.05), (-299, -246.45)]), ('AX18', 'lane end curve, Green Ramp', 'yellow', .15, 'obs', [(-302.3, -216.4), (-300, -216.8), (-297.5, -217.15)]),
+    ('BX0', 'side of the box with a cross', 'pale', .15, 'obs', [(-340.4, -435.4), (-347.9, -422.5)]),
+    ('BX1', 'box with a cross (laser 2019, hardly seen in 2024)', 'white', .15, 'obs', [(-347.9, -422.5), (-353.1, -425.6), (-346.1, -438.4)]), ('BX2', 'box with a cross (laser 2019, hardly seen in 2024)', 'white', .12, 'obs', [(-340.5, -434.9), (-352.7, -426)]),
+    ('BX3', 'box with a cross (laser 2019, hardly seen in 2024)', 'white', .12, 'obs', [(-346.2, -437.7), (-347.7, -422.8)]),
+    ('WL1', 'border line of the hangar lane', 'white', .15, 'obs', [(518.3, -219.4), (506.3, -219.4), (503.1, -214.4), (503.0, -146.3), (497.2, -137.0)]),
+    *[(f'HD{i:02d}', 'short lines at a hangar wall', 'white', .12, 'obs', [(a, t), (b, t)]) for i, (a, b, t) in enumerate(((122.1, 124.7, -288.7), (122.3, 124.7, -287.3), (122.1, 124.7, -285.9), (120.8, 125.2, -250.2), (120.9, 125.2, -248.9), (120.6, 125.2, -247.5),
+        (533.2, 536.9, -159.8), (533.2, 537.0, -158.45), (533.6, 536.7, -157.0), (670.4, 676.2, -136.3), (670.6, 676.2, -134.9), (670.4, 676.2, -133.4), (613.4, 618.1, -179.6)))],
+]
+# West apron: NAIP 2022 and 2024 show its old taxi lines painted over in black (the laser of 2019 still sees them yellow); what stays yellow is split off
+def west_apron(f, st, W):
+    black = []
+    for k, i, yellow in (('d_taxi', 'w58169733', lambda a, b: a > -321 and b > -373.6), ('d_taxi', 'w1366756194', lambda a, b: b > -401), ('d_apron', 'AP072', lambda a, b: b > -403.8)):
+        t = [t for t in f[k] if t['id'] == i][0]; q = [st(*p) for p in t['pts']]; y = [yellow(*p) for p in q]; n = y.index(True) if not y[0] else y.index(False); a, b = q[:n + (1 if not y[0] else 0)], q[n - (1 if y[0] else 0):]
+        if y[0]: a, b = b, a
+        t['pts'] = [W(*p) for p in b]
+        if i != 'w1366756194': black.append((i + 'k', [W(*p) for p in a]))          # that end stands on the map alone
+    for k in ('d_taxi', 'd_apron'):
+        for t in f[k]:
+            if t['id'] in ('w204801048', 'TA4', 'AP108', 'AP109', 'AP110', 'AX12'): black.append((t['id'] + 'k', t['pts']))
+        f[k] = [t for t in f[k] if t['id'] not in ('w204801048', 'w289829585', 'w289829586', 'TA4', 'AP108', 'AP109', 'AP110', 'AX12')]
+    over = {'AP109k': -435.3, 'AP110k': -420.0}                                       # traced past the line they start from
+    f['w3_west_black'] = [dict(id=i, pts=[q for q in p if st(*q)[1] > over.get(i, -1e9) and (i != 'w58169733k' or st(*q)[0] < -325)]) for i, p in black]
+TAXI2 = {'TA6': [(-467.2, -469.6), (-464.5, -470.4), (-461.6, -471.85), (-460.2, -473.35), (-458.4, -477.4), (-453.2, -486.5), (-450.4, -491.3)]}          # a second line beside the centre line, from the west hangars
 def jl(p): return json.load(open(p))
 def rnd2(v): return round(v, 2)
+def dense(pts, step=.25):          # a straight line has two points only: a cut by points would throw the whole piece away
+    out = [pts[0]]
+    for a, b in zip(pts, pts[1:]): n = max(1, math.ceil(math.dist(a, b) / step)); out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(1, n + 1)]
+    return out
 def plain(o):          # src and *_src hold obs, inf or null and nothing else; the words of the report that say how go beside them as <key>_how
     if isinstance(o, list): [plain(v) for v in o]
     if isinstance(o, dict):
@@ -222,7 +285,7 @@ def take():
         for new, old, ds, dt in A['copies']: q = [t for t in f['d_apron'] if t['id'] == old][0]; o = W(ds, dt); f['d_apron'].append(dict(q, id=new, pts=[[rnd2(x + o[0]), rnd2(z + o[1])] for x, z in q['pts']]))
         for i, pts in A['taxi']: f['d_taxi'].append(dict(id=i, pts=[W(*p) for p in pts], src='obs', status='open', share=1.0))
         drop = set(A['drop']); f['d_apron'] = [t for t in f['d_apron'] if t['id'] not in drop] + [dict(id=i, kind=k, colour=c, w=w, pts=[W(*p) for p in pts], src='obs', dashed=False) for i, k, c, w, pts in A['apron']]; f['d_taxi'] = [t for t in f['d_taxi'] if t['id'] not in drop]
-        for s_, t_ in A['tees']: p = W(s_, t_); f['d_tees'].append(dict(id=f'W3_{s_}', x=p[0], z=p[1], hdg=329.86, row='West tie-down apron, east row (naip 2024)', fam='west'))
+        for s_, t_, row_, h_, o_ in A['tees']: p = W(s_, t_); f['d_tees'].append(dict(id=f'W3_{s_}', x=p[0], z=p[1], hdg=h_, row=row_, fam='west', src=o_))
         p = W(*A['cover']); f['d_other']['circled_covers']['at'].append(dict(x=p[0], z=p[1]))
         if E: f['d_edge'] = [t for t in f['d_edge'] if t['style'] != 'solid'] + [dict(id=t['id'], pts=r2(t['pts']), style='solid', src='obs') for t in E]
         V = MEASURED['moved_marks']
@@ -232,13 +295,29 @@ def take():
             if t['id'] in LEADS: t['pts'] = [W(*p) for p in LEADS[t['id']]]; t['src'] = 'obs'
             if t['id'] == 'LL28': t['pts'].append(W(-43.2, -99.9))                             # faint, but it runs on as far as its neighbour across the centre line
         for i, (cond, new) in V_LINES.items():                                          # stretches where the report's line leaves the paint
-            t = [t for t in f['d_taxi'] if t['id'] == i][0]; q = [p for p in t['pts'] if cond(*st(*p))]
+            t = [t for t in f['d_taxi'] if t['id'] == i][0]; q = [[rnd2(v) for v in p] for p in dense(t['pts']) if cond(*st(*p))]
             if new: a0, a1 = new[0][0], new[1][0]; k = next(j for j in range(1, len(q)) if st(*q[j - 1])[0] < a0 and st(*q[j])[0] > a1 and abs(st(*q[j])[1] - new[0][1]) < 1); q = q[:k] + [W(*p) for p in new] + q[k:]
             t['pts'] = q
         f['d_apron'] = [t for t in f['d_apron'] if t['id'] not in PADS_GONE]; box = [t for t in f['d_apron'] if t['id'] == 'AP142'][0]
         for i, pts in PADS.items():
             t = [t for t in f['d_apron'] + f['d_roads'] if t['id'] == i] or [dict(box, id=i)]; t[0]['pts'] = [W(*p) for p in pts]
             if t[0]['id'] not in {t['id'] for t in f['d_apron'] + f['d_roads']}: f['d_apron'].append(t[0])
+        f['d_edge'] = [t for t in f['d_edge'] if t['id'] not in ('EL011', 'EL010_1')]; t = [t for t in f['d_edge'] if t['id'] == 'EL010'][0]; t['pts'] = [p for p in t['pts'] if st(*p)[0] > 752]       # a joint of the paving blocks; the end that bent away from the paint
+        for t in f['d_roads']:                                      # the ends of three roads, on the laser picture
+            e = {'RD12': (-494.6, -388.9), 'RD13': (-496.3, -386.0), 'RD14': (497.2, -138.3), 'RD15': (496.0, -135.3)}.get(t['id'])
+            if e: q = [st(*p) for p in t['pts']]; t['pts'] = [W(*e)] + t['pts'] if math.dist(q[0], e) < math.dist(q[-1], e) else t['pts'] + [W(*e)]
+        for k, ids in GONE.items(): f[k] = [t for t in f[k] if t['id'] not in ids]
+        for t in f['d_taxi'] + f['d_apron'] + f['d_edge']:
+            q = [st(*p) for p in t['pts']]; i = t['id']
+            if i in ANEW: q = ANEW[i]
+            if i in KEEP:
+                cut_ = KEEP[i]; q = dense(q); new = {'EL151': [(186.6, -314.4), (186.55, -285.2)], 'w58170416': [(-641, -98.8), (-619, -98.8)]}.get(i, []); k0 = next((k for k, p in enumerate(q) if not cut_(*p)), 0) if new else 0
+                if new and math.dist(q[max(0, k0 - 1)], new[0]) > math.dist(q[max(0, k0 - 1)], new[-1]): new = new[::-1]
+                q = [p for p in q[:k0] if cut_(*p)] + new + [p for p in q[k0:] if cut_(*p)] if new else [p for p in q if cut_(*p)]
+            if i in ENDS: e = ENDS[i]; q = q + e if math.dist(q[-1], e[0]) < math.dist(q[0], e[0]) else e[::-1] + q
+            if i in ANEW or i in KEEP or i in ENDS: t['pts'] = [W(*p) for p in q]
+        f['d_apron'] += [dict(id=i, kind=k, colour=c, w=w, pts=[W(*p) for p in q], src=o, dashed=False) for i, k, c, w, o, q in MORE]; f['d_taxi'] += [dict(id=i, pts=[W(*p) for p in q], src='obs', status='open', share=1.0) for i, q in TAXI2.items()]
+        west_apron(f, st, W)
         # the map rounds the tip of every Y; the paint runs up both legs and ends there: cut at the tip, both legs led to it
         for i, (tip, r, end) in Y_TIPS.items():
             t = [t for t in f['d_taxi'] if t['id'] == i][0]; near = [k for k, p in enumerate(t['pts']) if math.dist(st(*p), tip) < r]; e = [W(*tip)] if end else []; legs = [t['pts'][:near[0]], t['pts'][near[-1] + 1:]]
@@ -349,7 +428,10 @@ def main():
         if out: G.append(dict(kind=kind, profile=prof, colour=colour, w=w, src=src, **({'why': why} if why else {}), **kw, lines=out))
     allcut = unary_union([rw, barU, discU]); O = lambda L, **q: [(t['id'], t['pts']) for t in L if all(t.get(k) == v for k, v in q.items())]
     old = lambda t: t['id'] != 'TA5' and all(-460 < st(*p)[0] < -345 and -463 < st(*p)[1] < -345 for p in t['pts'])                      # west tie-down apron: a new line was painted in front of the hangar, the photograph of 2024 hardly shows the ones of 2019
-    group('taxi line', 'line', 'yellow', .15, O([t for t in f['d_taxi'] if not old(t)], src='obs'), cut=allcut); group('old taxi line', 'line', 'yellow', .15, O([t for t in f['d_taxi'] if old(t)], src='obs'), cut=allcut)
+    E0 = f['d_other']['enhanced_centreline']; ecU = LineString([[E0['from_']['x'], E0['from_']['z']], [E0['to']['x'], E0['to']['z']]]).buffer(.35, cap_style=2)
+    gut = unary_union([LineString([W_(*p) for p in q]).buffer(.8, cap_style=2) for q in GUTTER]); T0 = [t for t in f['d_taxi'] if not old(t)]
+    group('taxi line', 'line', 'yellow', .15, O(T0, src='obs'), cut=unary_union([allcut, ecU, gut]))
+    group('taxi line', 'line', 'yellow', .15, [(f"{t['id']}g{n}", [list(q) for q in g.coords]) for t in T0 for n, g in enumerate((lambda x: x.geoms if hasattr(x, 'geoms') else [x])(LineString(t['pts']).intersection(gut))) if g.geom_type == 'LineString' and g.length > 3], src='inf', why='a concrete gutter 1.2 to 1.5 m wide lies there, as bright as paint: the map has the line and the lead-ins of twelve hangar doors start from it'); group('old taxi line', 'line', 'yellow', .15, O([t for t in f['d_taxi'] if old(t)], src='obs'), cut=allcut)
     group('lead line', 'line', 'yellow', .15, O(f['d_lead'], src='obs'), cut=barU); group('lead line', 'line', 'yellow', .15, O(f['d_lead'], src='inf'), src='inf', why='circle fitted to the pieces seen between the runway marks', cut=barU)
     ed = f['d_edge']; group('taxiway edge', 'double', 'yellow', .45, O(ed, style='solid'), cut=unary_union([rw.buffer(-.4), barU.buffer(-.2)])); 
     for i, pts in O(ed, style='dashed 4.5 m, gap 7.5 m, black between'):
@@ -372,6 +454,7 @@ def main():
     group('vehicle road', 'zipper', 'white', .6, O(f['d_roads'], src='obs')); group('vehicle road', 'zipper', 'white', .6, O(f['d_roads'], src='inf'), src='inf', why='worn part between two seen ends')
     R = f['w3_measured']['road_marks']; W = lambda a, b: [a * C - b * S, a * S + b * C]
     group('old line painted black', 'line', 'black', f['w3_measured']['blacked_out']['w'], [(f'BO{i:02d}', [W(*p) for p in l]) for i, l in enumerate(f['w3_measured']['blacked_out']['lines'])])
+    group('old line painted black', 'line', 'black', .3, [(t['id'], t['pts']) for t in f['w3_west_black']])
     group('vehicle road, middle line', 'line', 'white', .15, [(f'RM{i:02d}', [W(a, t), W(b, t)]) for i, (a, b, t) in enumerate(R['dashes'])])
     rb = {}
     for i, b in enumerate(R['bars']): p, w = ([W(b[2], b[1]), W(b[3], b[1])], b[4]) if b[0] == 't' else ([W(b[1], b[2]), W(b[3], b[4])], b[5]) if b[0] == 'line' else ([W(b[0], b[1]), W(b[0], b[2])], b[3]); rb.setdefault(w, []).append((f'RS{i:02d}', p))
@@ -403,34 +486,46 @@ def main():
             # sideways only as far as needed: along the line the end may simply be longer
             P = [[p[0] + (m[0] - e[0]) * max(0, 1 - q / 8), p[1] + (m[1] - e[1]) * max(0, 1 - q / 8)] for p, q in zip(P, n + [99] * len(P))]; l[1] = P if k == 0 else P[::-1]
     # single lines that end on another line: the end is laid on the middle of that line, so no corner of it sticks out and no gap is left (they missed it by up to 0.45 m)
-    SL = [(g['colour'], g['w'], l) for g in G if g['profile'] == 'line' and 'dash' not in g for l in g['lines']]; seated, far, how = 0, 0, [0, 0, 0]
+    SL = [(g['colour'], g['w'], l) for g in G if g['profile'] == 'line' and 'dash' not in g and not re.search('stop mark|stop bar|hatched|car stall|short lines|bar across|black', g['kind']) for l in g['lines']]; seated, far, how = 0, 0, [0, 0, 0, 0]
     TR = STRtree([LineString(l[1]) for _, _, l in SL])
     for c, w, l in SL:
         for k in (0, -1):
             e = Point(l[1][k]); best = (9, None, None)
-            for j in TR.query(e.buffer(.45)):
+            for j in TR.query(e.buffer(1.6)):
                 if SL[j][2] is l or SL[j][0] != c: continue
                 o = LineString(SL[j][2][1]); d = o.distance(e)
-                if d > .45: continue
+                if d > 1.6: continue
                 a = LineString(l[1]); b = a.interpolate(min(6, a.length) if k == 0 else max(0, a.length - 6))
-                if o.distance(b) < d + .15 and min(e.distance(Point(q)) for q in (o.coords[0], o.coords[-1])) > .5: continue        # it runs beside that line and does not end on it
+                if o.distance(b) < d + .15 and (d > .45 or min(e.distance(Point(q)) for q in (o.coords[0], o.coords[-1])) > .5): continue        # it runs beside that line and does not end on it
                 if d < best[0]: best = (d, o.interpolate(o.project(e)), o)
             if best[1] is None or best[0] < .012: continue
             L = LineString(l[1]); L = L if k == 0 else LineString(l[1][::-1]); m = best[1].coords[0]; E0, E1 = L.coords[0], L.interpolate(min(.8, L.length)).coords[0]; h = math.dist(E0, E1) or 1; o = best[2]
-            X = L.intersection(o); X = [q for q in (X.geoms if hasattr(X, 'geoms') else [X]) if q.geom_type == 'Point' and 0 < L.project(q) < min(1.2, L.length * .4)] if not X.is_empty else []
+            X = L.intersection(o); X = [q for q in (X.geoms if hasattr(X, 'geoms') else [X]) if q.geom_type == 'Point' and 0 < L.project(q) < min(3.0 if best[0] > .45 else 1.2, L.length * .4)] if not X.is_empty else []
             ray = LineString([E0, (E0[0] + (E0[0] - E1[0]) / h * 2.5, E0[1] + (E0[1] - E1[1]) / h * 2.5)]).intersection(o)
-            if X: P = [list(q) for q in substring(L, L.project(max(X, key=L.project)), L.length).coords]; how[0] += 1                   # it ran a little beyond that line
+            # it swings in beside that line: lead it on, ever flatter, until it lies on it (offset d (1 - x/L)^2, L = 2 d / tan of the angle), as the paint does
+            at = o.project(Point(E0)); g0, g1 = o.interpolate(max(0, at - .3)).coords[0], o.interpolate(min(o.length, at + .3)).coords[0]; gl = math.dist(g0, g1) or 1; ex, ez = (g1[0] - g0[0]) / gl, (g1[1] - g0[1]) / gl; ux, uz = (E0[0] - E1[0]) / h, (E0[1] - E1[1]) / h
+            sg = 1 if ux * ex + uz * ez > 0 else -1; nx, nz = E0[0] - m[0], E0[1] - m[1]; dn = math.hypot(nx, nz) or 1; into = -(ux * nx + uz * nz) / dn; th = math.asin(max(-1, min(1, into))); curve = None
+            if best[0] > .03 and math.radians(3) < th < math.radians(70) and not (l[0] in PADS or l[0].startswith('HL')):
+                LL = min(14, 2 * best[0] / math.tan(th)); room = (o.length - at) if sg > 0 else at; curve = []
+                for x in np.arange(0, LL + .01, max(.25, LL / 12)):
+                    if x > room: break
+                    b = o.interpolate(at + sg * x).coords[0]; q0, q1 = o.interpolate(max(0, at + sg * x - .3)).coords[0], o.interpolate(min(o.length, at + sg * x + .3)).coords[0]; ql = math.dist(q0, q1) or 1; vx, vz = -(q1[1] - q0[1]) / ql, (q1[0] - q0[0]) / ql; side_ = 1 if vx * nx + vz * nz > 0 else -1; r = best[0] * (1 - x / LL) ** 2
+                    curve.append([b[0] + vx * side_ * r, b[1] + vz * side_ * r])
+                if len(curve) < 3 or best[0] * (1 - min(room, LL) / LL) ** 2 > .06 or LineString(curve).intersection(allcut).length > .2: curve = None
+            if best[0] > .45 and not X and not curve: continue
+            if curve: P = curve[::-1] + [list(q) for q in L.coords[1:]]; how[3] += 1
+            elif X: P = [list(q) for q in substring(L, L.project(max(X, key=L.project)), L.length).coords]; how[0] += 1                   # it ran a little beyond that line
             elif not ray.is_empty and o.distance(Point(E0)) > .02 and Point(E0).distance(ray) < 2.5: P = [list(min(ray.geoms if hasattr(ray, 'geoms') else [ray], key=lambda q: q.distance(Point(E0))).coords[0])] + [list(q) for q in L.coords]; how[1] += 1       # it stopped short: straight on until it meets it
             else:
                 T = min(3.0, L.length); n = [q for q in np.arange(0, T, .5)]; P = [L.interpolate(q).coords[0] for q in n] + [L.interpolate(T).coords[0]] + [p for p in L.coords if L.project(Point(p)) > T + .05]; how[2] += 1
                 P = [[p[0] + (m[0] - E0[0]) * max(0, 1 - q / T), p[1] + (m[1] - E0[1]) * max(0, 1 - q / T)] for p, q in zip(P, n + [99] * len(P))]
             l[1] = P if k == 0 else P[::-1]; seated += 1; far = max(far, best[0])
-    print('ends of single lines seated on another line:', seated, 'farthest', round(far, 2), 'cut, led on, led sideways', how)
+    print('ends of single lines seated on another line:', seated, 'farthest', round(far, 2), 'cut, led on, led sideways, swung in', how)
     print('edge lines led together:', joined)
     for g in G: g['lines'] = [[i, cm(thin(p))] for i, p in g['lines']]
     G.sort(key=lambda g: g['kind'] != 'old line painted black')                                 # under everything else
     fam = f['d_tee_families']; fam['ne'] = dict(half_bar_m=2.9, stem_m=4.6, nub_ahead_m=0, line_width_m=.3, src='inf', why='read on the one empty tee of row Q; the others are worn or stood under aircraft'); rows = {}
-    for t in f['d_tees']: rows.setdefault((t['row'], t['fam'], t['hdg']), []).append([rnd(t['x']), rnd(t['z'])])
+    for t in f['d_tees']: rows.setdefault((t['row'], t['fam'], t['hdg'], t.get('src', 'obs')), []).append([rnd(t['x']), rnd(t['z'])])
     hs, od = f['d_heli_other'], f['d_other']; pads = [list(map(rnd, uv(p))) for p in H['pads']]
     M = f['w3_measured']; fn = M['field_name']; vx, vz, va = fn['view']; cv, sv = math.cos(math.radians(va)), math.sin(math.radians(va)); bd = math.radians(-21.0); letters = []
     for ch, p in zip(fn['text'], fn['centres']):
@@ -447,7 +542,7 @@ def main():
     dump('marks.js', 'MARKS', 'Paint on the pavement of Hayward: every line and mark except those of the runways (js/live/markings.js).', dict(
         unit='lines: [id, [x0, z0, dx, dz, ...]] in centimetres; profile = how the paint lies across the line (js/live/markings.js PROFILE); w = width over all; dash = [period, painted part]',
         groups=G, hold_bars=[[b['id'], b['twy'], b['rwy'], b['x'], b['z'], b['dir'], b['u0'], b['u1'], b['dash']] for b in f['w3_hold_bars']], hold_bar_fields='id, taxiway, runway, centre x, z, direction of the bar (deg, x toward z; the runway lies to its right), from, to along it, place of a dash; obs, ' + M['hold_bars_how'],
-        tees=dict(families=fam, rows=[dict(row=r, family=a, hdg=h, src='obs', at=v) for (r, a, h), v in rows.items()]), single=single, runway_figures={k: f['d_runway_figures'][k] for k in ('glyphs', 'from_threshold_ft', 'other')}))
+        tees=dict(families=fam, rows=[dict(row=r, family=a, hdg=h, src=o, at=v) for (r, a, h, o), v in rows.items()]), single=single, runway_figures={k: f['d_runway_figures'][k] for k in ('glyphs', 'from_threshold_ft', 'other')}))
     print('lines', sum(len(g['lines']) for g in G), 'points', sum(len(l[1]) // 2 for g in G for l in g['lines']), 'tees', len(f['d_tees']), 'signs', len(signs), 'runway lights', len(rl), 'taxi lights', len(tx))
 
 

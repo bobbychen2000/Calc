@@ -3344,9 +3344,9 @@ turns on the spot (T-015, T-093).
 
 **Follow and chase** start on a side from which no building hides the aircraft (W-009, `js/live/controls.js` `freeYaw`): the wished direction if it is free, else the nearest one with 12 degrees of free view on both sides. A chase that had to start beside the aircraft goes behind it as soon as nothing stands there.
 
-### 19.1 With the two business jets of the library (2026-12-25)
+### 19.1 With all nine types of the library (2026-12-25)
 
-Now all nine types of the library give their wheels, their size and the point where the tail touches to the engine. The drawn wheelbase of both business jets is 1.3 m shorter than the class rule gave, the track 0.33 and 0.58 m narrower. The strict harness ran at 120 s of lookahead in all seven windows before the last installation and after it,
+Now all nine types of the library give their wheels, their size and the point where the tail touches to the engine. For the last types that came in, the drawn wheelbase is 1.3 m shorter than the class rule gave. The strict harness ran at 120 s of lookahead in all seven windows before the last installation and after it,
 twice: on frozen copies of the app from the middle of round 9 (119 gates), which differ in nothing else that the engine reads, and with the engine of section 20 (121 gates; "before" is the table of 20.3). Both comparisons give the same four changes and no other:
 
 | Gate (limit 0) | heli | pat | night | weekday | weekend | od3s | od3p |

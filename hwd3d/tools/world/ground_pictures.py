@@ -3,7 +3,7 @@
 asphalt_a.webp, asphalt_b.webp   grey, 0.255 m a pixel, west and east half in the HWD grid (s along 10 -> 28, t across): cracks, patches and joints of the pavement = laser
                                  intensity of 2019 over its own local mean; the paint is taken out (it is drawn as geometry), holes under aircraft are filled from around them;
                                  weaker where the asphalt was laid or sealed again since 2019. 128 = no difference, +-127 = +-25 %.
-pavement_tone.webp               colour, 0.7 m a pixel, same rectangle: NAIP 2024 on the pavement without paint, aircraft, vehicles and shadows, smoothed over 0.6 m
+pavement_tone.webp               colour, 0.6 m a pixel, same rectangle: NAIP 2024 on the pavement without paint, aircraft, vehicles and shadows
 naip_in06.webp                   NAIP 2024 at its full 0.6 m around the field; the pavement (drawn from the two pictures above) is filled with the colour of the ground beside it
 naip_out12.webp                  NAIP 2024 at 1.2 m, 3.8 x 3.3 km, the middle left plain
 naip_region8.webp                NAIP image service, 24 x 24 km at 8 m, as fetched by js/world/tex/fetch_region.py
@@ -111,7 +111,7 @@ SEEN = [[(80.6, -313.4), (90, -300.3), (116.6, -314), (109.4, -324.9)], [(200.6,
 LAID = [(195, -440, 275, -370)]   # the pad laid between the two flights (s0, t0, s1, t1)
 
 
-def marks_mask(R, q, W, H, grow=0.9):
+def marks_mask(R, q, W, H, grow=0.75):
     """every painted line of the app (data/signs/marks.js), widened by what a white line spreads in a photograph of 0.6 m a pixel [inf]"""
     t = open(os.path.join(ROOT, 'data', 'signs', 'marks.js')).read(); D = json.JSONDecoder().raw_decode(t[t.index('{'):])[0]; im = Image.new('L', (W * 2, H * 2), 0); d = ImageDraw.Draw(im)
     for g in D['groups']:
@@ -162,13 +162,14 @@ def tone():
     for ring, _ in B: s_, t_ = to_st(*np.asarray(ring).T); d.polygon(list(zip((s_ - R['s0']) / q, (t_ - R['t0']) / q)), fill=255)
     out_b = ndi.binary_dilation(np.asarray(im_b) > 0, iterations=2)
     for c_ in SEEN:
-        k_ = Image.new('L', (W, H), 0); ImageDraw.Draw(k_).polygon([((a - R['s0']) / q, (b_ - R['t0']) / q) for a, b_ in c_], fill=255); k_ = (np.asarray(k_) > 0) & M & ~out_b; med = np.median(Y[k_]); seen |= ndi.binary_erosion(k_ & (fine > med * .86) & (fine < med * 1.14))
+        k_ = Image.new('L', (W, H), 0); ImageDraw.Draw(k_).polygon([((a - R['s0']) / q, (b_ - R['t0']) / q) for a, b_ in c_], fill=255); k_ = (np.asarray(k_) > 0) & M & ~out_b; med = np.percentile(Y[k_], 40); seen |= ndi.binary_erosion(k_ & (fine > med * .86) & (fine < med * 1.09))
     green = ndi.binary_dilation(ndi.gaussian_filter((2 * A[..., 1] - A[..., 0] - A[..., 2]) / np.maximum(A.sum(-1), 1e-3), 1.0) > 0.10, iterations=4)   # crowns of trees over the edge
     print('seen patches %d m2, under trees %d m2' % (seen.sum() * q * q, (green & M).sum() * q * q)); ok = (ok | seen) & (sat < 0.42) & ~marks & ~green & ~ndi.binary_dilation(plot, iterations=4)
     print('pavement used for the tone: %.1f %%' % (100 * ok.sum() / M.sum()))
-    tone = np.stack([gauss(fill(A[..., k], ok, 1.0 / q), np.ones_like(M), 0.6 / q)[0] for k in range(3)], -1)
+    keep = np.clip(ndi.gaussian_filter(ok.astype(np.float32), .4 / q) * 2 - 1, 0, 1)   # untouched where the photograph shows bare pavement, softer where it is filled in
+    tone = np.stack([(lambda f: gauss(f, np.ones_like(M), 0.6 / q)[0] * (1 - keep) + ndi.gaussian_filter(f, 0.5) * keep)(fill(A[..., k], ok, 0.7 / q)) for k in range(3)], -1)
     np.save(os.path.join(WORK, 'tone.npy'), tone.astype(np.float32)); np.save(os.path.join(WORK, 'tone_ok.npy'), ok)
-    t1 = Image.fromarray(np.uint8(np.clip(srgb(tone), 0, 1) * 255 + .5)).resize((int(round(R['w'] / 0.7)), int(round(R['h'] / 0.7))), Image.LANCZOS); t1.save(os.path.join(TEX, 'pavement_tone.webp'), quality=82, method=6)
+    t1 = Image.fromarray(np.uint8(np.clip(srgb(tone), 0, 1) * 255 + .5)).resize((int(round(R['w'] / 0.6)), int(round(R['h'] / 0.6))), Image.LANCZOS); t1.save(os.path.join(TEX, 'pavement_tone.webp'), quality=82, method=6)
     Yt = tone @ np.array([.2126, .7152, .0722]); print('tone', t1.size, os.path.getsize(os.path.join(TEX, 'pavement_tone.webp')), 'median linear', np.round(np.median(tone[ok], 0), 4), 'median Y', round(float(np.median(Yt[ok])), 4))
 
 
@@ -244,4 +245,4 @@ def photos():
 def main(what):
     dict(asphalt=asphalt, tone=tone, detail=detail, photos=photos)[what]()
     f = os.path.join(TEX, 'pictures.json')
-    if os.path.exists(f): J = json.load(open(f)); J['bytes'] = {k: os.path.getsize(os.path.join(TEX, k)) for k in J['files']}; json.dump(J, open(f, 'w'), indent=1)
+    if os.path.exists(f): J = json.load(open(f)); J['asphalt']['tone_size'] = list(Image.open(os.path.join(TEX, 'pavement_tone.webp')).size); J['bytes'] = {k: os.path.getsize(os.path.join(TEX, k)) for k in J['files']}; json.dump(J, open(f, 'w'), indent=1)

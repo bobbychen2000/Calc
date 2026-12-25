@@ -18,7 +18,7 @@ import { m4 } from '../math.js';
 import { RAMP } from '../../data/ramp/ramp.js';
 import { ATTACH } from '../../data/ramp/attach.js';
 import { placeholderGeo } from '../aircraft/placeholder.js';
-import { fleetKey } from '../aircraft/models.js';
+import { fleetKey, withModelFrame } from '../aircraft/models.js';
 import { inside, bodyOf } from '../live/ground.js';
 import { MODELS, LITE_MODELS, SIZE, chock, ring, ropeInto, towBar, useText } from './ramp_models.js';
 import { text } from './glyphs.js';
@@ -63,12 +63,14 @@ export function holdPoints(T) {
 const TIED = new Set(['single_hw', 'single_lw', 'twin', 'ultralight', 'glider']);
 /** may a rope hold it: light aeroplanes, single turboprops of at most 5.7 t */
 export const tied = (T) => !!T && (TIED.has(T.cls) || (T.cls === 'turboprop' && T.sub !== 'twin' && (T.mtow_kg || 9e9) <= 5700));
-/** The ropes of one parked aircraft: [{ A: [x, y, z] ring, B: [x, y, z] body, part }], world. P = { x, y, z, hdg } its main wheels; A = parking[].anchors */
+/** The ropes of one parked aircraft: [{ A: [x, y, z] ring, B: [x, y, z] body, part }], world. P = { x, y, z, hdg, pitch, roll, dy } its main wheels and how the body stands on
+ *  the slope (js/world/site.js tiltOn, as js/live/aircraft.js draws it: 1 degree lifts the tail of a light aeroplane by 8 cm); A = parking[].anchors */
 export function ropesOf(T, P, A, groundY) {
-  const H = holdPoints(T); if (!H || !A || !tied(T)) return []; const f = hv(P.hdg), r = [-f[1], f[0]], out = [], W = (a, s, y) => [P.x + a * f[0] + s * r[0], P.y + y, P.z + a * f[1] + s * r[1]], len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const H = holdPoints(T); if (!H || !A || !tied(T)) return []; const f = hv(P.hdg), r = [-f[1], f[0]], out = [], cp = Math.cos(P.pitch || 0), sp = Math.sin(P.pitch || 0), cr = Math.cos(P.roll || 0), sr = Math.sin(P.roll || 0), len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const W = (a, s0, y0) => { const y = y0 * cr - s0 * sr, s = y0 * sr + s0 * cr, b = a * cp - y * sp; return [P.x + b * f[0] + s * r[0], P.y + (P.dy || 0) + a * sp + y * cp, P.z + b * f[1] + s * r[1]]; };   // body -> world, the turns of its basis()
   const add = (q, B, part) => { const G = [q[0], groundY(q[0], q[1]) + 0.012, q[1]]; if (len(G, B) <= ROPE_MAX && B[1] > G[1] + 0.12) out.push({ A: G, B, part }); };
-  if (H.wing && A.wing) for (const q of A.wing) { const s = Math.sign((q[0] - P.x) * r[0] + (q[1] - P.z) * r[1]) || 1; add(q, W(H.wing.a, s * H.wing.s, H.wing.y - 0.012), s < 0 ? 'port wing' : 'starboard wing'); }
-  if (H.tail && A.tail && (A.tail[0] - P.x) * f[0] + (A.tail[1] - P.z) * f[1] < 0) add(A.tail, W(H.tail.a, 0, H.tail.y - 0.012), 'tail');
+  if (H.wing && A.wing) for (const q of A.wing) { const s = Math.sign((q[0] - P.x) * r[0] + (q[1] - P.z) * r[1]) || 1; add(q, W(H.wing.a, s * H.wing.s, H.wing.y - (H.wing.eye ? 0 : 0.012)), s < 0 ? 'port wing' : 'starboard wing'); }
+  if (H.tail && A.tail && (A.tail[0] - P.x) * f[0] + (A.tail[1] - P.z) * f[1] < 0) add(A.tail, W(H.tail.a, 0, H.tail.y - (H.tail.eye ? 0 : 0.012)), 'tail');
   return out;
 }
 /** distance of a chock's middle from the wheel's middle: its slope touches the tyre */
@@ -117,7 +119,7 @@ export function build(ctx) {
   const quiet = (x, z) => { const A = site.apronAt && site.apronAt(x, z); if (A && /run-?up/i.test(A.name || '')) return false; for (const P of lines) for (let i = 1; i < P.length; i++) if (segD(x, z, P[i - 1], P[i]) < 6) return false; return true; };
   const makeKit = (tr, spot, T) => {
     if (!spot) { const x = tr.disp.x, z = tr.disp.z; let q = asked.get(tr.key); if (!q || Math.hypot(q.x - x, q.z - z) > 0.5) asked.set(tr.key, q = { x, z, ok: quiet(x, z) }); if (!q.ok) return null; }
-    const D = tr.disp, P = { x: D.x, y: D.y, z: D.z, hdg: D.hdg }, H = holdPoints(T); if (!H) return null; const K = { P, alpha: 0, ropes: null, solid: [] }, f = hv(P.hdg), r = [-f[1], f[0]];
+    const D = tr.disp, G = site.tilt ? site.tilt(D.x, D.z, D.hdg, withModelFrame(T)) : { pitch: 0, roll: 0, dy: 0 }, P = { x: D.x, y: D.y, z: D.z, hdg: D.hdg, pitch: (D.pitch || 0) + G.pitch, roll: (D.roll || 0) + G.roll, dy: G.dy }, H = holdPoints(T); if (!H) return null; const K = { P, alpha: 0, ropes: null, solid: [] }, f = hv(P.hdg), r = [-f[1], f[0]];
     const L = spot && spot.anchors ? ropesOf(T, P, spot.anchors, gy) : [];
     if (L.length) { const g = new Geo(), o = (p) => [p[0] - P.x, p[1] - P.y, p[2] - P.z]; L.forEach((q, i) => ropeInto(g, o(q.A), o(q.B), 0.06 + 0.05 * ((i * 7 + Math.round(Math.abs(P.x))) % 3), 0.0075, 0.35 + 0.1 * (i % 2))); const d = g.data(), m = new Mesh(d); m.tris = d.idx.length / 3; K.ropes = itemOf(m, m4.translate(P.x, P.y, P.z), P.x, P.y, P.z, 8, { it: { shadowMaxCascade: 1 } }); }
     const w = H.wheel, h = w.r < 0.25 ? 0.09 : 0.12, dc = chockAt(w.r, h); for (const s of [1, -1]) { const a = w.a + s * dc, x = P.x + a * f[0] + w.s * r[0], z = P.z + a * f[1] + w.s * r[1]; K.solid.push(itemOf(chockMesh(h), place(x, z, s > 0 ? P.hdg + 180 : P.hdg), x, gy(x, z), z, 0.4, { H: 0.4, it: { shadowMaxCascade: 1 } })); }

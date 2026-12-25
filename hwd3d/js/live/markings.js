@@ -30,7 +30,7 @@ const TONE_RWY = 0.86;        // runway marks: NASR says "good"
 export const PROFILE = { line: 0, double: 1, boundary: 2, zipper: 3, enhanced: 4, bar: 5, ladder: 6 };
 // how the kinds of data/signs/marks.js look: tone [inf, against NAIP 2024], and which paint lies on top where two meet (order of the list)
 const LOOK = [
-  [/^vehicle road/, 0.97], [/^old line painted black/, 0.38], [/^old taxi line/, 0.22], [/^taxi line/, 0.80], [/^lead line/, 0.84], [/^taxiway edge/, 0.74], [/^run-up pad/, 0.55], [/^ramp edge/, 0.70], [/^movement area/, 0.82], [/^helicopter lane/, 0.80], [/^helicopter ramp/, 0.72],
+  [/^vehicle road/, 0.97], [/^old line painted black/, 0.38], [/^old taxi line/, 0.22], [/^apron: box with a cross/, 0.2], [/^taxi line/, 0.80], [/^lead line/, 0.84], [/^taxiway edge/, 0.74], [/^run-up pad/, 0.55], [/^ramp edge/, 0.70], [/^movement area/, 0.82], [/^helicopter lane/, 0.80], [/^helicopter ramp/, 0.72],
   [/^walkway/, 0.86], [/^car park/, 0.78], [/^apron: pale line/, 0.34], [/^apron: .*(NE pad)/, 0.92], [/^apron/, 0.66], [/^enhanced/, 0.95], [/^run-up bar/, 0.60]];
 const toneOf = (kind) => (LOOK.find(l => l[0].test(kind)) || [0, 0.75])[1];
 
@@ -127,6 +127,8 @@ class Paint {
   data() { return { pos: new Float32Array(this.pos), nrm: new Float32Array(this.nrm), uv: new Float32Array(this.uv), col: new Float32Array(this.col), extra: new Float32Array(this.ext), idx: new Uint32Array(this.idx) }; }
   bbox() { const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < this.pos.length; i += 3) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], this.pos[i + k]); b[k + 3] = Math.max(b[k + 3], this.pos[i + k]); } b[1] -= 1; b[4] += 1; return b; }
 }
+/** The stretches of a line that lie on pavement */
+function onPavement(site, pts) { if (!site.paved) return [pts]; const out = []; let run = []; for (const p of split(pts, 0.5)) { if (site.paved(p[0], p[1])) run.push(p); else { if (run.length > 2) out.push(run); run = []; } } if (run.length > 2) out.push(run); return out; }
 const ringPts = (x, z, r, n) => Array.from({ length: n }, (_, k) => { const a = k / n * 2 * Math.PI; return [x + Math.cos(a) * r, z + Math.sin(a) * r]; });
 function split(pts, maxL) {
   const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-4) continue; const n = Math.max(1, Math.ceil(L / maxL)); for (let k = 1; k <= n; k++) out.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]); }
@@ -383,13 +385,14 @@ export function buildFieldPaint(P) {
   { const Q = S.road_words; for (const [str, x, z, hdg, tone] of Q.at) { const [w, h] = Q.size[str], A = axes(hdg), T = rings(str, h, { set: 'P', gap: 0.12 }), k = w / T.width; for (const g of T.glyphs) { const R = g.rings.map(r => r.map(([a, b]) => at(x, z, A, (a - T.width / 2) * k, b - h / 2))); P.poly(R[0], WHT, R.slice(1), tone); } }
     for (const w of Object.keys(Q.size)) add(`word ${w} on the vehicle roads`, Q.at.filter(q => q[0] === w).length, 'obs', { note: Q.how }); }
   // ---- tie-down tees
-  let nT = 0; const T = MARKS.tees; for (const r of T.rows) { const F = T.families[r.family], A = axes(r.hdg), o = { w: F.line_width_m, colour: WHT, tone: r.family === 'green' ? 0.74 : r.family === 'west' ? 0.5 : r.family === 'ne' ? 0.55 : 0.66 };
-    for (const [x, z] of r.at) { P.ribbon([at(x, z, A, -F.half_bar_m, 0), at(x, z, A, F.half_bar_m, 0)], o); P.ribbon([at(x, z, A, 0, F.nub_ahead_m || 0), at(x, z, A, 0, -F.stem_m)], o); nT++; } }
-  add('tie-down tees', nT, 'obs', { note: 'five sizes; the size of the 21 tees of the small south-west and north-east groups is inf' });
+  let nT = 0, nI = 0; const T = MARKS.tees; for (const r of T.rows) { const F = T.families[r.family], A = axes(r.hdg), o = { w: F.line_width_m, colour: WHT, tone: r.family === 'green' ? 0.74 : r.family === 'west' ? 0.5 : r.family === 'ne' ? 0.55 : 0.66 };
+    for (const [x, z] of r.at) { P.ribbon([at(x, z, A, -F.half_bar_m, 0), at(x, z, A, F.half_bar_m, 0)], o); P.ribbon([at(x, z, A, 0, F.nub_ahead_m || 0), at(x, z, A, 0, -F.stem_m)], o); nT++; if (r.src !== 'obs') nI++; } }
+  add('tie-down tees', nT, 'mixed', { obs: nT - nI, inf: nI, note: 'inf: three under aircraft at the new ends of rows of the west apron, in line with the row; five sizes; the size of the 21 tees of the small south-west and north-east groups is inf' });
   // ---- lines
   for (const l of markLines()) { const o = { w: l.w, profile: l.profile, colour: COLOUR[l.colour], tone: toneOf(l.kind), dash: l.dash, black: l.black, s0: l.s0 };
     let pts = l.pts; if (l.profile === 'boundary') { if (l.side < 0) pts = pts.slice().reverse(); o.off = 0.15; o.black = 1; } if (l.profile === 'zipper') o.dash = null;
-    P.ribbon(pts, o); const c = count[l.kind] || (count[l.kind] = { n: 0, len: 0, obs: 0, inf: 0, why: l.why }); c.n++; c.len += polyLen(l.pts); c[l.src]++; if (l.why) c.why = l.why; }
+    if (l.colour === 'black') { for (const q of onPavement(P.site, pts)) P.ribbon(q, o); } else P.ribbon(pts, o);          // black paint is only seen on pavement
+    const c = count[l.kind] || (count[l.kind] = { n: 0, len: 0, obs: 0, inf: 0, why: l.why }); c.n++; c.len += polyLen(l.pts); c[l.src]++; if (l.why) c.why = l.why; }
   for (const [k, c] of Object.entries(count)) inv.push({ element: k, count: c.n, length_m: Math.round(c.len), obs: c.obs, inf: c.inf, src: c.inf ? (c.obs ? 'mixed' : 'inf') : 'obs', ...(c.why ? { note: c.why } : {}) });
   // ---- runway hold bars (AC 3.3.4.1 pattern A): two solid lines on the side of the taxiway, two dashed ones toward the runway, 12 in lines and spaces, all on black
   for (const [, , , x, z, dir, u0, u1, dash] of MARKS.hold_bars) { const c = Math.cos(dir * DEG), s = Math.sin(dir * DEG), p = (u) => [x + c * u, z + s * u]; P.ribbon([p(u0 - 0.1), p(u1 + 0.1)], { profile: 'line', w: 7 * 12 * IN + 0.24, colour: BLK, tone: 0.95 }); P.ribbon([p(u0), p(u1)], { profile: 'bar', w: 7 * 12 * IN, colour: YEL, tone: 0.95, black: 1, dash: [6 * FT, 3 * FT], s0: u0 - dash + 1.5 * FT }); }

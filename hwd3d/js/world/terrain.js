@@ -11,7 +11,8 @@
 // tools/world/pack_heights.mjs); a strip hangs down from every seam, so that no gap can show.
 import { decodeSteps } from './grid_codec.js';
 import { SITE } from './site_model.js';
-import { levelNodes, WATER } from './water.js';
+import { levelNodes, nearPolys, farPolys, WATER } from './water.js';
+import { PAVEMENT } from '../../data/ground/pavement.js';
 import { Mesh } from '../gl.js';
 
 export const SINK = 1 / 14.68e6, CELLS = 24, sink = (x, z) => (x * x + z * z) * SINK;
@@ -112,16 +113,30 @@ export function* hillsJob({ field: F, HILLS }) {
 }
 
 // ---------------------------------------------------------------- the picture
+// does a set of polygons [outer, holes ...] reach into a box grown by m metres? (Node-pure)
+export function reaches(polys, bb, m = 0) {
+  const x0 = bb[0] - m, z0 = bb[2] - m, x1 = bb[3] + m, z1 = bb[5] + m, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  for (const p of polys) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of p[0]) { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); } if (a > x1 || c < x0 || b > z1 || d < z0) continue;
+    let odd = false; for (const r of p) for (let i = 0, k = r.length - 1; i < r.length; k = i++) { const P = r[i], Q = r[k]; if ((P[1] > cz) !== (Q[1] > cz) && cx < P[0] + (cz - P[1]) * (Q[0] - P[0]) / (Q[1] - P[1])) odd = !odd;
+      let t0 = 0, t1 = 1; const dx = Q[0] - P[0], dz = Q[1] - P[1]; for (const [e, f] of [[-dx, P[0] - x0], [dx, x1 - P[0]], [-dz, P[1] - z0], [dz, z1 - P[1]]]) { if (e === 0) { if (f < 0) t1 = -1; } else if (e < 0) t0 = Math.max(t0, f / e); else t1 = Math.min(t1, f / e); } if (t0 <= t1) return true; }
+    if (odd) return true; }
+  return false;
+}
+const BLADES = 62;   // m from the camera: js/shaders/ground.js draws blades of grass to 60 m
 export function build(ctx) {
   const F = ctx.site.field; if (SITE.ground !== 'new' || !F) return { items: [] };
-  const W = ctx.world, item = (c) => ({ mesh: new Mesh({ pos: c.pos, nrm: c.nrm, idx: c.idx }), prog: 'ground', uniforms: W.groundU, bbox: c.bbox, castShadow: false });
-  const items = [...fieldTiles(F), strip(fieldRim(F), 1.5, F.normal)].map(item), stats = { field: { tiles: items.length - 1, tris: 2 * (F.nx - 1) * (F.nz - 1) }, land: null };
+  // which variant of the shader a chunk needs: water within 15 m of it, pavement or none (js/shaders/ground.js LAND_VARIANTS); blades of grass only near the camera
+  const wet = [...nearPolys(), ...farPolys()], paved = [...PAVEMENT.airside, ...PAVEMENT.closed, ...PAVEMENT.old_ramp], kinds = {}, ground = [];
+  const W = ctx.world, item = (c) => { const w = reaches(wet, c.bbox, 15), p = reaches(paved, c.bbox, 3), near = w ? 'ground' : 'groundD', far = w ? 'groundF' : p ? 'groundDF' : 'groundG'; kinds[far] = (kinds[far] || 0) + 1;
+    const it = { mesh: new Mesh({ pos: c.pos, nrm: c.nrm, idx: c.idx }), prog: near, uniforms: W.groundU, bbox: c.bbox, castShadow: false, near, far }; ground.push(it); return it; };
+  const frame = (t, { cam }) => { if (cam) for (const it of ground) { const b = it.bbox, d = Math.max(b[0] - cam[0], cam[0] - b[3], b[1] - cam[1], cam[1] - b[4], b[2] - cam[2], cam[2] - b[5]); it.prog = d < BLADES ? it.near : it.far; } };
+  const items = [...fieldTiles(F), strip(fieldRim(F), 1.5, F.normal)].map(item), stats = { field: { tiles: items.length - 1, tris: 2 * (F.nx - 1) * (F.nz - 1) }, land: null, kinds };
   const ready = W.first('hills', (function* () {
     const { HILLS } = yield import('../../data/ground/hills.js');
     const t = performance.now(), H = yield* hillsJob({ field: F, HILLS }); for (const c of H.chunks) { W.items.push(item(c)); yield; }
     ctx.site.hills = H.at; stats.land = { tris: H.tris, chunks: H.chunks.length, ms: Math.round(performance.now() - t) };
   })());
-  return { items, stats, ready, inventory: [{ element: 'ground heights', count: F.nx * F.nz, obs: Math.round(F.nx * F.nz * 0.93), inf: Math.round(F.nx * F.nz * 0.07), src: 'USGS 3DEP CA_AlamedaCo_2_2021, flown August 2019; land around: USGS 1/3 arc-second', note: 'inf: under buildings, aircraft and trees, and the edge of the window' }] };
+  return { items, stats, ready, frame, inventory: [{ element: 'ground heights', count: F.nx * F.nz, obs: Math.round(F.nx * F.nz * 0.93), inf: Math.round(F.nx * F.nz * 0.07), src: 'USGS 3DEP CA_AlamedaCo_2_2021, flown August 2019; land around: USGS 1/3 arc-second', note: 'inf: under buildings, aircraft and trees, and the edge of the window' }] };
 }
 export const ABOUT = [
   { what: 'Heights of the ground', src: 'obs', text: 'Laser survey of the U.S. Geological Survey, flown in August 2019, checked against ten runway points of the FAA (2 to 12 cm).' },

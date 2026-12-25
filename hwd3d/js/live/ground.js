@@ -35,7 +35,7 @@ export function naipPaved(x, z) {
 // phase 4: the measured surface is the pavement for picture and engine alike, nothing is added to it
 export const pavedWith = (site) => SITE.pavement === 'new' ? site.paved : (x, z) => (site ? site.paved(x, z) : false) || naipPaved(x, z) || gapAt(x, z);   // (round 7: and what js/live/pave_gaps.js adds from the photograph)
 const EDGE = SITE.pavement === 'new';
-export const PHYS_RULES = { PARK_GAP_M: 1.0, OTHER_GAP_M: 3.0, MOVING_M: 1.5, SCATTER_M: 6, SEEK_MAX_M: 25, ROTOR_M: 0.0, LOCK_M: 3.0, PUSH_M: 6.0, BLD_PUSH_V: 8.0 };   // BLD_PUSH_V m/s (round 4 iteration 3, F9): taxi bodies below it are pushed clear of building footprints [inf]   // LOCK_M = traffic.js REST_LOCK_M (round 4)   // SEEK_MAX_M 15 -> 25 m (fix round 1: a GNSS pose 15-20 m off the runway end pavement stayed on the grass) [inf]
+export const PHYS_RULES = { PARK_GAP_M: 1.0, OTHER_GAP_M: 3.0, MOVING_M: 1.5, SCATTER_M: 6, SEEK_MAX_M: 25, ROTOR_M: 0.0, LOCK_M: 3.0, PUSH_M: 6.0, BLD_PUSH_V: 8.0, EDGE_M: 2.0 };   // BLD_PUSH_V m/s (round 4 iteration 3, F9): taxi bodies below it are pushed clear of building footprints [inf]   // LOCK_M = traffic.js REST_LOCK_M (round 4)   // SEEK_MAX_M 15 -> 25 m (fix round 1: a GNSS pose 15-20 m off the runway end pavement stayed on the grass) [inf]
 
 // planform sample points of an aircraft whose main-gear origin is at (x, z), nose heading hdg (deg). Local: a = metres
 // ahead of the origin along the nose, s = metres to the right.
@@ -119,6 +119,17 @@ export class GroundPhysics {
       }
     }
     return null;
+  }
+  // (phase 4) the shift, across the nose and at most EDGE_M, that puts all wheels on the measured pavement where a rolling fixed-wing body stops next (its next still run within 60 s): reports are
+  // off by a metre or two, the edge of the asphalt is measured to half a metre [inf]; null = none needed, or none does it
+  edgeAhead(tr, t) {
+    const F = tr.fx; if (!F || !(t > 0)) return null; let f = null; for (const q of F) { if (q.t <= t) continue; if (!q.ground || q.t > t + 60000) break; if (q.stillRun) { f = q; break; } } if (!f) return null;
+    const run = F.filter(q => q.stillRun && q.stillRun[0] === f.stillRun[0]), key = f.stillRun[0] + ':' + run.length; if (tr._edge && tr._edge.key === key) return tr._edge.off;
+    const med = (a) => a.sort((x, y) => x - y)[a.length >> 1], ax = med(run.map(q => q.px ?? q.x)), az = med(run.map(q => q.pz ?? q.z)), T = tr.dims; let hd = null;
+    for (const q of run) if (q.th != null) hd = q.th; if (hd == null) for (let i = F.indexOf(run[0]); i >= 0; i--) if (F[i].gsm > 1 && F[i].dir != null) { hd = F[i].dir / D2R; break; }
+    let off = null; if (hd != null && !run.some(q => q.ph === 'parked')) { const v = hv(hd), d = T.xMain - T.ant, x = ax - v[0] * d, z = az - v[1] * d, ok = (k) => this.gearOk(bodyOf(T, x - v[1] * k, z + v[0] * k, hd));
+      if (!ok(0)) for (let k = 0.25; k <= PHYS_RULES.EDGE_M + 0.01 && !off; k += 0.25) for (const g of [k, -k]) if (ok(g)) { off = [-v[1] * g * (1 + 0.1 / k), v[0] * g * (1 + 0.1 / k)]; break; } }
+    tr._edge = { key, off }; if (off) this.edgeStops = (this.edgeStops || 0) + 1; return off;
   }
   resolve(traffic, dt) {
     const fixed = [], free = [], moving = [];
@@ -216,6 +227,9 @@ export class GroundPhysics {
         if (nh && Math.abs(side) > 1e-6) { const sg = side > 0 ? -1 : 1, px = B.r[0] * sg, pz = B.r[1] * sg;
           const Bq = bodyOf(B.T, B.x + px * 1.0, B.z + pz * 1.0, B.hdg);
           if (this.gearOk(Bq)) { push[0] += px; push[1] += pz; this.bldPush = (this.bldPush || 0) + 1; } else this.bldPushBlocked = (this.bldPushBlocked || 0) + 1; } }
+      // (phase 4) the place where it is going to stand: a body that rolls cannot step aside in its last metres, so the shift is taken on the way there
+      const E = EDGE && B.T.cls !== 'heli' && (tr.disp.gs || 0) < PHYS_RULES.BLD_PUSH_V && this.edgeAhead(tr, traffic._stepT);
+      if (E && !push[0] && !push[1]) { const dx = E[0] - cur[0], dz = E[1] - cur[1], l = Math.hypot(dx, dz), st = Math.min(l, 0.3 * dt); if (l > 1e-6) { cur[0] += dx / l * st; cur[1] += dz / l * st; } tr.physOff = cur; continue; }
       // (phase 4) The measured pavement ends where the asphalt ends. An aircraft heard 1 to 2 m beside its line with a wheel over the edge is brought toward the
       // asphalt while it rolls, by the shortest way to a side, at most 2 m - never when it stands (H7 above) and never across anything else [inf]
       if (EDGE && B.T.cls !== 'heli' && (tr.disp.gs || 0) > 0.3 && (tr.disp.gs || 0) < PHYS_RULES.BLD_PUSH_V && !this.gearOk(B)) {

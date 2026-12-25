@@ -1874,11 +1874,12 @@ def merged_check(M, path):
     wl = {w['id']: LineString(w['pts']) for k in ('taxiways', 'taxilanes') for w in M[k]}; beside = Counter()
     for g in MG.load_js(MG.MARKS)['groups']:
         for i_, c in g['lines'] if g['kind'] == 'taxi line' else []:
-            m_ = re.match(r'w(\d+)(\.\d+)?$', i_); w_ = m_ and 'osm:way/' + m_[1]
+            m_ = re.match(r'w(\d+)[a-z]?(\.\d+)?$', i_); w_ = m_ and 'osm:way/' + m_[1]
             if not m_ or w_ not in wl or w_ in MG.STRAIGHT or w_ in MG.END_BY: continue
             q = [[c[0] / 100, c[1] / 100]]
             for k in range(2, len(c), 2): q.append([q[-1][0] + c[k] / 100, q[-1][1] + c[k + 1] / 100])
-            u = LineString(q); beside[w_] += sum(wl[w_].distance(u.interpolate(t)) > 0.35 for t in range(int(u.length) + 1))
+            # (paint that runs on beyond the end of the line, as at a runway, is not beside it)
+            u = LineString(q); P_ = [u.interpolate(t) for t in range(int(u.length) + 1)]; beside[w_] += sum(wl[w_].distance(p) > 0.35 and 0.01 < wl[w_].project(p) < wl[w_].length - 0.01 for p in P_)
     bad('the taxi lines run on the drawn paint (0.35 m, at most 3 m of a line beside it where two lines join)', [(w_, n) for w_, n in beside.items() if n > 3], '; %d lines compared, %d with a piece laid by eye' % (len(beside), len(set(MG.STRAIGHT) | set(MG.END_BY))))
     bad('the bar on taxiway F protects 10L/28R (F-090)', [x['id'] for x in M['holds'] if x['id'] == 'osm:node/12658043097' and x['runway'] != '10L/28R'])
     # places

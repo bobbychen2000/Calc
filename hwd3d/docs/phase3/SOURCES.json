@@ -1328,13 +1328,13 @@
   },
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (original neutral livery; no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
- "e55p_latest.jpg": {
-  "caption": "Phenom 300 of the aircraft library in the hwd3d renderer (SwiftShader, 1448x816, MSAA 4), front 3/4 on the Green Ramp, daylight, paint crest:Vineyard (an own design); gear down, flaps up, engines stopped. Work in progress: a fast pack of 2026-12-24, before the first independent review; the type is not installed yet. No label, clock or other text in the picture.",
-  "subject": "E55P, work in progress",
-  "pack_sha256": "106f89b36c69ce338ca401d0bd0a2f72ca9a5bb8410ea79e1a0a5ec791d3d15a",
+ "glf4_render.jpg": {
+  "caption": "Gulfstream G-IV of the aircraft library in the hwd3d renderer (SwiftShader, 2560x1440, MSAA 4), front 3/4 on the Green Ramp, daylight, an own design as paint; gear down, flaps up, engines stopped. The finished model of 2026-12-25. Buildings in the background are plain blocks.",
+  "subject": "GLF4",
+  "pack_sha256": "88d408982ff870b7ee510170116c1330a6dc95a213b6d19ca6d7573ac50756b8",
   "made_by": "dev/model_shot.mjs",
-  "d1_labels": "checked 2026-12-24 by eye: a still of the model viewer with one aircraft; no label, list or other text in the picture",
-  "d1_clock": "checked 2026-12-24 by eye: no clock and no element derived from elapsed time in the picture",
+  "d1_labels": "checked 2026-12-25 by eye: a still of the model viewer with one aircraft; no label, list or other text in the picture",
+  "d1_clock": "checked 2026-12-25 by eye: no clock and no element derived from elapsed time in the picture",
   "licence": "Own render of the hwd3d dev model viewer (dev/model.html, this repository) of an own aircraft model (invented paint, no manufacturer logo, no registration: D1). Base: HWD world of this repository: airfield geometry from data/hwd_airport.json (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), and FAA NASR (public domain); ground texture USDA NAIP 2024 (USDA FPAC Business Center, Geospatial Enterprise Operations), public domain. A Produced Work under ODbL 4.3: the notice is in this caption."
  },
  "e55p_render.jpg": {

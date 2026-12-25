@@ -1,4 +1,4 @@
-State: **repaired after the first review; the whole test of the last pack (2026-12-25, 04:24 UTC): 72 passed, 0 failed, 8 known (the two allowances in `checks.json`), 1 skipped (not in the index yet). Next: the second independent review, then the installation.** Not in the app yet.
+State: **finished and in the app since 2026-12-25.** The second review was worked in, the third and last one says "at the bar"; the whole test of the file in the app: 83 passed, 0 failed. Small points left: list A-590. What follows is the history. An independent look at both jets in the running app is being made.
 
 # The larger jet (glf4): where to pick up
 
