@@ -43,7 +43,7 @@ The weekly limit was reset at 11:00 UTC. One job runs on the main machine; the h
 2. Done: the picture round (R-098), three repairs, confirmed by a third reader.
 3. Done: the cameras of the take-off film on the lit side (OD21, V-068); the shorter wait on the taxi lanes (T-196). Asked: whether the soft fringe of the motion blur (F5 of `docs/KNOWN_FLAWS.md`, R-076) may be cured before the films are rendered.
 4. Done: the last version of the page (W-038), at the same private address (`docs/phase6_page.md` 10).
-5. **Running since 2026-12-26, 09:31 UTC: both films** (V-067), side by side, about 8 hours. Each is driven by `out/video/film.sh S` or `P` (log: `out/video/film_S.log`, `film_P.log`); the same command goes on after a stop. Rendered with the motion blur as it is (F5), the owner has not answered yet. Then an independent look at both finished films and the last pass through this list (X-008).
+5. **Running since 2026-12-26, 09:31 UTC: both films** (V-067), side by side, about 8 hours. Each is driven by `out/video/film.sh S` or `P` (log: `out/video/film_S.log`, `film_P.log`); the same command goes on after a stop. Start them as background commands of the session, never detached: a machine without such a command is switched off after some minutes, and the render with it (happened on 2026-12-26; 35 minutes lost, no picture). Rendered with the motion blur as it is (F5), the owner has not answered yet. Then an independent look at both finished films and the last pass through this list (X-008).
 
 **Finished**
 
