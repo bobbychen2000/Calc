@@ -33,16 +33,16 @@ How to use it:
 | All | 95 | 774 | 676 | 1545 |
 <!-- counts:end -->
 
-## Where everything stands (2026-12-26, 03:30 UTC)
+## Where everything stands (2026-12-26, 04:50 UTC)
 
-The weekly limit was reset at 11:00 UTC. Five jobs run at the same time on the main machine, each on its own files (the traffic engine, the flaws worth fixing now, the airport, the parked planes, the ground under aircraft); the hourly check is on and picks the work up again.
+The weekly limit was reset at 11:00 UTC. Two jobs run at the same time on the main machine, each on its own files; the hourly check is on and picks the work up again.
 
 **Where to pick up after a cut-off** (scripts of the runs on the main machine: scratchpad wf/*.js; each can be resumed by its run id)
 
-1. Done: all nine aircraft types; traffic rounds 9 and 10 with their checks; the repairs of the airport, the light, the app, the stand-ins and the film tools; the parked planes (OD20). All of it is on the branch.
-2. **Running: independent checks and their last repairs.** Airport: run wf_8e214519-83c (`airport_fix.js`). Light, app, stand-ins, film tools: run wf_7f060e00-a8c (`now.js`). Parked planes: run wf_f0745388-9dd (`parked.js`). Shade under aircraft on grey days: run wf_4fb0cdeb-7db (`floor.js`).
+1. Done and on the branch: all nine aircraft types; the traffic engine with its last test on the finished airport (T-197); the repairs of the airport, the light, the app, the stand-ins and the film tools, each checked by somebody else; the parked planes (OD20); the shade on grey days (R-092).
+2. **Running: the picture round** (R-098): run wf_d05f9ad3-90e (`pictures.js`): full-size stills of the app and of the landing film, one round of repairs of what is plainly wrong, a confirmation.
 3. **Running: the take-off film from the lit side** (OD21, V-068): run wf_90ac5881-aba (`shots.js`), stills only.
-4. Then, in this order: the seven strict traffic hours on the final airport (T-197) and `clear_parked.mjs` for the packs; the picture round (R-098); the page once more (W-038); both films (V-067).
+4. Then, in this order: the page once more (W-038), both films (V-067, commands in `docs/phase3_video.md` 26, about 13 hours of rendering), the last pass through this list (X-008).
 
 **Finished**
 
@@ -733,7 +733,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | R-093 | One model of the air instead of six separate light items (R-013, R-023, R-038, R-040, R-042, R-078): Hongqiao's js/atmosphere.js with SFO's monthly haze. | docs/shared_parts/TAKE.md; work:judge and check:judge, 2026-12-23 | Hayward later round | being worked on | to confirm: the small form is in (R-023); the full model of the air waits. Light job of run wf_7f060e00-a8c, 2026-12-26; its independent check follows in the same run. |
 | R-094 | renderer.js resize() leaves the old text layer behind; only js/live/app.js cleans up around it. Pages that call R.resize themselves were not checked. | work:tell, 2026-12-23 | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md I7. |
 | R-095 | Detailed aircraft and stand-ins take the evening light differently: at a sun 12 degrees down white paint on a detailed aircraft is clearly darker than on a stand-in beside it. The detailed one looks more plausible. | workflow wf_3b2030f5-a79, repair:light, later; js/aircraft/detailed.js acSky; js/shaders/common.js shadePBR | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md C5. |
-| R-098 | **Major.** The picture round before the last page and the films. Your bar: "make sure lighting and details are sick as hell". Every open row on light, shadows, lamps, materials and airport details that a viewer would notice is part of it. | relayed message of the owner, 2026-12-23 19:28 UTC; docs/PLAN.md OD13 | main session | being worked on | queued: the airport details (phase 4). First the rows with the largest effect: one model of the air with sky, sun, shade and haze (R-093 with R-006, R-023, R-038, R-040, R-042), ground under aircraft (R-092), lamps and their light on the ground (S-119, R-008, R-009, R-015, R-016, R-058, R-096), shadows (R-011, R-062, V-012, V-021), sun, Moon, clouds and rain (R-034, R-035, R-037, R-060, R-061, R-077, R-078), ground photograph and painted lines (R-005, R-007), night (R-033, R-043, R-095, R-097), life of the aircraft (A-013, A-109, A-111, A-112, A-142). Then the rest of area R and all of area F, each judged on full-size stills, for the films at 2560 x 1440 (OD14). |
+| R-098 | **Major.** The picture round before the last page and the films. Your bar: "make sure lighting and details are sick as hell". Every open row on light, shadows, lamps, materials and airport details that a viewer would notice is part of it. | relayed message of the owner, 2026-12-23 19:28 UTC; docs/PLAN.md OD13 | main session | being worked on | running: run wf_d05f9ad3-90e: two fresh pairs of eyes on full-size stills of the app and of the landing film; findings that are not in docs/KNOWN_FLAWS.md and worth it are repaired in one round. |
 | R-103 | Cabins still let in sun that a roof would stop within about half a metre. It is kept on purpose: with true shadows the seats of the PC-12 and SF50 went nearly black, because their light was balanced with it. | workflow wf_cf28acfa-ce2, shared:renderer; docs/phase3_models.md 16.11 | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md B91. |
 | R-104 | The sunlit patch inside the R44's shadow on the ground shows a small ladder pattern. It was there before the shadow repair; the cause was not looked for. | workflow wf_cf28acfa-ce2, shared:renderer | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md C8. |
 | R-105 | The pictures of PC-12 and SF50 in docs/phase3 show the shadows from before 2026-12-24. | workflow wf_cf28acfa-ce2, shared:renderer | main session | being worked on | queued: the end of the picture round. Then draw them again with the final renderer. |
