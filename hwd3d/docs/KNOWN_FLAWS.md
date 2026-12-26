@@ -17,7 +17,7 @@ Many rows of this list stand for several numbers. All paths are relative to `hwd
 States: **open** · **not checked** (somebody reported it or it was never tried; nobody has verified it) · **on purpose** (left as it is, with the reason) · **owner** (needs the owner) ·
 **now** (moved to the repairs that are running; the row keeps its number until it is closed). Numbers of rows do not change any more.
 
-294 entries for 615 numbers of the long list: 223 open, 48 not checked, 22 on purpose, 1 for the owner.
+295 entries for 616 numbers of the long list: 224 open, 48 not checked, 22 on purpose, 1 for the owner.
 
 ## Being repaired now, so not in the tables
 
@@ -228,6 +228,7 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 | D11 | The merged airport data still name the old place and size of the wind sock and the segmented circle, about 1 m off the drawn ones. | open | data/hwd_airport.json markers[] and site.anchors.windsock. Start: fill markers[] from data/signs/signs.js in tools/airport/merge_phase4.py. | F-109 |
 | D12 | Runway data, airport diagram and chart page are one FAA edition old; nobody has compared the new ones | open | FAA NASR of 29 October 2026, diagram cycle 2611, Chart Supplement to 24 December (docs/ATTRIBUTION.md). The About sheet names these dates, so it says nothing false. | D-005 |
 | D13 | The 446 based aircraft were never compared with the airport's own form | not checked | They come from the FAA forecast of 2025 (docs/PLAN.md section 1). The form sits behind a robot check. No picture depends on the number. | D-016 |
+| D14 | At night, from far away, single lights in the town flash for one picture while the camera moves: a few street lamps and most likely lit windows of houses. None on the airfield. | open | Measured once by the builder of the signs: slow sideways camera on final at 2.7 km, 13 pictures, about 1,700 light points, 7 flashes, 2 of them on street lamps, 5 elsewhere in the town; windows are the only other lights there [inf]. Not cured: the shader of the town has not changed since. Start: js/shaders/town.js, `lit` and `near` (walls smaller than a pixel: let the light of a far house go over into its mean). | F-120 |
 
 ## E. App and web page
 
