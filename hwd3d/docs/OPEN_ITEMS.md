@@ -23,14 +23,14 @@ How to use it:
 | Web page (W) | 7 | 12 | 27 | 46 |
 | Aircraft (A) | 11 | 370 | 214 | 595 |
 | Picture and light (R) | 19 | 71 | 36 | 126 |
-| Airport (F) | 25 | 13 | 81 | 119 |
+| Airport (F) | 25 | 14 | 81 | 120 |
 | App (U) | 6 | 19 | 16 | 41 |
 | Relay and data (D) | 1 | 19 | 8 | 28 |
 | Privacy (P) | 1 | 6 | 19 | 26 |
 | Shared parts (S) | 2 | 64 | 70 | 136 |
 | Films (V) | 12 | 28 | 27 | 67 |
 | Process and documents (X) | 8 | 33 | 44 | 85 |
-| All | 144 | 759 | 626 | 1529 |
+| All | 144 | 760 | 626 | 1530 |
 <!-- counts:end -->
 
 ## Where everything stands (2026-12-26, 00:20 UTC)
@@ -815,6 +815,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | F-117 | At night the floor of an open hangar glows like a light box while its walls stay dark, and from above the lamps of the hangar rows are brighter than the runway lights. | second review of the new airport, the eye of somebody who flies there, 2026-12-25 (run wf_010d6754-e93, review:eye), finding 13 | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md D5. |
 | F-118 | From the street the town looks like a toy: round tree crowns on bare straight trunks, houses with the same dark windows on all sides, cars smeared in the photograph, street lamps without poles. | second review of the new airport, the eye of somebody who flies there, 2026-12-25 (run wf_010d6754-e93, review:eye), finding 17 | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md D6. |
 | F-119 | Add parked planes where the aerial photograph of 2024 shows them, clearly marked as inferred. Real aircraft go first; no identity, no list, no count; the same planes and paint in every session. | docs/PLAN.md OD20; Q-063 | main session | being worked on | running: script wf/parked.js: two readings of the photograph, build, independent check, last repairs. |
+| F-120 | At night, from far away, single lights in the town flash for one picture as the camera moves: 7 of about 1,700 light points in 13 pictures on final at 2.7 km, 2 of them street lamps, 5 elsewhere in the town (most likely lit windows), none on the airfield. | out/phase4/build_signs.md section 4, row flicker; owner's note, 2026-12-26 | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md D11. |
 
 ## App (U)
 
