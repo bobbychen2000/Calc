@@ -17,7 +17,7 @@ Many rows of this list stand for several numbers. All paths are relative to `hwd
 States: **open** · **not checked** (somebody reported it or it was never tried; nobody has verified it) · **on purpose** (left as it is, with the reason) · **owner** (needs the owner) ·
 **done** (repaired since; the row keeps its number). Numbers of rows do not change any more.
 
-313 entries for 633 numbers of the long list: 240 open, 49 not checked, 23 on purpose, 1 for the owner.
+318 entries for 639 numbers of the long list: 243 open, 51 not checked, 23 on purpose, 1 for the owner.
 
 ## Repaired on 25 and 26 December 2026, so not in the tables
 
@@ -215,12 +215,12 @@ States: **open** · **not checked** (somebody reported it or it was never tried;
 | C17 | Small faults of the grey sky: a few blue holes in a closed deck seen from below and near the horizon; the light jumps in one step when a new weather report comes. | open | js/shaders/env.js; js/env/render_env.js. Found by the light and shade jobs, 2026-12-26. | R-127 |
 | C18 | On a grey day the ground beside fuel trucks and helicopter skids is darkened too little. | open | The shade knows where a thing begins, not how tall it is (docs/phase3_models.md 16.15): 0.1 to 0.15 too little light taken beside a truck. Start: a further map from above. | R-128 |
 | C19 | The strength of the landing lamps of light aircraft is a guess: a fifth of an airliner's lamp. | not checked | LOOK.landing.part in js/env/aircraft_lights.js; no data sheet of such a lamp was read. | R-129 |
-| C20 | The sky just above the horizon is a dull brown-grey at noon, and large flat roofs show a faint regular pattern in the overview. | open | The sky is part of R-093, the full model of the air (Hongqiao has one). Roofs: js/shaders/town.js, not looked into. | R-130 |
+| C20 | The sky just above the horizon is a dull brown-grey at noon, and large flat roofs show a faint regular pattern in the overview. | open | The sky is part of R-093, the full model of the air (Hongqiao has one). Roofs: js/shaders/town.js, not looked into. | R-130, R-093 |
 | C21 | On a grey day the shade of a hall on the ground ends 5 to 11 m from its wall within half a metre. | open | js/renderer.js drawSkyShade: the widest mean the shader asks for is 9 m. | R-131 |
 
 ## D. The airport
 
-From two independent reviews of the new airport (2026-12-25): one against the sources, one with the eye of somebody who flies there. What they found plainly wrong is being repaired.
+From two independent reviews of the new airport (2026-12-25): one against the sources, one with the eye of somebody who flies there. What they found plainly wrong was repaired and checked on 2026-12-26.
 
 | Nr | Flaw | State | What is known, where to start | Numbers |
 |---|---|---|---|---|
@@ -244,6 +244,10 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 | D18 | Two real power lines, one across the final of 28L and 28R and one along the shore, are drawn without pylons and wires. | open | The laser survey shows both; tools/buildings/make_town.py knows their points since 2026-12-26. | F-124 |
 | D19 | In live mode a parked plane can vanish while somebody watches, and a helicopter can reach one before it is gone; two parked C172 of the same paint stand tail to tail on the Green Ramp. | open | js/live/parked.js guard() (straight line between reports, not the drawn path) and paints() (compares only with the plane before). | F-125 |
 | D20 | A dark spot lies on the pavement about 1 m in front of the tug at the south FBO, so the tug seems to float a little, in the sun too; round the fuel trucks the pavement glows whitish. | open | Marks of vehicles in the aerial photograph [inf], near (120.5, 370.2). Start: tools/world/ground_pictures.py, as for the old shadows at the halls. | F-126 |
+| D21 | The office wing of the north hangar (Skywest Drive) is a blank wall without windows or a door. | open | No picture of it was found; data/buildings/buildings.js osm:way/204797798. Needs a photograph (Q-043). | F-028 |
+| D22 | Walking along a hangar row, the ribs of the hangar doors still shimmer a little at 10 to 20 m. | not checked | js/shaders/objects.js boxRib() averages over two pixels since 2026-12-26: a third to a half less by calculation, nobody has walked along row F again. Do that first. The grass border beside the taxiways is calm. | F-116 |
+| D23 | The road outside the fence at the 28L end is soft when seen from below 15 m. | open | The photograph there has 0.6 m a pixel, no sharper open one exists. | F-030 |
+| D24 | Five openly licensed photographs of the airport on Wikimedia Commons could not be opened and were never looked at. | not checked | Pages 63575004 (the south company building from the air), 108429074, 1180460, 1180461 and 26057044; Commons refused the automated download. Look at them by hand, then compare doors and colours. | F-029 |
 
 ## E. App and web page
 
@@ -389,6 +393,7 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 | I20 | The copyright year in the notice of the polygon code may not be that of the version used | not checked | js/world/earcut.js lines 5 to 13 and docs/ATTRIBUTION.md: "2026" is from the licence file as read in November. The notice itself is there, in the program and in the list. | D-022 |
 | I21 | A new machine has to be set up by hand, and the written list of packages was never tried on an empty one. | not checked | CLAUDE.md, "What a new machine needs"; no script exists. | X-025 |
 | I22 | One clean-up of texts and pictures was offered and is not done. | on purpose | The owner decided it on 2026-12-23 (docs/PLAN.md OD11). All present files are checked by tools/check_airport.py. | Q-005, Q-006 |
+| I23 | The development pictures of the PC-12 and the SF50 in docs/phase3 show the shadows from before 2026-12-24. | open | Pictures of the write-ups only, not of the app. Draw them again with the next change of these two models (docs/phase3/SOURCES.json names how each was made). | R-105 |
 
 ## J. Questions that only the owner can answer
 
@@ -403,9 +408,9 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 | J5 | Will you share the two films? Then the lines with the time of day and the weather should go, because with type and airport they may be enough to find the flight in public records. | The job option timeOnly drops the date and the day in the weather line (js/video/overlay.js); it can also be done later without a new render (tools/video/layers.mjs, relayer.py). Best decided before the new films are finished. | Q-008 |
 | J6 | May the scored visual review of the whole scene start? It has not run; it is part of your definition of done and needs your word. | So far models, films, page, engine and the new airport were reviewed one by one, never the whole app with a score (docs/PLAN.md section 7, phase 6). | Q-009, X-003 |
 | J7 | Please open LiveATC's page for Hayward and its terms: may the app play the sound, or is a link enough? | Only a link today, no sound. The terms refuse automated reading, so nobody has read them (docs/PLAN.md section 6, Q2). | Q-010, U-001 |
-| J8 | Please open the page once on your iPhone and say what you see; it was never seen on a real one. | It is out since 2026-12-23. Tested only with an iPhone's screen size in Chromium and in WebKit; speed, loading time, memory limit and the return after a lost picture are unknown (docs/phase6_page.md section 8). | Q-011 |
+| J8 | Please open the page once on your iPhone and say what you see; it was never seen on a real one. | The last version is out since 2026-12-26. Tested only with an iPhone's screen size in Chromium (the first version in WebKit too); speed, loading time, memory limit and the return after a lost picture are unknown (docs/phase6_page.md section 8). | Q-011 |
 | J9 | Please try the app on your laptop: no picture and no frame time was ever measured on a real graphics card. | All tests ran in software. How to start it: CLAUDE.md, section "Run". | Q-012 |
-| J10 | May the page keep its memory limit on the phone? A common iPhone gets 57 % of its pixels, although you said that nothing has to be lighter for the iPhone. | js/live/app.js fitScale, 640 MB on a phone and 1 GB on a tablet, both chosen by judgement (docs/phase6_page.md section 4). You confirmed the two other limits, this one was not named (docs/PLAN.md OD14). | Q-013 |
+| J10 | May the page keep its memory limit on the phone? A common iPhone gets 57 % of its pixels, although you said that nothing has to be lighter for the iPhone. | js/live/app.js fitScale, 935 MB on a phone and 1,145 MB on a tablet, both chosen by judgement (docs/phase6_page.md section 4). You confirmed the two other limits, this one was not named (docs/PLAN.md OD14). | Q-013 |
 | J11 | Two take-offs that no plan inside the limits fits: loosen the limits, or keep them hidden? | A light single that is already past the centreline and moving away, and a jet whose reports ask for 3.6 m/s2 where our limit is 2.0. Both fade out for a moment; reasons in docs/phase2_run.md 20.1 and 20.5. | Q-016 |
 | J12 | Is a light aircraft without any registration mark acceptable to your eye? An obviously invented pattern would need your word. | No mark is drawn on any aircraft (docs/PLAN.md OD5). | Q-017 |
 | J13 | May the live app paint the real registration on aircraft that carry no privacy flag? | No today. Your decision on the liveries says no registration, but this case was never put to you; SFO offers its painter (docs/shared_parts/LIST.md row 7 G). | Q-018 |
@@ -425,15 +430,15 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 | J27 | Taste: is it right that the navy stripe of the PC-12 looks nearly black in the shade? | Noted on the older model; not looked at again on the newest one. | Q-032 |
 | J28 | Should the PC-12 use the blue of its file, or the blue fitted by eye? | The fitted one is drawn, because the tone curve turned the file's blue 5 to 7 degrees toward ultramarine (js/aircraft/models.js, paint_blue). | Q-033 |
 | J29 | Would you change anything in the two films before they are rendered again? | Known small marks: propeller nearly invisible from the front at taxi speed, one cut that reverses the direction on the screen, a credit line over a parked aircraft (docs/phase3_video.md section 25). | Q-034 |
-| J30 | The lift-off of the take-off film is back-lit, the jet is a silhouette against the glare. Do you want another camera side? | Shot e-liftoff-edge in tools/video/jobs/S.template.json. Costs nothing if it is decided before the new render. | Q-035 |
+| J30 | Answered on 2026-12-26: the take-off film is shot from the lit side. | docs/PLAN.md OD21; docs/phase3_video.md 26.2. | Q-035 |
 | J31 | May the PC-12's flaps run aft first and then down, as those of the library do? | They move in a straight line; the PC-12 is your model. | Q-037 |
 | J32 | Should the PC-12's winglet follow the plan view of the maker's drawing as well? | The tip lay up to 0.75 m further forward on the older model; the drawing shows another span and four blades, so it may not be the PRO. | Q-038 |
 | J33 | PC-12: do the landing lights sit on the main legs or under the wing? | Drawn on the main legs after photographs; the maker's model plan shows lamps beside the flap tracks. | Q-039 |
 | J34 | PC-12: does the weather-radar pod sit at the wing tip or at mid span? | Drawn as in your model; the maker's drawing shows it at the starboard tip. | Q-040 |
 | J35 | Show traffic of Oakland and nearby fields, or only Hayward? | Everything within about 5 nautical miles and below 3,000 ft; other traffic can be hidden in the settings. | Q-041 |
-| J36 | Do you have the official tie-down rows and numbers, or may we ask the airport office? | 286 places have names by zone and row, marked inferred; the city leases 116 tie-downs, no source numbers them (data/hwd_airport.json, not_yet_sourced). | Q-042 |
+| J36 | Do you have the official tie-down rows and numbers, or may we ask the airport office? It could also say which helicopter pads the FAA's remark on visiting helicopters means. | 286 places have names by zone and row, marked inferred; the city leases 116 tie-downs, no source numbers them (data/hwd_airport.json, not_yet_sourced). | Q-042 |
 | J37 | Can you send reference pictures of ramps, hangars, signs, fuel island and buildings? | The airport is built without them, from the laser survey, aerial photographs and city papers. They would only be looked at, never used as a texture. | Q-043 |
-| J38 | Which names of the handling companies and ramps are right? The airport map and other sources do not agree. | The names keep their notes in the data (data/hwd_airport.json, aprons). | Q-044 |
+| J38 | May the names of the two companies on the ramps (APP Jet Center, Signature Aviation) stand on their buildings? | The names are checked (docs/OPEN_ITEMS.md Q-044, F-009). No building carries one today, the ramps are named by position. | Q-044 |
 | J39 | Was it in order to read adsb.lol's terms at their www address, after the bare address refused automated reading? | Both quotes of the terms are marked in docs/ATTRIBUTION.md, open decisions. | Q-045 |
 | J40 | Do you want to run a small receiver for adsb.lol, so that live mode works all day? | The free limit is 500 requests a day; positions become rare after about 3 hours of watching. The About sheet says so. | Q-046 |
 | J41 | Please download one file of the FAA aircraft register by hand; the site refuses automated downloads. | Year, engine and owner are missing on the card; a free database names 191 of 216 aircraft (docs/phase1_data_report.md section 6). | Q-047 |

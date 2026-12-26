@@ -9,7 +9,7 @@ What stands at Hayward in the app since 2026-12-25, where it comes from, how it 
 |---|---|---|
 | Ground | heights of the field every 4 m from the laser survey, runways smooth; hills to 40 km with the curve of the Earth; the Bay, 79 ponds and creeks, two lakes | `data/ground/`, `js/world/{field_ground,terrain,water}.js` |
 | Pavement | one measured surface for the picture, the site model and the wheels; ground photographs of 0.6 m a pixel round the field and 1.2 m to 1.9 km; the town (NAIP flown 2024-05-20, 13.8 x 8.1 km along the runways) at 2.2 m a pixel under the final of 28L and 28R, up to 8 m at its border; 8 m to 12 km; cracks and patches of the asphalt at 0.26 m | `data/ground/pavement.js`, `js/world/tex/` |
-| Buildings | 70 buildings with 378 doors and 153 windows: 17 T-hangar rows (192 doors), box and private hangars, three jet centre terminals, the airport's terminal, Fire Station 6 with its training ground, the former Air National Guard hangar; fuel tanks, two bridges, wall lamps | `data/buildings/buildings.js`, `js/live/buildings.js`, `js/world/building_kit.js` |
+| Buildings | 70 buildings with 378 doors and 153 windows: 17 T-hangar rows (192 doors), box and private hangars, the terminals of the two companies on the ramps, the airport's terminal, Fire Station 6 with its training ground, the former Air National Guard hangar; fuel tanks, two bridges, wall lamps | `data/buildings/buildings.js`, `js/live/buildings.js`, `js/world/building_kit.js` |
 | Tower | shaft, walkway, cab with glass that leans outward, railings, beacon drum, 16 antennas, ladder, dish, the blocks at its foot. The Tower view stands in the cab, 18.5 m above the ground | `js/world/tower.js` |
 | Town | in the data 21,663 houses and halls to 4 km and 20,000 trees; about four fifths of the houses are drawn (17,395) and 19,977 trees, because over the last 900 m before the edge of the source they thin out into the photograph; 6,448 street lamps to 3 km | `data/buildings/town.js`, `js/world/town.js` |
 | Signs | 110 on legs, 4 red fields with words and one without, 7 black and yellow fields on the ground | `data/signs/signs.js`, `js/world/signs.js` |
@@ -69,7 +69,7 @@ The addresses are in `docs/ATTRIBUTION.md`.
 | Colours and share of trees of the far hills | set on the photograph between 4 and 12 km: slopes to the north 65 % trees, to the south 31 % [inf beyond 12 km] |
 | Triangles | field 350,000, hills 275,000, airport buildings 95,000, town 718,000 drawn (833,000 in the data) |
 | Size | new data 1.7 MB, ground pictures 6.07 MB, of them 1.65 MB for the town (the old ones 6.0 MB) |
-| Traffic engine, failed gates over seven recorded windows | 87 on the old airport, 77 on the new one (`docs/phase2_run.md` 21.3); no wheel moves off the pavement any more |
+| Traffic engine, failed gates over seven recorded windows | 85 on the old airport, 75 on the new one (`docs/phase2_run.md` 21.3), 76 on the final airport (21.7); no wheel moves off the pavement any more |
 
 ## 4. Tests
 

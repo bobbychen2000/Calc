@@ -1,5 +1,7 @@
 # Phase 2, package P2: renderer and airport world
 
+**The airport described here was replaced on 2026-12-25 by the measured one: `docs/phase4_airport.md`.** The renderer and the light are still these.
+
 Written 2026-11-13 (resumed run; the interrupted run's checkpoint 0b0a4bb held the renderer fork, `site.js`, `grid.js`,
 the first world build and the dev page; this run re-verified all of it, measured the paint and the light units on
 NAIP 2024, corrected the markings, added the VASI / PAPI units, the unlit wind cones and the regional backdrop, and

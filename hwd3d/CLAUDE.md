@@ -5,8 +5,7 @@ sibling of `sfo3d/` (SFO Live 3D) and was **forked from sfo3d @ commit a967f9b**
 WebGL2 renderer (no framework, no bundler), offline Python and Node tools, and a Python-stdlib relay. The repository is public.
 Work happens on the branch `claude/hwd-live-3d`. All paths and commands below are relative to `hwd3d/`.
 
-**In work; where to pick up: the top of `docs/OPEN_ITEMS.md`. Order of work (`docs/PLAN.md` OD11 to OD18): the nine aircraft (all in parallel; seven of them in sessions of their own, `docs/plans/aircraft_session.md`), then traffic round 9, the airport details, the picture
-round, the last version of the page and both films.** No scope creep: new finds go into `docs/OPEN_ITEMS.md` for later. Where everything stands: the top of `docs/OPEN_ITEMS.md`.
+**Finished but for the two films (2026-12-26). Where to pick up: the top of `docs/OPEN_ITEMS.md`; what is left for later: `docs/KNOWN_FLAWS.md`.** No scope creep: new finds go into the two lists, nothing in them is repaired without the owner's word.
 
 **Read next** (this file is the top-level guide):
 
@@ -24,7 +23,7 @@ round, the last version of the page and both films.** No scope creep: new finds 
 | `docs/phase6_page.md` | the shareable web page |
 | `docs/phase4_airport.md`, `docs/phase4_design.md` | the airport as built: sources, numbers, tests, what is open; the design behind it |
 | `docs/phase1_data_report.md`, `docs/phase1_crosscheck.md` | the airport data: how it was made and checked |
-| `docs/plans/` | written-out work plans: the airport phase (not begun), the first wave of the aircraft library |
+| `docs/plans/` | written-out work plans of the airport phase and of the first wave of the aircraft library (both done; kept as a record) |
 | `docs/shared_aircraft_parts.md`, `docs/shared_parts/` | parts shared with SFO and Shanghai Hongqiao; `FIXES.md`: repairs of ours that they need, `TAKE.md`: what we should take from them |
 | `docs/ATTRIBUTION.md` | every data source, its licence and the notice it needs |
 
@@ -90,12 +89,13 @@ The decisions (a) to (f), taken under the owner's delegation, are in `docs/PLAN.
 
 ## What a new machine needs
 
-The app and the relay need nothing but a browser and Python 3. The rest, by hand (no setup script exists):
+The app and the relay need nothing but a browser and Python 3. The rest: `tools/setup_machine.sh` installs the Python packages, poppler-utils and meshoptimizer and says when Playwright is missing; by hand:
 
 ```bash
 pip install numpy scipy shapely pillow      # check_airport.py, the airport build, all model builders
-pip install rasterio                        # only: tools/imagery (naip_fetch.py, common.py, naip_grid_check.py)
-pip install pyproj pypdf openpyxl matplotlib   # only: tools/common/test_hwd_frame.py | tools/faa/cs_hwd.py, tools/registry/build_lookup.py | tools/faa/taf_hwd.py | plots
+pip install rasterio                        # only: tools/imagery, tools/world/heights/terrain.py, tools/buildings/make_town.py
+pip install pyproj pypdf openpyxl matplotlib   # only: tools/common/test_hwd_frame.py | tools/faa/cs_hwd.py, tools/registry/build_lookup.py | tools/faa/taf_hwd.py | plots (pyproj also: tools/world/heights; matplotlib also: tools/live/build_taxigraph.py)
+pip install laspy                           # only: the laser survey, tools/world/heights/{fetch_lidar,lidar_control}.py, tools/buildings/fetch_town_points.py
 apt-get install poppler-utils ffmpeg        # pdftotext and pdftoppm (check_airport.py, airport build) | films
 npm install && npx playwright install chromium   # Node 22; every browser test. WebKit is optional (page test), so is TypeScript (it strips the comments of the page)
 # the two hero packers and the fleet packer: meshoptimizer 0.22.0 into out/npm/ (command in the header of tools/models/pc12/import_pc12.mjs)
@@ -142,7 +142,7 @@ Development pages: `dev/world.html` (scene), `dev/model.html` (one aircraft), `d
 
 **URL parameters.** `?mode=live|replay|snapshot` (default live; falls back to replay when no relay answers) · `?pack=<same-origin path to a
 .json[.gz]>` · `?at=<ISO | minutes>` (snapshot instant) · `?view=overview|tower|green|west|final28l` · `?t=<ISO UTC>` / `?metar=<raw>` (QA time
-machine) · `?fixedres=1` (pin the render scale for stills) · `?qa=env` (EnvState HUD).
+machine) · `?fixedres=1` (pin the render scale for stills) · `?qa=env` (EnvState HUD) · `?site=old` (the airport before the measured model, for comparisons).
 
 ## Gates
 
@@ -157,6 +157,7 @@ Run what your change touches; before a push the first two always.
 | `node tools/models/fleet/test_fleet.mjs [type]` | a packed library type: size, movers, closed surfaces, levels, budget, paint, privacy |
 | `python3 -B tools/models/fleet/parts/test_parts.py`, `node tools/models/fleet/parts/test_parts_kin.mjs`, `node tools/models/fleet/parts/test_shared_state.mjs` | the single parts the other two projects take |
 | `RELAY=none node livetest.mjs jobs/tap.mjs`, again with `MOBILE=1` | a real click and a real tap on an aircraft in the picture select it. Run it after every change of `js/live/{controls,app,ui}.js`: the other jobs select through `HWD.qa` and do not see a broken pointer path |
+| `node tools/world/test_ground.mjs`, `node tools/buildings/test_buildings.mjs`, `node tools/signs/test_signs.mjs`, `node tools/ramp/test_ramp.mjs` | the measured airport: ground and pavement, buildings, signs, paint and lights, ramp life (`docs/phase4_airport.md` 4) |
 | `node tools/page/test_page.mjs --dev=phone --run=views,class,model,touch,mem,fail,frame,snapshot,lost` | the built page as a viewer gets it (also `--dev=desktop`, `phone430`, `landscape`; `--run=turn` turns the phone; `--browser=webkit` is Safari's engine) |
 | `node tools/ramp/test_parked.mjs`, `node tools/ramp/clear_parked.mjs --check` | the parked planes from the aerial photograph (OD20): places, wheels, neighbours, no real aircraft within 1.5 m. Run `clear_parked.mjs` again after every change of the engine, the airport data or the packs |
 | `python3 tools/live/test_relay.py`, `python3 tools/live/relay_smoke.py`, `python3 tools/live/test_taxigraph.py`, `node tools/live/test_shim.mjs` | relay, taxi graph, in-page replay |
@@ -170,6 +171,7 @@ Packages own their files and reach the others only through the contracts in `doc
   `tools/live/**` (pack builder + `replay_shim.js`), `data/hwd_taxigraph.{json,js}`.
 - **P2 — world & renderer.** `js/{gl,renderer,scene,math,geom}.js`, `js/shaders/**`, `js/world/{site,grid,…}.js`,
   `js/live/{world,airport,markings,buildings,lights,paving}.js`, `js/env/**` (sun / METAR / night, `render_env.js`).
+  `data/{ground,buildings,signs,ramp}/` hold the measured airport, made by `tools/{world,buildings,signs,ramp}` (`docs/phase4_airport.md`); `js/live/parked.js` draws the parked planes of the photograph (OD20).
   `buildSite(airport)` and `buildHwdWorld(R, airport, {site, quality, taxigraph})` are the entry points.
 - **P3 — traffic.** `js/live/{traffic,motion,classifier,parking,ground,feed,lookup,aircraft}.js`.
   `new Traffic({airport, taxigraph, site, parking})`, `GroundPhysics`, `PhaseClassifier`, `ParkingModel`, `identity()` with D1.
@@ -194,25 +196,25 @@ detail card (registration / type / model / operator / phase / parking spot / run
 aircraft; on phones it opens small), follow / chase / free camera, and About / statistics / ATC / settings sheets. One finger
 turns the view, two fingers move and zoom. `window.HWD.qa` drives the harness.
 
-## Status (2026-12-25)
+## Status (2026-12-26)
 
 | Phase | State |
 |---|---|
 | 1 airport data | done |
 | 2 app, relay, traffic | runs on recorded and live data; never formally accepted; the strict traffic harness still fails in every window |
 | 3 aircraft and films | PC-12, SF50, all nine types of the library (C172, C182, C152, SR22, PA-28, R44, Bell 206B, Phenom 300, G-IV) and both films done; every type looked at in the running app by independent readers |
-| 4 airport fidelity | built and switched on (2026-12-25): measured ground and pavement, buildings with doors, tower, town, hills, Bay, signs, lights, ramp life (`docs/phase4_design.md`); both independent reviews are in, their repairs are running |
+| 4 airport fidelity | done: measured ground and pavement, buildings with doors, tower, town, hills, Bay, signs, lights, ramp life, parked planes; reviewed twice, repaired and checked (`docs/phase4_airport.md`); what is left stands in `docs/KNOWN_FLAWS.md` section D |
 | 5 physics and behaviour | large parts are in the engine; not closed as a phase |
-| 6 review and delivery | the first version of the page is out (private); the last version follows when everything is in; the scored visual review waits for the owner's word |
+| 6 review and delivery | the last version of the page is out since 2026-12-26 (private, same address); both films are being rendered anew (V-067); the scored visual review waits for the owner's word |
 
-What is left of phases 4 to 6 is in `docs/PLAN.md` section 7. Every single item is in `docs/OPEN_ITEMS.md`.
+What is left of each phase is in `docs/PLAN.md` section 7. Every single item is in `docs/OPEN_ITEMS.md`.
 
-**Traffic engine**, eight rounds of review and repair (`docs/phase2_run.md`, last section first):
+**Traffic engine**, ten rounds of review and repair (`docs/phase2_run.md`, last section first):
 1. Rounds 1–3 (sections 6–8): bodies follow a target with bounded motion (`motion.js`); take-offs and landings inside recorder holes are rebuilt on the runway from type performance, every such sample inferred.
 2. Rounds 4–5 (10–15): 120 s of lookahead for recordings (decision (c)), forced take-off plans within the type's limits (decision (e)), steady bank, stops without a jerk.
 3. Round 6 (16): smooth heights, a flare at every landing, no dead stop at a hand-over; the flight list holds only drawn aircraft.
 4. Round 7 (17): taxi paths a nose wheel can drive, turn-offs for the landing direction, steady headings, painted pavement gaps (`pave_gaps.js`).
-5. Round 8 (18): labels are checked against the drawn body, no side slip, wheels from the drawn model, nearly the same picture at 10 and at 30 frames a second. Its independent recheck is section 18.6; round 9 starts with that table.
+5. Round 8 (18): labels are checked against the drawn body, no side slip, wheels from the drawn model, nearly the same picture at 10 and at 30 frames a second. Its independent recheck is section 18.6; round 9 started with that table.
 
 Rounds 9 and 10 (20, 21): parked aircraft no longer fade, no swing to the other runway on final, labels that follow the drawn flight, landings that change their speed evenly, aircraft whose signal ends on a taxi lane are pushed back onto a free tie-down, and the engine on the measured
 airport. At 120 s of lookahead 14 / 12 / 6 / 13 / 20 / 3 / 8 of the 127 gates fail (heli / pat / night / weekday / weekend / od3s / od3p). Two take-offs that no plan fits stay hidden (20.1, a question for the owner). Never tried: live mode with real daytime traffic, east flow.
@@ -226,9 +228,9 @@ state of each type is in `docs/plans/aircraft_results/`.
 renders a job from a frozen copy of the app (snapshot → scout → plan → render → encode). A change of the captions needs no new render: `tools/video/layers.mjs` draws the caption
 layer alone, `tools/video/relayer.py` exchanges it on the finished frames and joins parts of several renders. Both films show the engine of round 7.
 
-**Web page** (`tools/page/`, `docs/phase6_page.md`). The same app and the same quality, in replay or snapshot mode, type-only, no live mode, no sound. The first version is out since 2026-12-23 (87 files, 30.4 MB, private; it opens after 0.9 MB).
+**Web page** (`tools/page/`, `docs/phase6_page.md`). The same app and the same quality, in replay or snapshot mode, type-only, no live mode, no sound. The last version is out since 2026-12-26 (131 files, 29.7 MB, private; the airport stands after 2.1 MB, with its photograph after 8.2 MB).
 On phones and tablets the number of rendered pixels is capped by graphics memory, on every device the app draws at most 3.2 million pixels and lowers its render scale when it runs slowly (the last two confirmed by the owner, OD14; the first is still a
-question); nothing else is reduced. It is built and published once more, to the same address, when everything is in (W-038). No real iPhone has been reported yet (Q-011).
+question); nothing else is reduced. The first version (2026-12-23) had the same address. No real iPhone has been reported yet (Q-011).
 
 **Shared parts.** SFO (`sfo3d/`, `claude/sfo-live-3d-handoff-er667m`), Shanghai Hongqiao (`sha3d/`, `claude/sha-live-3d`) and Hayward share aircraft parts. No project's list wins by default: the three vote,
 and `docs/shared_parts/LIST.md` is the agreed list, the same file on all three branches. Each project works on its own branch and answers in its own `VOTES.md`. When you repair something the others also

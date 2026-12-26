@@ -1,9 +1,9 @@
 # Hayward Live 3D (KHWD): plan, decisions, phases
 
-Status 2026-12-23. Sections 1 to 6 are the research and the plan of phase 0 (2026-11-12); later corrections in them carry their
+Status 2026-12-26. Sections 1 to 6 are the research and the plan of phase 0 (2026-11-12); later corrections in them carry their
 date. **Section 6b holds the owner's decisions and binds. Section 7 says for each phase what is done and what is left.** Every
 single open item stands in `docs/OPEN_ITEMS.md` (the numbers such as F-004 below are its numbers); how to run and check things is
-in `CLAUDE.md`. **The work goes on since 2026-12-23 in the order of OD11 to OD16; all nine aircraft types are in work in parallel.**
+in `CLAUDE.md`. **All nine aircraft types, the airport and the last version of the page are done; the two films are being rendered.**
 
 This project is a sibling of `sfo3d/` (SFO Live 3D). It forks from sfo3d at commit **a967f9b**. It does not modify
 `sfo3d/`, `sha3d/` (Shanghai Hongqiao Live 3D, the second sibling) or `pc12/`. Anything that belongs in sfo3d goes to
@@ -372,53 +372,29 @@ recorded here next to OD1–OD3 but did not come from the owner directly, and **
   section 3, `js/video/director.js`) were public before; flagged (LADD / PIA) aircraft are excluded by it. Taken because the
   uncommitted jobs were lost with a container. The owner may overrule it.
 
-## 7. Phases: what is done, what is left (2026-12-23)
+## 7. Phases: what is done, what is left (2026-12-26)
 
-Each phase ends with commits, a push, and renders shown to the owner. No scored QA loop starts without the owner's
-approval. The lists below name the large pieces; the full lists are the sections of `docs/OPEN_ITEMS.md` named with them.
+No scored visual review starts without the owner's approval. What is left for later stands in `docs/KNOWN_FLAWS.md`; the full lists are the sections of `docs/OPEN_ITEMS.md` named with the phases.
 
 - **Phase 1 – data foundation. Done.**
-  - The pinned OSM extract, the NAIP 2024 quads, the Chart Supplement page, `data/hwd_airport.*` (runways from NASR, taxiways and taxilanes from
-    OSM snapped to NAIP paint, hangars, helipads, holds, 177 parking spots), the parked-stay analysis and the cross-check against AL-5015
-    (`docs/phase1_data_report.md`, `docs/phase1_crosscheck.md`).
+  - The pinned OSM extract, the NAIP 2024 quads, the Chart Supplement page, `data/hwd_airport.*` (runways from NASR, taxiways and taxilanes, hangars, helipads, holds, parking places: 177 in phase 1, 286 since the measured airport), the parked-stay analysis and the
+    cross-check against AL-5015 (`docs/phase1_data_report.md`, `docs/phase1_crosscheck.md`).
   - Not obtained: the FAA aircraft registry (Q-047). Due: a new FAA cycle (D-005).
 - **Phase 2 – app, relay, traffic. Runs; never formally accepted (X-005).**
-  - Done: the fork of renderer, frame, world and markings; `hwd_live_server.py`; replay and snapshot packs; phase classifier, taxi graph,
-    parking model; overflights kept apart; eight rounds on the traffic engine (`docs/phase2_run.md`).
-  - Left (section T): the independent recheck of round 8 (T-001); the strict harness, which still fails in every window (T-002); live mode watched with real
-    daytime traffic (T-003); three hidden take-offs (T-004, Q-016); an hour of east flow (T-007).
-- **Phase 3 – aircraft and films. Films done, library being built.**
-  - Done: the detailed PC-12 and SF50; the two films; the library, its packer, its renderer with four levels of detail and the paint shader (tested by its maker only,
-    R-002); lofted stand-ins for every type without a model.
-  - Being built (section A): the nine types of the first wave, C172, C182, C152, SR22, PA-28, Phenom 300, G-IV, R44, Bell 206. Left: their independent reviews (A-010,
-    A-017), putting all of them into the app and the page (A-018), the last look at the ramp in the running app (A-019), light levels and turning wheels for the PC-12 and
-    SF50 (A-012, A-013). The types of a second wave are the owner's choice (Q-024).
-    The written-out work plan of the first wave is `docs/plans/fleet_wave1.workflow.txt`.
+  - Done: the fork of renderer, frame, world and markings; `hwd_live_server.py`; replay and snapshot packs; phase classifier, taxi graph, parking model; overflights kept apart; ten rounds on the traffic engine (`docs/phase2_run.md`).
+  - Left for later: the strict harness, which still fails in every window (KNOWN_FLAWS G14); live mode watched with real daytime traffic and an hour of east flow (A49, A50). For the owner: two hidden take-offs (Q-016).
+- **Phase 3 – aircraft and films. Aircraft done; both films are being rendered anew (V-067).**
+  - Done: the detailed PC-12 and SF50; the library with its packer, its renderer (four levels of detail) and the paint shader; all nine types of the first wave, C172, C182, C152, SR22, PA-28, Phenom 300, G-IV, R44 and Bell 206B, reviewed and in the app since 2026-12-25
+    (`docs/phase3_fleet.md`); lofted stand-ins for every type without a model; the first two films.
+  - Left for later: light levels and turning wheels for the PC-12 and SF50 (KNOWN_FLAWS B16, B2). The types of a second wave are the owner's choice (Q-024).
   - Dropped: conversion of foreign models (OD4, OD5) and N-number decals (OD5; Q-018).
-- **Phase 4 – airport fidelity. Not started as a phase (F-003).** The scene has runway and taxiway paint, hold bars, runway edge lights, VASI / PAPI, beacon, segmented circle,
-  windsock, tie-down tees, and hangars, tower and other buildings as plain blocks. Left (section F):
-  - Buildings: hangar doors and their sides (F-004, F-059), real heights and roofs (F-011, F-051), the tower (F-027), the FBO buildings (F-028), terminal and fire station
-    (F-050, F-040), the fuel island, whose place no source read so far gives (F-010).
-  - Signs and lights: taxiway signs (F-005), distance-remaining signs (F-013), REIL (F-014), taxiway edge lights (F-015), threshold and end lights (F-016).
-  - Paint: painted hold signs (F-006), lead-on and lead-off lines (F-019), boundary lines at the aprons (F-044).
-  - Ramp life: ropes, chains and rings at the tie-downs (F-020), fuel trucks (F-021), tugs and golf carts (F-022).
-  - Surroundings: ground heights away from the runways (F-023), the hills in the east (F-001), the Bay as water (F-002).
-  - The written-out work plan of this phase is `docs/plans/phase4_airport.workflow.txt`. The pause (OD10) came before it gave any result.
-- **Phase 5 – physics and behaviour. Large parts are in the engine; not closed as a phase (T-008).**
-  - Works: aircraft on the ground do not overlap (T-140); taxi routes follow the pavement, but for the faults named below; pattern work, run-ups and hover-taxi are recognised and labelled (T-067, being confirmed).
-  - Left: wheels beside the pavement and taxi routes over grass (T-016, T-017), a wing over a hangar outline (T-019), touch-and-goes without contact (T-010), hangar entry and
-    exit, which needs the doors of phase 4 (T-041).
-- **Phase 6 – review and delivery. The page is built and in its check; the scored review has not begun.**
-  - **The page** (`docs/phase6_page.md`): the same app and the same quality, made by `tools/page/build_page.mjs`. Results of the first build:
-    - 86 files, 30.6 MB; 0.9 MB until the airport is drawn, 7 MB with the ground photograph, then the aircraft models. One publish is enough up to 60 MB.
-    - It replays one recorded hour or shows one frozen instant of it. Every aircraft is shown by type only; no request leaves the page; there is no live mode and no sound, because the
-      host allows no other server (Q-061).
-    - Tested in Chromium with an iPhone's screen and touch: views, card, sheets, touch, first visit on a slow line, missing files, sandboxed frame, lost graphics context. The number of
-      rendered pixels on a phone is limited by graphics memory (first version of the page: 546 MB of 640 MB used in the test; the limit is 935 MB since the new airport, U-009); shading, textures, models and shadow maps are the same everywhere.
-    - With it came a change of the whole app: the exposure opens by up to 0.8 stops at a low sun (Q-028).
-  - Left for the page (section W): the independent recheck, with a WebKit browser (W-001, W-002); a new build from the merged tree (W-003); the
-    terms of the ground photographs, to be read again (D-001); the owner's answers on who may see it (Q-001, Q-004) and the main session's decision on the types of flagged aircraft
-    (Q-003); a pass through the open items; publishing; a real iPhone (Q-011). It is published again when more types are ready (W-007).
-  - Left for the phase: the scored visual review of the whole scene, only with the owner's word (X-003, Q-009); the sound of the tower, which waits for LiveATC's terms (U-001, Q-010); three
-    wrong statements in the About sheet (U-003, U-007, U-008); the app started from a clean copy on another computer and seen on a real graphics card (U-011, Q-012); the last pass through
-    the open items (X-008).
+- **Phase 4 – airport fidelity. Done.** Measured ground and pavement, buildings with doors, tower, town, hills, Bay, signs, lights, paint, ramp life and the parked planes of the photograph (OD20): built, reviewed twice, repaired and checked, in the app since 2026-12-25
+  (`docs/phase4_airport.md`; design `docs/phase4_design.md`). Left for later: KNOWN_FLAWS section D.
+- **Phase 5 – physics and behaviour. In the engine; not closed as a phase (T-008).**
+  - Works: aircraft on the ground do not overlap (T-140); taxi routes and wheels keep to the pavement; pattern work, run-ups and hover-taxi are recognised and labelled; an aircraft that falls silent on a taxi lane is pushed back onto a free tie-down.
+  - Left for later: hangar entry and exit (KNOWN_FLAWS A1), touch-and-goes without contact (A3), a wing over a hangar outline (A18).
+- **Phase 6 – review and delivery. The page is out; the scored review has not begun.**
+  - **The page** (`docs/phase6_page.md`): the same app and the same quality, made by `tools/page/build_page.mjs`. The last version is out since 2026-12-26, private, at the same address: 131 files, 29.7 MB. It replays one recorded hour or shows one frozen instant; every aircraft by
+    type or class only; no request leaves it; no live mode and no sound, because the host allows no other server (Q-061).
+  - Left: the owner's answers on who may see it (Q-001, Q-004) and a real iPhone (Q-011); a laptop with a real graphics card (Q-012); the scored visual review of the whole scene, only with the owner's word (X-003, Q-009); the sound of the tower, which waits for LiveATC's terms (U-001,
+    Q-010); the last pass through the open items (X-008). For later: the app started from a clean copy on another computer (KNOWN_FLAWS E21).

@@ -2,7 +2,7 @@
 // SITE.ground     heights: straight lines between the FAA runway points | the laser survey (data/ground/)
 // SITE.pavement   map ribbons and aprons | the measured surface (data/ground/pavement.js)
 // SITE.buildings  map outlines, heights by rule | data/buildings/
-// The default stays 'old' until the switch. For tests and pictures: ?site=new in the address, HWD_SITE=new in Node; a list takes single parts
+// The default is 'new' since 2026-12-25. For comparisons: ?site=old in the address, HWD_SITE=old in Node; a list takes single parts
 // (?site=ground,pavement).
 const DEFAULT = { ground: 'new', pavement: 'new', buildings: 'new' };
 function asked() {

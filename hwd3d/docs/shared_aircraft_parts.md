@@ -102,11 +102,11 @@ Paths are inside `sfo3d/`, `sha3d/`, `hwd3d/`. "Ours to share" = written in this
 | Cockpit glass of an airliner | **SFO** | main `js/aircraft/cockpit.js` | shader facets | ours to share | in use in both airliner jobs | no flight deck behind it |
 | Cockpit with panes, frame, seats | **Hayward** | `lib/glazing.py`, `lib/interior.py` | `.glb` | ours to share | `export.py windshield` | one generic nose; an airliner's flat panes are not covered |
 | Airline liveries | **SFO, Hongqiao** | `tools/liveries/**`, `data/liveries/**` | textures | derived from GPL-2.0 models, show trademarks | stay with their models; not for Hayward | stairs at close range below 4096 px |
-| Generic liveries without a texture | **Hayward** | `lib/livery.py`, `js/aircraft/livery_tables.js` | curves + palettes | ours to share | formulas in `docs/phase3_fleet_design.md` 3.1 | the shader part is not written yet |
+| Generic liveries without a texture | **Hayward** | `lib/livery.py`, `js/aircraft/livery_tables.js` | curves + palettes | ours to share | formulas in `docs/phase3_fleet_design.md` 3.1 | the shader is part of `js/aircraft/fleet.js`; `js/aircraft/liveries.js` chooses the paint |
 | Exterior lights | equal | `js/env/aircraft_lights.js` in all three | JS | ours to share | - | - |
 | Levels of detail, shadow mesh | **Hayward** | `tools/models/fleet/pack/` | Node | ours to share | section 2 | whole aircraft of our library |
 | 23 airliners | **SFO** | `data/models/*.sfom`, `docs/ATTRIBUTION_models.md` | one mesh a type | **GPL-2.0 / GPL-2.0-or-later** (FlightGear aircraft); SFO notes a non-commercial clause for the A380. The A220 is GPL-2.0 from its FlightGear origin; only the export folder it was taken from has no licence file of its own | under the GPL only | few triangles, no moving parts in the file |
-| Business jets, light aircraft | **Hayward** | `js/aircraft/models/{pc12,sf50}.glb`; C172 in review, Phenom 300 and G-IV planned | packed `.glb` | ours to share | `glb.js` | the two other jobs show a scaled regional jet or a marker |
+| Business jets, light aircraft | **Hayward** | `js/aircraft/models/{pc12,sf50}.glb`, `js/aircraft/models/fleet/` (C172, C182, C152, SR22, PA-28, R44, Bell 206B, Phenom 300, G-IV) | packed `.glb` | ours to share | `glb.js` | the two other jobs show a scaled regional jet or a marker |
 
 ## 4. Where our parts help the other two first
 

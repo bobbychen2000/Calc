@@ -1,14 +1,13 @@
 # Fleet models: the library and its frozen API
 
-> **Before you integrate, fix or review (2026-12-23):** what is handed to you in a prompt may be cut. The full reports of all packages are written by `python3 -I out/fleet/reports/make.py` to `out/fleet/reports/*.json` (local): run it and read those of your subject to the end.
+> The full reports of the builders are in `docs/plans/fleet_wave1_reports.md` and `docs/plans/fleet_wave1_notes.md`, the state of each type in `docs/plans/aircraft_results/`.
 > The one written list of open items is `docs/OPEN_ITEMS.md` (areas A, R, S and the checks W, T that your change touches): go through it, take what is yours, and name in your report the number of every item you closed (with its confirmation), left, or found new. Nothing may be dropped.
 
 Builds detailed exterior models of the aircraft types common at Hayward (owner decision OD5). The design is `docs/phase3_fleet_design.md`; this file is what
 the packages code against. **The signatures, ids, pivot senses, materials and file formats below are frozen (package A1, 2026-12-22): later changes are
 additions.** Wishes go to `out/fleet/design/requests/<package>.md`, answered by the owner of the file.
 
-**State (A1):** everything A1 owns works: `kernel, surf, params, body, glazing, wing, tail, coarse, livery, assemble, verify, raster`, `build.py` and the demo aircraft. A function anywhere in `lib/` that raises
-`NotImplementedError` is still a stub; its docstring is the specification (inputs, units, frame, result).
+**State:** the library is complete, no stubs are left; nine types are built with it.
 
 ## Run
 
