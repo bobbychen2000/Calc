@@ -32,6 +32,7 @@ The first ones are seen in a film or on the page at once.
 | 16 | The relay asks again after 5 minutes although it was told to wait hours | open | not needed, has a daily cap | 1 number |
 | 17 | The licence text of the polygon code is missing | on your list (our R6) | open | a comment |
 | 18 | Aircraft seem to float: the shadow of a tyre begins a third of a metre from its foot (added in the night of 23 December) | open, `live.html` | open where the shadow map is used | 1 function |
+| 19 | With motion blur on, a soft speckled fringe stands around an aircraft in front of rushing ground (added on 26 December) | open, `live.html`; only seen with a shutter above 0 | not needed, its film takes the motion of both pixels | 2 lines |
 
 ## The entries
 
@@ -160,6 +161,12 @@ The first ones are seen in a film or on the page at once.
 - **Our cure:** `js/shaders/common.js` `shMetre`, `shadowAt`, `getShadow`, `getShadowGround`; `docs/phase3_models.md` 16.11. The bias is a length: 2 cm + half a texel for what casts, 1 cm for the ground, which casts nothing here and is lifted by a quarter of a texel instead of 1.5. If your ground casts, it needs the 1.5.
 - **Watch out:** a surface is kept out of its own shadow by the 1.5 texels along its **own** normal: give the lookup that one, not a normal turned by a pattern of ribs. Cabins get darker, because the sun no longer passes through the roof; we kept the old reach in there.
 - **Test:** a parked aircraft on concrete at suns of 75, 34 and 6 degrees, and the foot of a hangar.
+
+### 19. A fringe around a followed aircraft in the motion blur
+- **Seen:** at full size, up to 10 pixels of the aircraft's own colour, speckled, beside nose, fins and wheels, where the ground rushes past and the aircraft stands still in the picture. Only with a shutter above 0, so in films, not in the app.
+- **Your code:** SFO `js/shaders/post.js:24` (04c2673d): a farther point is held back from smearing over a nearer one, but a nearer one that stands still is mixed whole into the ground beside it. Your `live.html` runs with shutter 0; read in your code, not looked at in your pictures.
+- **Our cure:** `js/shaders/post.js` `MBLUR_FS`: a nearer point counts by its own speed as a share of the ground's; where nothing counts, the pixel keeps its colour.
+- **Test:** a still of an aircraft on its roll, camera beside it, with and without the line.
 
 ## Parts you copied from us
 

@@ -58,9 +58,10 @@ void main(){
     // avoid smearing stationary background over moving foreground: weight by depth & velocity similarity
     float w = 1.0;
     if (a2.r > d0 * 1.05) w = clamp(length(a2.gb) / max(length(aux.gb), 1e-5), 0.0, 1.0) * 0.8 + 0.2;
+    else if (a2.r < d0 * 0.95 && a2.r > 0.0) w = clamp(length(a2.gb) / max(length(aux.gb), 1e-5), 0.0, 1.0);   // a nearer thing that stands still in the picture is not smeared into the ground that rushes past behind it
     acc += texture(uColor, uv).rgb * w; wsum += w;
   }
-  o = vec4(acc / wsum, 1.0);
+  o = vec4(wsum > 0.0 ? acc / wsum : texture(uColor, vUV).rgb, 1.0);
 }`;
 
 export const DOWN_FS = `

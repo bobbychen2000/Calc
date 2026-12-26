@@ -331,6 +331,8 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
 
 - **OD21 (2026-12-26, relayed with the owner's Allow; the answer to Q-035):** "film it from a side where the jet is lit, so it doesn't show as a dark shape against the light. Do this when you make the new film, at no extra
   render. Everything else in the plan stays the same." So in the new take-off film every shot looks at the lit side of the jet, the lift-off (`e-liftoff-edge`) first of all; it is settled on stills before the one render.
+- **OD22 (2026-12-26, relayed with the owner's Allow):** on the soft fringe that the motion blur leaves around the jet: "it's fine as it is in these films. You can put the one-line fix in the code for later, but don't regenerate the films." So both films of 2026-12-26 are
+  finished with the fringe in; no picture is redone for it. The repair is in `js/shaders/post.js` for films to come; the running renders take every file from their frozen copy (`out/video/<case>/app`, each file checked against its sum), so it cannot reach them.
 
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are
 recorded here next to OD1–OD3 but did not come from the owner directly, and **the owner may overrule them**.

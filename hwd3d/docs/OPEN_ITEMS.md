@@ -22,15 +22,15 @@ How to use it:
 | Traffic (T) | 0 | 124 | 76 | 200 |
 | Web page (W) | 0 | 15 | 35 | 50 |
 | Aircraft (A) | 10 | 371 | 215 | 596 |
-| Picture and light (R) | 0 | 78 | 53 | 131 |
+| Picture and light (R) | 0 | 77 | 54 | 131 |
 | Airport (F) | 0 | 24 | 102 | 126 |
 | App (U) | 1 | 20 | 22 | 43 |
 | Relay and data (D) | 1 | 19 | 8 | 28 |
 | Privacy (P) | 0 | 6 | 20 | 26 |
 | Shared parts (S) | 0 | 64 | 72 | 136 |
-| Films (V) | 4 | 26 | 38 | 68 |
+| Films (V) | 4 | 27 | 38 | 69 |
 | Process and documents (X) | 5 | 33 | 47 | 85 |
-| All | 70 | 783 | 699 | 1552 |
+| All | 70 | 783 | 700 | 1553 |
 <!-- counts:end -->
 
 ## Where everything stands (2026-12-26, 09:30 UTC)
@@ -41,9 +41,9 @@ The two film renders run on the main machine; the hourly check is on and picks t
 
 1. Done and on the branch: all nine aircraft types; the traffic engine with its last test on the finished airport (T-197); the repairs of the airport, the light, the app, the stand-ins and the film tools, each checked by somebody else; the parked planes (OD20); the shade on grey days (R-092).
 2. Done: the picture round (R-098), three repairs, confirmed by a third reader.
-3. Done: the cameras of the take-off film on the lit side (OD21, V-068); the shorter wait on the taxi lanes (T-196). Asked: whether the soft fringe of the motion blur (F5 of `docs/KNOWN_FLAWS.md`, R-076) may be cured before the films are rendered.
+3. Done: the cameras of the take-off film on the lit side (OD21, V-068); the shorter wait on the taxi lanes (T-196). The soft fringe of the motion blur stays in both films, the repair goes into the code for later ones (OD22, R-076).
 4. Done: the last version of the page (W-038), at the same private address (`docs/phase6_page.md` 10).
-5. **Running since 2026-12-26, 09:31 UTC: both films** (V-067), side by side, about 8 hours. Each is driven by `out/video/film.sh S` or `P` (log: `out/video/film_S.log`, `film_P.log`); the same command goes on after a stop. Start them as background commands of the session, never detached: a machine without such a command is switched off after some minutes, and the render with it (happened on 2026-12-26; 35 minutes lost, no picture). Rendered with the motion blur as it is (F5), the owner has not answered yet. Then an independent look at both finished films and the last pass through this list (X-008).
+5. **Running since 2026-12-26, 09:31 UTC: both films** (V-067), side by side, about 8 hours. Each is driven by `out/video/film.sh S` or `P` (log: `out/video/film_S.log`, `film_P.log`); the same command goes on after a stop. Start them as background commands of the session, never detached: a machine without such a command is switched off after some minutes, and the render with it (happened on 2026-12-26; 35 minutes lost, no picture). Rendered with the motion blur as it is, by the owner's word (OD22): do not stop, restart or redo anything for it, and do not run `snapshot --refresh` before both films are finished. Then an independent look at both finished films and the last pass through this list (X-008).
 
 **Finished**
 
@@ -715,7 +715,6 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | R-072 | The change from L2 to L3 has no usable test. The aircraft is only about 25 pixels wide; "needs another measure". | workflow wf_738893b9-8b3 (first wave of the library) R:renderer (open) | integration I | left out | Later (OD19): docs/KNOWN_FLAWS.md G25. |
 | R-073 | A rivet strip on a side-painted piece of a wing part would take the paint of the wing. The zone is taken from the name of the part. | out/fleet/design/requests/R.md "To A1" 2 | integration I | left out | Later (OD19): docs/KNOWN_FLAWS.md B85. |
 | R-075 | Elevator trim tab of the C172 does not move. There is no state for trim tabs in kinematics.js. | wf_07cd6cbc-9d7 judge:small+interface 5 G | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md B71. |
-| R-076 | Haze beside the nose wheel from the motion blur. A pale band of 5-8 px left and right of leg and tyre; visible in stills only. | wf_5435dd26-eb5 measure:P 6; wf_35e9343a-ea1 watch:P 5 | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md F5. |
 | R-080 | Deflected controls and open cabin doors never dim a lamp. A lamp hidden by a deflected aileron or an open airstair is drawn at the value of its table, at any size. | docs/phase3_models.md 15.13 M3; wf_65225634-87a fix open 4; docs/phase3_models.md 1536, 1932 | renderer R | left out | It was tried: a lamp in plain view then blinked on the SF50. The steady picture is better, and the texts say so. |
 | R-081 | Light changes once a minute of scene time. Whole-picture steps of about 1 of 255 levels; not visible at normal speed, but the films run in time lapse. | wf_b65901c7-3dc measure:S checks; Hongqiao js/renderer.js followSky; js/env/render_env.js key (0.1 degree) | renderer R | left out | The steps are about 1 of 255 levels. They are too small to see at normal speed. |
 | R-082 | The strobe in the tail has no kind of its own in js/env/aircraft_lights.js. detailed.js calls the sprite code twice for it. | docs/phase3_models.md 8 item 4 | renderer R | left out | The lamp is drawn, and it works as it is. Only the code calls it twice instead of naming a kind. |
@@ -944,6 +943,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | V-046 | Speed of the PC-12 at touchdown is a little high. 81 kt against 80.7 in the engine trace. | wf_5435dd26-eb5 watch:P checked | main session | left out | 81 against 80.7 kt. The recorded reports lead to it, and the reviewer calls it plausible. |
 | V-066 | Try Hongqiao's filter for single bright dots with the next film: it spreads the light instead of dropping it (sha3d js/film/post.js GLINT_FS). | work:tell, 2026-12-23 | Hayward later round | left out | No flaw any more, looked at again on 2026-12-25: A wish. Our own filter was compared on three pictures and changed nothing it should not (docs/phase3_video.md 25.1). |
 | V-067 | **Major.** Render both films again, the SF50 take-off and the PC-12 landing. Your order of 2026-12-23. Not before all nine aircraft types are finished and in the app, both business jets included, the critical repairs are in, and the airport details (phase 4) are finished. | relayed message of the owner, 2026-12-23 19:25 UTC; docs/PLAN.md OD12 | main session | being worked on | running: both films render side by side since 2026-12-26, 09:31 UTC, from the final state (all gates of both plans passed without an override; a still of every shot looked at; four pictures drawn three times are the same byte for byte). Then an independent look at the finished films, then to you. |
+| V-069 | In the landing film a dark distance sign close to the moving camera breaks up into fine dots instead of an even blur. | picture round, 2026-12-26 (run wf_d05f9ad3-90e, look:landing 3) | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md F13. |
 
 ## Process and documents (X)
 
@@ -1617,6 +1617,7 @@ These items are finished. They stay here so that anybody can see that they were 
 | F-071 | Transient helicopter pads: wording of the remark is an interpretation. Recorded helicopters mostly use the south apron and the unmapped pads instead of the ones the remark seems to mean. | docs/phase1_data_report.md 5 | All helicopter pads are measured and drawn, also those of the south area that the recorded helicopters use. Which pads the FAA's remark means stays inferred and is asked in Q-042. |
 | X-001 | **Major.** The one written list of all open items. Asked for: every review finding, promised fix, running check and unmerged piece, each with an owner and a state. Seven readers collect, one merges, a fresh reader looks for gaps. Target docs/OPEN_ITEMS.md with tools/check_items.py. | main session transcript, line 13763, 13850, 13814; task #9; wf_78698ea9-2a9 | The list exists, is complete and has a checker (tools/check_items.py); every find since has gone into it. |
 | X-004 | **Major.** Most open questions were never put to the owner. Only one stood at the top of the last result. More than twenty others were kept in summaries. | main session transcript, line 13763, 13850; main session transcript, line 10541 (Owner questions to surface) | The questions stand in section Q and, sorted, in docs/KNOWN_FLAWS.md section J; that file was sent to you. |
+| R-076 | Haze beside the nose wheel from the motion blur. A pale band of 5-8 px left and right of leg and tyre; visible in stills only. | wf_5435dd26-eb5 measure:P 6; wf_35e9343a-ea1 watch:P 5 | Repaired in js/shaders/post.js for films to come, looked at on eleven stills of both films. The two films of 2026-12-26 keep the fringe by your word (docs/PLAN.md OD22). |
 
 ### Done: traffic
 
