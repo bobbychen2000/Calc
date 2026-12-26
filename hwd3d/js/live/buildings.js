@@ -249,15 +249,15 @@ export function shapeOf(b, site) {
       K.roof(inner, p.roof, cr, re, 0);
       F.forEach((f, i) => { if (use(i)) return; const T = K.topLine(f, H, -f.l / 2 + band.out, f.l / 2 - band.out, p.roof, 0); for (let k = 0; k + 1 < T.length; k++) { const a = T[k], c = T[k + 1]; K.quad(K.F(f, a[0], a[1] - 0.22, 0.03), K.F(f, c[0], c[1] - 0.22, 0.03), K.F(f, c[0], c[1] + 0.02, 0.03), K.F(f, a[0], a[1] + 0.02, 0.03), cb, E_SHEET); K.quad(K.F(f, a[0], a[1] + 0.02, 0.03), K.F(f, c[0], c[1] + 0.02, 0.03), K.F(f, c[0], c[1] + 0.02, -0.1), K.F(f, a[0], a[1] + 0.02, -0.1), cb, E_SHEET); K.quad(K.F(f, a[0], a[1] - 0.22, -0.16), K.F(f, c[0], c[1] - 0.22, -0.16), K.F(f, c[0], c[1] - 0.22, 0.03), K.F(f, a[0], a[1] - 0.22, 0.03), shade(cb, 0.6), E_SHEET); } });
     } else if (rim) {
-      const outer = inset(ring, -0.05), inner = inset(ring, 0.28), OF = facesOf(outer); OF.forEach((f) => { K.panel(f, -f.l / 2, f.l / 2, rim - trimH, rim + 0.03, 0, ct, [0.5, 0, 0, 0]); });
-      K.strip(outer, ring, rim - trimH, false, shade(ct, 0.6), E_SHEET); K.strip(outer, inner, rim + 0.03, true, ct, [0.5, 0, 0, 0]);
+      const outer = inset(ring, -0.05), inner = inset(ring, 0.28), OF = facesOf(outer); OF.forEach((f) => { K.panel(f, -f.l / 2, f.l / 2, rim - trimH, rim + 0.03, 0, ct, [0.85, 0, 0, 0]); });
+      K.strip(outer, ring, rim - trimH, false, shade(ct, 0.6), E_SHEET); K.strip(outer, inner, rim + 0.03, true, ct, [0.85, 0, 0, 0]);
       facesOf(inner).forEach((f) => { const T = K.topLine(f, H, -f.l / 2, f.l / 2, p.roof, 0.05); for (let k = 0; k + 1 < T.length; k++) K.quad(K.F(f, T[k + 1][0], T[k + 1][1]), K.F(f, T[k][0], T[k][1]), K.F(f, T[k][0], rim + 0.03), K.F(f, T[k + 1][0], rim + 0.03), shade(cw, 0.8), E_SHEET); });
       K.roof(inner, p.roof, cr, re, 0);
     } else if (p.roof.kind === 'mansard') { K.roof(ring, { ...p.roof, inner_col: [0.7, 0.7, 0.68, 1] }, cr, [0.75, 0, MAT.ROOF, 0.32]); K.strip(ring, wr, p.roof.eave, false, shade(ct, 0.7), E_SHEET); }
     else {      // the roof ends in a board at the eaves and along the gable
       K.roof(ring, p.roof, cr, re, 0); F.forEach((f, i) => { const T = K.topLine(f, H, -f.l / 2, f.l / 2, p.roof, 0), th = trimH, wf = WF[i], mW = (u) => u * wf.l / f.l;
         const adj = F.length && b.parts.some((q, k) => k !== pi && inRing([f.m[0] + f.n[0] * 0.4, f.m[1] + f.n[1] * 0.4], q.ring) && partTop(q) > H(f.m[0], f.m[1]) - 0.2); if (adj) return;
-        for (let k = 0; k + 1 < T.length; k++) { const a = T[k], c = T[k + 1]; K.quad(K.F(f, a[0], a[1] - th), K.F(f, c[0], c[1] - th), K.F(f, c[0], c[1]), K.F(f, a[0], a[1]), ct, [0.5, 0, 0, 0], [[a[0], 0], [c[0], 0], [c[0], th], [a[0], th]]); K.quad(K.F(f, mW(a[0]), a[1] - th, -dist[i]), K.F(f, mW(c[0]), c[1] - th, -dist[i]), K.F(f, c[0], c[1] - th), K.F(f, a[0], a[1] - th), shade(ct, 0.6), E_SHEET); } });
+        for (let k = 0; k + 1 < T.length; k++) { const a = T[k], c = T[k + 1]; K.quad(K.F(f, a[0], a[1] - th), K.F(f, c[0], c[1] - th), K.F(f, c[0], c[1]), K.F(f, a[0], a[1]), ct, [0.85, 0, 0, 0], [[a[0], 0], [c[0], 0], [c[0], th], [a[0], th]]); K.quad(K.F(f, mW(a[0]), a[1] - th, -dist[i]), K.F(f, mW(c[0]), c[1] - th, -dist[i]), K.F(f, c[0], c[1] - th), K.F(f, a[0], a[1] - th), shade(ct, 0.6), E_SHEET); } });
     }
     const lay = (x, z, dx, dz, axis, up, col, ext, kind) => { const [ux, uz] = axis, C = (s, d) => { const X = x + s * ux - d * uz, Z = z + s * uz + d * ux; return [X, Z]; }, V = (s, d, q) => { const w = C(s, d); return K.P(w[0], H(w[0], w[1]) + q, w[1]); }, a = dx / 2, c = dz / 2; if (!inRing([x, z], ring)) return false;
       K.quad(V(-a, c, up), V(a, c, up), V(a, -c, up), V(-a, -c, up), col, ext, [[0, 0], [dx, 0], [dx, dz], [0, dz]]);

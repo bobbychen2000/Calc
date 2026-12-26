@@ -222,5 +222,5 @@ class Director {
 function camOf(pos, target, fov) {
   const d = Math.hypot(target[0] - pos[0], target[1] - pos[1], target[2] - pos[2]);
   return { pos, target, fov, near: Math.min(5, Math.max(0.2, d * 0.004)), split: Math.min(8000, Math.max(4000, d * 3.5)), far: 40000,
-    shadowSplits: [Math.max(60, d * 0.6), Math.max(400, d * 2.2), Math.max(2500, d * 4.5)] };
+    shadowSplits: [Math.max(60, d * 1.15 + 12), Math.max(400, d * 2.2), Math.max(2500, d * 4.5)] };
 }
