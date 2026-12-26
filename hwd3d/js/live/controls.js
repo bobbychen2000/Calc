@@ -15,6 +15,8 @@
 // pixels a sheet covers, the followed aircraft is then aimed at the middle of what is left (follow and chase only).
 // 2026-12-24 (W-009): roofAt(x, z) gives the top of the building at a place, or null. Follow and chase start on a side from which no building hides the aircraft (freeYaw); a chase that
 // had to start beside the aircraft goes behind it as soon as nothing stands there.
+// 2026-12-25 (F-099): the camera does not go into a building: over an outline its lowest height is the roof + 1 m (floorAt). The tower eye stands in the cab all the same, and a camera
+// that is set past this rig (HWD.setCamera: films, test views) goes where it is told.
 // Dropped: nothing.
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -36,6 +38,13 @@ export class CameraRig {
   }
   // portrait screens (phones): the views are framed for 16:9; keep most of the horizontal coverage (P2 dev/world.js)
   portraitK() { const a = this.W / Math.max(1, this.H); return a < 1 ? Math.min(2.4, (16 / 9) / a * 0.62) : 1; }
+  /** Lowest height of the camera at a place, and what lies below it: 2 m above the ground, 1 m above the roof of a building. A building is higher than 2.5 m (a fence is not) and wide: of eight
+   *  places 1 m around, two neighbours lie under it (none do at a pole). So the camera is up before it reaches the wall. */
+  floorAt(x, z) {
+    const g = this.heightAt(x, z); if (!this.roofAt) return { min: g + 2, base: g };
+    let top = -1e9, first = false, last = false, wide = false; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, u = x + Math.cos(a), v = z + Math.sin(a), t = this.roofAt(u, v), in_ = t != null && t - this.heightAt(u, v) > 2.5; if (in_) { top = Math.max(top, t); wide = wide || last; } if (!i) first = in_; last = in_; }
+    return (wide || (first && last)) && top + 1 > g + 2 ? { min: top + 1, base: top } : { min: g + 2, base: g };
+  }
   // ---------------------------------------------------------------- camera output (renderer camera, fork map 2.5)
   camera() {
     if (this.mode === 'fp') {
@@ -47,9 +56,9 @@ export class CameraRig {
     const off = [cp * Math.sin(this.yaw), Math.sin(this.pitch), -cp * Math.cos(this.yaw)];
     const d = this.dist * (this.mode === 'follow' ? 1 : this.portraitK());
     const pos = [this.target[0] + off[0] * d, this.target[1] + off[1] * d, this.target[2] + off[2] * d];
-    const g = this.heightAt(pos[0], pos[2]); const gmin = g + 2.0;
-    if (pos[1] < gmin) pos[1] = gmin;
-    const hAbove = Math.max(1, pos[1] - g);
+    const F = this.floorAt(pos[0], pos[2]);
+    if (pos[1] < F.min) pos[1] = F.min;
+    const hAbove = Math.max(1, pos[1] - F.base);
     // a sheet over the lower part of the screen: the camera looks lower by the angle that puts the aimed point in the middle of the free part (not past
     // straight down)
     let dir; if (Math.abs(this.lift) > 0.5) {

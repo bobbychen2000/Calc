@@ -1,7 +1,7 @@
 // Signs of the movement area with their words: 110 on legs (phase 4, W3; docs/phase4_design.md 6.2). The signs painted on the ground are js/live/markings.js.
 //   place, length, height     data/signs/signs.js [obs: laser survey of 2019]
 //   which way it is read      from the way it stands to [obs, inf where both sides were possible]
-//   words                     the rules of AC 150/5340-18H [inf]: they fit the measured length of each sign with the letter widths of AC 150/5345-44L; two boards on taxiway stubs and six
+//   words                     the rules of AC 150/5340-18H [inf]: they fit the measured length of each sign with the letter widths of AC 150/5345-44L; five direction signs and six
 //                             information boards stay without words, nobody can read them
 //   make                      AC 150/5345-44L: size 1 (panel 18 in, letters 12 in), distance signs size 4 (panel 48 in, figures 40 in) lit from inside with the lights of 10R/28L; thin black edge
 //                             round white letters on red; yellow border on the black location panel, 13/16 in wide, 11/16 in inside; black line of 1 5/16 in between two yellow messages
@@ -65,4 +65,4 @@ export function build(ctx) {
   return { items, stats: { tris: { faces: F.idx.length / 3, bodies: bb.idx.length / 3 } }, inventory: Object.entries(by).map(([k, v]) => ({ element: 'signs: ' + k, count: v.n, with_words: v.words, src: 'place, length, height obs (laser survey 2019); words inf (AC 150/5340-18H)' })) };
 }
 export const ABOUT = [
-  { what: 'Signs', src: 'mixed', text: 'All 110 signs stand where the laser survey of 2019 found them, with their measured length and height. The words follow the FAA\'s rules and fit those lengths; they were not read on site (inf). Boards whose words nobody could tell are blank.' }];
+  { what: 'Signs', src: 'mixed', text: 'All 110 signs stand where the laser survey of 2019 found them, with their measured length and height. The words follow the FAA\'s rules and fit those lengths; they were not read on site (inf). Eleven stand blank, five direction signs and six information boards: nobody knows their words.' }];

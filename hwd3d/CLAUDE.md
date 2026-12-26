@@ -22,6 +22,7 @@ round, the last version of the page and both films.** No scope creep: new finds 
 | `docs/phase3_fleet_design.md`, `tools/models/fleet/README.md` | the same library: design, and the frozen API |
 | `docs/phase3_video.md` | the films; section 25 is the present state |
 | `docs/phase6_page.md` | the shareable web page |
+| `docs/phase4_airport.md`, `docs/phase4_design.md` | the airport as built: sources, numbers, tests, what is open; the design behind it |
 | `docs/phase1_data_report.md`, `docs/phase1_crosscheck.md` | the airport data: how it was made and checked |
 | `docs/plans/` | written-out work plans: the airport phase (not begun), the first wave of the aircraft library |
 | `docs/shared_aircraft_parts.md`, `docs/shared_parts/` | parts shared with SFO and Shanghai Hongqiao; `FIXES.md`: repairs of ours that they need, `TAKE.md`: what we should take from them |

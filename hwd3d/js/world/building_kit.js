@@ -196,7 +196,7 @@ export class Kit {
   /** railing along points (world x, z) between heights h0 and h1 above the base; rails = heights of the bars as shares */
   railing(pts, h0, h1, closed, col, ext, step = 1.3, rails = [0.52, 1], r = 0.022, yAt = null) {
     const n = pts.length, H = (x, z) => yAt == null ? this.base(x, z) : yAt; for (let i = 0; i < (closed ? n : n - 1); i++) { const a = pts[i], b = pts[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l / step));
-      for (const q of rails) { const y = h0 + (h1 - h0) * q; this.rod([a[0], H(a[0], a[1]) + y, a[1]], [b[0], H(b[0], b[1]) + y, b[1]], r, col, ext, 6); }
+      for (const q of rails) { const y = h0 + (h1 - h0) * q; this.rod([a[0], H(a[0], a[1]) + y, a[1]], [b[0], H(b[0], b[1]) + y, b[1]], r, col, ext, 6, true); }
       for (let j = 0; j < k; j++) { const t = j / k, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; this.rod([x, H(x, z) + h0, z], [x, H(x, z) + h1, z], r, col, ext, 6); } }
     if (!closed) { const p = pts[n - 1]; this.rod([p[0], H(p[0], p[1]) + h0, p[1]], [p[0], H(p[0], p[1]) + h1, p[1]], r, col, ext, 6); }
   }

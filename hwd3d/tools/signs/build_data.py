@@ -140,6 +140,14 @@ FIT = 'out/phase4/work_w3/holds_fit.json'
 # the two lead lines that cross the threshold bar of 28L: read between the stripes (+-0.3 m)
 _a = [(733.4, 81.8), (733.3, 78), (732.6, 73.2), (731, 69), (729, 65.2), (726.6, 62.3), (724, 60), (722, 58.7), (719.5, 57.4), (715, 56.0), (711, 55.5), (706, 55.3), (649.6, 55.3)]
 LEADS = {'LL18': _a, 'LL17': [(a, 107.7 - b) for a, b in _a]}
+# the straight part of a lead line beside the centre line, where the walk along the picture was led away: dark old asphalt under LL27, the last metres after the paint of LL14 and LL15 ends (report D ran on to
+# the next stripe). Read on the laser picture of 2019, +-0.1 m: runway, metres along it where the straight part begins and where the paint ends, metres to the right of its centre line
+LEAD_BESIDE = {'LL27': ('10L', 472.0, 411.7, -1.15), 'LL14': ('10R', 1140.4, 1171.6, -1.42), 'LL15': ('10R', 1544.5, 1605.4, -1.42)}
+def beside(t):
+    if t['id'] not in LEAD_BESIDE: return t['pts']
+    end, a, b, off = LEAD_BESIDE[t['id']]; A = F.rwy_axis(end); o, u, n = A['origin'], A['dir'], A['right']; al = lambda p: (p[0] - o[0]) * u[0] + (p[1] - o[1]) * u[1]; W = lambda k: [o[0] + u[0] * k + n[0] * off, o[1] + u[1] * k + n[1] * off]
+    P = t['pts'] if (al(t['pts'][0]) - al(t['pts'][-1])) * (a - b) > 0 else t['pts'][::-1]      # from the taxiway toward the runway
+    return [p for p in P if (al(p) - a) * (b - a) < 0] + [W(a), W(b)]
 V_LINES = {'w204801043': (lambda a, b: not (301.5 < a < 345 and -176.5 < b < -171), [(302, -175.5), (344, -175.5)]), 'w58169875': (lambda a, b: b > -160.5, None),
            'w58170922': (lambda a, b: not (a < 988 and a > 955 and b < 60), None), 'w490634600': (lambda a, b: not (a > 955 and b > 46), None),
            'w1372203780': (lambda a, b: a < -126.5, None), 'w1372203781': (lambda a, b: a < -126.5, None), 'w1372203782': (lambda a, b: a < -126.5, None), 'w1372203783': (lambda a, b: a < -125.5, None)}
@@ -432,6 +440,7 @@ def main():
     gut = unary_union([LineString([W_(*p) for p in q]).buffer(.8, cap_style=2) for q in GUTTER]); T0 = [t for t in f['d_taxi'] if not old(t)]
     group('taxi line', 'line', 'yellow', .15, O(T0, src='obs'), cut=unary_union([allcut, ecU, gut]))
     group('taxi line', 'line', 'yellow', .15, [(f"{t['id']}g{n}", [list(q) for q in g.coords]) for t in T0 for n, g in enumerate((lambda x: x.geoms if hasattr(x, 'geoms') else [x])(LineString(t['pts']).intersection(gut))) if g.geom_type == 'LineString' and g.length > 3], src='inf', why='a concrete gutter 1.2 to 1.5 m wide lies there, as bright as paint: the map has the line and the lead-ins of twelve hangar doors start from it'); group('old taxi line', 'line', 'yellow', .15, O([t for t in f['d_taxi'] if old(t)], src='obs'), cut=allcut)
+    for t in f['d_lead']: t['pts'] = beside(t)
     group('lead line', 'line', 'yellow', .15, O(f['d_lead'], src='obs'), cut=barU); group('lead line', 'line', 'yellow', .15, O(f['d_lead'], src='inf'), src='inf', why='circle fitted to the pieces seen between the runway marks', cut=barU)
     ed = f['d_edge']; group('taxiway edge', 'double', 'yellow', .45, O(ed, style='solid'), cut=unary_union([rw.buffer(-.4), barU.buffer(-.2)])); 
     for i, pts in O(ed, style='dashed 4.5 m, gap 7.5 m, black between'):

@@ -11,7 +11,7 @@
 //     (globally or in the project), else copied as they are. A header that names a copyright or a licence stays whole, and the build fails if one is lost.
 //     The airport data set goes in without the aircraft types that were seen at its parking spots.
 //  3. assets: every file js/aircraft/models.js MODELS (any file:// address in it) and, when it is there, js/aircraft/fleet_index.js FLEET name - so a new type needs no
-//     change here - of the types that occur in the recorded hour (by their own designator, an ALIASES entry or the app's own choice, models.js fleetKey; --all-models: every type) - plus the ground photographs' index; binary files as base64 in parts of 3 MB. tools/page/boot.js answers the app's fetch() from them.
+//     change here - of the types that occur in the recorded hour (by their own designator, an ALIASES entry or the app's own choice, models.js fleetKey; --all-models: every type) - plus js/world/tex/pictures.json, the index of the ground pictures, and every picture it names; binary files as base64 in parts of 3 MB. tools/page/boot.js answers the app's fetch() from them.
 //  4. index.html (page_text.mjs, with the host's search text), live.css, boot.js, assets/manifest.js, the data offered under ODbL as plain JSON.
 //  5. checks: the form of index.html, sizes and counts against the host's limits, syntax of every module, no file type and nothing embedded that the host refuses, no
 //     working word of this project (branch names, the name of the notes file) in any file, every licence notice still there, and tools/page/check_ident.py:
@@ -99,11 +99,26 @@ async function assets(inPack) {
   for (const [t, e] of Object.entries(MODELS)) { const u = urls(e); if (!u.length || !wanted(t)) continue; names.push(t); for (const f of u) add(f, /\.glb$/.test(f)); }
   for (const [t, e] of Object.entries(FLEET)) { if (names.includes(t) || !wanted(t)) continue; const f = path.join(HWD, 'js/aircraft/models/fleet', e.file); add(f, true); const m = f.replace(/\.glb$/, '_meta.json'); if (fs.existsSync(m)) add(m, false); names.push(t); }
   if (left.length) say(`models left out, no such aircraft in the recorded hour: ${[...new Set(left)].join(', ')}`);
-  const tex = path.join(HWD, 'js/world/tex'), N = JSON.parse(fs.readFileSync(path.join(tex, 'naip2024.json'), 'utf8')), { QUALITY } = await qualityOf(); add(path.join(tex, 'naip2024.json'), false);
-  return { A, names, nice: names.map(n => NICE[n] || (FLEET[n] && FLEET[n].name) || n), images: ['js/world/tex/' + N.levels[QUALITY.naip].file, 'js/world/tex/' + (QUALITY.region === '16m' ? N.region.file_16m : N.region.file)] };
+  const ix2 = path.join(HWD, PICS); add(ix2, false);
+  return { A, names, nice: names.map(n => NICE[n] || (FLEET[n] && FLEET[n].name) || n), images: picturesOf(JSON.parse(fs.readFileSync(ix2, 'utf8'))) };
 }
-async function qualityOf() { const s = fs.readFileSync(path.join(HWD, 'js/live/world.js'), 'utf8'), m = /high:\s*\{[^}]*naip:\s*'([^']+)'[^}]*region:\s*'([^']+)'/.exec(s); if (!m) throw new Error('js/live/world.js QUALITY.high not understood'); return { QUALITY: { naip: m[1], region: m[2] } }; }
+const PICS = 'js/world/tex/pictures.json';
+/** every picture that the index names, wherever in it, as the app asks for it (js/live/airport.js: the address of the index + the name) */
+const picturesOf = (o) => { const S = new Set(), walk = (v, k) => { if (typeof v === 'string') { if (/^[\w.-]+\.(webp|png|jpg)$/.test(v)) S.add(v); } else if (v && typeof v === 'object') for (const [q, w] of Object.entries(v)) walk(w, q); }; walk(o); return [...S].sort().map(f => path.posix.join(path.posix.dirname(PICS), f)); };
 const NICE = { PC12: 'PC-12', SF50: 'SF50' };
+// Data of the program that hold something of OpenStreetMap: offered under the ODbL at their own address, each with its line in the About sheet. Which they are is read from the head of the
+// file (it names the ODbL); a file without its words here stops the build.
+const OFFERED = {
+  'data/ground/pavement.js': 'the pavement of the airport, measured on USDA photographs and the USGS laser survey, with some outlines of OpenStreetMap',
+  'data/buildings/buildings.js': 'the buildings of the airport, measured; ids and names from OpenStreetMap',
+  'data/buildings/town.js': 'the houses of the town on their outlines in OpenStreetMap, with heights and trees from the USGS laser survey',
+  'data/signs/marks.js': 'the paint on the ground, measured; some lines were first found with OpenStreetMap',
+  'data/signs/signs.js': 'the signs of the airport, measured; some are tied to holding positions of OpenStreetMap',
+  'data/signs/lights.js': 'the lights of the airport, measured',
+  'data/signs/street_lamps.js': 'street lamps, set at equal steps along the streets of OpenStreetMap',
+  'data/ramp/ramp.js': 'fences and gates of OpenStreetMap, and the vehicles on the ramps',
+};
+const link = (f) => `<a href="${f}" target="_blank" rel="noopener">${f}</a>`;
 
 async function main() {
   fs.mkdirSync(WORK, { recursive: true }); fs.rmSync(OUT, { recursive: true, force: true }); fs.rmSync(PLAN, { force: true });
@@ -127,10 +142,13 @@ async function main() {
   }
   for (const r of images) put(r, fs.readFileSync(path.join(HWD, r)), 'ground photographs');
   const packName = 'out/replay/pack.json'; put('assets/pack.js', `export default ${js(P.text)};\n`, 'recorded traffic'); ASSETS[packName] = { type: 'application/json', text: 1, parts: [{ f: 'assets/pack.js' }] };
-  const offer = { pack: 'data/recorded_hour.json', airport: 'data/hwd_airport.json', graph: 'data/hwd_taxigraph.json', grey: 'js/aircraft/pave_naip.js', gaps: 'js/live/pave_gaps.js' };
+  const offer = { pack: 'data/recorded_hour.json', airport: 'data/hwd_airport.json', graph: 'data/hwd_taxigraph.json' };
+  const osm = [...M].filter(([f, { s }]) => /^data\/[^/]+\//.test(f) && /ODbL|Open Database Licen[cs]e/.test(headerOf(s))).map(([f]) => f).sort(); for (const f of osm) if (!OFFERED[f]) bad.push(`${f}: names the ODbL, but the page has no words to offer it (OFFERED)`);
   for (const [k, t] of [['pack', P.text], ['airport', airport], ['graph', fs.readFileSync(path.join(HWD, offer.graph))]]) put(offer[k], t, 'data offered under ODbL (not loaded by the page)');
   const code = [...M.keys()].filter(f => f !== 'out/replay/replay_shim.js');
   const page = { pack: packName, code, from: P.from, about: aboutTop({ when: P.when, names: nice, files: offer, lookaheadS: P.lookaheadS, byClass: P.byClass }) };
+  // the list of the data in the About sheet: after the taxiway graph stand the files of this build
+  { const L = /(<li><a href="data\/hwd_taxigraph\.json"[^\n]*<\/li>)[\s\S]*?<\/ul>/; if (!L.test(page.about)) bad.push('the list of the offered data in aboutTop (page_text.mjs) not understood'); page.about = page.about.replace(L, (m, graph) => graph + osm.map(f => `\n<li>${link(f)}: ${OFFERED[f]}</li>`).join('') + '</ul>'); }
   put('assets/manifest.js', `// written by tools/page/build_page.mjs\nexport const PAGE = ${js(page)};\nexport const ASSETS = ${js(ASSETS)};\n`, 'program');
   let boot = fs.readFileSync(path.join(HERE, 'boot.js'), 'utf8'); if (ts) boot = ts.transpileModule(boot, { compilerOptions: { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, removeComments: true }, fileName: 'boot.mjs' }).outputText; put('boot.js', boot, 'program');
   put('index.html', indexHtml({ css: 'live.css', preload: ['boot.js', 'assets/manifest.js', ...code, 'assets/pack.js'] }), 'program');   // (the replay script: boot.js asks for it, the frozen instant does not need it)
@@ -147,6 +165,10 @@ async function main() {
     let text = s; if (bin) { if (bin[2] !== '1') continue; const b = Buffer.from(/'([^']*)'/.exec(s)[1], 'base64'); text = b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'); }   // (of a model: the readable part at its start)
     if (f === 'index.html') text = text.replace(`<meta name="${HOST_TAG}" `, '<meta '); const w = WORDS.exec(text); if (w) bad.push(`${f}: a working word of the project: "${text.slice(Math.max(0, w.index - 30), w.index + 40).replace(/\s+/g, ' ')}"`);
   }
+  // the pictures of the ground: the index as the page serves it, and every picture it names, whole
+  { const ix = ASSETS[PICS], text = ix && files.has(ix.parts[0].f) ? JSON.parse(fs.readFileSync(path.join(OUT, ix.parts[0].f), 'utf8').replace(/^export default /, '').replace(/;\s*$/, '')) : null, named = text ? picturesOf(JSON.parse(text)) : []; if (!named.length) bad.push(PICS + ': not in the page, or it names no picture');
+    for (const f of named) if (!files.has(f) || files.get(f).bytes !== fs.statSync(path.join(HWD, f)).size || !files.get(f).bytes) bad.push(`${f}: named in pictures.json, not in the page`); say(`pictures of the ground: ${named.length}, ${named.map(f => path.basename(f)).join(', ')}`); }
+  for (const m of page.about.matchAll(/href="(?!https?:|#)([^"]+)"/g)) if (!files.has(m[1])) bad.push(`the About sheet offers ${m[1]}, which is not in the page`); for (const f of [...Object.values(offer), ...osm]) if (!page.about.includes(`href="${f}"`)) bad.push(`${f}: offered data without a line in the About sheet`);
   const html = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8'), css = fs.readFileSync(path.join(OUT, 'live.css'), 'utf8'), n = (re) => (html.match(re) || []).length, vp = (/<meta name="viewport" content="([^"]*)"/.exec(html) || [])[1] || '', words = TITLE.split(/\s+/).length, sent = (SEARCH.match(/[.!?](\s|$)/g) || []).length;
   if (!html.startsWith('<!DOCTYPE html>') || n(/<html[ >]/g) !== 1 || n(/<head>/g) !== 1 || n(/<body>/g) !== 1 || !/<\/html>\s*$/.test(html)) bad.push('index.html must be one complete document that begins with <!DOCTYPE html>');
   if (words < 2 || words > 4 || !html.includes(`<title>${TITLE}</title>\n<meta name="${HOST_TAG}" content="`)) bad.push('index.html: a title of two to four words and the search text right after it'); if (SEARCH.length >= 600 || sent < 2 || sent > 4) bad.push(`the search text: ${SEARCH.length} characters, ${sent} sentences (under 600, two to four)`); if (n(new RegExp(`name="${HOST_TAG.split(':')[0]}:`, 'g')) !== 1) bad.push('index.html: only one tag for the host');

@@ -114,15 +114,22 @@ function baseOf(b, site) {
   const S = []; for (const p of b.parts) for (let i = 0; i < p.ring.length; i++) { const a = p.ring[i], c = p.ring[(i + 1) % p.ring.length]; for (const t of [0, 0.5]) S.push([a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t]); }
   const r = b.parts[0].roof, sl = r.slope || 0, L = (x, z) => sl ? ((x - r.centre[0]) * r.axis[0] + (z - r.centre[1]) * r.axis[1]) * sl : 0;
   const ys = S.map(p => site.groundY(p[0], p[1]) - L(p[0], p[1])).sort((p, q) => p - q), y = ys[ys.length >> 1];
-  return { y, at: (x, z) => y + L(x, z), low: Math.min(...ys) - y, high: Math.max(...ys) - y };
+  const at = (x, z) => y + L(x, z); let low = Math.min(...ys) - y, high = Math.max(...ys) - y;
+  // the lowest ground beside every wall, a point each metre: corners and middles alone miss a hollow between them (F-098)
+  for (const p of b.parts) for (const f of facesOf(ringOut(p.ring))) low = Math.min(low, lowGround(site, at, f, -f.l / 2, f.l / 2, -0.5, 0.1));
+  return { y, at, low, high };
+}
+/** the lowest ground (metres above the base plane) along a piece of a face, u0 to u1, between o0 behind its line and o1 in front of it */
+function lowGround(site, at, f, u0, u1, o0, o1) {
+  let m = 1e9; const n = Math.max(2, Math.ceil((u1 - u0) / 0.9)); for (let i = 0; i <= n; i++) for (const o of [o0, (o0 + o1) / 2, o1]) { const u = u0 + (u1 - u0) * i / n, x = f.m[0] + f.r[0] * u + f.n[0] * o, z = f.m[1] + f.r[1] * u + f.n[1] * o; m = Math.min(m, site.groundY(x, z) - at(x, z)); } return m;
 }
 
 /** the opening a door cuts into its wall */
 const holeOf = (d, u) => ({ u0: u - d.w / 2, u1: u + d.w / 2, h0: -9, h1: d.h, d });
 
-function doorLeaves(K, f, d, u, o, m, depth) {   // o: the wall plane in front of which (rail) or behind which the leaves hang
+function doorLeaves(K, f, d, u, o, m, LOW) {   // o: the wall plane in front of which (rail) or behind which the leaves hang; LOW: foot of leaves and frame, under the lowest ground of the opening
   const col = XY(d.col || m.wall.c), w = d.w, h = d.h, x0 = u - w / 2, leaf = (n) => [0.55, 0, MAT.LEAF, ((n * 0.618 + (Math.abs(d.c[0] * 7.3 + d.c[1] * 3.1) % 1)) % 1)], edge = shade(col, 0.45);
-  const tint = (i) => shade(col, 0.95 + 0.09 * K.rnd()), LOW = -0.28;
+  const tint = (i) => shade(col, 0.95 + 0.09 * K.rnd());
   if (d.kind === 'man') {
     K.panel(f, x0, x0 + w, LOW, h, o - 0.05, shade(XY(m.wall.c), 0.82), [0.5, 0, 0, 0]); for (const s of [-1, 1]) K.box(f, u + s * w / 2 - 0.05, u + s * w / 2 + 0.05, LOW, h + 0.05, o - 0.05, o + 0.025, C_POST, E_FRAME, 'bd'); K.box(f, x0 - 0.05, x0 + w + 0.05, h, h + 0.07, o - 0.05, o + 0.025, C_POST, E_FRAME, 'b');
     K.box(f, x0 + w - 0.17, x0 + w - 0.07, 0.98, 1.06, o - 0.05, o + 0.02, C_STEEL, [0.3, 0.8, 0, 0], 'b'); return;
@@ -163,8 +170,8 @@ function doorLeaves(K, f, d, u, o, m, depth) {   // o: the wall plane in front o
   for (let i = 0; i < n; i++) {
     const track = d.open ? i : n === 4 ? [1, 0, 0, 1][i] : i % 2, a = Math.max(0, Math.min(i * wl, w - clear - wl)), o1 = rail ? o + 0.34 - track * 0.12 : o - 0.07 - track * gap, x = x0 + a, ov = 0.03;
     K.box(f, x - (i ? ov : 0), x + wl + (i < n - 1 ? ov : 0), LOW, h + (rail ? 0.05 : 0), o1 - tk, o1, tint(i), leaf(i), rail ? '' : 'b', [0.5, 0.2, 0, 0]);
-    if (d.kind === 't_sliding' || h < 6) for (const e of [x - (i ? ov : 0), x + wl + (i < n - 1 ? ov : 0) - 0.05]) K.panel(f, e, e + 0.05, 0.0, h - 0.02, o1 + 0.006, shade(col, 0.52), E_FRAME);
-    if (h > 6) for (const e of [x - (i ? ov : 0), x + wl + (i < n - 1 ? ov : 0) - 0.09]) K.box(f, e, e + 0.09, 0.0, h - 0.02, o1, o1 + 0.03, shade(col, 0.66), E_FRAME, 'bd');
+    if (d.kind === 't_sliding' || h < 6) for (const e of [x - (i ? ov : 0), x + wl + (i < n - 1 ? ov : 0) - 0.05]) K.panel(f, e, e + 0.05, LOW, h - 0.02, o1 + 0.006, shade(col, 0.52), E_FRAME);
+    if (h > 6) for (const e of [x - (i ? ov : 0), x + wl + (i < n - 1 ? ov : 0) - 0.09]) K.box(f, e, e + 0.09, LOW, h - 0.02, o1, o1 + 0.03, shade(col, 0.66), E_FRAME, 'bd');
     if (h > 6) for (const y of [1.2, h * 0.5, h - 1.2]) K.box(f, x + 0.05, x + wl - 0.05, y - 0.07, y + 0.07, o1, o1 + 0.03, shade(col, 0.8), E_FRAME, 'b');
     if (d.kind === 't_sliding' && !d.open && i === 1) { K.box(f, x + wl - 0.34, x + wl - 0.04, 1.62, 1.76, o1, o1 + 0.006, shade(col, 0.9), E_SHEET, 'b'); K.box(f, x + wl - 0.10, x + wl + 0.12, 1.12, 1.18, o1, o1 + 0.03, C_STEEL, [0.35, 0.7, 0, 0], 'b'); K.box(f, x + wl - 0.02, x + wl + 0.03, 1.03, 1.12, o1 + 0.005, o1 + 0.03, [0.3, 0.24, 0.1, 1], [0.35, 0.7, 0, 0], 'b'); }
   }
@@ -172,7 +179,7 @@ function doorLeaves(K, f, d, u, o, m, depth) {   // o: the wall plane in front o
 function wicket(K, f, u, o, col) { K.box(f, u - 0.48, u + 0.48, 0.12, 2.12, o, o + 0.03, shade(col, 0.86), [0.5, 0, 0, 0], 'b'); for (const s of [-1, 1]) K.box(f, u + s * 0.51 - 0.03, u + s * 0.51 + 0.03, 0.1, 2.17, o, o + 0.045, C_POST, E_FRAME, 'b'); K.box(f, u - 0.54, u + 0.54, 2.12, 2.18, o, o + 0.045, C_POST, E_FRAME, 'b'); K.box(f, u + 0.3, u + 0.42, 1.0, 1.07, o + 0.03, o + 0.07, C_STEEL, [0.3, 0.8, 0, 0], 'b'); }
 
 /** inside of an open hangar: floor, ribbed walls and ceiling that get darker to the back; T: a wide bay with a narrow tail part */
-function interior(K, f, d, u0, o, depth, kind, site, lit) {
+function interior(K, f, d, u0, o, depth, kind, site, lit, foot) {
   const x0 = Math.max(-f.l / 2 + 0.2, u0 - d.w / 2 - 0.15), x1 = Math.min(f.l / 2 - 0.2, u0 + d.w / 2 + 0.15), u = (x0 + x1) / 2, h = d.h + 0.25, w = x1 - x0, e = [0.6, 0, MAT.RIB, 0.3], fl = [0.75, 0, MAT.PLASTER, lit ? -1 : 0], c = [0.50, 0.50, 0.49], F = [0.36, 0.355, 0.34], A = (x) => Math.max(0.10, 0.62 * Math.exp(-x / Math.max(3, d.h * 1.3))), col = (q, a) => [q[0], q[1], q[2], a], g = K.g;
   const outline = kind === 'T' ? [[-w / 2, 0], [-w / 2, -5.2], [-2.7, -5.2], [-2.7, -depth], [2.7, -depth], [2.7, -5.2], [w / 2, -5.2], [w / 2, 0]] : [[-w / 2, 0], [-w / 2, -depth], [w / 2, -depth], [w / 2, 0]];
   let fy = -9; for (const q of outline) for (const s of [0, 0.5, 1]) { const p = K.F(f, u + q[0] * s, 0, o + q[1]); fy = Math.max(fy, site.groundY(p[0], p[2]) - p[1]); } fy = Math.max(0.01, Math.min(0.25, fy + 0.015));
@@ -184,14 +191,15 @@ function interior(K, f, d, u0, o, depth, kind, site, lit) {
   const rect = (x0, x1, y0, y1) => { const q = [[x0, y1], [x1, y1], [x1, y0], [x0, y0]]; put(q.map(p => V(p, fy, F)), [0, 1, 0], fl, q); put([...q].reverse().map(p => { const k = V(p, h, [0.42, 0.42, 0.41]); k[1][3] *= 0.55; return k; }), [0, -1, 0], [0.7, 0, MAT.RIB, 0.6], [...q].reverse()); };
   if (kind === 'T') { rect(-w / 2, w / 2, -5.2, 0); rect(-2.7, 2.7, -depth, -5.2); } else for (let i = 0; i < 3; i++) rect(-w / 2, w / 2, -depth * (i + 1) / 3, -depth * i / 3);
   // sill: a short slope from the floor to the ramp
-  const a = [K.F(f, u0 - d.w / 2, fy, o - 0.28), K.F(f, u0 + d.w / 2, fy, o - 0.28), K.F(f, u0 + d.w / 2, -0.25, o + 0.45), K.F(f, u0 - d.w / 2, -0.25, o + 0.45)]; K.quad(a[3], a[2], a[1], a[0], [...F, 0.9], [0.8, 0, MAT.PLASTER, 0]);
+  const a = [K.F(f, u0 - d.w / 2, fy, o - 0.28), K.F(f, u0 + d.w / 2, fy, o - 0.28), K.F(f, u0 + d.w / 2, foot, o + 0.45), K.F(f, u0 - d.w / 2, foot, o + 0.45)]; K.quad(a[3], a[2], a[1], a[0], [...F, 0.9], [0.8, 0, MAT.PLASTER, 0]);
   if (lit) for (const x of [-0.28, 0.28]) { const y = h - 0.18, q = [K.F(f, u + w * x - 0.09, y, o - 1.2), K.F(f, u + w * x + 0.09, y, o - 1.2), K.F(f, u + w * x + 0.09, y, o - 3.6), K.F(f, u + w * x - 0.09, y, o - 3.6)]; K.quad(q[0], q[3], q[2], q[1], [0.9, 0.88, 0.8, 1], [0.3, 0, MAT.LENS, 0]); }
 }
 
 /** one building of the data -> a kit full of shapes */
 export function shapeOf(b, site) {
   const B = baseOf(b, site), K = new Kit(B.at), bot = B.low - 0.35; K.seed = 1 + Math.abs(Math.round(b.parts[0].ring[0][0] * 131 + b.parts[0].ring[0][1] * 17)) % 90000;
-  const nMain = b.parts.length;
+  // foot of a door leaf, a frame or a post: 10 cm under the lowest ground of its own length, and never above the usual 0.28 m under the base plane
+  const footOf = (f, u0, u1, o1 = 0.1, o0 = -0.3) => Math.min(-0.28, lowGround(site, B.at, f, u0, u1, o0, o1) - 0.1);
   b.parts.forEach((p, pi) => {
     const m = BUILDINGS.mats[p.mat ?? b.mat], ring = ringOut(p.ring), F = facesOf(ring), H = roofFn(p.roof, ring), band = pi === 0 || b.letter === 'E' ? b.band : null, rim = p.rim_h, trimH = b.eave_trim || 0.18;
     const cw = XY(m.wall.c), cr = XY(m.roof.c), ct = XY(m.trim.c), we = wallExt(m), re = [0.62, 0, MAT.ROOF, m.seam || 0], long = Math.max(...F.map(f => f.l));
@@ -215,10 +223,10 @@ export function shapeOf(b, site) {
         for (const [x0, x1] of pieces) if (x1 - x0 > 0.01) K.wall(f, h0, full.length ? [[x0, h1], [x1, h1]] : T, hs.filter(q => !full.includes(q) && q.u0 >= x0 - 1e-6 && q.u1 <= x1 + 1e-6), c, h0 === bot && m.low && m.pattern === 'plaster' ? [0.8, 0, MAT.PLASTER, 0] : m.high && h0 === m.high.h ? R(0.4) : we);
       }
       // ---- openings: reveals, leaves, windows
-      for (const q of D) { const d = q.d; if (q.hole) K.reveal(f, { ...q.hole, h0: bot }, 0, d.kind === 'man' ? 0.05 : 0.45, shade(cw, 0.6), E_SHEET, false); if (d.kind !== 'open_bay') doorLeaves(K, f, q.hole ? { ...d, h: d.mount === 'rail' ? d.h : q.hole.h1 } : d, q.u, 0, m);
-        if ((d.open || d.kind === 'open_bay') && q.hole) { const deep = F[i].l > 0 ? Math.min(...F.filter(g => Math.abs(Math.abs(g.n[0] * f.n[0] + g.n[1] * f.n[1])) < 0.3).map(g => g.l)) : 10, T = d.kind === 't_sliding'; interior(K, f, { ...d, h: q.hole.h1 }, q.u, 0, T ? Math.min(10.1, deep - 5.4) : Math.min(deep * (/back to back|units/.test(b.use + b.name + (b.type || '')) || deep > 40 ? 0.47 : 0.86), 24) - 0.6, T ? 'T' : 'box', site, d.open_src && K.rnd() < 0.4); }
+      for (const q of D) { const d = q.d; if (q.hole) K.reveal(f, { ...q.hole, h0: bot }, 0, d.kind === 'man' ? 0.05 : 0.45, shade(cw, 0.6), E_SHEET, false); if (d.kind !== 'open_bay') doorLeaves(K, f, q.hole ? { ...d, h: d.mount === 'rail' ? d.h : q.hole.h1 } : d, q.u, 0, m, footOf(f, q.u - d.w / 2, q.u + d.w / 2, d.mount === 'rail' ? 0.4 : 0.1));
+        if ((d.open || d.kind === 'open_bay') && q.hole) { const deep = F[i].l > 0 ? Math.min(...F.filter(g => Math.abs(Math.abs(g.n[0] * f.n[0] + g.n[1] * f.n[1])) < 0.3).map(g => g.l)) : 10, T = d.kind === 't_sliding'; interior(K, f, { ...d, h: q.hole.h1 }, q.u, 0, T ? Math.min(10.1, deep - 5.4) : Math.min(deep * (/back to back|units/.test(b.use + b.name + (b.type || '')) || deep > 40 ? 0.47 : 0.86), 24) - 0.6, T ? 'T' : 'box', site, d.open_src && K.rnd() < 0.4, Math.min(-0.25, footOf(f, q.u - d.w / 2, q.u + d.w / 2, 0.5) + 0.03)); }
         if (d.rail) { const y = d.rail.h, x0 = -f.l / 2 - (d.rail.past[0] || 0), x1 = f.l / 2 + (d.rail.past[1] || 0); K.box(f, x0, x1, y, y + 0.24, 0.05, 0.5, C_POST, E_FRAME); K.box(f, x0, x1, y - 0.1, y, 0.46, 0.5, C_POST, E_FRAME);
-          for (const [e, s] of [[x0, -1], [x1, 1]]) if (Math.abs(e) > f.l / 2 + 1) { const p = K.F(f, e - s * 0.12, 0, 0.28); K.post(p[0], p[2], -0.3, y, 0.07, C_POST, E_FRAME); K.bar(K.F(f, e - s * 0.12, y * 0.62, 0.28), K.F(f, s * f.l / 2, y * 0.62, 0.05), 0.08, 0.08, C_POST, E_FRAME); }
+          for (const [e, s] of [[x0, -1], [x1, 1]]) if (Math.abs(e) > f.l / 2 + 1) { const p = K.F(f, e - s * 0.12, 0, 0.28); K.post(p[0], p[2], footOf(f, e - 0.2, e + 0.2, 0.4), y, 0.07, C_POST, E_FRAME); K.bar(K.F(f, e - s * 0.12, y * 0.62, 0.28), K.F(f, s * f.l / 2, y * 0.62, 0.05), 0.08, 0.08, C_POST, E_FRAME); }
           if (y > lowTop) for (let k = 0, n = Math.ceil(f.l / 3); k <= n; k++) { const x = -f.l / 2 + 0.1 + (f.l - 0.2) * k / n; K.bar(K.F(f, x, y + 0.1, 0.1), K.F(f, x * 0.93, Math.min(y, H(f.m[0] + f.r[0] * x * 0.93, f.m[1] + f.r[1] * x * 0.93)) - 0.5, 0.02), 0.07, 0.07, C_POST, E_FRAME, [0, 1, 0], false); } }
         if (d.kind === 't_sliding' && bn) for (const s of [-1, 1]) { const x = q.u + s * (d.w / 2 + 0.22); if (Math.abs(x) < f.l / 2) K.box(f, x - 0.13, x + 0.13, bot, band.h0, 0, 0.05, C_POST, E_FRAME, 'bd'); } }
       for (const q of Wn) if (q.hole) { const w = q.w, h = q.hole, h0 = Math.max(h.h0, -0.02), hh = h.h1 - h0, ww = h.u1 - h.u0, nx = Math.max(1, Math.round(ww / w.pane)), ny = w.rows || 1, off = Math.round(Math.abs(w.c[0] * 3 + w.c[1] * 5)) % 97, fr = w.frame === 'red' ? [0.42, 0.04, 0.03] : w.translucent ? [0.6, 0.6, 0.58] : [0.07, 0.07, 0.075], rv = [...fr, 1];
@@ -226,6 +234,7 @@ export function shapeOf(b, site) {
         if (w.translucent) K.panel(f, h.u0, h.u1, h0, h.h1, -0.1, [0.52, 0.58, 0.55, 1], [0.35, 0, 0, 0]);
         else if (w.shutter) K.box(f, h.u0, h.u1, h0, h.h1, -0.12, -0.05, C_STEEL, [0.4, 0.4, 0, 0], 'b');
         else K.panel(f, h.u0, h.u1, h0, h.h1, -0.1, [...fr, Math.min(0.99, hh / ny / 10)], [0.06, 0, MAT.WINDOW, ww / nx + (w.glass_door || ny > 1 || w.w > 9 ? 100 : 0)], [[off, 0], [off + nx, 0], [off + nx, ny], [off, ny]]);
+        if (h.h0 < -0.02) K.panel(f, h.u0, h.u1, footOf(f, h.u0, h.u1), h0, 0, rv, E_FRAME);        // glass down to the floor stands on a base that reaches into the ground
         if (!w.glass_door) K.box(f, h.u0 - 0.05, h.u1 + 0.05, h0 - 0.06, h0, -0.12, 0.05, rv, E_FRAME, 'b'); }
       if (steps) { const n = steps.steps, w = f.l / (2 * n + 1), mid = Math.max(...tops.map(e => e[1])), hs = (k) => mid + 0.35 - Math.abs(k) * steps.rise * 0.42; for (let k = -n; k <= n; k++) { const x0 = k * w - w / 2, x1 = x0 + w, h1 = hs(k), low = Math.min(...K.topLine(f, H, x0, x1, p.roof, 0.03).map(e => e[1])); K.box(f, x0, x1, Math.min(low - 0.6, h1 - 0.8), h1, 0.03, 0.2, cw, we, 'd', we); K.box(f, x0 - 0.03, x1 + 0.03, h1, h1 + 0.12, 0, 0.24, ct, E_SHEET, 'd'); K.flat(f, x0, x1, 0.03, 0.2, Math.min(low - 0.6, h1 - 0.8), false, shade(cw, 0.6), E_SHEET); } }
     });
@@ -266,7 +275,7 @@ export function shapeOf(b, site) {
     for (const c of b.canopies || []) { if ((c.part || 0) !== pi) continue; const f = WF[sideFor(F, c.side_hdg, c.c).i], u = uOn(f, c.c), col = c.col === 'red' ? [0.45, 0.04, 0.035, 1] : c.col === 'frame' ? [0.5, 0.5, 0.5, 1] : c.col === 'grey' ? [0.42, 0.43, 0.44, 1] : ct;
       if (c.arch) { const n = 18, R0 = (c.w * c.w / 4 + c.deep * c.deep) / (2 * c.deep), a = Math.asin(Math.min(1, c.w / 2 / R0)), pt = (k, o = 0) => { const t = -a + 2 * a * k / n; return K.F(f, u + (R0 + o) * Math.sin(t), c.y, c.deep - R0 + (R0 + o) * Math.cos(t) + 0.02); };
         for (let k = 0; k < n; k++) { K.bar(pt(k), pt(k + 1), 0.34, 0.12, col, E_FRAME, [0, 1, 0], k === 0 || k === n - 1); K.bar(pt(k, -0.55), pt(k + 1, -0.55), 0.1, 0.08, col, E_FRAME, [0, 1, 0], false); if (k % 2 === 0 && k > 0) { const p1 = pt(k), t = -a + 2 * a * k / n, w = K.F(f, u + R0 * Math.sin(t), c.y, 0.0); K.bar(w, p1, 0.16, 0.08, col, E_FRAME, [0, 1, 0], false); K.bar(K.F(f, u + R0 * Math.sin(t), c.y + 1.0, 0.0), p1, 0.05, 0.05, col, E_FRAME, [0, 1, 0], false); } } }
-      else { K.box(f, u - c.w / 2, u + c.w / 2, c.y - 0.22, c.y, 0, c.deep, col, [0.5, 0, 0, 0], 'b'); if (c.deep > 2.2) for (const s of [-1, 1]) { const p = K.F(f, u + s * (c.w / 2 - 0.15), 0, c.deep - 0.15); K.post(p[0], p[2], -0.3, c.y - 0.2, 0.06, C_POST, E_FRAME); } else for (const s of [-1, 1]) K.bar(K.F(f, u + s * (c.w / 2 - 0.1), c.y, c.deep - 0.1), K.F(f, u + s * (c.w / 2 - 0.1), c.y + 0.85, 0), 0.04, 0.04, C_POST, E_FRAME, [0, 1, 0], false); } }
+      else { K.box(f, u - c.w / 2, u + c.w / 2, c.y - 0.22, c.y, 0, c.deep, col, [0.5, 0, 0, 0], 'b'); if (c.deep > 2.2) for (const s of [-1, 1]) { const p = K.F(f, u + s * (c.w / 2 - 0.15), 0, c.deep - 0.15); K.post(p[0], p[2], Math.min(-0.3, site.groundY(p[0], p[2]) - B.at(p[0], p[2]) - 0.1), c.y - 0.2, 0.06, C_POST, E_FRAME); } else for (const s of [-1, 1]) K.bar(K.F(f, u + s * (c.w / 2 - 0.1), c.y, c.deep - 0.1), K.F(f, u + s * (c.w / 2 - 0.1), c.y + 0.85, 0), 0.04, 0.04, C_POST, E_FRAME, [0, 1, 0], false); } }
   });
   // ---- lamps on the walls: a small housing with a glass that is lit at night
   const nr = BUILDINGS.buildings.indexOf(b); for (const L of BUILDINGS.lamps) if (L[5] === nr) { const f = faceAt([L[0], L[2]], L[6]); K.box(f, -0.14, 0.14, L[1] - 0.02, L[1] + 0.16, -0.18, 0.12, C_POST, E_FRAME, 'b'); K.flat(f, -0.12, 0.12, -0.08, 0.1, L[1] - 0.025, false, [0.9, 0.86, 0.72, 1], [0.2, 0, MAT.LENS, 0]); }

@@ -31,10 +31,12 @@ RELAY=none OUT=out/page_test/lowsun W=960 H=540 node livetest.mjs jobs/lowsun.mj
 in `assets/manifest.js` (three tries a part), refuses every other address, and tells the app how much has arrived. The builder reads the list of aircraft files
 from `js/aircraft/models.js` (`MODELS`, any file address in it) and from `js/aircraft/fleet_index.js` (`FLEET`) when that file is there: **a new type needs no
 change in the builder**. Program files are found by following the imports from `js/live/entry.js`; their comments are taken out by TypeScript.
+Since the measured airport (2026-12-25) the ground pictures come from `js/world/tex/pictures.json`: every file named in it is packed, and the build fails if one is missing. A data file whose head
+names the ODbL is offered under it at its own address, with its line in the About sheet (`OFFERED` in the builder); one without a line there stops the build. The first build with them: 43.0 MB with eight detailed types.
 
 **What the builder refuses** (exit code 1, no publish plan), besides the host's limits:
-- A licence notice that got lost. The header of a source that names a copyright, "(c)", the ODbL or a licence goes onto the page whole: the two maps of asphalt
-  (`js/aircraft/pave_naip.js`, `js/live/pave_gaps.js`), the triangulation, the ephemeris, the airport data and others.
+- A licence notice that got lost. The header of a source that names a copyright, "(c)", the ODbL or a licence goes onto the page whole: the pavement, the buildings,
+  the town, the paint, the triangulation, the ephemeris, the airport data and others.
 - A working word of this project in any file: branch names, the name of the notes file. Without TypeScript the comments stay in the program, some of them
   hold such words, and the build fails: install it (`npm install -g typescript`).
 - An identity or a type that may not be there (section 3). How a model was built (`_provenance` of the model notes) is left out.
@@ -88,8 +90,8 @@ change in the builder**. Program files are found by following the imports from `
 - **Card.** Its text scrolls by itself above the camera buttons and fades at the lower edge while there is more; no line lies under the buttons.
 - **"inf" markers.** In the list the phase text and the marker are elements of their own: a long text loses letters, the marker stays whole. The small card marks its altitude too.
 - **Graphics memory.** Counted with `tools/page/gpu_meter.js` [obs], section 6. The renderer needs 121 bytes for each rendered pixel (4 x MSAA in half-float), 201 MB for the three
-  shadow maps and about 125 MB for the ground textures, whatever the screen. At pixel ratio 3 an iPhone's 1170 x 2532 pixels alone would be 360 MB. On touch devices the
-  picture is therefore scaled so that everything together stays below 640 MB on a phone and 1 GB on a tablet [inf: iOS publishes no limit; chosen by judgement, not measured on a
+  shadow maps and (since the measured airport) about 510 MB for ground pictures, pavement, meshes and aircraft, whatever the screen. At pixel ratio 3 an iPhone's 1170 x 2532 pixels alone would be 360 MB. On touch devices the
+  picture is therefore scaled so that everything together stays below 935 MB on a phone and 1,145 MB on a tablet (640 MB and 1 GB until 2026-12-25; raised so that the picture keeps its sharpness with the new airport, U-009) [inf: iOS publishes no limit; chosen by judgement, not measured on a
   device]. This is a cap by memory, not a quality tier: shading, shadow maps, textures, models and MSAA are the same everywhere.
 - **Lost graphics context.** iOS takes it from a page in the background or when memory runs out. The page says so and starts again by itself, at the same view and the same
   place in the recording; when the page was in view at the time (so memory may be the reason) with one third fewer pixels. By itself at most twice in five minutes, then on a tap.

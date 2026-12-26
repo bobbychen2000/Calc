@@ -320,8 +320,8 @@ for u in (-11, -6.5, 6.5, 11): o.win(1, 63, u - 0.7, u + 0.7, 1.0, 2.0, 1.4, src
 o.man(1, 63, 0, 'obs')
 b, f = lb('971132674'), fb('971132674'); L0 = LB['lidar:fbo_ne_lounge']
 o = Bld(b['id'], f['name'], 'box_hangar', 'fixed-base operator: hangar and terminal', [part(b['parts'][0])], mat(obs(srgb(196, 198, 200), 'light grey ribbed metal: company text'), obs(COAT, NAIP), inf(DARK, 'approved drawing'), seam=0.6), b['ground_y'], since=2017, eave_trim=0.3)
-o.door(0, 153, f['doors'][0]['centres_xz'][0], 46.0, 8.53, 'sliding', 'obs', 0.95, 8, h_src='obs', why='28 ft high, leaves about 6 m wide (press text); width [inf]')
-o.win(0, 333, -24, 24, 7.6, 8.8, 2.0, src='obs', why='a window band: company text; place [inf]'); o.man(0, 333, 20); o.man(0, 333, -20)
+o.door(0, 153, f['doors'][0]['centres_xz'][0], 46.0, 8.53, 'sliding', 'obs', 0.95, 8, h_src='obs', w_src='inf', why='28 ft high, leaves about 6 m wide (press text); width [inf]')
+o.win(0, 333, -24, 24, 7.6, 8.8, 2.0, src='obs', place_src='inf', why='a window band: company text; place [inf]'); o.man(0, 333, 20); o.man(0, 333, -20)
 tr = [tuple(p) for p in f['terminal_ring']]; M_T = mat(inf(srgb(205, 205, 203), 'drawing looked at only'), obs(COAT, NAIP), inf(DARK, 'drawing looked at only'), 'plaster')
 lo, hi = part(L0['parts'][0], 'simplify', 0.9), part(L0['parts'][1], 'min'); lo['roof'].update(kind='flat', profile=[[-9, 3.9], [9, 3.9]], slope=0); hi['roof'].update(kind='flat', profile=[[-9, 7.3], [9, 7.3]], slope=0)
 t3 = part(L0['parts'][2], 'min'); t3['roof'].update(kind='flat', profile=[[-9, 3.88], [9, 3.88]], slope=0)
@@ -351,7 +351,7 @@ Bld(b['id'], b['name'], 'annex', 'canopy or store on the back wall', [p], mat(in
 f = FB['new:app_hangar_2026']; ring = ccw([tuple(p) for p in f['ring']]); c = np.mean(ring, 0); u = dirv(152.6)
 p = {'ring': R2(ring), 'src': 'obs', 'ring_src': f['ring_src_note'], 'roof': {'kind': 'gable', 'centre': R2([c])[0], 'axis': [round(u[0], 4), round(u[1], 4)], 'profile': [[-30.48, 10.52], [0, 13.18], [30.48, 10.52]], 'slope': 0, 'src': 'obs', 'why': f['height_src_note']}}
 o = Bld('new:app_hangar_2026', f['name'], 'box_hangar', 'jet centre hangar', [p], mat(inf(srgb(196, 198, 200), 'as the main hangar of the same company'), obs(METAL, 'metal roof: council report'), inf(DARK, 'as the main hangar'), seam=0.6), None, since=2026, eave_trim=0.3, replaces='osm:way/204803615', note='the roof stood on every satellite picture from September 2026 on; whether doors and walls were finished is not known [inf]')
-o.door(0, 152.6, f['doors'][0]['centres_xz'][0], 46.0, 8.53, 'sliding', 'obs', 0.95, 8, h_src='obs', why='eight leaves, 28 ft clear: elevation in the council report; width [inf]'); o.man(0, 152.6, 27); o.man(0, 332.6, 20); o.man(0, 332.6, -20)
+o.door(0, 152.6, f['doors'][0]['centres_xz'][0], 46.0, 8.53, 'sliding', 'obs', 0.95, 8, h_src='obs', w_src='inf', why='eight leaves, 28 ft clear: elevation in the council report; width [inf]'); o.man(0, 152.6, 27); o.man(0, 332.6, 20); o.man(0, 332.6, -20)
 
 # ================================================================================================ jet centre: north ramp
 N_ = Pic(-40, -650, 330, 11, 150, 110)
@@ -374,7 +374,7 @@ o = Bld(b['id'], f['name'], 'box_hangar', 'fixed-base operator: hangar and termi
 o.door(0, 29.3, f['doors'][0]['centres_xz'][0], 55.0, 8.53, 'sliding', 'inf', 0.97, 10, h_src='inf', why='the only side with a ramp; height as usual for jets of this size, below the eaves of 11 m')
 o.win(0, 209.3, -30, 30, 9.1, 10.3, 3.0, src='obs', translucent=True, why='translucent strip high on the rear wall: press picture')
 for h, us in ((299.3, (-18, -14, -10, -6, 6, 10, 14, 18)), (29.3, (-4.5, 0.5)), (209.3, (-4, 1.5))):
-    for u in us: o.win(1, h, u - 0.95, u + 0.95, 1.3, 3.1, 1.9, src='obs', why='square windows: press picture; places [inf]')
+    for u in us: o.win(1, h, u - 0.95, u + 0.95, 1.3, 3.1, 1.9, src='obs', place_src='inf', why='square windows: press picture; places [inf]')
 o.win(1, 299.3, -3.6, 3.6, 0.05, 3.3, 1.2, glass_door=True); o.canopy(1, 299.3, 0, 9.0, 3.0, 3.5, 'grey', 'inf'); o.win(1, 29.3, 3.2, 5.6, 0.05, 2.6, 1.2, glass_door=True)
 
 # ================================================================================================ terminal
@@ -414,9 +414,9 @@ P0 = box('naip2024:fire_main', ax, [[-4.35, 11.58], [4.35, 9.53]]); P1 = box('na
 P1['ring'] = R2(ccw([(270.73, 588.3), (325.93, 588.3), (325.93, 598.2), (270.73, 598.2)]))
 o = Bld('naip2024:fire_station', 'Hayward Fire Station Number 6', 'fire_station', 'fire station of the city and regional training centre, opened June 2023', [P0, P1, P2], M_F, a['ground_y'], since=2023, src='obs', height_src='inf', height_rule=WHY)
 for i in range(3):
-    o.door(1, 180, (277.2 + 6.3 * i, 598.2), 4.6, 4.6, 'overhead', 'obs', 0.8, 1, col=FRED, why='dark red engine doors in the west half on both sides: city pictures; number and size [inf]')
-    o.door(2, 0, (278.6 + 6.3 * i, 573.5), 4.6, 4.6, 'overhead', 'obs', 0.8, 1, col=FRED, why='as above')
-o.win(1, 180, -2.4, 9.0, 0.05, 7.0, 1.5, rows=4, src='obs', glass_door=True, why='glass hall in the middle: city pictures; size [inf]'); o.win(1, 180, 12.5, 25.5, 1.1, 2.9, 1.6); o.win(1, 180, 12.5, 25.5, 4.6, 6.2, 1.6); o.win(2, 0, -23, -6, 1.1, 3.0, 1.6); o.win(2, 0, -4, 4, 0.05, 4.4, 1.6, rows=2, glass_door=True)
+    o.door(1, 180, (277.2 + 6.3 * i, 598.2), 4.6, 4.6, 'overhead', 'inf', 0.8, 1, col=FRED, why='dark red engine doors on both sides of the west half: city pictures; number, size and places worked out')
+    o.door(2, 0, (278.6 + 6.3 * i, 573.5), 4.6, 4.6, 'overhead', 'inf', 0.8, 1, col=FRED, why='dark red engine doors on both sides of the west half: city pictures; number, size and places worked out')
+o.win(1, 180, -2.4, 9.0, 0.05, 7.0, 1.5, rows=4, src='obs', glass_door=True, w_src='inf', h_src='inf', why='glass hall in the middle: city pictures; size [inf]'); o.win(1, 180, 12.5, 25.5, 1.1, 2.9, 1.6); o.win(1, 180, 12.5, 25.5, 4.6, 6.2, 1.6); o.win(2, 0, -23, -6, 1.1, 3.0, 1.6); o.win(2, 0, -4, 4, 0.05, 4.4, 1.6, rows=2, glass_door=True)
 solar(o, 0, [(105, 749, 288, 771), (347, 752, 452, 773)]); solar(o, 1, [(105, 805, 295, 832), (312, 805, 450, 832)])
 z3 = [498.9, 507.3, 515.2, 524.1]
 gp = []
@@ -496,10 +496,10 @@ for k, nm in (('1185317145', 'Flat building of the former Air National Guard sit
 
 # ================================================================================================ things: fuel, bridges
 S1 = B['fuel']['self_serve']; mid = lambda r: tuple(np.mean(r, 0))
-def tank(id, r, h, src, why, saddle=0.45):
-    r = [tuple(p) for p in r]; e = sorted((math.dist(a, b), a, b) for a, b in zip(r, r[1:] + r[:1])); l, a, b = e[-1]; c = mid(r); THINGS.append({'id': id, 'kind': 'tank', 'c': R2([c])[0], 'hdg': round(hdg((b[0] - a[0], b[1] - a[1])) % 180, 1), 'l': r2(l), 'd': r2(min(e[0][0], h - saddle)), 'h': h, 'ring': R2(ccw(r)), 'src': src, 'why': why, 'solid': True})
-tank('fuel:self_large', S1['tank_large'], 3.1, 'obs', 'NAIP both years: white lying tank 11.1 x 2.8 m; height [inf]'); tank('fuel:self_small', S1['tank_small'], 2.9, 'obs', 'NAIP both years: 5 x 2.6 m; height [inf]')
-THINGS.append({'id': 'fuel:self_yard', 'kind': 'fence', 'pts': R2([tuple(p) for p in S1['compound']] + [tuple(S1['compound'][0])]), 'h': 2.1, 'src': 'obs', 'why': 'fenced yard: NAIP; height [inf]', 'gate': [0, 0.35, 0.65], 'solid': False})
+def tank(id, r, h, src, why, saddle=0.45, **kw):
+    r = [tuple(p) for p in r]; e = sorted((math.dist(a, b), a, b) for a, b in zip(r, r[1:] + r[:1])); l, a, b = e[-1]; c = mid(r); THINGS.append({'id': id, 'kind': 'tank', 'c': R2([c])[0], 'hdg': round(hdg((b[0] - a[0], b[1] - a[1])) % 180, 1), 'l': r2(l), 'd': r2(min(e[0][0], h - saddle)), 'h': h, 'ring': R2(ccw(r)), 'src': src, 'why': why, 'solid': True, **kw})
+tank('fuel:self_large', S1['tank_large'], 3.1, 'obs', 'NAIP: white lying tank 11.1 x 2.8 m; height [inf]', h_src='inf'); tank('fuel:self_small', S1['tank_small'], 2.9, 'obs', 'NAIP: white lying tank 5 x 2.6 m; height [inf]', h_src='inf')
+THINGS.append({'id': 'fuel:self_yard', 'kind': 'fence', 'pts': R2([tuple(p) for p in S1['compound']] + [tuple(S1['compound'][0])]), 'h': 2.1, 'src': 'obs', 'h_src': 'inf', 'why': 'fenced yard: NAIP; height [inf]', 'gate': [0, 0.35, 0.65], 'solid': False})
 THINGS.append({'id': 'fuel:self_slab', 'kind': 'slab', 'ring': R2(ccw([tuple(p) for p in S1['compound']])), 'h': 0.06, 'col': CONC, 'src': 'inf', 'why': 'concrete floor of the yard', 'solid': False})
 pad = [tuple(p) for p in S1['fuelling_pad']]; e = min(edges(ccw(pad)), key=lambda e: math.dist(e[0], mid(S1['compound']))); n = dirv(e[2]); a = dirv(e[2] - 90)
 DP = (e[0][0] + n[0] * 1.6, e[0][1] + n[1] * 1.6)
@@ -507,21 +507,21 @@ THINGS.append({'id': 'fuel:self_dispenser', 'kind': 'dispenser', 'c': R2([DP])[0
 S3 = B['fuel']['signature']
 for i, q in enumerate([t for t in L['fuel_places'][0]['things'] if t['top_h'] > 3]):
     a = dirv(q['axis_hdg']); n = (-a[1], a[0]); c = sh((q['x'], q['z'])); w = 2.9; l = q['length']
-    tank(f'fuel:south_{i + 1}', [(c[0] + a[0] * s * l / 2 + n[0] * t * w / 2, c[1] + a[1] * s * l / 2 + n[1] * t * w / 2) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))], q['top_h'], 'obs', 'laser: closed body on the pad; NAIP both years', 0.6)
-THINGS.append({'id': 'fuel:south_rim', 'kind': 'rim', 'ring': R2(ccw([tuple(p) for p in S3['farm_pad']])), 'h': 0.35, 'w': 0.25, 'col': CONC, 'src': 'obs', 'why': 'concrete pad with a low rim: laser, NAIP; height of the rim [inf]', 'solid': True, 'keep_open': [1, 0.55, 0.95]})
+    tank(f'fuel:south_{i + 1}', [(c[0] + a[0] * s * l / 2 + n[0] * t * w / 2, c[1] + a[1] * s * l / 2 + n[1] * t * w / 2) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))], q['top_h'], 'obs', 'laser: closed body on the pad; NAIP', 0.6)
+THINGS.append({'id': 'fuel:south_rim', 'kind': 'rim', 'ring': R2(ccw([tuple(p) for p in S3['farm_pad']])), 'h': 0.35, 'w': 0.25, 'col': CONC, 'src': 'obs', 'h_src': 'inf', 'why': 'concrete pad with a low rim: laser, NAIP; rim height [inf]', 'solid': True, 'keep_open': [1, 0.55, 0.95]})
 S2 = B['fuel']['app_east']; t = S2['trench_line']; n = int(math.dist(*t) // 1.55)
 pad = Polygon(S2['pad']); e = max(edges(ccw([tuple(p) for p in S2['pad']])), key=lambda e: e[0][1] * 0 + (1 if 40 < e[2] < 80 else 0))
 pts = [at_side(ccw([tuple(p) for p in S2['pad']]), 120, u) for u in np.arange(-9.5, 9.6, 1.45)] 
-THINGS.append({'id': 'fuel:east_posts', 'kind': 'bollards', 'pts': R2(pts), 'h': 1.05, 'd': 0.17, 'src': 'obs', 'why': 'row of posts along the south-east edge of the pad: NAIP 2024; height [inf]', 'solid': False})
+THINGS.append({'id': 'fuel:east_posts', 'kind': 'bollards', 'pts': R2(pts), 'h': 1.05, 'd': 0.17, 'src': 'obs', 'h_src': 'inf', 'why': 'row of posts along the south-east edge of the pad: NAIP 2024; height [inf]', 'solid': False})
 THINGS.append({'id': 'fuel:east_drain', 'kind': 'drain', 'pts': R2(t), 'w': 0.5, 'src': 'obs', 'why': 'drain across the pad: NAIP', 'solid': False})
 WK = B['walkways']; q = [tuple(p) for p in WK['terminal_bridge']]
-THINGS.append({'id': 'bridge:terminal', 'kind': 'covered_bridge', 'ring': R2(ccw(q)), 'from': R2([sh(BR['from'])])[0], 'to': R2([sh(BR['to'])])[0], 'w': 3.0, 'deck_y': r2(np.mean([v for _, v in BR['deck_y_along']])), 'roof_h': 2.9, 'col': srgb(200, 196, 188), 'src': 'obs', 'why': 'covered bridge over the ditch: city text, laser (deck), NAIP (roof); height of the roof [inf]', 'solid': True})
+THINGS.append({'id': 'bridge:terminal', 'kind': 'covered_bridge', 'ring': R2(ccw(q)), 'from': R2([sh(BR['from'])])[0], 'to': R2([sh(BR['to'])])[0], 'w': 3.0, 'deck_y': r2(np.mean([v for _, v in BR['deck_y_along']])), 'roof_h': 2.9, 'col': srgb(200, 196, 188), 'src': 'obs', 'h_src': 'inf', 'why': 'covered bridge over the ditch: city text, laser (deck), NAIP (roof); roof height [inf]', 'solid': True})
 q = [tuple(p) for p in WK['blue_awning_bridge']]
-THINGS.append({'id': 'bridge:awning', 'kind': 'awning_bridge', 'ring': R2(ccw(q)), 'roof_h': 3.0, 'col': srgb(28, 92, 178), 'src': 'obs', 'why': 'bridge with a blue awning beside the tower, gate from the ramp: city page, photograph P9, NAIP; height [inf]', 'solid': True})
+THINGS.append({'id': 'bridge:awning', 'kind': 'awning_bridge', 'ring': R2(ccw(q)), 'roof_h': 3.0, 'col': srgb(28, 92, 178), 'src': 'obs', 'h_src': 'inf', 'why': 'bridge with a blue awning beside the tower, gate from the ramp: city page, photograph P9, NAIP; height [inf]', 'solid': True})
 FP_C = Pic(25, -420, 330, 16, 90, 60).at(1021, 932, 0)
-THINGS.append({'id': 'flagpole:tower', 'kind': 'flagpole', 'c': R2([FP_C])[0], 'ring': R2(ccw([(FP_C[0] + i * 0.4, FP_C[1] + j * 0.4) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])), 'h': 11.8, 'src': 'obs', 'why': 'flag pole on the lawn: photograph P9; round base on NAIP 2022, a pole of 11.8 m in the laser data beside it', 'solid': True})
+THINGS.append({'id': 'flagpole:tower', 'kind': 'flagpole', 'c': R2([FP_C])[0], 'ring': R2(ccw([(FP_C[0] + i * 0.4, FP_C[1] + j * 0.4) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))])), 'h': 9.0, 'src': 'inf', 'why': 'on photograph P9 (no date), nothing there in the laser survey of 2019; place: a round base on NAIP 2022, height: a usual one', 'solid': True})
 
-THINGS.append({'id': 'shelter:guard_lawn', 'kind': 'open_shelter', 'ring': R2(ccw([(-26.6, 502.1), (-18.75, 503.3), (-19.95, 511.35), (-27.9, 510.0)])), 'h': 4.7, 'eave': 2.75, 'col': srgb(150, 150, 152), 'top': srgb(150, 70, 55), 'src': 'obs', 'why': 'pyramid roof on the lawn: outline and colours NAIP 2022, 2024, heights laser; posts [inf]', 'solid': True})
+THINGS.append({'id': 'shelter:guard_lawn', 'kind': 'open_shelter', 'ring': R2(ccw([(-26.6, 502.1), (-18.75, 503.3), (-19.95, 511.35), (-27.9, 510.0)])), 'h': 4.7, 'eave': 2.75, 'col': srgb(150, 150, 152), 'top': srgb(150, 70, 55), 'src': 'obs', 'posts_src': 'inf', 'why': 'pyramid roof on the lawn: outline and colours NAIP 2022, 2024, heights laser; posts [inf]', 'solid': True})
 # ================================================================================================ tower
 Tw = L['tower']; bs = {q['id']: q for q in Tw['base']}
 sr = lambda r: R2(ccw([sh(p) for p in r])); up = lambda v, k: v.get(k)

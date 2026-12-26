@@ -8,8 +8,8 @@ the JSON part of each .glb is searched. Prints counts and file names only. Exit 
 
 And the types: a type that only aircraft with a privacy flag (LADD / PIA) flew in the window must not be named on the page (they are shown by class, tools/live/build_replay.py
 --flagged-types class). Which types these are is counted here once more, from the raw recording and not from the pack. The designator is searched in every file, the FAA
-table's name of the type in the data and the texts. Generic lists of types are no statement about this hour and may name any: js/aircraft/, the files of the models, and the
-keys of a table (`XXXX: 2`) in a program file. Only the number of such types is printed.
+table's name of the type in the data and the texts. Generic lists of types are no statement about this hour and may name any: js/aircraft/, the files of the models, the
+tie-down points measured on every model of the library (data/ramp/attach.js), and the keys of a table (`XXXX: 2`) in a program file. Only the number of such types is printed.
 
 usage: python3 -B tools/page/check_ident.py out/page --from <epoch s> --until <epoch s> [--all]
 """
@@ -53,7 +53,7 @@ def type_hits(types, texts):
     name = {t: re.sub(r"^(?:[A-Z][A-Z'&./-]+\s+)+", '', acd[t][8]).strip().lower() if t in acd else None for t in types}   # 'MAKER Maker Model' -> 'maker model'
     out = []
     for f, s in texts.items():
-        if re.match(r'js/aircraft/|assets/(pc12|sf50|fleet)', f): continue
+        if re.match(r'js/aircraft/|assets/(pc12|sf50|fleet)|data/ramp/attach\.js$', f): continue
         prog = f.startswith('js/') or f in ('boot.js', 'live.css'); low = '' if prog else s.lower(); n = 0
         for t in types:
             pat = r'(?<![A-Za-z0-9])' + re.escape(t) + r'(?![A-Za-z0-9])' + (r'(?!\s*:)' if prog else '')

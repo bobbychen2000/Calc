@@ -34,11 +34,18 @@ Added by the Phase 1 review (2026-11-12); details in `docs/phase1_data_report.md
 > marking values from FAA AC 150/5300-13B Chg 1 and AC 150/5340-1M Chg 1; based aircraft and operations from the
 > FAA Terminal Area Forecast (2025 edition). These are U.S. Government works.
 >
+> Heights, roofs, places of signs, lights and paint: U.S. Geological Survey, 3D Elevation Program (laser survey CA_AlamedaCo_2_2021,
+> flown 14 and 15 August 2019, and 1/3 arc-second heights), public domain. Water levels: NOAA station 9414688, San Leandro Marina.
+> Outer Bay and Lake Chabot: U.S. Census Bureau, TIGER 2025. Pavement, paint, colours: USDA NAIP photographs 2016 to 2024
+>
+> Contains modified Copernicus Sentinel data 2024 to 2026
+>
 > Aircraft identity (registration, type, model, operator): Mictronics aircraft database
 > (https://github.com/Mictronics/aircraft-database), Open Data Commons Attribution License 1.0
 > (https://opendatacommons.org/licenses/by/1-0/)
 
-The FAA and USDA lines are courtesy credits; USDA asks for its credit. The Mictronics line is required by ODC-By §4.2-4.3
+The FAA, USGS, NOAA, Census and USDA lines are courtesy credits; USDA asks for its credit. The Copernicus line is required (legal notice of the
+European Commission, see below). The airport's lines stand in `js/world/about_airport.js` `CREDITS` and are shown in the About sheet. The Mictronics line is required by ODC-By §4.2-4.3
 (attribution in any Produced Work or redistribution). The two ODbL lines are required: for the app, a
 Produced Work, under ODbL §4.3, and for the files under §4.2.
 
@@ -68,6 +75,34 @@ Produced Work, under ODbL §4.3, and for the files under §4.2.
 | **FAA Terminal Area Forecast (TAF), 2025 edition** (publication March 2026; `refs/cache/faa/taf/`) | `refs/cache/faa/taf/taf2025_HWD.json` (`tools/faa/taf_hwd.py`): HWD based aircraft by class and local / itinerant operations per fiscal year; FY2024 is the latest historical year (446 based aircraft; 110,158 operations, 62 % local). Used instead of the FAA Form 5010 PDF, which ADIP serves only behind a page token and reCAPTCHA. | U.S. Government work (17 U.S.C. §105), public domain; URL https://taf.faa.gov/Downloads/APO100_TAF_Final_2025.zip | none required; courtesy credit given. The `scenario` field (0 historical / 1 forecast) is inferred from the row pattern, not defined in the glossary. |
 | **Mictronics aircraft database** (https://github.com/Mictronics/aircraft-database, commit 479e4d0 of 2026-11-08, `indexedDB_old.zip`) | Local only: `refs/cache/local/registry/mictronics_lookup.json` (gitignored, per-aircraft identities - D1), for the app's registration / type / model / operator display. Committed: `refs/cache/registry/mictronics_check.json`, aggregate agreement with what aircraft on the HWD field broadcast (191 of 216 ICAO-addressed aircraft found; registration 190/190 and type 189/190 agree; 26/26 ICAO callsign operators named) (`tools/registry/mictronics_db.py`). Used instead of the FAA Releasable Aircraft Database, which registry.faa.gov refuses to automated clients (Akamai "Access Denied", 2026-11-12 and -13); not worked around. | README: "Aircraft database exports are made available under the Open Data Commons Attribution License"; LICENSE: ODC-By 1.0 (https://opendatacommons.org/licenses/by/1-0/). The repository does not state its sources for US aircraft. | **Attribution** in the app and in any redistribution (notice above). Not the FAA registry: no year, engine or registrant fields. |
 
+### Sources of the measured airport (phase 4, 2026-12-25)
+
+What was made of them: `docs/phase4_airport.md`. Every file is listed with its address and check sum in the `SOURCES.json` of its folder (`data/ground/`, `data/buildings/`, `data/signs/`, `data/ramp/`, `js/world/tex/`).
+
+| Source | Where it is used in hwd3d | Terms | Obligation |
+|---|---|---|---|
+| **USGS 3DEP**, laser survey CA_AlamedaCo_2_2021, flown 14 and 15 August 2019 (points, brightness, breaklines), and the 1/3 arc-second heights n38w122, n38w123, n39w122, n39w123 | Heights of the field and hills, shore lines; outlines, roofs and heights of the buildings and of the tower; places of signs, lamps, poles, fences; all paint and the detail of the asphalt; heights and trees of the town. `data/ground/`, `data/buildings/`, `data/signs/`, `data/ramp/ramp.js`, `js/world/tex/asphalt_*.webp` | U.S. Government work, public domain. (The credits page of usgs.gov refused an automated request on 2026-12-25, HTTP 403: the wording was not read there.) | None. Credit given: "U.S. Geological Survey, 3D Elevation Program" |
+| **USDA NAIP** 2016, 2018, 2020, 2022, 2024 (0.6 m) | Ground photographs `js/world/tex/naip_in06.webp`, `naip_out12.webp`, `naip_region8.webp` (the last one with undated overviews), `pavement_tone.webp`; pavement polygons; colours of roofs and trees; parked aircraft and vehicles that show which places are used | Public domain, credit asked for | "USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations" |
+| **NOAA**, tide station 9414688, San Leandro Marina | Level of the Bay, `data/ground/water.js` | Read 2026-12-25 on https://tidesandcurrents.noaa.gov/disclaimers.html (sha256 4af26515…): "The information on government servers are in the public domain, unless specifically annotated otherwise, and may be used freely by the public." | None. Credit given |
+| **U.S. Census Bureau**, TIGER 2025, area water of six counties | Outline of the outer Bay and of Lake Chabot, `data/ground/water.js` | U.S. Government work, public domain (terms page not read) | None. Credit given |
+| **Copernicus Sentinel-2**, pictures of 2024 to 2026 | Looked at to date and place the two hangars that were built after the laser flight. `data/buildings/buildings.js`, `facts_doors.json`; no picture is kept | Read 2026-12-25 in the European Commission's "Legal notice on the use of Copernicus Sentinel Data and Service Information" (sentinels.copernicus.eu, sha256 fa2955ff…): free, full and open access; "Where the Copernicus Sentinel Data and Service Information have been adapted or modified, the user shall provide the following notice" | **Required:** "Contains modified Copernicus Sentinel data 2024 to 2026" |
+| **OpenStreetMap**, also a box of 8 x 7 km of building outlines (state of 2026-12-25) | Outlines of the houses in the town and the streets under the street lamps; ids and names of the airport's buildings; some outlines of the pavement; lines first found with the map; fences and gates | ODbL 1.0 | Notice as above. `data/buildings/{buildings,town}.js`, `data/ground/pavement.js`, `data/signs/{marks,street_lamps}.js` and `data/ramp/ramp.js` are derived databases, **offered under the ODbL 1.0**; each names the licence and its address in its head, and the web page offers them at their own address |
+| **FAA**: NASR and Chart Supplement of 24 December 2026, d-TPP cycle 2613; Advisory Circulars 150/5340-1M, -5D, -18H, -30J, 150/5345-12F, -27F, -28H, -39E, -44L, -46F, -51B; Orders JO 6850.2C and JO 7110.65; Aeronautical Information Manual | Words and sizes of the signs, shapes of the letters, colours, beams and switching of the lights, runway marks. `data/signs/` | U.S. Government works | None |
+| **City of Hayward**, public papers and pages | Numbers, sizes and kinds of hangar doors, years of building. Printed figures only; no plan, map or drawing of the city was measured or is kept | "Copyright City of Hayward - All rights reserved" | Facts only |
+
+**Photographs that were looked at as reference.** None is in the repository and nothing was measured on one. They told colours, kinds of doors and what stands on the tower. Licence as shown on the page on 2026-12-25.
+
+| No | Author, year | Licence | Where |
+|---|---|---|---|
+| P1, P7 | Bill Larkins, 2007 | CC BY-SA 2.0 | flickr.com/photos/34076827@N00, pictures 5216606385 and 5217194378 |
+| P2 | Chris Hunkeler, 2020 | CC BY-SA 2.0 | flickr.com/photos/chrishunkeler/50312569277 |
+| P3, P4, P5 | Johnson Earls, 2008 | CC BY-NC-ND 2.0 | flickr pictures 2709925149, 2709925641, 2709924849, 2710737726, 2710735976 |
+| P6 | "Images by John 'K'", 2009 | CC BY-NC-ND 2.0 | flickr pictures 3189736442, 3188892259 |
+| P8 | aaron_anderer, 2012 | CC BY-ND 2.0 | flickr picture 7705744188 |
+| P9 | localwiki.org contributors, no date | CC BY 4.0 | localwiki.org/hayward/Hayward_Executive_Airport |
+| P10 | soullovesound, 2011 | CC BY-NC 2.0 | flickr picture 5369009888 |
+| P11 | michaelestigoy, 2020 | CC BY-NC 2.0 | flickr picture 49632572356 |
+
 ## Every committed data file (hwd3d)
 
 | File | Content | Sources (licence) | Generator |
@@ -84,6 +119,11 @@ Produced Work, under ODbL §4.3, and for the files under §4.2.
 | `data/hwd_taxigraph.json` / `.js` (Phase 2) | Taxi routing graph: nodes and edges on the taxi / runway centrelines and spot links of `data/hwd_airport.json`; 23 holds; 7 straight runway crossings and 6 prolonged lane ends (derived, inferred: not painted lines) | Derivative Database of `data/hwd_airport.json` (OSM + adsb.lol, ODbL 1.0); NAIP 2024 grey test (public domain). **Offered under ODbL 1.0**; URI in the file; `data/SOURCES.json` | `tools/live/build_taxigraph.py` |
 | `js/world/tex/naip2024_1m2.jpg`, `naip2024_2m4.jpg`, `naip2024.json` (Phase 2) | Ground texture of the HWD mosaic (1.2 / 2.4 m) and its georeference | USDA NAIP 2024 (public domain; credit requested, terms text not re-read in hwd3d); `js/world/tex/SOURCES.json` | `js/world/tex/make_naip_tex.py` |
 | `js/world/tex/naip2024_region_8m.jpg`, `_16m.jpg` (Phase 2) | 24 km regional backdrop | **USDA NAIP image-service mosaic including undated overviews** (not a dated 2024 image; public domain, credit requested); raw download kept locally in `refs/cache/local/naip/` (sha256 4b6b46a9…); `js/world/tex/SOURCES.json` | `js/world/tex/fetch_region.py` |
+| `js/world/tex/naip_in06.webp`, `naip_out12.webp`, `naip_region8.webp`, `pavement_tone.webp`, `asphalt_a.webp`, `asphalt_b.webp`, `pictures.json` (Phase 4) | The ground pictures of the app: photographs to 12 km, colour and detail of the pavement. The JPEGs above are only used by the old model (`?site=old`) | USDA NAIP and USGS 3DEP (public domain); `js/world/tex/SOURCES.json` | `tools/world/build_ground.py` |
+| `data/ground/*` (Phase 4) | Heights of the field, hills to 40 km, water, one pavement for picture and wheels; `facts_ground.json` = their inputs | USGS 3DEP, USDA NAIP, NOAA, U.S. Census (public domain); parts of `pavement.js` and `facts_ground.json` OSM (ODbL 1.0) | `tools/world/build_ground.py`, `pack_heights.mjs` |
+| `data/buildings/*` (Phase 4) | 70 buildings, tower, doors, windows, tanks, bridges, lamps; the town of 21,663 houses and 20,000 trees; `facts_*.json` = the measured facts | USGS 3DEP, USDA NAIP (public domain), Copernicus Sentinel-2, city papers (figures), OSM (ODbL 1.0) | `tools/buildings/make_buildings.py`, `make_town.py` |
+| `data/signs/*` (Phase 4) | Signs, lights, paint, letters, street lamps; `facts.json` = the measured facts, read by the builders only | USGS 3DEP, USDA NAIP, FAA (public domain); some lines and the street lamps OSM (ODbL 1.0) | `tools/signs/build_data.py`, `build_streets.py`, `trace_glyphs.py` |
+| `data/ramp/*` (Phase 4) | Vehicles, small things, fences and gates on the ramps; `attach.js` = tie-down points of our own aircraft models | USDA NAIP, USGS 3DEP (public domain), OSM (ODbL 1.0); `attach.js` own work | `tools/ramp/build_ramp.py`, `measure_attach.mjs` |
 | `js/world/fixtures_naip.json` / `.js` (Phase 2) | VASI / PAPI light-unit positions measured on NAIP 2024 | USDA NAIP 2024 (public domain); `js/world/SOURCES.json` | `dev/measure_fixtures.py` |
 | `js/aircraft/pave_naip.js` (Phase 2) | NAIP-grey airside asphalt next to the OSM pavement (ground physics) | OSM (ODbL 1.0) + NAIP 2024 (public domain). **Offered under ODbL 1.0**; URI in the header; `js/aircraft/SOURCES.json` | `tools/traffic/build_pave_mask.py` |
 | `js/live/pave_gaps.js` (Phase 2) | Asphalt NAIP 2024 shows between two pieces of the mapped pavement, drawn as pavement (inferred rule) | OSM (ODbL 1.0) + NAIP 2024 (public domain). **Offered under ODbL 1.0**; URI in the header; `js/live/SOURCES.json` | `tools/traffic/build_pave_gaps.py` |

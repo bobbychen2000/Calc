@@ -2,7 +2,7 @@
 // of windows, walkway with railing, cab with glass that leans outward, roof with railing, drum of the beacon, 16 antennas, ladder, dish, the blocks at
 // its foot. Every height and place is measured in the laser survey; windows, colours and the air conditioners are read on photographs P1, P8, P9.
 // Module of the world (3.3): build(ctx) -> { items(camPos), inventory, stats, solids }. The view "Tower" stands in the cab: while the camera is in there,
-// cab, roof and railings are left out, so that nothing hides the field.
+// cab, roof, railings and the dish are left out, so that nothing hides the field.
 // Here the lamps of all buildings are also handed to world.lamps ([x, y, z, kind, src], absolute heights) for js/live/lights.js.
 import { Mesh } from '../gl.js';
 import { SITE } from './site_model.js';
@@ -11,7 +11,7 @@ import { Kit, MAT, facesOf, faceAt, sideFor, inset, ccw, PITCH } from './buildin
 
 const c4 = (c, k = 1) => [c[0] * k, c[1] * k, c[2] * k, 1], ST = [0.45, 0.35, 0, 0], SH = [0.5, 0, 0, 0], CONC = [0.42, 0.41, 0.39, 1], PL = [0.85, 0, MAT.PLASTER, 0], GREY = [0.36, 0.36, 0.35, 1];
 
-/** tower as two kits: `foot` (shaft, blocks, walkway deck) and `head` (cab, roof, railings, antennas) */
+/** tower as two kits: `foot` (shaft, blocks, walkway deck) and `head` (cab, roof, railings, antennas, dish) */
 export function towerShape(T, y0) {
   const foot = new Kit(() => y0), head = new Kit(() => y0), M = T.mat, col = c4(M.column.c), pan = c4(M.panel.c), cab = c4(M.cab.c), rail = c4(M.rail.c), frame = [0.10, 0.11, 0.12, 1];
   // ---- shaft
@@ -45,14 +45,14 @@ export function towerShape(T, y0) {
   head.rod([bx, y0 + B.top_h, bz], [bx, y0 + B.rod_h, bz], 0.012, GREY, ST, 5);
   // ---- antennas: whips on the railing and the roof; the thick ones are folded dipoles in a tube
   T.antennas.forEach((a, i) => { const tall = a[2] > 23.0, h0 = rh - 0.1, m = Math.min(T.cab.rail_h + 0.25, a[2] - 0.35); head.rod([a[0], y0 + h0, a[1]], [a[0], y0 + m, a[1]], 0.028, GREY, ST, 6); head.rod([a[0], y0 + m, a[1]], [a[0], y0 + a[2], a[1]], tall ? 0.011 : 0.03, tall ? [0.12, 0.12, 0.12, 1] : [0.62, 0.62, 0.60, 1], SH, 6, true); head.rod([a[0], y0 + m - 0.08, a[1]], [a[0], y0 + m + 0.1, a[1]], 0.045, [0.15, 0.15, 0.15, 1], SH, 6, true); });
-  // ---- dish outside the south corner of the walkway, aimed away from the tower
-  { const q = T.dish, c = [T.shaft.ring.reduce((s, p) => s + p[0], 0) / 4, T.shaft.ring.reduce((s, p) => s + p[1], 0) / 4], v = [q.c[0] - c[0], q.c[1] - c[1]], l = Math.hypot(...v), a = [v[0] / l, v[1] / l], r = q.d / 2, y = y0 + (q.h0 + q.h1) / 2, n = 36, m = 5, deep = 0.18, W2 = [0.66, 0.66, 0.64, 1], s = [-a[1], a[0]], G = foot.g, W3 = (u, v, w) => [q.c[0] + s[0] * u + a[0] * w, y + v, q.c[1] + s[1] * u + a[1] * w];
+  // ---- dish outside the south corner of the walkway, aimed away from the tower; part of the head: seen from the cab it would cover the lower left of the picture
+  { const q = T.dish, c = [T.shaft.ring.reduce((s, p) => s + p[0], 0) / 4, T.shaft.ring.reduce((s, p) => s + p[1], 0) / 4], v = [q.c[0] - c[0], q.c[1] - c[1]], l = Math.hypot(...v), a = [v[0] / l, v[1] / l], r = q.d / 2, y = y0 + (q.h0 + q.h1) / 2, n = 36, m = 5, deep = 0.18, W2 = [0.66, 0.66, 0.64, 1], s = [-a[1], a[0]], G = head.g, W3 = (u, v, w) => [q.c[0] + s[0] * u + a[0] * w, y + v, q.c[1] + s[1] * u + a[1] * w];
     for (const side of [1, -1]) { const i0 = G.nv;   // front and back of a smooth paraboloid, the back 2 cm behind
       for (let j = 0; j <= m; j++) for (let k = 0; k <= n; k++) { const t = k / n * 2 * Math.PI, e = j / m, u = Math.cos(t), v = Math.sin(t), g = 2 * deep * e / r, l1 = Math.hypot(1, g) * side, N = [(s[0] * -u * g + a[0]) / l1, -v * g / l1, (s[1] * -u * g + a[1]) / l1]; G.vert(W3(u * r * e, v * r * e, deep * (e * e - 1) - (side < 0 ? 0.02 : 0)), N, side < 0 ? [0.46, 0.46, 0.45, 1] : W2, SH, [0, 0]); }
       const T1 = (x, y2, z) => { const p = (i) => [G.pos[i * 3], G.pos[i * 3 + 1], G.pos[i * 3 + 2]], A = p(x), B = p(y2), C = p(z), c1 = [0, 1, 2].map(i => B[i] - A[i]), c2 = [0, 1, 2].map(i => C[i] - A[i]), nn = [c1[1] * c2[2] - c1[2] * c2[1], c1[2] * c2[0] - c1[0] * c2[2], c1[0] * c2[1] - c1[1] * c2[0]]; if (Math.hypot(...nn) < 1e-9) return; (nn[0] * a[0] + nn[2] * a[1]) * side > 0 ? G.tri(x, y2, z) : G.tri(x, z, y2); };
       for (let j = 0; j < m; j++) for (let k = 0; k < n; k++) { const A = i0 + j * (n + 1) + k, B = A + 1, C = A + n + 1, D = C + 1; T1(A, C, D); T1(A, D, B); } }
-    for (let k = 0; k < n; k++) { const t0 = k / n * 2 * Math.PI, t1 = (k + 1) / n * 2 * Math.PI, P2 = (t, w) => W3(Math.cos(t) * r, Math.sin(t) * r, w), A = P2(t0, -0.02), B = P2(t1, -0.02), C = P2(t1, 0), D = P2(t0, 0); foot.quad(A, B, C, D, W2, SH); foot.quad(B, A, D, C, W2, SH); }   // rim
-    foot.rod([q.c[0] - a[0] * 0.2, y, q.c[1] - a[1] * 0.2], [q.c[0] - a[0] * 0.75, y, q.c[1] - a[1] * 0.75], 0.05, rail, ST, 8); foot.rod([q.c[0] - a[0] * 0.18, y, q.c[1] - a[1] * 0.18], [q.c[0] + a[0] * 0.35, y, q.c[1] + a[1] * 0.35], 0.02, rail, ST, 6); foot.rod([q.c[0] + a[0] * 0.33, y, q.c[1] + a[1] * 0.33], [q.c[0] + a[0] * 0.42, y, q.c[1] + a[1] * 0.42], 0.06, rail, ST, 8, true); }
+    for (let k = 0; k < n; k++) { const t0 = k / n * 2 * Math.PI, t1 = (k + 1) / n * 2 * Math.PI, P2 = (t, w) => W3(Math.cos(t) * r, Math.sin(t) * r, w), A = P2(t0, -0.02), B = P2(t1, -0.02), C = P2(t1, 0), D = P2(t0, 0); head.quad(A, B, C, D, W2, SH); head.quad(B, A, D, C, W2, SH); }   // rim
+    head.rod([q.c[0] - a[0] * 0.2, y, q.c[1] - a[1] * 0.2], [q.c[0] - a[0] * 0.75, y, q.c[1] - a[1] * 0.75], 0.05, rail, ST, 8); head.rod([q.c[0] - a[0] * 0.18, y, q.c[1] - a[1] * 0.18], [q.c[0] + a[0] * 0.35, y, q.c[1] + a[1] * 0.35], 0.02, rail, ST, 6); head.rod([q.c[0] + a[0] * 0.33, y, q.c[1] + a[1] * 0.33], [q.c[0] + a[0] * 0.42, y, q.c[1] + a[1] * 0.42], 0.06, rail, ST, 8, true); }
   // ---- caged ladder from the walkway to the roof
   { const q = T.ladder, f0 = facesOf(R).reduce((a, f) => { const k = Math.abs((q.c[0] - f.m[0]) * f.n[0] + (q.c[1] - f.m[1]) * f.n[1]); return k < a.k ? { k, f } : a; }, { k: 1e9 }).f, f = faceAt(q.c, f0.hdg, 1), rl = (u, o) => [f.F0 ? 0 : head.F(f, u, q.h0, o), head.F(f, u, q.h1, o)];
     const o = Math.max(0.12, 0.12 - ((q.c[0] - f0.m[0]) * f0.n[0] + (q.c[1] - f0.m[1]) * f0.n[1])); for (const u of [-0.21, 0.21]) { const [a, b] = rl(u, o); head.bar(a, b, 0.05, 0.02, rail, ST); } for (let h = q.h0 + 0.25; h < q.h1; h += 0.3) head.rod(head.F(f, -0.21, h, o), head.F(f, 0.21, h, o), 0.012, rail, ST, 5);

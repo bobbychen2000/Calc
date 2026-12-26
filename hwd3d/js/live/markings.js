@@ -98,7 +98,9 @@ export function polyLen(p) { let L = 0; for (let i = 1; i < p.length; i++) L += 
 const lerp = (a, b, t) => a + (b - a) * t;
 class Paint {
   // site: groundY, drape (lines), field (the mesh of the measured ground; null on the old one)
-  constructor(site) { this.gy = site.groundY; this.site = site; this.pos = []; this.nrm = []; this.uv = []; this.col = []; this.ext = []; this.idx = []; this.tris = 0; }
+  constructor(site) { this.gy = site.groundY; this.site = site; this.pos = []; this.nrm = []; this.uv = []; this.col = []; this.ext = []; this.idx = []; this.tris = 0; this.breaks = []; }
+  /** A mark that no yellow line runs over (AC 150/5340-1M 4.2.3: the centre line of a taxiway is interrupted for the runway markings) */
+  keepClear(ring, holes = []) { this.breaks.push({ ring, holes, bb: bounds(ring) }); }
   y(x, z) { return this.gy(x, z) + LIFT; }
   /** A line. o: { w over all, profile, colour, tone, dash: [period, painted], s0: metres along at the first point, black: contrast paint in the gaps, off: shift to the right (m) } */
   ribbon(pts, o = {}) {
@@ -124,11 +126,22 @@ class Paint {
   }
   disc(x, z, r, color, tone, n = 40) { this.poly(ringPts(x, z, r, n), color, [], tone); }
   circle(x, z, d, w, o) { const r = (d - w) / 2, p = ringPts(x, z, r, Math.max(20, Math.ceil(r * 7))); p.push(p[0]); this.ribbon(p, { ...o, w }); }
+  /** The stretches of a line of half width hw that touch none of those marks: [{ pts, s: metres along to the first point }]. A stub under 1 m that a cut leaves is not drawn */
+  clearOf(pts, hw) {
+    const b = bounds(pts), B = this.breaks.filter(q => q.bb[0] < b[2] + hw && q.bb[2] > b[0] - hw && q.bb[1] < b[3] + hw && q.bb[3] > b[1] - hw); if (!B.length) return [{ pts, s: 0 }];
+    const hit = (x, z) => B.some(q => x > q.bb[0] && x < q.bb[2] && z > q.bb[1] && z < q.bb[3] && within(x, z, q.ring) && !q.holes.some(h => within(x, z, h))), out = [], P = split(pts, 0.05), own = new Set(pts.map(p => `${p[0].toFixed(4)},${p[1].toFixed(4)}`)); let run = [], s = 0, s0 = 0, cut = false;
+    const end = () => { if (run.length > 1) out.push({ pts: run.filter((p, i) => !i || i === run.length - 1 || own.has(`${p[0].toFixed(4)},${p[1].toFixed(4)}`)), s: s0 }); run = []; };      // (the corners of the line itself, and the two ends)
+    P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], c = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, nx = -(c[1] - a[1]) / l * hw, nz = (c[0] - a[0]) / l * hw; if (i) s += Math.hypot(p[0] - a[0], p[1] - a[1]);
+      if (hit(p[0], p[1]) || hit(p[0] + nx, p[1] + nz) || hit(p[0] - nx, p[1] - nz)) { cut = true; end(); } else { if (!run.length) s0 = s; run.push(p); } }); end();
+    return cut ? out.filter(q => polyLen(q.pts) >= 1) : [{ pts, s: 0 }];
+  }
   data() { return { pos: new Float32Array(this.pos), nrm: new Float32Array(this.nrm), uv: new Float32Array(this.uv), col: new Float32Array(this.col), extra: new Float32Array(this.ext), idx: new Uint32Array(this.idx) }; }
   bbox() { const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < this.pos.length; i += 3) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], this.pos[i + k]); b[k + 3] = Math.max(b[k + 3], this.pos[i + k]); } b[1] -= 1; b[4] += 1; return b; }
 }
 /** The stretches of a line that lie on asphalt or concrete; a closed way is asphalt, too */
 function onPavement(site, pts) { if (!site.surface) return [pts]; const out = []; let run = []; for (const p of split(pts, 0.5)) { if (site.surface(p[0], p[1]) !== 'grass') run.push(p); else { if (run.length > 2) out.push(run); run = []; } } if (run.length > 2) out.push(run); return out; }
+const bounds = (r) => [Math.min(...r.map(p => p[0])), Math.min(...r.map(p => p[1])), Math.max(...r.map(p => p[0])), Math.max(...r.map(p => p[1]))];
+const within = (x, z, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
 const ringPts = (x, z, r, n) => Array.from({ length: n }, (_, k) => { const a = k / n * 2 * Math.PI; return [x + Math.cos(a) * r, z + Math.sin(a) * r]; });
 function split(pts, maxL) {
   const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-4) continue; const n = Math.max(1, Math.ceil(L / maxL)); for (let k = 1; k <= n; k++) out.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]); }
@@ -240,12 +253,13 @@ export function buildRunwayPaint(P) {
     const AX = { [a]: rwyAxis(a), [b]: rwyAxis(b) };
     const W2 = (e, al, ac) => { const A = AX[e]; return [A.origin[0] + al * A.dir[0] + ac * A.right[0], A.origin[1] + al * A.dir[1] + ac * A.right[1]]; };
     // a rectangle is a ribbon along its longer side, so that its edges stay smooth and thin ones stay whole from far away
-    const rect = (e, al0, al1, ac0, ac1, col) => { const o = { colour: col, tone: TONE_RWY };
+    // every white mark but the stripes along the edges breaks the yellow lead lines: on the laser picture of 2019 stripes, bars, letters, figures and arrows lie whole over them [obs]
+    const rect = (e, al0, al1, ac0, ac1, col, over = true) => { const o = { colour: col, tone: TONE_RWY }; if (col === WHT && over) P.keepClear([W2(e, al0, ac0), W2(e, al1, ac0), W2(e, al1, ac1), W2(e, al0, ac1)]);
       if (al1 - al0 >= ac1 - ac0) P.ribbon([W2(e, al0, (ac0 + ac1) / 2), W2(e, al1, (ac0 + ac1) / 2)], { ...o, w: ac1 - ac0 }); else P.ribbon([W2(e, (al0 + al1) / 2, ac0), W2(e, (al0 + al1) / 2, ac1)], { ...o, w: al1 - al0 }); };
-    const polyFt = (e, base, pts, col, holes = []) => P.poly(pts.map(([u, v]) => W2(e, base + u * FT, v * FT)), col, holes.map(h => h.map(([u, v]) => W2(e, base + u * FT, v * FT))), TONE_RWY);
+    const polyFt = (e, base, pts, col, holes = []) => { const R = pts.map(([u, v]) => W2(e, base + u * FT, v * FT)), H = holes.map(h => h.map(([u, v]) => W2(e, base + u * FT, v * FT))); if (col === WHT) P.keepClear(R, H); P.poly(R, col, H, TONE_RWY); };
     // --- edge stripes (2.8): outer edge on the runway edge, the full length incl. the displaced areas (2.8.5 item 1)
     const eA = ((END_PAINT_OBS[a] || {}).edgeStartFt || 0) * FT, eB = ((END_PAINT_OBS[b] || {}).edgeStartFt || 0) * FT;
-    for (const s of [-1, 1]) rect(a, eA, L - eB, s > 0 ? hw - edgeW : -hw, s > 0 ? hw : -hw + edgeW, WHT);
+    for (const s of [-1, 1]) rect(a, eA, L - eB, s > 0 ? hw - edgeW : -hw, s > 0 ? hw : -hw + edgeW, WHT, false);
     rec(id, 'edge stripes', 2, `2.8 (width ${Wft >= 100 ? 36 : 18} in, full length, 2.8.5 item 1)`, 'obs', { note: 'stripes measured on NAIP 2024 / 2022 within 0.12 m of the NASR edges (Phase 1 report section 2)' + (eA || eB ? `; from ${((eA || eB) / FT).toFixed(0)} ft past the ${eA ? a : b} end (NAIP 2024, a taxiway crosses there)` : '') });
     for (const e of [a, b]) {
       const o = e === a ? b : a; const disp = th[e]; const S = END_SCHEME[e];
@@ -347,7 +361,7 @@ export function buildFieldPaint(P) {
   // fields first, so that lines and letters lie on top of them (one mesh, drawn in this order)
   const field = (x, z, A, w, d, col, tone) => P.poly(box(x, z, A, -w / 2, w / 2, -d / 2, d / 2), col, [], tone);
   // ---- painted hold signs: red field, black band on the near side, thin black edge [obs: laser picture and NAIP]; words by rule, their order from the place of the dash on the picture
-  for (const s of SIGNS.painted) { const A = axes(s.read);
+  for (const s of SIGNS.painted) { const A = axes(s.read); P.keepClear(box(s.x, s.z, A, -s.w / 2, s.w / 2, -s.d / 2, s.d / 2));
     if (s.text) { field(...at(s.x, s.z, A, 0, -0.24), A, s.w + 0.16, s.d + 0.62, BLK, 0.95); field(s.x, s.z, A, s.w, s.d, RED, 0.96); words(P, s.text, s.x, s.z, s.read, 2.74, WHT, 0.96, { fit: s.w - 0.6 }); }
     else field(s.x, s.z, A, s.w, s.d, RED, 0.7); }
   add('painted hold signs with words', SIGNS.painted.filter(s => s.text).length, 'obs', { note: 'words inf (AC 150/5340-1M rule); order of the two numbers obs' }); add('red field before the bar of A1', 1, 'obs', { note: 'its pale letters cannot be read: drawn without' });
@@ -391,7 +405,7 @@ export function buildFieldPaint(P) {
   // ---- lines
   for (const l of markLines()) { const o = { w: l.w, profile: l.profile, colour: COLOUR[l.colour], tone: toneOf(l.kind), dash: l.dash, black: l.black, s0: l.s0 };
     let pts = l.pts; if (l.profile === 'boundary') { if (l.side < 0) pts = pts.slice().reverse(); o.off = 0.15; o.black = 1; } if (l.profile === 'zipper') o.dash = null;
-    if (l.colour === 'black') { for (const q of onPavement(P.site, pts)) P.ribbon(q, o); } else P.ribbon(pts, o);          // black paint is only seen on pavement
+    if (l.colour === 'black') { for (const q of onPavement(P.site, pts)) P.ribbon(q, o); } else if (l.colour === 'yellow' && (l.profile === 'line' || l.profile === 'enhanced')) for (const q of P.clearOf(pts, l.w / 2)) P.ribbon(q.pts, { ...o, s0: (o.s0 || 0) + q.s }); else P.ribbon(pts, o);          // black paint is only seen on pavement
     const c = count[l.kind] || (count[l.kind] = { n: 0, len: 0, obs: 0, inf: 0, why: l.why }); c.n++; c.len += polyLen(l.pts); c[l.src]++; if (l.why) c.why = l.why; }
   for (const [k, c] of Object.entries(count)) inv.push({ element: k, count: c.n, length_m: Math.round(c.len), obs: c.obs, inf: c.inf, src: c.inf ? (c.obs ? 'mixed' : 'inf') : 'obs', ...(c.why ? { note: c.why } : {}) });
   // ---- runway hold bars (AC 3.3.4.1 pattern A): two solid lines on the side of the taxiway, two dashed ones toward the runway, 12 in lines and spaces, all on black
