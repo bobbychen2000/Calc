@@ -22,7 +22,7 @@ export const CLOSED_RULES = ['Runway 10L/28R is closed', 'CTAF 120.2', 'Runway 1
 export const FREQ_SRC = 'FAA NASR FRQ (cycle 2026-10-29), FAA Chart Supplement SW (29 Oct 2026), airport diagram AL-5015';
 export const FREQS = [
   { name: 'Tower', mhz: 120.2, note: 'primary; CTAF when the tower is closed', ctaf: true },
-  { name: 'Tower', mhz: 118.9, note: 'secondary (Chart Supplement: 1500–0500Z‡)' },
+  { name: 'Tower', mhz: 118.9, note: 'secondary, in the tower hours' },
   { name: 'Ground', mhz: 121.4 },
   { name: 'Clearance Delivery', mhz: 128.05 },
   { name: 'ATIS', mhz: 126.7, note: '24 h' },

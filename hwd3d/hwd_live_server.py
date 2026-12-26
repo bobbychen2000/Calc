@@ -88,6 +88,8 @@ D1 (docs/PLAN.md 6a; contract docs/phase2_fork_map.md 2.1) - the LAST step befor
   characters are military and "interesting" (Mictronics readsb webapp aircraft.ts @ e649d2f lines 565-583), not LADD/PIA.
   Masking removes flight, r, ownOp, year, squawk, dbFlags, _mx, _dbalt; keeps t, desc, category, emergency and the
   kinematics; replaces hex by 'x' + 8 hex of HMAC-SHA256(per-process random salt, hex); sets _masked: 1.
+  A name waits (P-012): with two sources on, the same fields and the address are held back until each source has answered
+  once since the aircraft was first seen, because the flag may stand in the other source only (Hub._name_wait).
   --ident type-only does the same to every aircraft (for anything that may be published).
 """
 import argparse, base64, datetime as dt, glob, gzip, heapq, hmac, hashlib, http.client, json, math, os, random, re
@@ -133,6 +135,7 @@ MLAT_HOLD_S = 10.0    # ignore MLAT/TIS-B positions while an ADS-B/ADS-R one is 
 FULL_EVERY = 30.0     # delta streams get a full list at least this often (s)
 HISTORY_S = 120.0     # /api/stream?history=S keeps at most this much (s)
 IDENT_KEEP_S = 600.0  # /api/ident answers for keys seen in the last 10 min
+NAME_HIDE_S = 20.0    # a new aircraft is not published for up to this long while a source still has to answer for it; then by type only [inf, design]
 FORGET_KEEP_S = 600.0  # D1 late-flag forget events are offered to SSE streams / pollers (?since=) this long (fix round 2)
 # (fix round 3) an unmasked key's first-publication seq is remembered this long after its last publication, so a late flag
 # still reaches a client that keeps the aircraft drawn while it is silent (js/live/traffic.js: silent ground aircraft 30 min,
@@ -692,8 +695,8 @@ class D1:
         self.newly = []            # keys flagged since the last merge (Hub purges what it published for them unmasked)
         self.n_masked = 0
 
-    def key(self, hx):
-        return 'x' + hmac.new(self.salt, hx.encode(), hashlib.sha256).hexdigest()[:8]
+    def key(self, hx, first='x'):
+        return first + hmac.new(self.salt, hx.encode(), hashlib.sha256).hexdigest()[:8]
 
     def wants(self, hx, rec):
         try:
@@ -776,6 +779,12 @@ class Hub:
         self.last_client = 0.0
         self.clients = 0
         self.wakes = []          # one Event per poller, set when a client shows up
+        # P-012: the ids of the live sources (main() sets them; empty in a replay and in the offline tools). With two of them no name
+        # goes out before each has answered for the aircraft: asked[hex] = {t0: first seen, wait: sources still to answer,
+        # key: the key it was published under without its name (or None), named: its name has gone out, seen: last seen}
+        self.sources = frozenset()
+        self.asked = {}
+        self.hidden_now = self.held_now = 0
         self.replay_pos = None
         self.clock = None        # replay: the Clock mapping wall -> recording time (data_now_ms); live: None
         self.counters = dict(merges=0, mlat_held=0, mlat_jump=0, ground_track_dropped=0, ground_mlat_fields_dropped=0,
@@ -801,6 +810,9 @@ class Hub:
         for f in self.ext:
             f(prov['id'], t0, t1, status, hd, js, err)
         if js is None:
+            with self.lock:
+                if self.hidden_now:      # this source fails: what waited for it is now published by type only
+                    self._merge()
             return
         self.ingest(prov, t0, t1, js)
 
@@ -817,8 +829,11 @@ class Hub:
             now = clock.to_wall(now)
         lst = js.get('ac') if 'ac' in js else js.get('aircraft')
         with self.lock:
-            self.snaps[prov['id']] = dict(t0=t0, recv=t1, now=now, scale=scale, list=lst or [], name=prov['name'],
+            self.snaps[prov['id']] = dict(t0=t0, recv=t1, now=now, scale=scale, list=lst or [], name=prov['name'], pid=prov['id'],
                                           short=prov['short'], ttl=ttl or self.snap_ttl(prov['id']))
+            for e in self.asked.values():          # an answer that was asked for after the aircraft was first seen
+                if t0 >= e['t0']:
+                    e['wait'].discard(prov['id'])
             self._merge()
 
     def reset(self):
@@ -860,12 +875,15 @@ class Hub:
                 per[hx] = [recs[0]]
                 per[hx + '@' + recs[1][0]] = [recs[1]]
         out, sigs, fresher, masked = [], {}, {}, 0
+        self.hidden_now = self.held_now = 0
         for key, recs in per.items():
             rec = self._merge_one(key, recs, wall)
             if rec is None:
                 continue
+            okey, rec = self._finish(key, rec, {c[1]['pid'] for c in recs}, wall)
+            if okey is None:
+                continue                           # a source still has to answer for it: not published yet
             fresher[rec['_src']] = fresher.get(rec['_src'], 0) + 1
-            okey, rec = self._finish(key, rec)
             masked += 1 if rec.get('_masked') else 0
             sig = json.dumps({k: (v if k != 'lastPosition' else (v.get('lat'), v.get('lon'))) for k, v in rec.items()
                               if k not in VOLATILE}, separators=(',', ':'))
@@ -882,6 +900,9 @@ class Hub:
         # of 78 records; readsb omits the field when it is 0), so this covers the providers' databases disagreeing.
         forget = []
         for hx in self.d1.newly:
+            e = self.asked.get(hx)
+            if e and e['key'] and e['named']:      # its name went out under the key of its unnamed time: that key is the one to forget
+                hx, e['key'] = e['key'], None
             # published before: in the last picture, in /api/ident (10 min) or, fix round 3, any time in the last PUB_KEEP_S
             # (a client may still draw it silent / parked, with its identity)
             pub = hx in self.prev_sig or hx in self.idents or hx in self.pub_first
@@ -936,6 +957,8 @@ class Hub:
                 self._pub_prune = wall
                 for k in [k for k, e in self.pub_first.items() if wall - e[1] > PUB_KEEP_S]:
                     del self.pub_first[k]
+                for k in [k for k, e in self.asked.items() if wall - e['seen'] > PUB_KEEP_S]:
+                    del self.asked[k]
             self.cond.notify_all()
         else:
             self.counters['unchanged'] = self.counters.get('unchanged', 0) + 1
@@ -977,15 +1000,59 @@ class Hub:
                 out += [k for k, f in first.items() if not polled or (0 < f <= since)]
         return sorted(set(out))
 
-    def _finish(self, key, rec):
-        """The last merge step: Mictronics `_mx` (unmasked aircraft only), then D1 masking."""
+    def _finish(self, key, rec, has=(), wall=0.0):
+        """The last merge step: Mictronics `_mx` (unmasked aircraft only), then D1 masking; with two live sources the name waits
+        until both have answered (_name_wait). -> (output key, record), or (None, None): not to be published yet."""
         mx = self.ident.lookup(key, rec.get('flight')) if self.ident is not None else None
         if mx:
             rec['_mx'] = mx
             self.counters['ident_filled'] += 1
         else:
             rec.pop('_mx', None)
+        if len(self.sources) > 1 and self.d1.mode != 'type-only':
+            return self._name_wait(key, rec, has, wall)
         return self.d1.apply(key, rec)      # '~' (non-ICAO) keys carry no dbFlags: masked only in type-only mode
+
+    def _name_wait(self, key, rec, has, wall):
+        """P-012: the LADD / PIA flag of an aircraft may stand in the database of one source only, so no name goes out before each
+        source has answered once since the aircraft was first seen (or has the aircraft in its answer: `has`). Until then:
+          - not published at all while the missing answers are due within NAME_HIDE_S (the usual case: one poll of adsb.lol);
+          - by type only when a source fails or its next poll is farther off, for as long as that lasts: the type alone is always
+            allowed (docs/PLAN.md D1), a name that went out cannot be called back. Its key is then 'h' + 8 hex (salted, as the
+            masked keys), so that the address does not go out either; the name follows under the same key, without a break in the
+            picture, once every source has answered.
+        '~' records (no ICAO address, so no entry in a database) are published at once, without their callsign until then."""
+        e = self.asked.get(key)
+        if e is None:
+            e = self.asked[key] = dict(t0=wall, wait=set(self.sources), key=None, named=False, seen=wall)
+        e['seen'] = wall
+        e['wait'] -= has
+        if self.d1.wants(key, rec):
+            if not e['key'] or e['named']:
+                return self.d1.apply(key, rec)
+            k, _ = e['key'], self.d1.apply(key, rec)     # published by type under this key: it stays, there is nothing to forget
+            rec['hex'] = k
+            return k, rec
+        if not e['wait']:
+            e['named'] = True
+            rec['hex'] = e['key'] or key
+            return rec['hex'], rec
+        if e['key'] is None and not key.startswith('~'):
+            left = NAME_HIDE_S - (wall - e['t0'])
+            if left > 0 and all(self._due_in(p, wall) < left for p in e['wait']):
+                self.hidden_now += 1
+                return None, None
+            e['key'] = self.d1.key(key, 'h')
+        for k in D1_DROP:
+            rec.pop(k, None)
+        rec['hex'], rec['_held'] = e['key'] or key, 1
+        self.held_now += 1
+        return rec['hex'], rec
+
+    def _due_in(self, pid, wall):
+        """Seconds until this source is asked again (0 when it is being asked now); for ever while its requests fail."""
+        p = self.pollers.get(pid)
+        return 0.0 if p is None else math.inf if p.fails else max(0.0, p.next_due - wall)
 
     def _merge_one(self, key, recs, wall):
         C = self.counters
@@ -1125,6 +1192,7 @@ class Hub:
                                  'ttl_s': round(s.get('ttl', SNAP_TTL), 1)} for s in self.snaps.values()}
             return {'mode': self.mode, 'seq': self.seq, 'aircraft': self.latest.get('total', 0), 'snapshots': snaps,
                     'position_from': self.fresher, 'vehicles': len(self.vehicles), 'counters': dict(self.counters),
+                    'names_waiting': {'by_type_only': self.held_now, 'not_yet_published': self.hidden_now},
                     'masked_now': self.masked_now, 'masked_flagged_session': len(self.d1.flagged),
                     'd1_mode': self.d1.mode, 'clients': self.clients, 'polling': self.active(),
                     'history_payloads': len(self.history),
@@ -1137,6 +1205,8 @@ def _ident_subset(k, r):
     """What /api/ident returns for one output record (never identity for a masked one)."""
     if r.get('_masked'):
         return {'key': k, 'masked': True, 't': r.get('t'), 'desc': r.get('desc'), 'category': r.get('category')}
+    if r.get('_held'):                             # its name waits for a source (Hub._name_wait)
+        return {'key': k, 'masked': False, 'held': True, 't': r.get('t'), 'desc': r.get('desc'), 'category': r.get('category')}
     mx = r.get('_mx') or {}
     out = {'key': k, 'masked': False, 'category': r.get('category')}
     for f, m in (('r', 'r'), ('t', 't'), ('desc', 'd')):
@@ -1747,6 +1817,7 @@ def main():
         # --record keeps adsb.lol polling with no client (that is what it records); adsb.fi is live-only (never recorded) and
         # is polled only while a client is connected (fix round 1: it was polled every 2 s around the clock)
         active_rec = (lambda: True) if writer else hub.active
+        hub.sources = frozenset(pid for pid in PROVIDERS if not (pid == 'adsbfi' and a.no_adsbfi))
         key = read_key(a)
         for pid, prov in PROVIDERS.items():
             if pid == 'adsbfi' and a.no_adsbfi:

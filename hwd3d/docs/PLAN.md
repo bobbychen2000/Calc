@@ -411,7 +411,7 @@ approval. The lists below name the large pieces; the full lists are the sections
     - It replays one recorded hour or shows one frozen instant of it. Every aircraft is shown by type only; no request leaves the page; there is no live mode and no sound, because the
       host allows no other server (Q-061).
     - Tested in Chromium with an iPhone's screen and touch: views, card, sheets, touch, first visit on a slow line, missing files, sandboxed frame, lost graphics context. The number of
-      rendered pixels on a phone is limited by graphics memory (546 MB of 640 MB used in the test); shading, textures, models and shadow maps are the same everywhere.
+      rendered pixels on a phone is limited by graphics memory (first version of the page: 546 MB of 640 MB used in the test; the limit is 935 MB since the new airport, U-009); shading, textures, models and shadow maps are the same everywhere.
     - With it came a change of the whole app: the exposure opens by up to 0.8 stops at a low sun (Q-028).
   - Left for the page (section W): the independent recheck, with a WebKit browser (W-001, W-002); a new build from the merged tree (W-003); the
     terms of the ground photographs, to be read again (D-001); the owner's answers on who may see it (Q-001, Q-004) and the main session's decision on the types of flagged aircraft

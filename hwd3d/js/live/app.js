@@ -20,7 +20,7 @@
 //  - D1 / fork map 2.0: names on screen come only from tr.ident (label = callsign / registration / type; type only for a
 //    masked track); the DOM, the QA hooks' track lists and every log line carry an opaque per-page id, never a track key;
 //  - views: Overview, Tower (eye at the cab, site.anchors.tower), Green Ramp, West Hangars (P2 dev/world.js framings) and
-//    28L Final (behind an aircraft on the published 4.0 deg VASI path, NASR); the status line counts traffic by phase.
+//    28L Final (above and behind an aircraft on the published 4.0 deg VASI path, NASR); the status line counts traffic by phase.
 //  - altitudes (round-2 recheck m7; review round 3 iteration 2, F5): list, 3-D labels and card show ONE value per aircraft,
 //    the DRAWN height at the display time (ui.js altitudeOf: at a fix the report as the engine reads it - alt_geom + 108 ft,
 //    the HWD calibration - between fixes the drawn path), so the number never contradicts the 3-D picture; refreshed on the
@@ -71,13 +71,17 @@ const QUALITY = {
 };
 // GPU memory of what the renderer allocates per rendered pixel (js/renderer.js, counted 2026-12-22 with tools/page/gpu_meter.js): two RGBA16F colours and a D32F
 // depth with MSAA (20 bytes a sample), three RGBA16F and the bloom chain (24 + 5.3), final + overlay + depth copy (12); the canvas itself (4, three buffers);
-// and what does not depend on the size: three D32F shadow maps, the ground photographs and the pavement map with mip levels, the meshes.
+// and what does not depend on the size, counted 2026-12-25 on the measured airport, every object once (nothing is there twice or was uploaded twice): three D32F shadow
+// maps 201 MB; textures 307 MB (photographs 192 with the one of the town of F-112, pavement 96, water 7, sky, lamp and noise tables 11); meshes of the airport, hills and town 58 MB; and the detailed
+// aircraft, which stay once they have been drawn: 9 to 18 MB a type, SF50 26, PC-12 51 [inf: from their numbers of vertices and triangles, checked on three types],
+// so 145 MB for a recorded hour with nine of the types (no recorded hour has more) and 189 MB for all eleven.
 const bytesPerPx = (msaa) => 20 * msaa + 24 + 16 / 3 + 12, CANVAS_BPP = 12;
-const fixedBytes = (Q) => 3 * 4 * Q.shadow * Q.shadow + (SITE.ground === 'new' ? 241e6 + 115e6 : 125e6 + 90e6);   // (phase 4, counted: photographs 148, pavement 85, water 8 MB; meshes with hills and town)
+const fixedBytes = (Q) => 3 * 4 * Q.shadow * Q.shadow + (SITE.ground === 'new' ? 307e6 + 58e6 + 145e6 : 125e6 + 90e6);
 // A phone's browser is stopped by the system when a page holds too much graphics memory (iOS gives no figure and no warning): on touch devices the sum stays
 // below this, whatever the pixel ratio; laptops keep maxPx only. After a context lost while the page was in view the rendered pixels go down by a third.
-// [inf: chosen by judgement, well below what a phone with 6 GB can hold; not measured on a device]
-const GPU_BYTES = { phone: 640e6, tablet: 1000e6 };
+// [inf: set so that the picture is as sharp as it was before the measured airport (U-009): 224 MB for the pixels of a phone, 880 x 1905 on a 390 x 844 screen, and maxPx
+// on a tablet. What a phone or tablet can hold was never measured on a device: this is a judgement, and the restart is what is left when it is wrong]
+const GPU_BYTES = { phone: 935e6, tablet: 1145e6 };
 const touchKind = () => { const u = navigator.userAgent; return /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) || (/Android/i.test(u) && !/Mobile/i.test(u)) ? 'tablet' : /iPhone|iPod|Android/i.test(u) ? 'phone' : null; };
 // what a restart of this page keeps (session only; the page works without it)
 const session = { get(k) { try { return JSON.parse(sessionStorage.getItem('hwdlive.' + k) || 'null'); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem('hwdlive.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
@@ -179,30 +183,32 @@ export async function startApp(cfg) {
   const P = (x, z) => [x, gy(x, z), z];
   const tw = site.anchors.tower;
   // named views. Orbit views: target, yaw = view heading (deg, where the camera looks), pitch down (deg), dist (m), fov;
-  // pyaw: the view heading on portrait screens (P2 dev/world.js VIEWS framings, which use the same convention)
+  // pyaw, ptarget, ppitch, pdist, pfov: the same on portrait screens (P2 dev/world.js VIEWS framings, which use the same convention).
+  // A wide screen has the flight list over its left 384 px: the targets of overview and final28l lie left of the airport, so that it stands in the free part
   const A28 = rwyAxis('28L'), T28 = thrWorld('28L');
-  const fin = 600, finY = gy(T28[0], T28[2]) + fin * Math.tan(4.0 * DEG) + 35 * FT;   // NASR VASI 28L 4.0 deg, TCH 35 ft
+  const past28 = (m, left = 0) => P(T28[0] + A28.dir[0] * m + A28.dir[1] * left, T28[2] + A28.dir[1] * m - A28.dir[0] * left);   // m past the threshold of 28L, left of its centre line
   const VIEWS = {
     // pdist: the distance on portrait screens before portraitK (fix round 1: 2,700 m x 2.39 put the phone camera 6.45 km out,
     // an 11-m aircraft was 1.5 px); 1,250 m x 2.39 = 3 km frames the two runways across a 390-px screen
-    overview: { target: P(40, 30), yaw: 22, pitch: 30, dist: 2700, pdist: 1250, fov: 45, pyaw: 300 },
+    overview: { target: P(-323, -159), yaw: 22, pitch: 34, dist: 2100, fov: 45, ptarget: P(40, 30), pyaw: 300, ppitch: 30, pdist: 1250 },
     // the cab is only 13 m above the field: both runways lie less than 3 degrees below the horizon. So a long lens, aimed where they are nearest and no hangar stands
     // before them, with the horizon near the middle of the free picture; the ground at the tower's foot (the photograph is coarse from so near) stays out of it
     tower: { eye: tw ? [tw.x, tw.eyeY, tw.z] : [38.5, 23.6, -409.6], yaw: 190, pitch: 2, fov: 36, pyaw: 197, ppitch: 1, pfov: 28 },
     green: { target: P(-50, -335), yaw: 30, pitch: 38, dist: 230, fov: 50 },
     west: { target: P(-235, -615), yaw: 335, pitch: 32, dist: 430, fov: 50 },
-    final28l: { target: [T28[0] - A28.dir[0] * fin, finY, T28[2] - A28.dir[1] * fin], yaw: A28.hdg - 12, pitch: 7, dist: 1300, pdist: 600, pyaw: A28.hdg - 5, fov: 40 },
+    // from 650 m before the threshold and 120 m up, some 65 m above an aircraft on the 4.0 deg approach path (NASR VASI 28L): the whole runway, its two holding places and the last part of the approach
+    final28l: { target: past28(350, 110), yaw: A28.hdg - 4, pitch: 7, dist: 1010, fov: 34, ptarget: past28(350), pyaw: A28.hdg - 2, pdist: 422 },
   };
   const upright = () => canvas.clientWidth < canvas.clientHeight;
   const markView = (name) => { heldView = name; ui.root.querySelectorAll('#views [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === name)); };
   function view(name, instant = false) {
     const v = VIEWS[name]; if (!v) return false;
     rig.stopFollow(); followMode = null;
-    const portrait = upright();
-    if (v.eye) rig.setTower(v.eye, { yaw: (portrait && v.pyaw != null ? v.pyaw : v.yaw) * DEG, pitch: (portrait && v.ppitch != null ? v.ppitch : v.pitch) * DEG, fov: (portrait && v.pfov ? v.pfov : v.fov) * DEG });
+    const portrait = upright(), q = (k) => portrait && v['p' + k] != null ? v['p' + k] : v[k];
+    if (v.eye) rig.setTower(v.eye, { yaw: q('yaw') * DEG, pitch: q('pitch') * DEG, fov: q('fov') * DEG });
     else {
       rig.leaveTower();
-      const to = { target: v.target.slice(), yaw: ((portrait && v.pyaw != null ? v.pyaw : v.yaw) + 180) * DEG, pitch: v.pitch * DEG, dist: portrait && v.pdist ? v.pdist : v.dist, fov: v.fov * DEG };
+      const to = { target: q('target').slice(), yaw: (q('yaw') + 180) * DEG, pitch: q('pitch') * DEG, dist: q('dist'), fov: q('fov') * DEG };
       if (instant) rig.set(to); else rig.flyTo(to);
     }
     markView(name); currentView = name;
@@ -224,7 +230,8 @@ export async function startApp(cfg) {
     const spot = tr.park && tr.park.spotId ? parking.byId.get(tr.park.spotId) : null;
     const type = tr.ident && tr.ident.icaoType;   // (the note says what is drawn: an aircraft that has left the picture has none)
     return { modelNote: isClass(type) ? classNote(type, views.dimsOf(tr)) : views.get(tr.key) ? views.modelNote(tr) : null, follow: tr.key === selected ? followMode : null, tScene: sceneTime(), parkLabel: spot ? spot.zone : null,
-      ageS: tr.lastFixT ? Math.max(0, (now - tr.lastFixT) / 1000) : null, staleMs: tr.stale ? now - tr.lastRecv : null, srcText: SRC_TXT(tr.info && tr.info.src) };
+      ageS: tr.lastFixT ? Math.max(0, (now - tr.lastFixT) / 1000) : null, staleMs: tr.stale ? now - tr.lastRecv : null, srcText: SRC_TXT(tr.info && tr.info.src),
+      held: !!(streamFeed && (streamFeed.map.get(tr.key) || {})._held) };
   }
   function followCmd(m) {
     if (!selected) return;
@@ -286,6 +293,22 @@ export async function startApp(cfg) {
   const towerOf = (e) => towerStatus(toData(e.t));                    // event tower state on the DATA clock (fork map I3)
   const towerAtScene = () => { const h = new Date(sceneTime()).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hour12: false }); const n = +h % 24; return n >= 7 && n < 21; };
   // ---------------------------------------------------------------- data
+  // (U-039) the relay answers whether or not its own sources do: api/status has the age of each source's last good answer. sources: {good: when (this clock, ms) the
+  // newest one came, limit: how old it may be, names, err}. 2 min, longer only for a source that is asked less often than that because its day's requests run down
+  const opened = Date.now(); let sources = null;
+  async function askSources() {
+    try {
+      const r = await fetch('api/status', { cache: 'no-store' }); if (!r.ok) return; const L = Object.values((await r.json()).providers || {}); if (!L.length) return;
+      const q = L.filter(p => p.last_ok_age_s != null).map(p => ({ age: p.last_ok_age_s, limit: p.backoff_s ? 120 : Math.max(120, 1.5 * (p.expected_period_s || 0)) })).sort((a, b) => (a.age - a.limit) - (b.age - b.limit))[0];
+      sources = { good: q ? Date.now() - q.age * 1000 : null, limit: q ? q.limit * 1000 : 120e3, names: L.map(p => p.name), err: L.map(p => p.last_error && p.last_error.replace(/^\S+Z /, p.name + ': ')).filter(Boolean).join('; ') };
+    } catch (e) { }
+  }
+  // what the pill says instead of 'Live' while no source answers; null = one does. A page that has just been opened waits for its first answer
+  const sourceState = () => {
+    if (!sources) return null; const age = Date.now() - (sources.good ?? -Infinity); if (age <= sources.limit) return null; const n = sources.names.join(' and ');
+    if (Date.now() - opened < 120e3) return { state: 'wait', text: 'Waiting for data…', title: `The local program is running and asks ${n}` };
+    return { state: 'err', text: 'No data source', title: `The local program is running, but ${sources.good ? `the last answer of ${n} is ${Math.round(age / 60000)} min old` : `${n} ${sources.names.length > 1 ? 'have' : 'has'} not answered`}${sources.err ? ' (' + sources.err + ')' : ''}` };
+  };
   let feedState = { state: 'wait', text: 'Connecting…' }; let lastSrc = null; let streamFeed = null;
   const feat = (cfg.relayInfo && cfg.relayInfo.features) || {};
   const lookahead = (feat.replay && feat.replay.lookahead_s) || (cfg.replayInfo && cfg.replayInfo.lookahead_s) || (snap && snap.pack.lookahead_s) || 60;
@@ -341,6 +364,7 @@ export async function startApp(cfg) {
     const feed = new StreamFeed({ onData, onStatus, onForget: (keys) => traffic.forget(keys), onHorizon: (h) => { const n = traffic.forgetHorizon(h); if (window.HWD) window.HWD.lastHorizon = { absent: (h.absent || []).length, withheld: n }; }, history: hist }); feed.start(); streamFeed = feed;
     const wx = async () => { const L = await fetchMetar('KHWD'); if (L) { envCore.setReports(L); applyEnv(Date.now(), false); } };
     if (!replay) setInterval(async () => { try { const r = await fetch('api/ping', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); relayPoll = j && j.poll; } } catch (e) { } }, 60000);
+    if (!replay) { askSources(); setInterval(askSources, 15000); }
     wx(); setInterval(wx, 60000);
     window.addEventListener('pagehide', () => feed.stop()); window.addEventListener('pageshow', (e) => { if (e.persisted) feed.start(); });   // (back from the browser's page cache)
   } else feedState = { state: 'err', text: 'No data', err: cfg.note || 'no relay' };
@@ -430,14 +454,14 @@ export async function startApp(cfg) {
     requestAnimationFrame(tick);
   }
   function status() {
-    const s = feedState, lag = traffic.delay / 1000;
+    const s = (feedState.state === 'live' && sourceState()) || feedState, lag = traffic.delay / 1000; ui.noSource = s.text === 'No data source';
     // the relay's current adsb.lol poll period (fix round 1: the budget thins the polls out over a day of watching - the pill
     // says so once it is slower than 20 s, from /api/ping, refreshed every minute)
     const pp = relayPoll && relayPoll.adsblol_s, slow = pp != null && pp > 20 ? ` · polls ${pp >= 120 ? Math.round(pp / 60) + ' min' : Math.round(pp) + ' s'}` : '';
     const txt = s.state === 'live' ? `Live · ${lag.toFixed(0)} s${slow}` : s.state === 'replay' ? (cfg.page ? 'Recorded hour' : `Replay · ${lag.toFixed(0)} s behind`) : s.state === 'snap' ? 'Recorded instant' : s.text;
     const provs = s.src ? String(s.src).split('+').join(' + ') : '';
     ui.setStatus({ state: s.state, text: txt, sub: s.state === 'snap' ? '' : provs,
-      title: s.err ? 'Last error: ' + s.err : s.state === 'live' ? `scene ${lag.toFixed(0)} s behind real time so motion is interpolated between real reports · positions from ${provs || 'the relay'}`
+      title: s.title ? s.title : s.err ? 'Last error: ' + s.err : s.state === 'live' ? `scene ${lag.toFixed(0)} s behind real time so motion is interpolated between real reports · positions from ${provs || 'the relay'}`
         : s.state === 'replay' ? `recorded adsb.lol data replayed at real speed, shown ${lag.toFixed(0)} s behind the recording head so every gap lies between two real reports` : s.state === 'snap' ? 'one recorded instant, frozen' : (cfg.note || '') });
     const M = metar; const wx = M ? `${M.windDir != null ? String(M.windDir).padStart(3, '0') + '°' : 'VRB'} ${M.windKt ?? 0} kt · ${M.visPrefix === 'P' ? 'P' : ''}${M.visSM ?? '—'} SM${M.clouds.length ? ' · ' + M.clouds.map(c => c.cover + String(c.ft / 100).padStart(3, '0')).join(' ') : ''}` : '';
     const tS = sceneTime();

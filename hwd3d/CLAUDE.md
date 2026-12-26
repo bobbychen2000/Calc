@@ -198,8 +198,8 @@ turns the view, two fingers move and zoom. `window.HWD.qa` drives the harness.
 |---|---|
 | 1 airport data | done |
 | 2 app, relay, traffic | runs on recorded and live data; never formally accepted; the strict traffic harness still fails in every window |
-| 3 aircraft and films | PC-12, SF50, all nine types of the library (C172, C182, C152, SR22, PA-28, R44, Bell 206B, Phenom 300, G-IV) and both films done; an independent look at the two jets in the running app is left |
-| 4 airport fidelity | built and switched on (2026-12-25): measured ground and pavement, buildings with doors, tower, town, hills, Bay, signs, lights, ramp life (`docs/phase4_design.md`); two reviews and their repairs are left |
+| 3 aircraft and films | PC-12, SF50, all nine types of the library (C172, C182, C152, SR22, PA-28, R44, Bell 206B, Phenom 300, G-IV) and both films done; every type looked at in the running app by independent readers |
+| 4 airport fidelity | built and switched on (2026-12-25): measured ground and pavement, buildings with doors, tower, town, hills, Bay, signs, lights, ramp life (`docs/phase4_design.md`); both independent reviews are in, their repairs are running |
 | 5 physics and behaviour | large parts are in the engine; not closed as a phase |
 | 6 review and delivery | the first version of the page is out (private); the last version follows when everything is in; the scored visual review waits for the owner's word |
 

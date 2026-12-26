@@ -16,6 +16,8 @@ import { PHASES, towerStatus } from './classifier.js'; import { listed } from '.
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const median = (a) => { if (!a.length) return null; const s = a.slice().sort((p, q) => p - q); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+// what an aircraft that has left the page is called: its class (js/aircraft/ga_dims.js classOf) in words
+const CLASS_WORDS = { single_hw: 'high-wing single', single_lw: 'low-wing single', twin: 'twin', turboprop: 'turboprop', jet: 'jet', heli: 'helicopter', glider: 'glider', ultralight: 'ultralight' };
 export const ENDS = ['28L', '28R', '10R', '10L'];
 const RUNWAY_KINDS = ['takeoff', 'landing', 'touch_and_go', 'stop_and_go', 'go_around', 'low_pass'];
 const CONTACT = new Set(['touch_and_go', 'stop_and_go', 'low_pass', 'go_around']);   // one circuit ends with one of these
@@ -95,7 +97,7 @@ export function statsHtml(S, o = {}) {
 <tr class="sum"><td>All</td><td class="mono">${S.tot.dep}</td><td class="mono">${S.tot.arr}</td><td class="mono">${S.tot.tg}</td><td class="mono">${S.tot.lp}</td><td></td></tr></tbody></table>` : '<p class="dim">No runway movements seen yet.</p>';
   const pc = o.pc ? `<p>${esc(statusLine(o.pc))}</p>` : '';
   const recent = S.recent.length ? `<ul class="evl">${S.recent.map(e => { const id = o.idOf ? o.idOf(e.key) : null; const nm = o.nameOf ? o.nameOf(e.key) : null;
-    return `<li${id != null ? ` data-id="${id}"` : ''}><span class="mono">${esc(clock(e.t))}</span> <span class="k-${/landing|touch_down/.test(e.kind) ? 'arr' : /takeoff|lift_off/.test(e.kind) ? 'dep' : 'ga'}">${esc(KIND_TXT[e.kind] || e.kind)}</span> <b>${esc(nm || (e.cls ? e.cls.replace('_', ' ') : 'aircraft'))}</b> <span class="dim">${esc(e.rwy || '')}</span>${e.src === 'inf' ? ' <span class="inf" title="inferred across a gap in the data">inf</span>' : ''}${towerOf(e) === 'closed' ? ' <span class="dim">tower closed</span>' : ''}</li>`; }).join('')}</ul>` : '';
+    return `<li${id != null ? ` data-id="${id}"` : ''}><span class="mono">${esc(clock(e.t))}</span> <span class="k-${/landing|touch_down/.test(e.kind) ? 'arr' : /takeoff|lift_off/.test(e.kind) ? 'dep' : 'ga'}">${esc(KIND_TXT[e.kind] || e.kind)}</span> <b>${esc(nm || CLASS_WORDS[e.cls] || 'aircraft')}</b> <span class="dim">${esc(e.rwy || '')}</span>${e.src === 'inf' ? ' <span class="inf" title="inferred across a gap in the data">inf</span>' : ''}${towerOf(e) === 'closed' ? ' <span class="dim">tower closed</span>' : ''}</li>`; }).join('')}</ul>` : '';
   return `<h3>Airfield</h3>
 <p class="dim small">Detected from each aircraft's own motion (rules calibrated on a week of recordings), last ${mins || 0} min${S.since ? ` · watching since ${esc(clock(S.since))}` : ''}. This page only knows what it has seen since it opened.${o.delayS != null ? ` The scene runs <b class="mono">${o.delayS.toFixed(0)} s</b> behind ${o.mode === 'live' ? 'real time' : 'the newest report, so that a gap lies between two reports'}.` : ''}</p>
 <h4>In view now</h4>${pc || '<p class="dim">—</p>'}

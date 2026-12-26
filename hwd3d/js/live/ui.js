@@ -45,7 +45,7 @@ export const TABS = { air: 'Air', ground: 'Ground', heli: 'Heli', over: 'Over', 
 const TAB_OF = { hwd_air: 'air', hwd_ground: 'ground', heli: 'heli', overflight: 'over', unknown: 'over', vehicle: null };
 export const VIEW_NAMES = [['overview', 'Overview'], ['tower', 'Tower'], ['green', 'Green Ramp'], ['west', 'West Hangars'], ['final28l', '28L Final']];
 // provenance names (fix round 1): registration / type / operator of a record are the aggregator's DATABASE values, not broadcast
-const SRC_NAME = { adsb: 'broadcast', adsb_db: 'aggregator database (adsb.lol / adsb.fi)', mictronics: 'Mictronics database', icao_address: 'derived from the ICAO address (US block) - inferred', faa_acd: 'FAA ACD', inf: 'inferred' };
+const SRC_NAME = { adsb: 'broadcast', adsb_db: 'aircraft database of the data source', mictronics: 'Mictronics database', icao_address: 'derived from the ICAO address (US block) - inferred', faa_acd: 'FAA ACD', inf: 'inferred' };
 // why a masked aircraft shows type only: only 'd1' means it is flagged LADD / PIA
 const maskHead = (I) => I.maskWhy === 'd1' ? 'Identity withheld · LADD / PIA' : isClass(I.icaoType) ? 'Shown by class only' : I.icaoType ? 'Shown by type only' : 'Type not reported';
 const maskReg = (I) => I.maskWhy === 'd1' ? 'withheld (LADD / PIA: type only)' : 'not shown';
@@ -59,6 +59,8 @@ export function modelName(s) {
   return (maker.flatMap(m => m.split(/[-/]/)).some(has) ? rest : maker.map(m => m.replace(/[A-Z]{4,}/g, c => c[0] + c.slice(1).toLowerCase())).concat(rest)).join(' ');
 }
 const nameOfType = (I) => I.typeName ? I.src && I.src.name === 'faa_acd' ? modelName(I.typeName) : I.typeName : null;
+// live, two sources: the relay shows an aircraft by type while one of them has not answered for it (extra.held); its name follows when it has (hwd_live_server.py _name_wait)
+const HELD = '<span class="dim">held back until every data source has answered</span>';
 const NO_TYPE = 'type not reported', BY_CLASS = 'shown by class';   // what stands in place of the model's name
 
 export class UI {
@@ -243,7 +245,7 @@ export class UI {
       return `<div class="row c-${cat}${this.sel === tr.key ? ' sel' : ''}${tr.stale ? ' stale' : ''}${tr.info && tr.info.emergency ? ' emg' : ''}" data-id="${id}" role="listitem">
   <div class="l1"><b>${esc(I.label)}</b>${I.icaoType && I.icaoType === I.label ? '' : `<span class="ty mono">${esc(I.icaoType || '····')}</span>`}${I.masked && !(this.o.typeOnly && I.maskWhy !== 'd1') ? `<span class="d1" title="${I.maskWhy === 'd1' ? 'LADD / PIA: type only' : 'type-only feed'}">type only</span>` : ''}<span class="ph"><span class="pt">${esc(ph)}</span>${isInf(tr) ? inf('phase or spot inferred') : ''}</span></div>
   <div class="l2"><span class="rt">${esc(sub)}</span><span class="nums mono">${esc([alt, spd].filter(Boolean).join('  '))}</span></div></div>`;
-    }).join('') : `<div class="empty">${this.q ? 'No matches.' : { air: 'No HWD traffic in the air right now.', ground: 'No aircraft on the ground yet.', heli: 'No helicopters right now.', over: 'No overflights right now.', all: 'No traffic yet.' }[this.tab]}</div>`;
+    }).join('') : `<div class="empty">${this.q ? 'No matches.' : this.noSource ? 'No data source answers.' : { air: 'No HWD traffic in the air right now.', ground: 'No aircraft on the ground yet.', heli: 'No helicopters right now.', over: 'No overflights right now.', all: 'No traffic yet.' }[this.tab]}</div>`;
     // the altitude legend (m7): the rows print '1,450 ft'; what that number is and how it was made, marked inferred
     const anyAlt = rows.some(({ tr }) => tr.disp && tr.disp.valid && !tr.disp.ground && !tr.stale);
     const M = anyAlt ? altMethod(null, AC) : null;
@@ -253,7 +255,7 @@ export class UI {
   }
 
   // ------------------------------------------------------------ detail card (D1: the identity rows come from tr.ident only)
-  // extra: {modelNote, follow, tScene (data clock ms, for the tower state), parkLabel, ageS, srcText}
+  // extra: {modelNote, follow, tScene (data clock ms, for the tower state), parkLabel, ageS, srcText, held}
   renderCard(tr, extra = {}, force = false) {
     const C = this.el.card;
     if (!tr) { C.hidden = true; this.sel = null; document.body.classList.remove('has-card'); return; }
@@ -267,7 +269,7 @@ export class UI {
     const park = parkText(tr, extra);
     // altitude MSL + height above the field from the same rounded value; the method on the data line, marked inf (m7)
     const AC = this.o.altCtx ? this.o.altCtx() : null, AR = this.altFor(tr), AT = AR ? altCard(AR) : null, AM = AR ? altMethod(AR, AC) : null;
-    const vs = D.vs && !D.ground && !tr.stale ? D.vs / FT * 60 : null;
+    const vs = D.vs && !D.ground && !tr.stale ? D.vs / FT * 60 : null, held = !!extra.held;
     C.className = 'c-' + cat + (this.cardFull ? '' : ' mini');
     // the line of numbers of the small card (phones)
     const sum = [AT ? esc(AT.msl) + ' ' + inf(AM.title) : D.ground || tr.stale ? 'on the ground' : null, tr.stale ? null : fmtInt(D.gs / KT) + ' kt', P.rwy ? 'runway ' + esc(P.rwy) : null].filter(Boolean).join(' · ');
@@ -275,11 +277,11 @@ export class UI {
 <div class="al">${head}</div>
 <div class="fl"><b>${esc(I.label || 'Aircraft')}</b>${!I.masked && I.callsign && I.callsign !== I.label ? `<span class="mono dim">${esc(I.callsign)}</span>` : ''}</div>
 <div class="ty">${esc(nameOfType(I) || (I.icaoType || I.masked ? '' : 'Type not reported'))}${I.icaoType && I.icaoType !== I.label ? ` <span class="mono dim">${esc(I.icaoType)}</span>` : ''}</div>
-<div class="ph c-${cat}">${esc(this.ph(tr, now))}${P.src === 'inf' ? ' ' + inf(P.rule || 'inferred phase') : ''}</div><div class="sum mono">${sum}</div>
+<div class="ph c-${cat}">${esc(this.ph(tr, now))}${isInf(tr) ? ' ' + inf(P.src === 'inf' ? P.rule || 'inferred phase' : 'parking spot inferred') : ''}</div><div class="sum mono">${sum}</div>
 <dl>
-  <dt>Registration</dt><dd${I.masked ? '' : ' class="mono"'}>${I.masked ? `<span class="dim">${maskReg(I)}</span>` : I.reg ? esc(I.reg) + (I.regSrc ? ` <span class="dim small">${esc(SRC_NAME[I.regSrc] || I.regSrc)}</span>` : '') + (I.regSrc === 'icao_address' ? ' ' + inf('N-number derived from the ICAO address; not checked against the registry') : '') : '—'}</dd>
+  <dt>Registration</dt><dd${I.masked ? '' : ' class="mono"'}>${I.masked ? `<span class="dim">${maskReg(I)}</span>` : I.reg ? esc(I.reg) + (I.regSrc ? ` <span class="dim small">${esc(SRC_NAME[I.regSrc] || I.regSrc)}</span>` : '') + (I.regSrc === 'icao_address' ? ' ' + inf('N-number derived from the ICAO address; not checked against the registry') : '') : held ? HELD : '—'}</dd>
   ${!I.masked && I.callsign && I.callsign === I.label && I.reg && I.reg !== I.callsign ? `<dt>Callsign</dt><dd class="mono">${esc(I.callsign)}</dd>` : ''}
-  <dt>Operator</dt><dd>${I.masked ? `<span class="dim">${I.maskWhy === 'd1' ? 'withheld' : 'not shown'}</span>` : I.operator ? esc(I.operator) : '<span class="dim">not known</span>'}</dd>
+  <dt>Operator</dt><dd>${I.masked ? `<span class="dim">${I.maskWhy === 'd1' ? 'withheld' : 'not shown'}</span>` : I.operator ? esc(I.operator) : held ? HELD : '<span class="dim">not known</span>'}</dd>
   ${park ? `<dt>Parking</dt><dd>${park}</dd>` : ''}
   ${P.rwy ? `<dt>Runway</dt><dd class="mono"><b>${esc(P.rwy)}</b>${P.leg ? ` <span class="dim">${esc(P.leg)}</span>` : ''}</dd>` : ''}
   <dt>Traffic</dt><dd>${esc(scope)}${tr.scope === 'overflight' ? '' : ''}</dd>
@@ -389,22 +391,23 @@ export function altCard(r) {
     : r.above >= ALT_ROUND ? `${fmtInt(r.above)} ft above airport elevation (${fmtInt(r.fieldFt)} ft)` : `${fmtInt(r.agl)} ft above the ground`;
   return { msl: `${fmtInt(r.mslR)} ft MSL`, above: ab };
 }
-const QNH_WHY = { override: 'the QA weather override is not used for altitudes', none: 'no KHWD METAR at or before this time', stale: 'the latest KHWD METAR is over 90 min old', noalt: 'the KHWD METAR has no altimeter setting' };
+const QNH_WHY = { override: 'the weather shown is a test setting', none: 'no weather report of the airport for this time', stale: 'the last weather report of the airport is over 90 min old', noalt: 'the weather report of the airport has no altimeter setting' };
 const tLocal = (ms) => new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
 /** the method, for the card's data line and the list legend: {text, title} */
 export function altMethod(r, A) {
-  const m = r ? r.method : 'geom';
-  const fe = `field elevation ${fmtInt(r ? r.fieldFt : (A && A.fieldFt) ?? FIELD_ELEV_FT)} ft (FAA NASR)`;
-  const base = !r ? `the drawn height: GNSS height + ${fmtInt(-RULES.GEOM_OFF)} ft (HWD calibration) at the fixes`
-    : m === 'geom' ? `reported GNSS height + ${fmtInt(-RULES.GEOM_OFF)} ft (HWD calibration), smoothed as drawn`
-    : m === 'baro' ? `reported pressure altitude mapped on to the HWD GNSS calibration, smoothed as drawn`
-    : r.recon ? 'drawn height of a take-off / landing reconstructed between fixes' : 'drawn height, smoothed through the reports';
-  const why = m === 'drawn' ? 'the traffic engine\'s drawn height (NAVD 88), reconstructed between the reports [inf]'
-    : `alt_geom - (${RULES.GEOM_OFF.toFixed(2)} ft): the Phase 1 calibration of the GNSS height against the NASR runway surfaces (n 797); the 3-D aircraft is drawn at this height`;
+  const m = r ? r.method : 'geom', off = fmtInt(-RULES.GEOM_OFF);
+  const text = !r ? `as drawn: the reported satellite height + ${off} ft, smoothed`
+    : m === 'geom' ? `the reported satellite height + ${off} ft, smoothed as drawn`
+    : m === 'baro' ? 'the reported pressure altitude, brought to sea level and smoothed as drawn'
+    : r.recon ? 'as drawn in a take-off or landing rebuilt between two reports' : 'as drawn, smoothed through the reports';
+  const why = m === 'drawn' ? 'The height at which the aircraft is drawn. Between two reports it is worked out.'
+    : m === 'baro' ? 'No usable satellite height came with this report, so its pressure altitude is used, corrected by the usual difference between the two.'
+    : `Satellite heights read about ${off} ft too low against sea level here: measured with aircraft rolling on Hayward's runways, whose heights the FAA gives. The aircraft is drawn at the corrected height.`;
+  const fe = `The airport's official elevation is ${fmtInt(r ? r.fieldFt : (A && A.fieldFt) ?? FIELD_ELEV_FT)} ft (FAA).`;
   const q = r ? r.qnh : null;
-  const baro = r && r.baroMsl != null && q ? `altimeter-equivalent ${fmtInt(r10(r.baroMsl))} ft (alt_baro corrected with the KHWD altimeter ${q.inHg.toFixed(2)} inHg, METAR ${tLocal(q.obsMs)}; NWS pressure-altitude equation, no temperature correction)`
-    : (A && !A.qnh ? 'no altimeter-equivalent value: ' + (QNH_WHY[A.qnhWhy] || QNH_WHY.none) : '');
-  return { text: base, title: [why, fe, baro].filter(Boolean).join('; ') };
+  const baro = r && r.baroMsl != null && q ? `The altimeter in the cockpit would read about ${fmtInt(r10(r.baroMsl))} ft (pressure altitude and the airport's altimeter setting of ${tLocal(q.obsMs)}, ${q.inHg.toFixed(2)} inHg; no correction for temperature).`
+    : r && A && !A.qnh ? `What the altimeter in the cockpit would read is not known: ${QNH_WHY[A.qnhWhy] || QNH_WHY.none}.` : '';
+  return { text, title: [why, fe, baro].filter(Boolean).join(' ') };
 }
 function parkText(tr, extra) {
   const p = tr.park; if (!p) return '';

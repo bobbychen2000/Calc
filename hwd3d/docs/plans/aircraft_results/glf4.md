@@ -1,4 +1,4 @@
-State: **finished and in the app since 2026-12-25.** The second review was worked in, the third and last one says "at the bar"; the whole test of the file in the app: 83 passed, 0 failed. Small points left: list A-590. What follows is the history. An independent look at both jets in the running app is being made.
+State: **finished and in the app since 2026-12-25.** The second review was worked in, the third and last one says "at the bar"; the whole test of the file in the app: 83 passed, 0 failed. Small points left: list A-590. What follows is the history. The taxi lamps were repaired after a first independent look in the running app; the second look, 2026-12-25: "at the bar".
 
 # The larger jet (glf4): where to pick up
 

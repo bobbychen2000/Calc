@@ -81,7 +81,7 @@ directories, `__pycache__`, `docs/qa/ref`, and all of `out/` except `out/replay/
 live; `out/replay/.state/` is a dot directory). Directory listings are off. `POST` returns 404.
 
 Record fields: readsb fields as the providers send them, minus `dst`/`dir`, plus `_pt` (position time, epoch s, relay
-clock), `_src` / `_prov` (`lol` / `fi`), `_veh`, `_drop`, `_dbalt`, `_masked` and `_mx {r, t, d, op}` (Mictronics,
+clock), `_src` / `_prov` (`lol` / `fi`), `_veh`, `_drop`, `_dbalt`, `_masked`, `_held` (§4) and `_mx {r, t, d, op}` (Mictronics,
 unmasked aircraft only).
 
 ## 3. Data sources, terms and rate limits
@@ -208,6 +208,23 @@ How the relay stays inside these limits:
     `test_forget_horizon_signal` and `test_late_flag_reaches_clients_after_the_ident_keep`, through the real request
     handler on an in-process HTTP server (127.0.0.1, ephemeral port). Run against the committed relay of fix round 2, all
     four fail (no `seq_base`, no `forget_floor`, and no forget event at all for the late flag after 20 min of silence).
+- **A name waits until every source has answered (2026-12-25, `docs/OPEN_ITEMS.md` P-012).** The late flag above calls a name back that has already
+  gone out. With two live sources a name therefore does not go out before the flag of both is known. The rule is in `Hub._name_wait`; it holds
+  back what D1 masks (`flight`, `r`, `ownOp`, `year`, `squawk`, `dbFlags`, `_mx`, `_dbalt`) and the address.
+  - *When it ends.* For each source: once it has given an answer that was asked for after the aircraft was first seen, or an answer that has the
+    aircraft in it. This is remembered for 24 h, so an aircraft that comes back does not wait again.
+  - *The usual case.* The missing answer is due within `NAME_HIDE_S` (20 s): the aircraft is not published until it is in. That is one poll of
+    adsb.lol, about 8 s in the first hour of watching. Aircraft come into the relay at 8 NM and into the picture at 5 NM.
+  - *A source fails, or its next poll is farther off* (the day's requests run down): the aircraft is published at once, by type only, for as long as
+    that source is silent. There is no time limit: D1 always allows the type alone, and a name that has gone out cannot be called back. The key is
+    `h` + 8 hex of the salted HMAC and the record has `_held: 1`, not `_masked`: nothing says that it is a LADD / PIA aircraft. When the source answers,
+    the name follows under the same key, so the drawn aircraft goes on without a break. When the flag arrives instead, the record becomes `_masked: 'd1'`
+    under the same key, and there is nothing to forget. Aircraft with an `h` key are not remembered as parked by the browser (that needs a plain address).
+  - *No wait:* with one source (`--no-adsbfi`), in a replay and in the pack builder (adsb.lol only), and in `--ident type-only`. Records without an
+    ICAO address (`~`) are in no database; they are published at once, without their callsign until both sources have answered.
+  - With adsb.fi switched on but out of reach every aircraft stays type only; `--no-adsbfi` gives the names back. `/api/status` `merge.names_waiting` has the two counts.
+  - What is left: a flag that a database gets only later in the same session. The late-flag path still handles it.
+  - Covered by the seven cases of `NamesWait` in `tools/live/test_relay.py`.
 - **`--record` guard, fix round 2.** The fix-round-1 rule lower-cased the path. On a case-sensitive file system that
   let `Refs/Cache/Local/rec` (not gitignored) through.
   - `record_dir_check` now resolves the real path and compares it case-sensitively: inside hwd3d only

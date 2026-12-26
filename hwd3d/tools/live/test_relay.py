@@ -368,6 +368,106 @@ class D1(unittest.TestCase):
         self.assertIn('abcdef', m)
 
 
+class FakePoller:
+    """What Hub reads of a poller: its period, its failures in a row and when it asks next."""
+    def __init__(self, due=0.0, fails=0):
+        self.next_due, self.fails = due, fails
+
+    def expected_period(self):
+        return 7.0
+
+
+class NamesWait(unittest.TestCase):
+    """P-012: with two sources on, no registration, callsign, operator or address goes out before each source has answered once
+    since the aircraft was first seen. ingest(prov, t0, t1, ...): t0 = when the answer was asked for."""
+    WHO = ('N999ZZ', 'a1b2c3', 'Somebody')
+
+    def hub(self, **pollers):
+        h = S.Hub(ident=FakeMx()); h.sources = frozenset(('adsblol', 'adsbfi')); h.pollers = pollers
+        return h
+
+    def rec(self, **kw):
+        return ac('a1b2c3', r='N999ZZ', flight='N999ZZ', ownOp='Somebody', t='C172', squawk='1200', **kw)
+
+    def ask(self, h, prov, t, lst, t0=None):
+        with at(t):
+            h.ingest(prov, t if t0 is None else t0, t, {'now': t * 1000, 'ac': lst})
+        return {a['hex']: a for a in h.latest['ac']}
+
+    def silent(self, h):
+        """Nothing that left the relay so far names the aircraft."""
+        sent = [h.full, h.delta] + [b for _, b in h.history] + [json.dumps(list(h.idents.values())).encode()]
+        for w in self.WHO:
+            self.assertFalse(any(w.encode() in b for b in sent), w)
+
+    def test_name_waits_for_the_other_source(self):
+        T = time.time(); h = self.hub()
+        self.assertEqual(self.ask(h, FI, T, [self.rec()]), {}); self.silent(h)
+        self.ask(h, FI, T + 2, [self.rec()]); self.silent(h)                       # the same source again: still waiting
+        self.ask(h, LOL, T + 3, [], t0=T - 1); self.silent(h)                      # asked before the aircraft was seen: does not count
+        m = self.ask(h, LOL, T + 7, [])                                            # asked after it: adsb.lol has no such aircraft
+        self.assertEqual(m['a1b2c3']['r'], 'N999ZZ'); self.assertNotIn('_held', m['a1b2c3'])
+        with at(T + 7 + 1200):                                                     # back after 20 min: known, no second wait
+            self.assertIn('a1b2c3', self.ask(h, FI, T + 7 + 1200, [self.rec()]))
+
+    def test_an_answer_that_holds_the_aircraft_counts(self):
+        T = time.time(); h = self.hub()
+        self.ask(h, FI, T, [self.rec()])
+        self.assertIn('a1b2c3', self.ask(h, LOL, T + 0.5, [self.rec()], t0=T - 0.2))
+
+    def test_flag_in_the_other_source_only(self):
+        T = time.time(); h = self.hub()
+        self.ask(h, FI, T, [self.rec()])
+        m = self.ask(h, LOL, T + 1, [self.rec(dbFlags=8)])
+        self.assertEqual([(k[0], a['_masked'], a['t']) for k, a in m.items()], [('x', 'd1', 'C172')]); self.silent(h)
+        self.assertEqual(len(h.forget_evs), 0)                                     # nobody saw a name: nothing to forget
+        self.assertNotIn('d1_late_flag', h.counters)
+
+    def test_source_down_type_only_then_the_name_under_the_same_key(self):
+        T = time.time(); h = self.hub(adsblol=FakePoller(fails=2))
+        m = self.ask(h, FI, T, [self.rec()])
+        k = next(iter(m)); self.assertRegex(k, r'^h[0-9a-f]{8}$'); self.assertEqual((m[k]['t'], m[k]['_held']), ('C172', 1))
+        self.assertNotIn('_masked', m[k]); self.silent(h)                          # no claim that it is a LADD / PIA aircraft
+        for f in S.D1_DROP:
+            self.assertNotIn(f, m[k])
+        self.assertEqual(h.ident_of(k)['t'], 'C172'); self.assertTrue(h.ident_of(k)['held'])
+        for i in range(1, 40):                                                     # as long as the source is silent: no name
+            self.ask(h, FI, T + 60 * i, [self.rec(lat=LAT + 0.001 * i)])
+        self.silent(h)
+        h.pollers['adsblol'].fails = 0
+        m = self.ask(h, LOL, T + 2400, [self.rec()])                               # it answers: the name, no break in the picture
+        self.assertEqual(list(m), [k]); self.assertEqual(m[k]['r'], 'N999ZZ'); self.assertNotIn('_held', m[k])
+        self.assertEqual(json.loads(h.delta)['gone'], []); self.assertNotIn(b'a1b2c3', h.full)
+        s_seen = h.seq
+        m = self.ask(h, LOL, T + 2407, [self.rec(dbFlags=4, seen_pos=0.1)])        # a flag after that: the key that was named is forgotten
+        self.assertEqual(h.forget_since(s_seen), [k]); self.assertTrue(next(iter(m)).startswith('x')); self.assertNotIn(b'N999ZZ', h.full)
+
+    def test_flag_while_shown_by_type(self):
+        T = time.time(); h = self.hub(adsblol=FakePoller(due=T + 3600))            # its day's requests are used up
+        k = next(iter(self.ask(h, FI, T, [self.rec()])))
+        m = self.ask(h, LOL, T + 3600, [self.rec(dbFlags=8)])
+        self.assertEqual((list(m), m[k]['_masked']), ([k], 'd1')); self.silent(h); self.assertEqual(len(h.forget_evs), 0)
+        m = self.ask(h, FI, T + 3602, [self.rec()]); self.assertEqual((list(m), m[k]['_masked']), ([k], 'd1')); self.silent(h)
+
+    def test_waiting_ends(self):
+        T = time.time(); h = self.hub(adsblol=FakePoller())                        # an answer that is due and never comes
+        self.assertEqual(self.ask(h, FI, T, [self.rec()]), {})
+        self.assertEqual(self.ask(h, FI, T + S.NAME_HIDE_S - 2, [self.rec()]), {})
+        self.assertEqual([a.get('_held') for a in self.ask(h, FI, T + S.NAME_HIDE_S + 2, [self.rec()]).values()], [1]); self.silent(h)
+        h = self.hub(adsblol=FakePoller()); self.assertEqual(self.ask(h, FI, time.time(), [self.rec()]), {})
+        h.pollers['adsblol'].fails = 1                                             # its request fails: published at once, by type
+        h.on_result(LOL, time.time(), time.time(), None, {}, None, 'TimeoutError')
+        self.assertEqual([a.get('_held') for a in h.latest['ac']], [1]); self.silent(h)
+
+    def test_no_wait_with_one_source_and_anonymous_records(self):
+        T = time.time(); h = self.hub(); h.sources = frozenset(('adsblol',))       # --no-adsbfi
+        self.assertIn('a1b2c3', self.ask(h, LOL, T, [self.rec()]))
+        h = self.hub()                                                             # no ICAO address: shown at once, its callsign later
+        m = self.ask(h, FI, T, [ac('~1a2b3c', flight='N6', type='tisb_other')])
+        self.assertNotIn('flight', m['~1a2b3c'])
+        self.assertEqual(self.ask(h, LOL, T + 1, [])['~1a2b3c']['flight'], 'N6')
+
+
 class Quota(unittest.TestCase):
     def test_rolling_cap_period_and_persistence(self):
         d = tempfile.mkdtemp(); p = os.path.join(d, 'q.json')

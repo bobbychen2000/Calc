@@ -15,7 +15,7 @@ what was checked on each type and what stays open: `docs/plans/aircraft_results/
 | R44 | Robinson R44 II | | 8.97 without the main rotor / - / 3.27 | 1.17 | 109,503 / 52,512 / 7,803 / 1,236 | 9,161 |
 | B06 | Bell 206B-3 JetRanger III | | 9.51 without the main rotor / - / 2.90 | 1.39 | 134,653 / 48,218 / 7,942 / 1,221 | 11,498 |
 | E55P | Embraer Phenom 300 | | 15.65 / 15.92 / 5.14 | 3.00 | 303,442 / 95,950 / 12,842 / 1,394 | 21,303 |
-| GLF4 | Gulfstream G-IV-SP | | 26.89 / 23.71 / 7.47 | 3.12 | 318,744 / 109,249 / 13,733 / 1,386 | 21,027 |
+| GLF4 | Gulfstream G-IV-SP | | 26.89 / 23.71 / 7.47 | 3.12 | 318,649 / 109,173 / 13,733 / 1,386 | 21,027 |
 
 Lengths are those of the aircraft as it stands on its wheels. The PC-12 and the SF50 are files of their own (`js/aircraft/models/`, sha256 79f52116... and 985f36f6...; `docs/phase3_models.md`, `docs/phase3_sf50.md`). These are all nine types of the first wave.
 Types without a model are drawn as plain stand-ins (`js/aircraft/placeholder.js`), and so is an aircraft that a recording shows by its class only (`js/live/replay_classes.js`).
