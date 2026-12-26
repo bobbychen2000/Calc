@@ -5476,8 +5476,17 @@ function withheldIdent(info, why) {
 }
 
 // ---------------------------------------------------------------- labels for the UI (P4)
+// The engine calls every stop at a recorded hold point 'Holding short' (classifier.js label: by the place alone). An aircraft that stands there with its tail to that runway has just crossed or left it and holds short of
+// nothing: it is shown as 'Stopped', without the runway. Only what is shown changes, not the phase
+const TAIL_TO_RWY = -0.2;   // cosine between the nose and the way to the runway's centre line [inf]
+const leftRunway = (tr) => {
+  const P = tr.phaseInfo || {}, D = tr.disp, r = tr.phase === 'hold_short' && P.rwy ? String(P.rwy).split('/')[0] : null; if (!r || !RWY_ENDS[r] || !D || D.hdg == null) return false;
+  const E = RWY_ENDS[r], [ex, , ez] = wgs84ToWorld(E.lat, E.lon), b = E.brg * D2R, d = (D.x - ex) * Math.cos(b) + (D.z - ez) * Math.sin(b), h = D.hdg * D2R;   // (d: to the right of the line, seen along E.brg)
+  return -Math.sign(d) * (Math.sin(h) * Math.cos(b) - Math.cos(h) * Math.sin(b)) < TAIL_TO_RWY;
+};
+export const shownRunway = (tr) => (tr.phaseInfo && !leftRunway(tr) ? tr.phaseInfo.rwy || null : null);
 export function phaseLabel(tr, now = Date.now()) {
-  const P = tr.phaseInfo || {}; let s = P.label || 'Unknown';
+  const P = tr.phaseInfo || {}; let s = P.label || 'Unknown'; if (s === PHASES.hold_short.label && leftRunway(tr)) s = 'Stopped';
   if (P.rwy && /^(final|base|downwind|crosswind|upwind|initial_climb|takeoff_roll|landing_roll|touch_and_go|stop_and_go|go_around|low_pass|line_up|runway_taxi)$/.test(tr.phase)) s += ' ' + P.rwy;
   if ((tr.phase === 'parked' || tr.phase === 'hangared') && tr.park && tr.park.zone) s += ' · ' + tr.park.zone;
   if (P.provisional) s += ' (provisional)';

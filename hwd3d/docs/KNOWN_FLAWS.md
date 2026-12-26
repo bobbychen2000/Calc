@@ -17,7 +17,7 @@ Many rows of this list stand for several numbers. All paths are relative to `hwd
 States: **open** · **not checked** (somebody reported it or it was never tried; nobody has verified it) · **on purpose** (left as it is, with the reason) · **owner** (needs the owner) ·
 **done** (repaired since; the row keeps its number). Numbers of rows do not change any more.
 
-309 entries for 629 numbers of the long list: 237 open, 48 not checked, 23 on purpose, 1 for the owner.
+312 entries for 632 numbers of the long list: 240 open, 48 not checked, 23 on purpose, 1 for the owner.
 
 ## Repaired on 25 and 26 December 2026, so not in the tables
 
@@ -249,7 +249,7 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 | Nr | Flaw | State | What is known, where to start | Numbers |
 |---|---|---|---|---|
 | E1 | Labels can lie under the credit line, the buttons or the list, and on a phone held sideways a long phase is cut before the runway letter | open | js/live/ui.js updateLabels: only the bars at the top of an upright phone are taken into account (this.cov). Seen in the test pictures of 2026-12-23. | U-036 |
-| E2 | When the recorded hour starts again, some aircraft of its end stand as "no signal" for minutes, the statistics count a take-off that never was, and the clock is wrong for a moment | open | tools/live/replay_shim.js tick() sends an empty list and starts over; the engine keeps its tracks and events. Drop both at "replay restarts". Seen only by somebody who watches past the end of the hour. | W-042 |
+| E2 | When the recorded hour starts again, some aircraft of its end stand as "no signal" for minutes, the statistics count a take-off that never was, and the clock is wrong for a moment | open | tools/live/replay_shim.js tick() sends an empty list and starts over; the engine keeps its tracks and events. Drop both at "replay restarts". Seen only by somebody who watches past the end of the hour. A parked plane of the photograph that is in the way at that moment is taken away and does not come back (js/live/parked.js guard()): put them back at the restart too. | W-042 |
 | E3 | After the phone took the picture away the page comes back a third coarser, and stays so as long as the tab lives | open | js/live/app.js memPx (lostM, up to three times, floor 0.35 million pixels) and restart(). Rare; let it grow back after some minutes without a loss. Look again after the repair of U-009. | W-012 |
 | E4 | Wind, visibility and clouds are written in the top bar on very wide screens only, never on a phone and hardly on a laptop | open | live.css lines 48 and 177 hide #clock .wx up to 1,480 pixels of width. A line in the ATC or About sheet would do. | W-014 |
 | E5 | In "One instant, frozen" an aircraft that has been parked and silent for more than ten minutes is missing | open | js/live/entry.js PRE_S = 600: the engine is run over the ten minutes before the instant. A longer run takes longer to open. | U-040 |
@@ -274,6 +274,9 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 | E24 | A phone hides the time zone, the data source, the word ATC and the name of the project in the top bar | on purpose | live.css, blocks up to 760 pixels: they do not fit. Source and name stand in the credit line and in About. | W-022 |
 | E25 | For the first seconds an aircraft is a plain stand-in, until its detailed model has arrived | on purpose | The airport shows first, then the models, two at a time; a line says what is loading (docs/phase6_page.md section 2, tools/page/boot.js). The moment of the exchange was never watched. | W-025 |
 | E26 | On a phone the app opens with the sheet closed, so the line that explains the parked planes is seen only when the sheet is pulled up or a plane is tapped. | open | A third line in the closed sheet would cure it and cost picture height (js/live/ui.js, live.css). | U-042 |
+| E27 | Zoomed out to the farthest (30 km), the photograph of the region ends in a straight dark edge across the Bay, and the towns beyond are a flat grey pattern of squares. | open | Not seen from the five views or at normal zoom. A nearer limit for zooming out (js/live/controls.js) or a soft edge of the region (js/shaders/ground.js uRegOn). | W-048 |
+| E28 | On a laptop the little text over the "inf" mark shows working notes for some phases, for example "beyond R_FIELD" or "thresholds [inf]". | open | The rules' own names (js/live/classifier.js label(), rule) go straight to the title (js/live/ui.js inf). Give each rule one plain sentence, or show "inferred from its motion". Never seen on a phone. | W-049 |
+| E29 | Comments that stay in the published program files (inside shader texts and in heads with a licence notice) name internal paths and commit numbers. | open | Nothing a visitor sees, no secret, the repository is public. Let tools/page/build_page.mjs strip comments inside shader texts and drop the lines of a head that hold no notice. | W-050 |
 
 ## F. Films
 

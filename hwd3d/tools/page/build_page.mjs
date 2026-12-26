@@ -122,6 +122,8 @@ const OFFERED = {
   'data/signs/lights.js': 'the lights of the airport, measured',
   'data/signs/street_lamps.js': 'street lamps, set at equal steps along the streets of OpenStreetMap',
   'data/ramp/ramp.js': 'fences and gates of OpenStreetMap, and the vehicles on the ramps',
+  'js/aircraft/pave_naip.js': 'asphalt that OpenStreetMap does not map, read from USDA photographs next to it',
+  'js/live/pave_gaps.js': 'gaps between the pieces of the mapped pavement, read from USDA photographs',
 };
 const link = (f) => `<a href="${f}" target="_blank" rel="noopener">${f}</a>`;
 
@@ -148,10 +150,11 @@ async function main() {
   for (const r of images) put(r, fs.readFileSync(path.join(HWD, r)), 'ground photographs');
   const packName = 'out/replay/pack.json'; put('assets/pack.js', `export default ${js(P.text)};\n`, 'recorded traffic'); ASSETS[packName] = { type: 'application/json', text: 1, parts: [{ f: 'assets/pack.js' }] };
   const offer = { pack: 'data/recorded_hour.json', airport: 'data/hwd_airport.json', graph: 'data/hwd_taxigraph.json' };
-  const osm = [...M].filter(([f, { s }]) => /^data\/[^/]+\//.test(f) && /ODbL|Open Database Licen[cs]e/.test(headerOf(s))).map(([f]) => f).sort(); for (const f of osm) if (!OFFERED[f]) bad.push(`${f}: names the ODbL, but the page has no words to offer it (OFFERED)`);
+  const osm = [...M].filter(([f, { s }]) => (/^data\/[^/]+\//.test(f) || OFFERED[f]) && /ODbL|Open Database Licen[cs]e/.test(headerOf(s))).map(([f]) => f).sort(); for (const f of osm) if (!OFFERED[f]) bad.push(`${f}: names the ODbL, but the page has no words to offer it (OFFERED)`);
   for (const [k, t] of [['pack', P.text], ['airport', airport], ['graph', fs.readFileSync(path.join(HWD, offer.graph))]]) put(offer[k], t, 'data offered under ODbL (not loaded by the page)');
   const code = [...M.keys()].filter(f => f !== 'out/replay/replay_shim.js');
   const page = { pack: packName, code, from: P.from, about: aboutTop({ when: P.when, names: nice, files: offer, lookaheadS: P.lookaheadS, byClass: P.byClass }) };
+  if (!/<li><b>The paint is not the aircraft's own\.<\/b>/.test(M.get('js/live/about.js').s)) bad.push('js/live/about.js: its sentence on paint is not found; boot.js replaces it by the one of page_text.mjs');
   // the list of the data in the About sheet: after the taxiway graph stand the files of this build
   { const L = /(<li><a href="data\/hwd_taxigraph\.json"[^\n]*<\/li>)[\s\S]*?<\/ul>/; if (!L.test(page.about)) bad.push('the list of the offered data in aboutTop (page_text.mjs) not understood'); page.about = page.about.replace(L, (m, graph) => graph + osm.map(f => `\n<li>${link(f)}: ${OFFERED[f]}</li>`).join('') + '</ul>'); }
   put('assets/manifest.js', `// written by tools/page/build_page.mjs\nexport const PAGE = ${js(page)};\nexport const ASSETS = ${js(ASSETS)};\n`, 'program');

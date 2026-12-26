@@ -29,7 +29,7 @@
 //    its "inf" marker; the FAA table's model names lose the maker written twice (modelName).
 // Dropped: SFO's gate / stand rows vs SFO's flight plan, routes, airline headlines and lessor rules, flysfo / FlightAware
 // deep links (they would turn a track into a lookup of a private aircraft), the hex in the card.
-import { phaseLabel, category, listed } from './traffic.js';
+import { phaseLabel, shownRunway, category, listed } from './traffic.js';
 import { atcHtml, towerAt } from './atc.js';
 import { statusLine } from './stats.js';
 import { RULES } from './classifier.js';
@@ -273,8 +273,9 @@ export class UI {
     const AC = this.o.altCtx ? this.o.altCtx() : null, AR = this.altFor(tr), AT = AR ? altCard(AR) : null, AM = AR ? altMethod(AR, AC) : null;
     const vs = D.vs && !D.ground && !tr.stale ? D.vs / FT * 60 : null, held = !!extra.held;
     C.className = 'c-' + cat + (this.cardFull ? '' : ' mini');
+    const RW = shownRunway(tr);
     // the line of numbers of the small card (phones)
-    const sum = [AT ? esc(AT.msl) + ' ' + inf(AM.title) : D.ground || tr.stale ? 'on the ground' : null, tr.stale ? null : fmtInt(D.gs / KT) + ' kt', P.rwy ? 'runway ' + esc(P.rwy) : null].filter(Boolean).join(' · ');
+    const sum = [AT ? esc(AT.msl) + ' ' + inf(AM.title) : D.ground || tr.stale ? 'on the ground' : null, tr.stale ? null : fmtInt(D.gs / KT) + ' kt', RW ? 'runway ' + esc(RW) : null].filter(Boolean).join(' · ');
     const html = `
 <div class="al">${head}</div>
 <div class="fl"><b>${esc(I.label || 'Aircraft')}</b>${!I.masked && I.callsign && I.callsign !== I.label ? `<span class="mono dim">${esc(I.callsign)}</span>` : ''}</div>
@@ -285,7 +286,7 @@ export class UI {
   ${!I.masked && I.callsign && I.callsign === I.label && I.reg && I.reg !== I.callsign ? `<dt>Callsign</dt><dd class="mono">${esc(I.callsign)}</dd>` : ''}
   <dt>Operator</dt><dd>${I.masked ? `<span class="dim">${I.maskWhy === 'd1' ? 'withheld' : 'not shown'}</span>` : I.operator ? esc(I.operator) : held ? HELD : '<span class="dim">not known</span>'}</dd>
   ${park ? `<dt>Parking</dt><dd>${park}</dd>` : ''}
-  ${P.rwy ? `<dt>Runway</dt><dd class="mono"><b>${esc(P.rwy)}</b>${P.leg ? ` <span class="dim">${esc(P.leg)}</span>` : ''}</dd>` : ''}
+  ${RW ? `<dt>Runway</dt><dd class="mono"><b>${esc(RW)}</b>${P.leg ? ` <span class="dim">${esc(P.leg)}</span>` : ''}</dd>` : ''}
   <dt>Traffic</dt><dd>${esc(scope)}${tr.scope === 'overflight' ? '' : ''}</dd>
   ${AT ? `<dt>Altitude</dt><dd class="mono"><span class="nw">${esc(AT.msl)}</span> <span class="dim">· ${esc(AT.above).replace(/(\d) ft\b/g, '$1\u00a0ft')}</span></dd>` : `<dt>Altitude</dt><dd>${D.ground || tr.stale ? 'On the ground' : '—'}</dd>`}
   <dt>Speed</dt><dd class="mono">${tr.stale ? '—' : fmtInt(D.gs / KT) + ' kt'}${vs != null && Math.abs(vs) > 150 ? ` <span class="dim">· ${vs > 0 ? '+' : ''}${fmtInt(Math.round(vs / 50) * 50)} ft/min</span>` : ''}</dd>

@@ -116,7 +116,7 @@ void main(){
   // fix round 1 (review: the imagery rendered ~20 % darker, warmer and ~40 % more saturated than NAIP on the same cameras):
   // the photograph already carries its own sun and colour balance, so lighting it again warms and saturates it. Pull its
   // chroma back (uNaipSat) and re-balance (uNaipBal), calibrated against NAIP tiles warped into the render cameras at the
-  // default replay hour (Nov 8 12:00 PST, sun 35.6 deg) [inf look]. The residual darkness is the lower November sun
+  // default replay hour (November, sun 35.6 deg) [inf look]. The residual darkness is the lower November sun
   // (NAIP was flown 2024-05-20, sun ~65-72 deg).
   naip = mix(vec3(dot(naip, vec3(0.2126, 0.7152, 0.0722))), naip, uNaipSat) * uNaipBal;
   vec3 albedo = mix(grass, naip * uNaipGain, uNaipMix);

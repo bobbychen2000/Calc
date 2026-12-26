@@ -20,17 +20,17 @@ How to use it:
 |---|---|---|---|---|
 | Decisions (Q) | 49 | 3 | 11 | 63 |
 | Traffic (T) | 0 | 123 | 76 | 199 |
-| Web page (W) | 4 | 12 | 30 | 46 |
+| Web page (W) | 4 | 15 | 31 | 50 |
 | Aircraft (A) | 10 | 371 | 215 | 596 |
 | Picture and light (R) | 2 | 76 | 53 | 131 |
 | Airport (F) | 9 | 20 | 97 | 126 |
-| App (U) | 1 | 20 | 21 | 42 |
+| App (U) | 1 | 20 | 22 | 43 |
 | Relay and data (D) | 1 | 19 | 8 | 28 |
 | Privacy (P) | 0 | 6 | 20 | 26 |
 | Shared parts (S) | 1 | 64 | 71 | 136 |
 | Films (V) | 7 | 26 | 35 | 68 |
 | Process and documents (X) | 8 | 33 | 44 | 85 |
-| All | 92 | 773 | 681 | 1546 |
+| All | 92 | 776 | 683 | 1551 |
 <!-- counts:end -->
 
 ## Where everything stands (2026-12-26, 06:20 UTC)
@@ -283,6 +283,9 @@ The seven numbers of a gate stand for the test windows heli / pat / night / week
 | W-043 | 'Go to' in the settings starts at noon again without a word when the browser refuses its stores. | workflow wf_3b2030f5-a79, check1:use | page (page workflow) | left out | Later (OD19): docs/KNOWN_FLAWS.md E10. |
 | W-045 | The scripts that walk through the page with real taps in Safari's engine exist only in this session's scratch folder. | workflow wf_3b2030f5-a79, check1:use and build:page, later | page (page workflow) | left out | Later (OD19): docs/KNOWN_FLAWS.md G4. |
 | W-046 | The page builder and the film tool do not know the pictures of the new airport (js/world/tex/pictures.json): the page would have no ground photograph. | independent review of the new airport against its sources, 2026-12-25 (run wf_010d6754-e93, review:facts); tools/page/build_page.mjs, tools/video/render.mjs | main session | being worked on | to confirm: page builder and film tool read the pictures and obstacles of the new airport; confirmed by the last build of the page (W-038) and the plan of the films. |
+| W-048 | Zoomed out to the farthest (30 km), the photograph of the region ends in a straight dark edge across the Bay, and the towns beyond are a flat grey pattern of squares. | independent check of the last page, 2026-12-26 (run wf_4198a57b-a2e, check:visitor 4) | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md E27. |
+| W-049 | On a laptop the little text over the 'inf' mark still shows working notes for some phases ('beyond R_FIELD', 'thresholds [inf]'). | independent check of the last page, 2026-12-26 (run wf_4198a57b-a2e, check:rules 5); W-040 | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md E28. |
+| W-050 | Comments that stay in the published program files name internal paths and commit numbers. Nothing a visitor sees, no secret. | independent check of the last page, 2026-12-26 (run wf_4198a57b-a2e, check:rules 4) | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md E29. |
 
 ## Aircraft (A)
 
@@ -1616,6 +1619,8 @@ These items are finished. They stay here so that anybody can see that they were 
 | R-098 | **Major.** The picture round before the last page and the films. Your bar: "make sure lighting and details are sick as hell". Every open row on light, shadows, lamps, materials and airport details that a viewer would notice is part of it. | relayed message of the owner, 2026-12-23 19:28 UTC; docs/PLAN.md OD13 | Two fresh readers looked at full-size stills of every view, on the wide screen and on the phone, in five lights, of nine aircraft close by, and of every shot of the landing film. Three things were plainly wrong and are repaired: red roof edges that turned salmon in low sun (js/live/buildings.js), the touchdown camera of the landing film behind two approach-light boxes, and the finest shadow map of the films that ended in front of the aircraft (js/video/director.js). A third reader confirmed all three on the real tree. What can wait stands in docs/KNOWN_FLAWS.md (B72, C9, F5). |
 | V-012 | Aircraft shadow flickers for 2.5 s before the touchdown in the landing film. Seen by the second review of the landing film, listed as open and small. | docs/phase3_video.md 25.2, open list; docs/phase3_video.md 25.2; wf_5435dd26-eb5 measure:P 3; wf_35e9343a-ea1 measure:P 1; docs/phase3_video.md 25.2 Open | Cured by the new touchdown camera: the end of the shadow moves 3.8 pixels on average over 20 pictures in a row, 38 before. |
 | V-021 | Thin shadow edges flicker a little on the landing roll. Named after the first review of the landing film. | docs/phase3_video.md 25.1, "Left as it is"; main session transcript, line 10541; docs/phase3_video.md 25.1 | With the repaired shadow maps the edges look calm in six pictures of the roll in a row. The whole roll is looked at once more in the finished film (V-067). |
+| U-043 | 'Holding short' stands on an aircraft that has just left or crossed a runway and waits behind the hold line with its tail to it: six in the page's hour, one of them for good in the middle of the Tower view of the frozen instant. | independent check of the last page, 2026-12-26 (run wf_4198a57b-a2e, check:visitor 2) | Shown as 'Stopped', without the runway, when the nose points away from it (js/live/traffic.js shownRunway, phaseLabel). Measured over the page's hour: 322 seconds of the wrong label before, none after; 2,139 seconds of the right one stay. |
+| W-047 | The About sheet of the page contradicts itself on paint: all generic at the top, two types with paint of their own further down, though the page holds neither. | independent check of the last page, 2026-12-26 (run wf_4198a57b-a2e, both readers) | The page's own sentence stands alone now (tools/page/boot.js, page_text.mjs) and says that the plain stand-ins are white. In the same step: two more files offered under the ODbL are named in the list again, a calendar day is out of a shader comment, and the parked planes no longer use the number that the browser keeps. |
 
 ### Done: traffic
 

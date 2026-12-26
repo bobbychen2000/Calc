@@ -53,9 +53,9 @@ window.fetch = async (input, init) => {
   if (m !== 'snapshot') { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = 'out/replay/replay_shim.js'; document.head.appendChild(l); } }
 window.HWD_PACK = PAGE.pack;
 window.HWD_PAGE = { mode: 'replay', imageWaitS: 6, from: PAGE.from, about: (html, mode) => {
-  // the page's own section first, in place of the app's first paragraph (it says the same of the recording)
+  // the page's own section first, in place of the app's first paragraph (it says the same of the recording), and in place of its sentence on paint, which names types that this page may not hold
   const own = PAGE.about.replace(/<([a-z]+) data-mode="([a-z]+)">([\s\S]*?)<\/\1>/g, (m, t, k, x) => k === mode ? `<${t}>${x}</${t}>` : '');
-  return html.replace(/<\/h3>\s*<p>Hayward Executive Airport[\s\S]*?<\/p>/, '</h3>').replace(/<\/h3>/, (h) => h + own);
+  return html.replace(/<\/h3>\s*<p>Hayward Executive Airport[\s\S]*?<\/p>/, '</h3>').replace(/<li><b>The paint is not the aircraft's own\.<\/b>[\s\S]*?<\/li>\s*/, '').replace(/<\/h3>/, (h) => h + own);
 } };
 
 const t = setInterval(() => {   // honest progress of the first screen: the program files that have arrived

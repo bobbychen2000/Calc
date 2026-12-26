@@ -154,7 +154,7 @@ export class ParkedPlanes {
   undress(g) { if (g.item) { g.item.mesh.dispose(); g.item = null; } g.dirty = true; }
   dress(g, atOnce) {
     g.state = 'model'; const e = fleetEntry(g.type);
-    for (const p of g.on) { const v = p.v = new Standing(p.T, { R: this.R, id: p.key, key: p.key, entry: e, livery: p.livery, now: loadedModel(g.type), model: loadModel(g.type), lodDist: 8000, shadowDist: 2500 }), H = v.habit = habits(p.key, PARKED.seed), f = hv(p.hdg);   // (the small differences too: the same in every session)
+    for (const p of g.on) { const v = p.v = new Standing(p.T, { R: this.R, id: p.key, key: p.key, masked: true, entry: e, livery: p.livery, now: loadedModel(g.type), model: loadModel(g.type), lodDist: 8000, shadowDist: 2500 }), H = v.habit = habits(p.key, PARKED.seed), f = hv(p.hdg);   // (the small differences too: the same in every session; masked: the browser's stored number is not asked for)
       v.rotorAng = H.prop * 2 * Math.PI; v.tailAng = v.rotorAng; v.hang = e.livery === 'single' ? 0.55 + 0.45 * H.elevator : 0; v.pos = [p.x, p.y, p.z]; v.fwd = [f[0], 0, f[1]]; v.pitch = p.pitch; v.roll = p.roll; v.groundRef = p.y; v.park(); if (e.livery === 'heli') { v.rotorOff = true; v.rotorAng = 0; }
       v._ph = !atOnce && this.started; v._in = v._ph ? 0 : 1; v.alpha = p.alpha; this.scene.add(v); }
     this.undress(g);
