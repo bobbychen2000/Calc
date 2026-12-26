@@ -8,10 +8,10 @@ What stands at Hayward in the app since 2026-12-25, where it comes from, how it 
 | Part | What stands there | Files |
 |---|---|---|
 | Ground | heights of the field every 4 m from the laser survey, runways smooth; hills to 40 km with the curve of the Earth; the Bay, 79 ponds and creeks, two lakes | `data/ground/`, `js/world/{field_ground,terrain,water}.js` |
-| Pavement | one measured surface for the picture, the site model and the wheels; ground photographs of 0.6 m a pixel round the field, 1.2 m to 1.9 km, 8 m to 12 km; cracks and patches of the asphalt at 0.26 m | `data/ground/pavement.js`, `js/world/tex/` |
+| Pavement | one measured surface for the picture, the site model and the wheels; ground photographs of 0.6 m a pixel round the field and 1.2 m to 1.9 km; the town (NAIP flown 2024-05-20, 13.8 x 8.1 km along the runways) at 2.2 m a pixel under the final of 28L and 28R, up to 8 m at its border; 8 m to 12 km; cracks and patches of the asphalt at 0.26 m | `data/ground/pavement.js`, `js/world/tex/` |
 | Buildings | 70 buildings with 378 doors and 153 windows: 17 T-hangar rows (192 doors), box and private hangars, three jet centre terminals, the airport's terminal, Fire Station 6 with its training ground, the former Air National Guard hangar; fuel tanks, two bridges, wall lamps | `data/buildings/buildings.js`, `js/live/buildings.js`, `js/world/building_kit.js` |
 | Tower | shaft, walkway, cab with glass that leans outward, railings, beacon drum, 16 antennas, ladder, dish, the blocks at its foot. The Tower view stands in the cab, 18.5 m above the ground | `js/world/tower.js` |
-| Town | 21,663 houses and halls to 4 km, 20,000 trees, 6,448 street lamps to 3 km | `data/buildings/town.js`, `js/world/town.js` |
+| Town | in the data 21,663 houses and halls to 4 km and 20,000 trees; about four fifths of the houses are drawn (17,395) and 19,977 trees, because over the last 900 m before the edge of the source they thin out into the photograph; 6,448 street lamps to 3 km | `data/buildings/town.js`, `js/world/town.js` |
 | Signs | 110 on legs, 4 red fields with words and one without, 7 black and yellow fields on the ground | `data/signs/signs.js`, `js/world/signs.js` |
 | Paint | 36.7 km of lines in 46 kinds, 23 hold bars, 182 tie-down tees, 61 road words, the marks of both runways | `data/signs/marks.js`, `js/live/markings.js` |
 | Lights | 130 runway lights, 157 taxiway lamps and reflectors, VASI, PAPI, end lights, beacon; switched as the FAA tells its towers | `data/signs/lights.js`, `js/live/lights.js`, `js/env/lighting/controller.js` |
@@ -65,18 +65,18 @@ The addresses are in `docs/ATTRIBUTION.md`.
 | Roofs against raw laser points, 30 buildings (review) | within 3 to 8 cm |
 | Signs against raw laser points, all 110 (review) | median 4 cm in place, 2 cm in length |
 | Runway lights | 56 of 130 seen by the laser, the others by equal steps [inf] |
-| Brightness of pavement and ground against the photograph | 0.97 to 1.04 by area, before the last change of the pavement colour |
+| Brightness of pavement and ground against the photograph | 0.98 to 1.05 by area, measured again on 2026-12-26 after the repair of the ground pictures |
 | Colours and share of trees of the far hills | set on the photograph between 4 and 12 km: slopes to the north 65 % trees, to the south 31 % [inf beyond 12 km] |
-| Triangles | field 350,000, hills 275,000, airport buildings 95,000, town 833,000 |
-| Size | new data 1.7 MB, ground pictures 4.4 MB (the old ones 6.0 MB) |
+| Triangles | field 350,000, hills 275,000, airport buildings 95,000, town 718,000 drawn (833,000 in the data) |
+| Size | new data 1.7 MB, ground pictures 6.07 MB, of them 1.65 MB for the town (the old ones 6.0 MB) |
 | Traffic engine, failed gates over seven recorded windows | 87 on the old airport, 77 on the new one (`docs/phase2_run.md` 21.3); no wheel moves off the pavement any more |
 
 ## 4. Tests
 
 | Command | What it holds |
 |---|---|
-| `node tools/world/test_ground.mjs` | heights, seams, water, one pavement for picture, site and engine |
-| `node tools/buildings/test_buildings.mjs` | closed bodies; the foot of every wall, door and frame lies in the ground (19,000 places); roofs against the survey; doors on their walls; no building on a taxi line or a place; obs / inf honest; tower; nothing before the glass of the cab; the free camera stays out of every building; town |
+| `node tools/world/test_ground.mjs` | heights, seams, water, one pavement for picture, site and engine; no edge line of a taxiway over grass |
+| `node tools/buildings/test_buildings.mjs` | closed bodies; the foot of every wall, door and frame lies in the ground (19,000 places); roofs against the survey; doors on their walls; no building on a taxi line or a place; obs / inf honest; tower; nothing before the glass of the cab; the free camera stays out of every building and does not hop at a wall; town, and no row of trees where a power line hangs |
 | `node tools/signs/test_signs.mjs` | places, words, colours, switching; paint 1 to 4 cm above the ground; no yellow line over a white runway mark or a red field; lead lines straight beside the centre line; eleven signs without words |
 | `node tools/ramp/test_ramp.mjs`, `replay_life.mjs` | ropes, chocks, tugs, trucks, fences |
 | `node tools/ramp/test_parked.mjs`, `jobs/parked.mjs` | parked aircraft from the photograph (section 7) |
@@ -85,15 +85,26 @@ The addresses are in `docs/ATTRIBUTION.md`.
 
 Pictures: `jobs/airport.mjs` (the same cameras for everybody).
 
-## 5. Reviews and repairs (2026-12-25)
+## 5. Reviews and repairs (2026-12-25 and 26)
 
 Two independent reviews: one read the data against the original sources again, one looked with the eye of somebody who flies there. Both found the airport right in its large lines and named single faults. Repaired since, for buildings, signs and paint:
 
 - The dish on the tower's walkway no longer stands in the Tower view.
 - Walls, door leaves, frames and glass start under the lowest ground of their own length. Before, about 80 places of half a metre at four buildings were open at the foot.
-- The free camera stays 1 m above a roof instead of going into a hangar.
+- The free camera stays 1 m above a roof instead of going into a hangar. It goes up before it reaches a wall, comes down when no building is within 2.5 m, and takes about 0.3 s for it, so that it does not hop beside a wall.
 - Yellow lines stop at the white runway marks and at red fields, as the laser picture of 2019 shows them and AC 150/5340-1M 4.2.3 asks. Three lead lines (LL14, LL15, LL27) that wandered beside the centre line are straight.
 - The flag pole beside the tower is marked inf: a photograph shows it, the laser survey does not. The doors of the fire station and some sizes and places are marked inf.
+
+For the ground:
+
+- The yellow edge lines of the taxiways lie on asphalt over their whole length (114 lines, 13.2 km). The drawn asphalt was up to half a metre too small in bends, and 180 m of line ran over grass.
+- Two pieces of old asphalt that were drawn as grass are asphalt: a stub south of taxiway Z and a pad at the south-east end of the field. So are the whole pad of the compass rose, half of which was blurred photograph, and a strip at the wall of the
+  jet centre's new hangar.
+- The old shadows at the foot of the halls are painted out of the ground picture. They looked like a gap under the wall, most of all at the white hall beside the terminal.
+- The town has a picture of its own, and the houses thin out toward the edge of their source. Before, the ground under the finals was a smear of 8 m a pixel, and the houses ended at a line.
+
+An independent check of these repairs found the camera hopping beside walls (repaired, above) and a straight row of about 130 trees, 30 to 38 m high, across the final of 28L and 28R. They were laser points on the wires of a power line.
+`tools/buildings/make_town.py` now takes the points on wires out before it looks for trees, here and on the second line along the shore; what grows under them is drawn, at most 11 m high.
 
 ## 6. Open
 
@@ -102,6 +113,7 @@ Two independent reviews: one read the data against the original sources again, o
 - **Blocks without houses** north and north-west of the airport, where OpenStreetMap has no outlines.
 - Door sides of three hangars are the likelier of two (204801537, 204797805, 204798813). Wall colours of rows A to E and of most small buildings were not seen on any picture. Heights of the fire station and its training ground come from shadows, about 1 m.
 - Not drawn because no source shows them well enough: the outer fence, two rows of small words at the boundary line, rings on the north-east tees.
+- Not drawn either: the pylons and wires of the two power lines, one across the final of 28L and 28R, one along the shore. The laser survey shows both.
 - Not tested here: a graphics chip (frame time), a real phone with the new ground pictures.
 - Everything else that the reviews and the builders left for later: section D of `docs/KNOWN_FLAWS.md`.
 

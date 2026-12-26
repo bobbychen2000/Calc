@@ -17,7 +17,7 @@ Many rows of this list stand for several numbers. All paths are relative to `hwd
 States: **open** · **not checked** (somebody reported it or it was never tried; nobody has verified it) · **on purpose** (left as it is, with the reason) · **owner** (needs the owner) ·
 **now** (moved to the repairs that are running; the row keeps its number until it is closed). Numbers of rows do not change any more.
 
-303 entries for 624 numbers of the long list: 230 open, 49 not checked, 23 on purpose, 1 for the owner.
+306 entries for 627 numbers of the long list: 233 open, 49 not checked, 23 on purpose, 1 for the owner.
 
 ## Being repaired now, so not in the tables
 
@@ -97,7 +97,7 @@ States: **open** · **not checked** (somebody reported it or it was never tried;
 
 | Nr | Flaw | State | What is known, where to start | Numbers |
 |---|---|---|---|---|
-| B1 | Helicopters without a model of their own are very crude: a white balloon with a tube as tail, a small dark cap in place of the windows, no tail rotor, and a square plank as rotor. | open | js/aircraft/placeholder.js placeholderGeo(), branch cls 'heli': 308 triangles without the rotor, from the first days; the fixed-wing stand-ins were rebuilt later, this one was not. The rotor is a solid box that turns without blur. Start: cabin with real window areas, tapered boom, tail rotor, round skids, blurred rotor as in js/aircraft/fleet.js; or draw the R44 or the Bell 206 in its place, named on the card as is done for the C150. | A-123 |
+| B1 | Helicopters without a model of their own are crude: a white balloon with a tube as tail and a small dark cap in place of the windows. | open | js/aircraft/placeholder.js placeholderGeo(), branch cls 'heli': 308 triangles without the rotor, from the first days; the fixed-wing stand-ins were rebuilt later, this one was not. The rotor is a solid box that turns without blur. Start: cabin with real window areas, tapered boom, tail rotor, round skids, blurred rotor as in js/aircraft/fleet.js; or draw the R44 or the Bell 206 in its place, named on the card as is done for the C150. Since 2026-12-26 they have thin blades, a blurred rotor and a tail rotor. | A-123 |
 | B2 | The wheels of the PC-12 and the Vision Jet do not turn while they roll; those of the library types do. | open | js/aircraft/models/pc12.glb and sf50.glb have no parts wheel_*; the turning itself is ready (js/aircraft/detailed.js rollWheels). Rims, bolts and brake discs have to be cut off the legs in tools/models/pc12/import_pc12.mjs and the SF50 builder, then both packed again. In the films a wheel is about 20 of 1080 lines high and dark. | A-013 |
 | B3 | The running propeller of the PC-12 is a pale grey disc that almost vanishes from the front, and a thin line exactly from the side. | open | js/aircraft/detailed.js turningDisc and DISC_FS mix both sides of the blades. The library types have the better one, measured on the blades (js/aircraft/fleet.js rotorGeo, docs/phase3_models.md 16.14). A real five-blade propeller is nearly invisible at speed as well; both finished films wear the old disc. | R-110 |
 | B4 | A helicopter's running rotor: its two streaks jump from picture to picture, a net of dots shows for 3.8 s while it runs down, and hub and rods stay sharp. | open | As in a real video at 30 frames a second. js/aircraft/fleet.js ROTOR_BLUR (8 to 11 rad/s), SHUTTER 1/60 s. An independent reader found the run-down good in 34 single pictures; nobody has watched it as a film. | R-111, R-113 |
@@ -213,6 +213,7 @@ States: **open** · **not checked** (somebody reported it or it was never tried;
 | C17 | Small faults of the grey sky: a few blue holes in a closed deck seen from below and near the horizon; the light jumps in one step when a new weather report comes. | open | js/shaders/env.js; js/env/render_env.js. Found by the light and shade jobs, 2026-12-26. | R-127 |
 | C18 | On a grey day the ground beside fuel trucks and helicopter skids is darkened too little. | open | The shade knows where a thing begins, not how tall it is (docs/phase3_models.md 16.15): 0.1 to 0.15 too little light taken beside a truck. Start: a further map from above. | R-128 |
 | C19 | The strength of the landing lamps of light aircraft is a guess: a fifth of an airliner's lamp. | not checked | LOOK.landing.part in js/env/aircraft_lights.js; no data sheet of such a lamp was read. | R-129 |
+| C20 | The sky just above the horizon is a dull brown-grey at noon, and large flat roofs show a faint regular pattern in the overview. | open | The sky is part of R-093, the full model of the air (Hongqiao has one). Roofs: js/shaders/town.js, not looked into. | R-130 |
 
 ## D. The airport
 
@@ -237,6 +238,8 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 | D15 | Two patches of new black asphalt south-west of the hangar right of the Green Ramp are drawn with a soft, odd outline. | open | tools/world/ground_pictures.py, list SEEN, tone(). Seen in the Green Ramp view as dark patches; real asphalt lies there. | F-121 |
 | D16 | In recorded hours up to 30 of the 107 parked planes are missing, mostly on the north-east double row and the Green Ramp, because the engine leads real aircraft through the rows; in live mode one may go while somebody watches. | on purpose | Real aircraft go first (docs/PLAN.md OD20). tools/ramp/clear_parked.mjs lists them for each hour. | F-122 |
 | D17 | Eleven places are taken on the photograph of 2024 although the airport data do not say so, one place lies on a taxi lane, and a piece of asphalt near (229, 397) is cut off. | open | Names of the places in the report of the job (out/now/parked, local) and by comparing tools/ramp/parked_seen.json with parking[] of data/hwd_airport.json. | F-123 |
+| D18 | Two real power lines, one across the final of 28L and 28R and one along the shore, are drawn without pylons and wires. | open | The laser survey shows both; tools/buildings/make_town.py knows their points since 2026-12-26. | F-124 |
+| D19 | In live mode a parked plane can vanish while somebody watches, and a helicopter can reach one before it is gone; two parked C172 of the same paint stand tail to tail on the Green Ramp. | open | js/live/parked.js guard() (straight line between reports, not the drawn path) and paints() (compares only with the plane before). | F-125 |
 
 ## E. App and web page
 

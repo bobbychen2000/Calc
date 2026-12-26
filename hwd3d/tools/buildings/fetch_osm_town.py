@@ -2,7 +2,7 @@
 
 One Overpass request a part, never two at the same time, with long pauses. A busy server (429, 504) is asked again after a wait, any other
 refusal ends the run. Data (c) OpenStreetMap contributors, ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/
-usage: python3 -I fetch_osm_town.py"""
+usage: python3 -I fetch_osm_town.py [--at=2026-12-25T14:07:21Z] [--part=buildings]      --at: the map as it was at that moment, so that town.js can be made again from the same outlines"""
 import hashlib, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 HWD = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 sys.path.insert(0, os.path.join(HWD, 'tools', 'common'))
@@ -38,13 +38,16 @@ def ask(q):
 
 
 def main():
+    at, only = [next((a.split('=', 1)[1] for a in sys.argv if a.startswith(k)), None) for k in ('--at=', '--part=')]
     os.makedirs(DL, exist_ok=True); b = bbox(); meta = {'bbox': b, 'box_world': BOX, 'parts': []}
     for part, sel in (('buildings', f'way["building"]({b});relation["building"]({b});'), ('streets', f'way["highway"]({b});')):
         p = os.path.join(DL, f'osm_{part}.json')
-        if os.path.exists(p): continue
-        q = f'[out:json][timeout:240][maxsize:536870912];({sel});out geom qt;'
-        s, raw, d = ask(q); open(p, 'wb').write(raw)
-        meta['parts'].append({'part': part, 'query': q, 'server': s, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(), 'osm_base': d.get('osm3s', {}).get('timestamp_osm_base'), 'elements': len(d['elements'])})
+        if os.path.exists(p) or only not in (None, part): continue
+        q = f'[out:json][timeout:240][maxsize:536870912]{f"[date:{chr(34)}{at}{chr(34)}]" if at else ""};({sel});out geom qt;'
+        s, raw, d = ask(q); base = d.get('osm3s', {}).get('timestamp_osm_base')
+        if at and base: raw = raw.replace(base.encode(), at.encode(), 1); base = at   # the head of the answer names the moment of asking: with the moment of the map in its place the file is the same, byte for byte
+        open(p, 'wb').write(raw)
+        meta['parts'].append({'part': part, 'query': q, 'server': s, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(), 'osm_base': base, 'elements': len(d['elements'])})
         json.dump(meta, open(os.path.join(DL, 'osm_meta.json'), 'w'), indent=1); print(meta['parts'][-1], flush=True); time.sleep(60)
 
 

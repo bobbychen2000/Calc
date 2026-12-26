@@ -17,6 +17,7 @@
 // had to start beside the aircraft goes behind it as soon as nothing stands there.
 // 2026-12-25 (F-099): the camera does not go into a building: over an outline its lowest height is the roof + 1 m (floorAt). The tower eye stands in the cab all the same, and a camera
 // that is set past this rig (HWD.setCamera: films, test views) goes where it is told.
+// 2026-12-26: once up it stays up until no building lies within 2.5 m, and it rises and sinks in about 0.3 s, ahead of the wall (settle). Before, it hopped along a wall and at a flat crossing.
 // Dropped: nothing.
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -24,6 +25,7 @@ const DEG = Math.PI / 180;
 const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const wrapPi = (a) => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
 const TWIST_ON = 7 * DEG;   // [inf]
+const RISE = 14, AHEAD = 0.3, JUMP = 20;   // settle(): 1/s of the damped rise (95 % after 0.34 s); s looked ahead; m in one frame, from there on it is a cut and no motion
 export const CONTROLS_HTML = '<p><b>Touch:</b> one finger turns and tilts the view · two fingers move it, pinch to zoom, twist to rotate · tap an aircraft, its label or a list row for its card. <b>Mouse:</b> drag moves the map, right-drag turns, wheel zooms. <i>Follow</i> keeps an aircraft in view, <i>Chase</i> flies behind it, <i>Free camera</i> lets go.</p>';
 export const RIG_LIMITS = { minDist: 12, maxDist: 30000, panR: 15000, far: 40000, splitMin: 4000, splitMax: 8000 };
 
@@ -32,18 +34,34 @@ export class CameraRig {
     this.el = el; this.heightAt = heightAt; this.roofAt = roofAt; this.beside = false; this.besideT = 0; this.onTap = onTap; this.onUserMove = onUserMove;   // beside: a chase started off the tail (freeYaw)
     this.target = [40, 12, 30]; this.yaw = 202 * DEG; this.pitch = 30 * DEG; this.dist = 2700; this.fov = 45 * DEG;
     this.mode = 'orbit'; this.followFn = null; this.chase = false; this.chaseOff = 0; this.fp = null;
-    this.anim = null; this.pointers = new Map(); this.vel = null; this.W = 1; this.H = 1;
+    this.anim = null; this.air = null; this.pointers = new Map(); this.vel = null; this.W = 1; this.H = 1;
     this.inset = { top: 0, bottom: 0 }; this.lift = 0;   // px the aimed point sits above the middle of the canvas (eased)
     this.bind();
   }
   // portrait screens (phones): the views are framed for 16:9; keep most of the horizontal coverage (P2 dev/world.js)
   portraitK() { const a = this.W / Math.max(1, this.H); return a < 1 ? Math.min(2.4, (16 / 9) / a * 0.62) : 1; }
   /** Lowest height of the camera at a place, and what lies below it: 2 m above the ground, 1 m above the roof of a building. A building is higher than 2.5 m (a fence is not) and wide: of eight
-   *  places 1 m around, two neighbours lie under it (none do at a pole). So the camera is up before it reaches the wall. */
-  floorAt(x, z) {
-    const g = this.heightAt(x, z); if (!this.roofAt) return { min: g + 2, base: g };
-    let top = -1e9, first = false, last = false, wide = false; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, u = x + Math.cos(a), v = z + Math.sin(a), t = this.roofAt(u, v), in_ = t != null && t - this.heightAt(u, v) > 2.5; if (in_) { top = Math.max(top, t); wide = wide || last; } if (!i) first = in_; last = in_; }
-    return (wide || (first && last)) && top + 1 > g + 2 ? { min: top + 1, base: top } : { min: g + 2, base: g };
+   *  places `r` metres around, two neighbours lie under it (none do at a pole). So the camera is up before it reaches the wall. */
+  floorAt(x, z, r = 1) {
+    const g = this.heightAt(x, z); if (!this.roofAt) return { min: g + 2, base: g, over: false };
+    let top = -1e9, first = false, last = false, wide = false; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, u = x + Math.cos(a) * r, v = z + Math.sin(a) * r, t = this.roofAt(u, v), in_ = t != null && t - this.heightAt(u, v) > 2.5; if (in_) { top = Math.max(top, t); wide = wide || last; } if (!i) first = in_; last = in_; }
+    return (wide || (first && last)) && top + 1 > g + 2 ? { min: top + 1, base: top, over: true } : { min: g + 2, base: g, over: false };
+  }
+  /** what places the camera, and the place it would have if nothing stood in its way */
+  pose() { return [this.target[0], this.target[2], this.yaw, this.pitch, this.dist * (this.mode === 'follow' ? 1 : this.portraitK())]; }
+  wished([x, z, yaw, pitch, d]) { return [x + Math.cos(pitch) * Math.sin(yaw) * d, this.target[1] + Math.sin(pitch) * d, z - Math.cos(pitch) * Math.cos(yaw) * d]; }
+  /** Once a frame: how far the lowest height stands above the 2 m over the ground (air.rise), eased. It goes up for a building within 1 m of the camera or of its way in the next 0.3 s, and down when none is
+   *  within 2.5 m. A camera that is nearly in a building all the same (a fast pan) is put over the roof at once. After a cut there is nothing to ease. */
+  settle(dt) {
+    if (!this.roofAt || this.mode === 'fp') { this.air = null; return; }
+    const P = this.pose(), p = this.wished(P), g = this.heightAt(p[0], p[2]) + 2, A = this.air, roof = (q, r) => { const F = this.floorAt(q[0], q[2], r); return F.over ? F.min : null; }, here = roof(p); let top = here;
+    if (!A || Math.hypot(p[0] - A.p[0], p[2] - A.p[2]) > JUMP) { this.air = { p, P, way: [0, 0, 0, 0, 0], up: top != null, rise: top != null ? top - g : 0, v: 0 }; return; }
+    if (!(dt > 0)) return;
+    const k = 1 - Math.exp(-dt / 0.1); for (let i = 0; i < 5; i++) A.way[i] += ((P[i] - A.P[i]) / dt - A.way[i]) * k; A.p = p; A.P = P;
+    for (let i = 1; i <= 3; i++) { const q = roof(this.wished(P.map((v, j) => v + A.way[j] * AHEAD * i / 3))); if (q != null) top = Math.max(q, top ?? q); }
+    if (top == null && A.up) top = roof(p, 2.5) ?? roof(p, 1.75); A.up = top != null;
+    const want = A.up ? Math.max(0, top - g) : 0, x = A.rise - want, a = A.v + RISE * x, e = Math.exp(-RISE * dt); A.rise = want + (x + a * dt) * e; A.v = (A.v - RISE * a * dt) * e;
+    const t = here != null ? this.roofAt(p[0], p[2]) : null; if (t != null && g + A.rise < t + 0.3) { A.rise = t + 0.3 - g; A.v = Math.max(0, A.v); }
   }
   // ---------------------------------------------------------------- camera output (renderer camera, fork map 2.5)
   camera() {
@@ -52,11 +70,9 @@ export class CameraRig {
       const dir = [Math.cos(f.pitch) * Math.sin(f.yaw), Math.sin(f.pitch), -Math.cos(f.pitch) * Math.cos(f.yaw)];
       return { pos: f.pos.slice(), dir, fov: Math.min(75 * DEG, f.fov), near: 0.8, split: 3000, far: RIG_LIMITS.far, shadowSplits: [150, 600, 2500] };
     }
-    const cp = Math.cos(this.pitch);
-    const off = [cp * Math.sin(this.yaw), Math.sin(this.pitch), -cp * Math.cos(this.yaw)];
-    const d = this.dist * (this.mode === 'follow' ? 1 : this.portraitK());
-    const pos = [this.target[0] + off[0] * d, this.target[1] + off[1] * d, this.target[2] + off[2] * d];
-    const F = this.floorAt(pos[0], pos[2]);
+    const P = this.pose(), d = P[4], pos = this.wished(P), A = this.air;
+    // settle() has the height for this place and for what a finger moves between two frames; a place set without a frame (test views) is worked out on the spot
+    const F = this.floorAt(pos[0], pos[2]); if (A && Math.hypot(pos[0] - A.p[0], pos[2] - A.p[2]) < 3) { const g = this.heightAt(pos[0], pos[2]); F.min = g + 2 + A.rise; if (F.base > F.min) F.base = g; }
     if (pos[1] < F.min) pos[1] = F.min;
     const hAbove = Math.max(1, pos[1] - F.base);
     // a sheet over the lower part of the screen: the camera looks lower by the angle that puts the aimed point in the middle of the free part (not past
@@ -99,9 +115,10 @@ export class CameraRig {
       if (v.kind === 'pan') this.panBy(v.x * dt, v.y * dt); else if (v.kind === 'orbit') this.orbitBy(v.x * dt, v.y * dt);
       v.x *= k; v.y *= k; if (Math.hypot(v.x, v.y) < 2) this.vel = null;
     }
+    this.settle(dt);
   }
   /** jump without animation (QA views, first frame) */
-  set(to) { this.anim = null; this.mode = 'orbit'; this.followFn = null; this.chase = false; this.target = (to.target || this.target).slice(); if (to.dist != null) this.dist = to.dist; if (to.yaw != null) this.yaw = to.yaw; if (to.pitch != null) this.pitch = to.pitch; if (to.fov != null) this.fov = to.fov; }
+  set(to) { this.anim = null; this.air = null; this.mode = 'orbit'; this.followFn = null; this.chase = false; this.target = (to.target || this.target).slice(); if (to.dist != null) this.dist = to.dist; if (to.yaw != null) this.yaw = to.yaw; if (to.pitch != null) this.pitch = to.pitch; if (to.fov != null) this.fov = to.fov; }
   flyTo(to, dur = 1.6) {
     this.anim = { t: 0, dur, from: { target: this.target.slice(), dist: this.dist, yaw: this.yaw, pitch: this.pitch, fov: this.fov },
       to: { target: to.target || this.target.slice(), dist: to.dist ?? this.dist, yaw: to.yaw ?? this.yaw, pitch: to.pitch ?? this.pitch, fov: to.fov, follow: !!to.follow } };

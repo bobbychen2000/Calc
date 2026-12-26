@@ -5,8 +5,9 @@ Houses and halls: outlines of OpenStreetMap (fetch_osm_town.py), heights and roo
 A house without enough laser points gets the usual height for its size and is marked (counted in `stats`). Buildings of data/buildings/buildings.js
 and the ones that are gone are left out. No house without an outline from a source.
 Trees: laser points more than 3 m above the ground, outside every outline, where the photograph is green in the near infrared. Place, height and rough
-width are measured, the shape is not. No tree on the airport's own pavement.
+width are measured, the shape is not. No tree on the airport's own pavement. Points on the wires of power lines are taken out first (see "power lines" below).
 Everything is packed into one bit stream as base64 (js/world/town.js unpacks it): places to 0.25 m, heights to 0.1 m, colours from a table of 64.
+The downloads are not kept. These three bring the same files back, byte for byte (tried on 2026-12-26, two minutes): fetch_osm_town.py --at=2026-12-25T14:07:21Z --part=buildings, fetch_town_points.py, fetch_town_photo.py.
 usage: hwd3d/out/phase4/pyenv_heights/bin/python3 -I make_town.py"""
 import base64, json, math, os, re, sys
 import numpy as np
@@ -143,10 +144,49 @@ for i, p in rings:
     col = np.median(photo(g[:, 0], g[:, 1]), 0); HOUSE.append(dict(ring=ring, kind=kind, a=a, lo=lo, up=up, form=form, d=d, col=col, src=src, area=pp.area, id=i))
 print('houses', len(HOUSE), shapes, 'without laser', nolaser, 'heights from the densest band', banded, 'corners', sum(len(h['ring']) for h in HOUSE), {k: sum(h['kind'] == k for h in HOUSE) for k in ('rect', 'right', 'free')})
 
+# ------------------------------------------------------------------------------------------------ power lines
+# A wire above a lawn is green on the photograph and high above the ground: until 2026-12-26 it became a row of trees. A point lies on a wire when nothing is found under it between 2.5 m and 0.4 of its height,
+# when at least 10 points within 25 m lie on one flat curve through it (0.7 m to the side, 0.35 m in height, over more than 26 m, no gap of 8 m), and few beside this curve (that would be a roof or a ramp).
+# From there each wire is followed over what stands under it. Wires more than 18 m up, 30 m of them or more, are a line on pylons: there no point above 11 m within 11 m of a wire counts, so that a pylon or the
+# wire above a real tree gives no tree of 30 m either. A real tree there is drawn at most 11 m high.
+def wires():
+    P = np.nonzero(~used & ~pg & (ph > 12) & (ph < 70))[0]; X, Y = np.c_[px[P], pz[P]], ph[P]; low = np.nonzero(~pg & (ph > 2.5) & (ph < 28))[0]; KL = cKDTree(np.c_[px[low], pz[low]]); free = np.zeros(len(P), bool)
+    for s in range(0, len(P), 100000): free[s:s + 100000] = [not (ph[low[k]] < 0.4 * h).any() for h, k in zip(Y[s:s + 100000], KL.query_ball_point(X[s:s + 100000], 3.5))]
+    a = np.radians(np.arange(180.0)); C_, S_ = np.cos(a), np.sin(a); on = np.zeros(len(P), bool); dr = np.zeros(len(P), int); slope, sag = np.arange(-0.16, 0.161, 0.02)[:, None, None], np.array([0, 0.0008, 0.0016])[None, :, None]
+    def look(which, among):   # which of these points lie on a wire made of those?
+        K = cKDTree(X[among])
+        for i, k in zip(which, K.query_ball_point(X[which], 25.0)):
+            if len(k) < 10: continue
+            k = among[k]; q, y = X[k] - X[i], Y[k] - Y[i]; m = np.abs(y) < 4; q, y = q[m], y[m]; w = q[:, 1:] * C_ - q[:, :1] * S_; j = int((np.abs(w) < 0.7).sum(0).argmax()); l = q[:, 0] * C_[j] + q[:, 1] * S_[j]; w = np.abs(w[:, j]); t = w < 0.7
+            if t.sum() < 10: continue
+            r = np.abs(y - slope * l - sag * l * l); f = r[:, :, t] < 0.35; n = f.sum(2); b = np.unravel_index(int(n.argmax()), n.shape); g = np.sort(l[t][f[b]])
+            dr[i] = j; on[i] = len(g) >= 10 and g[-1] - g[0] > 26 and np.diff(g).max() < 8 and ((w > 1.0) & (w < 2.6) & (r[b] < 1)).sum() < 0.4 * len(g)
+    look(np.nonzero(free)[0], np.nonzero(free)[0]); seen = free.copy(); n0 = int(on.sum())
+    for _ in range(6):        # over a tree or a shed the test for empty air fails: go on from what is found
+        k = np.nonzero(~seen & (Y > 18))[0]; k = k[cKDTree(X[on]).query(X[k], distance_upper_bound=60.0)[0] < 60.0] if len(k) and on.any() else k[:0]
+        if not len(k): break
+        seen[k] = True; look(k, np.arange(len(P)))
+    X, Y, dr = X[on], Y[on], dr[on]; out = np.zeros(len(px), bool); cand = np.nonzero(~used & ~pg & (ph > 9))[0]; at = np.c_[px[cand], pz[cand], ph[cand]]
+    out[cand[cKDTree(np.c_[X, Y]).query(at, distance_upper_bound=1.6)[0] < 1.6]] = True                     # the wires
+    T_ = np.nonzero(Y > 18)[0]; K = cKDTree(X[T_]); seen = np.zeros(len(T_), bool); tall = []; lines = []
+    for s in range(len(T_)):
+        if seen[s]: continue
+        seen[s] = True; chain = [s]
+        for q in chain:
+            for r in K.query_ball_point(X[T_[q]], 60.0):
+                if not seen[r]: seen[r] = True; chain.append(r)
+        A = X[T_[chain]]
+        if len(chain) >= 20 and max(np.ptp(A[:, 0]), np.ptp(A[:, 1])) > 30: tall += chain; lines.append([len(chain)] + [int(v) for v in np.r_[A.min(0), A.max(0)]])
+    strip = np.zeros(len(px), bool)
+    if tall: t = T_[tall]; u = np.c_[C_[dr[t]], S_[dr[t]]]; strip[cand[cKDTree(np.concatenate([X[t] + u * o for o in range(-30, 31, 5)])).query(at[:, :2], distance_upper_bound=11.0)[0] < 11.0]] = True   # 30 m on along each wire: past a pylon
+    out |= strip & (ph > 11); print('power lines: points on wires', n0, 'and over trees and sheds', int(on.sum()) - n0, 'left out', int(out.sum()), 'lines on pylons (points, box)', lines); return out
+
+
 # ------------------------------------------------------------------------------------------------ trees
+WIRE = wires()
 PAV = js_data(os.path.join(HWD, 'data', 'ground', 'pavement.js'), 'PAVEMENT') if os.path.exists(os.path.join(HWD, 'data', 'ground', 'pavement.js')) else None
 polys = [Polygon(r[0], r[1:]).buffer(0) if isinstance(r, list) else Polygon(r['ring']).buffer(0) for k in ('airside', 'concrete') for r in ((PAV or {}).get(k) or [])]; PV = shapely.unary_union(polys).buffer(0.8) if polys else None
-v = np.nonzero(~used & ~pg & (ph > 3.0) & (ph < 38) & (np.hypot(px, pz) < R_MAX))[0]; c4 = photo(px[v], pz[v], 1); nd = (c4[:, 3] - c4[:, 0]) / (c4[:, 3] + c4[:, 0] + 1); green = nd > 0.10; v, c4 = v[green], c4[green]
+v = np.nonzero(~used & ~pg & ~WIRE & (ph > 3.0) & (ph < 38) & (np.hypot(px, pz) < R_MAX))[0]; c4 = photo(px[v], pz[v], 1); nd = (c4[:, 3] - c4[:, 0]) / (c4[:, 3] + c4[:, 0] + 1); green = nd > 0.10; v, c4 = v[green], c4[green]
 out = ~shapely.contains_xy(OWN, px[v], pz[v]);
 if PV is not None: shapely.prepare(PV); out &= ~shapely.contains_xy(PV, px[v], pz[v])
 v, c4 = v[out], c4[out]; tx, tz, th = px[v], pz[v], ph[v]; KD = cKDTree(np.c_[tx, tz]); o = np.lexsort((tz, tx, -np.round(th, 1))); taken = np.zeros(len(v), bool); TREES = []
