@@ -250,8 +250,8 @@ export class UI {
     const anyAlt = rows.some(({ tr }) => tr.disp && tr.disp.valid && !tr.disp.ground && !tr.stale);
     const M = anyAlt ? altMethod(null, AC) : null;
     const legend = M ? `<div class="legend" title="${esc(M.title)}">Altitudes in ft MSL · ${esc(M.text)} ${inf(M.title)}</div>` : '';
-    // the parked aircraft of the photograph stand in no list and no count: one line under the ground tab says how many there are
-    const still = this.tab === 'ground' && this.parkedN && !this.q ? `<div class="legend">${this.parkedN} more parked aircraft stand where the aerial photograph of 2024 shows one. They send no signal and are not live. ${inf('places and directions read on the photograph (USDA NAIP); that they stand there now, their types and paint are assumed')}</div>` : '';
+    // the parked aircraft of the photograph stand in no list and no count: one line above the rows of the tabs All (the one the app opens on) and Ground says how many there are
+    const still = (this.tab === 'all' || this.tab === 'ground') && this.parkedN && !this.q ? `<div class="legend">${this.parkedN} more parked aircraft stand where the aerial photograph of 2024 shows one. They send no signal and are not live. ${inf('places and directions read on the photograph (USDA NAIP); that they stand there now, their types and paint are assumed')}</div>` : '';
     const full = legend + still + html;
     if (force || full !== this._lastHtml) { const st = this.el.list.scrollTop; this.el.list.innerHTML = full; this.el.list.scrollTop = st; this._lastHtml = full; }
   }

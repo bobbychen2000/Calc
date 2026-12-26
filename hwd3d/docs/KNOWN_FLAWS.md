@@ -17,7 +17,7 @@ Many rows of this list stand for several numbers. All paths are relative to `hwd
 States: **open** · **not checked** (somebody reported it or it was never tried; nobody has verified it) · **on purpose** (left as it is, with the reason) · **owner** (needs the owner) ·
 **now** (moved to the repairs that are running; the row keeps its number until it is closed). Numbers of rows do not change any more.
 
-308 entries for 629 numbers of the long list: 235 open, 49 not checked, 23 on purpose, 1 for the owner.
+309 entries for 630 numbers of the long list: 236 open, 49 not checked, 23 on purpose, 1 for the owner.
 
 ## Being repaired now, so not in the tables
 
@@ -272,6 +272,7 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 | E23 | The FAA's page on privacy addresses was not read again: the rule for registrations worked out from an address rests on memory | not checked | js/live/lookup.js identity(): such a registration is shown only when the database knows the address, and is marked inf (docs/phase2_run.md 6.5, line 40). Live app only. | P-007 |
 | E24 | A phone hides the time zone, the data source, the word ATC and the name of the project in the top bar | on purpose | live.css, blocks up to 760 pixels: they do not fit. Source and name stand in the credit line and in About. | W-022 |
 | E25 | For the first seconds an aircraft is a plain stand-in, until its detailed model has arrived | on purpose | The airport shows first, then the models, two at a time; a line says what is loading (docs/phase6_page.md section 2, tools/page/boot.js). The moment of the exchange was never watched. | W-025 |
+| E26 | On a phone the app opens with the sheet closed, so the line that explains the parked planes is seen only when the sheet is pulled up or a plane is tapped. | open | A third line in the closed sheet would cure it and cost picture height (js/live/ui.js, live.css). | U-042 |
 
 ## F. Films
 

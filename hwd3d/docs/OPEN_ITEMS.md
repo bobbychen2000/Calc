@@ -23,14 +23,14 @@ How to use it:
 | Web page (W) | 4 | 12 | 30 | 46 |
 | Aircraft (A) | 11 | 371 | 214 | 596 |
 | Picture and light (R) | 3 | 76 | 52 | 131 |
-| Airport (F) | 10 | 20 | 96 | 126 |
-| App (U) | 1 | 19 | 21 | 41 |
+| Airport (F) | 9 | 20 | 97 | 126 |
+| App (U) | 1 | 20 | 21 | 42 |
 | Relay and data (D) | 1 | 19 | 8 | 28 |
 | Privacy (P) | 0 | 6 | 20 | 26 |
 | Shared parts (S) | 1 | 64 | 71 | 136 |
 | Films (V) | 8 | 28 | 32 | 68 |
 | Process and documents (X) | 8 | 33 | 44 | 85 |
-| All | 98 | 773 | 673 | 1544 |
+| All | 97 | 774 | 674 | 1545 |
 <!-- counts:end -->
 
 ## Where everything stands (2026-12-26, 03:30 UTC)
@@ -784,7 +784,6 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | F-116 | Walking pace: the grass border of the taxiways trembles, and the ribs of the hangar doors shimmer at 10 to 20 m. | second review of the new airport, the eye of somebody who flies there, 2026-12-25 (run wf_010d6754-e93, review:eye), finding 12 | main session | being worked on | to confirm: the grass border jumps less than half as often (6.8 to 2.9 % of its pixels); the ribs of the hangar doors belong to R-125 (light job). Look at the walk along row F again after it. |
 | F-117 | At night the floor of an open hangar glows like a light box while its walls stay dark, and from above the lamps of the hangar rows are brighter than the runway lights. | second review of the new airport, the eye of somebody who flies there, 2026-12-25 (run wf_010d6754-e93, review:eye), finding 13 | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md D5. |
 | F-118 | From the street the town looks like a toy: round tree crowns on bare straight trunks, houses with the same dark windows on all sides, cars smeared in the photograph, street lamps without poles. | second review of the new airport, the eye of somebody who flies there, 2026-12-25 (run wf_010d6754-e93, review:eye), finding 17 | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md D6. |
-| F-119 | Add parked planes where the aerial photograph of 2024 shows them, clearly marked as inferred. Real aircraft go first; no identity, no list, no count; the same planes and paint in every session. | docs/PLAN.md OD20; Q-063 | main session | being worked on | running: the independent check holds with findings (128 aircraft on the photograph, not 121; the line on the planes belongs on the first tab too); repair round of run wf_f0745388-9dd. |
 | F-120 | At night, from far away, single lights in the town flash for one picture as the camera moves: 7 of about 1,700 light points in 13 pictures on final at 2.7 km, 2 of them street lamps, 5 elsewhere in the town (most likely lit windows), none on the airfield. | out/phase4/build_signs.md section 4, row flicker; owner's note, 2026-12-26 | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md D14. |
 | F-121 | Two rectangular patches of new black asphalt south-west of the hangar right of the Green Ramp are drawn as dark blots shaped like bones; they show in the Green Ramp view. | repair round of the airport, job ground, 2026-12-26 (run wf_8e214519-83c) | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md D15. |
 | F-122 | In recorded hours up to 30 of the 107 parked planes are missing, mostly on the north-east double row and the Green Ramp, because the engine leads real aircraft through the rows; in live mode one may go while somebody watches. | jobs stand-ins and parked planes, 2026-12-26 (runs wf_7f060e00-a8c, wf_f0745388-9dd) | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md D16. |
@@ -817,6 +816,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | U-035 | Three small places in the program after the page's repair. js/live/aircraft.js modelNote throws for a library type without a drawable (the app is guarded); js/aircraft/ga_dims.js marks class values as observed in its record although they are inferred (the screen says inferred); js/video/overlay.js replaces words that no longer occur. | workflow wf_3b2030f5-a79, repair:page, later | integration I | left out | Later (OD19): docs/KNOWN_FLAWS.md I5. |
 | U-036 | Labels can lie under other things: the selected aircraft's label under the credit line on a phone, labels under the list on wide screens. On a phone held sideways a long phase is cut before the runway letter. | workflow wf_3b2030f5-a79, repair:page, later | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md E1. |
 | U-040 | Snapshot mode knows only the 10 minutes before the instant: parked aircraft that were silent for longer are missing there. | independent recheck of traffic round 9, 2026-12-25 (workflow wf_621dc90d-d41); cases in out/rc9/ev/CASES.txt (local), later | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md E5. |
+| U-042 | On a phone the app opens with the sheet closed, so the line that explains the parked planes is seen only when the sheet is pulled up or a plane is tapped. | last round of the parked planes, 2026-12-26 (run wf_f0745388-9dd) | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md E26. |
 
 ## Relay and data (D)
 
@@ -1616,6 +1616,7 @@ These items are finished. They stay here so that anybody can see that they were 
 | V-015 | Chrome killed at the memory limit of the container, seen as a lost graphics context. On a second machine the shell was limited to 13.7 GB while free memory showed more; three render sessions of 24 min each were lost. SFO sets a floor of 3,200 MB. | sfo3d/render_pilot/result.md (wf/render-pilot); tools/video | The render stops before memory runs out and throws unconfirmed pictures away. Tested running by its maker; the independent check of run wf_7f060e00-a8c, 2026-12-26, confirmed it in the code only. |
 | S-123 | SFO's film tool stops when the graphics context is lost, instead of writing black pictures. Commit 0880b98e; Hongqiao takes it over. Ours lost three sessions that way (V-015); whether it can write a black frame was not looked at. | sfo3d commit 0880b98e; sha3d/docs/shared_parts/VOTES.md on the Hongqiao branch, the two newest entries at 9e90cff4 | As V-015. Tested running by its maker; the independent check of run wf_7f060e00-a8c, 2026-12-26, confirmed it in the code only. |
 | R-092 | On a grey day an aircraft floats: the ground under it gets no less sky light, only the sun's shadow. | docs/shared_parts/TAKE.md; work:judge and check:judge, 2026-12-23 | On grey days and at night the ground, its paint and the pavement lose the sky light that aircraft, vehicles and buildings take away; it pales with height, so nothing is dark under an aircraft that flies high; compared with the real shapes (docs/phase3_models.md 16.15). Independent check and its last round, 2026-12-26 (run wf_4fb0cdeb-7db). No change on sunny days. |
+| F-119 | Add parked planes where the aerial photograph of 2024 shows them, clearly marked as inferred. Real aircraft go first; no identity, no list, no count; the same planes and paint in every session. | docs/PLAN.md OD20; Q-063 | 107 of the 128 aircraft on the photograph of 2024 stand on their places; the 21 others are named in docs/phase4_airport.md with the reason. Card, first tab, Ground tab, About and the end cards of the films say that they are inferred. Two readings of the photograph, independent check of 40 planes and two hours, last round 2026-12-26 (run wf_f0745388-9dd). |
 
 ### Done: traffic
 

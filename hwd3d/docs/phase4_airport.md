@@ -109,7 +109,7 @@ An independent check of these repairs found the camera hopping beside walls (rep
 ## 6. Open
 
 - **Eleven signs stand blank**, because nobody knows their words: five direction signs (sg058 to sg062) and six information boards (sg104 to sg109). One photograph of each would do.
-- **Parked aircraft** (section 7): 14 of the 121 aircraft on the photograph are not drawn; in recorded hours up to 30 more give way to real aircraft, because these taxi through the rows as the engine draws them. Not tested: live mode with a full day of traffic.
+- **Parked aircraft** (section 7): 21 of the 128 aircraft on the photograph are not drawn (section 7 names them); in recorded hours up to 30 more give way to real aircraft, because these taxi through the rows as the engine draws them. Not tested: live mode with a full day of traffic.
 - **Blocks without houses** north and north-west of the airport, where OpenStreetMap has no outlines.
 - Door sides of three hangars are the likelier of two (204801537, 204797805, 204798813). Wall colours of rows A to E and of most small buildings were not seen on any picture. Heights of the fire station and its training ground come from shadows, about 1 m.
 - Not drawn because no source shows them well enough: the outer fence, two rows of small words at the boundary line, rings on the north-east tees.
@@ -124,15 +124,18 @@ inferred.
 
 | What | Source | Mark |
 |---|---|---|
-| that one stood on the place, and its direction | USDA NAIP 2024, read by hand twice, the second time without the first list (`tools/ramp/parked_seen.json`: 121 aircraft with position, direction, span, length, kind and errors) | obs |
+| that one stood on the place, and its direction | USDA NAIP 2024, read by hand twice, the second time without the first list (`tools/ramp/parked_seen.json`: 121 of the 128 aircraft on the photograph, with position, direction, span, length, kind and errors) | obs |
 | that one stands there now | - | inf |
 | type | chosen by a fixed seed among the types common at Hayward (`data/ga_types.json`) that fit the span and the length read | inf |
 | paint | a generic scheme of the library, the same in every session and in every part of a film | inf |
 
-**107 of the 121 are drawn.** Left out: seven where the reading leaves a doubt or that stand on no place (one whose nose cannot be told from its tail, one with its wing at the back, one that is a light twin or a small jet, three that touch each
-other in plan, one beside its place), six that stand on or beside a taxi line, one with a wheel off the drawn pavement. The middle of the wing stands on the stand point of the place, 0.5 m from where it was read in the middle and 1.8 m at
-most; between two wing tips is 1 m or, on 12 closer pairs, at least 0.6 m. 94 wear a model of the library (C172 38, P28A 24, C152 19, SR22 9, C182 3, Phenom 300 1). 13 are plain stand-ins: twins, small and large jets, turboprops and sizes that
-the library lacks. A P28A read with a span of 9.1 m is the version of before 1974; as in the whole app one model stands for every version of a type.
+**The photograph shows 128 aircraft on the airfield, 121 of them are in the table, 107 are drawn.** Not in the table are seven, all in the north-east: five that stood where the jet centre's hangar of 2026 stands now, one along a painted taxi
+lane, one in the middle of a lane before a hangar. Of the table 14 are left out: seven where the reading leaves a doubt or that stand on no place (one whose nose cannot be told from its tail, one with its wing at the back, one that is a
+light twin or a small jet, three that touch each other in plan, one beside its place), six that stand on or beside a taxi line, one with a wheel off the drawn pavement.
+
+The middle of the wing stands on the stand point of the place, 0.5 m from where it was read in the middle and 1.8 m at most; between two wing tips is 1 m or, on 12 closer pairs, at least 0.6 m. 94 wear a model of the library (C172 38, P28A 24,
+C152 19, SR22 9, C182 3, Phenom 300 1). 13 are plain stand-ins: twins, small and large jets, turboprops and sizes that the library lacks. A P28A read with a span of 9.1 m is the version of before 1974; as in the whole app one model stands for
+every version of a type.
 
 **Files.** `tools/ramp/measure_plan.mjs` measures the outlines of the drawn aircraft (`tools/ramp/plans.json`; again after a new model or a changed stand-in), `tools/ramp/build_parked.py` makes `data/ramp/parked.js` (4.6 kB) from the table,
 `js/live/parked.js` draws them, `js/world/ramp_life.js` ties them down (ropes where the place has rings, chocks for all, cones at jets).
@@ -153,7 +156,8 @@ shown yet lead an aircraft to its place or within 1.5 m of it, and it does not c
 | od3p (film) | 18 | 2.32 m |
 
 **In the app.** A click or a tap opens a card that says in plain words that this is a parked aircraft placed where the photograph of 2024 shows one, that it sends no signal and is not live, and that type and paint are assumed; no identity, speed or
-height. They are in no list, count, label, statistic, runway movement or the ATC sheet. One line in the Ground tab says how many there are; the About sheet and the end cards of the films say it too.
+height. They are in no list, count, label, statistic, runway movement or the ATC sheet. One line above the rows of the tabs All, on which the app opens, and Ground says how many there are (on a phone once the sheet is pulled up); the About
+sheet and the end cards of the films say it too.
 
 **Drawing.** Far away (more than 1.2 m a pixel) the planes of a type are one plain shape of 130 triangles in the main colour of their paint; nearer, they are one batch of the library with its four levels, or one stand-in. The file of a type is asked
 for when one of its planes is near enough to need it, or is there anyway for the aircraft of the feed. 1600 x 900, one frozen instant of the weekend hour (88 planes), all passes counted, in software (no graphics chip here):
