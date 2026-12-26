@@ -237,10 +237,10 @@ const EVEN_M = 7, EVEN_CORNER_M = 14, ARR_S = 600;   // (round 7 iteration 2, Q7
 // (round 7 iteration 2, Q1) a body turned at rest - pushed or pulled round by its nose wheel, by hand or tug: deg/s, deg/s2, s it then stands before it moves off; the
 // smallest turn that is planned so; a resting target closer than STAY_M that is not ahead of the nose (STAY_DEG) is no reason to turn round [inf: all]
 const TUG_W = 5, TUG_ACC = 3, TUG_LEAD = 7, TUG_MIN = 12, STAY_M = 8, STAY_DEG = 50;
-// (round 10, second look) an aircraft whose signal ended on a taxi lane is pushed back onto a tie-down beside it (Traffic.handBack). s after its last report: every recorded aircraft that was silent on such a lane
-// for less than 10 minutes had only paused there; m: this near to the line of the lane; m, deg: the place this near, and its direction this close to the way back [obs: all three from the recorded silences];
+// (round 10, second look) an aircraft whose signal ended on a taxi lane is pushed back onto a tie-down beside it (Traffic.handBack). s after its last report: of the 43 recorded
+// aircraft that were silent on such a lane for more than 5 minutes two taxied on, both within 10; the others were never heard there again; m: this near to the line of the lane; m, deg: the place this near, and its direction this close to the way back [obs: all three from the recorded silences];
 // m/s, m/s2, s, m: the pace of a push, how it starts and stops, the rest between the turn and the push, the radius of the turn [inf]
-const HAND_WAIT_S = 600, HAND_LANE_M = 3, HAND_M = 13, HAND_DEG = 40, HAND_V = 0.45, HAND_ACC = 0.2, HAND_PAUSE_S = 4, HAND_R = 2;
+const HAND_WAIT_S = 300, HAND_LANE_M = 3, HAND_M = 13, HAND_DEG = 40, HAND_V = 0.45, HAND_ACC = 0.2, HAND_PAUSE_S = 4, HAND_R = 2;
 const GF_ZIG = 30, GF_STEP = 0.4, GF_LEN = 15, GF_SCAT = 12, GF_Q = 0.2, GF_SLOW_V = 3.1, GF_SLOW_Z = 25, GF_SLOW_S = 1.2, GF_SLOW_Q = 0.02;   // (round 7 iteration 2, groundFit) deg; -; m; m; m2/s3; m/s; deg; m; m2/s3 [inf]
 const FWD_DEG = 60, FWD_M = 40, FWD_V = 1.5, FWD_CH = 200, FAST_RT = 6.7, APRON_V = 7.7, TD_CLEAR = 3;   // (round 7 iteration 3, Q1: routeFwd, crossApron) deg, m, m/s, m; m/s; m/s (15 kt): the most on an apron or a taxi lane where the time allows; m beside a tie-down [inf]
 const LK_D = 2.5, LK_DM = 4.2, LK_OWN = 2, LK_DH = 12, LK_NEED = 6;   // (round 7 iteration 3, Q2: lineLock) m, m, m, deg, deg [inf]

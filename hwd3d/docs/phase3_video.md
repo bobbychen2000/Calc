@@ -339,11 +339,11 @@ is a 1-s linear ramp (a slow-down ends at the boundary, a speed-up starts there)
 (no frame shows it; the engine runs through it) and must coincide with a shot start (`plan` checks). The overlay shows the
 segment's factor.
 
-**Case S — SF50 take-off, 28L** (3,720 frames, 2:04.0; the dolly and the edge camera stand south of the runway):
+**Case S — SF50 take-off, 28L** (3,720 frames, 2:04.0; the dolly and the edge camera stand south of the runway; since OD21 all cameras but the one of `hold-wide` stand elsewhere: section 26.2):
 
 | Shot | Frames | Video | Speed | What |
 |---|---|---|---|---|
-| (a) `a-establish` | 0–180 | 0:00–0:06 | 1× | wide shot of the FBO ramp: 50 m south-south-west of the parked SF50 (205°), 8 m up, slow drift; hero on the right third (section 26.2; before 72 m south-east, 12 m up) |
+| (a) `a-establish` | 0–180 | 0:00–0:06 | 1× | wide shot of the FBO ramp: 38 m south of the parked SF50 (190°), 6.2 m up, slow drift; hero on the right third (section 26.2; before 72 m south-east, 12 m up) |
 | (b) `b-taxi-chase` | 181–958 | 0:06–0:32 | 1× → 8× | chase 40 m behind, 16 m up, aim 14 m ahead along the smoothed heading; heading spring 3.0 s (video) |
 | `hold-wide` | 959–1098 | 0:32–0:36.6 | 24× | (cut: 10 s of data skipped) wide static view of the hold / run-up stop, 85 m south-south-east, 14 m up |
 | `lineup-chase` | 1099–1514 | 0:36.6–0:50.5 | 4× → 1× | (cut: 34 s skipped) chase 34 m behind, 9 m up: to the runway end, line-up |
@@ -361,7 +361,7 @@ the hold, where a one-frame yaw snap sits at a hole edge. `hold-wide` now starts
 | Shot | Frames | Video | Speed | What |
 |---|---|---|---|---|
 | (d) `d-final-chase` | 0–976 | 0:00–0:32.6 | 2× → 1× | chase 60 m behind, 6 m up, 9 m left on final (from where the app labels it "Final 28L") |
-| (e) `e-touchdown-edge` | 977–1277 | 0:32.6–0:42.6 | 1× | fixed runway-edge camera 42 m south, 70 m past the touchdown point, **4.5 m** up; from touchdown − 7 s: the flare and the touchdown |
+| (e) `e-touchdown-edge` | 977–1277 | 0:32.6–0:42.6 | 1× | fixed runway-edge camera 42 m south, 15 m before the touchdown point (section 26.2; before the picture round 70 m past it), **4.5 m** up; from touchdown − 7 s: the flare and the touchdown |
 | (c) `c-roll-dolly` | 1278–1927 | 0:42.6–1:04.3 | 1× | camera car 60 m south of the centreline, **5.0 m** up, 8 m behind (held: lag error ≤ 1.22 m), from touchdown + 3 s through the roll-out |
 | (b) `b-taxi-chase` | 1928–2529 | 1:04.3–1:24.3 | 1× → 8× | chase 42 m behind, 16 m up: taxi-in to the T-hangar lane |
 | (a) `a-ramp-establish` | 2530–2926 | 1:24.3–1:37.6 | 2× → 1× | wide shot from the open end of the T-hangar lane, 75 m east-north-east of where it stops (`anchor: 'end'`), 16 m up: it taxis in and parks |
@@ -1273,8 +1273,17 @@ Every command can be given again after a stop and goes on where it was. Nothing 
 - **A calm camera car.** The car beside the runway took the height of the ground under it. The measured ground has bumps there, so in case P the picture jumped by 7 cm of camera height from one frame to the next, and the plan failed its gate (1.55 px/frame², limit 1.5). The height is
   now evened out over 90 m of its line (`js/video/camera.js` `rideHeight`): 0.31 px/frame² in case P, 0.21 in case S (0.52 before).
 - **Colours.** The films are encoded by the BT.709 matrix and say so. Before, ffmpeg took BT.601 without a word, while players read a picture of this height as BT.709.
-- **The opening of case S.** With the parked aircraft of the photograph (OD20) a parked Phenom 300 stands 18 m from the SF50 at 123°, close to the line from the old camera (135°, 72 m): it hid part of the SF50 and looked like the subject. The camera stands at
-  205°, 50 m away and 8 m up now. No parked aircraft lies between; the wing and one engine of the Phenom show at the right edge of the first picture and leave it as the SF50 taxis off. From 72 m the Phenom would stay in the picture beside the SF50, whole and as large.
+- **The opening of case S.** With the parked aircraft of the photograph (OD20) a parked Phenom 300 stands 18 m from the SF50 at 123°, close to the line from the old camera (135°, 72 m): it stood right in front of the SF50 and looked like the subject. The camera stands at
+  190°, 38 m away and 6.2 m up now. No parked aircraft lies between, and of the Phenom only the tip of a wing shows at the right edge of the first pictures.
+- **The jet from its lit side** (case S; OD21, V-068). The camera looks away from the sun in every shot now. Before, it looked against the light for most of the taxi, the line-up and the lift-off, and the jet was a dark shape. The angles between the view and the sun do not belong on this
+  page: with the places of the cameras they would tell when the flight took place (D1). The lift-off is filmed from a car that runs behind the jet and to its left at the runway's edge; in the taxi, the line-up and the climb the camera keeps its compass side while the jet turns
+  (`hdgSmooth` 9999 holds the heading of the shot's first picture, from which `back` and `side` count: work both out again after a change of the engine or of a shot's start). In every second picture the lines from the camera to 28 points of the jet were followed with the drawn poses:
+  no building, mast, sign, parked or other aircraft lies on them, and no caption covers the jet.
+- **The touchdown without boxes in front** (case P; R-098). The camera stood 70 m past the touchdown point and 28 m behind the second pair of VASI boxes of 28L: at the start of the shot a box was larger than the aircraft, and from that flat angle the thin shadow of the wings flickered
+  before the wheels touched. It stands 15 m before the touchdown point now (`dalong` -15). The aircraft passes side-on and in full sun, the boxes are small and far off, and the left end of the shadow jumps by 3.8 px from one picture to the next (mean of 20 pictures of 2560 x 1440) instead of 38. The price:
+  in the last second before the cut the aircraft is small. The background pans by at most 34.8 px a frame (limit 50).
+- **Shadows** (both cases; R-098). The finest shadow map ended at 0.6 of the camera's distance, at least 60 m away, so its border lay in front of the aircraft and crossed the shadow of a hall right beside it, blurred on one side and sharp on the other. It ends 12 m behind 1.15 times the
+  distance now (`js/video/director.js` `camOf`; the least is still 60 m): in the ramp shot at 103 m with the aircraft 79 m away. The border itself is still there, farther off and smaller: in the ramp shot it crosses the shadow of the second hall (C9 of `docs/KNOWN_FLAWS.md`).
 - **End cards** (V-016, V-018). They name the sources of the measured airport (`CREDITS` of `js/world/about_airport.js`), say that the time at which gear and flaps move and the way the gear folds are assumed, and what the other aircraft are.
 
 ### 26.3 The trial (2026-12-25 and 26)

@@ -19,13 +19,13 @@
  ],
  "end": { "seconds": 10 },
  "shots": [
-  { "name": "a-establish", "kind": "establish", "from": -456, "az": 205, "dist": 50, "h": 8, "drift": [0, 0.5], "fov": 38, "frame": [0.33, -0.25] },
-  { "name": "b-taxi-chase", "kind": "chase", "from": -446, "back": 40, "up": 16, "lead": 14, "hdgSmooth": 3, "fov": 40, "frame": [0, -0.22] },
+  { "name": "a-establish", "kind": "establish", "from": -456, "az": 190, "dist": 38, "h": 6.2, "drift": [0, 0.5], "fov": 38, "frame": [0.42, -0.25] },
+  { "name": "b-taxi-chase", "kind": "chase", "from": -446, "back": 15.6, "side": -39, "up": 13, "lead": 0, "hdgSmooth": 9999, "fov": 40, "frame": [0, -0.22] },
   { "name": "hold-wide", "kind": "establish", "from": -232, "az": 157.5, "dist": 85, "h": 14, "fov": 38, "frame": [-0.33, -0.25] },
-  { "name": "lineup-chase", "kind": "chase", "from": -86, "back": 34, "up": 9, "lead": 20, "hdgSmooth": 3, "fov": 40, "frame": [0, -0.18] },
-  { "name": "c-roll-dolly", "kind": "dolly", "from": -35, "rwy": "28L", "side": "left", "off": 60, "h": 5, "lag": -12, "vmax": 42, "fov": 36 },
-  { "name": "e-liftoff-edge", "kind": "fixed", "from": { "event": "liftoff", "dt": -3.5 }, "at": { "rwy": "28L", "event": "liftoff", "dalong": 70, "across": -42, "h": 4.5 }, "zoom": 0.2 },
-  { "name": "d-climb-chase", "kind": "chase", "from": { "event": "liftoff", "dt": 5 }, "back": 45, "up": -3, "side": 12, "lead": 40, "fov": 36 },
+  { "name": "lineup-chase", "kind": "chase", "from": -86, "back": -35.9, "side": 2.9, "up": 9, "lead": 0, "hdgSmooth": 9999, "fov": 40, "frame": [0, -0.18] },
+  { "name": "c-roll-dolly", "kind": "dolly", "from": -35, "rwy": "28L", "side": "left", "off": 48, "h": 7, "lag": -40, "vmax": 42, "fov": 36 },
+  { "name": "e-liftoff-edge", "kind": "dolly", "from": { "event": "liftoff", "dt": -3.5 }, "rwy": "28L", "side": "left", "off": 22, "h": 7, "lag": -28, "vmax": 60, "fov": 34, "frame": [-0.2, -0.15] },
+  { "name": "d-climb-chase", "kind": "chase", "from": { "event": "liftoff", "dt": 5 }, "back": 45.4, "side": -12.3, "up": -3, "lead": 0, "hdgSmooth": 9999, "fov": 36, "frame": [0, 0] },
   { "name": "end-card", "kind": "hold", "from": 60 }
  ],
  "tests": {

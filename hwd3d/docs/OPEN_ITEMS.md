@@ -19,7 +19,7 @@ How to use it:
 | Area | Being worked on | Left out | Done | All |
 |---|---|---|---|---|
 | Decisions (Q) | 49 | 3 | 11 | 63 |
-| Traffic (T) | 1 | 122 | 75 | 198 |
+| Traffic (T) | 0 | 122 | 76 | 198 |
 | Web page (W) | 4 | 12 | 30 | 46 |
 | Aircraft (A) | 10 | 371 | 215 | 596 |
 | Picture and light (R) | 3 | 76 | 52 | 131 |
@@ -28,20 +28,20 @@ How to use it:
 | Relay and data (D) | 1 | 19 | 8 | 28 |
 | Privacy (P) | 0 | 6 | 20 | 26 |
 | Shared parts (S) | 1 | 64 | 71 | 136 |
-| Films (V) | 8 | 28 | 32 | 68 |
+| Films (V) | 7 | 28 | 33 | 68 |
 | Process and documents (X) | 8 | 33 | 44 | 85 |
-| All | 95 | 774 | 676 | 1545 |
+| All | 93 | 774 | 678 | 1545 |
 <!-- counts:end -->
 
-## Where everything stands (2026-12-26, 04:50 UTC)
+## Where everything stands (2026-12-26, 05:50 UTC)
 
-The weekly limit was reset at 11:00 UTC. Two jobs run at the same time on the main machine, each on its own files; the hourly check is on and picks the work up again.
+The weekly limit was reset at 11:00 UTC. One job runs on the main machine; the hourly check is on and picks the work up again.
 
 **Where to pick up after a cut-off** (scripts of the runs on the main machine: scratchpad wf/*.js; each can be resumed by its run id)
 
 1. Done and on the branch: all nine aircraft types; the traffic engine with its last test on the finished airport (T-197); the repairs of the airport, the light, the app, the stand-ins and the film tools, each checked by somebody else; the parked planes (OD20); the shade on grey days (R-092).
 2. **Running: the picture round** (R-098): run wf_d05f9ad3-90e (`pictures.js`): full-size stills of the app and of the landing film, one round of repairs of what is plainly wrong, a confirmation.
-3. **Running: the take-off film from the lit side** (OD21, V-068): run wf_90ac5881-aba (`shots.js`), stills only.
+3. Done: the cameras of the take-off film on the lit side (OD21, V-068); the shorter wait on the taxi lanes (T-196). Asked: whether the soft fringe of the motion blur (F5 of `docs/KNOWN_FLAWS.md`, R-076) may be cured before the films are rendered.
 4. Then, in this order: the page once more (W-038), both films (V-067, commands in `docs/phase3_video.md` 26, about 13 hours of rendering), the last pass through this list (X-008).
 
 **Finished**
@@ -260,7 +260,6 @@ The seven numbers of a gate stand for the test windows heli / pat / night / week
 | T-193 | The frame rate still decides a few cases, 10 against 30 frames a second: a single at its run-up place stands up to 63 degrees apart and then takes another way to its line-up (weekend), one more in pat (at most 26 degrees); helicopters in the air that speed up at the end of a hole lie up to 24 m apart for some seconds. | repair and second look of traffic round 9, 2026-12-25; docs/phase2_run.md 20.4 | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md A24. |
 | T-194 | The main wheels slide sideways in turns on the ground: the nose lags behind the way as if the aircraft turned about a point behind its main wheels (3.1 m on the longest type, 0.9 m on a C172). The strict gate counts only 25 degrees and more. | independent look at the two last types in the running app, 2026-12-25 (run wf_5c905231-794), finding 4; js/live/traffic.js, js/live/motion.js; T-191 | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md A2. |
 | T-195 | The shift of a body onto the pavement is dropped as soon as its last report is passed: the body steps back by up to 1 m and may turn on the spot. The same shift adds two wag counts on one long aircraft. | report of the engine job on the measured airport, 2026-12-25 (run wf_d1957b62-153); js/live/ground.js edgeAhead() | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md A45. |
-| T-196 | **Major.** Planes stand on or across the yellow taxi lanes between the parking places, plain in the Tower view and on the Green Ramp. 19 stands in the seven test hours: the aircraft is left where its last report was. In 8 of them a tie-down lies 9 to 10 m away; the pilot probably pushed the aircraft back by hand after switching off. | independent check of the engine on the measured airport, 2026-12-25 (run wf_d1957b62-153, finding 2); second airport review, finding 1 | main session | being worked on | to confirm: the aircraft is pushed back onto a free tie-down 10 minutes after its last report (Traffic.handBack), since 2026-12-26 also when it counted as parked there already but was drawn on the lane beside it (one on the Green Ramp in the hour of the page; no gate changes). Six silent aircraft stay on the line of a lane or taxiway: the nearest place of any kind is 28 m or more away, so nothing says where they went. Left: look at the Green Ramp from above and at the Tower view once more with the parked planes in. |
 | T-198 | Six silent aircraft in the seven test hours stand on the line of a taxi lane or taxiway to the end of the hour, because no parking place is near. | light job and shade job, 2026-12-26 (runs wf_7f060e00-a8c, wf_4fb0cdeb-7db) | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md A61. |
 
 ## Web page (W)
@@ -961,7 +960,6 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | V-046 | Speed of the PC-12 at touchdown is a little high. 81 kt against 80.7 in the engine trace. | wf_5435dd26-eb5 watch:P checked | main session | left out | 81 against 80.7 kt. The recorded reports lead to it, and the reviewer calls it plausible. |
 | V-066 | Try Hongqiao's filter for single bright dots with the next film: it spreads the light instead of dropping it (sha3d js/film/post.js GLINT_FS). | work:tell, 2026-12-23 | Hayward later round | left out | No flaw any more, looked at again on 2026-12-25: A wish. Our own filter was compared on three pictures and changed nothing it should not (docs/phase3_video.md 25.1). |
 | V-067 | **Major.** Render both films again, the SF50 take-off and the PC-12 landing. Your order of 2026-12-23. Not before all nine aircraft types are finished and in the app, both business jets included, the critical repairs are in, and the airport details (phase 4) are finished. | relayed message of the owner, 2026-12-23 19:25 UTC; docs/PLAN.md OD12 | main session | being worked on | queued: the last version of the page (W-038); both films at 2560 x 1440 from the same state. The tools are ready (docs/phase3_video.md 26): pieces of 300 pictures, each encoded, compared and its single pictures deleted, then one join. About 7 h for the take-off and 6 h for the landing at a machine load of 4. Before it: V-068 (lit side), the opening shot a-establish (a parked Phenom 300 stands in front of the jet), build_jobs.mjs without --jobs-only, no other heavy job. |
-| V-068 | **Major.** Take-off film: film the jet from its lit side, so that it is no dark shape against the light. The sun stands low and nearly behind the take-off direction, so a camera ahead of the jet sees its shaded side: the lift-off shot e-liftoff-edge has to look from behind or from the sun's side. | owner, 2026-12-26; docs/PLAN.md OD21; Q-035 | main session | being worked on | running: run wf_90ac5881-aba: new cameras for the shots that show the shaded side, on stills; then an independent look; then the one render with V-067. The opening shot, where a parked Phenom 300 hides part of the jet, is cured in the same job. |
 
 ## Process and documents (X)
 
@@ -1616,6 +1614,7 @@ These items are finished. They stay here so that anybody can see that they were 
 | R-092 | On a grey day an aircraft floats: the ground under it gets no less sky light, only the sun's shadow. | docs/shared_parts/TAKE.md; work:judge and check:judge, 2026-12-23 | On grey days and at night the ground, its paint and the pavement lose the sky light that aircraft, vehicles and buildings take away; it pales with height, so nothing is dark under an aircraft that flies high; compared with the real shapes (docs/phase3_models.md 16.15). Independent check and its last round, 2026-12-26 (run wf_4fb0cdeb-7db). No change on sunny days. |
 | F-119 | Add parked planes where the aerial photograph of 2024 shows them, clearly marked as inferred. Real aircraft go first; no identity, no list, no count; the same planes and paint in every session. | docs/PLAN.md OD20; Q-063 | 107 of the 128 aircraft on the photograph of 2024 stand on their places; the 21 others are named in docs/phase4_airport.md with the reason. Card, first tab, Ground tab, About and the end cards of the films say that they are inferred. Two readings of the photograph, independent check of 40 planes and two hours, last round 2026-12-26 (run wf_f0745388-9dd). |
 | A-124 | Generic stand-in propeller planes still have no propellers. Told to the owner ("the small planes don't have propellers yet") and part of the task text of the common types ("add propellers to stand-ins"). | main session transcript, line 2723, 2631 | Propellers that stand still when parked and blur when running; the port windows and port wings of the stand-ins, built back to front, are turned the right way (1,854 of 86,916 triangles of 17 types before, 0 now). Independent check and last round, 2026-12-26 (run wf_7f060e00-a8c); wings looked at in the app. |
+| V-068 | **Major.** Take-off film: film the jet from its lit side, so that it is no dark shape against the light. The sun stands low and nearly behind the take-off direction, so a camera ahead of the jet sees its shaded side: the lift-off shot e-liftoff-edge has to look from behind or from the sun's side. | owner, 2026-12-26; docs/PLAN.md OD21; Q-035 | All shots but one have new cameras, and in every shot the camera looks away from the sun; the lift-off is filmed from a car behind and to the left of the jet, which is about twice as large in the picture (docs/phase3_video.md 26.2). An independent look at full-size stills of all seven shots found nothing against it. All gates of the plan pass. It is rendered with V-067. The dark lower half of the jet is its paint. |
 
 ### Done: traffic
 
@@ -1696,3 +1695,4 @@ These items are finished. They stay here so that anybody can see that they were 
 | T-186 | A landing roll that dips and then gains more than 1 m/s is labelled 'Take-off roll' for some seconds. It shows as soon as the measured ground is switched on. | design of the airport phase, 2026-12-25 (docs/phase4_design.md); js/live/traffic.js, the test _ldV + 1.0 | Cured at its cause, 2026-12-25 (docs/phase2_run.md 21.1, 21.6): the reports decide before the plan; label_takeoff_slow 0 in all seven hours on both sites. The gate counts until the aircraft stands or leaves the runway. |
 | T-077 | "Take-off roll" is shown at taxi speed. Gate label_takeoff_slow reads 0 / 0 / 1 / 3 / 1 / 0 / 0 (limit 0). A single in a rolling start, reported at 14 to 15 kt without speeding up, reads "Take-off roll" 0.6 s too soon. | tools/traffic/replay_engine.mjs gate label_takeoff_slow; out/r8/ev/a14; docs/phase2_run.md 18.3; docs/phase2_run.md 17.7 "Rises"; wf_926ac2fc-ef3 fix:r7-3 rises; docs/phase2_run.md 17.7, 18.3 | The last case is cured with T-186, 2026-12-25; label_takeoff_slow and label_takeoff_rollout_frames 0 in all seven hours. |
 | T-197 | The seven strict hours have to run once more on the final airport data: the repairs of buildings, pavement and signs change what the engine reads (docs/phase2_run.md 21.3 holds for the state before them). | last repair of the engine on the measured airport, 2026-12-25 (run wf_d1957b62-153) | Run on the final airport, 2026-12-26: 14 / 12 / 6 / 13 / 20 / 3 / 8 failed gates; six windows as before, one accepted count more in the weekday window (docs/phase2_run.md 21.7). |
+| T-196 | **Major.** Planes stand on or across the yellow taxi lanes between the parking places, plain in the Tower view and on the Green Ramp. 19 stands in the seven test hours: the aircraft is left where its last report was. In 8 of them a tie-down lies 9 to 10 m away; the pilot probably pushed the aircraft back by hand after switching off. | independent check of the engine on the measured airport, 2026-12-25 (run wf_d1957b62-153, finding 2); second airport review, finding 1 | Pushed back onto a free tie-down 5 minutes after the last report (Traffic.handBack), also when it counted as parked there already. The seven windows give the same number for all 127 gates as with the first, longer wait; docs/phase2_run.md 21.7. Looked at in the Tower and the Green Ramp view. Left as recorded: an aircraft that has just stopped on a lane stands there until then, in the frozen instant too, and six silent ones stay on a line where no place is near. |

@@ -1057,7 +1057,7 @@ function r10Frame(tr, D, td, t, lab) {
   let P = R10.get(tr.key); if (!P || td - P.t > 250 || !(D.alpha > 0.5)) R10.set(tr.key, P = { S: null, g: null }); P.t = td;
   const S0 = P.S || P.g === false, [S, n] = rollout(P.S, P.g, !!D.ground, D.gs, tr.phase, onRwy(D.x, D.z)); if (S0 && !S && D.ground) { PL.rollouts_checked++; if (n) { PL.label_takeoff_rollout_frames += n; r10Log('label_takeoff_rollout', t, lab, n); } } P.S = S; P.g = !!D.ground;
 }
-//   pushed_back_faults              a silent fixed-wing aircraft that is moved from where its signal ended (js/live/traffic.js handBack), one count for each kind of fault: 'early' (less than 10 minutes after its last report), 'label'
+//   pushed_back_faults              a silent fixed-wing aircraft that is moved from where its signal ended (js/live/traffic.js handBack), one count for each kind of fault: 'early' (less than 5 minutes after its last report), 'label'
 //                                   (does not read 'Being repositioned'), 'fast' (more than 0.6 m/s), 'side' (over 1 s of straight movement more than a tenth of it across its own axis), 'wheel' (off the pavement), 'body' (into another
 //                                   aircraft), 'place' (does not end on a free tie-down, in its direction)
 //   silent_on_lane                  INFO: fixed-wing aircraft that stand on the line of a taxi lane or taxiway (their antenna within 3 m) more than 12 minutes after their last report, and the seconds of it
@@ -1069,7 +1069,7 @@ function pushFaults(q) { const [a, b] = [q[0], q[q.length - 1]], dt = (b[0] - a[
 function pushFrame(tr, D, td, t, lab) {
   let P = PB.get(tr.key); if (!tr.stale || !D.ground || !(D.alpha > 0.9) || !tr.dims || tr.dims.cls === 'heli' || !tr.last) { PB.delete(tr.key); return; } if (!P || td - P.t > 250) PB.set(tr.key, P = { t: td, q: [], bad: new Set(), on: false, s: 0 });
   const h = D.hdg, mv = P.q.length && (Math.hypot(D.x - P.q[P.q.length - 1][1], D.z - P.q[P.q.length - 1][2]) > 1e-4 || Math.abs(wrapD(h - P.q[P.q.length - 1][3])) > 1e-3), F = (k) => { if (!P.bad.has(k)) { P.bad.add(k); PL.pushed_back_faults++; r10Log('pushed_back', t, lab, k); } }; P.t = td; P.q.push([td, D.x, D.z, h]); while (td - P.q[0][0] > 1000) P.q.shift();
-  if (mv && td - tr.last.t > 90000) { if (!P.on) { P.on = true; PL.pushed_back++; r10Log('push', t, lab, Math.round((td - tr.last.t) / 1000)); if (td - tr.last.t < 600000) F('early'); }
+  if (mv && td - tr.last.t > 90000) { if (!P.on) { P.on = true; PL.pushed_back++; r10Log('push', t, lab, Math.round((td - tr.last.t) / 1000)); if (td - tr.last.t < 300000) F('early'); }
     if (!/^Being repositioned/.test(phaseLabel(tr, td)) && !(tr.park && tr.park.spotId)) F('label'); for (const k of pushFaults(P.q)) F(k); P.end = td;
     const B = bodyOf(tr.dims, D.x, D.z, h); if (!samples(tr.dims, D.x, D.z, h).gear.every(g => PAV(g[0], g[1]))) F('wheel');
     for (const o of traffic.tracks.values()) if (o !== tr && o.dims && o.disp.valid && o.disp.ground && o.disp.alpha > 0.5 && !o.hidden && Math.hypot(o.disp.x - D.x, o.disp.z - D.z) < 40 && overlaps(B, bodyOf(o.dims, o.disp.x, o.disp.z, o.disp.hdg), 0)) F('body'); }
