@@ -33,18 +33,16 @@ How to use it:
 | All | 143 | 768 | 628 | 1539 |
 <!-- counts:end -->
 
-## Where everything stands (2026-12-26, 00:20 UTC)
+## Where everything stands (2026-12-26, 03:30 UTC)
 
 The weekly limit was reset at 11:00 UTC. Five jobs run at the same time on the main machine, each on its own files (the traffic engine, the flaws worth fixing now, the airport, the parked planes, the ground under aircraft); the hourly check is on and picks the work up again.
 
-**Where to pick up after a cut-off**
+**Where to pick up after a cut-off** (scripts of the runs on the main machine: scratchpad wf/*.js; each can be resumed by its run id)
 
-1. Done: both jets, up to the last independent look in the running app ("at the bar", run wf_5c905231-794, 2026-12-25). **All nine aircraft types are finished.**
-2. **Traffic rounds 9 and 10** are in the engine (`docs/phase2_run.md` sections 20 and 21). Left: the independent check of the engine on the measured airport (run wf_d1957b62-153) and what it finds.
-3. **The airport details**: built and **switched on in the app on 2026-12-25** (`out/phase4/work_ramp/switch.sh --back` takes it back on the main machine; design `docs/phase4_design.md`). Both independent reviews are in (run wf_010d6754-e93, stopped after them so that the findings could be sorted; in full in `out/phase4/reviews.json`). What is plainly wrong is being repaired in run wf_8e214519-83c (jobs ground and buildings, then a check and its repairs); the rest is in `docs/KNOWN_FLAWS.md` section D.
-4. **Flaws worth fixing now** (OD19): every open row was judged on 2026-12-25; what is left for later stands in `docs/KNOWN_FLAWS.md`, its rows here are "left out". The repairs run in wf_7f060e00-a8c (light, stand-ins, app, film; then an independent look and its repairs).
-5. **Parked planes** where the aerial photograph shows them, marked as inferred (OD20, F-119): run wf_f0745388-9dd.
-6. Then the order under "Left".
+1. Done: all nine aircraft types; traffic rounds 9 and 10 with their checks; the repairs of the airport, the light, the app, the stand-ins and the film tools; the parked planes (OD20). All of it is on the branch.
+2. **Running: independent checks and their last repairs.** Airport: run wf_8e214519-83c (`airport_fix.js`). Light, app, stand-ins, film tools: run wf_7f060e00-a8c (`now.js`). Parked planes: run wf_f0745388-9dd (`parked.js`). Shade under aircraft on grey days: run wf_4fb0cdeb-7db (`floor.js`).
+3. **Running: the take-off film from the lit side** (OD21, V-068): run wf_90ac5881-aba (`shots.js`), stills only.
+4. Then, in this order: the seven strict traffic hours on the final airport (T-197) and `clear_parked.mjs` for the packs; the picture round (R-098); the page once more (W-038); both films (V-067).
 
 **Finished**
 
@@ -1005,7 +1003,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | V-046 | Speed of the PC-12 at touchdown is a little high. 81 kt against 80.7 in the engine trace. | wf_5435dd26-eb5 watch:P checked | main session | left out | 81 against 80.7 kt. The recorded reports lead to it, and the reviewer calls it plausible. |
 | V-066 | Try Hongqiao's filter for single bright dots with the next film: it spreads the light instead of dropping it (sha3d js/film/post.js GLINT_FS). | work:tell, 2026-12-23 | Hayward later round | left out | No flaw any more, looked at again on 2026-12-25: A wish. Our own filter was compared on three pictures and changed nothing it should not (docs/phase3_video.md 25.1). |
 | V-067 | **Major.** Render both films again, the SF50 take-off and the PC-12 landing. Your order of 2026-12-23. Not before all nine aircraft types are finished and in the app, both business jets included, the critical repairs are in, and the airport details (phase 4) are finished. | relayed message of the owner, 2026-12-23 19:25 UTC; docs/PLAN.md OD12 | main session | being worked on | queued: the last version of the page (W-038); both films at 2560 x 1440 from the same state. The tools are ready (docs/phase3_video.md 26): pieces of 300 pictures, each encoded, compared and its single pictures deleted, then one join. About 7 h for the take-off and 6 h for the landing at a machine load of 4. Before it: V-068 (lit side), the opening shot a-establish (a parked Phenom 300 stands in front of the jet), build_jobs.mjs without --jobs-only, no other heavy job. |
-| V-068 | **Major.** Take-off film: film the jet from its lit side, so that it is no dark shape against the light. The sun stands low and nearly behind the take-off direction, so a camera ahead of the jet sees its shaded side: the lift-off shot e-liftoff-edge has to look from behind or from the sun's side. | owner, 2026-12-26; docs/PLAN.md OD21; Q-035 | main session | being worked on | queued: after the film job of run wf_7f060e00-a8c. Work out for every shot the angle between view and sun, change tools/video/jobs/S.template.json, look at stills of all shots at full size, then the one render (V-067). |
+| V-068 | **Major.** Take-off film: film the jet from its lit side, so that it is no dark shape against the light. The sun stands low and nearly behind the take-off direction, so a camera ahead of the jet sees its shaded side: the lift-off shot e-liftoff-edge has to look from behind or from the sun's side. | owner, 2026-12-26; docs/PLAN.md OD21; Q-035 | main session | being worked on | running: run wf_90ac5881-aba: new cameras for the shots that show the shaded side, on stills; then an independent look; then the one render with V-067. The opening shot, where a parked Phenom 300 hides part of the jet, is cured in the same job. |
 
 ## Process and documents (X)
 
