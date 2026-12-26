@@ -28,6 +28,7 @@ import { identity, isVehicle } from './lookup.js';
 // (round 8, item 3: the dims record with the detailed model's own gear, length and span where a type has a model, so that what the engine and js/live/ground.js keep clear is the body that is drawn)
 import { MODELS, modelDims, fleetEntry } from '../aircraft/models.js';
 import { pavedWith, bodyOf, overlaps, samples } from './ground.js';
+import { PARK_RULES } from './parking.js';
 import { drawnGrass } from './paving.js';
 import { polyOf, polyAt, polyAtSmooth, filletPath, drivePath, dubinsCSC, straightenJogs, shortcutS, smoothPath, evenStart, profilePath, profAt, geoHermite, hermiteMaxCurv, turnFlight, climbTurn, straightHermite, smoothHeights } from './motion.js';
 
@@ -236,6 +237,10 @@ const EVEN_M = 7, EVEN_CORNER_M = 14, ARR_S = 600;   // (round 7 iteration 2, Q7
 // (round 7 iteration 2, Q1) a body turned at rest - pushed or pulled round by its nose wheel, by hand or tug: deg/s, deg/s2, s it then stands before it moves off; the
 // smallest turn that is planned so; a resting target closer than STAY_M that is not ahead of the nose (STAY_DEG) is no reason to turn round [inf: all]
 const TUG_W = 5, TUG_ACC = 3, TUG_LEAD = 7, TUG_MIN = 12, STAY_M = 8, STAY_DEG = 50;
+// (round 10, second look) an aircraft whose signal ended on a taxi lane is pushed back onto a tie-down beside it (Traffic.handBack). s after its last report: every recorded aircraft that was silent on such a lane
+// for less than 10 minutes had only paused there; m: this near to the line of the lane; m, deg: the place this near, and its direction this close to the way back [obs: all three from the recorded silences];
+// m/s, m/s2, s, m: the pace of a push, how it starts and stops, the rest between the turn and the push, the radius of the turn [inf]
+const HAND_WAIT_S = 600, HAND_LANE_M = 3, HAND_M = 13, HAND_DEG = 40, HAND_V = 0.45, HAND_ACC = 0.2, HAND_PAUSE_S = 4, HAND_R = 2;
 const GF_ZIG = 30, GF_STEP = 0.4, GF_LEN = 15, GF_SCAT = 12, GF_Q = 0.2, GF_SLOW_V = 3.1, GF_SLOW_Z = 25, GF_SLOW_S = 1.2, GF_SLOW_Q = 0.02;   // (round 7 iteration 2, groundFit) deg; -; m; m; m2/s3; m/s; deg; m; m2/s3 [inf]
 const FWD_DEG = 60, FWD_M = 40, FWD_V = 1.5, FWD_CH = 200, FAST_RT = 6.7, APRON_V = 7.7, TD_CLEAR = 3;   // (round 7 iteration 3, Q1: routeFwd, crossApron) deg, m, m/s, m; m/s; m/s (15 kt): the most on an apron or a taxi lane where the time allows; m beside a tie-down [inf]
 const LK_D = 2.5, LK_DM = 4.2, LK_OWN = 2, LK_DH = 12, LK_NEED = 6;   // (round 7 iteration 3, Q2: lineLock) m, m, m, deg, deg [inf]
@@ -680,6 +685,16 @@ class Track {
   get last() { return this.fx[this.fx.length - 1]; }
 }
 
+// time of a way of length d that speeds up to v at a, and slows down so at its end; the way done after t, and the speed then
+const trapT = (d, v, a) => d < v * v / a ? 2 * Math.sqrt(d / a) : d / v + v / a;
+const trapS = (d, v, a, t) => { const T = trapT(d, v, a), vm = Math.min(v, a * T / 2), tr = vm / a; if (t <= 0) return [0, 0]; if (t >= T) return [d, 0]; return t < tr ? [a * t * t / 2, a * t] : t > T - tr ? [d - a * (T - t) ** 2 / 2, a * (T - t)] : [vm * tr / 2 + vm * (t - tr), vm]; };
+// the pose of a push (Traffic.handPlan) t s after its start: { x, z, h, v (backwards), w (rad/s), pv (speed of the point between the main wheels in the turn) }
+function handAt(P, t) {
+  const U = P.turn, A = P.arc; if (t < U.T) { const [a, w] = trapS(U.a / D2R, TUG_W, TUG_ACC, t), h = U.h + U.sg * a * D2R; return { x: U.x - Math.cos(h) * U.r, z: U.z - Math.sin(h) * U.r, h, v: 0, w: U.sg * w * D2R, pv: w * D2R * Math.abs(U.r) }; }
+  const [d, v] = trapS(A.len, HAND_V, HAND_ACC, t - U.T), s = A.len - d, h = A.h + A.k * s, S = Math.abs(A.k) < 1e-6;
+  return { x: A.x + (S ? Math.sin(A.h) * s : (Math.cos(A.h) - Math.cos(h)) / A.k), z: A.z - (S ? Math.cos(A.h) * s : (Math.sin(h) - Math.sin(A.h)) / A.k), h, v, w: -A.k * v, pv: 0 };
+}
+
 export class Traffic {
   constructor({ airport = null, taxigraph = null, site = null, parking = null, persist = true, delay = DELAY_MS } = {}) {
     this.airport = airport; this.site = site; this.parking = parking; this.persist = persist;
@@ -740,8 +755,8 @@ export class Traffic {
         anc = this.anchorAt(tr, recvNow, tf);
         if (tr.stale) {
           const P = tr.stalePose || tr.restPose; const gap = recvNow - tr.lastRecv;
-          const same = P && a.ground && (a.gs ?? 0) < 3 && Math.hypot(x - P.x, z - P.z) < REACQ_PARK_M;
-          tr.stale = false; tr.stalePose = null; tr.staleAir = false;
+          const same = P && a.ground && (a.gs ?? 0) < 3 && Math.hypot(x - P.x, z - P.z) < (tr.handed ? 5 : REACQ_PARK_M);   // (handed: pushed back onto a place by handBack, which was a guess; heard 5 m off it, it is not there [inf])
+          tr.stale = false; tr.stalePose = null; tr.staleAir = false; if (tr.hand && tr.ctl) { tr.ctl.v = 0; this.parking.release(tr.key); } tr.hand = null; tr.handT = null; tr.handed = false;
           if (!same) { if (!anc) tr.reacquire = true; this.releasePark(tr, tf, 'moved while silent'); }
           else if (tr.park && tr.park.inside) { tr.park.inside = false; tr.hidden = false; this.event({ t: tf, kind: 'hangar_out', type: 'hangar_out', key: tr.key, rwy: null, spot: tr.park.spotId || null, src: 'inf', rule: 'heard again at its hangar', cls: tr.dims && tr.dims.cls, tower: towerStatus(tf) }); }
           if (gap > 600000 && !anc) tr.reacquire = true;
@@ -1296,6 +1311,7 @@ export class Traffic {
         else if (lf.ground && shownLast > 15000 && age > MOVING_LOST_MS + LATENCY_ALLOW_MS) this.groundLost(tr, now, lf);
       } else if (tr.stale && now - tr.lastRecv > (tr.park ? PARK_KEEP_MS : LOST_KEEP_MS)) this.gone(tr, 'expired');
       else if (tr.stale && tr.staleOverrun && !tr.fadeOut) { this.counters.staleOverrun = (this.counters.staleOverrun || 0) + 1; this.gone(tr, 'a heard aircraft drove through its last position'); }
+      else if (tr.stale && !tr.fadeOut) this.handBack(tr, tDisp);
       // airborne and dead-reckoned for longer than AIR_HIDE_S (live: reports stopped): fade out instead of flying on - or
       // hovering - on invented positions; drawn again (a fresh body, faded in) once a new report puts the display between fixes
       if (!lf.ground && !tr.vehicle) { const hide = shownLast > AIR_HIDE_S * 1000; if (hide && !tr.airHidden) { tr.airHidden = true; this.counters.airHidden = (this.counters.airHidden || 0) + 1; } else if (!hide && tr.airHidden) { tr.airHidden = false; tr.reacquire = true; } }
@@ -1425,6 +1441,57 @@ export class Traffic {
     else this.counters.groundLostKept = (this.counters.groundLostKept || 0) + 1;
     this.saveParkedSoon();
   }
+  // (round 10, second look) an aircraft whose signal ended on a taxi lane between tie-downs was drawn there, across the painted lines, until the end of the hour. It did not stay there: in all recorded hours 44 silences
+  // of more than 2.5 minutes begin on such a lane, and not one of the aircraft was heard again at the same place. The three silent for less than 10 minutes had taxied on; of the other 41, 20 stood on a tie-down within
+  // 15 m of it when heard again [obs]. The pilot stops in front of the place, switches off, and the aircraft is pushed back onto it. So after HAND_WAIT_S without a report it is turned slowly and pushed back,
+  // tail first all the way, on a curve of one radius that ends on the place in its direction. Which place: the free one that fits and takes the least time; that is the right one in 12 of the 20 recorded cases, the
+  // nearest one in 3 [obs]. Movement and place are inferred and marked so. Where no place fits, or the way is not clear, it stays where it was heard. Heard again, it drives on from where it is drawn (anchorAt)
+  handBack(tr, t) {
+    const c = tr.ctl, T = tr.dims; if (tr.hand || t < (tr.handT ?? tr.last.t + HAND_WAIT_S * 1000)) return;
+    tr.handT = Infinity;
+    if (!T || T.cls === 'heli' || T.cls === 'jet' || tr.vehicle || tr.staleAir || tr.hidden || !tr.stalePose || (tr.park && (tr.park.inside || tr.park.spotId)) || !this.parking || !this.net.ok) return;
+    if (!c || !c.ground || Math.abs(c.v) > 0.05 || !(tr.disp.alpha > 0.99)) { tr.handT = t + 5000; return; }
+    const f = hvR(c.psi), a = T.xMain - T.ant, x = c.x + f[0] * a, z = c.z + f[1] * a;   // (its antenna)
+    let lane = false; for (const k of this.net.cand(x, z)) { const e = this.net.E[k]; if (/^taxi(lane|way)$/.test((this.net.ways[e.w] || {}).kind) && this.net.proj(e, x, z).d <= HAND_LANE_M) { lane = true; break; } } if (!lane) return;
+    const P = this.handPlan(tr, t); if (!P) return; if (P.busy) { tr.handT = t + P.busy * 1000; return; }
+    tr.hand = P; this.parking.occupy(tr.key, P.spot); this.counters.handBack = (this.counters.handBack || 0) + 1;
+  }
+  // -> { spot, t0, dur, turn: { x, z: the point it turns about, abeam the main wheels, r, h, sg, a, T }, arc: { x, z, h: the place, k: curvature, len }, end } | { busy: s to wait } where another aircraft is in the way or comes by | null
+  handPlan(tr, t) {
+    const c = tr.ctl, T = tr.dims, r = Math.max((T.track || 2.4) / 2, HAND_R), L = [];
+    for (const s of this.parking.near(c.x, c.z, HAND_M + 3)) {
+      if (s.kind !== 'tiedown' || s.hdg == null || s.ref !== 'tee_junction' || this.parking.occupancy().has(s.id) || (s.cap != null && T.span > s.cap + PARK_RULES.SPAN_TOL)) continue;
+      const p = this.parking.parkPose(s, T, { x: c.x, z: c.z, hdg: null }), hE = p.hdg * D2R, D = Math.hypot(c.x - p.x, c.z - p.z); if (D > HAND_M || D < 1) continue;
+      // the smallest turn, the tail going back in it, after which a curve of one radius, driven backwards, ends at p in the direction hE: its direction is then as far off the chord as hE, on the other side
+      for (const sg of [1, -1]) {
+        const wx = c.x - Math.cos(c.psi) * r * sg, wz = c.z - Math.sin(c.psi) * r * sg, at = (a) => { const h = c.psi + sg * a; return [wx + Math.cos(h) * r * sg, wz + Math.sin(h) * r * sg, h]; };
+        const err = (a) => { const q = at(a); return wrapPi(q[2] - 2 * bearR(q[0] - p.x, q[1] - p.z) + hE) * sg; }; let a = null, e0 = err(0);
+        if (Math.abs(e0) < D2R) a = 0; else for (let u = 2 * D2R; u <= Math.PI && a == null; u += 2 * D2R) { const e1 = err(u); if (e0 < 0 && e1 >= 0 && e1 - e0 < 0.5) { let lo = u - 2 * D2R, hi = u; for (let k = 0; k < 20; k++) { const m = (lo + hi) / 2; if (err(m) < 0) lo = m; else hi = m; } a = hi; } e0 = e1; }
+        if (a == null) continue; const q = at(a), D1 = Math.hypot(q[0] - p.x, q[1] - p.z), off = wrapPi(bearR(q[0] - p.x, q[1] - p.z) - hE); if (Math.abs(off) > HAND_DEG * D2R || D1 < 1) continue;
+        const len = Math.abs(off) < 1e-3 ? D1 : D1 * off / Math.sin(off), Tt = a > 0 ? trapT(a / D2R, TUG_W, TUG_ACC) + HAND_PAUSE_S : 0;
+        L.push({ spot: s, t0: t, dur: Tt + trapT(len, HAND_V, HAND_ACC), turn: { x: wx, z: wz, r: -r * sg, h: c.psi, sg, a, T: Tt }, arc: { x: p.x, z: p.z, h: hE, k: 2 * off / len, len }, end: { x: p.x, z: p.z, hdg: p.hdg } });
+      } }
+    if (!L.length) return null; L.sort((a, b) => a.dur - b.dur);
+    const obs = []; for (const q of this.tracks.values()) if (q !== tr && q.dims && !q.vehicle && q.disp.valid && q.disp.ground && !q.hidden && !q.staleAir && !(q.park && q.park.inside) && q.disp.alpha > 0.01 && Math.hypot(q.disp.x - c.x, q.disp.z - c.z) < 60) obs.push(bodyOf(q.dims, q.disp.x, q.disp.z, q.disp.hdg));
+    // (nobody comes by in that time, by the reports already received: no way between two of them within 35 m)
+    for (const q of this.tracks.values()) { if (q === tr || q.stale || !q.disp.ground || !q.dims) continue; const F = q.fx; for (let i = 0; i + 1 < F.length; i++) { const a = F[i], b = F[i + 1]; if (b.t < t || a.t > t + (L[0].dur + 20) * 1000 || !a.ground || !b.ground) continue; const dx = b.px - a.px, dz = b.pz - a.pz, l2 = dx * dx + dz * dz; if (l2 < 9 && (b.gsm || 0) < 1) continue; const u = clamp(((c.x - a.px) * dx + (c.z - a.pz) * dz) / (l2 || 1), 0, 1); if (Math.hypot(a.px + dx * u - c.x, a.pz + dz * u - c.z) < 35) return { busy: 10 }; } }
+    const ok = (q, m) => { const B = bodyOf(T, q.x, q.z, toDeg(q.h)), S = B.S = samples(T, q.x, q.z, toDeg(q.h)); return S.gear.every(p => this.paved(p[0], p[1])) && !(this.site && S.outline.concat(S.fus).some(p => this.site.building(p[0], p[1]))) && !obs.some(o => overlaps(B, o, m)); };
+    for (const P of L) { let good = ok(handAt(P, P.dur), 1.0); for (let k = 1; k <= 40 && good; k++) good = ok(handAt(P, P.dur * k / 40), 0.3); if (good) return P; }
+    return obs.length ? { busy: 60 } : null;
+  }
+  // the pose of a pushed aircraft as the target of the display time t, and its end: parked on the place
+  handPose(tr, t, o) {
+    const P = tr.hand, q = handAt(P, (t - P.t0) / 1000), end = t >= P.t0 + P.dur * 1000, why = 'signal ended on the taxi lane; pushed back onto a free tie-down beside it [inf]'; tr.physOff = null;
+    if (end) { Object.assign(q, { x: P.end.x, z: P.end.z, h: P.end.hdg * D2R, v: 0, w: 0, pv: 0 }); }
+    tr.stalePose = { x: q.x, z: q.z, hdg: toDeg(q.h), rule: why, src: 'inf' };
+    Object.assign(o, { x: q.x, z: q.z, y: this.groundY(q.x, q.z), vx: 0, vz: 0, vy: 0, gs: Math.max(q.v, q.pv), hd: q.h, stop: end, rest: end ? tr.stalePose : null, mode: 'hand' });
+    const c = tr.ctl; if (!c) { tr.hand = null; return; } const f = hvR(q.h);
+    Object.assign(c, { x: q.x, z: q.z, y: o.y, psi: wrapPi(q.h), v: -q.v, vx: -f[0] * q.v, vz: -f[1] * q.v, vy: 0, w: q.w, pv: q.pv, trail: { x: [q.x], z: [q.z], s: [0] }, s: 0, hw: 0, po: [0, 0], lock: end ? { x: q.x, z: q.z, psi: wrapPi(q.h), t, chk: true } : null, push: false, behind: false, pivotObs: false });
+    if (!end) return; tr.hand = null; tr.handed = true; tr.phys = null; tr._stT = null; tr._stH = c.psi;   // (it stands: no label of a turn after it)
+    if (tr.park) Object.assign(tr.park, { spotId: P.spot.id, kind: P.spot.kind, zone: P.spot.zone, src: 'inf', pose: { ...P.end }, headed: true, hdgSrc: 'the direction of the place', t0: t });
+    else this.parkAt(tr, { ...P.end, spot: P.spot }, t, why);
+    this.saveParkedSoon();
+  }
   parkAt(tr, P, t, why) {
     let spot = P.spot || null;
     if (!spot && this.parking && tr.dims) { const m = this.parking.match({ x: P.x, z: P.z, hdg: P.hdg, ant: [P.x, P.z] }, tr.dims, { heli: tr.dims.cls === 'heli', key: tr.key }); if (m && m.ok) spot = m.spot; }
@@ -1433,7 +1500,7 @@ export class Traffic {
     this.counters.parked++;
     this.event({ t, kind: 'park', type: 'park', key: tr.key, rwy: null, spot: tr.park.spotId, src: 'inf', rule: why, cls: tr.dims && tr.dims.cls, tower: towerStatus(t) });
   }
-  remove(tr) { tr.removed = true; this.releasePark(tr, this.dataNow, 'removed'); for (const e of this.classifier.flush(tr, this.dataNow)) this.event(e); this.tracks.delete(tr.key); this.counters.removed++; if (tr.park || tr.stale) this.saveParkedSoon(); }
+  remove(tr) { tr.removed = true; if (tr.hand) this.parking.release(tr.key); this.releasePark(tr, this.dataNow, 'removed'); for (const e of this.classifier.flush(tr, this.dataNow)) this.event(e); this.tracks.delete(tr.key); this.counters.removed++; if (tr.park || tr.stale) this.saveParkedSoon(); }
   clearParked() { for (const tr of [...this.tracks.values()]) if (tr.stale) this.remove(tr); this.saveParked(); }
   releasePark(tr, t, why) {
     if (!tr.park) return; const p = tr.park; tr.park = null; tr.hidden = false; tr.unparkT = Math.max(tr.unparkT || 0, t);
@@ -1571,7 +1638,7 @@ export class Traffic {
     return r;
   }
   target0(tr, t, o) {
-    const F = tr.fx, n = F.length; o.stop = false; o.hd = null; o.route = false; o.mode = ''; o.before = false; o.hideSeg = false; o.hideFade = null; o.rest = null; o.planPh = null; o.vRep = null; o.recon = false; o.rollSeg = false; o.hdNext = null; o.dEnd = null; o.wx = o.wz = null; o.planWait = false; o.softHd = false; o.forced = false; o.planEnd = null; o.gentle = false; o.pivW = null; o.preTurn = false;
+    const F = tr.fx, n = F.length; o.stop = false; o.hd = null; o.route = false; o.mode = ''; o.before = false; o.hideSeg = false; o.hideFade = null; o.rest = null; o.planPh = null; o.vRep = null; o.recon = false; o.rollSeg = false; o.rollUp = false; o.hdNext = null; o.dEnd = null; o.wx = o.wz = null; o.planWait = false; o.softHd = false; o.forced = false; o.planEnd = null; o.gentle = false; o.pivW = null; o.preTurn = false;
     // a stale (silent, parked) track rests where it was last heard (its newest rest pose), never at an older parking pose
     if (tr.stale && tr.stalePose) { const p = tr.stalePose; o.mode = 'stale'; Object.assign(o, { x: p.x, z: p.z, y: this.groundY(p.x, p.z), vx: 0, vz: 0, vy: 0, gs: 0, ground: true, ex: 0, stop: true, hd: p.hdg != null ? p.hdg * D2R : null }); o.rest = p; return o; }
     // a reconstructed take-off / landing that runs past the fix it was planned to (late join, review round 3): the plan, until
@@ -3899,7 +3966,7 @@ export class Traffic {
     if (back) this.counters.landingBackTaxi = (this.counters.landingBackTaxi || 0) + 1;
     if (G.roll) { let tq = t1; G.parts.forEach((q, k) => { const t2 = k === G.parts.length - 1 ? b.t : tq + q.dt * 1000; segs.push({ kind: 'roll', t0: tq, t1: t2, dtN: q.dt, R: G.R, s0: q.s0, v0: q.v0, acc: q.acc, landing: q.acc <= 0, takeoff: q.acc > 0 }); tq = t2; }); }
     else segs.push({ kind: 'prof', t0: t1, t1: b.t, G });
-    return { segs, kind: 'landing', rwy: r.id, bOn, back, recon: true, t0: a.t, t1: b.t, fs: best.fs, vTD };
+    return { segs, kind: 'landing', rwy: r.id, bOn, back, recon: true, t0: a.t, t1: b.t, fs: best.fs, vTD, again: tgNext };
   }
   why(k) { this._why = 'plan fail ' + k; this.counters['planFail' + k] = (this.counters['planFail' + k] || 0) + 1; if (this.debugPlan) console.log('plan fail', k); return null; }
   samplePlan(P, t, o) {
@@ -3908,6 +3975,8 @@ export class Traffic {
     o.ex = 0; o.route = true; o.hd = null;
     // the phase the plan is drawing (drawnPhase uses it where the fix label lags the drawn motion)
     o.planPh = S.ph || (S.kind === 'air' ? (P.kind === 'takeoff' ? 'initial_climb' : 'final') : S.kind === 'roll' ? (S.landing ? 'landing_roll' : 'takeoff_roll') : S.kind === 'wait' ? (this.onRunway(S.x, S.z) ? 'line_up' : 'hold_short') : null);
+    // (round 10, T-186: a landing with more time than its braking takes slows below the speed of the report after it and rolls up to that speed again. Whether it takes off then is for the reports to say: step())
+    o.rollUp = S.kind === 'roll' && P.kind === 'landing' && !S.landing && !S.ph; o.rollTG = !!P.again;
     if (S.kind === 'wait') { o.planWait = true; o.pivW = S.pivW || null; Object.assign(o, { x: S.x, z: S.z, y: this.groundY(S.x, S.z), vx: 0, vz: 0, vy: 0, gs: 0, ground: true, stop: true, hd: S.hd, rest: S.rest || (S.rest = { x: S.x, z: S.z, hdg: S.hd != null ? toDeg(S.hd) : 0, planned: true }) });
       // (round 4 iteration 2, F2) the wait after a line-up taxi keeps the line-up nose blend: the body is still closing the last 0.5 m
       // when the wait starts, and its nose fell back to the taxi path's heading - case S yawed 299.6 -> 294.4 deg at 1 kt, then snapped back
@@ -3971,7 +4040,7 @@ export class Traffic {
 
   // ---------------------------------------------------------------- kinematic body
   step(tr, tDisp, dt) {
-    this._stepT = tDisp; const o = this.target(tr, tDisp, this._tgt); const D = tr.disp; const T = tr.dims; if (this.debugCtl) this._dbgT = tDisp;
+    this._stepT = tDisp; const o = this.target(tr, tDisp, this._tgt), hand = !!tr.hand; if (hand) this.handPose(tr, tDisp, o); const D = tr.disp; const T = tr.dims; if (this.debugCtl) this._dbgT = tDisp;
     o.cornerW = 0; this.cornerScan(tr, o, tDisp); if (tr._cs) this.cornerCut(tr, tDisp, o);
     if (tr.ctl && (tr.ctl.lock || (tr.ctl.preT && Math.abs(tr.ctl.v) < 0.05)) && o.ground && !o.planWait && !o.hideSeg && !tr.stale && T && T.cls !== 'heli' && !tr.vehicle && tr.fx.length > 1 && tDisp < tr.fx[tr.fx.length - 1].t && !(o.rest && o.rest.inHangar) && !tr.xplan && (o.stop || (o.gs || 0) < 0.3)) {
       const M = this.nextMove(tr, tDisp); if (M) { const dH = Math.abs(wrapPi(M[1] - tr.ctl.psi)) / D2R; if (dH > (tr.ctl.preT ? 1 : 30) && tDisp >= M[0] - 1000 * (dH / TUG_W + TUG_W / TUG_ACC + 3)) { o.stop = true; o.planWait = true; o.softHd = false; o.hd = M[1]; o.pivW = TUG_W; o.preTurn = true; o.x = tr.ctl.x - tr.ctl.po[0]; o.z = tr.ctl.z - tr.ctl.po[1]; this.counters.preTurn = (this.counters.preTurn || 0) + 1; } } }
@@ -4047,7 +4116,7 @@ export class Traffic {
     if (!inH && tr.inHangarRest && o.ground && (o.gs || 0) < 3 && this.parking && this.parking.hangarNear(rawX, rawZ, 10)) inH = tr.inHangarRest;
     if (inH) { D.alpha = Math.max(0, D.alpha - 2 * dt / CUT_S); tr.inHangarRest = inH; } else tr.inHangarRest = null;
     // (before the first fix the hidden body is held at the target with its heading and speed, not driven towards itself)
-    if (o.before) { }
+    if (o.before || hand) { }   // (hand: handPose has set the body)
     else if (o.ground && !c.ground) { this.ctlAir(tr, T, c, o, dt, true); }
     else if (o.ground) this.ctlGround(tr, T, c, o, dt);
     else this.ctlAir(tr, T, c, o, dt, false);
@@ -4057,7 +4126,7 @@ export class Traffic {
     // the rest pose GroundPhysics places: only the target's own rest pose (a still run, a stale track) - never an older
     // parking pose (fix round 1: a stop on a taxiway used to inherit the pose of the spot the aircraft had left)
     tr.restPose = o.stop && o.rest ? o.rest : null;
-    tr._planPh = o.planPh; tr._hideSeg = !!o.hideSeg; tr._recon = !!o.recon;
+    tr._planPh = o.rollUp && !(this.fliesOn(tr) ?? o.rollTG) ? 'runway_taxi' : o.planPh; tr._hideSeg = !!o.hideSeg; tr._recon = !!o.recon;
     tr._tgtV = o.gs || 0; tr._tgtAir = !o.ground; tr._tgtMode = o.mode; tr._tgtForced = !!o.forced; tr._planEnd = o.planEnd || null;   // (the target the body follows: tools/traffic reads it)
     this.displayPhase(tr, tDisp);
   }
@@ -5019,6 +5088,7 @@ export class Traffic {
     else if (!tr.stale) tr._stillLabel = null;
     if (ph === 'no_signal' && tr._stillLabel && (tr._movedT == null || tr._movedT <= tr._stillLabel.t) && /^(Stopped|Parked|Holding short|Engine run-up)/.test(tr._stillLabel.label)) {
       tr.phaseInfo.label = tr._stillLabel.label.replace(/ · no signal$/, '') + ' · no signal'; }
+    if (tr.hand) Object.assign(tr.phaseInfo, { label: 'Being repositioned', src: 'inf', rule: tr.stalePose.rule, provisional: true });
   }
   // (iteration 3 of review round 3, F3 / F4) the label of a fixed-wing body against its drawn state, after drawnPhase: a runway label
   // (roll, runway taxi, lined up, touch-and-go) on an AIRBORNE body is its flight phase (the plan's, or by its vertical sense:
@@ -5245,7 +5315,7 @@ export class Traffic {
     // recover by about 1 m/s: 0.4 on the old ground, 1.1 on the measured one, and the second read 'Take-off roll' for 26 s, down to 15 kt
     if (c && c.ground && !(tr.dims && tr.dims.cls === 'heli') && Math.abs(c.v) >= 0.3) { const v = Math.abs(c.v);
       if (tr.phase === 'landing_roll' || tr._ldV != null) tr._ldV = Math.min(tr._ldV ?? 1e9, v);
-      if (out === 'takeoff_roll' && tr._ldV != null && (v < tr._ldV + 1.0 || (tr._planPh !== 'takeoff_roll' && this.fliesOn(tr) === false))) { out = 'landing_roll'; r = [out, { ...(r ? r[1] : pi), src: 'inf', rule: 'drawn state: a roll-out that has not sped up again', provisional: true }]; }
+      if (out === 'takeoff_roll' && tr._ldV != null && (v < tr._ldV + 1.0 || this.fliesOn(tr) === false)) { out = 'landing_roll'; r = [out, { ...(r ? r[1] : pi), src: 'inf', rule: 'drawn state: a roll-out that has not sped up again', provisional: true }]; }
     } else tr._ldV = null;
     // (iteration 2 of review round 3, F6) the label follows the drawn motion: a fixed-wing body holding short / running up / in a
     // hangar that moves faster than 3 kt is taxiing; 'lined up' faster than 15 kt is running along the runway; 'runway taxi' off

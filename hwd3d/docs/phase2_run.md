@@ -3438,7 +3438,7 @@ What is left is a turn at rest that begins up to a second apart, and one creep a
 **The place of a wheel** is now the middle of its lowest corners, not their mean (A-588, `js/aircraft/glb.js`): the track of the two larger types with twin or unevenly simplified tyres came out
 wrong, by 3 mm at most on the types in the app. `tools/models/fleet/pack/reframe.mjs` wrote their stored frames anew.
 
-### 20.2 New gates (limit 0; 124 in all)
+### 20.2 New gates (limit 0; 124 in all, 127 with the three of round 10)
 
 They measure the drawn places, bank and labels, and none reads a counter of the engine. Three of them take something else from it: `parked_driven_through` its speed, to tell an aircraft that stands (up to 0.3 m/s) from one that drives, `heli_overrun_episodes` the resting place and whether
 the target stands, `line_swing_frames` the kind of way it flies (between two reports, or a planned landing). The reader's rules for the last two read the drawn places and the reports alone; they find no helicopter that runs past its place, and no such bank on either kind of way.
@@ -3566,13 +3566,14 @@ The reader's own rules on the engine as it is now, all seven windows, before →
 The airport phase brings measured ground, a measured pavement, new buildings, 286 parking places and moved taxi lines (`docs/phase4_design.md`). It may be switched on when the rules of its section 4.4 hold. On the engine of
 round 9 they did not: on the new site gates rose from 0 in six of the seven windows, and the park events were not the same in two. This round found the causes. None of them lies in the new data. Each is a place where the engine decided by a
 hair, and the new data only tipped it: a metre in the height of the runway, a taxi line moved by a metre, an arrival half a second later. No gate and no limit was changed. Every repair works on both sites.
-Changed: `js/live/traffic.js`, `js/live/motion.js`, `tools/traffic/replay_engine.mjs` (two more gates). Every place drawn between two reports is inferred, as before, and so is every limit named here.
+Changed: `js/live/traffic.js`, `js/live/motion.js`, `tools/traffic/replay_engine.mjs` (three more gates). Every place drawn between two reports is inferred, as before, and so is every limit named here.
 
 ### 21.1 Causes and repairs
 
 | What was seen on the new site | Cause | Repair |
 |---|---|---|
-| A landing reads 'Take-off roll' for some seconds (T-186), also at 65 kt | The scatter of the last reports of a roll-out makes the drawn body slow down too much and gain 1 to 4 m/s again. More than 1.0 m/s read as a take-off, 0.4 m/s did not | The reports after it decide (`fliesOn()`): if they are at taxi speed before one of them is in the air, the roll never becomes a take-off roll, and the body does not speed up on it. 26 s of the wrong label are gone, and the speed of both roll-outs only falls |
+| A landing reads 'Take-off roll' for some seconds (T-186), also at 65 kt | The scatter of the last reports of a roll-out makes the drawn body slow down too much and gain 1 to 4 m/s again. More than 1.0 m/s read as a take-off, 0.4 m/s did not | The reports after it decide (`fliesOn()`): if they are at taxi speed before one of them is in the air, the roll never becomes a take-off roll, and a body that follows its reports does not speed up on it. 26 s of the wrong label are gone, and the speed of these two roll-outs only falls |
+| A light single slows to 14 kt after its landing, gains 4 kt and reads 'Take-off roll' for 2 s (weekday window, both sites; found by the check, 21.6; older than this round) | The landing lies between two reports, and the plan has more time than its braking takes. It slows below the 18 kt of the next report and rolls up to them. A plan called every part that gains speed a take-off roll, and the label believed the plan before the reports | On such a part the reports decide too: it reads 'Taxiing on the runway' unless one of them flies on. The gain itself stays, it is what the next report asks for |
 | An aircraft turns 38 degrees where it stops, at a run-up place | Its way in ends at the first report of the stand, its rest pose is the middle of all of them, up to 1.5 m away. A body that had stopped was locked and stood; one that came half a second later, still at 0.3 m/s, turned round for the last metre | A body that rolls out below 1.5 m/s when its target comes to rest beside or behind it, within the 3 m of the rest lock, brakes along its nose and stays there |
 | The first seconds after a take-off plan hands over to the reports change speed faster than 1.2 m/s2 | A climb-out flown faster than the reported speed lost the difference in its last 2 s, at 1.5 m/s2, still climbing | It loses it at 1.0 m/s2 as far as the time allows (`CLIMB_DEC`), and so does the body in the first 30 s after a lift-off, unless its target slows down faster |
 | A light single flies at 50 kt after its take-off, below its stall speed | A plan that is drawn anew to turn onto the first report one way (`easeJoin()`) lost the ramp to the reported speed at its end, arrived 6 kt too fast and gave the distance back afterwards | It keeps the ramp |
@@ -3587,29 +3588,35 @@ Changed: `js/live/traffic.js`, `js/live/motion.js`, `tools/traffic/replay_engine
 | A light single lifts off at 0.8 times the speed of its plan | The plan rolled at 3.1 m/s2, the body at no more than 2.5 | No plan rolls harder than the body can follow |
 | An aircraft comes to the first report after its take-off 16 kt too slow and makes it up at 3 m/s2 | Its steady climb speed came out 0.1 m/s below its lift-off speed, and for that case the plan had no ramp to the reported speed at its end | The ramp stays; the speed eases down slowly before it |
 | 'Take-off roll' for a second on an aircraft that taxies, and on one that rolls onto the runway faster than its roll begins | The way out of sight of a take-off that cannot be drawn read as a roll. The label looked back one second | It reads 'Taxiing' below taxi speed. The label also looks back two seconds |
+| Aircraft whose signal ends on a taxi lane between the tie-downs stand there, across the painted lines, to the end of the hour (found by the check, 21.6; both sites, older than this round) | A silent aircraft was drawn where it was last heard. It did not stay there. In all recorded hours 44 silences of more than 2.5 minutes begin on such a lane, and none of the aircraft was heard again at the same place. The three that were silent for less than 10 minutes had taxied on; of the other 41, 20 stood on a tie-down within 15 m when heard again [obs] | `handBack()`: 10 minutes after its last report the aircraft is turned slowly and pushed back, tail first all the way, at 0.45 m/s, on one curve that ends on a free tie-down that fits, at most 13 m away. It reads 'Being repositioned', marked inferred. Of several places it takes the one that needs the least time: the right one in 12 of the 20 recorded cases, the nearest one in 3 [obs]. Where none fits, or the way is not clear, it stays. Heard again, it drives on from where it is drawn, and gives the place back |
 | 'Low pass' for 0.1 to 0.6 s in front of 'Landing roll'; 'Stopped' or 'Parked' for half a second as an aircraft sets off | The body still holds off a few feet up when the reports roll already. The label for standing came 3 s after the stop, when the aircraft was about to go | On its final it stays 'Final'. No standing label begins on a body whose target moves |
 
 A standing label ('Engine run-up') also came back for half a second on an aircraft that had turned and was driving off; it now waits until the aircraft stands again.
 
-### 21.2 New gates (limit 0; 123 in all)
+So 'Take-off roll' stands on no roll-out whose reports do not fly on. A roll-out can still gain speed: inside a plan, as in the second row, and where its reports do (one in the pat window rolls down the runway from 18 to 34 kt; it reads 'Taxiing on the runway').
 
-- `label_takeoff_rollout_frames`: 'Take-off roll' shown on a roll-out that came from the air and slowed to taxi speed without leaving the ground again. `label_takeoff_slow` saw 2 s of the 26, because the rest of it was faster than half the lift-off speed.
-- `planted_round10`: the rule counts a planted case, and neither a touch-and-go nor a take-off from the ground.
+### 21.2 New gates (limit 0; 127 in all: 121, the three of T-189 and T-190 in 20.2, and these three)
+
+- `label_takeoff_rollout_frames`: 'Take-off roll' shown on a body that came down from the air and then stood or left the runway without having left the ground again. `label_takeoff_slow` saw 2 s of the 26, because the rest of it was faster than half the lift-off speed. The gate first counted down to 7.7 m/s only
+  and stood at 0 for the single of the second row; as it is now it counts 21 frames there on the engine before that repair, and 0 in every window since.
+- `pushed_back_faults`: the faults of an aircraft that is pushed back from a lane: less than 10 minutes after its last report, without the label 'Being repositioned', faster than 0.6 m/s, across its own axis, with a wheel off the pavement, into another aircraft, or not onto a free tie-down in its direction.
+  The harness also names, without a limit, how many silent aircraft stand on the line of a lane for longer than 12 minutes (`silent_on_lane`).
+- `planted_round10`: both rules count a planted case and pass a sound one.
 
 ### 21.3 Results
 
-Strict harness, 123 gates with the limit 0, 120 s of lookahead, all seven windows. Old site and new site ran with the same `traffic.js`, on the same day and from frozen copies.
+Strict harness, 127 gates with the limit 0, 120 s of lookahead, all seven windows, the state after the repairs of 21.6. Old site and new site ran with the same `traffic.js`, on the same day and from frozen copies.
 
 | Window | Round 9, old site | This engine, old site | This engine, new site | Gates that rise from the old to the new site | `off_pavement_moving` | Park events matched to a place, of all |
 |---|---|---|---|---|---|---|
 | heli | 15 | 15 | **14** | `route_runway_stop_frames` 2 → 4, `stop_surge_episodes` 4 → 5 | 16 → 0 | 9 → 8, of 23 |
-| pat | 15 | 15 | **13** | `ground_wag_episodes` 13 → 16 | 7 → 0 | 5 → 6, of 9 |
-| night | 9 | 7 | **7** | none | 0 → 0 | 0 → 0, of 1 |
-| weekday | 17 | 17 | **13** | `air_substall_samples` 4 → 5, `label_flicker` 3 → 4, `ground_wag_episodes` 6 → 9, `spot_turn_episodes` 5 → 6 | 2 → 0 | 8 → 8, of 11 |
-| weekend | 23 | 20 | **19** | `low_bank_landing_frames` 21 → 25, `forced_low_bank_frames` 27 → 30, `ground_wag_episodes` 9 → 12 | 0 → 0 | 19 → 17, of 28 |
+| pat | 15 | 14 | **12** | `ground_wag_episodes` 13 → 16 | 7 → 0 | 6 → 7, of 10 |
+| night | 9 | 6 | **6** | none | 0 → 0 | 0 → 0, of 1 |
+| weekday | 17 | 16 | **12** | `air_substall_samples` 4 → 5, `label_flicker` 3 → 4, `ground_wag_episodes` 6 → 9, `spot_turn_episodes` 5 → 6 | 2 → 0 | 8 → 8, of 11 |
+| weekend | 23 | 21 | **20** | `low_bank_landing_frames` 21 → 25, `forced_low_bank_frames` 27 → 30, `ground_wag_episodes` 9 → 14 | 0 → 0 | 19 → 17, of 28 |
 | od3s | 5 | 4 | **3** | none | 0 → 0 | 7 → 7, of 7 |
 | od3p | 9 | 9 | **8** | `route_runway_stop_frames` 2 → 3, `ground_wag_episodes` 1 → 2 | 16 → 0 | 4 → 4, of 9 |
-| all | 93 | 87 | **77** | | | |
+| all | 93 | 85 | **75** | | | |
 
 The new gates stand at 0 everywhere. The events are the same on both sites in every window: landings, take-offs, touch-and-goes, lift-offs, touch-downs, low passes, run-ups, park and hangar events, by number and one by one in time. `in_building_frames` is the same (7 in the weekend window, 0 elsewhere),
 no teleport and no helicopter inside a building anywhere.
@@ -3617,14 +3624,16 @@ no teleport and no helicopter inside a building anywhere.
 Every rise and its cause. None is larger than 5 counts:
 
 - `ground_wag_episodes` (the nose turns 10 degrees one way and 10 back within a few seconds): the ways follow other lines now, and these bend at the mouths of the ramps, where a line leaves a stand and where a turn onto the parallel taxiway is followed by its curve. Each added case was looked at: one bend each way, driven once, at 1 to 9 m/s, some of it in the
-  reports themselves; and one aircraft that is turned at rest 37 degrees past the way it then takes (21.5).
+  reports themselves, but for three. A light single at the mouth of a ramp (pat) goes through a small S at 3.4 kt: its nose turns from 88 to 75 degrees, back to 78 and on to 44. The gate counts it three times within 3 s, on the old site once; the bend lies between two reports 4 m apart, each off by a metre or
+  so. A light jet (weekday) is turned at rest 37 degrees past the way it then takes (21.5). And a single in the weekend window takes its way between the tie-down rows, at up to 24 kt, because the lane is free since the silent aircraft on it has been pushed back; before, it went round by the taxiway (two counts; too fast for a
+  lane, as other inferred ways on the aprons are).
   Two of them belong to one long aircraft that `js/live/ground.js` moves aside by up to 0.9 m in a turn, because its outer wheel would leave the asphalt; on the old site it left it.
 - `low_bank_landing_frames`, `forced_low_bank_frames` (weekend): the same landing and the same take-off, with the same bank at the same place, a few tenths of a second longer below the height at which the rule asks. The landing leads to a runway that lies lower by
   measurement, so it comes in 3 m lower; the ground beside the runway under the take-off lies 1.7 m higher than the old plane.
 - `route_runway_stop_frames` (heli, od3p): the same stop at a runway's edge, and in the heli window a second one, 0.2 s long: the last report before the runway lies inside the strip on the measured pavement, and the aircraft waits where it was heard.
 - `stop_surge_episodes` (heli): a stop that is in the reports.
 - `air_substall_samples` (weekday): the last second of one hold-off, with the wheels 0.3 ft up. The runway lies 0.45 m lower there, so they touch half a second later.
-- `spot_turn_episodes` (weekday): an aircraft leaves its run-up place in one tight curve, rolling; on the old site it first turned slowly where it stood.
+- `spot_turn_episodes` (weekday): two are new and one of the old site is gone. A single leaves its run-up place in one tight curve, rolling; on the old site it first turned slowly where it stood. The other is the light jet: it turns through 93 degrees on the spot at its place in 12 s and then swings back by 37; on the old site it drove straight off.
 - `label_flicker` (weekday): 'Taxiing on the runway' for 0.8 s where a way out clips the runway's edge.
 
 **Height noise.** With a smooth noise of up to 3 cm on the ground (a 5 m grid) the weekend and pat windows give the same number for every gate. An earlier state of this round gave the same for the weekday window.
@@ -3639,12 +3648,28 @@ Every rise and its cause. None is larger than 5 counts:
 | 4. Buildings, teleports, helicopters in buildings | yes, nothing higher |
 | 5. `off_pavement_moving` | 0 on the new site in all seven windows, so there was no new cell to look at |
 
-As far as the engine goes the site can be switched. The numbers hold for the state of the data on the evening of 2026-12-25 (taxi graph `6346a383`, airport `c0723382`, md5). While this round ran, the taxi lines and `js/live/ground.js` changed more than once, and each time a gate or two left 0, in new places. Most of the causes in the second half of 21.1 were found that way.
-After any further change of the taxi lines, the pavement, the parking places or `js/live/ground.js` the seven windows have to run again before the switch.
+The site was switched on with this engine. The numbers hold for the state of the data on the evening of 2026-12-25 (taxi graph `6346a383`, airport `c0723382`, buildings `9151282b`, md5). While this round ran, the taxi lines and `js/live/ground.js` changed more than once, and each time a gate or two left 0, in new places. Most of the causes in the second half of 21.1 were found that way.
+After any further change of the taxi lines, the pavement, the parking places or `js/live/ground.js` the seven windows have to run again.
 
 ### 21.5 Left open
 
-- On the old site one way in the weekday window still turns through 200 degrees within 15 m (T-178); on the new site none does, in any window.
+- On the old site one way in the weekday window still turns through 200 degrees within 15 m (T-178); on the new site none does, in any window, at 120 s of lookahead.
+- **At 60 s of lookahead**, the relay's default for a recording, three gates leave 0 on the new site: `side_slip_episodes` and `handover_vs_episodes` 0 → 1 (weekend), `pirouette_episodes` 0 → 1 (pat); 24 and 13 gates fail there, 23 and 14 on the old site. All three are the same motion on both sites and cross the limit by a hair:
+  a slip of 46 degrees lasts 0.5 instead of 0.4 s, the climb after a take-off plan spans 1,004 instead of about 950 ft/min in the seconds after it (limit 1,000), and an aircraft that leaves its stand turns through 206 instead of 193 degrees. Left open. Measured before `handBack()`; the other five windows were not run with the shorter lookahead.
+- Silent aircraft on a lane: those between the hangars, on the taxiways and on ramps without tie-downs stay where they were heard, there is no place within 13 m. Seven of them stand on the line for longer than 12 minutes (4 in the weekend window, 2 in heli, 1 in pat). Which of several places a pushed aircraft gets is a guess, right in 12 of 20 recorded cases.
+- A lane that is free again is used by the inferred ways of others, too fast for a lane (up to 24 kt, 21.3). That is the old item on driving above 15 kt on aprons.
 - `label_flicker`, `handover_rate_frames` and `ground_wag_episodes` are above 0 on both sites and stay on the list.
-- The slow turn at rest before a way begins (`nextMove()`) takes the direction of its first metres. Where the way bends at once the nose comes back by up to 37 degrees.
+- The slow turn at rest before a planned way begins (the start turn in `profiled()`) takes the direction of its first 4 metres. Where the way bends at once the nose comes back by up to 37 degrees: the light jet of 21.3.
 - `js/live/ground.js`, not changed here: its shift onto the pavement ahead of the last report is dropped at that report. The body then steps back by up to 1 m and may turn on the spot for it.
+
+### 21.6 Independent check of the switched state, and what it changed
+
+Another reader measured the switched state on frozen copies, with recordings and rules of its own, on both sites, all seven windows at 120 s and two at 60 s of lookahead. It found no reason against the switch, and five things to repair:
+
+| Finding | What became of it |
+|---|---|
+| "A roll-out never reads 'Take-off roll' and never speeds up" is not true: one light single reads it for 2 s, and the new gate cannot see it | right, on both sites, and older than this round. Repaired at its cause, the gate counts to the end of the roll-out, the sentence is corrected (21.1, 21.2). With this repair alone every drawn place, heading and speed of the seven windows is the same as before to the last digit; the label of those 21 frames is the only difference |
+| 19 silent aircraft stand across a taxi lane or taxiway line | right; 17 without the two that the od3p window repeats. Eight stand between free tie-downs. One of them only pauses and is heard again; the other seven are pushed back now (`handBack()`, 21.1), five of them on the old site too. No fault by the new gate, and every other gate of the seven windows keeps its number but one (two wags, 21.3). Looked at in the app: the aircraft turns, a tug with a tow bar pushes it back, it stands on its tee and is tied down, and the card says 'Being repositioned', inferred. One aircraft whose signal ended while it still rolled counts as parked now, so the pat window has a park event more, on both sites |
+| The number of gates is wrong in several places, and table 21.3 was not the state that was switched on | right; the table above is the final state |
+| Two explanations in 21.3 do not cover every case | right; both cases are named now. The jet's turn is not made by `nextMove()`, but by the start of the planned way |
+| At 60 s of lookahead three gates leave 0 | right; measured again and named in 21.5. The hand-over is a climb rate 5 per cent above the same one on the old site |

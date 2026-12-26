@@ -139,7 +139,7 @@ const PL = { teleports: 0, teleports_hwd: 0, teleports_engine: 0, teleports_sign
   // round 9: see r9All / r9Frame
   parked_driven_through: 0, parked_driven_through_reported: 0, line_swing_frames: 0, line_low_bank_max: 0, line_low_pairs: 0, line_landing_bank_max: 0, line_landings: 0, label_arriving_climb_frames: 0, label_arriving_away_frames: 0, label_departing_in_frames: 0, label_departing_in_takeoff: 0, label_base_away_frames: 0, label_flight_on_ground_frames: 0, heli_overrun_episodes: 0, r9Log: [],
   // round 10: see r10Frame
-  label_takeoff_rollout_frames: 0, rollouts_checked: 0, r10Log: [] };
+  label_takeoff_rollout_frames: 0, rollouts_checked: 0, pushed_back_faults: 0, pushed_back: 0, silent_on_lane: 0, silent_on_lane_s: 0, r10Log: [] };
 // runway rectangle test (site.runways axes; m = extra half-width) - the pavement a take-off / landing roll uses
 const onRwy = (x, z, m = 3) => (site.runways || []).some(r => { const px = x - r.origin[0], pz = z - r.origin[1], al = px * r.dir[0] + pz * r.dir[1], ac = px * r.right[0] + pz * r.right[1]; return al >= 0 && al <= r.length && Math.abs(ac) <= r.halfWidth + m; });
 const newLog = (...a) => { if (PL.newLog.length < 400) PL.newLog.push(a); };
@@ -349,7 +349,7 @@ function extraFrame(now) {
     if (fw) r5i2Frame(tr, D, td, t, s1, agl, kt, lab);
     if (fw) r5i3Frame(tr, D, td, t, s1, agl, kt, lab);
     r6Frame(tr, D, td, t, s1, agl, kt, lab, fw);
-    r9Frame(tr, D, td, t, s1, agl, lab, fw); if (fw) r10Frame(tr, D, td, t, lab);
+    r9Frame(tr, D, td, t, s1, agl, lab, fw); if (fw) { r10Frame(tr, D, td, t, lab); pushFrame(tr, D, td, t, lab); }
     if (fw) r6i2Frame(tr, D, td, t, agl, lab);
     if (fw) { r7Frame(tr, D, td, t, lab); r7i2Frame(tr, D, td, t, lab, (tr.phaseInfo && tr.phaseInfo.label) || ''); r7i3Frame(tr, D, td, t, lab); r8Frame(tr, D, td, t, agl, lab); }
     // (round 7 iteration 2, Q9) a helicopter above 100 ft and 40 kt labelled hovering or hover-taxiing
@@ -1047,14 +1047,34 @@ function r9Frame(tr, D, td, t, s1, agl, lab, fw) {
   if (E) { const q = [3, 2, 1, 0].map(at); if (q.every(e => e && !e[4]) && leaving(q.map(e => axOf(E.r, e[1], e[3])[1]), 10)) note('label_base_away_frames', text, Math.round(agl)); }
 }
 // ---- round 10 (docs/phase2_run.md section 21), fixed-wing, 10-Hz frames:
-//   label_takeoff_rollout_frames    T-186: 'Take-off roll' shown during a roll-out that never became one: the body came down from the air and slowed to taxi speed (7.7 m/s) without leaving the ground again.
+//   label_takeoff_rollout_frames    T-186: 'Take-off roll' shown on a body that came down from the air and then stood (below 0.3 m/s) or left the runway without having left the ground again. It counted down to taxi speed
+//                                   (7.7 m/s) only at first and missed 2 s of the label on a single that slowed to 14 kt and rolled up to the 18 kt of its next report.
 //                                   label_takeoff_slow sees such a label only below half the lift-off speed; 23 s of 26 s of it were faster
 const R10 = new Map(), r10Log = (...a) => { if (PL.r10Log.length < 300) PL.r10Log.push(a); };
-// one frame of a roll-out: S {n: frames with the label} | null -> [the roll-out as it goes on | null, frames counted at its end]
-const rollout = (S, was, ground, v, label) => { if (!ground) return [null, 0]; const Q = was === false ? { n: 0 } : S; if (!Q) return [null, 0]; if (label === 'takeoff_roll') Q.n++; return v < 7.7 ? [null, Q.n] : [Q, 0]; };
+// one frame of a roll-out: S {n: frames with the label} | null; on: over the runway -> [the roll-out as it goes on | null, frames counted at its end]
+const rollout = (S, was, ground, v, label, on) => { if (!ground) return [null, 0]; const Q = was === false ? { n: 0 } : S; if (!Q) return [null, 0]; if (label === 'takeoff_roll') Q.n++; return v < 0.3 || !on ? [null, Q.n] : [Q, 0]; };
 function r10Frame(tr, D, td, t, lab) {
   let P = R10.get(tr.key); if (!P || td - P.t > 250 || !(D.alpha > 0.5)) R10.set(tr.key, P = { S: null, g: null }); P.t = td;
-  const S0 = P.S || P.g === false, [S, n] = rollout(P.S, P.g, !!D.ground, D.gs, tr.phase); if (S0 && !S && D.ground) { PL.rollouts_checked++; if (n) { PL.label_takeoff_rollout_frames += n; r10Log('label_takeoff_rollout', t, lab, n); } } P.S = S; P.g = !!D.ground;
+  const S0 = P.S || P.g === false, [S, n] = rollout(P.S, P.g, !!D.ground, D.gs, tr.phase, onRwy(D.x, D.z)); if (S0 && !S && D.ground) { PL.rollouts_checked++; if (n) { PL.label_takeoff_rollout_frames += n; r10Log('label_takeoff_rollout', t, lab, n); } } P.S = S; P.g = !!D.ground;
+}
+//   pushed_back_faults              a silent fixed-wing aircraft that is moved from where its signal ended (js/live/traffic.js handBack), one count for each kind of fault: 'early' (less than 10 minutes after its last report), 'label'
+//                                   (does not read 'Being repositioned'), 'fast' (more than 0.6 m/s), 'side' (over 1 s of straight movement more than a tenth of it across its own axis), 'wheel' (off the pavement), 'body' (into another
+//                                   aircraft), 'place' (does not end on a free tie-down, in its direction)
+//   silent_on_lane                  INFO: fixed-wing aircraft that stand on the line of a taxi lane or taxiway (their antenna within 3 m) more than 12 minutes after their last report, and the seconds of it
+const PB = new Map(), LANE = TAXIGRAPH.edges.filter(e => /^taxi(lane|way)$/.test((TAXIGRAPH.ways[e[4]] || {}).kind)), PLACE = new Map(HWD_AIRPORT.parking.map(s => [s.id, s]));
+const onLane = (x, z) => LANE.some(([x0, z0, x1, z1]) => { const dx = x1 - x0, dz = z1 - z0, u = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - x0 - u * dx, z - z0 - u * dz) <= 3; });
+// (pure, so that the planted case can test it) the faults of a movement: q = [[ms, x, z, heading in degrees]] over 1 s
+function pushFaults(q) { const [a, b] = [q[0], q[q.length - 1]], dt = (b[0] - a[0]) / 1000, dx = b[1] - a[1], dz = b[2] - a[2], d = Math.hypot(dx, dz), h = (a[3] + wrapD(b[3] - a[3]) / 2) * Math.PI / 180, out = []; if (!(dt > 0.5)) return out;
+  if (d / dt > 0.6) out.push('fast'); if (d > 0.2 && Math.abs(wrapD(b[3] - a[3])) < 4 * dt && Math.abs(dx * Math.cos(h) + dz * Math.sin(h)) > 0.1 * d) out.push('side'); return out; }
+function pushFrame(tr, D, td, t, lab) {
+  let P = PB.get(tr.key); if (!tr.stale || !D.ground || !(D.alpha > 0.9) || !tr.dims || tr.dims.cls === 'heli' || !tr.last) { PB.delete(tr.key); return; } if (!P || td - P.t > 250) PB.set(tr.key, P = { t: td, q: [], bad: new Set(), on: false, s: 0 });
+  const h = D.hdg, mv = P.q.length && (Math.hypot(D.x - P.q[P.q.length - 1][1], D.z - P.q[P.q.length - 1][2]) > 1e-4 || Math.abs(wrapD(h - P.q[P.q.length - 1][3])) > 1e-3), F = (k) => { if (!P.bad.has(k)) { P.bad.add(k); PL.pushed_back_faults++; r10Log('pushed_back', t, lab, k); } }; P.t = td; P.q.push([td, D.x, D.z, h]); while (td - P.q[0][0] > 1000) P.q.shift();
+  if (mv && td - tr.last.t > 90000) { if (!P.on) { P.on = true; PL.pushed_back++; r10Log('push', t, lab, Math.round((td - tr.last.t) / 1000)); if (td - tr.last.t < 600000) F('early'); }
+    if (!/^Being repositioned/.test(phaseLabel(tr, td)) && !(tr.park && tr.park.spotId)) F('label'); for (const k of pushFaults(P.q)) F(k); P.end = td;
+    const B = bodyOf(tr.dims, D.x, D.z, h); if (!samples(tr.dims, D.x, D.z, h).gear.every(g => PAV(g[0], g[1]))) F('wheel');
+    for (const o of traffic.tracks.values()) if (o !== tr && o.dims && o.disp.valid && o.disp.ground && o.disp.alpha > 0.5 && !o.hidden && Math.hypot(o.disp.x - D.x, o.disp.z - D.z) < 40 && overlaps(B, bodyOf(o.dims, o.disp.x, o.disp.z, o.disp.hdg), 0)) F('body'); }
+  else if (P.on && !P.chk && td - P.end > 8000) { P.chk = true; const s = tr.park && PLACE.get(tr.park.spotId), p = s && s.kind === 'tiedown' ? parking.parkPose(parking.byId.get(s.id), tr.dims, { x: D.x, z: D.z, hdg: null }) : null; if (!p || Math.hypot(p.x - D.x, p.z - D.z) > 0.1 || Math.abs(wrapD(p.hdg - h)) > 1 || [...traffic.tracks.values()].some(o => o !== tr && o.park && o.park.spotId === s.id)) F('place'); }
+  if (td - tr.last.t > 720000 && !mv) { const f = h * Math.PI / 180, a = tr.dims.xMain - tr.dims.ant; if (P.lane == null || P.on) P.lane = onLane(D.x + Math.sin(f) * a, D.z - Math.cos(f) * a); if (P.lane) { if (!P.s) PL.silent_on_lane++; P.s += 1 / HZ; PL.silent_on_lane_s += 1 / HZ; } }
 }
 // ---- round 10 (T-189): the last approach before a planned touchdown of a fixed-wing aircraft (plan:landing, plan:landingF, plan:touchgo in the air), from the drawn places alone, 10-Hz frames:
 //   landing_speed_jumps             landings whose drawn speed (places 0.6 s apart) changes by more than LJ_KT kt within LJ_S s in the air below 100 ft, up or down. An approach at idle that rounds out loses about 1 kt a second, 6 kt in
@@ -1251,7 +1271,7 @@ const CHECKS = { teleports_engine: [PL.teleports_engine, 0], teleports_signal_hw
   parked_driven_through: [PL.parked_driven_through, 0], line_swing_frames: [PL.line_swing_frames, 0], label_arriving_climb_frames: [PL.label_arriving_climb_frames, 0], label_arriving_away_frames: [PL.label_arriving_away_frames, 0], label_departing_in_frames: [PL.label_departing_in_frames, 0], label_base_away_frames: [PL.label_base_away_frames, 0],
   label_flight_on_ground_frames: [PL.label_flight_on_ground_frames, 0], heli_overrun_episodes: [PL.heli_overrun_episodes, 0],
   // round 10 (r10Frame)
-  label_takeoff_rollout_frames: [PL.label_takeoff_rollout_frames, 0] };
+  label_takeoff_rollout_frames: [PL.label_takeoff_rollout_frames, 0], pushed_back_faults: [PL.pushed_back_faults, 0] };
 // (round 8) planted: the label rule fires on 'Downwind 28R' flown at 271 deg on a final, on 'Final 10L' and 'Low pass 28L' the wrong way, below 300 ft on the line; not on the same labels flown rightly
 { const F = labelFault, ok = F('Downwind 28R', 29, 900, false) === 'downwind' && F('Downwind 28R', 45, 200, true) === 'downwind' && F('Final 10L (provisional)', 180, 40, true) === 'end' && F('Low pass (touch-and-go or low approach) 28L', 92, 600, false) === 'end'
     && F('Downwind 28R', 175, 800, false) === null && F('Final 28R', 3, 40, true) === null && F('Base 28R', 90, 500, false) === null && F('Crosswind 28L', 88, 500, false) === null && F('Taxiing', 180, 0, true) === null
@@ -1268,8 +1288,9 @@ const CHECKS = { teleports_engine: [PL.teleports_engine, 0], teleports_signal_hw
     && onLine(P0(-800, 20)) && !onLine(P0(-800, 76)) && !onLine(P0(-800, -100)) && !onLine(P0(-800, 20, [n[0] * 40, n[1] * 40])) && !onLine(P0(r.length + 800, 20));
   CHECKS.planted_round9 = [ok ? 0 : 1, 0]; }
 // (round 10) planted: the label on a roll-out that ends at taxi speed counts, on a touch-and-go and on a take-off from the ground it does not
-{ const run = (F) => { let S = null, g = null, n = 0; for (const [gr, v, l] of F) { const r = rollout(S, g, gr, v, l); S = r[0]; n += r[1]; g = gr; } return n; }, A = [false, 30, 'final'], L = [true, 25, 'landing_roll'], T = [true, 15, 'takeoff_roll'], X = [true, 7, 'runway_taxi'];
-  CHECKS.planted_round10 = [run([A, L, T, T, X]) === 2 && run([A, L, L, X]) === 0 && run([A, L, T, T, A]) === 0 && run([[true, 0, 'line_up'], T, T, X]) === 0 ? 0 : 1, 0]; }
+{ const run = (F) => { let S = null, g = null, n = 0; for (const [gr, v, l, on = true] of F) { const r = rollout(S, g, gr, v, l, on); S = r[0]; n += r[1]; g = gr; } return n; }, A = [false, 30, 'final'], L = [true, 25, 'landing_roll'], T = [true, 15, 'takeoff_roll'], X = [true, 7, 'runway_taxi'], O = [true, 7, 'taxi', false], Z = [true, 0, 'runway_taxi'];
+  CHECKS.planted_round10 = [run([A, L, T, T, O]) === 2 && run([A, L, X, T, X, Z]) === 1 && run([A, L, L, O]) === 0 && run([A, L, T, T, A]) === 0 && run([A, L, X, Z, T, T, O]) === 0 && run([[true, 0, 'line_up'], T, T, O]) === 0
+    && !pushFaults([[0, 0, 0, 90], [1000, -0.45, 0, 91]]).length && pushFaults([[0, 0, 0, 90], [1000, 0, 0.45, 90]]).join() === 'side' && pushFaults([[0, 0, 0, 90], [1000, -0.9, 0, 90]]).join() === 'fast' ? 0 : 1, 0]; }
 // (round 10) planted: 15 kt gained in the last 6 s, 12 kt lost, and 9 kt lost on a way of 4 s fire; 60 -> 54 kt in 6 s and a steady change of 1 kt/s over 20 s do not; 12 kt lost of which the reports give 5 is named, of which they give 3 is counted
 { const way = (vs) => { const q = []; let x = 0; vs.forEach((v, i) => { q.push([i * 100, x, 0]); x += v * KN * 0.1; }); return q; }, run = (n, f) => way(Array.from({ length: n }, (_, i) => f(i / 10))), J = (n, f) => Math.abs(landJump(run(n, f))[1]) > LJ_KT, K = (r) => { const q = run(60, (s) => 78 - Math.min(s, 5.2) * 2.4); q.forEach((p, i) => p[4] = i < 30 ? (78 - r * i / 26) * KN : null); return landJump(q).map(d => Math.abs(d) > LJ_KT); };
   const ok = J(200, (s) => 51 + Math.max(0, s - 14) * 2.5) && J(200, (s) => 78 - Math.max(0, s - 14) * 2) && J(40, (s) => 66 - 2.6 * s) && !J(200, (s) => 60 - Math.max(0, s - 14)) && !J(200, (s) => 78 - s) && !J(200, () => 60) && K(5)[0] && !K(5)[1] && K(3)[1];
@@ -1299,7 +1320,7 @@ const CHECKS = { teleports_engine: [PL.teleports_engine, 0], teleports_signal_hw
   const nApp = fixesWith('app'), nOld = fixesWith('tstart'), okB = nApp === 3 && nOld === 1;
   CHECKS.planted_open_burst = [okB ? 0 : 1, 0]; PL.planted_open_burst = [nApp, nOld]; }
 // reported, not gated: transitions without a take-off / landing plan (the straight fallback chord) - review round 2, finding 5
-const INFO = { open: OPEN, lookahead_s: L, label_vertical_info: PL.label_vertical_info, air_float_runway_reported: PL.air_float_runway_reported, air_substall_reported: PL.air_substall_reported, label_taxi_stopped_tracks: PL.label_taxi_stopped_tracks, tg_checked: PL.tg_checked, m3_hidden_takeoffs: PL.m3_hidden_takeoffs, air_pair_close_reported: PL.air_pair_close_reported, transition_linear: traffic.counters.transitionLinear || 0, transition_plans: traffic.counters.transitionPlans || 0, transition_fallback: traffic.counters.transitionFallback || 0, teleports_per_h: +(PL.teleports / hrs).toFixed(1), window_reentries: PL.window_reentries, low_roll_rate_turn_frames: PL.low_roll_rate_turn_frames, handover_rate_raw_frames: PL.handover_rate_raw_frames, ground_decel_plan_frames: PL.ground_decel_plan_frames };
+const INFO = { open: OPEN, lookahead_s: L, pushed_back: PL.pushed_back, silent_on_lane: PL.silent_on_lane, silent_on_lane_s: Math.round(PL.silent_on_lane_s), label_vertical_info: PL.label_vertical_info, air_float_runway_reported: PL.air_float_runway_reported, air_substall_reported: PL.air_substall_reported, label_taxi_stopped_tracks: PL.label_taxi_stopped_tracks, tg_checked: PL.tg_checked, m3_hidden_takeoffs: PL.m3_hidden_takeoffs, air_pair_close_reported: PL.air_pair_close_reported, transition_linear: traffic.counters.transitionLinear || 0, transition_plans: traffic.counters.transitionPlans || 0, transition_fallback: traffic.counters.transitionFallback || 0, teleports_per_h: +(PL.teleports / hrs).toFixed(1), window_reentries: PL.window_reentries, low_roll_rate_turn_frames: PL.low_roll_rate_turn_frames, handover_rate_raw_frames: PL.handover_rate_raw_frames, ground_decel_plan_frames: PL.ground_decel_plan_frames };
 const FAILED = Object.entries(CHECKS).filter(([k, [v, lim]]) => v > lim).map(([k]) => k);
 // end of the window: decide what is still open (contexts that would time out after it)
 for (const tr of traffic.tracks.values()) for (const e of traffic.classifier.flush(tr, tEnd * 1000 + 3600e3)) traffic.event(e);
