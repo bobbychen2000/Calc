@@ -17,7 +17,7 @@ Many rows of this list stand for several numbers. All paths are relative to `hwd
 States: **open** · **not checked** (somebody reported it or it was never tried; nobody has verified it) · **on purpose** (left as it is, with the reason) · **owner** (needs the owner) ·
 **done** (repaired since; the row keeps its number). Numbers of rows do not change any more.
 
-323 entries for 644 numbers of the long list: 248 open, 51 not checked, 23 on purpose, 1 for the owner.
+327 entries for 648 numbers of the long list: 252 open, 51 not checked, 23 on purpose, 1 for the owner.
 
 ## Repaired on 25 and 26 December 2026, so not in the tables
 
@@ -224,7 +224,7 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 
 | Nr | Flaw | State | What is known, where to start | Numbers |
 |---|---|---|---|---|
-| D1 | Whole blocks of family houses north and north-west of the field have trees but no houses, beside blocks that are fully built. | open | The houses come from OpenStreetMap outlines, which are missing there (streets around (-625, -1375), (-125, -1375), (875, -1125), (-1375, -125)); 42 of 181 squares of 250 m with trees hold two houses or fewer, some of them field, golf course or park. Start: another open set of outlines (the design names the Microsoft footprints; read the licence first), same laser heights. | F-114 |
+| D1 | Whole blocks of family houses north and north-west of the field have trees but no houses, beside blocks that are fully built. | open | Plain in the climb of the take-off film, where a built block stands like an island in the flat photograph. The houses come from OpenStreetMap outlines, which are missing there (streets around (-625, -1375), (-125, -1375), (875, -1125), (-1375, -125)); 42 of 181 squares of 250 m with trees hold two houses or fewer, some of them field, golf course or park. Start: another open set of outlines (the design names the Microsoft footprints; read the licence first), same laser heights. | F-114 |
 | D2 | A curved blast fence behind the 28L end is not drawn: 37 m long, about 1.9 m high, with a hedge behind it. | open | Measured in the laser points: from (884.2, 548.6) to (866.1, 580.5), 1.5 m deep, top at the back edge; hedge up to 3.5 m. On NAIP 2022 and 2024. Start: one more thing in tools/buildings/make_buildings.py (obs). SFO leaves small structures of this kind too (its A13, B5). | F-104 |
 | D3 | A bright green painted field with four white marks beside taxiway A1, behind the hold bar of 28L, is not drawn; plain asphalt stands there. | open | NAIP 2024; corners about (789, 403), (802, 400), (831, 416), (834, 429). Start: data/signs/marks.js. The same kind as SFO's B8 (small paint not drawn). | F-105 |
 | D4 | Edge lines of taxiways make an S of 0.3 to 0.8 m in 11 places where the real paint is straight, and curved lines are chains of straight pieces with corners at eye height. | open | For example taxiway A at (-250, -332), also (303, 106), (494, 160). Start: tools/signs/refine_lines.py, straighten between two parallel ends when the drift is under 1 m; smooth curves when the paint mesh is made (a point each 0.5 m in bends). | F-115 |
@@ -251,6 +251,7 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 | D25 | The thin wind mast of the weather station blinks from a distance: there for a few pictures, then gone. | open | Thinner than a pixel. js/world/field_gear.js: draw it wider and paler with distance, as F3 and D8 need it too. | F-127 |
 | D26 | The shadow of a distance-remaining sign is a hollow ring: the frame throws one, the panel does not. | open | js/world/signs.js: the faces have castShadow false, and the back panel does not seem to reach the shadow map; cause not traced. | F-128 |
 | D27 | A pale bluish smear lies on the shaded grass under the trees in front of a hall of the north-east ramp, like a wet spot. | open | Most likely a bright mark in the aerial photograph; tone it down in tools/world/ground_pictures.py, like D15 and D20. | F-129 |
+| D28 | A soft dark, nearly square patch lies on the ramp in front of the hangar row where the take-off film begins, and can be taken for a second shadow under the jet. | open | Most likely an old shadow in the aerial photograph; tone it down in tools/world/ground_pictures.py, like D15 and D20. | F-130 |
 
 ## E. App and web page
 
@@ -305,6 +306,9 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 | F13 | In the landing film a dark distance sign close to the moving camera breaks up into fine dots instead of an even blur. | open | On the landing roll, seen enlarged in one still. The motion blur takes ten samples (js/shaders/post.js MBLUR_FS, N): more of them would smooth it. | V-069 |
 | F14 | In the landing film a large dark distance sign, seen from its blank side, stands at the lower right for the first three pictures of the landing roll and is gone. | open | Start the shot three pictures later or move the camera car (tools/video/jobs/P.template.json, c-roll-dolly). Not worth a render of its own. | V-070 |
 | F15 | The dark shade behind the title ends in a very faint upright edge in the blue sky. | open | A step of one in 255, seen clearly only with raised contrast. js/video/overlay.js, .vv-scrim-top: a softer end or a little noise. | V-071 |
+| F16 | At the change to the end card of the take-off film the camera stops while the jet flies on: it darts out of the picture to the left in under half a second, while the card fades in. | open | Let the camera of the climb go on following the jet during the fade (tools/video/render.mjs, the pictures between the last shot and the card). About 25 pictures would change, 3660 to 3684, not the whole film. | V-072 |
+| F17 | A large parked aircraft of the photograph that has no model of its own passes close to the camera in the taxi shot of the SF50 film, for about a second larger and brighter than the film's own jet; the weather line lies on it for a few pictures. | open | It is a plain stand-in and never covers the jet. The largest model of the library is of about the right size for it, or the camera goes round it (tools/video/jobs/S.template.json, b-taxi-chase; numbers of another camera in docs/phase3_video.md 26.4). | V-073 |
+| F18 | The end cards of the films hold more text than one can read in the ten seconds they stand. | open | A viewer can pause. If they are made again: let them stand longer, and write "The aircraft is drawn with" instead of "It is drawn with". js/video/overlay.js. | V-074 |
 
 ## G. Tests: never run, skipped or incomplete
 

@@ -1244,7 +1244,7 @@ python3 -I -B tools/video/relayer.py --plan=<parts.json> --new=<layers/new> --mp
 
 ## 26. Films of 2560 x 1440, rendered in pieces (2026-12-25)
 
-Both jobs ask for 2560 x 1440 now (`tools/video/jobs/*.template.json`). Nothing has been rendered for good; this section says how to do it and what a trial showed.
+Both jobs ask for 2560 x 1440 now (`tools/video/jobs/*.template.json`). This section says how to do it, what a trial showed, and how the final films came out (26.4).
 
 ### 26.1 The commands
 
@@ -1309,3 +1309,20 @@ On the tree of 26 December both cases pass all gates of the plan without an over
 
 Each piece costs about 5 minutes more (start, skipping ahead, master, comparison): 14 pieces for case S, 11 for case P. The join runs at about 2.4 pictures a second: half an hour a film. A picture takes 4.4 MB (S) or 4.7 MB (P), so a piece needs 1.4 GB beside the masters, which take some 2 GB a film [inf: reckoned from
 short pieces].
+
+### 26.4 The final films (2026-12-26)
+
+Both were rendered once from the final state, frozen on that morning, and sent to the owner. They are not in the repository.
+
+| | Case S, SF50 take-off | Case P, PC-12 landing |
+|---|---|---|
+| Pictures, length | 3,960, 132.0 s | 3,227, 107.6 s |
+| File | 166 MB, H.264, 2560 x 1440, 30 a second, BT.709, index at the front | 173 MB, the same |
+| Pieces | 14 | 11 |
+| Seconds a picture, both films at once on 4 processors | 7 to 9; 3.3 once it was alone | 6.5 to 8 |
+
+- **How.** Both side by side, piece by piece (`parts --n=1` in a loop, then `join`). Side by side a picture takes about as long as alone with other work on the machine, so both were done in about eight and a half hours of rendering. The machine of a session is switched off when no command of the session runs, and a command
+  in the background is ended after two hours: start the loop as such a command and start it again when it ends. No finished picture was lost in six stops.
+- **Watched** from start to end, picture by picture, by one viewer for each film who had no part in it: nothing is broken in either. Every picture decodes, none is black, missing or doubled; the joints cannot be seen; no caption lies over the aircraft. The jet of case S is seen from its lit side in every shot (OD21).
+- **In them by the owner's word** (OD22): the soft fringe of the motion blur. The repair is in `js/shaders/post.js` for films to come.
+- **Left for later:** KNOWN_FLAWS F13 to F18, D25 to D28. For F17: the taxi camera of case S at `back` 2.8, `side` -41.9, `up` 13 keeps the parked jet 16 m away and smaller; the cut to `hold-wide` is then only 7.5 degrees apart, so that shot would have to move too.

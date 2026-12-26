@@ -3,7 +3,7 @@
 Status 2026-12-26. Sections 1 to 6 are the research and the plan of phase 0 (2026-11-12); later corrections in them carry their
 date. **Section 6b holds the owner's decisions and binds. Section 7 says for each phase what is done and what is left.** Every
 single open item stands in `docs/OPEN_ITEMS.md` (the numbers such as F-004 below are its numbers); how to run and check things is
-in `CLAUDE.md`. **All nine aircraft types, the airport and the last version of the page are done; the two films are being rendered.**
+in `CLAUDE.md`. **All nine aircraft types, the airport, the last version of the page and both films are done.**
 
 This project is a sibling of `sfo3d/` (SFO Live 3D). It forks from sfo3d at commit **a967f9b**. It does not modify
 `sfo3d/`, `sha3d/` (Shanghai Hongqiao Live 3D, the second sibling) or `pc12/`. Anything that belongs in sfo3d goes to
@@ -385,9 +385,9 @@ No scored visual review starts without the owner's approval. What is left for la
 - **Phase 2 – app, relay, traffic. Runs; never formally accepted (X-005).**
   - Done: the fork of renderer, frame, world and markings; `hwd_live_server.py`; replay and snapshot packs; phase classifier, taxi graph, parking model; overflights kept apart; ten rounds on the traffic engine (`docs/phase2_run.md`).
   - Left for later: the strict harness, which still fails in every window (KNOWN_FLAWS G14); live mode watched with real daytime traffic and an hour of east flow (A49, A50). For the owner: two hidden take-offs (Q-016).
-- **Phase 3 – aircraft and films. Aircraft done; both films are being rendered anew (V-067).**
+- **Phase 3 – aircraft and films. Done.**
   - Done: the detailed PC-12 and SF50; the library with its packer, its renderer (four levels of detail) and the paint shader; all nine types of the first wave, C172, C182, C152, SR22, PA-28, Phenom 300, G-IV, R44 and Bell 206B, reviewed and in the app since 2026-12-25
-    (`docs/phase3_fleet.md`); lofted stand-ins for every type without a model; the first two films.
+    (`docs/phase3_fleet.md`); lofted stand-ins for every type without a model; both films, rendered anew at 2560 x 1440 from the final state (V-067, `docs/phase3_video.md` 26.4).
   - Left for later: light levels and turning wheels for the PC-12 and SF50 (KNOWN_FLAWS B16, B2). The types of a second wave are the owner's choice (Q-024).
   - Dropped: conversion of foreign models (OD4, OD5) and N-number decals (OD5; Q-018).
 - **Phase 4 – airport fidelity. Done.** Measured ground and pavement, buildings with doors, tower, town, hills, Bay, signs, lights, paint, ramp life and the parked planes of the photograph (OD20): built, reviewed twice, repaired and checked, in the app since 2026-12-25

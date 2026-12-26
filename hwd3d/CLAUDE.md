@@ -5,7 +5,7 @@ sibling of `sfo3d/` (SFO Live 3D) and was **forked from sfo3d @ commit a967f9b**
 WebGL2 renderer (no framework, no bundler), offline Python and Node tools, and a Python-stdlib relay. The repository is public.
 Work happens on the branch `claude/hwd-live-3d`. All paths and commands below are relative to `hwd3d/`.
 
-**Finished but for the two films (2026-12-26). Where to pick up: the top of `docs/OPEN_ITEMS.md`; what is left for later: `docs/KNOWN_FLAWS.md`.** No scope creep: new finds go into the two lists, nothing in them is repaired without the owner's word.
+**Everything planned is finished (2026-12-26). Where to pick up: the top of `docs/OPEN_ITEMS.md`; what is left for later: `docs/KNOWN_FLAWS.md`.** No scope creep: new finds go into the two lists, nothing in them is repaired without the owner's word.
 
 **Read next** (this file is the top-level guide):
 
@@ -19,7 +19,7 @@ Work happens on the branch `claude/hwd-live-3d`. All paths and commands below ar
 | `docs/phase3_models.md`, `docs/phase3_sf50.md` | the PC-12 and the SF50, the aircraft shaders |
 | `docs/phase3_fleet.md` | the aircraft library in the app: types, sizes, limits |
 | `docs/phase3_fleet_design.md`, `tools/models/fleet/README.md` | the same library: design, and the frozen API |
-| `docs/phase3_video.md` | the films; section 25 is the look, section 26 how they are rendered now |
+| `docs/phase3_video.md` | the films; section 25 is the look, section 26 how they are rendered now and how they came out |
 | `docs/phase6_page.md` | the shareable web page |
 | `docs/phase4_airport.md`, `docs/phase4_design.md` | the airport as built: sources, numbers, tests, what is open; the design behind it |
 | `docs/phase1_data_report.md`, `docs/phase1_crosscheck.md` | the airport data: how it was made and checked |
@@ -205,7 +205,7 @@ turns the view, two fingers move and zoom. `window.HWD.qa` drives the harness.
 | 3 aircraft and films | PC-12, SF50, all nine types of the library (C172, C182, C152, SR22, PA-28, R44, Bell 206B, Phenom 300, G-IV) and both films done; every type looked at in the running app by independent readers |
 | 4 airport fidelity | done: measured ground and pavement, buildings with doors, tower, town, hills, Bay, signs, lights, ramp life, parked planes; reviewed twice, repaired and checked (`docs/phase4_airport.md`); what is left stands in `docs/KNOWN_FLAWS.md` section D |
 | 5 physics and behaviour | large parts are in the engine; not closed as a phase |
-| 6 review and delivery | the last version of the page is out since 2026-12-26 (private, same address); both films are being rendered anew (V-067); the scored visual review waits for the owner's word |
+| 6 review and delivery | the last version of the page is out since 2026-12-26 (private, same address); both films were rendered anew at 2560 x 1440 and sent (V-067); the scored visual review waits for the owner's word |
 
 What is left of each phase is in `docs/PLAN.md` section 7. Every single item is in `docs/OPEN_ITEMS.md`.
 
@@ -224,9 +224,9 @@ file of the app (four levels, shadow level, baked light, lamp tables), `parts/` 
 b06. All nine are in the app since 2026-12-25 (`docs/phase3_fleet.md`); the c152 is drawn for the C150 too, the sr22 for the S22T. The
 state of each type is in `docs/plans/aircraft_results/`.
 
-**Films** (`docs/phase3_video.md` 25). SF50 take-off (132 s) and PC-12 landing (107.6 s), both sent to the owner; the files are not in the repository. `tools/video/render.mjs`
+**Films** (`docs/phase3_video.md` 26). SF50 take-off (132 s) and PC-12 landing (107.6 s) at 2560 x 1440, rendered anew from the final state and sent to the owner on 2026-12-26; the files are not in the repository. `tools/video/render.mjs`
 renders a job from a frozen copy of the app (snapshot → scout → plan → render → encode). A change of the captions needs no new render: `tools/video/layers.mjs` draws the caption
-layer alone, `tools/video/relayer.py` exchanges it on the finished frames and joins parts of several renders. Both films show the engine of round 7.
+layer alone, `tools/video/relayer.py` exchanges it on the finished frames and joins parts of several renders. The films of 2026-12-23 (section 25) showed the engine of round 7 and the old airport.
 
 **Web page** (`tools/page/`, `docs/phase6_page.md`). The same app and the same quality, in replay or snapshot mode, type-only, no live mode, no sound. The last version is out since 2026-12-26 (131 files, 29.7 MB, private; the airport stands after 2.1 MB, with its photograph after 8.2 MB).
 On phones and tablets the number of rendered pixels is capped by graphics memory, on every device the app draws at most 3.2 million pixels and lowers its render scale when it runs slowly (the last two confirmed by the owner, OD14; the first is still a

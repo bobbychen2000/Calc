@@ -21,21 +21,21 @@ How to use it:
 | Decisions (Q) | 49 | 3 | 11 | 63 |
 | Traffic (T) | 0 | 124 | 76 | 200 |
 | Web page (W) | 0 | 15 | 35 | 50 |
-| Aircraft (A) | 10 | 371 | 215 | 596 |
+| Aircraft (A) | 9 | 371 | 216 | 596 |
 | Picture and light (R) | 0 | 77 | 54 | 131 |
-| Airport (F) | 0 | 27 | 102 | 129 |
+| Airport (F) | 0 | 28 | 102 | 130 |
 | App (U) | 1 | 20 | 22 | 43 |
 | Relay and data (D) | 1 | 19 | 8 | 28 |
 | Privacy (P) | 0 | 6 | 20 | 26 |
 | Shared parts (S) | 0 | 64 | 72 | 136 |
-| Films (V) | 4 | 29 | 38 | 71 |
+| Films (V) | 0 | 32 | 42 | 74 |
 | Process and documents (X) | 5 | 33 | 47 | 85 |
-| All | 70 | 788 | 700 | 1558 |
+| All | 65 | 792 | 705 | 1562 |
 <!-- counts:end -->
 
-## Where everything stands (2026-12-26, 09:30 UTC)
+## Where everything stands (2026-12-26, 19:20 UTC)
 
-The two film renders run on the main machine; the hourly check is on and picks the work up again.
+Everything planned is finished: the nine aircraft, the airport, the traffic, the page and both films. What is left waits for the owner (section Q) or for later (`docs/KNOWN_FLAWS.md`).
 
 **Where to pick up after a cut-off** (scripts of the runs on the main machine: scratchpad wf/*.js; each can be resumed by its run id)
 
@@ -43,11 +43,11 @@ The two film renders run on the main machine; the hourly check is on and picks t
 2. Done: the picture round (R-098), three repairs, confirmed by a third reader.
 3. Done: the cameras of the take-off film on the lit side (OD21, V-068); the shorter wait on the taxi lanes (T-196). The soft fringe of the motion blur stays in both films, the repair goes into the code for later ones (OD22, R-076).
 4. Done: the last version of the page (W-038), at the same private address (`docs/phase6_page.md` 10).
-5. **Running since 2026-12-26, 09:31 UTC: both films** (V-067), side by side, about 8 hours. Each is driven by `out/video/film.sh S` or `P` (log: `out/video/film_S.log`, `film_P.log`); the same command goes on after a stop. Start them as background commands of the session, never detached: a machine without such a command is switched off after some minutes, and the render with it (happened on 2026-12-26; 35 minutes lost, no picture). Rendered with the motion blur as it is, by the owner's word (OD22): do not stop, restart or redo anything for it, and do not run `snapshot --refresh` before both films are finished. Then an independent look at both finished films and the last pass through this list (X-008).
+5. Done: both films at 2560 x 1440 (V-067), each watched by somebody who did not make it, both sent (`docs/phase3_video.md` 26.4).
 
 **Finished**
 
-- The two films (SF50 take-off, PC-12 landing), sent to the owner. Round 8 of the traffic engine, with its independent check (`docs/phase2_run.md` 18.6).
+- The two films (SF50 take-off, PC-12 landing), rendered anew at 2560 x 1440 and sent to the owner on 2026-12-26 (`docs/phase3_video.md` 26.4). Round 8 of the traffic engine, with its independent check (`docs/phase2_run.md` 18.6).
 - The last version of the web page: out since 2026-12-26, private, at the same address (`docs/phase6_page.md` 10).
 - The first version of the web page: checked by two independent readers, out since 2026-12-23 23:36 UTC, private (`docs/phase6_page.md` 9). It holds the state before the new aircraft.
 - The shared list with SFO and Hongqiao, our votes, our fixes for both and our choice from theirs (`docs/shared_parts/`).
@@ -58,11 +58,10 @@ The two film renders run on the main machine; the hourly check is on and picks t
 - **In the app since 2026-12-25:** Phenom 300 and G-IV, finished after three reviews each; whole test 83 passed, 0 failed for both. **With them all nine types are in the app.**
 - The last version of the page (2026-12-26) holds the seven of them that come into the picture in its hour (W-039).
 
-**Left, in this order**
+**Left**
 
-1. Both films at 2560 x 1440 (V-067): the render, an independent look at the finished files, then to the owner.
-2. The last pass through this list (X-008), then the hourly task is switched off (X-033).
-3. The owner's questions (section Q); the scored review (X-003) and the tower's sound (U-001) wait for two of them.
+1. The owner's questions (section Q). The scored visual review (X-003) and the tower's sound (U-001) wait for two of them, the acceptance of the app (X-005) for a word.
+2. What is left for later, `docs/KNOWN_FLAWS.md`: nothing in it is begun without the owner's word.
 
 **Only on the main machine** (under `out/`, not in git): masters of the films (V-011), evidence pictures of the checks and the local recordings. If the machine is lost, no model source, program or finding
 goes with it, only pictures and helper scripts.
@@ -624,7 +623,6 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | A-437 | C172: control lines of the body are our own construction laid on a drawing. fitted: control lines of the body, laid as fair curves through readings of the levelled side view and the plan view of P1 and sampled again at round stations; the readings stay in local files; the aircraft itself is met to about 25 mm | tools/models/fleet/types/c172/facts.json row lines; wf_5c627f71-f69 T1:fix-2 open 2, Q:c172-2 finding 0 | aircraft library F | left out | Drawings may not be copied. The file keeps only our own fitted numbers, by the rule of Q-051. The reviews search for readings in disguise (P-001). |
 | A-438 | Q5: are freely licensed flight-simulator models acceptable? No longer needed: the owner chose own models at the PC-12 level (OD4, OD5) and none is used. | docs/PLAN.md:176; docs/PLAN.md:196 | main session | left out | You chose own models at the level of the PC-12. No flight-simulator model is used. |
 | A-439 | The planned module js/live/models.js was not written. The fork map allowed to skip this module and nothing needs it. | docs/phase2_traffic.md 1 | Hayward later round | left out | The plan allowed to skip this file. Nothing needs it. |
-| A-440 | Most other aircraft in the films are plain stand-ins. Only the two film types had detailed models when the films were made; a business jet beside the taxi lane is a generic shape. The aircraft library that replaces them is in work elsewhere and does not change the films. | docs/phase3_video.md 10 and 11 | Hayward later round | being worked on | queued: the new render of both films (V-067). All nine new types are in the app by then and stand in the background. |
 | A-441 | The pc12 project's flight deck for a camera inside. Second choice of row 6 G for all three projects; our app has no camera inside an aircraft. | docs/shared_parts/LIST.md row 6 G; sfo3d/docs/shared_parts/VOTES.md (SFO main branch) Votes 6 G | Hayward later round | left out | Our app has no camera inside an aircraft, and none is planned. |
 | A-442 | C172: outlines are our own construction laid on a drawing. constructed, no corner read from a picture: straight sides with a place on a 5 mm lattice and a slope in half degrees, corner radii, one arc, power laws, cubics between a few nodes with slopes, printed door sizes on printed frame stations; these few ... | tools/models/fleet/types/c172/facts.json row drawn | aircraft library F | left out | Drawings may not be copied. The file keeps only our own fitted numbers, by the rule of Q-051. The reviews search for readings in disguise (P-001). |
 | A-443 | C182: control lines of the body are our own construction laid on a drawing. constructed: control lines of the body as fair curves through a few design nodes (station, value on a 5 mm step, slope in half degrees), chosen so that they lie on the side, plan and front views of P7 and on pictures of the type; largest distance from them about 10 mm; the aircraft itself is met to about 30 mm | tools/models/fleet/types/c182/facts.json row lines | builders T1-T4 | left out | Drawings may not be copied. The file keeps only our own fitted numbers, by the rule of Q-051. The reviews search for readings in disguise (P-001). |
@@ -780,6 +778,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | F-127 | The thin wind mast of the weather station blinks on the final approach of the landing film: there for a few pictures, then gone. | independent viewer of the finished landing film, 2026-12-26 (run wf_37248598-aa1) | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md D25. |
 | F-128 | The shadow of a distance-remaining sign is a hollow ring: only its frame throws one, not the panel. | independent viewer of the finished landing film, 2026-12-26 (run wf_37248598-aa1) | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md D26. |
 | F-129 | A pale bluish smear lies on the shaded grass under the trees in front of a hall of the north-east ramp. | independent viewer of the finished landing film, 2026-12-26 (run wf_37248598-aa1) | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md D27. |
+| F-130 | A soft dark, nearly square patch lies on the pavement of the ramp in front of the hangar row where the take-off film begins; it looks like a second shadow under the jet. | independent viewer of the finished take-off film, 2026-12-26 (run wf_f2641a99-f9f) | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md D28. |
 
 ## App (U)
 
@@ -916,10 +915,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 
 | No. | Item | Found in | Owner | State | Next step, or why left out |
 |---|---|---|---|---|---|
-| V-002 | The two films do not show the engine of round 8. Their snapshots hold the engine of round 7 iteration 3, so its label faults and corners could be in the films (for example "Final 28R" for about 4 s far out before "Final 28L" on the landing). | docs/phase2_run.md 18.5, 16.5; docs/phase3_video.md 25; docs/phase3_video.md 25 (tree); docs/phase2_run.md 18.5 | main session | being worked on | queued: the new films (V-067) are rendered from the final engine; closed when they are finished and looked at. |
-| V-010 | No independent reviewer has seen the final cut of the two films. Both files were joined after the last review: new captions, new end cards, parts of several renders. Their maker compared them with the reviewed version, and you have them. | docs/phase3_video.md 25.3; out/video_review and out/videos (times); session record of 2026-12-23; docs/phase3_video.md 25.2, 25.3; out/videos/hayward_pc12_landing_final.mp4; main session transcript, line 13298, 13311; main session transcript, line 12591, 12970, 13114 | main session | being worked on | queued: the new films (V-067). Somebody who did not make them watches both finished files. |
 | V-011 | Picture masters, traces and snapshots of the films exist only in this container. The finished films were sent to the owner. The masters, camera plans and frozen app trees that a later correction would need lie under out/, which git ignores; a container loss has already destroyed such files once (section 19). | docs/phase3_video.md 19 and 25.3; out/fleet/wtM/out/video; main session transcript, line 13212, 13754; out/fleet/wtM/out/video/masters | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md I9. |
-| V-017 | Finished video files were hardly checked as files. Only nine sampled frames of an earlier PC-12 file were compared; playback, start picture and a phone were not tried. | wf_35e9343a-ea1 measure:P checked, watch:P not checked; wf_b65901c7-3dc both: not checked | main session | being worked on | queued: the new films (V-067). Both finished files are read from start to end and checked as files; playing them on a phone is left to you. |
 | V-020 | Centre-line paint covers the lowest 3 pixels of the nose wheel. The paint of a centre-line stripe is drawn over the bottom of the tyre in the landing film. The paint lies 3 cm above the ground and is pulled forward by a depth offset. | docs/phase3_video.md 25.2, open list; js/live/markings.js LIFT, polyOffset; docs/phase3_video.md 25.2; wf_5435dd26-eb5 measure:P 4; wf_35e9343a-ea1 measure:P 4; wf_b65901c7-3dc measure:S checks; docs/phase3_video.md 25.2 Open | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md F4. |
 | V-022 | Taxi light goes off, on and off within three frames as the landing aircraft stops. At the stop before the parallel runway the light state changes on three neighbouring frames. Not named in any page. | trace of the final render (read today); rule in js/env/aircraft_lights.js (1 kt); wf_5435dd26-eb5 measure:P checked (Lights); wf_35e9343a-ea1 measure:P checked | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md C14. |
 | V-023 | New caption layer of the landing film was not compared with a real render. 25.3 compares five frames of the take-off film with a real render under the new captions (mean difference 0.17-0.18 of 255, at most 110 pixels over 4 levels). | docs/phase3_video.md 25.3 | main session | left out | No flaw any more, looked at again on 2026-12-25: Falls away: the new films are rendered with their captions directly. |
@@ -945,10 +941,12 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | V-045 | The films have no sound. Neither job asks for any; synthetic radio is ruled out. | wf_5435dd26-eb5 watch:P not checked; wf_b65901c7-3dc watch:S not checked | main session | left out | The project rules allow only real radio sound. Made-up radio is ruled out. |
 | V-046 | Speed of the PC-12 at touchdown is a little high. 81 kt against 80.7 in the engine trace. | wf_5435dd26-eb5 watch:P checked | main session | left out | 81 against 80.7 kt. The recorded reports lead to it, and the reviewer calls it plausible. |
 | V-066 | Try Hongqiao's filter for single bright dots with the next film: it spreads the light instead of dropping it (sha3d js/film/post.js GLINT_FS). | work:tell, 2026-12-23 | Hayward later round | left out | No flaw any more, looked at again on 2026-12-25: A wish. Our own filter was compared on three pictures and changed nothing it should not (docs/phase3_video.md 25.1). |
-| V-067 | **Major.** Render both films again, the SF50 take-off and the PC-12 landing. Your order of 2026-12-23. Not before all nine aircraft types are finished and in the app, both business jets included, the critical repairs are in, and the airport details (phase 4) are finished. | relayed message of the owner, 2026-12-23 19:25 UTC; docs/PLAN.md OD12 | main session | being worked on | running: the landing film is finished, watched by somebody who did not make it, and was sent to you on 2026-12-26; the take-off film is still rendering. |
 | V-069 | In the landing film a dark distance sign close to the moving camera breaks up into fine dots instead of an even blur. | picture round, 2026-12-26 (run wf_d05f9ad3-90e, look:landing 3) | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md F13. |
 | V-070 | In the landing film a large dark distance sign flashes past in the first three pictures of the landing roll. | independent viewer of the finished landing film, 2026-12-26 (run wf_37248598-aa1) | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md F14. |
 | V-071 | The dark shade behind the title of the films ends in a very faint upright edge in the blue sky. | independent viewer of the finished landing film, 2026-12-26 (run wf_37248598-aa1) | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md F15. |
+| V-072 | Take-off film: at the change to the end card the camera stops while the jet flies on; it darts out of the picture to the left in under half a second. | independent viewer of the finished take-off film, 2026-12-26 (run wf_f2641a99-f9f) | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md F16. |
+| V-073 | SF50 film: a large parked aircraft of the photograph that has no model of its own passes close to the camera in the taxi shot, for a second larger and brighter than the film's own jet. | independent viewer of the finished take-off film, 2026-12-26 (run wf_f2641a99-f9f) | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md F17. |
+| V-074 | The end cards of the films hold more text than one can read in the ten seconds they stand. | independent viewer of the finished take-off film, 2026-12-26 (run wf_f2641a99-f9f) | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md F18. |
 
 ## Process and documents (X)
 
@@ -1623,6 +1621,11 @@ These items are finished. They stay here so that anybody can see that they were 
 | X-004 | **Major.** Most open questions were never put to the owner. Only one stood at the top of the last result. More than twenty others were kept in summaries. | main session transcript, line 13763, 13850; main session transcript, line 10541 (Owner questions to surface) | The questions stand in section Q and, sorted, in docs/KNOWN_FLAWS.md section J; that file was sent to you. |
 | R-076 | Haze beside the nose wheel from the motion blur. A pale band of 5-8 px left and right of leg and tyre; visible in stills only. | wf_5435dd26-eb5 measure:P 6; wf_35e9343a-ea1 watch:P 5 | Repaired in js/shaders/post.js for films to come, looked at on eleven stills of both films. The two films of 2026-12-26 keep the fringe by your word (docs/PLAN.md OD22). |
 | V-021 | Thin shadow edges flicker a little on the landing roll. Named after the first review of the landing film. | docs/phase3_video.md 25.1, "Left as it is"; main session transcript, line 10541; docs/phase3_video.md 25.1 | The whole landing roll of the finished film was watched and measured: the shadow edges are calm (0.24 to 0.38 pixels from picture to picture on average). |
+| V-067 | **Major.** Render both films again, the SF50 take-off and the PC-12 landing. Your order of 2026-12-23. Not before all nine aircraft types are finished and in the app, both business jets included, the critical repairs are in, and the airport details (phase 4) are finished. | relayed message of the owner, 2026-12-23 19:25 UTC; docs/PLAN.md OD12 | Both films are finished at 2560 x 1440 from the final state, each was watched from start to end by somebody who did not make it (nothing broken in either), and both were sent to you on 2026-12-26 (docs/phase3_video.md 26.4). |
+| V-002 | The two films do not show the engine of round 8. Their snapshots hold the engine of round 7 iteration 3, so its label faults and corners could be in the films (for example "Final 28R" for about 4 s far out before "Final 28L" on the landing). | docs/phase2_run.md 18.5, 16.5; docs/phase3_video.md 25; docs/phase3_video.md 25 (tree); docs/phase2_run.md 18.5 | The new films show the final engine, ten rounds on from the first ones (V-067). |
+| V-010 | No independent reviewer has seen the final cut of the two films. Both files were joined after the last review: new captions, new end cards, parts of several renders. Their maker compared them with the reviewed version, and you have them. | docs/phase3_video.md 25.3; out/video_review and out/videos (times); session record of 2026-12-23; docs/phase3_video.md 25.2, 25.3; out/videos/hayward_pc12_landing_final.mp4; main session transcript, line 13298, 13311; main session transcript, line 12591, 12970, 13114 | Two viewers who had no part in it watched the final files, one each (V-067). |
+| V-017 | Finished video files were hardly checked as files. Only nine sampled frames of an earlier PC-12 file were compared; playback, start picture and a phone were not tried. | wf_35e9343a-ea1 measure:P checked, watch:P not checked; wf_b65901c7-3dc both: not checked | Both files are read from start to end: every picture decodes, none is black, missing or doubled, the count agrees with the plan, the joints cannot be seen, the index stands at the front so that playback starts at once. Playing them on a phone is left to you. |
+| A-440 | Most other aircraft in the films are plain stand-ins. Only the two film types had detailed models when the films were made; a business jet beside the taxi lane is a generic shape. The aircraft library that replaces them is in work elsewhere and does not change the films. | docs/phase3_video.md 10 and 11 | The nine types of the library stand and fly in the new films. What has no model yet is still a stand-in: docs/KNOWN_FLAWS.md F17 and J19. |
 
 ### Done: traffic
 
