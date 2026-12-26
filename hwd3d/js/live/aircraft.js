@@ -39,6 +39,7 @@
 //    are not sourced); PC-12 blades feathered at rest, flat while running, in reverse (-15 deg) on a landing roll above 40 kt;
 //    Fleet types: the speeds of their entry in js/aircraft/fleet_index.js (handbook figures with their tags there); a jet's fan winds up with 1.8 s and down with 3 s, starts with 5 s (1.8 s once the aircraft rolls: nothing says earlier that it will) and runs down with 4 s, and the
 //    starboard engine starts 20 s after the port one [inf: a picture rule, no maker's figure];
+//    a stand-in's propellers turn as those of the light singles (STAND_IN: C172 idle and run, js/aircraft/fleet_index.js);
 //  - helicopters: the rotor runs at its type's speed (else 40 rad/s) whenever the aircraft is not parked, winding up with 6 s and down with 12 s; the drawable lets it run out to rest (js/aircraft/fleet.js);
 //  - ground spoilers (types with such a part): up from 0.4 s after the touchdown of a landing roll, in 1.2 s; in again over 3 s once the aircraft is below 40 kt or off the roll (js/aircraft/parts_kin.js spoilerAt);
 //    down in the air, on a take-off and on a touch-and-go; an aircraft first drawn on its landing roll starts with them up;
@@ -46,7 +47,8 @@
 //    pitch rate, rudder from the turn rate (on the ground the nose-wheel steering angle, linked to the pedals; in the air a
 //    little with the aileron); rates smoothed over 0.4 s and capped at 0.35 / 0.35 / 0.6, then the drawable's own lag;
 //  - lights: js/env/aircraft_lights.js aircraftLightStates (P2: nav and beacon whenever the engine runs, strobes on the
-//    runway and in the air, landing lights on the take-off / landing roll and low in the air, taxi light when taxiing); a
+//    runway and in the air, landing lights on the take-off / landing roll and low in the air, taxi light when taxiing; taxiing on or
+//    across a runway all of them, and strobes with the engine on a type whose model has no red beacon: AIM 4-3-24, 14 CFR 91.209); a
 //    silent aircraft whose motion the engine continues counts as operating (before: its lights went out at once).
 import { GaAircraft } from '../aircraft/placeholder.js';
 import { dimsNote } from '../aircraft/ga_dims.js';
@@ -73,7 +75,7 @@ const POWER = {
     basis: 'run = the pc12 pivot rpm 1,700 (pc12/out/pc12_meta.json); idle 110 rad/s (~1,050 rpm), the blade angles and the reverse on the roll are inferred' },
   SF50: { idle: 100, run: 120, basis: 'fan speeds inferred (not sourced); above 60 rad/s the fan is drawn at a slow apparent angle (js/aircraft/detailed.js)' },
 };
-const RPM = Math.PI / 30;
+const RPM = Math.PI / 30, STAND_IN = { idle: 800 * RPM, run: 2400 * RPM };
 export const ROTOR_UP_S = 6, ROTOR_DOWN_S = 12, FAN = { up: 1.8, down: 3, start: 5, stop: 4, second: 20 };   // s: first-order time constants; the wait of the second engine
 /** Speeds of a type (rad/s): the table above, a fleet type's index entry, or the default. */
 export function powerOf(type) {
@@ -105,7 +107,7 @@ export class AircraftViews {
       const fresh = !v;
       if (!v) {
         const o = { id: tr.key, lodDist: this.quality === 'low' ? 4000 : 8000, shadowDist: this.quality === 'low' ? 1200 : 2500 };
-        v = hasModel(T.type) ? createAircraft(T, { ...o, R: this.scene.R, key: tr.key, masked: !!(tr.ident && tr.ident.masked) }) : new GaAircraft(T, o); if (flapRateOf(T.type)) v.flapRate = flapRateOf(T.type);
+        v = hasModel(T.type) ? createAircraft(T, { ...o, R: this.scene.R, key: tr.key, masked: !!(tr.ident && tr.ident.masked) }) : new GaAircraft(T, { ...o, R: this.scene.R }); if (flapRateOf(T.type)) v.flapRate = flapRateOf(T.type);
         this.map.set(tr.key, v); this.scene.add(v);
       }
       const S = this.drive(tr.key, true);
@@ -157,10 +159,11 @@ export class AircraftViews {
         const bp = P.feather != null ? (!running && S.rotor < 20 ? P.feather : tr.phase === 'landing_roll' && D.gs > 40 * KT ? P.reverse : P.flat) : 0;
         v.setControls({ roll: S.ctl.roll, pitch: S.ctl.pitch, yaw: S.ctl.yaw, bladePitch: bp }, fresh);
         v.groundRef = gy + S.tilt.dy;   // ground y under the aircraft: the ground-contact occlusion of the acobj shader
-      } else v.rotor = 0;   // GA placeholders: no propeller is drawn for fixed-wing types
+      } else {   // a stand-in: its propellers (js/aircraft/placeholder.js; a jet's has none)
+        const tgt = running ? (!D.ground || D.gs > 30 * KT || tr.phase === 'takeoff_roll' ? STAND_IN.run : STAND_IN.idle) : 0; S.rotor = fresh ? tgt : S.rotor + (tgt - S.rotor) * (1 - Math.exp(-dt / SPOOL_S)); if (!running && S.rotor < 0.5) S.rotor = 0; v.rotor = S.rotor; }
       v.step(dt);
       const ph = LIGHT_PHASE[tr.phase] || (D.ground ? 'taxi' : 'climb');
-      const L = D.alpha > 0.5 ? aircraftLightStates({ phase: ph, ground: D.ground, gs: D.gs / KT, altAgl: agl, stale: !!tr.stale && !moving }) : LIGHTS_OFF;
+      const L = D.alpha > 0.5 ? aircraftLightStates({ phase: ph, ground: D.ground, gs: D.gs / KT, altAgl: agl, stale: !!tr.stale && !moving, onRunway: !!(site && site.runwayAt && site.runwayAt(D.x, D.z)), redBeacon: !v.m || !!(v.m.lights.beaconTop || v.m.lights.beaconBot) }) : LIGHTS_OFF;
       v.lightsOn = L; S.lights = L;
       v.visible = true;
     }

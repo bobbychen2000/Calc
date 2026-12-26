@@ -1,0 +1,33 @@
+// The parked aircraft of the aerial photograph in the running app (docs/PLAN.md OD20; js/live/parked.js): they are there, in no list, no count and no label; a click or a tap on one opens a card that says
+// what it is; a real aircraft beside it is selected as before. Exit code 1 on any failure.   RELAY=none PREFIX=parked node livetest.mjs jobs/parked.mjs      with MOBILE=1 as well. LOOK at the two cards.
+export default async ({ page, shot, base, DEV, log, errors }) => {
+  await page.goto(base + 'live.html?mode=replay&fixedres=1');
+  await page.waitForFunction(() => window.__hwdReady || window.__hwdError, null, { timeout: 0 });
+  const err = await page.evaluate(() => window.__hwdError); if (err) throw new Error(err);
+  await page.waitForTimeout(+(process.env.WAIT || 12000));
+  const phone = !!process.env.MOBILE && process.env.MOBILE !== '0', rows = [], ok = (name, got, note = '') => { rows.push([name, !!got]); log(got ? 'ok  ' : 'FAIL', name, note); }, E = (f, a) => page.evaluate(f, a);
+  const frames = async (n = 4) => { const f = await E(() => HWD.qa.counts().frames); await page.waitForFunction((k) => HWD.qa.counts().frames >= k, f + n, { timeout: 120000 }); await page.waitForTimeout(400); };
+  const hit = async (x, y) => { if (phone) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); await frames(); };
+  const n = await E(() => HWD.parked.count), of = await E(async () => (await import('./data/ramp/parked.js')).PARKED.planes.length); ok('parked aircraft stand on the ramps', n > 40, `${n} of ${of}`);
+  ok('the recording says which places its own aircraft need', await E(() => HWD.parked.recorded));
+  ok('none is a track, and none is counted', await E(() => { const c = HWD.qa.counts(), T = [...HWD.traffic.tracks.values()], S = new Set(HWD.parked.bodies().map(p => p.id)); return c.tracks === T.length && !T.some(t => String(t.key).startsWith('parked')) && !T.some(t => t.park && !t.park.inside && S.has(t.park.spotId)); }));
+  const ui = await E(() => { const out = {}; for (const t of ['air', 'ground', 'heli', 'over', 'all']) { document.querySelector(`#panel [data-tab="${t}"]`).click(); HWD.frameNow(); out[t] = { n: +document.querySelector(`#panel [data-tab="${t}"] b`).textContent, rows: document.querySelectorAll('#list .row').length, line: (document.querySelector('#list').innerText.match(/[^\n]*aerial photograph[^\n]*/) || [''])[0], inf: !!document.querySelector('#list .legend .inf') }; } return out; });
+  ok('the ground tab says how many come from the photograph, marked inf; no other tab does', new RegExp('^' + n + ' ').test(ui.ground.line) && ui.ground.inf && ['air', 'heli', 'over', 'all'].every(t => !ui[t].line), ui.ground.line); ok('the rows of the list are the aircraft of the feed', Object.values(ui).every(u => u.rows === u.n));
+  const ids = await E(() => HWD.traffic.tracks.size), labels = await E(() => [...document.querySelectorAll('#labels > div')].filter(e => e.style.display !== 'none').length); ok('labels: at most one an aircraft of the feed', labels <= ids, `${labels} of ${ids}`);
+  if (phone) await E(() => HWD.ui.setSheet('peek'));
+  const about = await E(() => { document.querySelector('#btn-about').click(); const t = document.querySelector('#about').innerText; document.querySelector('#btn-about').click(); return t; }); ok('the About sheet says so', /parked aircraft are not live/.test(about));
+  for (const b of ['#statsbtn', '#btn-atc']) { const t = await E((b) => { document.querySelector(b).click(); HWD.frameNow(); const s = [...document.querySelectorAll('.pop:not([hidden])')].map(e => e.innerText).join(' '); document.querySelector(b).click(); return s; }, b); ok(b + ' does not speak of them', t.length > 20 && !/aerial photograph/.test(t)); }
+  // a real click on one that stands on the open picture
+  let at = null, id = null; for (id of await E(() => HWD.qa.parked().filter(p => /Green|FBO/.test(p.zone || '')).map(p => p.place))) { await E((id) => HWD.qa.spot(id, 38), id); await frames(5); at = await E((id) => { const p = HWD.qa.parkedScreen(id), e = p && document.elementFromPoint(p.x, p.y); return e && e.id === 'gl' ? p : null; }, id); if (at) break; }
+  if (!at) throw new Error('no parked aircraft on the open picture'); await page.waitForFunction(() => [...HWD.parked.types.values()].every(g => !g.asked || g.failed || g.state === 'model') && HWD.parked.list.every(p => !p.v || p.v._in >= 1), null, { timeout: 120000 });
+  await hit(at.x, at.y); ok((phone ? 'a tap' : 'a click') + ' on one selects it', await E((id) => HWD.qa.parkedSelected() === id && HWD.qa.selected() == null, id));
+  const card = () => E(() => { const c = document.querySelector('#card'); return !c.hidden && c.getBoundingClientRect().height > 40 ? c.innerText.replace(/\n+/g, ' | ') : ''; }); let t = await card(); log('card:', t);
+  ok('its card says in plain words what it is, marked inf', /Parked aircraft/.test(t) && /aerial photograph of 2024/.test(t) && /sends no signal/.test(t) && /not a live aircraft/.test(t) && /\binf\b/.test(t)); await frames(20); await shot('parked_card_' + DEV, { dom: true });
+  if (phone) { await E(() => document.querySelector('#card [data-act="more"]').click()); await frames(); t = await card(); await shot('parked_card_full_' + DEV, { dom: true }); }
+  ok('no registration, operator, speed or height on it', !/registration|operator|callsign|\bkt\b|\bft\b|altitude|speed/i.test(t) && !/\bN[1-9]\d{0,4}[A-Z]{0,2}\b/.test(t)); ok('type and paint are marked inferred', /Type \| .*inf/.test(t) && /Paint \| .*inf/.test(t));
+  await E(() => document.querySelector('#card [data-act="close"]').click()); await frames(); ok('the cross closes it', await E(() => HWD.qa.parkedSelected() == null && document.querySelector('#card').hidden));
+  // a real aircraft goes first
+  const real = await E(() => { const t = HWD.qa.tracks().find(t => t.drawn && t.park && !t.park.inside); if (!t) return null; HWD.qa.aircraft(t.id, 45); return t.id; }); if (real != null) { await frames(5); const p = await E((id) => { const p = HWD.qa.screen(id), e = p && document.elementFromPoint(p.x, p.y); return e && e.id === 'gl' ? p : null; }, real); if (p) { await hit(p.x, p.y); ok('an aircraft of the feed is selected as before', await E((id) => HWD.qa.selected() === id && HWD.qa.parkedSelected() == null, real)); } }
+  ok('nothing had to be taken away while one watched', await E(() => HWD.parked.late === 0)); ok('no console errors', errors.length === 0, errors.slice(0, 3).map(e => e.text).join(' | '));
+  if (rows.some(r => !r[1])) throw new Error('parked aircraft: ' + rows.filter(r => !r[1]).map(r => r[0]).join('; '));
+};

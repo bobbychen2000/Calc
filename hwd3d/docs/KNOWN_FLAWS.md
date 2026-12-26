@@ -17,7 +17,7 @@ Many rows of this list stand for several numbers. All paths are relative to `hwd
 States: **open** · **not checked** (somebody reported it or it was never tried; nobody has verified it) · **on purpose** (left as it is, with the reason) · **owner** (needs the owner) ·
 **now** (moved to the repairs that are running; the row keeps its number until it is closed). Numbers of rows do not change any more.
 
-299 entries for 620 numbers of the long list: 227 open, 49 not checked, 22 on purpose, 1 for the owner.
+303 entries for 624 numbers of the long list: 230 open, 49 not checked, 23 on purpose, 1 for the owner.
 
 ## Being repaired now, so not in the tables
 
@@ -188,6 +188,7 @@ States: **open** · **not checked** (somebody reported it or it was never tried;
 | B89 | Cirrus SR22: the printed mean chord of the wing does not fit the printed area; the area is followed. | on purpose | tools/models/fleet/types/sr22/FACTS.md section 8: the printed chord would need a wing about 3 % narrower. | A-346 |
 | B90 | Phenom 300: wheels, legs and tail span follow printed figures and so stand up to 15 cm, 20 cm and about 9 cm a side off the maker's own pictures. | on purpose | tools/models/fleet/types/e55p/FACTS.md sections 2 and 7: printed wheelbase 6.25 m, height 5.10 m and tail span 5.97 m decide; the picture shows the legs pressed in further. | A-357 to 359 |
 | B91 | Cabins of the PC-12 and SF50 let in some sun that the roof would stop. | on purpose | js/aircraft/detailed.js SH_IN 0.6 m, kept because the seats went nearly black with true shadows (docs/phase3_models.md 16.11). | R-103 |
+| B92 | Plain stand-ins of propeller aircraft: the propeller is up to 30 % too small where the model sits low, a few types have their engines in the wrong place (C208, C337, LGEZ, P180), and turning propellers cast no pale shadow. | open | js/aircraft/placeholder.js, js/aircraft/ga_dims.js (every turboprop low-winged). Found by the job that gave them propellers, 2026-12-26. | A-596 |
 
 ## C. Light, sky and weather
 
@@ -233,6 +234,9 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 | D12 | Runway data, airport diagram and chart page are one FAA edition old; nobody has compared the new ones | open | FAA NASR of 29 October 2026, diagram cycle 2611, Chart Supplement to 24 December (docs/ATTRIBUTION.md). The About sheet names these dates, so it says nothing false. | D-005 |
 | D13 | The 446 based aircraft were never compared with the airport's own form | not checked | They come from the FAA forecast of 2025 (docs/PLAN.md section 1). The form sits behind a robot check. No picture depends on the number. | D-016 |
 | D14 | At night, from far away, single lights in the town flash for one picture while the camera moves: a few street lamps and most likely lit windows of houses. None on the airfield. | open | Measured once by the builder of the signs: slow sideways camera on final at 2.7 km, 13 pictures, about 1,700 light points, 7 flashes, 2 of them on street lamps, 5 elsewhere in the town; windows are the only other lights there [inf]. Not cured: the shader of the town has not changed since. Start: js/shaders/town.js, `lit` and `near` (walls smaller than a pixel: let the light of a far house go over into its mean). | F-120 |
+| D15 | Two patches of new black asphalt south-west of the hangar right of the Green Ramp are drawn with a soft, odd outline. | open | tools/world/ground_pictures.py, list SEEN, tone(). Seen in the Green Ramp view as dark patches; real asphalt lies there. | F-121 |
+| D16 | In recorded hours up to 30 of the 107 parked planes are missing, mostly on the north-east double row and the Green Ramp, because the engine leads real aircraft through the rows; in live mode one may go while somebody watches. | on purpose | Real aircraft go first (docs/PLAN.md OD20). tools/ramp/clear_parked.mjs lists them for each hour. | F-122 |
+| D17 | Eleven places are taken on the photograph of 2024 although the airport data do not say so, one place lies on a taxi lane, and a piece of asphalt near (229, 397) is cut off. | open | Names of the places in the report of the job (out/now/parked, local) and by comparing tools/ramp/parked_seen.json with parking[] of data/hwd_airport.json. | F-123 |
 
 ## E. App and web page
 

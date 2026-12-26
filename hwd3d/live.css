@@ -315,6 +315,9 @@ button, select, .row, .lbl, a { -webkit-tap-highlight-color: transparent; }
 @media (pointer: coarse) { .lbl { pointer-events: none; } }
 #card { max-height: calc(var(--vh) - 110px - var(--safe-t)); }
 #card .sum, #card [data-act="more"] { display: none; }
+#card .say { font-size: 13.5px; line-height: 1.4; margin-top: 8px; }   /* a parked aircraft of the photograph: nothing to follow */
+#card.c-parked { --c: var(--accent); }
+#card.c-parked .acts [data-act="follow"], #card.c-parked .acts [data-act="chase"] { display: none; }
 .pop { overscroll-behavior: contain; }
 /* what is still loading, or did not load */
 #note { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 5; width: max-content; max-width: min(560px, calc(100vw - 24px)); padding: 6px 13px; border-radius: 16px; font-size: 13px; font-weight: 600;

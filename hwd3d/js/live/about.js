@@ -12,6 +12,7 @@
 // Not used and therefore not credited: Google imagery (never), the FAA aircraft registry (not obtained), the City of Hayward layout map (reference only).
 import { LIVEATC_URL, TOWER, FREQS } from './atc.js';
 import { CONTROLS_HTML } from './controls.js';
+import { ABOUT as PARKED_ABOUT } from './parked.js';
 import { airportHtml, isNew, CREDITS } from '../world/about_airport.js';   // phase 4: what is measured and what is worked out about the airport itself
 
 const A = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
@@ -66,6 +67,7 @@ ${isNew() ? airportHtml() : ''}
 <h4>What's approximate</h4>
 <ul>
 <li>Common types are drawn with <b>this project's own models</b>, built from published dimensions, drawings and photographs; one model stands for every version of a type (a Cessna 150 is drawn as a 152, an SR22T as an SR22). The others are <b>placeholders</b> whose shape only shows the class (high or low wing, twin, jet, helicopter). They have the size of their type where the FAA Aircraft Characteristics Database or a printed figure gives it, else an assumed one; the card says which.</li>
+<li>${PARKED_ABOUT}</li>
 <li><b>The paint is not the aircraft's own.</b> Most aircraft wear a generic design of this project, chosen at random and marked [inferred] on the card. Two types always wear the same: every PC-12 the blue paint of one real PC-12 PRO, after photographs of it, and every SF50 one design of our own. No logo, name or registration is painted.</li>
 <li><b>Rain, hail, lightning and wet pavement are not drawn.</b> When the weather report names them, the picture shows only its clouds, haze, wind and light.</li>
 ${isNew() ? '' : `<li>Building heights other than the tower's are estimates. Runway edge lights are drawn at the standard spacing (FAA AC 150/5340-30, marked inferred), not at surveyed positions; signs, taxiway edge lights and REILs are not drawn yet (no source for their positions).</li>`}

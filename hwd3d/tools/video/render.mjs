@@ -13,60 +13,58 @@
 //                       -> out/video/<case>/trace.json (+ the derived events, printed)
 //            plan       the camera and the caption of every frame from the trace and the shot list (js/video/camera.js,
 //                       js/video/provenance.js) -> out/video/<case>/cams.json + the per-shot report and its gates (printed)
-//            render     PNG frames 1920x1080 -> out/video/<case>/frames/%05d.png; resumable (frames on disk are skipped -
-//                       the state still advances through them) and splittable (--frames=a-b; --test=<name> = a job test range)
+//            render     PNG frames (the job's size, 2560x1440) -> out/video/<case>/frames/%05d.png; resumable (frames on disk are
+//                       skipped - the state still advances through them) and splittable (--frames=a-b; --test=<name> = a job test
+//                       range). A picture gets its name only once the page has answered for the NEXT one with its graphics context
+//                       alive, and only if it shows something; a stop throws away what was not confirmed. When memory runs low it
+//                       stops by itself with exit code 4: the same command goes on. A session that goes on after others draws the
+//                       last picture on disk again and compares it: no seam where sessions meet
 //            encode     ffmpeg libx264 -crf 16 -preset slow -pix_fmt yuv420p -r 30 +faststart -> out/video/<case>/<name>.mp4;
 //                       refuses a missing frame or a frames directory of another plan, checks the encoded frame count
+//            parts      the whole film in pieces of --len frames (300) for a disk that cannot hold all pictures: render a piece (new
+//                       sessions until it is complete), encode it to a master out/video/<case>/parts/p_<a>_<b>.mp4 (x264, RGB,
+//                       -crf 8), compare every picture of the master with the PNGs, delete these but for the last (the next piece
+//                       is compared with it). Pieces that are there are kept; --n=<k>: at most k pieces in this call
+//            join       all pieces -> out/video/<case>/<name>.mp4 in ONE encode over the whole film (tools/video/relayer.py)
 //            stills     3 stills per clip with ffmpeg -> out/video/<case>/<name>_still<k>.png
 //            determinism  the same range rendered by two fresh browser runs (and once after rendering earlier frames):
 //                       sha256 of every PNG must match
 //   options: --frames=a-b  --test=<name>  --pick=f1,f2,.. [--dir=picks]  --force (re-render frames of THIS plan)
 //            --clean (empty a frames directory that holds another plan's frames)  --nogate (render a plan whose gates fail)
 //            --refresh (snapshot: replace; =video: the pipeline only)  --out=<dir>  --name=<clip>  --lead=<n> (determinism)  --dir=<frames dir>
+//            --memfloor=<MB> (1500: a render stops when less can still be taken)
 // Stamps, chained: trace.json carries scoutKey = sha256(snapshot tree + the job's scout fields); cams.json carries
 // planKey = sha256(scoutKey + sha256(trace.json) + the job's plan fields); a frames directory's PLAN_STAMP =
-// sha256(planKey + the render fields: size, shutter, overlay options). Every stage recomputes the key it builds on and
+// sha256(planKey + the render fields: size, shutter, overlay options, the text the paints of the other aircraft are drawn from). Every stage recomputes the key it builds on and
 // refuses a mismatch. A render aborts when the hero is more than job.maxDevM (default 0.01 m) from its scout pose, when
 // its phase or label differs from the scout's, when the page logs an error, or when the server misses a file / serves a
 // byte that differs from the manifest.
 // The job (out/od3/video_<case>.json, gitignored: it holds the window times) is described in docs/phase3_video.md.
 // D1: the hero is chosen in the page by rule (type + event in the window) from a type-only pack; no key, registration or
 // callsign is printed, written or shown. Ports 8700-8749 only.
-import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import zlib from 'node:zlib'; import { spawnSync } from 'node:child_process'; import { pathToFileURL } from 'node:url';
-import { ROOT, log, startServer, launch, bootApp, readPack, epochOf, VIDEO_SEED, sha256, SNAP_BASE, listFiles, makeSnapshot, verifySnapshot, refreshSnapshot, ENGINE_FILES } from './lib.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawnSync } from 'node:child_process'; import { pathToFileURL } from 'node:url';
+import { ROOT, log, startServer, launch, bootApp, readPack, epochOf, VIDEO_SEED, sha256, SNAP_BASE, listFiles, makeSnapshot, verifySnapshot, refreshSnapshot, ENGINE_FILES, FILM_SIZE, freeMB, sleep } from './lib.mjs';
+import { pngOk, decodePng, emptyPicture, comparePictures } from './png.mjs';
 
 const argv = process.argv.slice(2); const opt = (k, d) => { const a = argv.find(x => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : (argv.includes('--' + k) ? true : d); };
 const jobFile = argv[0], stage = argv[1] || 'all';
-if (!jobFile || !fs.existsSync(jobFile)) { console.error('usage: node tools/video/render.mjs <job.json> <snapshot|scout|plan|render|encode|stills|determinism|all> [--frames=a-b] [--test=name]'); process.exit(2); }
+if (!jobFile || !fs.existsSync(jobFile)) { console.error('usage: node tools/video/render.mjs <job.json> <snapshot|scout|plan|render|encode|parts|join|stills|determinism|all> [--frames=a-b] [--test=name]'); process.exit(2); }
 const job = JSON.parse(fs.readFileSync(jobFile, 'utf8'));
 const OUTD = path.resolve(ROOT, opt('out', job.out || `out/video/${job.case}`)); fs.mkdirSync(OUTD, { recursive: true });
 if (!path.relative(path.join(ROOT, 'out'), OUTD).split(path.sep).every(p => p !== '..')) throw new Error('--out must be under hwd3d/out/ (gitignored)');
 const SNAP = path.join(OUTD, 'app');
-const FPS = job.fps || 30, [VW, VH] = job.size || [1920, 1080];
+const FPS = job.fps || 30, [VW, VH] = job.size || FILM_SIZE;
 const SEED = job.seed ?? VIDEO_SEED, SHUTTER = job.shutter ?? 0.5, EV = +opt('ev', job.ev ?? 0) || 0 /* exposure compensation, stops */, MAXDEV = job.maxDevM ?? 0.01;
+// the text the generic paints are drawn from (window.HWD_PAINT_SALT): one for the whole film, or every session paints the other aircraft anew (V-001)
+const PAINT = String(job.paint || 'film ' + job.case);
+const MEM_FLOOR = +opt('memfloor', 1500);   // MB, SFO's figure (sfo3d/tools/trailer/takeoff/film.mjs), counted against the container's own limit (lib.mjs freeMB)
+const SESSION_MB = 3000;   // what the browser of one session takes
 const OVO = { timeOnly: !!job.timeOnly, endDate: !!job.endDate };
 const T = (v) => typeof v === 'number' ? v : Date.parse(/Z$|[+-]\d\d:?\d\d$/.test(v) ? v : v + 'Z');
 const P = (f) => path.join(OUTD, f);
 const rd = (f) => JSON.parse(fs.readFileSync(P(f), 'utf8'));
 const wr = (f, o) => fs.writeFileSync(P(f), typeof o === 'string' ? o : JSON.stringify(o));
 const pick = (o, ks) => Object.fromEntries(ks.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
-// a complete, undamaged PNG: the signature, every chunk's CRC, and IEND as the last chunk. A frame cut short by a crash or
-// a full disk fails this; ffmpeg 6.1 would log a decode error, repeat the previous frame and still exit 0 with the full
-// frame count (tried: a truncated PNG in the middle of a 90-frame range gave a 90-frame clip), so render re-draws such a
-// frame and encode refuses it
-const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-function pngOk(file) {
-  let b; try { b = fs.readFileSync(file); } catch (e) { return false; }
-  if (b.length < 57 || !b.subarray(0, 8).equals(PNG_SIG)) return false;
-  for (let o = 8; o + 12 <= b.length;) {
-    const n = b.readUInt32BE(o); if (o + 12 + n > b.length) return false;
-    if (zlib.crc32(b.subarray(o + 4, o + 8 + n)) !== b.readUInt32BE(o + 8 + n)) return false;
-    const type = b.toString('latin1', o + 4, o + 8); o += 12 + n;
-    if (type === 'IEND') return o === b.length;
-  }
-  return false;
-}
-
 // ---------------------------------------------------------------- the snapshot, its modules and the chained keys
 let SN = null;        // { M (manifest), m (modules imported from the snapshot) }
 async function snap() {
@@ -80,7 +78,7 @@ async function snap() {
 }
 const scoutKey = (M) => sha256(JSON.stringify({ tree: M.tree, job: pick(job, ['type', 'event', 'runway', 'window', 'segments', 'end', 'fps', 'rampS', 'seed', 'preStep', 'models', 'pack']), seed: SEED }));
 const planKey = (sk, traceSha) => sha256(JSON.stringify({ sk, traceSha, job: pick(job, ['shots', 'size', 'gates', 'caption']) }));
-const stampOf = (pk) => sha256(JSON.stringify({ pk, size: [VW, VH], shutter: SHUTTER, overlay: OVO, ...(EV ? { ev: EV } : {}) })).slice(0, 16);
+const stampOf = (pk) => sha256(JSON.stringify({ pk, size: [VW, VH], shutter: SHUTTER, overlay: OVO, paint: PAINT, ...(EV ? { ev: EV } : {}) })).slice(0, 16);
 
 // ---------------------------------------------------------------- pack + timeline
 function ensurePack() {
@@ -121,24 +119,32 @@ const resolveT = (v, ev) => {   // ISO / epoch ms, or {event, dt (s)}
 // ---------------------------------------------------------------- the page (served from the snapshot)
 async function openPage({ root = SNAP, manifest } = {}) {
   const packUrl = job.pack.file; const pack = readPack(packUrl, root); const t0 = epochOf(pack);
+  // (the paints are drawn from the keys of the pack and a text that is public: only the salted keys of a type-only pack may go into that, js/aircraft/liveries.js)
+  if (!pack.d1 || pack.d1.ident !== 'type-only') throw new Error('the pack is not type-only');
   const srv = await startServer({ root, manifest }); const br = await launch({ W: VW, H: VH });
-  const b = await bootApp(br.page, { base: srv.base, packUrl, t0, seed: SEED, root });
+  const quit = async () => { await br.browser.close().catch(() => {}); srv.server.close(); };
+  let b; try { b = await bootApp(br.page, { base: srv.base, packUrl, t0, seed: SEED, paint: PAINT, root }); } catch (e) { e.again = browserGone(e); await quit(); throw e; }
   log(`app ready in ${b.bootMs} ms (${VW}x${VH}, port ${srv.port}, served from ${path.relative(ROOT, root) || '.'})`);
   const check = (what) => {   // a miss / a byte mismatch / a page error ends the run (nothing outside the snapshot, ever)
     if (srv.missed.length) throw new Error(`${what}: the server could not serve ${srv.missed.slice(0, 4).join(', ')} (not in the snapshot)`);
     if (srv.bad.length) throw new Error(`${what}: served bytes differ from the manifest: ${srv.bad.slice(0, 4).join(', ')}`);
     const e = br.errors.filter(x => x.type !== 'warning'); if (e.length) throw new Error(`${what}: page error: ${e[0].text.slice(0, 200)}`);
   };
+  // (S-123, V-015) a lost graphics context: everything on the screen is black from then on, and the app loads itself again after 1.5 s of film
+  const alive = async (what) => { if (!(await br.page.evaluate(() => !!window.__vd && __vd.alive()))) throw Object.assign(new Error(`${what}: the browser has lost its graphics context (${freeMB()} MB of memory free)`), { again: true }); };
   const models = () => Object.fromEntries([...srv.served].filter(([k]) => k.endsWith('.glb')).map(([k, h]) => [path.basename(k), h]));
-  return { ...br, srv, pack, packUrl, t0, check, models, close: async () => { await br.browser.close(); srv.server.close(); } };
+  return { ...br, srv, pack, packUrl, t0, check, alive, models, close: quit };
 }
+// the browser itself died under a call (the kernel ends it first when a container runs out of memory): no fault of the film, a new session may go on
+const browserGone = (e) => /crash|has been closed|Target closed|disconnected/i.test(String(e && e.message));
 async function installDirector(S, TL, extra = {}) {
   const cfg = { t0: S.t0, packUrl: S.packUrl, type: job.type, event: job.event, runway: job.runway || '28L', models: job.models !== false, fps: FPS,
-    window: job.window ? { from: T(job.window.from), to: T(job.window.to) } : null, frames: TL.frames, cams: null, preStep: job.preStep || 0.1, overlay: OVO, ...extra };
+    window: job.window ? { from: T(job.window.from), to: T(job.window.to) } : null, frames: TL.frames, cams: null, preStep: job.preStep || 0.1, size: [VW, VH], overlay: OVO, ...extra };
   const info = await S.page.evaluate(async (cfg) => (await import('/js/video/director.js')).installDirector(cfg), cfg);
   if (!info.hero) throw new Error('no hero of type ' + job.type + ' with a ' + job.event + ' at HWD in the window (rule)');
   log('director:', JSON.stringify({ hero: info.heroStats, frames: info.frames, models: info.models, shutter: info.shutter, cuts: info.cuts }));
-  if (job.models !== false && !Object.values(info.models).every(Boolean)) throw new Error('the detailed model did not load');
+  if (job.models !== false && !Object.values(info.models).every(Boolean)) throw new Error('detailed models did not load: ' + Object.entries(info.models).filter(([, ok]) => !ok).map(([k]) => k).join(', '));
+  if (info.world && info.world.length) throw new Error('parts of the airport did not load: ' + info.world.join('; '));
   const pr = await S.page.evaluate(() => __vd.prepare()); log('pre-roll:', pr.steps, 'engine steps');
   return info;
 }
@@ -203,7 +209,7 @@ async function scout() {
 }
 // fixtures a camera must keep clear of: [x, z, radius]
 const FIX_CLEAR = 18;
-// plan gates per shot kind (px per frame / px per frame^2 at 1920 x 1080, m): the hero's screen speed and its change, the
+// plan gates per shot kind (px per frame / px per frame^2 of a picture 1080 lines high, whatever the size of the film; m): the hero's screen speed and its change, the
 // background's pan speed from the camera's rotation (captured frames carry motion blur, shutter 0.5: a 40-px/frame pan is
 // a 20-px streak), the dolly's lag error, the hero's rest jitter in a static shot, (round 5, V3) the camera's judder in a chase shot
 // (camAcc: its per-frame step speeding up / slowing down / speeding up again by more than that fraction of the step - a stuttering hero
@@ -291,7 +297,7 @@ async function plan() {
     return o;
   });
   const site = m.buildSite(m.HWD_AIRPORT);
-  const { cams, report } = m.planCamera({ trace, shots, site, rwyAxis: m.rwyAxis, fps: FPS, aspect: VW / VH, obstacles, heightPx: VH });
+  const { cams, report } = m.planCamera({ trace, shots, site, rwyAxis: m.rwyAxis, fps: FPS, aspect: VW / VH, obstacles, heightPx: 1080 });
   // gates
   const fails = [];
   for (const [i, r] of report.entries()) {
@@ -360,7 +366,7 @@ function guardDir(FD, stamp) {
   const sf = path.join(FD, 'PLAN_STAMP');
   if (fs.existsSync(sf) && fs.readFileSync(sf, 'utf8').trim().split('\n')[0] !== stamp) {
     if (!opt('clean')) throw new Error(`${path.relative(ROOT, FD)} holds frames of another plan, snapshot or render setting (PLAN_STAMP): pass --clean to empty it, or move them away`);
-    for (const f of fs.readdirSync(FD)) if (/^\d{5}\.png$/.test(f)) fs.rmSync(path.join(FD, f));
+    for (const f of fs.readdirSync(FD)) if (/^\d{5}\.png$|^p_\d{5}_\d{5}\.(mp4|json|joint|psnr)$/.test(f)) fs.rmSync(path.join(FD, f));
     log(`--clean: emptied ${path.relative(ROOT, FD)} (frames of another plan)`);
   }
   fs.writeFileSync(sf, stamp + '\n');
@@ -371,27 +377,34 @@ async function render({ dir = 'frames', range = null, quiet = false } = {}) {
   const [a, b] = range || (picks ? [picks[0], picks[picks.length - 1]] : rangeOf(TL)); const FD = P(picks ? opt('dir', 'picks') : dir); fs.mkdirSync(FD, { recursive: true });
   const name = (f) => path.join(FD, String(f).padStart(5, '0') + '.png');
   guardDir(FD, stamp);
+  for (const f of fs.readdirSync(FD)) if (/^\d{5}\.png\.part$/.test(f)) fs.rmSync(path.join(FD, f));   // (a run that was killed: pictures nothing has confirmed)
   // a frame on disk is kept only when it is a complete PNG (a resume after a crash re-draws a frame cut short)
   const force = !!opt('force'); const todo = []; let damaged = 0;
   for (const f of (picks || Array.from({ length: b - a + 1 }, (_, i) => a + i))) { const ex = fs.existsSync(name(f)); if (force || !ex || !pngOk(name(f))) { todo.push(f); if (ex && !force) damaged++; } }
   if (damaged) log(`render: ${damaged} damaged frame(s) on disk in ${a}-${b}: drawn again`);
   const todoSet = new Set(todo);
   if (!todo.length) { log(`render: frames ${a}-${b} already on disk`); return { a, b, times: [] }; }
+  if (freeMB() < MEM_FLOOR + SESSION_MB) { log(`render: ${freeMB()} MB of memory free, a session needs ${MEM_FLOOR + SESSION_MB}: not started`); return { a, b, times: [], stop: 'memory' }; }
+  // this session goes on where another one ended: the last picture of that one is drawn once more and must come out the same
+  const seam = !picks && todo[0] > 0 && pngOk(name(todo[0] - 1)) ? todo[0] - 1 : null; let seamRes = null, stop = null;
+  // pictures wait under another name until the page has answered for the next one: a graphics context that dies is noticed a moment after the first black picture
+  const hold = [], confirm = () => { while (hold.length) { const h = hold.shift(); fs.renameSync(h + '.part', h); } };
   const S = await openPage({ manifest: M }); const times = [], loads = []; let maxDev = 0, maxDevAt = null;
   try {
     await installDirector(S, TL, { cams, cuts: C.cuts, shutter: SHUTTER, ev: EV });
     S.check('boot');
     // skip ahead (state only) to the first frame to draw
-    const first = todo[0]; const tk = Date.now();
+    const first = seam ?? todo[0]; const tk = Date.now();
     for (let f = 0; f < first; f += 300) {
       const devs = await S.page.evaluate(async (n) => { const o = []; for (let i = 0; i < n; i++) { const p = await __vd.step(false); o.push(p.found ? [p.f, p.x, p.y, p.z, p.phase, p.label] : [p.f]); } return o; }, Math.min(300, first - f));
       for (const d of devs) { const q = tr[d[0]]; if (d.length > 1 && q && q.found) { const dv = Math.hypot(d[1] - q.x, d[2] - q.y, d[3] - q.z); if (dv > maxDev) { maxDev = dv; maxDevAt = d[0]; } if (dv > MAXDEV || d[4] !== q.phase || d[5] !== q.label) throw new Error(`frame ${d[0]} (skip-ahead): the hero is ${dv.toFixed(4)} m from its scout pose (limit ${MAXDEV}), phase ${d[4]} / ${q.phase}: the engine is not the one scouted - snapshot, scout and plan again`); } }
       S.check('skip-ahead');
+      if (freeMB() < MEM_FLOOR) throw Object.assign(new Error(`${freeMB()} MB of memory free while skipping ahead`), { again: true });
     }
     if (first) log(`skip-ahead: ${first} frames (state only) in ${((Date.now() - tk) / 1000).toFixed(1)} s`);
     const endF = job.end && job.end.seconds ? TL.frames.length - Math.round(job.end.seconds * FPS) : TL.frames.length;
     for (let f = first; f <= b; f++) {
-      const t1 = Date.now(); const ov = overlayState(TL, f); const draw = todoSet.has(f); const cap = C.capTab[C.capIdx[f]];
+      const t1 = Date.now(); const ov = overlayState(TL, f); const draw = todoSet.has(f) || f === seam; const cap = C.capTab[C.capIdx[f]];
       // a fully opaque end card needs no 3-D frame
       const pose = await S.page.evaluate(async ([gpu, capt, ov]) => { const p = await __vd.step(gpu); if (capt) __vd.overlay({ ...ov, pose: p }); return p; }, [draw && !(ov.end >= 1), draw, { ...ov, cap, nos: C.capTab.some(c => c.cls === 'nos') }]);
       const q = tr[f];
@@ -401,20 +414,32 @@ async function render({ dir = 'frames', range = null, quiet = false } = {}) {
       S.check('frame ' + f);
       if (!draw) continue;
       const png = await S.page.screenshot({ type: 'png' });
-      fs.writeFileSync(name(f) + '.part', png); fs.renameSync(name(f) + '.part', name(f));   // never a half-written frame under its name
-      const dt = (Date.now() - t1) / 1000; times.push(dt); loads.push(os.loadavg()[0]);
-      if (!quiet) log(`frame ${f} (${f - a + 1}/${b - a + 1}) ${dt.toFixed(2)} s  ${cap.phase} · ${cap.cls} ${pose.gs != null ? pose.gs.toFixed(0) + ' kt' : ''}`);
+      await S.alive('frame ' + f); confirm();
+      const pic = decodePng(png), bad = ov.end > 0 ? null : emptyPicture(pic);
+      if (pic.w !== VW || pic.h !== VH) throw new Error(`frame ${f}: the picture is ${pic.w}x${pic.h}, wanted ${VW}x${VH}`);
+      if (bad) throw Object.assign(new Error(`frame ${f}: an empty picture (${bad}), ${freeMB()} MB of memory free`), { again: true });
+      if (f === seam) { seamRes = { frame: f, ...comparePictures(pic, decodePng(fs.readFileSync(name(f)))) }; log(`frame ${f} drawn again to compare with the session before: ${seamRes.same ? 'the same picture' : JSON.stringify(seamRes)}`);
+        if (seamRes.over > 5e-4) throw new Error(`frame ${f}: this session draws another picture than the one before (${(100 * seamRes.over).toFixed(2)} % of the pixels, up to ${seamRes.max} of 255): a seam would show`); continue; }
+      fs.writeFileSync(name(f) + '.part', png); hold.push(name(f));   // never a half-written frame under its name
+      const free = freeMB(), dt = (Date.now() - t1) / 1000; times.push(dt); loads.push(os.loadavg()[0]);
+      if (!quiet) log(`frame ${f} (${f - a + 1}/${b - a + 1}) ${dt.toFixed(2)} s  ${cap.phase} · ${cap.cls} ${pose.gs != null ? pose.gs.toFixed(0) + ' kt' : ''}  ${free} MB free`);
+      if (f < b && free < MEM_FLOOR) { stop = 'memory'; log(`render: ${free} MB of memory free (floor ${MEM_FLOOR}): stopped after frame ${f}`); break; }
     }
+    if (hold.length) { await S.page.evaluate(() => __vclock.settle(4)); await S.alive('after the last picture'); confirm(); }
     const rl = fs.existsSync(P('render_log.json')) ? rd('render_log.json') : [];
     const sp = times.length ? { min: +Math.min(...times).toFixed(2), median: +median(times).toFixed(2), max: +Math.max(...times).toFixed(2) } : null;
-    rl.push({ at: new Date().toISOString(), dir: path.basename(FD), range: [a, b], drawn: times.length, stamp, app: M.tree, git_head: M.git_head, s_per_frame: sp,
+    rl.push({ at: new Date().toISOString(), dir: path.basename(FD), range: [a, b], drawn: times.length, ...(stop ? { stop } : {}), ...(seamRes ? { seam: seamRes } : {}), stamp, app: M.tree, git_head: M.git_head, s_per_frame: sp,
       load1: loads.length ? { min: +Math.min(...loads).toFixed(1), median: +median(loads).toFixed(1), max: +Math.max(...loads).toFixed(1) } : null,
       max_dev_m: +maxDev.toFixed(5), max_dev_at: maxDevAt, limit_m: MAXDEV, shutter: SHUTTER, errors: S.errors.length, models_served: S.models() });
     wr('render_log.json', JSON.stringify(rl, null, 1));
     log(`render ${a}-${b}: ${times.length} frames; s/frame min ${sp.min} median ${sp.median} max ${sp.max} (load ${rl[rl.length - 1].load1.median}); hero vs scout max ${maxDev.toFixed(5)} m (limit ${MAXDEV}); errors ${S.errors.length}; models ${Object.entries(S.models()).map(([k, h]) => k + ' ' + h.slice(0, 8)).join(', ')}`);
     if (endF < TL.frames.length && b >= endF) log('end card from frame', endF);
-  } finally { await S.close(); }
-  return { a, b, times, maxDev };
+  } catch (e) {
+    if (hold.length) log(`render: ${hold.length} picture(s) nothing had confirmed thrown away: ${hold.map(h => path.basename(h)).join(', ')}`);
+    if (!e.again) e.again = browserGone(e) || await S.page.evaluate(() => !!window.__glLost).catch(() => true);   // (an error of a page that has lost its context is that loss, not a fault of its own)
+    e.drawn = times.length - hold.length; e.seam = seamRes; throw e;
+  } finally { for (const h of hold) fs.rmSync(h + '.part', { force: true }); await S.close().catch(() => {}); }
+  return { a, b, times, maxDev, stop, seam: seamRes };
 }
 const median = (v) => { const s = v.slice().sort((x, y) => x - y); return s.length ? s[s.length >> 1] : NaN; };
 // any message at -loglevel error fails the step: ffmpeg 6.1 exits 0 after a decode error (it repeats the previous frame)
@@ -425,9 +450,12 @@ function ffmpeg(args) {
   if (r.status !== 0 || err) throw new Error(`ffmpeg failed (exit ${r.status}${err ? ', ' + err.split('\n').length + ' error line(s)' : ''})`);
 }
 const clipName = () => opt('name', opt('test') ? 'test_' + opt('test') : job.case.toLowerCase() === 's' ? 'sf50_takeoff' : 'pc12_landing');
-async function encode() {
-  const { TL, stamp } = await checkedPlan(); const [a, b] = rangeOf(TL); const nm = clipName(); const FD = P(opt('dir', 'frames'));
-  // every frame of the range must be on disk and belong to this plan: the image2 demuxer stops at the first gap and exits 0
+// RGB -> video colours by the BT.709 matrix, and the file says so: without a word ffmpeg takes the BT.601 matrix, and players read a picture of this height as BT.709 (the same settings in relayer.py)
+const FINAL = ['-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-crf', '16', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart'];
+const MASTER = ['-c:v', 'libx264rgb', '-crf', '8', '-preset', 'medium', '-g', '60', '-movflags', '+faststart'];   // stays in RGB: 50 dB or more against the pictures at a ninth of their size (measured, docs/phase3_video.md 26)
+const countFrames = (file) => parseInt(spawnSync('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', file]).stdout.toString().trim(), 10);
+/** frames a..b of a directory -> a video file; every picture must be there, whole, and of this plan: the image2 demuxer stops at the first gap and exits 0 */
+function encodeRange(FD, stamp, a, b, out, how) {
   const sf = path.join(FD, 'PLAN_STAMP');
   if (!fs.existsSync(sf) || fs.readFileSync(sf, 'utf8').trim().split('\n')[0] !== stamp) throw new Error(`${path.relative(ROOT, FD)} holds no frames of this plan (PLAN_STAMP): render first`);
   const miss = [], bad = []; const tc = Date.now();
@@ -435,16 +463,62 @@ async function encode() {
   if (miss.length) throw new Error(`${miss.length} of ${b - a + 1} frames missing (first ${miss.slice(0, 6).join(', ')}): render them first`);
   if (bad.length) throw new Error(`${bad.length} of ${b - a + 1} frames damaged (not a complete PNG; first ${bad.slice(0, 6).join(', ')}): render the range again (damaged frames are re-drawn)`);
   log(`encode: frames ${a}-${b} all present and complete (PNG CRCs checked in ${((Date.now() - tc) / 1000).toFixed(1)} s)`);
-  const out = P(nm + '.mp4'); const t = Date.now();
+  const t = Date.now();
   try {
-    ffmpeg(['-framerate', String(FPS), '-start_number', String(a), '-i', path.join(FD, '%05d.png'), '-frames:v', String(b - a + 1),
-      '-c:v', 'libx264', '-crf', '16', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-movflags', '+faststart', out]);
+    ffmpeg(['-framerate', String(FPS), '-start_number', String(a), '-i', path.join(FD, '%05d.png'), '-frames:v', String(b - a + 1), ...how, '-r', String(FPS), out]);
   } catch (e) { if (fs.existsSync(out)) fs.renameSync(out, out + '.failed'); throw new Error(`${e.message}: nothing encoded under ${path.basename(out)} (kept as ${path.basename(out)}.failed)`); }
-  const pr = spawnSync('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', out]).stdout.toString().trim();
-  const got = parseInt(pr, 10);
+  const got = countFrames(out);
   if (got !== b - a + 1) { fs.renameSync(out, out + '.short'); throw new Error(`encoded ${got} frames, expected ${b - a + 1}: kept as ${path.basename(out)}.short`); }
   log('encoded', path.relative(ROOT, out), (fs.statSync(out).size / 1e6).toFixed(2), 'MB,', got, 'frames (ffprobe count),', ((Date.now() - t) / 1000).toFixed(1), 's');
   return out;
+}
+async function encode() { const { TL, stamp } = await checkedPlan(); const [a, b] = rangeOf(TL); return encodeRange(P(opt('dir', 'frames')), stamp, a, b, P(clipName() + '.mp4'), FINAL); }
+// ---------------------------------------------------------------- a film in pieces (V-067): two films of 2560 x 1440 need some 29 GB as single pictures
+const PIECE_DB = 44;   // dB: the least a picture of a master may agree with its PNG (measured: 50 and more; the picture of the next frame stays far below)
+const pieceName = (a, b) => `p_${String(a).padStart(5, '0')}_${String(b).padStart(5, '0')}`;
+function piecesOf(n) { const len = Math.max(2, Math.round(+opt('len', 300))), L = []; for (let a = 0; a < n; a += len) L.push([a, Math.min(n, a + len) - 1]); if (L.length > 1 && L[L.length - 1][1] === L[L.length - 1][0]) { L.pop(); L[L.length - 1][1] = n - 1; } return L; }
+/** what is there: [{ a, b, file, meta }] in the order of the film; a file without its record (a stop in the middle) does not count */
+function piecesDone(MD, stamp) {
+  if (!fs.existsSync(MD)) return []; const L = [];
+  for (const f of fs.readdirSync(MD).sort()) { const m = /^p_(\d{5})_(\d{5})\.json$/.exec(f); if (!m) continue; const meta = JSON.parse(fs.readFileSync(path.join(MD, f), 'utf8')), file = path.join(MD, f.replace(/json$/, 'mp4'));
+    if (meta.stamp === stamp && fs.existsSync(file) && fs.statSync(file).size === meta.bytes) L.push({ a: +m[1], b: +m[2], file, meta }); }
+  return L;
+}
+async function parts() {
+  const { TL, stamp } = await checkedPlan(); const MD = P('parts'), FD = P('frames'); fs.mkdirSync(MD, { recursive: true }); fs.mkdirSync(FD, { recursive: true }); guardDir(MD, stamp); guardDir(FD, stamp);
+  const all = piecesOf(TL.frames.length), have = new Set(piecesDone(MD, stamp).map(q => pieceName(q.a, q.b))), left = all.filter(q => !have.has(pieceName(...q))); let n = +opt('n', left.length);
+  if (have.size && ![...have].every(k => all.some(q => pieceName(...q) === k))) throw new Error('the pieces that are there have another length: call with the same --len');
+  log(`parts: ${all.length} pieces, ${left.length} to do`);
+  for (const [a, b] of left) {
+    if (n-- <= 0) break; const t = Date.now(), nm = pieceName(a, b), out = path.join(MD, nm + '.mp4'), sf = path.join(MD, nm + '.psnr'), jf = path.join(MD, nm + '.joint'); let idle = 0;
+    const st = fs.statfsSync(OUTD), gb = st.bavail * st.bsize / 1e9, need = (b - a + 1) * VW * VH * 1.6 / 1e9 + 1;   // (a PNG of the trial takes 1.0 to 1.4 bytes a pixel)
+    if (gb < need) throw new Error(`${gb.toFixed(1)} GB free on the disk, a piece of ${b - a + 1} pictures needs up to ${need.toFixed(1)}: make room or take a shorter --len`);
+    for (;;) {
+      let r; try { r = await render({ range: [a, b] }); } catch (e) { if (!e.again) throw e; log('session ended:', e.message); r = { times: new Array(e.drawn || 0), stop: 'lost', seam: e.seam }; }
+      if (r.seam && r.seam.frame === a - 1) fs.writeFileSync(jf, JSON.stringify(r.seam)); if (!r.stop) break;
+      idle = r.times.length ? 0 : idle + 1; if (idle >= 5) { log(`five sessions without a picture (${r.stop}): stopped, the same command goes on`); process.exitCode = 4; return; }
+      if (idle) await sleep(60000);
+    }
+    encodeRange(FD, stamp, a, b, out, MASTER);
+    // the master against the pictures, one by one, before these are deleted
+    ffmpeg(['-i', out, '-framerate', String(FPS), '-start_number', String(a), '-i', path.join(FD, '%05d.png'), '-lavfi', `[0:v]settb=1/${FPS},setpts=N,format=gbrp[x];[1:v]settb=1/${FPS},setpts=N,format=gbrp[y];[x][y]psnr=shortest=1:stats_file=${sf}`, '-frames:v', String(b - a + 1), '-f', 'null', '-']);
+    const db = [...fs.readFileSync(sf, 'utf8').matchAll(/psnr_avg:(\S+)/g)].map(m => m[1] === 'inf' ? 99 : +m[1]), lo = Math.min(...db); fs.rmSync(sf);
+    if (db.length !== b - a + 1 || !(lo >= PIECE_DB)) throw new Error(`${nm}: the master does not show the pictures (${db.length} compared, worst ${lo} dB, wanted ${PIECE_DB}): pictures kept`);
+    fs.writeFileSync(path.join(MD, nm + '.json'), JSON.stringify({ stamp, range: [a, b], bytes: fs.statSync(out).size, sha256: sha256(fs.readFileSync(out)), psnr_min: lo, seam: fs.existsSync(jf) ? JSON.parse(fs.readFileSync(jf, 'utf8')) : null })); fs.rmSync(jf, { force: true });
+    for (let f = Math.max(0, a - 1); f < b; f++) fs.rmSync(path.join(FD, String(f).padStart(5, '0') + '.png'), { force: true });   // (the last one stays: the next piece is compared with it)
+    log(`piece ${nm}: ${(fs.statSync(out).size / 1e6).toFixed(1)} MB, worst picture ${lo.toFixed(1)} dB, pictures deleted; ${((Date.now() - t) / 60000).toFixed(1)} min`);
+  }
+  const rest = all.length - piecesDone(MD, stamp).length; log(rest ? `parts: ${rest} to do` : 'parts: complete, next: join');
+}
+async function join() {
+  const { TL, stamp } = await checkedPlan(); const L = piecesDone(P('parts'), stamp), N = TL.frames.length; let at = 0;
+  for (const q of L) { if (q.a !== at) break; if (sha256(fs.readFileSync(q.file)) !== q.meta.sha256) throw new Error(`${path.basename(q.file)} is not the file that was checked`); at = q.b + 1; }
+  if (at !== N) throw new Error(`the pieces end at frame ${at - 1} of ${N - 1}: run the parts stage`);
+  const open = L.filter(q => q.a > 0 && !(q.meta.seam && q.meta.seam.same)); if (open.length) log(`join: at ${open.length} joint(s) the last picture was not found the same byte for byte: ${open.map(q => q.a).join(', ')}`);
+  const plan = P('parts/parts.json'), out = P(clipName() + '.mp4'); fs.writeFileSync(plan, JSON.stringify(L.map(q => ({ video: q.file, old: null, range: [q.a, q.b] }))));
+  const r = spawnSync('python3', ['-I', '-B', path.join(ROOT, 'tools/video/relayer.py'), '--plan=' + plan, '--mp4=' + out, '--fps=' + FPS], { stdio: 'inherit' }); if (r.status !== 0) throw new Error('relayer.py failed');
+  const got = countFrames(out); if (got !== N) { fs.renameSync(out, out + '.short'); throw new Error(`joined ${got} frames, expected ${N}: kept as ${path.basename(out)}.short`); }
+  log('joined', path.relative(ROOT, out), (fs.statSync(out).size / 1e6).toFixed(1), 'MB,', got, 'frames from', L.length, 'pieces');
 }
 function stills() {
   const nm = clipName(); const clip = P(nm + '.mp4');
@@ -457,10 +531,11 @@ async function determinism() {
   const { TL } = await checkedPlan(); const [a, b] = rangeOf(TL);
   const hash = (d) => Object.fromEntries(fs.readdirSync(P(d)).filter(f => f.endsWith('.png')).map(f => [f, sha256(fs.readFileSync(path.join(P(d), f)))]));
   for (const d of ['det_A', 'det_B', 'det_C']) fs.rmSync(P(d), { recursive: true, force: true });
-  await render({ dir: 'det_A', range: [a, b], quiet: true });
-  await render({ dir: 'det_B', range: [a, b], quiet: true });
+  const whole = async (o) => { if ((await render({ ...o, quiet: true })).stop) throw new Error('stopped for lack of memory: run determinism again'); };
+  await whole({ dir: 'det_A', range: [a, b] });
+  await whole({ dir: 'det_B', range: [a, b] });
   const c0 = Math.max(0, a - (+opt('lead', 6)));
-  await render({ dir: 'det_C', range: [c0, b], quiet: true });   // renders c0..a-1 too: a drawn frame must not change later ones
+  await whole({ dir: 'det_C', range: [c0, b] });   // renders c0..a-1 too: a drawn frame must not change later ones
   const A = hash('det_A'), B = hash('det_B'), Cc = hash('det_C');
   const keys = Object.keys(A).sort(); let ab = 0, ac = 0;
   for (const k of keys) { if (A[k] === B[k]) ab++; if (A[k] === Cc[k]) ac++; }
@@ -471,9 +546,9 @@ async function determinism() {
 
 const stages = stage === 'all' ? ['scout', 'plan', 'render', 'encode', 'stills'] : [stage];
 for (const s of stages) {
-  if (s === 'snapshot') await snapshotStage(); else if (s === 'scout') await scout(); else if (s === 'plan') await plan(); else if (s === 'render') await render();
-  else if (s === 'encode') await encode(); else if (s === 'stills') stills(); else if (s === 'determinism') await determinism();
+  if (s === 'snapshot') await snapshotStage(); else if (s === 'scout') await scout(); else if (s === 'plan') await plan(); else if (s === 'render') { if ((await render()).stop) process.exitCode = 4; }
+  else if (s === 'encode') await encode(); else if (s === 'parts') await parts(); else if (s === 'join') await join(); else if (s === 'stills') stills(); else if (s === 'determinism') await determinism();
   else { console.error('unknown stage', s); process.exit(2); }
-  if (process.exitCode && s === 'plan' && stages.length > 1) break;
+  if (process.exitCode && stages.length > 1) break;
 }
 process.exit(process.exitCode || 0);

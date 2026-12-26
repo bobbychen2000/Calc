@@ -38,8 +38,8 @@ import { m4 } from '../math.js';
 import { GaAircraft } from './placeholder.js';
 import { Kinematics, DEFAULT_STATE, xform, xdir, gearSequence } from './kinematics.js';
 import { wheelStep, wheelAngle } from './parts_kin.js';
-import { aircraftSprites } from '../env/aircraft_lights.js';
-import { lampFlapX, octEncode } from './glb.js';
+import { aircraftSprites, lightViewer, lightPx } from '../env/aircraft_lights.js';
+import { lampFlapX, lampVisState, octEncode } from './glb.js';
 import '../shaders/common.js';   // shader chunks 'common', 'shadow' (side effect: defineChunk)
 import '../shaders/ground.js';   // shader chunks 'vout', 'fout' (camera-relative clip + the colour / aux outputs)
 
@@ -743,6 +743,8 @@ export function gpu(res, model, ac) {   // ac: the aircraft programs are install
 // OD4 iteration 6: margin (m) added to the half diagonal of the model's rest bbox for the bounding sphere of the lens test
 // (lampWorld): extended Fowler flaps, the prop disc and gear in transit stay inside it [inf]
 export const LAMPVIS_BS_MARGIN = 0.5;
+// R-001: the tables of a type may come while its lamps are drawn (js/aircraft/models.js loadModel tables: false). s, for the change of a lamp from the depth test alone to its table [inf]
+export const TABLE_S = 1;
 // OD4 iteration 6 (recheck R5): the deck-light ramp of a type whose registry entry gives no deck.ramp (iteration 5's value)
 export const DECK_RAMP_DEFAULT = 1.0;
 // (fleet: + rotorOff, engines, spoiler, flapRate; the placeholder ignores them too)
@@ -793,6 +795,7 @@ export class DetailedAircraft {
     for (const key of ['roll', 'pitch', 'yaw']) this.ctl[key] += (this.ctlTarget[key] - this.ctl[key]) * k;
     for (const key of ['stabTrim', 'ailTrim', 'rudTrim', 'bladePitch']) { const e = this.ctlTarget[key] - this.ctl[key], s = (key === 'bladePitch' ? 35 : key === 'stabTrim' ? 1.2 : 6) * dt; this.ctl[key] = Math.abs(e) <= s ? this.ctlTarget[key] : this.ctl[key] + Math.sign(e) * s; }
     if (this.placeholder) this.placeholder.step(dt);
+    for (const k in this._bare) { const L = this.m.lights[k]; if (L && L.occ && L.occ.visRun && (this._bare[k] += dt / TABLE_S) >= 1) delete this._bare[k]; }   // (lampShare)
   }
   // Wheels (parts with a pivot of kind 'wheel'): on the ground they turn by the way the drawn aircraft makes along its own axis (no slip), in the air they run on (js/aircraft/parts_kin.js wheelStep); a jump of over 12 m
   // in one step is a re-placement, not a way. The angle drawn is the true one while a picture can show it, above that a slow apparent one (wheelAngle) [inf: times and the picture rule]
@@ -929,6 +932,14 @@ export class DetailedAircraft {
       run: o.visRun || null, gearUp: o.vis ? gearSequence(this.gear).leg : 0, bs: this._bs,
       flapX: o.visF ? lampFlapX(o.visF.set, this.flaps) : 0 };   // round 3 (F3), iteration 7 (M1 / M2): the lamp's tables, the gear's travel and the flap position in them
   }
+  // R-001: the share of a lamp's light that goes through its table (sp: its sprite, o: its shape, w: lampWorld), 0..1: 1, but for the TABLE_S (counted in step) after the tables have come to a lamp that was drawn without. For that time it is
+  // two sprites, one with each test, that share its light on a curve that is even in the logarithm at both ends: a landing light is so far above white that a hundredth of it still looks like all of it.
+  // A landing light seen whole from inside its beam and close by takes the table at once: the two tests agree there, and two sprites would glare more than one (js/shaders/sprites.js GLARE_LOG)
+  lampShare(k, sp, o, w) {
+    const B = this._bare || (this._bare = {}); if (!w.run) { B[k] = 0; return 1; } if (B[k] === undefined) return 1;
+    const v = sp.beam && lightViewer(), d = v && [v[0] - sp.p[0], v[1] - sp.p[1], v[2] - sp.p[2]];
+    return v && Math.hypot(...d) * lightPx(v) < 0.056 && lampVisState({ ...o, ax: [w.a0, w.a1] }, d, w.gearUp, w.flapX)[0] > 0.98 ? 1 : 1 / (1 + Math.exp(14 - 28 * B[k]));
+  }
   lightSprites(t) {
     if (!this.loaded) { const p = this.syncPlaceholder(); return p ? p.lightSprites(t) : []; }
     const on = this.lightsOn; if (!on || !(on.nav || on.beacon || on.strobe || on.landing || on.taxi)) return [];
@@ -958,10 +969,11 @@ export class DetailedAircraft {
       // OD4 iteration 5 (review F1 / F3, docs/phase3_models.md 15.9): the test now uses the LAMP'S OWN SHAPE (js/aircraft/
       // glb.js lampShape: an ellipsoid / box fitted to its vertices, whether its surface is in the depth, the facing cone of
       // a one-sided patch), placed in the world with the anchor's mover (js/scene.js packs it, js/shaders/sprites.js tests it)
-      const occ = {};
+      const occ = {}, bare = [];
       for (const sp of S) { let k = null; for (const kk in W) if (W[kk] && W[kk] === sp.p) { k = kk; break; }
-        if (k && Lc[k] && Lc[k].occ) sp.occ = occ[k] || (occ[k] = this.lampWorld(Lc[k])); }
-      return S;
+        if (k && Lc[k] && Lc[k].occ) { const w = sp.occ = occ[k] || (occ[k] = this.lampWorld(Lc[k])), f = this.lampShare(k, sp, Lc[k].occ, w);
+          if (f < 1) { bare.push({ ...sp, i: sp.i * (1 - f), occ: { ...w, run: null } }); sp.i *= f; } } }   // (R-001)
+      return bare.length ? S.concat(bare) : S;
     } catch (e) {   // OD4 it. 6 round 3: no longer silent - a light failure drew no light at all, with nothing in the console
       if (!this._lightErr) { this._lightErr = true; console.warn('detailed aircraft: light sprites failed:', e && e.message); }
       return []; }

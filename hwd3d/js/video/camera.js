@@ -16,7 +16,7 @@
 //              which whipped the view round in tight time-lapse turns), aimFF (feed the aim spring forward by the rate of
 //              its own target, so it does not trail it)
 //   dolly      a camera car on a line parallel to a runway centreline: rwy, side ('left'|'right' of the runway direction),
-//              off (m from the centreline), h (m above ground), lag (m: along-track position relative to the hero, held:
+//              off (m from the centreline), h (m above the ground, evened out over RIDE m of the line), lag (m: along-track position relative to the hero, held:
 //              the car's spring is fed forward by the hero's along-track velocity and acceleration), vmax (m/s: the car's
 //              top speed - above it the car falls behind and pans), smooth (s)
 //   fixed      a fixed point that pans (and zooms within 30-55 deg) to follow the hero: pos [x, y, z] (y may be null: h above
@@ -43,6 +43,10 @@ const fwdOf = (hdgDeg) => [Math.sin(hdgDeg * D2R), 0, -Math.cos(hdgDeg * D2R)];
 const rightOf = (hdgDeg) => [Math.cos(hdgDeg * D2R), 0, Math.sin(hdgDeg * D2R)];
 const wrap180 = (a) => ((a + 180) % 360 + 360) % 360 - 180;
 export const FOV_MIN = 30, FOV_MAX = 55, CAM_AGL_MIN = 1.5, AC_CLEAR = 3;
+/** the ground under a camera car, evened out over `RIDE` m of its line (weights of a raised cosine): the measured ground beside a runway has bumps of a few decimetres within some metres, and a
+ *  car that followed them shook the whole picture (7 cm from one frame to the next at 60 kt) [inf: 90 m] */
+const RIDE = 90;
+export function rideHeight(gy, at, s) { let y = 0, w = 0; for (let k = -17; k <= 17; k++) { const g = 1 + Math.cos(Math.PI * k / 18), q = at(s + k * RIDE / 36); y += g * gy(q[0], q[2]); w += g; } return y / w; }
 
 /** critically damped spring toward `target` (x'' = -w^2 (x - target) - 2 w x', w = 2 / smoothTime), integrated EXACTLY over dt
  *  with the target held for the step (stable for any dt, no overshoot clamp: Unity's SmoothDamp zeroes the velocity when it
@@ -158,7 +162,7 @@ export function planCamera({ trace, shots, site, rwyAxis, fps = 30, aspect = 16 
         [st.s, st.v] = smoothDamp(st.s, tgtS, st.v, S.smooth, dt, S.vmax);
         if (Math.abs(st.v) >= S.vmax - 1e-6) R.carAtVmax++;
         const le = Math.abs((st.s - sH) * mv - S.lag); if (R.lagErrMax == null || le > R.lagErrMax) { R.lagErrMax = le; R.lagErrAt = f; }
-        const base = add(add(W.o, mul(W.d, st.s)), mul(W.r, sgn * S.off)); base[1] = gy(base[0], base[2]) + S.h; pos = base;
+        const at = (s) => add(add(W.o, mul(W.d, s)), mul(W.r, sgn * S.off)), base = at(st.s); base[1] = rideHeight(gy, at, st.s) + S.h; pos = base;
         if (S.zoom) { const dd = len(sub(hero, pos)); fov = clamp(2 * Math.atan((0.5 * Math.max(P.span || 12, P.L || 10) / S.zoom) / dd) / D2R, FOV_MIN, FOV_MAX); if (st.first) st.fz = { v: fov, dv: 0 }; [st.fz.v, st.fz.dv] = smoothDamp(st.fz.v, fov, st.fz.dv, 0.8, dt); fov = st.fz.v; }
         // lead room: the camera looks across the runway (toward -sgn x right), so screen-right is sgn x d; a hero moving
         // screen-right sits on the left thirds line, and vice versa

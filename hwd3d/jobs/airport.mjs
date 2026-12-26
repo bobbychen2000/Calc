@@ -65,6 +65,7 @@ export default async ({ page, base, log, OUT }) => {
       if (!ok) { log('camera has nothing to look at:', c); continue; }
       // a detailed model fades in over its stand-in by the clock, which stands still here: the models this camera needs are loaded and their fade is ended
       await page.waitForFunction(() => { HWD.frameNow(); const V = [...HWD.views.map.values()]; for (const v of V) if (v._in < 1 && v.loaded) v._in = 1; return !V.some(v => v.loaded === false && !v.error); }, null, { timeout: 60000, polling: 500 }).catch(() => log('some aircraft models did not load in time'));
+      await page.evaluate(async () => { HWD.frameNow(); if (HWD.parked) await HWD.parked.settle(HWD.lastCamera().pos); });   // (and the parked aircraft of the photograph)
       const grab = (n) => page.evaluate((n) => HWD.qa.shot(n), n);
       if (env.TIME) { const ms = await page.evaluate((n) => { HWD.frameNow(); HWD.R.readPixels(); const T = []; for (let i = 0; i < n; i++) { const a = performance.now(); HWD.frameNow(); HWD.R.readPixels(); T.push(performance.now() - a); } T.sort((a, b) => a - b); return T; }, +env.TIME); log('time', c, l, 'median', Math.round(ms[ms.length >> 1]), 'ms, least', Math.round(ms[0])); continue; }
       if (env.WALK) { await page.evaluate(() => { HWD.__w = null; HWD.frameNow(); }); for (let i = 0; i < +env.WALK; i++) { await page.evaluate((i) => { const C = HWD.lastCamera(), s = 0.12; if (!HWD.__w) HWD.__w = { pos: C.pos.slice(), dir: C.dir.slice() }; const w = HWD.__w, r = [-w.dir[2], 0, w.dir[0]], n = Math.hypot(r[0], r[2]) || 1;

@@ -50,6 +50,8 @@ import { Traffic, phaseLabel, category, DELAY_MS, DELAY_MAX } from './traffic.js
 import { ParkingModel } from './parking.js';
 import { GroundPhysics } from './ground.js';
 import { AircraftViews } from './aircraft.js';
+import { ParkedPlanes } from './parked.js';
+import { PARKED } from '../../data/ramp/parked.js';
 import { StreamFeed, fetchMetar, parsePayload } from './feed.js';
 import { CameraRig } from './controls.js';
 import { UI, VIEW_NAMES, altitudeOf, altShort, altCard, altMethod } from './ui.js';
@@ -178,6 +180,9 @@ export async function startApp(cfg) {
   const views = new AircraftViews(scene, { quality: Q.world });
   applyEnv(Date.now(), true);
   releaseAirportMap(world);
+  // parked aircraft after the aerial photograph (OD20): no traffic, so the engine, the lists and the counts do not know them. A recording brings the list of the places its own aircraft need (tools/ramp/clear_parked.mjs)
+  const kept = snap ? snap.pack.parked : cfg.replayInfo && cfg.replayInfo.parked, parked = new ParkedPlanes({ site, parking, scene, R, out: kept && kept.out, recorded: !!kept && kept.id === PARKED.id && mode !== 'live' });
+  let parkedSel = null; parked.onDrop = (p) => { if (parkedSel === p) select(null); };
   // ---------------------------------------------------------------- camera
   const rig = new CameraRig(canvas, { heightAt: site.terrainY, roofAt: (x, z) => { const b = site.buildingAt(x, z); return b ? gy(x, z) + (b.height_m || 0) : null; }, onTap: (x, y) => tap(x, y), onUserMove: () => { if (followMode && rig.mode !== 'follow') followMode = null; markView(null); } });
   const P = (x, z) => [x, gy(x, z), z];
@@ -218,12 +223,17 @@ export async function startApp(cfg) {
   // follow / chase target: the drawn body (Phase 3b: the drawable's dims record, i.e. the detailed model's frame for PC12 / SF50)
   const followFn = (key) => () => { const tr = traffic.tracks.get(key); if (!tr || !tr.disp.valid || tr.removed) return null; const D = tr.disp, T = views.dimsOf(tr) || {}; return { p: [D.x, D.y + (T.Hc || 1.5), D.z], hdg: D.hdg * DEG, L: T.L || 9 }; };
   function select(key, fly) {
-    const tr = key != null ? traffic.tracks.get(key) : null;
+    const tr = key != null ? traffic.tracks.get(key) : null; parkedSel = null;
     if (!tr) { selected = null; ui.renderCard(null); if (followMode) { rig.stopFollow(); followMode = null; } ui.renderList(true, [...traffic.tracks.values()]); return; }
     selected = key;
     if (fly && tr.disp.valid) { rig.leaveTower(); rig.setFollow(followFn(key), { chase: false }); followMode = 'follow'; markView(null); }
     ui.renderCard(tr, cardExtra(tr)); ui.renderList(true, [...traffic.tracks.values()]);
     if (window.innerWidth < 760) ui.setSheet('peek');
+  }
+  // a parked aircraft of the photograph: its card says what it is; the camera goes to it as to any other
+  function selectParked(p) {
+    select(null); parkedSel = p; ui.renderParked(parked.text(p)); if (window.innerWidth < 760) ui.setSheet('peek');
+    rig.leaveTower(); rig.setFollow(() => ({ p: [p.x, p.y + (p.T.Hc || 1.3), p.z], hdg: p.hdg * DEG, L: p.T.L }), { chase: false }); followMode = 'follow'; markView(null);
   }
   function cardExtra(tr) {
     const now = engineNow();
@@ -234,6 +244,7 @@ export async function startApp(cfg) {
       held: !!(streamFeed && (streamFeed.map.get(tr.key) || {})._held) };
   }
   function followCmd(m) {
+    if (parkedSel && m === 'free') { rig.stopFollow(); followMode = null; }
     if (!selected) return;
     if (m === 'free') { rig.stopFollow(); followMode = null; }
     else { rig.leaveTower(); rig.setFollow(followFn(selected), { chase: m === 'chase', pitch: m === 'chase' ? 9 * DEG : undefined }); followMode = m; markView(null); }
@@ -244,7 +255,9 @@ export async function startApp(cfg) {
     const L = ui.labelAt(x, y); if (L != null && keyById.has(L)) { select(keyById.get(L), true); return; }
     let best = null, bd = 1e9;
     for (const [key, p] of screenPts) { const d = Math.hypot(p.x - x, p.y - y); if (d < Math.max(28, p.r) && d < bd) { bd = d; best = key; } }
-    if (best) select(best, true); else if (selected) select(null);
+    if (best) { select(best, true); return; }
+    const p = lastC && parked.pick(x, y, lastC, canvas.clientWidth, canvas.clientHeight, phone ? 20 : 12);
+    if (p) selectParked(p); else if (selected || parkedSel) select(null);
   }
   function setting(k, v) {
     if (k === 'light') { lightMode = v; store.set('light', v); envCore.setLightMode(v); applyEnv(Date.now(), true); }
@@ -423,7 +436,8 @@ export async function startApp(cfg) {
     if (!cam) { rig.update(dt); cam = rig.camera(); }
     setLightViewer(cam.pos, 2 * Math.tan((cam.fov || 0.8) / 2) / Math.max(1, R.H)); setLightFrame(simT);
     R.curCam = R.computeCamera(cam);   // this frame's camera for the direction-dependent light colours (js/live/world.js staticSprites): with the last frame's, the approach-slope lights flashed for one frame at a camera cut
-    world.frame(simT, { traffic, parking, cam: cam.pos, light: world.lightEnv });
+    parked.frame(dt, { traffic, now, cam: cam.pos });
+    world.frame(simT, { traffic, parking, parked, cam: cam.pos, light: world.lightEnv });
     const fr = scene.frame(simT, cam.pos);
     post.exposure = exposure * Math.pow(2, post.ev);
     if (opts.cut) { R.prev = null; for (const it of fr.items) it.prevModel = null; }   // the first frame of a shot has no motion blur: neither the camera's nor the aircraft's
@@ -435,7 +449,7 @@ export async function startApp(cfg) {
     const listTick = (tList += wall) > 1; if (listTick) { tList = 0; ui.altTick(); }
     labels(C);
     if ((tInset += wall) > 0.2) { tInset = 0; const c = ui.covered(); rig.setInset(c.top, c.bottom); }
-    if (listTick) { ui.renderList(false, [...traffic.tracks.values()]); status(); }
+    if (listTick) { ui.parkedN = parked.count; ui.renderList(false, [...traffic.tracks.values()]); status(); }
     if (selected && (tCard += wall) > 0.5) { tCard = 0; const tr = traffic.tracks.get(selected); if (tr && !tr.removed) ui.renderCard(tr, cardExtra(tr)); else select(null); }
     return performance.now() - tp;
   }
@@ -533,6 +547,8 @@ export async function startApp(cfg) {
         frames: nFrames, frameMs: +ftEMA.toFixed(1), scale: +scale.toFixed(2), render: [R.W, R.H] }; },
     screen: (id) => { const k = keyById.get(+id); return k != null ? screenPts.get(k) || null : null; },
     tap: (x, y) => tap(x, y), selected: () => selected == null ? null : idOf(selected),
+    // the parked aircraft of the photograph, by their place; screen: where one is drawn (CSS px)
+    parked: () => parked.bodies().map(p => ({ place: p.id, zone: p.spot.zone, type: p.type, x: p.x, z: p.z, drawn: p.g.state })), parkedScreen: (id) => { const p = parked.bodies().find(q => q.id === id); return p && lastC ? parked.screen(p, lastC, canvas.clientWidth, canvas.clientHeight) : null; }, parkedSelected: () => (parkedSel ? parkedSel.id : null), selectParked: (id) => { const p = parked.bodies().find(q => q.id === id); if (p) selectParked(p); return !!p; },
     sceneTime, frozen: () => frozenNow,
     // altitude as the UI shows it (m7): {msl, mslR, above, method, interp, clamped, short, card, method text} | null (ground)
     alt: (id) => { const tr = trackById(id); if (!tr) return undefined; const A = altCtx(), r = ui.altFor(tr); return r ? { ...r, short: altShort(r), card: altCard(r), how: altMethod(r, A).text } : null; },
@@ -552,7 +568,7 @@ export async function startApp(cfg) {
   const POST_KEYS = ['shutter', 'bloom', 'vignette', 'grain', 'sat', 'ev'];
   const setPost = (o = {}) => { for (const k of POST_KEYS) if (o[k] != null && Number.isFinite(+o[k])) post[k] = +o[k]; return { ...post }; };
   const setCamera = (fn) => { camOverride = typeof fn === 'function' ? fn : null; return !!camOverride; };
-  window.HWD = { R, scene, world, site, traffic, physics, parking, views, rig, ui, env: envCore, qa, VIEWS, select: (key, fly) => select(key, fly), view, applyEnv: () => applyEnv(Date.now(), true),
+  window.HWD = { R, scene, world, site, traffic, physics, parking, views, parked, rig, ui, env: envCore, qa, VIEWS, select: (key, fly) => select(key, fly), view, applyEnv: () => applyEnv(Date.now(), true),
     stepEngine, setPost, setCamera,
     stats: () => hwdStats(traffic.events, traffic.displayTime(engineNow())), frameNow: () => { last = performance.now() - 16; return frame(1 / 60); }, lastCamera: () => lastC,
     feed: () => streamFeed };   // (the relay feed, live mode only - jobs/horizon.mjs reconnects it with a foreign seq)

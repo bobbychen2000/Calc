@@ -250,7 +250,9 @@ export class UI {
     const anyAlt = rows.some(({ tr }) => tr.disp && tr.disp.valid && !tr.disp.ground && !tr.stale);
     const M = anyAlt ? altMethod(null, AC) : null;
     const legend = M ? `<div class="legend" title="${esc(M.title)}">Altitudes in ft MSL · ${esc(M.text)} ${inf(M.title)}</div>` : '';
-    const full = legend + html;
+    // the parked aircraft of the photograph stand in no list and no count: one line under the ground tab says how many there are
+    const still = this.tab === 'ground' && this.parkedN && !this.q ? `<div class="legend">${this.parkedN} more parked aircraft stand where the aerial photograph of 2024 shows one. They send no signal and are not live. ${inf('places and directions read on the photograph (USDA NAIP); that they stand there now, their types and paint are assumed')}</div>` : '';
+    const full = legend + still + html;
     if (force || full !== this._lastHtml) { const st = this.el.list.scrollTop; this.el.list.innerHTML = full; this.el.list.scrollTop = st; this._lastHtml = full; }
   }
 
@@ -292,11 +294,28 @@ export class UI {
 </dl>
 ${extra.modelNote ? `<div class="model">${esc(extra.modelNote)}</div>` : ''}`;
     // the buttons are made once (a finger or a pointer may be on its way to one); only the text above them is rewritten
-    if (!this._cb) { C.innerHTML = '<button data-act="close" class="x" aria-label="Close">×</button><div class="cb"></div><div class="acts"><button data-act="follow">Follow</button><button data-act="chase">Chase</button><button data-act="free">Free<span class="wide"> camera</span></button><button data-act="more"></button></div>'; this._cb = C.querySelector('.cb'); this._cb.addEventListener('scroll', () => { this.hold = Math.max(this.hold, performance.now() + 350); this.cardMore(); }, { passive: true }); }
+    this.cardShell();
     if (C._h !== html) { const st = this._cb.scrollTop; this._cb.innerHTML = html; this._cb.scrollTop = st; C._h = html; this.cardMore(); }
     for (const b of C.querySelectorAll('.acts button')) { const a = b.dataset.act; if (a === 'more') { b.textContent = this.cardFull ? 'Less' : 'Details'; b.setAttribute('aria-expanded', this.cardFull); } else { b.classList.toggle('on', extra.follow === a); b.setAttribute('aria-pressed', extra.follow === a); } }
   }
 
+  cardShell() { const C = this.el.card; if (this._cb) return; C.innerHTML = '<button data-act="close" class="x" aria-label="Close">×</button><div class="cb"></div><div class="acts"><button data-act="follow">Follow</button><button data-act="chase">Chase</button><button data-act="free">Free<span class="wide"> camera</span></button><button data-act="more"></button></div>'; this._cb = C.querySelector('.cb'); this._cb.addEventListener('scroll', () => { this.hold = Math.max(this.hold, performance.now() + 350); this.cardMore(); }, { passive: true }); }
+  /** the card of a parked aircraft that comes from the aerial photograph (js/live/parked.js text()): no identity, no speed, no height, because it is no live aircraft */
+  renderParked(p) {
+    const C = this.el.card; this.sel = null; this.cardFull = false; C.hidden = false; document.body.classList.add('has-card'); C.className = 'c-parked mini'; this.cardShell();
+    const html = `
+<div class="al">Not a live aircraft</div>
+<div class="fl"><b>Parked aircraft</b></div>
+<div class="ph">placed where the aerial photograph of ${p.year} shows one ${inf('one stood here on the photograph; that one stands here now is assumed')}</div>
+<div class="say">It sends no signal and is not a live aircraft. Its type and paint are assumed.</div>
+<dl>
+  <dt>Place</dt><dd>${esc(p.place || 'ramp')} <span class="obs" title="read on the aerial photograph of ${p.year} (USDA NAIP)">obs</span><br><span class="dim small">An aircraft stood here on the photograph and faced this way.</span></dd>
+  <dt>Now</dt><dd>That one stands here now is assumed ${inf('the photograph is of ' + p.year)}</dd>
+  <dt>Type</dt><dd>Drawn as ${esc(p.drawnAs)} ${inf(p.type)}<br><span class="dim small">${esc(p.type)}</span></dd>
+  <dt>Paint</dt><dd>${esc(p.paint)} ${inf('not the paint of a real aircraft')}</dd>
+</dl>`;
+    this._cb.innerHTML = html; this._cb.scrollTop = 0; C._h = html; this.cardMore(); const b = C.querySelector('[data-act="more"]'); b.textContent = 'Details'; b.setAttribute('aria-expanded', false);
+  }
   /** the text of the card fades at its lower edge while more of it can be scrolled up */
   cardMore() { const t = this._cb; t.classList.toggle('more', t.scrollTop + t.clientHeight < t.scrollHeight - 2); t.classList.toggle('up', t.scrollTop > 2); }
 

@@ -5,14 +5,17 @@
 //   cfg: { t0 (virtual epoch ms, as given to installVClock), packUrl, type ('SF50' | 'PC12'), event ('takeoff' | 'landing'),
 //          window: {from, to} (data ms: the hero must be at HWD with its event inside), frames (js/video/timeline.js),
 //          preStep (s, engine step of the pre-roll), models (kept for the job format: the app now draws every PC12 / SF50
-//          with its detailed model, and the director always preloads both models),
+//          with its detailed model, and the director always preloads every model),
 //          cams (per-frame cameras [px, py, pz, tx, ty, tz, fovDeg] from js/video/camera.js, or null), cuts (frame indices
 //          where a shot starts), shutter (motion-blur shutter of captured frames, 0..1; 0 = off), fps, runway,
+//          size ([w, h] of the pictures: the 3-D view is drawn at exactly this size; without it as the app sizes it),
 //          overlay options { timeOnly, endDate } }
 //   __vd.prepare()        pre-roll: the engine alone from the virtual epoch to the start of frame 0 (preStep sub-steps)
 //   __vd.step(render)     one output frame: the engine in frames[f].n sub-steps of frames[f].h s (only the last one inside
 //                         the app's own frame callback, which also syncs the drawables and - when `render` - renders);
 //                         returns the hero pose (also the scout trace sample)
+//   __vd.alive()          false once the page has lost its graphics context (asked of the graphics process itself): what is on the screen
+//                         then is no picture of the film
 //   __vd.overlay(state)   caption / end card for the frame about to be captured (state.cap: the planned caption of the
 //                         frame, js/video/provenance.js captionTrack; without it the live sample is used: preview only)
 //
@@ -30,15 +33,18 @@
 //  - the camera: HWD.setCamera(fn) - the scripted camera of js/video/camera.js (or a plain chase camera without a plan);
 //  - motion blur: HWD.setPost({ shutter: cfg.shutter }) (the app's own blur pass, js/renderer.js; the app's own loop runs
 //    with 0);
-//  - the drawables: the app's own (js/live/aircraft.js AircraftViews): every PC12 / SF50 is a DetailedAircraft whose gear,
-//    flaps, propeller / fan, controls and lights the views drive from the drawn motion; the director only preloads the
-//    models before the first frame, so a model never appears at a load-dependent frame (determinism).
+//  - the drawables: the app's own (js/live/aircraft.js AircraftViews): every aircraft whose type has a model is drawn with
+//    it, and gear, flaps, propeller / fan, controls and lights follow the drawn motion. The director loads all models and
+//    waits for the whole airport before the first frame, so nothing appears at a load-dependent frame (determinism), and
+//    refuses a frame in which an aircraft still wears the stand-in of a type that has a model, or is fading out of it.
 // Hero selection BY RULE (D1): the pack's records of `type` with a ground fix within 2.5 km of the ARP and the case's event
 // (take-off: ground then airborne; landing: airborne then ground) inside cfg.window; the most such fixes wins. Its key
 // stays in this closure: it is never returned, logged or written (no UI text or log line may hold a key).
 import { phaseLabel } from '../live/traffic.js';
 import { wgs84ToWorld } from '../geo.js';
+import { gl } from '../gl.js';
 import { MODELS, loadModel } from '../aircraft/models.js';
+import { FLEET } from '../aircraft/fleet_index.js';
 import { Overlay } from './overlay.js';
 import { speedLabel } from './timeline.js';
 import { sampleSrc, pillText } from './provenance.js';
@@ -98,13 +104,21 @@ class Director {
     this.hero = () => (heroKey != null ? H.traffic.tracks.get(heroKey) || null : null);
     this.heroView = () => (heroKey != null ? { v: H.views.get(heroKey), S: H.views.drive ? H.views.drive(heroKey) : null } : null);
     this.metars = (this.pack.metar || []).slice().sort((a, b) => a.obsTime - b.obsTime);
-    // detailed models: EVERY registered type loaded before the first frame (the app's views draw every PC12 / SF50 with its
-    // model; a load finishing during the run would put the model in at a load-dependent frame)
+    // detailed models: EVERY type of the registry and of the library, with its lamp tables, before the first frame (a load
+    // finishing during the run would put the model in at a load-dependent frame, and each part of a film is a run of its own).
+    // loadModel without `tables: false` is the promise of the FINISHED model (js/aircraft/models.js)
     this.modelOk = {};
-    for (const ty of Object.keys(MODELS)) { try { await loadModel(ty); this.modelOk[ty] = true; } catch (e) { this.modelOk[ty] = false; console.warn('video: model load failed', ty, String(e && e.message || e)); } }
+    for (const ty of [...Object.keys(MODELS), ...Object.keys(FLEET)]) { try { const m = await loadModel(ty); this.modelOk[ty] = !!m.lampVis; } catch (e) { this.modelOk[ty] = false; console.warn('video: model load failed', ty, String(e && e.message || e)); } }
+    // the whole airport: what js/live/world.js puts in place after the start (hills, town, photographs), and nothing of it missing
+    if (H.world.settled) await H.world.settled(); else await H.world.ready;
+    this.worldBad = [...Object.entries(H.world.stats || {}), ...Object.entries(H.world.modules || {})].filter(([, v]) => v && v.error).map(([k, v]) => k + ': ' + v.error);
+    if (H.parked) await H.parked.settle();   // the parked aircraft of the photograph: on their models at once, no change from a stand-in during the film
     // the app's hooks (header): its own loop paused, the planned camera, the capture shutter
     H.qa.pause(true);
     H.setCamera(() => this.camNow);
+    // the pictures are drawn at their own size: the app draws at most QUALITY.maxPx (3.2 million) pixels and stretches them, a picture of 2560 x 1440 has 3.7 million
+    if (cfg.size) { const [w, h] = cfg.size, c = document.getElementById('gl'), R = H.R; if (c.width !== w || c.height !== h) throw new Error(`director: the canvas is ${c.width} x ${c.height}, wanted ${w} x ${h}`);
+      if (R.W !== w || R.H !== h) { if (R.overlayTex) gl.deleteTexture(R.overlayTex.tex); R.resize(w, h); } }
     const oo = cfg.overlay || {};
     this.ov = new Overlay({ type: cfg.type, event: cfg.event, runway: cfg.runway || '28L', endDate: !!(oo.endDate ?? cfg.endDate), timeOnly: !!oo.timeOnly });
     H.qa.hideUI(true);
@@ -112,7 +126,7 @@ class Director {
     this.fps = cfg.fps || 30; this.shutter = +cfg.shutter || 0; this.cuts = new Set(cfg.cuts || []);
     H.setPost({ shutter: this.shutter, ev: +cfg.ev || 0 });
   }
-  info() { return { hero: !!this.heroStats, heroStats: this.heroStats, frames: this.frames ? this.frames.length : 0, models: this.modelOk, off: this.off, lookahead: this.L, f: this.f, shutter: this.shutter, cuts: this.cuts.size }; }
+  info() { return { hero: !!this.heroStats, heroStats: this.heroStats, frames: this.frames ? this.frames.length : 0, models: this.modelOk, world: this.worldBad, size: [this.H.R.W, this.H.R.H], off: this.off, lookahead: this.L, f: this.f, shutter: this.shutter, cuts: this.cuts.size }; }
   setCams(c) { this.cams = c; return true; }
   wallOf(tData) { return (tData / 1000 + this.off + this.L) * 1000; }
   dataOf(wall) { return wall - this.L * 1000 - this.off * 1000; }   // the data time the app displays at virtual wall time `wall`
@@ -142,7 +156,14 @@ class Director {
     H.qa.frame({ wall: 1 / this.fps, engineDt: F.h, render: !!render, cut: this.cuts.has(f) });
     await V.settle(2);
     this.wallPrev = w1;
+    for (const v of H.views.map.values()) if (v.loaded === false || v._in < 1) throw new Error(`director: frame ${f}: an aircraft of type ${v.T && v.T.type} is drawn as a stand-in although the type has a model`);
     return this.pose(f);
+  }
+  /** is the graphics context the one the film began with: a pixel read back makes the graphics process answer, the page remembers a lost context (tools/video/lib.mjs bootApp) */
+  alive() {
+    if (window.__glLost || gl.isContextLost()) return false;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    return !window.__glLost && !gl.isContextLost();
   }
   // ---------------------------------------------------------------- camera
   cameraFor(f) {
@@ -183,6 +204,7 @@ class Director {
       const d = Math.hypot(o.disp.x - D.x, o.disp.z - D.z); if (d > 800) continue;
       const T = dimsOf(o) || {}; near.push([+o.disp.x.toFixed(2), +o.disp.y.toFixed(2), +o.disp.z.toFixed(2), +(0.5 * Math.max(T.L || 9, T.span || 10)).toFixed(1)]);
     }
+    if (this.H.parked) for (const p of this.H.parked.bodies()) if (Math.hypot(p.x - D.x, p.z - D.z) < 250) near.push([+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2), +(0.5 * Math.max(p.T.L, p.T.span)).toFixed(1)]);   // (and the parked ones of the photograph)
     out.near = near;
     return out;
   }

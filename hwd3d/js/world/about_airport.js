@@ -9,7 +9,7 @@ const PAVEMENT = [
   { what: 'Colour of the ground', src: 'mixed', text: 'The aerial photograph of May 2024, 0.6 m a pixel around the field. Cracks and patches of the asphalt come from the brightness of the laser survey of 2019. Grain and blades of grass finer than that are drawn.' },
 ];
 const RAMPS = [
-  { what: 'Aircraft on the ramps', src: 'mixed', text: 'Only aircraft that sent a signal in the time shown are drawn, so the ramps look emptier than they are. In reality many more stand tied down with everything switched off: on the aerial photograph of May 2024 an aircraft stands on 107 of the 286 places drawn here.' },
+  { what: 'Aircraft on the ramps', src: 'mixed', text: 'Aircraft that are switched off send nothing, so only a few of those on the ramps are in the data. Most of the others stand where the aerial photograph of May 2024 shows one; they are not live (see "What\'s approximate").' },
 ];
 const TOWN_GAPS = [
   { what: 'Blocks without houses', src: 'mixed', text: 'Some blocks, most of them north and north-west of the airport, show trees and streets but no houses: OpenStreetMap has no outlines there yet, and none are made up.' },

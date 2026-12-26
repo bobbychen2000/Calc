@@ -20,7 +20,7 @@ round, the last version of the page and both films.** No scope creep: new finds 
 | `docs/phase3_models.md`, `docs/phase3_sf50.md` | the PC-12 and the SF50, the aircraft shaders |
 | `docs/phase3_fleet.md` | the aircraft library in the app: types, sizes, limits |
 | `docs/phase3_fleet_design.md`, `tools/models/fleet/README.md` | the same library: design, and the frozen API |
-| `docs/phase3_video.md` | the films; section 25 is the present state |
+| `docs/phase3_video.md` | the films; section 25 is the look, section 26 how they are rendered now |
 | `docs/phase6_page.md` | the shareable web page |
 | `docs/phase4_airport.md`, `docs/phase4_design.md` | the airport as built: sources, numbers, tests, what is open; the design behind it |
 | `docs/phase1_data_report.md`, `docs/phase1_crosscheck.md` | the airport data: how it was made and checked |
@@ -158,6 +158,7 @@ Run what your change touches; before a push the first two always.
 | `python3 -B tools/models/fleet/parts/test_parts.py`, `node tools/models/fleet/parts/test_parts_kin.mjs`, `node tools/models/fleet/parts/test_shared_state.mjs` | the single parts the other two projects take |
 | `RELAY=none node livetest.mjs jobs/tap.mjs`, again with `MOBILE=1` | a real click and a real tap on an aircraft in the picture select it. Run it after every change of `js/live/{controls,app,ui}.js`: the other jobs select through `HWD.qa` and do not see a broken pointer path |
 | `node tools/page/test_page.mjs --dev=phone --run=views,class,model,touch,mem,fail,frame,snapshot,lost` | the built page as a viewer gets it (also `--dev=desktop`, `phone430`, `landscape`; `--run=turn` turns the phone; `--browser=webkit` is Safari's engine) |
+| `node tools/ramp/test_parked.mjs`, `node tools/ramp/clear_parked.mjs --check` | the parked planes from the aerial photograph (OD20): places, wheels, neighbours, no real aircraft within 1.5 m. Run `clear_parked.mjs` again after every change of the engine, the airport data or the packs |
 | `python3 tools/live/test_relay.py`, `python3 tools/live/relay_smoke.py`, `python3 tools/live/test_taxigraph.py`, `node tools/live/test_shim.mjs` | relay, taxi graph, in-page replay |
 
 ## Architecture

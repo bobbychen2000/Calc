@@ -5,11 +5,13 @@
 //   MODELS {PC12, SF50}: { url, meta, exclude, note, groundGl, lightAnchors, frame, deck: { xAft, ramp, rampNote, veilWs, veilNote, src } (OD4 iteration 5:
 //        the flight-deck region, js/aircraft/detailed.js; iteration 6: its per-type ramp, a windshield veil of its own) }
 //   hasModel(type) -> bool
-//   loadModel(type, { fetchFn, keepCpu }) -> Promise<AircraftModel>   (js/aircraft/glb.js convertGLB + lampTables, OD4 iteration 6;
-//        cached per type)
+//   loadModel(type, { fetchFn, keepCpu, tables = true }) -> Promise<AircraftModel>   (js/aircraft/glb.js convertGLB + lampTables, OD4 iteration 6;
+//        cached per type). The promise is kept when the model is FINISHED, its lamp tables included: the films (js/video/director.js) and
+//        the stills wait for it. tables: false gives the promise of the same model as soon as it can be drawn (R-001); a lamp without its
+//        table has the depth test alone and goes over to the table when that is there (js/aircraft/detailed.js lampShare)
 //   createAircraft(T, opts) -> DetailedAircraft (type has a model) | GaAircraft     T = dims record (T.type = ICAO type)
 //        opts as DetailedAircraft (R, id, colour, lodDist, shadowDist); the detailed drawable shows the placeholder until
-//        its model is ready and keeps it if the load fails
+//        its model can be drawn (tables: false) and keeps it if the load fails
 //   withModelFrame(T) -> T'   the dims record (js/aircraft/ga_dims.js gaDims) with the layout fields the traffic engine and
 //        the ground physics use (xMain, xNose, track, L, span, H) replaced by the detailed model's MEASURED frame, so the
 //        body that js/live/ground.js separates and the antenna -> main-gear offset of js/live/traffic.js match the drawn
@@ -31,7 +33,7 @@ import { DetailedAircraft } from './detailed.js';
 import { FleetAircraft } from './fleet.js';
 import { FLEET, ALIASES } from './fleet_index.js';
 import { liveryData, tileJobs } from './liveries.js';
-import { GaAircraft } from './placeholder.js';
+import { GaAircraft, installStandInRotors } from './placeholder.js';
 import { gaDims } from './ga_dims.js';
 
 const here = (p) => new URL(p, import.meta.url).href;
@@ -207,26 +209,31 @@ function loadFleet(k, { fetchFn = defaultFetch, keepCpu = false } = {}) {
   })().catch((err) => { setTimeout(() => CACHE.delete('fleet ' + k), 60000); throw err; }));   // (a file that is not there is asked for once a minute, not once an aircraft)
   return CACHE.get('fleet ' + k);
 }
-export function loadModel(type, { fetchFn = defaultFetch, keepCpu = false, palette = true } = {}) {
+// OD4 iteration 6 (recheck R1 / R2, docs/phase3_models.md 15.10): every lamp's self-visibility table (js/aircraft/glb.js lampTables: ray casting the CPU geometry), time-sliced (the page keeps running). It takes many seconds, so the
+// aircraft is drawn meanwhile (R-001). A group list of its own: js/aircraft/detailed.js drops the vertex arrays from the model's groups once they are on the GPU, and the rays need them to the end
+async function addTables(model) {
+  const m = { ...model, groups: model.groups.map(g => ({ ...g })) };
+  m.lampVis = m.lamps ? applyLamps(m, m.lamps) : await lampTables(m, { yieldMs: 25 }); model.lampVis = m.lampVis; model.lamps = null;   // (a file may bring them)
+  return model;
+}
+export function loadModel(type, { fetchFn = defaultFetch, keepCpu = false, palette = true, tables = true } = {}) {
   const fk = fleetKey(type); if (fk) return loadFleet(fk, { fetchFn, keepCpu });
   const e = MODELS[type]; if (!e) return Promise.reject(new Error('no detailed model for ' + type));
   const key = palette ? type : type + ':glb-palette';   // palette false: the glb's colour factors as written (dev viewer palette=glb)
-  if (!CACHE.has(key)) CACHE.set(key, (async () => {
+  if (!CACHE.has(key)) { const now = (async () => {
     const [buf, meta] = await Promise.all([fetchFn(e.url), fetchFn(e.meta).then(b => JSON.parse(new TextDecoder().decode(b))).catch(() => null)]);
     // keepCpu false (the app): js/aircraft/detailed.js drops the vertex / index arrays once they are on the GPU (~21 MB of
     // JS heap per type); the dev viewer and the tests keep them
     const m = convertGLB(await unpackGLB(buf), MODEL_LOAD_OPTS(type, { palette })); m.meta = meta; m.type = type; m.keepCpu = !!keepCpu; m.deck = e.deck || null; m.elevatorDroop = e.elevatorDroop || 0;
-    // OD4 iteration 6 (recheck R1 / R2, docs/phase3_models.md 15.10): every lamp's self-visibility table (js/aircraft/glb.js
-    // lampTables: ray casting the CPU geometry, which js/aircraft/detailed.js drops after the GPU upload) before the model is
-    // handed out, so every frame of a still or a video sees the same lens test; time-sliced (the page keeps running)
-    m.lampVis = m.lamps ? applyLamps(m, m.lamps) : await lampTables(m, { yieldMs: 25 }); m.lamps = null;   // (a file may bring them)
     return m;
-  })());
-  const p = CACHE.get(key); p.then((m) => { p.value = m; }, () => CACHE.delete(key)); return p;   // p.value: the model once it is there (js/aircraft/detailed.js takes it at once: no frame with the placeholder)
+  })(), whole = now.then(addTables);
+    now.then((m) => { now.value = m; }, () => CACHE.delete(key)); whole.then((m) => { whole.value = m; }, (err) => console.warn('lamp tables of', type, 'failed:', String(err && err.message || err)));   // .value: the model once it is there (js/aircraft/detailed.js takes it at once: no frame with the placeholder)
+    CACHE.set(key, { now, whole }); }
+  const c = CACHE.get(key); return tables ? c.whole : c.now;
 }
 export function createAircraft(T, opts = {}) {
-  const type = T && T.type;
-  if (type && MODELS[type]) return new DetailedAircraft(T, { ...opts, model: loadModel(type, opts) });
+  const type = T && T.type; if (opts.R) installStandInRotors(opts.R);   // (the stand-in that is drawn while a model loads has a propeller, too)
+  if (type && MODELS[type]) return new DetailedAircraft(T, { ...opts, model: loadModel(type, { tables: false, ...opts }) });
   if (fleetKey(type)) return new FleetAircraft(T, { ...opts, entry: fleetEntry(type), now: loadedModel(type), model: loadModel(type, opts) });
   return new GaAircraft(T, opts);
 }

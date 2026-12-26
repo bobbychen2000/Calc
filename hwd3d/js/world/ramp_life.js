@@ -8,6 +8,7 @@
 //           wing and hull (data/ramp/attach.js for the models of the library, the stand-in's own shape for the others). Light aeroplanes only, no helicopter, no jet.
 //   chocks  one pair at the nose wheel (tail-wheel types: at the port main wheel) of every parked aeroplane that has stood for STOOD_S
 //   cones   under the wing tips and before the nose of a parked jet
+//   The parked aircraft of the photograph (js/live/parked.js) get all three as well, from the start; there ropes and chocks of one aircraft are one mesh, seen as far as ropes are.
 //   They go LEAVE_S before the recorded track moves again, so nothing is tied to a body that rolls.
 //   tug     while the label of an aircraft says "Being repositioned": a small tug pulls its nose wheel round by a bar, stays away where it would stand off the pavement,
 //           in a building or in another aircraft
@@ -117,16 +118,16 @@ export function build(ctx) {
   // where nobody would put chocks: a run-up place, a taxi line [inf]. An aircraft that stands off the known places only gets them elsewhere
   const lines = [...(airport.taxiways || []), ...(airport.taxilanes || [])].filter(w => w.status === 'open').map(w => w.pts), segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - u * dx, z - a[1] - u * dz); };
   const quiet = (x, z) => { const A = site.apronAt && site.apronAt(x, z); if (A && /run-?up/i.test(A.name || '')) return false; for (const P of lines) for (let i = 1; i < P.length; i++) if (segD(x, z, P[i - 1], P[i]) < 6) return false; return true; };
-  const makeKit = (tr, spot, T) => {
+  const makeKit = (tr, spot, T, one = false) => {
     if (!spot) { const x = tr.disp.x, z = tr.disp.z; let q = asked.get(tr.key); if (!q || Math.hypot(q.x - x, q.z - z) > 0.5) asked.set(tr.key, q = { x, z, ok: quiet(x, z) }); if (!q.ok) return null; }
     const D = tr.disp, G = site.tilt ? site.tilt(D.x, D.z, D.hdg, withModelFrame(T)) : { pitch: 0, roll: 0, dy: 0 }, P = { x: D.x, y: D.y, z: D.z, hdg: D.hdg, pitch: (D.pitch || 0) + G.pitch, roll: (D.roll || 0) + G.roll, dy: G.dy }, H = holdPoints(T); if (!H) return null; const K = { P, alpha: 0, ropes: null, solid: [] }, f = hv(P.hdg), r = [-f[1], f[0]];
-    const L = spot && spot.anchors ? ropesOf(T, P, spot.anchors, gy) : [];
-    if (L.length) { const g = new Geo(), o = (p) => [p[0] - P.x, p[1] - P.y, p[2] - P.z]; L.forEach((q, i) => ropeInto(g, o(q.A), o(q.B), 0.06 + 0.05 * ((i * 7 + Math.round(Math.abs(P.x))) % 3), 0.0075, 0.35 + 0.1 * (i % 2))); const d = g.data(), m = new Mesh(d); m.tris = d.idx.length / 3; K.ropes = itemOf(m, m4.translate(P.x, P.y, P.z), P.x, P.y, P.z, 8, { it: { shadowMaxCascade: 1 } }); }
-    const w = H.wheel, h = w.r < 0.25 ? 0.09 : 0.12, dc = chockAt(w.r, h); for (const s of [1, -1]) { const a = w.a + s * dc, x = P.x + a * f[0] + w.s * r[0], z = P.z + a * f[1] + w.s * r[1]; K.solid.push(itemOf(chockMesh(h), place(x, z, s > 0 ? P.hdg + 180 : P.hdg), x, gy(x, z), z, 0.4, { H: 0.4, it: { shadowMaxCascade: 1 } })); }
+    const L = spot && spot.anchors ? ropesOf(T, P, spot.anchors, gy) : [], w = H.wheel, h = w.r < 0.25 ? 0.09 : 0.12, dc = chockAt(w.r, h), C2 = [1, -1].map(s => { const a = w.a + s * dc, x = P.x + a * f[0] + w.s * r[0], z = P.z + a * f[1] + w.s * r[1]; return { x, z, M: place(x, z, s > 0 ? P.hdg + 180 : P.hdg) }; });
+    if (L.length || one) { const g = new Geo(), o = (p) => [p[0] - P.x, p[1] - P.y, p[2] - P.z]; if (one) for (const c of C2) g.merge(chock(0.24, h), m4.mul(m4.translate(-P.x, -P.y, -P.z), c.M)); L.forEach((q, i) => ropeInto(g, o(q.A), o(q.B), 0.06 + 0.05 * ((i * 7 + Math.round(Math.abs(P.x))) % 3), 0.0075, 0.35 + 0.1 * (i % 2))); const d = g.data(), m = new Mesh(d); m.tris = d.idx.length / 3; K.ropes = itemOf(m, m4.translate(P.x, P.y, P.z), P.x, P.y, P.z, 8, { it: { shadowMaxCascade: 1 } }); }
+    if (!one) for (const c of C2) K.solid.push(itemOf(chockMesh(h), c.M, c.x, gy(c.x, c.z), c.z, 0.4, { H: 0.4, it: { shadowMaxCascade: 1 } }));
     if (T.cls === 'jet' || (T.cls === 'turboprop' && T.sub === 'twin')) { const W = T.wing, tip = T.xMain - W.rootLE - W.span / 2 * Math.tan((W.sweep || 0) * D2R) - W.tipC * 0.5; for (const [a, s] of [[tip, W.span / 2 - 0.3], [tip, 0.3 - W.span / 2], [T.xMain + 0.7, 0]]) { const x = P.x + a * f[0] + s * r[0], z = P.z + a * f[1] + s * r[1]; if (!site.building(x, z)) K.solid.push(itemOf(coneMesh(), place(x, z, P.hdg + 17 * a), x, gy(x, z), z, 0.5, { H: 1 })); } }
     return K;
   };
-  function frame(t, { traffic, parking, cam }) {
+  function frame(t, { traffic, parking, parked, cam }) {
     const dt = last == null ? 0 : Math.min(0.2, Math.max(0, t - last)); last = t; out = []; const C = cam || [0, 50, 0], dist = (x, z, y = 0) => Math.hypot(x - C[0], z - C[2], (y || C[1]) - C[1]);
     for (const s of still) { const d = dist(s.t.x, s.t.z, s.near.bbox[1]); if (d < (s.big ? SEE.truck : SEE.small)) out.push(d < SEE.full * (s.big ? 1.6 : 0.7) ? s.near : s.far); }
     for (const it of rings) { const b = it.bbox, d = Math.hypot(Math.max(b[0] - C[0], 0, C[0] - b[3]), Math.max(b[1] - C[1], 0, C[1] - b[4]), Math.max(b[2] - C[2], 0, C[2] - b[5])); it.alpha = FADE(d, SEE.ring); if (it.alpha > 0.02) out.push(it); }
@@ -140,6 +141,8 @@ export function build(ctx) {
         if (!K) continue; seen.add(tr.key); K.alpha = ok ? Math.min(1, K.alpha + dt / FADE_S) : K.alpha - dt / FADE_S; if (K.alpha <= 0) { drop(tr.key); continue; }
         const a = K.alpha * D.alpha; if (K.ropes) { K.ropes.alpha = a * FADE(d, SEE.rope); if (K.ropes.alpha > 0.02) out.push(K.ropes); } if (d < SEE.kit) for (const it of K.solid) { it.alpha = a; out.push(it); }
       }
+      if (parked) for (const p of parked.list) { const d = dist(p.x, p.z, p.y); if (kits.has(p.key)) seen.add(p.key); if (d > SEE.rope[1] * 1.2 || p.T.cls === 'heli') continue; let K = kits.get(p.key); if (!K && !p.gone && (made < 4 || parked.eager)) { K = makeKit(p.track, p.spot, p.T, true); if (K) { K.alpha = 1; kits.set(p.key, K); made++; } } if (!K) continue; seen.add(p.key);
+        const a = p.gone ? 0 : p.alpha; if (K.ropes) { K.ropes.alpha = a * FADE(d, SEE.rope); if (K.ropes.alpha > 0.02) out.push(K.ropes); } for (const it of K.solid) { it.alpha = a; out.push(it); } }   // (they never move: made before they are near enough to be seen, and kept; eager: a film or a still, which cannot wait a few frames)
       for (const k of [...kits.keys()]) if (!seen.has(k)) drop(k); if (on.length) kits.started = made === 0 || kits.started;
       // ---- tugs
       const rest = (tr) => on.filter(o => o !== tr).map(o => ({ T: o.dims, x: o.disp.x, z: o.disp.z, hdg: o.disp.hdg }));

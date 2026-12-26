@@ -4,7 +4,7 @@
 models (SF50 `985f36f6`, PC-12 `79f52116`; `docs/phase3_models.md` 16.10). The final renders are made with the new ones (section 25).
 
 **State 2026-12-23: both films are finished and were sent to the owner. Section 25 is the present state; read it first.** Case S, the take-off: 3,960 frames, 132 s. Case P, the
-landing: 3,227 frames, 107.6 s. The pipeline as described in sections 1 to 4, 8 and 19 is still the one in use. The rest is **history**, kept for the record:
+landing: 3,227 frames, 107.6 s. The pipeline as described in sections 1 to 4, 8 and 19 is still the one in use. **Section 26 (2026-12-25): both films at 2560 x 1440, rendered in pieces: the commands, the guards, the time it takes.** The rest is **history**, kept for the record:
 
 - the status paragraphs below, down to "D1";
 - lengths, camera places and the gate tables of sections 5 to 7;
@@ -1241,3 +1241,60 @@ python3 -I -B tools/video/relayer.py --plan=<parts.json> --new=<layers/new> --mp
 ```
 
 **A later render of case S**: since `docs/phase6_page.md` section 5 the app's exposure opens by itself at a low sun, so the job's `ev` is 0 now (it was 0.8 for the film above; with both the picture would be 0.8 stops too bright).
+
+## 26. Films of 2560 x 1440, rendered in pieces (2026-12-25)
+
+Both jobs ask for 2560 x 1440 now (`tools/video/jobs/*.template.json`). Nothing has been rendered for good; this section says how to do it and what a trial showed.
+
+### 26.1 The commands
+
+```bash
+node tools/video/build_jobs.mjs                                   # the jobs and packs, once; without --jobs-only: the packs also have to say which parked aircraft are in the way (OD20)
+J=out/od3/video_S.json                                            # then video_P.json; every line below for each film
+node tools/video/render.mjs $J snapshot && node tools/video/render.mjs $J scout && node tools/video/render.mjs $J plan
+node tools/video/render.mjs $J render --pick=0,700,1500,2482,3959 # single pictures, one a shot, to look at before the long render
+node tools/video/render.mjs $J determinism --frames=2476-2481     # the same frames in three sessions, byte for byte
+node tools/video/render.mjs $J parts --n=1                        # the next piece of 300 pictures; again until it says "complete" (without --n: all pieces in one call)
+node tools/video/render.mjs $J join                               # -> out/video/S/sf50_takeoff.mp4, out/video/P/pc12_landing.mp4
+```
+
+Every command can be given again after a stop and goes on where it was. Nothing else that takes much memory should run beside a render: all jobs of a container share its limit, and the system ends the browser first.
+
+### 26.2 What changed
+
+- **Size.** A plate of 1920 x 1080 holds captions and end card and is scaled to the picture (`js/video/overlay.js`), so they keep their share of it. The app itself draws at most 3.2 million pixels and stretches them; a film picture has 3.7 million, so the director sets the
+  render size to the size of the picture (`js/video/director.js`, `size`). The gates of the plan still count pixels of a picture 1080 lines high.
+- **The same picture in every session** (V-001). The job holds a text (`paint`) from which the generic paints are drawn; `tools/video/lib.mjs` hands it to the page before the app starts. Before the first frame the director loads every type of the registry and of the library with
+  its lamp tables and waits for the whole airport (`world.settled()`). It refuses a frame in which an aircraft still wears a stand-in although its type has a model. Packs that are not type-only are refused, because the paint text is public.
+- **No bad picture is kept** (V-015, S-123). Free memory is what the container still allows, not what the machine has (`freeMB`); below 1,500 MB the render stops by itself (exit code 4). After each screenshot the page is asked whether its graphics context is alive, a picture that
+  shows nothing is refused, and a picture gets its name only after the next one has passed; what was not confirmed at a stop is thrown away. The rules are SFO's (`sfo3d/tools/trailer/takeoff/film.mjs`, `page.js`).
+- **Pieces.** `parts` renders 300 pictures, encodes them to a master (x264 in RGB, `-crf 8`), compares each picture of the master with its PNG (at least 44 dB, else nothing is deleted) and deletes the PNGs. Each session first draws the last picture of the one before again and
+  compares the two; if they differ, it stops. `join` puts all masters through **one** encode (`tools/video/relayer.py`, which takes masters as well as folders of PNGs now), so a joint has no key frame and no jump in quality of its own.
+- **A calm camera car.** The car beside the runway took the height of the ground under it. The measured ground has bumps there, so in case P the picture jumped by 7 cm of camera height from one frame to the next, and the plan failed its gate (1.55 px/frame², limit 1.5). The height is
+  now evened out over 90 m of its line (`js/video/camera.js` `rideHeight`): 0.31 px/frame² in case P, 0.21 in case S (0.52 before).
+- **Colours.** The films are encoded by the BT.709 matrix and say so. Before, ffmpeg took BT.601 without a word, while players read a picture of this height as BT.709.
+- **End cards** (V-016, V-018). They name the sources of the measured airport (`CREDITS` of `js/world/about_airport.js`), say that the time at which gear and flaps move and the way the gear folds are assumed, and what the other aircraft are.
+
+### 26.3 The trial (2026-12-25 and 26)
+
+On the tree of 26 December both cases pass all gates of the plan without an override, once the camera car of 26.2 was calmed. Twelve pictures of case S and ten of case P at 2560 x 1440, start to end card, looked at.
+
+| Question | Result |
+|---|---|
+| The same moments in two sessions | 22 of 22 pictures the same byte for byte, the airport of phase 4 included; once more with the parked aircraft of the photograph (OD20) in the scene: 11 of 11 |
+| A parked light aircraft of the library close to the camera, the first, third and 31st picture of a part, two sessions | before: green in one session, red in the other; now: 3 of 3 pictures the same byte for byte |
+| A piece-wise render with faults built in (19 pictures, 3 pieces, 9 sessions) | a lost context, a lost context the page does not notice and four stops for memory, one of them real: every bad picture refused, each session's first picture the same as the last one's of the session before, the film whole |
+| Loss by the pieces | masters 50.2 dB or better; the joined film agrees with the pictures as well as a straight encode does (39.3 to 39.7 dB both); at a joint the picture changes by 0.59 of 255 where it changes by 0.41 to 0.54 between its neighbours |
+| Memory of a session | 2.5 GB (browser and tool) |
+
+**Time.** On 4 processors without a graphics card, with the tool at the lowest priority:
+
+| | Median s a picture, S / P | Case S (3,660 pictures and the card) | Case P (2,927 and the card) |
+|---|---|---|---|
+| other jobs on the machine, load 4 (with the parked aircraft of the photograph too: 7.3 / 7.6) | 7.0 / 7.6 | 7.1 h | 6.2 h |
+| load 6 | 7.6 / 8.4 | 7.7 h | 6.8 h |
+| load 9 | 9.1 / 14.2 | 9.3 h | 11.5 h |
+| nothing else runs, reckoned from 8.5 s of processor time a picture, not measured [inf] | 4 to 6 | 4 to 6 h | 3.5 to 5 h |
+
+Each piece costs about 5 minutes more (start, skipping ahead, master, comparison): 14 pieces for case S, 11 for case P. The join runs at about 2.4 pictures a second: half an hour a film. A picture takes 4.4 MB (S) or 4.7 MB (P), so a piece needs 1.4 GB beside the masters, which take some 2 GB a film [inf: reckoned from
+short pieces].

@@ -329,6 +329,9 @@ OD6 to OD10 were put into words in another chat of the owner and sent here with 
 - **OD20 (2026-12-25, relayed with the owner's Allow; the answer to Q-063):** "Add parked planes": where the aerial photograph shows them, clearly marked as inferred. Position, direction and
   size come from USDA NAIP 2024 (107 of the 286 places were taken); type and paint are inferred. Aircraft of the feed always go first; the parked planes carry no identity, send no signal, and stand in no list and no count.
 
+- **OD21 (2026-12-26, relayed with the owner's Allow; the answer to Q-035):** "film it from a side where the jet is lit, so it doesn't show as a dark shape against the light. Do this when you make the new film, at no extra
+  render. Everything else in the plan stays the same." So in the new take-off film every shot looks at the lit side of the jet, the lift-off (`e-liftoff-edge`) first of all; it is settled on stills before the one render.
+
 **Orchestrator decisions under the owner's delegation (2026-11-13).** The owner delegated these judgements; they are
 recorded here next to OD1–OD3 but did not come from the owner directly, and **the owner may overrule them**.
 

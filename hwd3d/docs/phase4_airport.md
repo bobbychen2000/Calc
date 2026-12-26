@@ -79,6 +79,7 @@ The addresses are in `docs/ATTRIBUTION.md`.
 | `node tools/buildings/test_buildings.mjs` | closed bodies; the foot of every wall, door and frame lies in the ground (19,000 places); roofs against the survey; doors on their walls; no building on a taxi line or a place; obs / inf honest; tower; nothing before the glass of the cab; the free camera stays out of every building; town |
 | `node tools/signs/test_signs.mjs` | places, words, colours, switching; paint 1 to 4 cm above the ground; no yellow line over a white runway mark or a red field; lead lines straight beside the centre line; eleven signs without words |
 | `node tools/ramp/test_ramp.mjs`, `replay_life.mjs` | ropes, chocks, tugs, trucks, fences |
+| `node tools/ramp/test_parked.mjs`, `jobs/parked.mjs` | parked aircraft from the photograph (section 7) |
 | `python3 -I -B tools/check_airport.py` | the airport data, section 10 for this phase; sources; privacy |
 | `node tools/page/build_page.mjs` | every ground picture named in `js/world/tex/pictures.json` is in the page |
 
@@ -97,9 +98,61 @@ Two independent reviews: one read the data against the original sources again, o
 ## 6. Open
 
 - **Eleven signs stand blank**, because nobody knows their words: five direction signs (sg058 to sg062) and six information boards (sg104 to sg109). One photograph of each would do.
-- **Parked aircraft.** Only aircraft that sent a signal are drawn; on the photograph of 2024 an aircraft stands on 107 of the 286 places.
+- **Parked aircraft** (section 7): 14 of the 121 aircraft on the photograph are not drawn; in recorded hours up to 30 more give way to real aircraft, because these taxi through the rows as the engine draws them. Not tested: live mode with a full day of traffic.
 - **Blocks without houses** north and north-west of the airport, where OpenStreetMap has no outlines.
 - Door sides of three hangars are the likelier of two (204801537, 204797805, 204798813). Wall colours of rows A to E and of most small buildings were not seen on any picture. Heights of the fire station and its training ground come from shadows, about 1 m.
 - Not drawn because no source shows them well enough: the outer fence, two rows of small words at the boundary line, rings on the north-east tees.
 - Not tested here: a graphics chip (frame time), a real phone with the new ground pictures.
 - Everything else that the reviews and the builders left for later: section D of `docs/KNOWN_FLAWS.md`.
+
+## 7. Parked aircraft from the photograph (OD20)
+
+An aircraft that is switched off sends nothing, so it is in no recording and in no live feed, and the ramps looked empty. The owner's decision (`docs/PLAN.md` OD20): aircraft stand where the aerial photograph shows them, clearly marked as
+inferred.
+
+| What | Source | Mark |
+|---|---|---|
+| that one stood on the place, and its direction | USDA NAIP 2024, read by hand twice, the second time without the first list (`tools/ramp/parked_seen.json`: 121 aircraft with position, direction, span, length, kind and errors) | obs |
+| that one stands there now | - | inf |
+| type | chosen by a fixed seed among the types common at Hayward (`data/ga_types.json`) that fit the span and the length read | inf |
+| paint | a generic scheme of the library, the same in every session and in every part of a film | inf |
+
+**107 of the 121 are drawn.** Left out: seven where the reading leaves a doubt or that stand on no place (one whose nose cannot be told from its tail, one with its wing at the back, one that is a light twin or a small jet, three that touch each
+other in plan, one beside its place), six that stand on or beside a taxi line, one with a wheel off the drawn pavement. The middle of the wing stands on the stand point of the place, 0.5 m from where it was read in the middle and 1.8 m at
+most; between two wing tips is 1 m or, on 12 closer pairs, at least 0.6 m. 94 wear a model of the library (C172 38, P28A 24, C152 19, SR22 9, C182 3, Phenom 300 1). 13 are plain stand-ins: twins, small and large jets, turboprops and sizes that
+the library lacks. A P28A read with a span of 9.1 m is the version of before 1974; as in the whole app one model stands for every version of a type.
+
+**Files.** `tools/ramp/measure_plan.mjs` measures the outlines of the drawn aircraft (`tools/ramp/plans.json`; again after a new model or a changed stand-in), `tools/ramp/build_parked.py` makes `data/ramp/parked.js` (4.6 kB) from the table,
+`js/live/parked.js` draws them, `js/world/ramp_life.js` ties them down (ropes where the place has rings, chocks for all, cones at jets).
+
+**Real aircraft go first.** The traffic engine does not know the parked planes and is unchanged. In a recording the whole hour is known: `tools/ramp/clear_parked.mjs` runs the engine over it and writes into the pack (`pack.parked.out`) every place
+that an aircraft of the hour uses or that the outline of a drawn one comes nearer to than 1.5 m (plus 5 cm), so nothing appears or vanishes in view. `tools/live/build_replay.py` does it for every pack it makes (10 to 90 s an hour). **Run it again
+after a change of the engine, of the airport data or of the planes**; `--check` says whether a pack is up to date, and the page is not built with an old list. Live, and in the relay's own replay, a plane goes as soon as the reports that are not
+shown yet lead an aircraft to its place or within 1.5 m of it, and it does not come back in that session.
+
+| Recorded hour | left out | nearest a real aircraft comes to one that stands |
+|---|---|---|
+| weekend | 19 | 1.52 m |
+| weekday | 8 | 1.89 m |
+| heli | 30 | 1.53 m |
+| pat | 18 | 1.61 m |
+| night | 3 | 2.47 m |
+| od3s (film) | 2 | 2.83 m |
+| od3p (film) | 18 | 2.32 m |
+
+**In the app.** A click or a tap opens a card that says in plain words that this is a parked aircraft placed where the photograph of 2024 shows one, that it sends no signal and is not live, and that type and paint are assumed; no identity, speed or
+height. They are in no list, count, label, statistic, runway movement or the ATC sheet. One line in the Ground tab says how many there are; the About sheet and the end cards of the films say it too.
+
+**Drawing.** Far away (more than 1.2 m a pixel) the planes of a type are one plain shape of 130 triangles in the main colour of their paint; nearer, they are one batch of the library with its four levels, or one stand-in. The file of a type is asked
+for when one of its planes is near enough to need it, or is there anyway for the aircraft of the feed. 1600 x 900, one frozen instant of the weekend hour (88 planes), all passes counted, in software (no graphics chip here):
+
+| View | draws, without -> with | triangles | time of a frame |
+|---|---|---|---|
+| Overview | 803 -> 848 | 1.88 -> 2.21 million | + 1 % |
+| Tower | 477 -> 544 | 1.56 -> 2.61 million | + 22 % |
+| Green Ramp from 40 m | 430 -> 558 | 1.64 -> 3.29 million | + 43 % |
+
+Download: 4.6 kB for the list. In the Overview no file of a type is fetched for them; close to a ramp the C182 and the SR22 (3.2 MB) come if no aircraft of the feed has brought them, about 25 MB of graphics memory (783 -> 807 MB in all).
+
+**Tests.** `node tools/ramp/test_parked.mjs` (a place each, pavement, walls, taxi lines, neighbours, wheels on the ground, the same in two sessions, live), with `--models` the measured outlines as well, with `--hours <packs>` against recorded
+hours; `RELAY=none node livetest.mjs jobs/parked.mjs`, again with `MOBILE=1` (a real click, the card, lists and counts).

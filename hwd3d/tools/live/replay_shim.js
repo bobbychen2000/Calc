@@ -15,7 +15,7 @@
 //
 //   import { installReplay } from '../../out/replay/replay_shim.js';
 //   const info = await installReplay({ url: 'out/replay/pack.json.gz', loop: true });
-//   // -> { from: ms, until: ms, lookahead_s, name, desc, d1 }   then detectRelay() etc. as live
+//   // -> { from: ms, until: ms, lookahead_s, name, desc, d1, parked }   then detectRelay() etc. as live
 //
 // Endpoints answered: api/ping, api/adsb, api/stream (EventSource), api/metar, api/ident, api/status. Any other api/*
 // -> 404 JSON. Non-api requests pass through.
@@ -165,7 +165,7 @@ export async function installReplay({ url = 'out/replay/pack.json.gz', loop = tr
     }
   };
   installed = { from: Math.round(pack.from * 1000), until: Math.round(pack.until * 1000), lookahead_s: L,
-                name: pack.name, desc: pack.desc, d1: pack.d1, sampling: pack.sampling };
+                name: pack.name, desc: pack.desc, d1: pack.d1, sampling: pack.sampling, parked: pack.parked || null };   // (parked: places that the hour's own aircraft need, js/live/parked.js)
   window.__hwdReplay = installed;
   return installed;
 }

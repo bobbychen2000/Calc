@@ -10,5 +10,11 @@
   "licence": "own work of this project, no outside data",
   "made_by": "hwd3d/tools/ramp/measure_attach.mjs from js/aircraft/models/ (own models)",
   "note": "Where a rope meets the underside of the wing and of the tail, and the wheels for the chocks, for every model of the library. Measured on the drawn model; that the real type has its ring there is inferred."
+ },
+ "parked.js": {
+  "url": null,
+  "licence": "read on USDA NAIP 2024, U.S. public domain; credit: USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations. The rest is work of this project",
+  "made_by": "hwd3d/tools/ramp/build_parked.py from hwd3d/tools/ramp/parked_seen.json (the table of what was read), hwd3d/tools/ramp/plans.json, data/hwd_airport.json, data/ga_types.json, data/ground/pavement.js, data/buildings/buildings.js and data/ramp/ramp.js",
+  "note": "Parked aircraft where the aerial photograph of 2024 shows them (docs/PLAN.md OD20). Observed on the photograph: that one stood on the place, and its direction. Inferred: that one stands there now, its type and its paint. No identity. Tested by hwd3d/tools/ramp/test_parked.mjs."
  }
 }

@@ -5,11 +5,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, startServer, launch, readPack, log } from './lib.mjs';
+import { ROOT, startServer, launch, readPack, log, FILM_SIZE } from './lib.mjs';
 
 const job = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')); const opt = (k) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : null; };
 const root = path.resolve(opt('root')), OUT = path.resolve(opt('out')), C = JSON.parse(fs.readFileSync(opt('cams'), 'utf8')); fs.mkdirSync(OUT, { recursive: true });
-const FPS = job.fps || 30, [W, H] = job.size || [1920, 1080], T = (x) => (typeof x === 'number' ? x : Date.parse(x));
+const FPS = job.fps || 30, [W, H] = job.size || FILM_SIZE, T = (x) => (typeof x === 'number' ? x : Date.parse(x));
 const { buildTimeline, speedLabel } = await import(pathToFileURL(path.join(root, 'js/video/timeline.js')).href);
 // the frames of the film, as tools/video/render.mjs timeline() makes them
 const segs = job.segments.map(s => ({ from: T(s.from), to: T(s.to), speed: s.speed ?? 1, label: s.label || '', skip: !!s.skip }));

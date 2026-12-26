@@ -6,7 +6,7 @@
   "video": { "name": "vP", "before_min": 4, "after_min": 2 },
   "harness": { "name": "od3p", "before_min": 4, "after_min": 4 }
  },
- "fps": 30, "size": [1920, 1080], "preStep": 0.1,
+ "fps": 30, "size": [2560, 1440], "paint": "landing film", "preStep": 0.1,
  "segments": [
   { "from": -58, "to": -38, "speed": 2 },
   { "from": -38, "to": 16, "speed": 1 },

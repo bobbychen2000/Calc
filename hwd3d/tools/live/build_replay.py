@@ -47,7 +47,7 @@ usage: python3 tools/live/build_replay.py                      # both presets, t
        python3 tools/live/build_replay.py --pack weekday --ident full
        python3 tools/live/build_replay.py --from 2026-11-07T19:00Z --minutes 45 --name sat
 """
-import argparse, glob, gzip, json, math, os, re, secrets, shutil, sys, time, urllib.parse
+import argparse, glob, gzip, json, math, os, re, secrets, shutil, subprocess, sys, time, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE); sys.path.insert(0, ROOT)
@@ -267,6 +267,7 @@ def main():
     ap.add_argument('--flagged-types', choices=['type', 'class'], default='type',
                     help='class: a type that only LADD / PIA aircraft fly in the window is given as its class (for the published page)')
     ap.add_argument('--lookahead', type=float, default=LOOKAHEAD_S)
+    ap.add_argument('--no-parked', dest='parked', action='store_false', help='do not work out which parked aircraft of the photograph are in the way (some minutes a pack)')
     ap.add_argument('--rec', default=S.REC_PACK); ap.add_argument('--out', default=OUT)
     a = ap.parse_args()
     if not os.path.relpath(os.path.abspath(a.out), ROOT).startswith('out' + os.sep):
@@ -278,6 +279,11 @@ def main():
     jobs = ([(a.name or 'custom', B.parse_t(a.t_from), a.minutes, f'custom window from {a.t_from}')] if a.t_from else
             [(n, B.parse_t(W[n][0]), W[n][1], W[n][2]) for n in ({'all': sorted(PRESETS), 'harness': sorted(W)}.get(a.pack) or [a.pack])])
     metas = [build(n, t0, m, d, a, mx) for n, t0, m, d in jobs]
+    # the parked aircraft of the aerial photograph that are in the way of the hour's own aircraft (docs/PLAN.md OD20): the traffic engine
+    # runs over each pack once and writes the places into it. Without that list the app takes them away while one watches
+    if a.parked and shutil.which('node'):
+        for m in metas: fn = os.path.abspath(os.path.join(a.out, m['file'])); subprocess.run(['node', 'tools/ramp/clear_parked.mjs', fn], cwd=ROOT, check=True); m['bytes_gz'] = os.path.getsize(fn)
+    elif a.parked: print('node not found: the packs do not say which parked aircraft are in the way (tools/ramp/clear_parked.mjs)')
     shutil.copyfile(SHIM, os.path.join(a.out, 'replay_shim.js'))
     idx_p = os.path.join(a.out, 'packs.json')
     idx = json.load(open(idx_p)) if os.path.exists(idx_p) else {'packs': {}}

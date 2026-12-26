@@ -5,7 +5,7 @@
 // of the UNMODIFIED app (live.html?mode=replay) on a type-only replay pack.
 // Nothing here prints or writes a track key or an identity (D1): the pack is type-only and keys stay inside the page.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import net from 'node:net'; import zlib from 'node:zlib';
-import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto'; import { spawnSync } from 'node:child_process'; import os from 'node:os';
 import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -16,6 +16,8 @@ export function playwright() {
 }
 export const log = (...a) => console.log('[video]', ...a);
 export const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+/** size of the pictures of both films; a job may name another one */
+export const FILM_SIZE = [2560, 1440];
 /** the PRNG seed of the virtual clock (Math.random): a neutral constant - it is no date, time or identity */
 export const VIDEO_SEED = 0x5eed;
 export const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
@@ -69,7 +71,28 @@ export function readPack(file, root = ROOT) {
  *  shim's offset is ~0, so the virtual wall clock IS the recording clock (+ lookahead) */
 export const epochOf = (pack) => Math.round((pack.from + (pack.lookahead_s || 60)) * 1000);
 
-export async function launch({ W = 1920, H = 1080, sws = process.env.SWS !== '0' } = {}) {
+// ---------------------------------------------------------------- memory (V-015, S-123)
+/** MB this process and the browser can still take. A container may allow less than /proc/meminfo shows (a browser killed at such a limit was seen as a lost graphics context), so the
+ *  smallest of the machine's free memory and what is left under every memory limit of our control groups counts; cached files that the system gives back are not counted as used */
+export function freeMB() {
+  const num = (f) => { try { const v = Number(fs.readFileSync(f, 'utf8').trim()); return Number.isFinite(v) && v < 2 ** 53 ? v : Infinity; } catch (e) { return Infinity; } };
+  let best = os.freemem(); try { best = +/MemAvailable:\s+(\d+)/.exec(fs.readFileSync('/proc/meminfo', 'utf8'))[1] * 1024; } catch (e) { /* not Linux */ }
+  let groups = ''; try { groups = fs.readFileSync('/proc/self/cgroup', 'utf8'); } catch (e) { /* no control groups */ }
+  for (const line of groups.split('\n')) {
+    const m = /^\d+:([^:]*):(.*)$/.exec(line); if (!m || (m[1] !== '' && !m[1].split(',').includes('memory'))) continue;
+    const v1 = m[1] !== '', top = v1 ? '/sys/fs/cgroup/memory' : '/sys/fs/cgroup';
+    for (let p = m[2]; ; p = path.posix.dirname(p)) {
+      const d = path.posix.join(top, p), max = num(path.posix.join(d, v1 ? 'memory.limit_in_bytes' : 'memory.max'));
+      if (Number.isFinite(max)) { const used = num(path.posix.join(d, v1 ? 'memory.usage_in_bytes' : 'memory.current')); let cache = 0;
+        try { for (const q of fs.readFileSync(path.posix.join(d, 'memory.stat'), 'utf8').matchAll(v1 ? /^total_(?:in)?active_file (\d+)/gm : /^(?:in)?active_file (\d+)/gm)) cache += +q[1]; } catch (e) { /* no detail */ }
+        if (Number.isFinite(used)) best = Math.min(best, max - used + cache); }
+      if (p === '/' || p === '.') break;
+    }
+  }
+  return Math.round(best / 1048576);
+}
+
+export async function launch({ W = FILM_SIZE[0], H = FILM_SIZE[1], sws = process.env.SWS !== '0' } = {}) {
   const { chromium } = playwright();
   const gpuArgs = sws ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [];
   const browser = await chromium.launch({ args: [...gpuArgs, '--ignore-gpu-blocklist', '--js-flags=--max-old-space-size=3500', '--disable-gpu-watchdog',
@@ -84,10 +107,12 @@ export async function launch({ W = 1920, H = 1080, sws = process.env.SWS !== '0'
   return { browser, ctx, page, errors };
 }
 /** boot live.html in replay mode on `packUrl` under the virtual clock (js/video/vclock.js read from `root`, the snapshot);
- *  resolves when window.__hwdReady */
-export async function bootApp(page, { base, packUrl, t0, seed = VIDEO_SEED, root = ROOT, extraQuery = '' }) {
+ *  resolves when window.__hwdReady.  paint: the text the paints of the other aircraft are drawn from (js/aircraft/liveries.js), the same in every session of a film (V-001) */
+export async function bootApp(page, { base, packUrl, t0, seed = VIDEO_SEED, paint = null, root = ROOT, extraQuery = '' }) {
   const vclock = fs.readFileSync(path.join(root, 'js/video/vclock.js'), 'utf8');
-  await page.addInitScript({ content: vclock + `\ninstallVClock(${JSON.stringify({ t0, perf0: 1000, seed })});\n` });
+  await page.addInitScript({ content: vclock + `\ninstallVClock(${JSON.stringify({ t0, perf0: 1000, seed })});\n`
+    // the page remembers a lost graphics context itself: the browser may hand a new one back, and then gl.isContextLost() is false again (found by SFO: sfo3d/tools/trailer/takeoff/page.js)
+    + `window.addEventListener('webglcontextlost', () => { window.__glLost = true; }, true);\n` + (paint ? `window.HWD_PAINT_SALT = ${JSON.stringify(String(paint))};\n` : '') });
   const url = `${base}live.html?mode=replay&fixedres=1&pack=${encodeURIComponent(packUrl)}${extraQuery}`;
   const tb = Date.now();
   await page.goto(url);
