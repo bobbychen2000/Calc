@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Magic Kingdom ride map</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Ride map"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#cfdbe8" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#101722" media="(prefers-color-scheme:dark)">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e8eff6,#101722);--card:light-dark(#fff,#18212d);--card2:light-dark(#f1f5f9,#212c3a);--glass:light-dark(rgba(255,255,255,.95),rgba(24,33,45,.94));
+--ink:light-dark(#1f2b3d,#e8eef5);--soft:light-dark(#4a5f7e,#a9b9cc);--line:light-dark(#d6e0ea,#2c3a4c);
+--tif:light-dark(#81d8d0,#7fd9cf);--acc:light-dark(#0b6b64,#7fd9cf);--onAcc:light-dark(#fff,#10302d);
+--band:light-dark(#cfdbe8,#25334a);--bSoft:light-dark(rgba(31,43,61,.8),rgba(232,238,245,.78));--bLine:light-dark(rgba(255,255,255,.75),rgba(232,238,245,.2));
+--pinkS:light-dark(#fbe3ea,#3a2430);--greenS:light-dark(#e2f4e8,#15301f);--green:light-dark(#1b7a3d,#6fd896);--amber:light-dark(#985000,#ffb766);--amberS:light-dark(#fff1dc,#33240f);--due:light-dark(#a12f0c,#ff9a7a);--dueS:light-dark(#fce4da,#3a2018);--navy:light-dark(#2e4a6e,#a3b9dc);--navyS:light-dark(#e6edf6,#24334a);
+--yes:light-dark(#0f7d75,#2f9f95);--maybe:light-dark(#b0631a,#c47a2f);--no:light-dark(#b3416a,#c65a83);--nap:light-dark(#2e4a6e,#5877a3);--stop:light-dark(#a65e18,#c98a45);
+--yes-t:light-dark(#0b6b64,#7fd9cf);--maybe-t:light-dark(#985000,#ffb766);--no-t:light-dark(#a8395f,#f5a3be);--nap-t:light-dark(#2e4a6e,#a3b9dc);--stop-t:light-dark(#a65e18,#f0a860);--rim:light-dark(#fff,#eef4fa);
+--disp:ui-rounded,"SF Pro Rounded",Nunito,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;
+--sh:0 12px 32px rgba(31,43,61,.13),0 1px 3px rgba(31,43,61,.08);--ease:cubic-bezier(.2,.9,.25,1);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:light-dark(#dcebd6,#1b2e27);color:var(--ink);font:500 16px/1.4 var(--sans);position:fixed;inset:0;overflow:hidden;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation;text-align:start}
+button:focus,summary:focus,h2:focus{outline:none}.kb button:focus-visible,.kb summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.ey{font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);line-height:1.25}
+
+/* the map fills the screen */
+#map{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#map img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}
+#map .area{width:1900px;height:2560px}#map .park{width:1200px;height:904px}
+#map .night{display:none}:root[data-theme=dark] #map .day{display:none}:root[data-theme=dark] #map .night{display:block}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #map .day{display:none}:root:not([data-theme=light]) #map .night{display:block}}
+#map svg{position:absolute;inset:0;width:100%;height:100%;font:700 13px var(--disp)}
+#map svg text{text-anchor:middle;fill:#fff}
+#map svg .land{font:600 12px var(--sans);letter-spacing:.14em;fill:light-dark(#5b7086,#8fa3b8);stroke:light-dark(rgba(255,255,255,.85),rgba(16,23,34,.8));stroke-width:3.5px;paint-order:stroke;stroke-linejoin:round}
+#map svg .tag{font:600 13px var(--sans);fill:var(--ink)}
+#map .ln{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+
+/* the band on top */
+.top{position:fixed;z-index:3;top:calc(var(--st) + 8px);left:10px;right:10px;max-width:600px;margin:0 auto;display:grid;gap:8px;justify-items:center;pointer-events:none}
+.top>*{pointer-events:auto}
+#bar{width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;border-radius:28px;background:var(--band);box-shadow:var(--sh)}
+.ring{position:relative;flex:none;width:54px;height:54px;display:grid;place-content:center;text-align:center}
+.ring svg{position:absolute;inset:0;width:54px;height:54px;transform:rotate(-90deg)}
+.ring b{font:700 21px/1 var(--disp);letter-spacing:-.02em}.ring small{font-size:11px;font-weight:600;line-height:1.1;color:var(--bSoft)}
+.time{flex:1;line-height:1.25}
+.time b{display:flex;align-items:center;gap:7px;font:700 17px/1.2 var(--disp);letter-spacing:-.01em}.time b::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--green)}
+.time.tight b::before{background:var(--amber)}.time.late b::before{background:var(--due)}
+.time span{display:block;font-size:14px;color:var(--bSoft);padding-left:16px}
+#bar>.upd{flex:none;min-height:46px;padding:0 16px;border-radius:23px;background:var(--card);font-weight:600;font-size:15px;line-height:1.1;text-align:center;box-shadow:0 1px 3px rgba(31,43,61,.1)}
+#bar>.upd.hot{background:var(--due);color:light-dark(#fff,#2a120a)}
+.fl{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 14px;border-radius:22px;background:var(--glass);box-shadow:var(--sh);font-size:15px;font-weight:600;color:var(--ink)}
+.fl svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}.fl[hidden]{display:none}
+.top .strip{padding:10px 10px 10px 16px}#warn:empty{display:none}
+.warn{padding:9px 16px;border-radius:20px;font-size:15px;font-weight:600;line-height:1.3;background:var(--amberS);color:var(--amber);box-shadow:var(--sh)}
+
+/* what floats just above the cards */
+.dock{position:fixed;z-index:2;left:0;right:0;bottom:var(--dk,230px);max-width:640px;margin:0 auto;padding:0 12px 30px;display:grid;gap:8px;pointer-events:none;transition:opacity .2s}
+.dock>*{pointer-events:auto}.tools{display:flex;gap:8px;align-items:center;pointer-events:none}.tools>*{pointer-events:auto}#nap{margin-right:auto}
+.fl span{white-space:nowrap}#day0{justify-self:start;margin-left:2px;flex-direction:column;align-items:stretch;gap:3px;padding:8px 14px;border-radius:18px;min-height:0}#day0 span{display:flex;justify-content:space-between;gap:12px;line-height:1.25}#day0 i{font-style:normal;font-weight:500;font-size:14px;color:var(--soft)}#day0 b{font:700 16px/1.2 var(--disp);font-variant-numeric:tabular-nums}
+.slim #zoom,.slim #loc+#spot{padding:0;width:46px;justify-content:center}.slim #zoom span,.slim #loc+#spot span{display:none}
+.fl.on{background:#1d62d6;color:#fff}
+.moon{fill:currentColor!important;stroke:none!important}
+.gps{justify-self:center;padding:9px 16px;border-radius:20px;font-size:15px;font-weight:600;line-height:1.3;background:light-dark(#e3edfd,#16305c);box-shadow:var(--sh)}.gps[hidden]{display:none}
+.strip{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:24px;background:var(--glass);box-shadow:var(--sh)}
+.strip div{flex:1;line-height:1.25}.strip b{display:block;font:700 18px/1.2 var(--disp)}.strip div span{font-size:14px;color:var(--soft)}
+.strip button{min-height:46px;padding:0 16px;border-radius:23px;background:var(--acc);color:var(--onAcc);font-weight:600;text-align:center}
+.strip button.q{background:var(--card2);color:var(--ink)}.two{display:flex;gap:6px;flex:none}
+
+/* the cards */
+.deck{position:fixed;z-index:4;left:0;right:0;bottom:0;transition:opacity .2s}
+.rail{display:flex;gap:8px;padding:0 14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;align-items:stretch}
+.rail::-webkit-scrollbar{display:none}
+.gc{position:relative;flex:none;width:calc(100% - 28px);max-width:600px;scroll-snap-align:center;scroll-snap-stop:always;background:var(--card);border-radius:28px 28px 0 0;box-shadow:0 -6px 26px rgba(31,43,61,.14),0 -1px 2px rgba(31,43,61,.06);padding:14px 18px calc(12px + max(0px,var(--sb) - 8px));user-select:none;-webkit-user-select:none}
+.rail{padding-top:14px;margin-top:-14px}
+@media(min-width:660px){.rail{padding-left:calc(50% - 300px);padding-right:calc(50% - 300px)}}
+.gc.in{animation:in .45s var(--ease)}@keyframes in{from{opacity:.2;transform:translateY(26px)}}
+.grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 9px}
+.gc .ey{display:flex;gap:10px;justify-content:space-between;white-space:nowrap;text-transform:none;letter-spacing:0;font-size:15px;font-weight:500}.gc .ey b{font-weight:700;color:var(--yes-t)}.gc .ey span:last-child{overflow:hidden;text-overflow:ellipsis}
+.gc .ey .at{font-style:normal}.gc .ey [hidden]{display:none}.gc .ey span:first-child{display:flex;align-items:center;gap:5px}.gc .at{white-space:pre}
+.gc .lt{font-style:normal;font-weight:700;font-size:14.500px;line-height:1.2;padding:3px 10px;margin:-2px 0 -2px 3px;border-radius:12px;background:light-dark(#b85a00,#ffb766);color:light-dark(#fff,#2d1c05)}
+.gc.late{background:light-dark(#fff0da,#36260f)}.gc.late .ey b{color:light-dark(#8a4600,#ffb766)}.gc.risk{background:light-dark(#fde2d8,#421e15)}.gc.risk .lt{background:light-dark(#a12f0c,#ff9a7a);color:light-dark(#fff,#2f1007)}.gc.risk .ey b{color:var(--due)}
+.gc.late .act button:not(.go),.gc.risk .act button:not(.go){background:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.1))}.gc.late .chip:not(.yes):not(.no):not(.sw):not(.sc),.gc.risk .chip:not(.yes):not(.no):not(.sw):not(.sc){background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.1))}
+.ttl{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0}.ttl::after{content:"";position:absolute;inset:0}/* the whole upper part of the card opens the details */
+.ttl>svg.chev{width:22px;height:22px;margin:0 -3px 0 auto;fill:none;stroke:var(--soft);stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}
+.ttl>svg{flex:none;width:40px;height:40px;margin-left:-2px}.ttl .food,.ttl .moon{width:34px;height:34px;color:var(--navy)}
+.ttl h2{font:700 27px/1.08 var(--disp);letter-spacing:-.015em;overflow-wrap:break-word}.ttl h2.l1{font-size:23px}.ttl h2.l2{font-size:20px}.ttl .star{width:20px;height:20px;margin-left:7px;vertical-align:1px}
+/* the handle belongs to the whole deck: it stays put while the cards slide under it */
+.more{position:absolute;z-index:2;left:50%;top:-32px;width:150px;height:44px;margin-left:-75px;display:flex;align-items:flex-start;justify-content:center;padding-top:9px;font:600 13.500px/1 var(--sans);color:var(--soft);user-select:none;-webkit-user-select:none}.more i{display:flex;align-items:center;gap:5px;height:24px;padding:3px 15px 0 12px;border-radius:14px 14px 0 0;background:var(--card);font-style:normal}
+.more svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}
+.chip i{font-style:normal}.meta{display:flex;flex-wrap:wrap;height:36px;overflow:hidden;gap:5px;padding:2px 0 7px}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:27px;padding:0 9px;border-radius:14px;background:var(--card2);font-size:13.500px;letter-spacing:-.01em;font-weight:600;white-space:nowrap}
+.chip.yes{background:light-dark(#dff4f1,#173b38);color:var(--yes-t)}.chip.maybe,.chip.am{background:var(--amberS);color:var(--amber)}.chip.no{background:var(--pinkS);color:var(--no-t)}.chip.sc{background:none;padding:0 0 0 5px;color:var(--soft)}.chip.sw{background:var(--navyS);color:var(--navy)}
+.say{font-size:15px;line-height:1.3;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:9px}.say b{color:var(--ink);font-weight:600}
+.say.way{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:16px;padding-bottom:8px}.say.way svg{width:21px;height:21px;fill:#1d7bff;transition:transform .12s linear}
+.dots{display:inline-flex;gap:3px}.dots i{width:7.500px;height:7.500px;border-radius:50%;background:currentColor;opacity:.22}.dots i.f{opacity:1}
+.act{position:relative;z-index:1;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px}
+.act button{min-height:54px;border-radius:27px;text-align:center;font:600 17px/1.1 var(--sans);padding:0 6px;background:var(--card2)}
+.act .go{background:var(--acc);color:var(--onAcc);font:700 20px/1 var(--disp);display:flex;align-items:center;justify-content:center;gap:8px}.act .go i{display:contents}.act .go svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.act .nx{background:light-dark(#dff4f1,#173b38);color:var(--yes-t)}
+
+/* the full list, pulled up over the map */
+.plan{position:fixed;z-index:6;left:0;right:0;bottom:0;top:calc(var(--st) + 14px);max-width:640px;margin:0 auto;display:flex;flex-direction:column;background:var(--card);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(10,12,14,.22);transform:translate3d(0,var(--ty,100%),0);opacity:var(--op,0);pointer-events:none;transition:transform .42s var(--ease),opacity .2s;will-change:transform}
+.plan.drag{transition:none}.plan.up{pointer-events:auto}
+.ph{flex:none;padding:8px 12px 8px 20px;touch-action:none;user-select:none;-webkit-user-select:none}
+.ph .r{display:flex;align-items:center;gap:8px}.ph .r>div{flex:1}.ph h1.ey{font-size:12.500px;font-weight:600;letter-spacing:.03em;white-space:nowrap}.ph h2{font:700 27px/1.15 var(--disp);letter-spacing:-.015em}
+.x,.ic{flex:none;width:48px;height:48px;display:grid;place-items:center}.x i,.ic i{width:38px;height:38px;border-radius:50%;background:var(--card2);display:grid;place-items:center}.x svg,.ic svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2.300;stroke-linecap:round;stroke-linejoin:round}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 18px calc(var(--sb) + 28px)}
+.box{background:var(--card2);border-radius:22px;padding:14px 16px;margin:4px 0 10px}.box[hidden]{display:none}
+.entry{display:grid;gap:2px}.entry>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 14px;min-height:46px}.entry>div[hidden]{display:none}
+.entry label{display:flex;align-items:baseline;gap:8px;font-size:15px;font-weight:500;color:var(--soft);white-space:nowrap}.entry label span{min-width:44px}.entry label b{font:700 20px/1.15 var(--disp);letter-spacing:-.01em;color:var(--ink);min-width:88px}.entry p{grid-column:1/-1;font-size:15px;color:var(--soft);line-height:1.35}.entry p b{color:var(--ink);font-weight:600}
+.entry input{-webkit-appearance:none;appearance:none;width:100%;height:46px;margin:0;background:none;display:block;touch-action:pan-y}
+.entry input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:light-dark(#cfdbe8,#34445a)}.entry input::-moz-range-track{height:8px;border-radius:4px;background:light-dark(#cfdbe8,#34445a)}
+.entry input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-13px;border-radius:50%;background:var(--card);border:0;box-shadow:inset 0 0 0 9px var(--card),inset 0 0 0 34px var(--acc),0 2px 8px rgba(31,43,61,.35)}.entry input::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--acc);border:8px solid var(--card)}
+.entry input[hidden]{display:none}.entry p:empty{display:none}.entry input:focus-visible{outline:3px solid var(--acc);border-radius:12px}
+.sum{font-size:15px;color:var(--soft);padding:2px 0 8px}.sum b{color:var(--ink);font-weight:600}
+.list h3{font:700 21px/1.2 var(--disp);padding:22px 0 4px}.list h3 small{display:block;font:500 15px/1.35 var(--sans);color:var(--soft)}
+.row{display:grid;grid-template-columns:52px 1fr 44px;align-items:stretch;border-bottom:1px solid var(--line)}
+.tick{display:grid;place-items:center start;min-height:66px}
+.tick i{width:38px;height:38px;border-radius:50%;border:2.5px solid light-dark(#a9b8ca,#55677e);display:grid;place-items:center}
+.tick svg{width:23px;height:23px;stroke:var(--onAcc);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+.done .tick i{border-color:transparent;background:var(--acc)}.done .tick svg{visibility:visible}
+.open{display:grid;grid-template-columns:34px 1fr auto;gap:0 10px;align-items:center;padding:9px 0;width:100%}
+.open>svg{width:34px;height:34px;display:block}.food{fill:var(--stop-t)}.moon{fill:var(--nap-t)}.open .food,.open .moon{width:27px;height:27px;margin-left:3px}.star{width:17px;height:17px;vertical-align:-2px;flex:none}
+.open b{display:block;font-weight:600;font-size:17px;line-height:1.25}
+.open small{display:block;font-size:14.500px;line-height:1.35;color:var(--soft)}
+.open small b{display:inline;font-size:inherit;font-weight:600;text-decoration:none!important}.open small b.yes{color:var(--yes-t)!important}.open small b.maybe{color:var(--maybe-t)!important}.open small b.sw{color:var(--nap-t)!important;white-space:nowrap}.open small b.no{color:var(--no-t)!important}.open em{display:grid;justify-items:end;gap:6px;font-style:normal;color:var(--soft)}
+.open time{font:700 17px/1.2 var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.done .open b,.done .open time{color:var(--soft)}.done .open b{text-decoration:line-through;text-decoration-thickness:1.500px}
+.grip{display:grid;place-items:center end;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.grip svg{width:27px;height:27px;stroke:light-dark(#8fa0b5,#6c7f97);stroke-width:2.400;stroke-linecap:round;fill:none}
+.cur{background:light-dark(#e6f6f4,#17302f);margin:0 -10px;padding:0 10px;border-radius:18px;border-color:transparent}
+.row.on{background:var(--navyS);margin:0 -10px;padding:0 10px;border-radius:18px;border-color:transparent}.row.on .tick i{border-color:var(--nap);background:repeating-linear-gradient(135deg,var(--nap) 0 3px,transparent 3px 8px)}
+.dragging{user-select:none;-webkit-user-select:none}.dragging>*{transition:transform .14s}.dragging>.drag{transition:none;position:relative;z-index:3;background:var(--card);margin:0 -10px;padding:0 10px;border-radius:20px;box-shadow:0 10px 30px rgba(10,16,26,.35);border-color:transparent}
+.dragging>.drag .grip svg{stroke:var(--ink)}
+.tip{font-size:15px;color:var(--soft);padding:6px 0 0}.tip svg{width:19px;height:19px;stroke:currentColor;stroke-width:2.400;stroke-linecap:round;vertical-align:-5px}
+.list details{border-bottom:1px solid var(--line)}.list summary{font-weight:600;font-size:16px;min-height:50px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}.list summary::-webkit-details-marker{display:none}.list summary::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:-5px 6px 0 auto}.list details[open] summary::after{transform:rotate(-135deg);margin-top:5px}
+.key{display:flex;flex-wrap:wrap;gap:7px 12px;font-size:14.500px;font-weight:500;align-items:center;margin-top:20px}.key b{font-weight:600}.key span{display:flex;align-items:center;gap:5px}.key svg{width:18px;height:18px}
+.foot{padding:8px 0 0;font-size:14px;color:var(--soft)}.foot p{padding-bottom:9px;max-width:60ch}
+.foot button{min-height:46px;padding:0 18px;border-radius:23px;margin:2px 0 12px;background:var(--card2);font-weight:600;font-size:15px;color:var(--ink)}
+
+/* sheets */
+dialog{touch-action:pan-y;border:0;padding:0;margin:auto auto 0;width:100%;max-width:600px;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;border-radius:28px 28px 0 0;background:var(--card);color:var(--ink)}
+dialog[open]{animation:up .38s var(--ease)}@keyframes up{from{transform:translateY(40%);opacity:.4}}
+dialog::backdrop{background:rgba(10,12,14,.3);opacity:var(--fade,1);transition:opacity .2s}
+.sheet{position:relative;padding:9px 18px calc(16px + var(--sb));display:grid;gap:10px}.sheet>.grab{margin:0 auto 1px}
+.hd{display:flex;align-items:center;gap:10px;min-height:44px;padding-right:44px}.hd.wide{padding-right:0}.hd>svg{flex:none;width:40px;height:40px;margin-left:-2px}.hd .food,.hd .moon{width:32px;height:32px;color:var(--navy)}
+.sheet h2{font:700 25px/1.12 var(--disp);letter-spacing:-.015em}.sheet h2 small{display:block;font:500 14.500px/1.25 var(--sans);letter-spacing:0;color:var(--soft);padding-top:2px}
+.sheet p{color:var(--soft);font-size:15.500px;line-height:1.35}.sheet p b{color:var(--ink);font-weight:650}
+.tm{display:flex;align-items:center;gap:12px;margin-top:-4px}.tm p{flex:1}
+.ud{display:flex;gap:8px;flex:none}.sheet .ud button{width:44px;height:44px;border-radius:50%;background:var(--card2);display:grid;place-items:center}.ud svg{width:21px;height:21px}.sheet .ud button[disabled]{opacity:.35;cursor:default}
+.sheet button svg{fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+.sheet .meta{height:auto;overflow:visible;gap:6px;padding:0}.sheet .chip .star{width:15px;height:15px;margin:0;stroke:none}.sheet .chip.sc{padding-left:3px}
+.nt{display:grid;gap:5px}
+.sheet button.main{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;margin-top:2px;padding:6px 18px;border-radius:26px;background:var(--acc);color:var(--onAcc);font:700 19px/1.15 var(--disp);text-align:center}.sheet .main svg{width:22px;height:22px;stroke-width:3}.sheet .main small{display:block;font:500 14px/1.25 var(--sans);opacity:.9}
+.grp{border-radius:22px;background:var(--card2);overflow:hidden}
+.sheet .ln{display:flex;align-items:center;gap:13px;width:100%;min-height:48px;padding:7px 16px;font-weight:550;font-size:16.500px;line-height:1.25;position:relative}.sheet .ln svg{flex:none;width:23px;height:23px;stroke-width:1.900;color:var(--navy)}.sheet .ln small{display:block;font-weight:450;font-size:14px;color:var(--soft)}
+.sheet .ln+.ln::before{content:"";position:absolute;left:52px;right:0;top:0;height:1px;background:var(--line)}.sheet .kidb.yes svg{color:var(--yes-t)}.sheet .kidb.no svg{color:var(--no-t)}
+.pills{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.pills i{font-style:normal;font-size:15px;color:var(--soft);margin-right:4px}.sheet .pill{min-height:44px;padding:0 13px;border-radius:22px;background:var(--card2);font-weight:600;font-size:16px}
+.sheet .shut{position:absolute;right:8px;top:8px;width:48px;height:48px;display:grid;place-items:center}.sheet .shut svg{width:32px;height:32px;padding:7px;border-radius:50%;background:var(--card2);color:var(--soft);stroke-width:3.200;box-sizing:border-box}
+.sheet .shut.txt{position:static;width:auto;min-height:46px;height:auto;border-radius:23px;font-weight:600;font-size:17px;text-align:center;color:var(--ink);background:var(--card2)}
+.adv{display:grid;gap:9px;font-size:17px;line-height:1.35;padding:2px 0 4px}.adv li{padding-left:16px;position:relative}.adv li::before{content:"";position:absolute;left:1px;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--tif)}.adv b{font-weight:650}
+.f{display:grid;gap:5px;font-weight:600;font-size:15px;color:var(--soft)}.f input,.f select{-webkit-appearance:none;appearance:none;font:600 18px var(--sans);min-height:52px;width:100%;padding:4px 14px;border:1.500px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(var(--dk,230px) + var(--dh,54px) + 4px);z-index:8;display:flex;align-items:center;gap:12px;max-width:520px;margin:auto;padding:6px 6px 6px 18px;border-radius:26px;background:var(--ink);color:var(--card);font-weight:600;font-size:15px;line-height:1.25;box-shadow:0 8px 24px rgba(10,12,14,.3)}
+.listup #toast{bottom:calc(14px + var(--sb))}.listup .dock,.listup .deck{opacity:0;pointer-events:none}
+#toast[hidden],#undo[hidden]{display:none}#toast span{flex:1}
+#toast button{min-height:44px;padding:0 18px;border-radius:22px;background:color-mix(in srgb,var(--card) 20%,transparent);color:var(--card)}
+.credit{position:fixed;z-index:1;left:16px;bottom:calc(var(--dk,230px) + 5px);font-size:10px;line-height:1.2;color:var(--soft);pointer-events:none}
+@media(max-width:389px){.chip.sc>i{display:none}}@media(max-width:379px){.ttl h2{font-size:24px}.ttl h2.l1{font-size:20px}.ttl h2.l2{font-size:18px}.chip{font-size:13px;padding:0 8px}.time b{font-size:16px}#bar>.upd{padding:0 12px}.act button{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="map" role="group" aria-label="Park map with numbered rides">
+  <img class="area day" src="area-light.webp" alt=""><img class="area night" src="area-dark.webp" alt=""><img class="park day" src="park-light.webp" alt=""><img class="park night" src="park-dark.webp" alt="">
+  <svg id="over" aria-hidden="true"></svg>
+</div>
+<div class="top" id="top">
+  <div id="bar"></div>
+  <button class="fl" id="day0" data-list="entry" hidden></button>
+  <div id="warn"></div>
+</div>
+<p class="credit">© OpenStreetMap<br>Overture Maps</p>
+<div class="dock" id="dock">
+  <p class="gps" id="gps" role="status" hidden></p>
+  <div id="swap"></div>
+  <div class="tools"><div id="nap"></div><button class="fl" id="zoom">Whole park</button><button class="fl" id="loc">My location</button><button class="fl" id="spot">I'm here</button></div>
+</div>
+<main class="deck" id="next" aria-label="Next stops"><button class="more" id="pull" data-list="1" aria-label="Full plan: open the whole day"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14.500l7-5 7 5"/></svg>Full plan</i></button><div class="rail" id="rail" aria-live="polite"></div></main>
+<section class="plan" id="plan" aria-label="Full list" inert>
+  <div class="ph" id="ph"><i class="grab"></i><div class="r"><div><h1 class="ey" id="day">Magic Kingdom</h1><h2 id="count"></h2></div><button class="ic" id="setB" aria-label="Settings"><i><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.300"/><circle cx="8" cy="17" r="2.300"/></svg></i></button><button class="x" id="shut" aria-label="Back to the map"><i><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></i></button></div></div>
+  <div class="scroll" id="scroll">
+    <div class="box entry" id="entry">
+      <div><label for="knob"><span id="entryL">Enter</span> <b id="entryT"></b></label><input type="range" id="knob" step="15" min="450" max="540" value="510"></div>
+      <div id="boxL"><label for="knobL"><span id="lunchL">Lunch</span> <b id="lunchT"></b></label><input type="range" id="knobL" step="15" min="660" max="720" value="690"></div>
+      <p id="changed"></p>
+    </div>
+    <p class="sum" id="sum"></p>
+    <div class="list" id="list"></div>
+    <div class="box key" id="key"></div>
+    <div class="foot">
+      <p id="sync"></p>
+      <p>Times are estimates and move with your ticks. This page can't see live wait times or closures, so check the Disney app for those.</p>
+      <p>Trying it out the night before is fine: those ticks clear by 5 AM. A changed order stays until you start over.</p>
+      <button id="reset">Start over</button>
+    </div>
+  </div>
+</section>
+<dialog id="dlg" aria-labelledby="dlgT"><div class="sheet" id="sheet"></div></dialog>
+<div id="toast" role="status" hidden><span id="toastT"></span><button id="undo">Undo</button></div>
+
+<script src="ways.js"></script>
+<script>
+{
+// ---- The plan. Order, times and places all come from this block. Times are minutes after midnight, Eastern. ----
+const ENTRY=[450,540,510], LUNCH=[660,720,690], NAP_AT=840; // the little one's nap: from about 2 PM, one to two hours
+const PRIORITY=['TRON','Space','BigThunder','Tiana']; // which swaps to keep first when time is short
+const SLOW='Astro', WAIT=[[490,10],[520,15],[550,20],[600,25],[1e9,40]]; // no Lightning Lane, so its line grows through the morning: minutes to wait when you get there by then
+const GIVE_UP=['Space','Pirates','Tiana','BigThunder','TRON','Haunted'], EARLY=600; // a ride without a Lightning Lane goes first, or is left out once it's past 10 AM, unless someone placed it by hand // what to leave out first if time runs short
+const RIDES=[
+  {"n": 1, "id": "Astro", "name": "Astro Orbiter", "full": "Astro Orbiter", "dur": 2, "ll": false, "scary": 3, "tip": "No Lightning Lane, so skip it if the sign says over 20 min"},
+  {"n": 2, "id": "PeopleMover", "name": "PeopleMover", "full": "PeopleMover", "dur": 15, "ll": false, "scary": 2, "only": true},
+  {"n": 3, "id": "Buzz", "name": "Buzz Lightyear", "full": "Buzz Lightyear's Space Ranger Spin", "dur": 13, "ll": true, "scary": 2},
+  {"n": 4, "id": "Speedway", "name": "Speedway", "full": "Tomorrowland Speedway", "dur": 15, "ll": true, "min": 81, "scary": 1},
+  {"n": 5, "id": "TeaCups", "name": "Mad Tea Party", "full": "Mad Tea Party", "dur": 8, "ll": true, "scary": 2},
+  {"n": 6, "id": "Dumbo", "name": "Dumbo", "full": "Dumbo", "dur": 10, "ll": true, "scary": 1},
+  {"n": 7, "id": "Barnstormer", "name": "Barnstormer", "full": "Barnstormer", "dur": 12, "ll": true, "min": 89, "scary": 3, "alt": 11, "only": true},
+  {"n": 8, "id": "Mermaid", "name": "Under the Sea", "full": "Under the Sea: Journey of The Little Mermaid", "dur": 14, "ll": true, "scary": 2, "tip": "Big Ursula near the end"},
+  {"n": 9, "id": "MineTrain", "name": "Seven Dwarfs Mine Train", "full": "Seven Dwarfs Mine Train", "dur": 18, "ll": true, "min": 97, "scary": 3, "alt": 15, "only": true},
+  {"n": 10, "id": "Pooh", "name": "Winnie the Pooh", "full": "The Many Adventures of Winnie the Pooh", "dur": 12, "ll": true, "scary": 2},
+  {"n": 10.5, "id": "Carrousel", "name": "Carrousel", "full": "Prince Charming Regal Carrousel", "dur": 10, "ll": false, "scary": 1, "off": true},
+  {"n": 11, "id": "PeterPan", "name": "Peter Pan's Flight", "full": "Peter Pan's Flight", "dur": 13, "ll": true, "scary": 2},
+  {"n": 12, "id": "SmallWorld", "name": "it's a small world", "full": "it's a small world", "dur": 22, "ll": true, "scary": 1},
+  {"n": 13, "id": "Haunted", "name": "Haunted Mansion", "full": "Haunted Mansion", "dur": 22, "ll": true, "scary": 4},
+  {"n": 14, "id": "Jungle", "name": "Jingle Cruise", "full": "Jingle Cruise (Jungle Cruise)", "dur": 20, "ll": true, "scary": 2},
+  {"n": 15, "id": "Carpets", "name": "Magic Carpets", "full": "Magic Carpets", "dur": 10, "ll": true, "scary": 1, "only": true},
+  {"n": 16, "id": "Pirates", "name": "Pirates", "full": "Pirates of the Caribbean", "dur": 18, "ll": true, "scary": 3, "little": "no", "why": "Skip, skeletons"},
+  {"n": 17, "id": "Tiana", "name": "Tiana's Bayou", "full": "Tiana's Bayou Adventure", "dur": 26, "ll": true, "min": 102, "scary": 4, "little": "no", "why": "Skip, four dots", "extra": 25},
+  {"n": 18, "id": "BigThunder", "name": "Big Thunder", "full": "Big Thunder Mountain Railroad", "dur": 19, "ll": true, "min": 97, "scary": 4, "little": "no", "why": "Skip, four dots", "extra": 16, "solo": true},
+  {"n": 19, "id": "TRON", "name": "TRON", "full": "TRON Lightcycle / Run", "dur": 22, "ll": true, "min": 122, "scary": 5, "little": "no", "why": "Skip, five dots", "extra": 17, "only": true},
+  {"n": 20, "id": "Space", "name": "Space Mountain", "full": "Space Mountain", "dur": 19, "ll": true, "min": 112, "scary": 5, "little": "no", "why": "Skip, five dots", "extra": 18}
+];
+const EAT=[{id:'Columbia',name:'Columbia Harbour House',open:660,tip:'Upstairs usually has seats'},{id:'Pecos',name:"Pecos Bill's",open:630,tip:'More tables around the corner, by the closed Tortuga Tavern'}];
+// This copy keeps everything on the phone: ticks, order, settings and location. Nothing is sent anywhere.
+const W={kid:'the little one',kids:"the little one's",big:'the big kid',p1:'one parent',p2:'the other parent',short:{yes:'Little one rides',maybe:'Maybe little one',no:'Not little one',zz:'Little one asleep',nap:'May nap'},say:'Two ride, the little one stays out'}, KEY='park-ride-map', SHARED='', NOTES={}, LEAVE_LINE=()=>SET.by?'':" Add your dinner time in Settings to see if you're on time.";
+let SET={}; try{SET=JSON.parse(localStorage.getItem(KEY+'-set')||'{}')||{}}catch{}
+const ymd=(ms)=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms));
+let dayAt=0; const DAY=()=>{const n=Date.now();if(SET.day&&n>=dayAt&&n-dayAt<60000)return SET.day;dayAt=n;const t=ymd(n);if(!SET.day||SET.day<t){SET.day=+new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',hourCycle:'h23'}).format(new Date(n))>=18?ymd(n+864e5):t;keepSet()}return SET.day};
+function keepSet(){try{localStorage.setItem(KEY+'-set',JSON.stringify(SET))}catch{}}
+const HEIGHT=()=>SET.h||null, TITLE=()=>'Magic Kingdom, '+new Date(DAY()+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}).replace(',','');
+const SPOTS=[['','Not on the map'],['gate','Near the entrance'],['hub','Center of the park'],['Columbia','Liberty Square'],['Pecos','Frontierland'],['PeopleMover','Tomorrowland'],['Pooh','Fantasyland'],['Carpets','Adventureland']]; // where dinner is, only if someone picks it
+const CONE=(x,y)=>cone(x,y), WAY=()=>way(), FULL='This phone has no room to save. Your ticks are lost when this page closes.';
+const endStop=()=>SET.by?{id:'dinner',p:90,name:'Dinner',place:SPOTS.some(s=>s[0]===SET.at)&&SET.at||null,nb:SET.by,by:SET.by,show:SET.by,dur:90,sub:`Be there by ${clock(SET.by)}`,facts:[`By ${clock(SET.by)}`]}:null;
+
+// ---------------------------------------------------------------------------------------------------------------
+
+const ICON={zoom:'<path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/>',loc:'<path d="M20 4L4 11l7 2 2 7z"/>',spot:'<path d="M12 21c4-4.500 6.500-7.700 6.500-11a6.500 6.500 0 1 0-13 0c0 3.300 2.500 6.500 6.500 11z"/><circle cx="12" cy="10" r="2.300"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.300"/><circle cx="8" cy="17" r="2.300"/>',up:'<path d="M6 15l6-6 6 6"/>',right:'<path d="M9 5l7 7-7 7"/>',aup:'<path d="M12 19V6M6 12l6-6 6 6"/>',adn:'<path d="M12 5v13M6 12l6 6 6-6"/>',go:'<path d="M5 12h14M13 6l6 6-6 6"/>',x:'<path d="M7 7l10 10M17 7L7 17"/>',tick:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',later:'<circle cx="12" cy="12" r="8.200"/><path d="M12 7.500V12l3.200 2"/>',skip:'<circle cx="12" cy="12" r="8.200"/><path d="M6.500 6.500l11 11"/>',swap:'<path d="M4 9h14l-3.500-3.500M20 15H6l3.500 3.500"/>',kid:'<circle cx="12" cy="8" r="3.600"/><path d="M5 20c.6-4.200 3.400-6.200 7-6.200s6.400 2 7 6.200"/>',back:'<path d="M9 6L4.500 10.500 9 15M5 10.500h9a5 5 0 0 1 0 10h-3"/>',food:'<path d="M7 4v6a2.500 2.500 0 0 0 5 0V4M9.500 12.500V20M17 20v-7c-2-.5-2.500-2-2.500-4.500S15.500 4 17 4z"/>',moon:'<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>',pin:'<path d="M12 21c4-4.500 6.500-7.700 6.500-11a6.500 6.500 0 1 0-13 0c0 3.300 2.500 6.500 6.500 11z"/><circle cx="12" cy="10" r="2.300"/>'}, svgi=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`, lab=(id,t)=>put(id,svgi(id)+`<span>${t}</span>`);
+const $=i=>document.getElementById(i), C=s=>s[0].toUpperCase()+s.slice(1), TICK='<i><svg viewBox="0 0 24 24"><path d="M5 13l5 5 9-11"/></svg></i>', FOOD='<svg class="food" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v7a3 3 0 0 0 2 2.800V22h2V11.800A3 3 0 0 0 12 9V2h-1.400v6H9.700V2H8.300v6H7.400V2zM18 2c-2.300 1-3.500 4-3.500 7v4H16v9h2z"/></svg>', MOON='<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>', GRIP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h16M4 12h16M4 16.500h16"/></svg>',
+  star=(x,y,r)=>`<polygon points="${[...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;return (x+Math.cos(a)*q).toFixed(1)+','+(y+Math.sin(a)*q).toFixed(1)}).join(' ')}" style="fill:#ffc94a;stroke:#7a5200;stroke-width:${r*.1}"/>`, STAR=`<svg class="star" viewBox="0 0 24 24" role="img" aria-label="Disney World only">${star(12,12.500,11)}</svg>`;
+const NAP='nap', RIDE=RIDES.map(r=>({...r,ride:true,p:r.n,place:r.id})), LUN={id:'lunch',name:'Lunch',p:16.5,place:'Pecos',dur:40}, SLEEP={id:NAP,name:`${C(W.kids)} nap`,p:17.5,dur:0};
+let END=null, ITEMS=[], BY={};
+function setEnd(){END=endStop();ITEMS=[...RIDE,LUN,SLEEP,...(END?[END]:[])];BY=Object.fromEntries(ITEMS.map(x=>[x.id,x]))}
+const PX=1.1729, XY={...(typeof NET==='object'&&NET.xy)}, PATHS=(typeof NET==='object'&&NET.paths)||{}, ME='@'; // PX: map points per metre. ME: a spot on the map that isn't a ride
+const flip=a=>{const q=[];for(let i=a.length-2;i>=0;i-=2)q.push(a[i],a[i+1]);return q};
+const legs={};
+function leg(a,b){if(a===b)return [0,[...XY[a]||[],...XY[a]||[]]];const k=a+'>'+b;if(legs[k])return legs[k];if(a===ME)return legs[k]=fromMe(b);const v=PATHS[k];if(v)return legs[k]=v;const u=PATHS[b+'>'+a];return legs[k]=u?[u[0],flip(u[1])]:[200,[]]}
+// from anywhere on the map: straight to the nearest useful point of a known path, then along it
+function fromMe(b){
+  const x=fix.x,y=fix.y,[bx,by]=XY[b];let s=Math.hypot(bx-x,by-y)/PX,best=[s<60?s*1.2:s*1.6+5000,[x,y,bx,by]]; // a straight line only when it's close: otherwise along the paths
+  for(const a in XY){if(a===b||a===ME)continue;const [m,p]=leg(a,b);let rest=0,tot=0;const n=p.length;for(let i=n-4;i>=0;i-=2)tot+=Math.hypot(p[i]-p[i+2],p[i+1]-p[i+3]);const f=tot?m/(tot/PX):1;
+    for(let i=n-2;i>=0;i-=2){if(i<n-2)rest+=Math.hypot(p[i]-p[i+2],p[i+1]-p[i+3]);const u=Math.hypot(p[i]-x,p[i+1]-y)/PX,d=Math.min(u,40)*1.3+Math.max(0,u-40)*4+rest/PX*f;if(d<best[0])best=[d,[x,y,...p.slice(i)]]}}
+  return [Math.round(best[0]>5000?best[0]-5000:best[0]),best[1]];
+}
+
+// time, always Orlando's
+const fmtET=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const seen=new Map(), et=ms=>{const k=Math.floor(ms/6e4);let r=seen.get(k);if(!r){const o={};for(const x of fmtET.formatToParts(new Date(ms)))o[x.type]=x.value;r={day:`${o.year}-${o.month}-${o.day}`,min:+o.hour*60+ +o.minute};if(seen.size>500)seen.clear();seen.set(k,r)}return r};
+const clock=(m,ap=true)=>{m=Math.round(m);const h=Math.floor(m/60)%24;return `${(h+11)%12+1}:${String(m%60).padStart(2,'0')}${ap?(h<12?' AM':' PM'):''}`};
+const five=m=>Math.round(m/5)*5;
+const span=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`;
+setEnd();
+
+// saved state: one small record per ride or stop, newest change wins
+// done/at: finished. two/twoAt: the second pair swapped in and rode as well. sw: 1 or 0, a swap is planned here or not. sit: the little one sits it out.
+// can: the little one rides it after all. in: added by hand though the plan leaves it out.
+// p: its place in the order, once moved. hand: moved by a person, not just held in place. pl: which lunch place.
+let S={}, pending=new Set(), db=null, sync='wait', undoTo=null;
+const known=id=>id==='kept'||id===NAP||id==='entry'||id==='lunchAt'||id==='dinner'||!!BY[id];
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in o.S||{})if(known(k))S[k]=one(o.S[k]);pending=new Set((o.pending||[]).filter(known))}catch{}
+function one(d){const r={};if(!d||typeof d!=='object')return r;for(const k of ['done','skip','in','sit','can','two','hand'])if(d[k]===true)r[k]=true;for(const k of ['at','twoAt','sw','p','pl','start','v','t'])if(Number.isFinite(d[k]))r[k]=d[k];return r}
+let full=false;function keep(){try{localStorage.setItem(KEY,JSON.stringify({S,pending:[...pending]}));full=false}catch{full=true}}
+
+let now={day:'',min:0}, live=false, NUM={}, fix=null; // fix: where the phone is, or the spot tapped with "I'm here"
+const st=x=>S[x.id]||{};
+const old=ms=>{const e=et(ms);return live&&(e.day<DAY()||e.min<300)}; // trial ticks from the night before
+const done=x=>!!st(x).done&&!old(st(x).at||0);
+const durOf=(x,t)=>x.id===SLOW?x.dur+WAIT.find(w=>t<w[0])[1]:x.dur;
+const ex=x=>!x.ride||kidOf(x)[0]==='yes'?0:x.extra||x.alt||0; // a swap adds this many minutes
+const skip=x=>(!!st(x).skip||(!!x.off&&!st(x).in))&&!done(x); // off: not in the plan until someone adds it
+const COUNT=()=>RIDE.filter(x=>!x.off||st(x).in||done(x));
+const asleep=()=>{const s=S[NAP]||{};return Number.isFinite(s.start)&&!old(s.start)&&!done(SLEEP)};
+const knob=(id,r)=>Math.min(r[1],Math.max(r[0],S[id]?.v??r[2])), entry=()=>knob('entry',ENTRY), lunchAt=()=>knob('lunchAt',LUNCH);
+let LUNCH_P=0, NAP_P=0;
+const pos=x=>x===LUN&&(st(x).p===undefined||done(x))?LUNCH_P:x===SLEEP&&(st(x).p===undefined||done(x)||asleep())?NAP_P:x===END?900:st(x).p??x.p;
+let ON=new Set(); const swapOn=x=>ON.has(x.id);
+const inOrder=l=>[...l].sort((a,b)=>pos(a)-pos(b)||a.p-b.p);
+const all=()=>inOrder(ITEMS), left=l=>l.filter(x=>!done(x)&&!skip(x));
+const lastDone=()=>ITEMS.filter(x=>x!==SLEEP&&done(x)).sort((a,b)=>(st(b).at||0)-(st(a).at||0))[0];
+const afterLunch=x=>pos(x)>pos(LUN);
+const placeOf=x=>x===LUN?EAT[st(LUN).pl??EAT.findIndex(e=>e.id===LUN.place)].id:x.place;
+let AT={}; // the estimated or real time of each item
+let KID={}; const kidOf=x=>st(x).sit?['no','Sits this one out']:st(x).can&&!short(x)?['yes','Yes']:KID[x.id], short=x=>x.min&&HEIGHT()&&HEIGHT()<x.min;
+function kids(){const h=HEIGHT();for(const x of RIDE)KID[x.id]=x.min&&h&&h<x.min?['no',`Too short (${x.min} cm)`]:x.little==='no'?['no',x.why]:x.little==='maybe'?['maybe','Maybe']:['yes','Yes']}
+kids();
+const walk=(a,b,late)=>leg(a,b)[0]/(late?50:45), toEnd=p=>END.place?walk(p,END.place):0;
+
+// where the rest of the day starts from: the last tick and its time, or the entrance.
+// Before the day starts ticks are only a trial, so "from" can also be the planned time of the last trial tick.
+function origin(on){
+  const l=lastDone(); if(!l)return {place:'gate',t:entry()};
+  const s=st(l), t=live?et(s.at).min:(AT[l.id]??entry())+durOf(l,AT[l.id]??entry());
+  return {place:placeOf(l)||placeOf(ITEMS.filter(x=>x!==SLEEP&&x!==END&&done(x)).sort((a,b)=>(st(b).at||0)-(st(a).at||0))[0]||{place:'gate'}),t:live&&ex(l)?(s.two?Math.max(t,et(s.twoAt||s.at).min)+ex(l):on.has(l.id)?t+ex(l):t):t};
+}
+const near=()=>fix&&(fix.src==='gps'?Date.now()-fix.t<240000&&!(fix.acc>100):fix.t>(st(lastDone()||{}).at||0));
+// estimates: walk from the start, wait and ride, never before a fixed time. on: the swaps to count.
+// CLK: the minute the rest of the day is counted from. Shown times count from the last change; the band on top and every new choice count from now.
+let CLK=0, STILL=false; const lastTap=()=>{if(!live)return 0;let m=0;for(const k in S)if(k!==NAP&&k!=='kept'&&!old(S[k].t||0))m=Math.max(m,S[k].t||0);return m?Math.min(now.min,et(m).min):0};
+let NOWON=new Set();const asNow=f=>counted(now.min,()=>{ON=NOWON;return f()});
+const counted=(from,f)=>{const a=[CLK,STILL,ON];CLK=from;STILL=from!==now.min;try{return f()}finally{[CLK,STILL,ON]=a}};
+function sim(q,on=ON,clamp=true,from=null){
+  if(!live&&!from)q=all().filter(x=>!skip(x));
+  const o=from||(live?origin(on):{place:'gate',t:entry()}), T={}; let {place,t}=o, first=true, late=done(LUN)&&(live||!!from)||t>780, w=0;
+  T._stop=null;
+  for(let i=0;i<q.length;i++){
+    const x=q[i];
+    if(x===SLEEP){const n=live&&!from?Math.max(t,CLK):t;T.nap=asleep()?et(S[NAP].start).min:st(x).hand?n:Math.max(NAP_AT,n);continue}
+    let pl=x.place||place;
+    if(x===LUN){
+      let n=null;for(let j=i+1;j<q.length&&!n;j++)if(q[j].place)n=q[j].place;
+      const c=st(x).pl, det=e=>leg(place,e.id)[0]+(n?leg(e.id,n)[0]:0), e=c!==undefined?EAT[c]:det(EAT[1])<det(EAT[0])-.01?EAT[1]:EAT[0];
+      pl=T._eat=e.id; T._det=det(e)-(n?leg(place,n)[0]:0);
+    }
+    const m=leg(place,pl)[0]; w+=m; let a=t+m/(late?50:45);
+    if(x===LUN)T._arrive=a;
+    if(first&&live&&(clamp||!lastDone())){a=Math.max(a,CLK);if(clamp&&!STILL&&near()){const y=leg(ME,pl)[0];if(y>60)a=Math.max(a,CLK+y/50)}}
+    a=Math.max(a,x===LUN?(st(x).hand?EAT.find(e=>e.id===pl).open:LUNCH[0]):x.nb||0); T[x.id]=a;
+    t=a+durOf(x,a)+(on.has(x.id)?ex(x):0); place=pl; first=false; if(x===LUN)late=true;
+    if(x!==END)T._stop=t+(END?toEnd(place):0);
+  }
+  T._end=t; T._walk=w; return T;
+}
+const spare=on=>{if(!END)return null;const c=sim(left(all()),on)._stop;return c==null?null:Math.floor(END.by-c)};
+const openSwaps=()=>{const l=lastDone();return RIDE.filter(x=>ex(x)&&st(x).sw!==0&&!skip(x)&&(!done(x)||(x===l&&!st(x).two)))};
+const forced=()=>new Set(openSwaps().filter(x=>st(x).sw===1).map(x=>x.id));
+// lunch goes in where you'd arrive nearest the wanted time, with little extra walking, until someone moves it or the day starts
+function placeLunch(){
+  if(done(LUN)){if(live)LUNCH_P=Math.max(0,...RIDE.filter(x=>done(x)&&(st(x).at||0)<(st(LUN).at||0)).map(pos))+.25;else if(st(LUN).p!==undefined)LUNCH_P=st(LUN).p;if(live||st(LUN).p!==undefined)return}
+  if(st(LUN).p!==undefined)return;
+  const l=all().filter(x=>x.ride&&!skip(x)), n=live?l.filter(done).length:0; let best=null; if(!l.length){LUNCH_P=0;return}
+  for(let c=live?n:Math.min(6,l.length);c<=l.length;c++){
+    LUNCH_P=c?(l[c]?(pos(l[c-1])+pos(l[c]))/2:pos(l[c-1])+.5):pos(l[0])-.5;
+    const T=sim(left(all()),new Set(),false), a=T._arrive; if(a===undefined)return;
+    const d=Math.abs(a-lunchAt())+Math.max(0,LUNCH[0]-a)*2+.025*T._det; if(!best||d<best[0]-1e-9)best=[d,LUNCH_P];
+  }
+  if(best)LUNCH_P=best[1];
+}
+// the nap row sits where the clock reads about 2 PM, after the little one's own rides
+function placeNap(){
+  const s=S[NAP]||{};
+  if(asleep()||done(SLEEP)){const t=s.start||s.at;NAP_P=live?Math.max(0,...RIDE.concat(LUN).filter(x=>done(x)&&(st(x).at||0)<t).map(pos))+.12:s.p??NAP_P;if(live||s.p!==undefined)return}
+  if(s.p!==undefined)return;
+  const l=all().filter(x=>x!==SLEEP&&x!==END&&!skip(x)&&!(live&&done(x))), T=sim(left(all()));
+  const own=Math.max(0,...l.filter(x=>x.ride&&kidOf(x)[0]==='yes'&&T[x.id]<900).map(x=>T[x.id]+durOf(x,T[x.id]))); let best=null;
+  l.forEach((x,i)=>{const t=T[x.id];if(t===undefined||t<own-.01||t<NAP_AT-6)return;const d=Math.abs(t-NAP_AT);if(!best||d<best[0])best=[d,i?(pos(l[i-1])+pos(x))/2:pos(x)-.5]});
+  const z=l[l.length-1], e=z?T[z.id]+durOf(z,T[z.id]):0; if(z&&(!best||Math.abs(e-NAP_AT)<best[0]))best=[0,pos(z)+.4];
+  NAP_P=best?best[1]:800;
+}
+// keep the swaps that fit, best first; the ones someone chose always count
+function fitSwaps(){
+  const o=openSwaps().map(x=>x.id); ON=forced(); if(!END||sim(left(all()))._stop==null){ON=new Set(END?o:o.filter(i=>st(BY[i]).sw===1||done(BY[i])||afterLunch(BY[i])));return}
+  for(const id of PRIORITY)if(o.includes(id)&&!ON.has(id)&&afterLunch(BY[id])){const t=new Set(ON).add(id);if(sim(left(all()),t)._stop<=END.by-10)ON=t;else break}
+}
+// is there time for a swap at x: yes, only by giving up another, or no
+function room(x){if(swapOn(x)||!END)return 'yes';const c=spare(new Set([...ON,x.id]));if(c==null)return !live||END.by-CLK-toEnd(x.place)>=ex(x)+5?'yes':'no';
+  return c>=5?'yes':spare(new Set([x.id]))>=5?'trade':'no'}
+const when=(x,T)=>x.show??five(T[x.id]??x.nb??0);
+
+// once the day has started, lunch holds its place: only a person, or "Update my plan", moves things
+function pins(patch){if(!patch[LUN.id]?.p&&st(LUN).p===undefined&&!done(LUN))patch[LUN.id]={...patch[LUN.id],p:pos(LUN)};return patch}
+function change(patch,msg){ // {id:{...}}
+  if(live&&Object.keys(patch).some(i=>BY[i]?.ride&&patch[i].done))pins(patch);
+  undoTo={};
+  for(const id in patch){undoTo[id]=S[id]||{};S[id]=one({...S[id],...patch[id],t:stamp(id)});pending.add(id)}
+  keep();draw();flush();if(msg)toast(msg);
+}
+const stamp=id=>Math.max(Date.now(),(S[id]?.t||0)+1); // always newer than what it replaces, even if two phones' clocks differ
+let toastTimer;
+function toast(m,undo=true){$('toastT').textContent=m;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,8000)}
+$('undo').onclick=()=>{const u=undoTo;if(!u)return;for(const id in u){S[id]={...u[id],t:stamp(id)};pending.add(id)}undoTo=null;$('toast').hidden=true;keep();draw();flush()};
+
+const T0=()=>Date.now();
+const safely=(f,d)=>{try{return f()}catch(e){console.warn('left out a step',e);return typeof d==='function'?d():d}}, planned=q=>{let t=Math.max(entry(),live?now.min:0);const T={_eat:null,_end:t,_stop:null,_walk:0};for(const x of q){T[x.id]=Math.max(t,x.nb||0);t+=(x.dur||0)+6}return T};
+function tick(id){const x=BY[id];
+  if(x===SLEEP)return nap(asleep()?'off':done(x)?'undo':'on');
+  if(done(x))change({[id]:{done:false,at:null,two:false,twoAt:null}},`${x.name} is back on the list`);
+  else change({[id]:{done:true,at:T0(),skip:false,...(x===LUN?{pl:EAT.findIndex(e=>e.id===LUN.place)}:{})}},`${x.name} done`)}
+const nap=k=>k==='on'?change({[NAP]:{start:S[NAP]?.start&&done(SLEEP)?S[NAP].start:T0(),done:false,at:null,skip:false}},`${C(W.kid)} is asleep`):k==='undo'?change({[NAP]:{start:null,done:false,at:null}},'Nap is back on the list'):change({[NAP]:{done:true,at:T0()}},`${C(W.kid)} is awake`);
+
+// ---- moving things ----
+const between=(a,b)=>a&&b?(pos(a)+pos(b))/2:a?pos(a)+1:pos(b)-1;
+const movable=x=>x!==END&&!done(x)&&!(x===SLEEP&&asleep());
+function spotAfter(x,y){const l=all().filter(z=>z!==x),i=l.indexOf(y);return between(l[i],l[i+1])}
+function spotFirst(x){const l=all().filter(z=>z!==x),f=left(l).find(movable),i=l.indexOf(f);return f?between(l[i-1],f):pos(x)}
+// everything else keeps the place it has on the screen, so what you drop stays where you put it
+function reorder(id,p,msg){const c={[id]:{p,skip:false,in:true,hand:true}};if(id!==NAP&&st(SLEEP).p===undefined&&!done(SLEEP)&&!asleep())c[NAP]={p:pos(SLEEP)};change(pins(c),msg)}
+function tryAt(x,p){const keepS=S, on=ON;S={...S,[x.id]:{...st(x),p,done:false,skip:false,in:true,hand:true}};for(const z of [LUN,SLEEP])if(z!==x&&(keepS[z.id]||{}).p===undefined){S[z.id]={...keepS[z.id],p:z===LUN?LUNCH_P:NAP_P}}const T=sim(left(all()),on);S=keepS;return five(T[x.id])}
+const rows=()=>left(all()).filter(x=>x!==END&&movable(x));
+function move(id,dir){const l=rows(),x=BY[id],i=l.indexOf(x),j=i+dir;if(i<0||j<0||j>=l.length)return false;const y=l[j],o=all().filter(z=>z!==x),k=o.indexOf(y);reorder(id,dir<0?between(o[k-1],y):between(y,o[k+1]),`${x.name} moved ${dir<0?'up':'down'}`);return true}
+// the later spot that adds the least walking, with at least one other stop in between
+function bestLater(x){
+  const o=left(all()).filter(z=>z!==x&&z!==SLEEP), f=left(all()).filter(z=>z!==SLEEP), min=f[0]===x?1:o.findIndex(z=>pos(z)>pos(x));
+  let c=o.map((a,i)=>[a,o[i+1],i]).filter(([a,b,i])=>min>=0&&i>=min&&a!==END&&a!==LUN);
+  if(kidOf(x)[0]==='yes'){const m=c.filter(([a])=>pos(a)<pos(SLEEP));if(m.length)c=m}
+  let best=null;
+  for(const [a,b] of c){const pb=b&&placeOf(b), w=leg(a.place,x.place)[0]+(pb?leg(x.place,pb)[0]-leg(a.place,pb)[0]:0);if(!best||w<best[0]-1)best=[w,a]}
+  if(!best&&min===1&&o[0]&&o[0]!==END)return o[0];
+  return best&&best[1];
+}
+function later(id){const x=BY[id],y=bestLater(x);if(!y)return sheet(id);const p=spotAfter(x,y),t=tryAt(x,p);reorder(id,p,`${x.name} moved after ${y.name}, about ${clock(t)}`)}
+
+// ---- Update my plan: the best order for what's left, from the time now and the last tick (or where you are) ----
+// In this order: the little one's rides before the nap, then everything else before dinner, lunch near its time, least walking.
+function advise(){
+  const none=new Set(), here=near()&&live, base=origin(none), from=here?{place:ME,t:Math.max(now.min,base.t)}:base, start=live?Math.max(now.min,base.t):base.t;
+  const cur=left(all()).filter(x=>x!==SLEEP), saved=S; if(!cur.some(x=>x.ride))return null;
+  const swaps=forced(), napAt=asleep()?et(S[NAP].start).min:NAP_AT, napLast=asleep()?napAt:900, awake=done(SLEEP), yes=x=>x.ride&&kidOf(x)[0]==='yes';
+  const s0=st(LUN); if(s0.hand)S={...S,lunch:{...s0,hand:false}};
+  const run=(q,on=swaps)=>{const T=sim(q,on,true,base),p=here&&q[0]&&placeOf(q[0]);if(p)T._walk+=leg(ME,p)[0]-leg(base.place,p)[0];return T}, over1=q=>END?(run(q,none)._stop??0)-END.by-1:0;
+  const cost=q=>{const T=run(q); let c=T._walk*.02+T._end*.1, open=0;
+    if(END&&T._stop!=null){c+=Math.max(0,T._stop-END.by)*10;if((swaps.size?over1(q):T._stop-END.by-1)>0)c+=1000}
+    if(T.lunch!==undefined){const w=Math.max(lunchAt(),start);c+=Math.abs(T.lunch-w)*.5+Math.max(0,T.lunch-735)*3}
+    const ny=q.filter(yes).length; let seen=0;
+    for(const x of q){if(!x.ride)continue;const a=T[x.id];
+      if(yes(x)){if(!x.ll&&!st(x).hand)c+=Math.min(60,12*q.slice(0,q.indexOf(x)).filter(z=>z.ll).length);seen++;if(!awake&&a+x.dur>napAt)c+=a<napLast?(a+x.dur-napAt)*.3:a<napLast+120?150:40}
+      else if(!awake&&a<napAt)c+=Math.min(40,(ny-seen)*8)}
+    return c};
+  // try moving one to three stops at a time to every other spot, and keep each move that helps
+  const climb=q=>{let b=cost(q),idle=0,n=0;const N=q.length-(END?1:0);
+    for(let i=0;idle<N&&n<400;i=(i+1)%N,n++){let hit=null;
+      for(let len=1;len<=3&&i+len<=N;len++){const seg=q.slice(i,i+len),r=[...q.slice(0,i),...q.slice(i+len)],m=N-len;
+        for(let j=0;j<=m;j++){if(j===i)continue;const c=[...r.slice(0,j),...seg,...r.slice(j)],v=cost(c);if(v<b-.5){b=v;hit=c}}}
+      if(hit){q=hit;idle=0}else idle++}
+    return [b,q]};
+  const plain=l=>[...l].sort((a,b)=>(a===END?999:a.p)-(b===END?999:b.p));
+  const solve=l=>[l,plain(l)].map(climb).sort((a,b)=>a[0]-b[0])[0];
+  const long=start>EARLY?cur.filter(x=>x.ride&&!x.ll&&!st(x).hand&&!st(x).in):[]; let q=cur.filter(x=>!long.includes(x)), out=[], now0=cost(q), [v,o]=solve(q); const over=END?(run(o,none)._stop??0)-END.by:0;
+  while(END&&run(o,none)._stop>END.by+1){const g=GIVE_UP.map(i=>BY[i]).find(x=>q.includes(x))||q.filter(x=>x.ride).pop();if(!g)break;q=q.filter(x=>x!==g);out.push(g);[v,o]=solve(q)}
+  for(const x of [...out].reverse()){if(out.length<2&&!q.some(z=>z.ride)&&run([x,...q],none)._stop>END.by+1)break;const q2=cur.filter(z=>q.includes(z)||z===x),[v2,o2]=solve(q2);if(run(o2,none)._stop<=END.by+1){q=q2;v=v2;o=o2;out.splice(out.indexOf(x),1)}}
+  // the same swaps as on the page: the chosen ones, then the best that still fit
+  const full=q=>{let on=swaps;const lu=q.indexOf(LUN);for(const id of PRIORITY){const x=BY[id];if(on.has(id)||!q.includes(x)||st(x).sw===0||q.indexOf(x)<lu)continue;const t=new Set(on).add(id);if(END&&run(q,t)._stop>END.by-10)break;on=t}return run(q,on)};
+  const A=full(cur), B=full(o), slow=over1(cur)>0; S=saved;
+  if(!out.length&&!long.length&&now0-v<12&&!slow)return {same:true,from,start};
+  // what changes, in a line or two
+  if(now0-v<12&&!out.length&&!slow)o=q;
+  const a=cur.filter(x=>!out.includes(x)&&!long.includes(x)&&x!==END), b=o.filter(x=>x!==END), ix=b.map(x=>a.indexOf(x)), L=ix.map(()=>1), P=ix.map(()=>-1); let e=0;
+  ix.forEach((y,i)=>{for(let j=0;j<i;j++)if(ix[j]<y&&L[j]+1>L[i]){L[i]=L[j]+1;P[i]=j}if(L[i]>L[e])e=i});
+  const stay=new Set();for(let i=e;i>=0;i=P[i])stay.add(i);
+  const mv=b.map((x,i)=>[x,i]).filter(([x,i])=>!stay.has(i)&&x!==LUN), lines=[], nm=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
+  if(out.length)lines.push(`<b>Leave out ${nm(out.map(x=>x.name))}</b>, or you'd be about ${span(Math.max(5,five(over)))} late.`);
+  if(out.length&&!o.some(x=>x.ride))lines.push('<b>Then go to dinner</b>.');
+  if(long.length)lines.push(`<b>Leave out ${nm(long.map(x=>x.name))}</b>: no Lightning Lane, and it's past 10 AM.`);
+  if(mv.length&&mv.length<3)for(const [x,i] of mv)lines.push(`<b>${x.name}</b> ${i?`after ${b[i-1]===LUN?'lunch':b[i-1].name}`:'goes next'}, about ${clock(five(B[x.id]))}.`);
+  else if(mv.length)lines.push(`${mv.length} rides move. Next: <b>${nm(b.slice(0,3).map(x=>x===LUN?'lunch':x.name))}</b>.`);
+  if(B.lunch!==undefined&&(Math.abs(five(A.lunch)-five(B.lunch))>=5||A._eat!==B._eat))lines.push(`<b>Lunch about ${clock(five(B.lunch))}</b> at ${EAT.find(z=>z.id===B._eat).name}, not ${clock(five(A.lunch))}.`);
+  const dw=Math.round((A._walk-B._walk)/50)*50, t=[]; if(!out.length&&!long.length&&Math.abs(dw)>=100)t.push(`${Math.abs(dw)} m ${dw>0?'less':'more'} walking`);
+  if(B._stop!=null&&Math.abs(B._stop-A._stop)>=5)t.push(`rides finish about ${clock(five(B._stop))}, not ${clock(five(A._stop))}`);
+  if(t.length)lines.push(C(t.join(', '))+'.');
+  const top=Math.max(0,...ITEMS.filter(x=>x!==SLEEP&&done(x)).map(pos)), patch={}; o.forEach((x,i)=>{if(x!==END)patch[x.id]={p:Math.round((top+1+i)*100)/100,...(x===LUN?{hand:false}:{})}});
+  for(const x of [...out,...long])patch[x.id]={skip:true,in:false}; if(!asleep()&&!done(SLEEP))patch[NAP]={p:null,hand:false};
+  return {lines,patch,from,start};
+}
+function advice(){
+  const a=advise(); if(!a)return show('Nothing left to plan','Every ride is ticked or skipped.',[]);
+  const f=a.from.place===ME?'from where you are':a.from.place==='gate'?'from the entrance':`from ${BY[a.from.place]?.name||'lunch'}`, t=`${clock(a.start)}, ${f}`;
+  if(a.same&&live){change({[LUN.id]:{}});$('toast').hidden=true}
+  if(a.same)return show('Your plan still works best',`I tried other orders for what's left, starting ${t}, and none is clearly better.`,[],{shut:'OK'});
+  show('Suggested change',`For what's left, starting ${t}.`,[['Use it','',()=>change(a.patch,'Plan updated'),'main']],{shut:'Keep mine',body:`<ul class="adv">${a.lines.map(l=>`<li>${l}</li>`).join('')}</ul>`});
+}
+
+// ---- drawing ----
+const put=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};
+const shape=(k,x,y,r,s)=>k==='yes'?`<circle cx="${x}" cy="${y}" r="${r}" style="${s}"/>`:`<rect x="${x-r*.93}" y="${y-r*.93}" width="${r*1.86}" height="${r*1.86}" rx="${r*.62}" style="${s}"/>`;
+const icon=(x,ring)=>{const k=kidOf(x)[0];return `<svg viewBox="0 0 36 36" aria-hidden="true">${shape(k,18,18,15.5,`fill:var(--${k})`)}<text x="18" y="24" text-anchor="middle" style="font:700 17px var(--disp);fill:#fff">${NUM[x.id]||''}</text></svg>`};
+const dots=n=>`<span class="dots" role="img" aria-label="Scary ${n} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'f':''}"></i>`).join('')}</span>`;
+const kidWord=x=>{const [k,w]=kidOf(x);return k==='yes'?`${C(W.kid)} can ride`:k==='maybe'?`${C(W.kid)}: maybe, ask`:`${C(W.kid)}: ${w.replace(/^Skip, /,'').toLowerCase()}`};
+const legend=()=>`<b>${C(W.kid)}:</b>`+[['yes','Yes'],['maybe','Maybe'],['no','No']].filter(([k])=>RIDE.some(x=>kidOf(x)[0]===k)).map(([k,t])=>`<span><svg viewBox="0 0 36 36" aria-hidden="true">${shape(k,18,18,16,`fill:var(--${k})`)}</svg>${t}</span>`).join('')+`<span class="sc">${dots(3)} Scary</span><span>${STAR} Disney World only, not in California</span>`;
+
+// which part of the day: am while the little one still has rides coming, then before the nap, then the nap and after
+let PART={};
+function parts(list){const n=list.indexOf(SLEEP);let y=-1;list.forEach((x,i)=>{if(x.ride&&!skip(x)&&kidOf(x)[0]==='yes'&&(n<0||i<n))y=i});PART={};list.forEach((x,i)=>PART[x.id]=n>=0&&i>=n?'pm':i<=y?'am':'mid')}
+const part=x=>PART[x.id]||'mid';
+const napT=()=>AT[NAP]??NAP_AT, sleepy=x=>part(x)==='pm'&&!done(SLEEP)&&(asleep()||(AT[x.id]??0)<napT()+60);
+const who=x=>{const k=kidOf(x)[0];return k==='yes'&&!sleepy(x)?(part(x)==='pm'?`All four of you, if ${W.kid} is up`:'All four of you'):sleepy(x)?`${C(W.p1)} and ${W.big} ride, ${W.p2} has ${W.kid} in the stroller`:`${C(W.p1)} and ${W.big} ride, ${W.kid} watches with ${W.p2}`};
+// a swap before lunch also moves lunch
+const lunchIf=(x,r)=>{if(r==='no'||afterLunch(x)||done(LUN)||skip(LUN))return '';const t=sim(left(all()),new Set([...ON,x.id])).lunch;return t?`, lunch then ${clock(five(t))}`:''};
+// who takes the second turn. solo: no Rider Switch there, so the other parent rides alone on their own Lightning Lane
+const duo=x=>x.solo?`${C(W.p2)} alone`:`${C(W.p2)} and ${W.big}`;
+const ROOM={yes:"there's time",trade:'only if you drop another',no:'no time for it'};
+const dist=m=>m<1000?five(m/2)*2+' m':(m/1000).toFixed(1)+' km', mins=(m,x)=>Math.max(1,Math.round(m/(afterLunch(x)?50:45)));
+// everything worth knowing at this stop, shown when the card is tapped
+function facts(x){
+  if(x===SLEEP)return [];if(!x.ride)return x.facts;
+  const id=x.id,k=kidOf(x)[0],f=[who(x)+(x.min&&!/cm/.test(kidWord(x))?`. Height check, ${x.min} cm`:'')];
+  if(ex(x)&&!done(x)&&room(x)!=='no')f.push(x.solo?`No Rider Switch here: ${W.p2} rides alone after, on a Lightning Lane too. Ask at the entrance`:'For the swap, all four go to the entrance and say <b>Rider Switch</b>');
+  if(x.tip&&k!=='no')f.push(x.tip);if(id===SLOW&&(AT[id]??0)>600)f.push('Its line is usually longer by this time');const n=NOTES[id];if(n)f.push(n);if(id==='Space')f.push("Check first that it's running");
+  return f;
+}
+const say=x=>{const k=kidOf(x)[0],n=NOTES[x.id];
+  if(ex(x)&&swapOn(x))return x.solo?`${C(W.p2)} rides alone after, <b>ask there</b>`:'All four go in, say <b>Rider Switch</b>';
+  if(x.id===SLOW)return 'Skip it if the sign says over 20 min';if(x.min&&k!=='no')return `Height check at the entrance, ${x.min} cm`;if(x.id==='Space')return "Check first that it's running";return k==='yes'&&!(sleepy(x)&&asleep())?who2(x):W.say};
+const who2=x=>sleepy(x)?`All four of you, if ${W.kid} is up`:who(x);
+const CHEV=`<svg class="chev" viewBox="0 0 24 24" aria-hidden="true">${ICON.right}</svg>`;
+function card(x,from,T,first){
+  if(!x)return `<p class="ey"><b>All done</b></p><div class="ttl"><h2>That's everything. Good night, everyone</h2></div>`;
+  const id=x.id, me=first&&near(), a=me?ME:from, pl=x===SLEEP?a:placeOf(x)||a, m=leg(a,pl)[0], far=x===SLEEP||!(placeOf(x))?'':a===pl||m<20?(me?"you're here":'right here'):`${dist(m)}, ${mins(m,x)} min walk`;
+  const t=x===SLEEP?`From about ${clock(five(T.nap??NAP_AT))}`:x.by?`By ${clock(x.by)}`:`About ${clock(when(x,T))}`, on=x===SLEEP&&asleep();
+  const head=(ic,name)=>`<p class="ey"><span><b>${first?'Next':'Then'}</b><i class="at"> ${on?'asleep now':t.toLowerCase().replace(/([ap])m$/,(q,z)=>z.toUpperCase()+'M')}</i></span><span>${far}</span></p><button class="ttl" data-open="${id}">${ic}<h2${x.name.length>17||(x===LUN&&ic===FOOD)?' class="l2"':x.name.length+(x.only?2:0)>12?' class="l1"':''}>${name}</h2>${CHEV}</button>`;
+  const go=first?`<button class="go" data-tick="${id}">${TICK} Done</button>`:movable(x)?`<button class="nx" data-next="${id}">Go here next</button>`:'', skipb=`<button data-skip="${id}">Skip</button>`, more=`<button data-open="${id}">More</button>`;
+  if(x===SLEEP)return head(MOON,x.name)+`<div class="meta"><span class="chip sw">In the stroller</span><span class="chip">1 to 2 hours</span></div><p class="say">The others keep riding</p><div class="act"><button class="nx" data-nap="${on?'off':'on'}">${on?'Awake now':'Asleep now'}</button>${more}${on?'':skipb}</div>`;
+  if(!x.ride){const e=EAT.find(z=>z.id===pl);return head(FOOD,x===LUN?e.name:x.name)+(x===LUN?`<div class="meta"><span class="chip am">Lunch</span><span class="chip">40 minutes</span></div><p class="say">${!live||now.min<645?'Order ahead in the Disney app by 10:45':'Order ahead in the Disney app'}</p>`:`<div class="meta"><span class="chip am">${x.facts[0]}</span></div><p class="say">${x.sub}</p>`)+`<div class="act">${go||'<span></span>'}${more}${x===END?'':skipb}</div>`}
+  const k=kidOf(x)[0];
+  return head(icon(x),x.name+(x.only?STAR:''))+`<div class="meta"><span class="chip ${k==='yes'&&sleepy(x)?'sw':k}">${k==='yes'&&sleepy(x)?(asleep()?W.short.zz:W.short.nap):W.short[k]}</span><span class="chip${x.ll?'':' am'}">${x.ll?'Lightning Lane':'Normal line'}</span><span class="chip sc" aria-label="Scary ${x.scary} of 5"><i>Scary</i>${dots(x.scary)}</span></div><p class="say">${say(x)}</p><div class="act">${go}${bestLater(x)?`<button data-later="${id}">Later</button>`:more}${skipb}</div>`;
+}
+// ---- the cards along the bottom: the next stop first, then the rest in order ----
+const rail=$('rail'), CE=new Map(); let held=false, later_=false, settled=0, view=null, target=null, shown='';
+const step=()=>{const c=rail.children;return c.length>1?c[1].offsetLeft-c[0].offsetLeft:rail.clientWidth};
+function cards(rest,nx,here,T){
+  const l=nx?[nx,...rest.filter(x=>x!==nx)]:[null], ids=l.map(x=>x?x.id:'end'), was=shown.split(' '), kept=ids.includes(view)&&ids[0]===was[0]?view:null; let from=here;
+  l.forEach((x,i)=>{const id=ids[i];let e=CE.get(id);if(!e){e=document.createElement('article');e.className='gc';e.dataset.card=id;CE.set(id,e)}
+    const h=safely(()=>i?card(x,from,T,false):asNow(()=>card(x,from,T,true)),()=>`<button class="ttl" data-open="${id}"><h2>${x.name}</h2>${CHEV}</button><div class="act"><button class="go" data-tick="${id}">${TICK} Done</button><button data-skip="${id}">Skip</button></div>`);if(e._h!==h){e._h=h;e.innerHTML=h}if(x&&x!==SLEEP)from=placeOf(x)||from});
+  const now=ids.join(' ');
+  if(now!==shown&&held&&ids[0]===was[0]){later_=true;return}
+  if(now!==shown){const fresh=shown&&ids[0]!==was[0];ids.forEach((id,i)=>{const e=CE.get(id);if(rail.children[i]!==e)rail.insertBefore(e,rail.children[i]||null)});
+    while(rail.children.length>ids.length)rail.lastChild.remove();for(const [id,e] of CE)if(!ids.includes(id)){e.remove();CE.delete(id)}
+    shown=now;target=null;view=kept||ids[0];rail.scrollLeft=ids.indexOf(view)*step();
+    if(fresh){settled=performance.now()+900;const e=rail.firstChild;e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}}
+}
+// late: the next stop should have been finished by now (its line and ride counted), as timed at the last change
+function lateMark(nx,T,c,here){
+  for(const x of rail.children){x.classList.remove('late','risk');const o=x.querySelector('.lt'),w=x.querySelector('.ey .at');if(o)o.remove();if(w)w.hidden=false}
+  const e=rail.firstChild,b=nx&&e&&e.dataset.card===nx.id&&e.querySelector('.ey b');if(!b||!live||T[nx.id]===undefined)return;
+  const walk=nx!==END&&placeOf(nx)&&T[nx.id]<=CLK?Math.min(12,leg(here,placeOf(nx))[0]/45):0, n=Math.floor(now.min-(nx===END?END.by:T[nx.id]+walk+durOf(nx,T[nx.id])));if(n<5)return;
+  const m=document.createElement('em');m.className='lt';m.textContent=`${span(n)} late`;b.after(m);const w=e.querySelector('.ey .at');if(w)w.hidden=true;e.classList.add(c==='late'||nx===END?'risk':'late');
+}
+function look(id){view=id;if(!scene||aim)return;if(mode==='me'||mode==='free'||mode==='leg'||mode==='park')frame('leg')}
+function goCard(id){const i=[...rail.children].findIndex(e=>e.dataset.card===id);if(i<0)return false;target=id;rail.scrollTo({left:i*step(),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});look(id);return true}
+rail.addEventListener('touchstart',()=>{held=true},{passive:true});for(const t of ['touchend','touchcancel'])rail.addEventListener(t,()=>{held=false;if(later_)setTimeout(()=>{if(!held){later_=false;draw()}},700)},{passive:true});
+let rt=0;rail.addEventListener('scroll',()=>{if(rt)return;rt=requestAnimationFrame(()=>{rt=0;const e=rail.children[Math.round(rail.scrollLeft/step())],id=e&&e.dataset.card;if(!id)return;if(target){if(id===target)target=null;return}if(id!==view)look(id)})},{passive:true});
+// after a tick, the optional second ride for the other two. It never holds up the next stop.
+function swapbar(){
+  const x=lastDone();if(!x||!ex(x))return '';const s=st(x);
+  if(s.two&&live&&now.min>et(s.twoAt||s.at).min+ex(x)+30)return '';
+  if(s.two)return `<div class="strip on"><div><b>Swap at ${x.name}</b><span>${duo(x)}, until about ${clock((et(s.twoAt||s.at).min)+ex(x))}</span></div><button class="q" data-swap="undo">Undo</button></div>`;
+  if(s.sw===0)return '';
+  const r=room(x);if(r!=='yes'&&s.sw!==1)return '';
+  return `<div class="strip on"><div><b>Swap at ${x.name}?</b><span>${duo(x)}, about ${ex(x)} min more: ${ROOM[r]}${lunchIf(x,r)}</span></div><span class="two"><button data-swap="do">Do it</button><button class="q" data-swap="no">Skip</button></span></div>`;
+}
+const grip=x=>movable(x)&&!skip(x)?`<button class="grip" data-grip="${x.id}" aria-label="Move ${x.name}. Use the up and down arrow keys, or drag">${GRIP}</button>`:'<span></span>';
+function row(x,T,cur){
+  const d=done(x), on=x===SLEEP&&asleep(), [k,w]=x.ride?kidOf(x):[], pl=x===LUN&&EAT.find(z=>z.id===placeOf(x));
+  const sub=x.ride?`<b class="${k}">${k==='yes'?`${C(W.kid)} rides`:k==='maybe'?`Maybe ${W.kid}`:w.startsWith('Skip, ')?`${C(W.kid)} skips: ${w.slice(6)}`:w}</b>${x.ll?'':', normal line'}${d?(st(x).two?', swapped':''):swapOn(x)?' <b class="sw">+ swap</b>':ex(x)?', swap if early':''}`:x===LUN?`${pl.name}, 40 minutes`:x===SLEEP?(d?`Slept ${span(Math.max(1,Math.round((S[NAP].at-S[NAP].start)/60000)))}`:on?'Asleep now, tick when awake':'In the stroller, 1 to 2 hours'):x.sub;
+  const t=d&&live?et(st(x).at).min:x===SLEEP?five(T.nap??NAP_AT):when(x,T);
+  return `<div class="row mv${d?' done':''}${cur?' cur':''}${on?' on':''}" data-row="${x.id}"><button class="tick" role="checkbox" aria-checked="${d}" aria-label="${x===SLEEP?(on?'Awake now':d?'Take the nap tick off':'Asleep now'):x.name+' done'}" data-tick="${x.id}">${TICK}</button><button class="open" data-open="${x.id}">${x.ride?icon(x):x===SLEEP?MOON:FOOD}<span><b>${x.name}${x.only?' '+STAR:''}</b><small>${sub}</small></span><em><time>${clock(t)}</time>${x.ride?dots(x.scary):''}</em></button>${grip(x)}</div>`;
+}
+function napbar(){
+  const s=S[NAP]||{}, on=asleep(), d=done(SLEEP), pill=(t,a)=>`<button class="fl" ${a}>${MOON}<span>${t}</span></button>`;
+  if(skip(SLEEP)||(END&&done(END))||!(on||d||(live?now.min>=750:part(left(all()).find(x=>x!==SLEEP)||LUN)==='pm')))return '';
+  if(!on&&!d)return pill('Asleep now','data-nap="on"');
+  const n=Math.max(0,Math.round(((d?s.at:T0())-s.start)/60000));
+  return d?(live&&now.min>et(s.at).min+45?'':pill(`Slept ${span(n)}`,`data-open="${NAP}"`)):pill(`Asleep ${span(n)}`,`data-open="${NAP}"`);
+}
+const napInfo=()=>{const s=S[NAP]||{};if(done(SLEEP))return `Slept ${span(Math.max(1,Math.round((s.at-s.start)/60000)))}, awake since ${clock(et(s.at).min)}.`;if(!asleep())return 'In the stroller, 1 to 2 hours. The others keep riding.';
+  const a=et(s.start).min,n=Math.max(0,Math.round((T0()-s.start)/60000));return `Asleep since ${clock(a)}, ${span(n)}. ${n<60?`1 hour is up at ${clock(a+60)}.`:n<120?`2 hours is up at ${clock(a+120)}.`:'That makes the full 2 hours.'}`};
+const HEAD=()=>({am:`${C(W.kid)} first <small>All four of you</small>`,mid:`Before the nap <small>${C(W.p1)} and ${W.big} ride, ${W.kid} watches with ${W.p2}</small>`,pm:`Nap time <small>${C(W.p1)} and ${W.big} ride, ${W.p2} has the stroller</small>`});
+function onTime(T){
+  const k=ON.size, all6=openSwaps().length, sw=all6?`${k} of ${all6} swaps`:'';
+  if(!END)return left(RIDE).length?['ok',`Finish about ${clock(five(T._end),false)}`,sw]:['ok','Rides finished',''];
+  const a=spare(ON), n=spare(new Set()), by=clock(END.by,false), soonE=!live||(!lastDone()&&now.min<entry());
+  if(soonE&&a!=null){const e=a>=0?a:n;return n<0?['tight','The plan is too full',`${span(Math.max(5,five(-n)))} over`]:['ok',`Plan ends ${clock(five(END.by-e),false)}`,e<1?'No time to spare':`${span(five(e)||e)} to spare${sw&&a>=0?', '+sw:''}`]}
+  if(a==null)return ['ok','Rides finished',END.sub];
+  if(n<-1)return ['late',`${span(-n<8?-n:five(-n))} late`,`for ${by}. Update to fix`];
+  const drop=a<0&&[...PRIORITY].reverse().find(i=>forced().has(i));
+  if(a<0&&!drop)return ['tight',`Just on time for ${by}`,'No spare time'];
+  if(a<0){const d=drop;return ['tight',`Too many swaps for ${by}`,`Drop the ${BY[d].name} swap?`,`data-drop="${d}"`,'Drop it']}
+  return [a<5?'tight':'ok',a<5?`Just on time for ${by}`:`On time for ${by}`,`${span(five(a)||a)} spare${sw?', '+sw:''}`];
+}
+let drag=null, doneOpen=false;
+function draw(){
+  if(drag){drag.again=true;return}
+  now=et(Date.now()); live=now.day===DAY()&&now.min>=300; $('day').textContent=TITLE();
+  const tap=safely(lastTap,0); CLK=tap; STILL=true; safely(placeLunch); safely(fitSwaps,()=>{ON=new Set()}); safely(placeNap); NUM={}; let i=0; for(const x of all())if(x.ride&&!skip(x))NUM[x.id]=++i;
+  const list=all(), rest=left(list), T=safely(()=>sim(rest),()=>planned(rest)), nx=rest.find(x=>x!==SLEEP); if(T._eat&&!done(LUN))LUN.place=T._eat;
+  AT={}; for(const x of list)AT[x.id]=done(x)&&live?et(st(x).at).min:T[x.id]; parts(list);
+  const l=lastDone(), here=safely(()=>origin(ON).place,'gate');
+  const n=RIDE.filter(done).length, sk=COUNT().filter(skip).length, [c,h1,h2,act,word]=safely(()=>counted(now.min,()=>{fitSwaps();NOWON=ON;return onTime(sim(rest))}),['ok','Your plan','']);
+  // once a ride is ticked the entry time is a fact, and so is lunch once lunch is ticked
+  const begun=RIDE.some(done), ate=done(LUN), noL=skip(LUN), past=!ate&&!noL&&live&&now.min>=LUNCH[1], soon=five(T.lunch??lunchAt());
+  $('boxL').hidden=noL;
+  for(const [id,v,t,l,lock,w] of [['knob',entry(),'entryT','entryL',begun,['Enter','Entered']],['knobL',ate?five(AT.lunch??lunchAt()):past||(live&&soon>lunchAt()+5&&now.min>lunchAt())?soon:lunchAt(),'lunchT','lunchL',ate||past,['Lunch',ate?'Lunch was at':'Lunch about']]]){const k=$(id);k.hidden=k.disabled=lock;const kv=id==='knob'?entry():lunchAt();if(!lock&&+k.value!==kv)k.value=kv;$(t).textContent=clock(v);$(l).textContent=w[+lock]}
+  const b4=[...list].reverse().find(x=>x.ride&&!skip(x)&&!afterLunch(x));
+  put('changed',ate?'':`${skip(LUN)?'No lunch stop.':`Lunch about <b>${clock(five(T.lunch??0),false)}</b> at ${EAT.find(z=>z.id===LUN.place).name}${b4?`, after ${b4.name}`:''}.`}${begun?'':LEAVE_LINE()}`);
+  const N=COUNT().filter(x=>!skip(x)).length, seg=360/N, arc=i=>{const p=a=>{const r=a*Math.PI/180;return (27+24.500*Math.cos(r)).toFixed(2)+' '+(27+24.500*Math.sin(r)).toFixed(2)};return `M${p(i*seg+3.200)}A24.500 24.500 0 0 1 ${p((i+1)*seg-3.200)}`}, many=(a,b)=>[...Array(Math.max(0,b-a))].map((_,i)=>arc(a+i)).join('');
+  put('bar',`<button class="ring" data-list="1" aria-label="${n} of ${N} rides done. Open the full list"><svg viewBox="0 0 54 54" aria-hidden="true"><path d="${many(n,N)}" style="fill:none;stroke:var(--bLine);stroke-width:4;stroke-linecap:round"/>${n?`<path d="${many(0,n)}" style="fill:none;stroke:var(--acc);stroke-width:4.500;stroke-linecap:round"/>`:''}</svg><b>${n}</b><small>of ${N}</small></button><div class="time ${c}"><b>${h1}</b><span>${h2.split(', ')[0]}</span></div>`+(act?`<button class="upd hot" ${act}>${word}</button>`:`<button class="upd${c==='late'?' hot':''}" data-plan="1">Update<br>my plan</button>`));
+  put('count',n?`${n} of ${N} rides done`:`${N} rides`); put('sum',`<b>${h1}</b>${h2?', '+h2:''}${sk?`. ${sk} skipped`:''}`);
+  const lun=!skip(LUN)&&!ate, chip=(a,b)=>`<span><i>${a}</i><b>${b}</b></span>`; $('day0').hidden=begun&&!lun; put('day0',(begun?'':chip('Enter',clock(entry(),false)))+(lun?chip('Lunch',clock(five(T.lunch??lunchAt()),false)):''));
+  const own=rest.filter(x=>x.ride&&kidOf(x)[0]==='yes'), s=napT(), end=Math.max(0,...own.filter(x=>part(x)!=='pm').map(x=>T[x.id]+durOf(x,T[x.id]))), hit=own.filter(x=>part(x)==='pm'&&T[x.id]<s+100&&!done(SLEEP)), late=!done(LUN)&&!skip(LUN)&&live&&T.lunch>735;
+  put('warn',safely(earlier,'')||(late&&c!=='late'?`<p class="warn">Lunch has slipped to about ${clock(five(T.lunch))}. Update my plan can move it up.</p>`:hit.length?`<p class="warn">${hit.map(x=>x.name).join(', ')}: ${W.kid} may be asleep then</p>`:end>NAP_AT+20?`<p class="warn">${C(W.kids)} rides run to about ${clock(five(end))}, so the nap starts later</p>`:''));
+  put('swap',safely(()=>asNow(swapbar),'')); put('nap',safely(napbar,'')); $('dock').classList.toggle('slim',!!$('nap').firstChild); cards(rest,nx,here,T); safely(()=>lateMark(nx,T,c,here)); safely(WAY); CLK=now.min; STILL=false;
+  const dn=list.filter(done); let h=dn.length?`<details${doneOpen?' open':''}><summary>${dn.length} done, tap to see or undo</summary>${dn.map(x=>row(x,T)).join('')}</details>`:'',sec='';
+  h+='<p class="tip">Drag <span>'+GRIP+'</span> to change the order, or tap a ride for up and down.</p>';
+  const H=HEAD();
+  for(const x of rest){const s=x===SLEEP?'pm':part(x);if(s!==sec&&x!==END){sec=s;h+=`<h3 class="sec ${s}">${H[s]}</h3>`}h+=row(x,T,x===nx)}
+  const off=list.filter(skip);
+  if(off.length)h+='<h3>Left out</h3>'+off.map(x=>`<div class="row"><span></span><button class="open" data-open="${x.id}">${x.ride?icon(x):x===SLEEP?MOON:FOOD}<span><b>${x.name}</b><small>${x.off&&!st(x).skip?'No Lightning Lane, so the plan leaves it out. Tap to add it':'Tap to put it back'}</small></span></button><span></span></div>`).join('');
+  const g=document.activeElement?.dataset?.grip; put('list',h); if(g)$('list').querySelector(`[data-grip="${g}"]`)?.focus();
+  put('key',legend()); put('sync',full?FULL:syncText());
+  safely(measure); safely(()=>route(rest.filter(x=>x!==SLEEP),here,nx,T));
+}
+$('list').addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS')doneOpen=e.target.open},true);
+
+// ---- drag to reorder ----
+const list=$('list'), SC=$('scroll'); let tickAt=-1e9; // a second quick tap in the list doesn't tick the row that slid under the finger
+list.addEventListener('touchstart',e=>{if(e.target.closest('.grip'))e.preventDefault()},{passive:false});
+list.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g||drag||e.button>0)return;e.preventDefault();
+  const el=g.closest('.row'), id=g.dataset.grip, sy=SC.scrollTop, B=[...list.querySelectorAll(':scope>.row.mv,:scope>h3.sec')].map(n=>{const r=n.getBoundingClientRect();return {n,id:n.dataset.row,top:r.top+sy,h:r.height,d:0}}), i=B.findIndex(b=>b.n===el);
+  drag={id,el,B,i,y0:e.clientY+sy,cy:e.clientY,pid:e.pointerId,t:el.querySelector('time'),was:el.querySelector('time').textContent,raf:0,k:''};
+  try{g.setPointerCapture(e.pointerId)}catch{} el.classList.add('drag'); list.classList.add('dragging'); $('toast').hidden=true;
+  const box=SC.getBoundingClientRect(),lo=box.top+64,hi=Math.min(innerHeight,box.bottom)-84;let acc=0;const loop=()=>{if(!drag)return;const y=drag.cy,v=y<lo?-(lo-y)/6:y>hi?(y-hi)/6:0;if(v){acc+=Math.max(-16,Math.min(16,v));const d=Math.trunc(acc);if(d){acc-=d;SC.scrollTop+=d;slide()}}else acc=0;drag.raf=requestAnimationFrame(loop)};drag.raf=requestAnimationFrame(loop)});
+const slots=()=>{const {B,i}=drag,l=B.map((b,j)=>({b,at:j===i?B[i].top+drag.dy+(drag.dy>0?.01:-.01):b.top+b.d,j}));l.sort((a,b)=>a.at-b.at);return l};
+function slide(){
+  const D=drag,{B,i}=D,b=B[i]; let dy=D.cy+SC.scrollTop-D.y0; const lo=B.findIndex(x=>x.id&&movable(BY[x.id])),last=B.reduce((m,x,j)=>x.id&&movable(BY[x.id])?j:m,0);
+  dy=Math.max(B[lo].top-b.top-8,Math.min(B[last].top+B[last].h-b.h-b.top+8,dy)); D.dy=dy; b.n.style.transform=`translateY(${dy}px) scale(1.02)`;
+  const top=b.top+dy, bot=top+b.h; B.forEach((x,j)=>{if(j===i)return;const mid=x.top+x.h/2,d=j>i&&bot>mid+4?-b.h:j<i&&top<mid-4?b.h:0;if(d!==x.d){x.d=d;x.n.style.transform=d?`translateY(${d}px)`:''}});
+  const [p,q]=ends(), k=(p?.id||'')+'|'+(q?.id||''); if(k!==D.k){D.k=k;D.p=between2(p,q);const t=D.p===null?null:tryAt(BY[D.id],D.p);D.t.textContent=t===null?D.was:clock(t)}
+}
+// the neighbours the row would land between, by what is on the screen
+function ends(){const {B,i}=drag,x=[];let put=false;B.forEach((b,j)=>{if(j===i){if(!B.some((c,m)=>m<i&&c.d)&&!B.some((c,m)=>m>i&&c.d)){x.push(null);put=true}return}if(!put&&b.d>0){x.push(null);put=true}x.push(b);});
+  if(!put){let m=-1;x.forEach((b,j)=>{if(b.d<0)m=j});x.splice(m+1,0,null)}
+  const at=x.indexOf(null),A=x.slice(0,at).filter(b=>b.id).pop(),Z=x.slice(at+1).find(b=>b.id);return [A&&BY[A.id],Z&&BY[Z.id]]}
+function between2(a,b){const o=all().filter(z=>z.id!==drag.id);if(b){const i=o.indexOf(b);return between(a&&o[i-1]&&pos(o[i-1])>pos(a)?a:o[i-1],b)}return a?spotAfter(BY[drag.id],a):null}
+list.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;drag.cy=e.clientY;slide()});
+const drop=e=>{if(!drag||e.pointerId!==drag.pid)return;const D=drag;cancelAnimationFrame(D.raf);if(e.type==='pointerup'){D.cy=e.clientY;slide()}const {p}=D,moved=D.B.some(b=>b.d&&b.id);
+  drag=null;D.el.classList.remove('drag');list.classList.remove('dragging');for(const b of D.B)b.n.style.transform='';D.t.textContent=D.was;
+  if(e.type==='pointerup'&&moved&&p!=null){const x=BY[D.id];$('list')._h='';reorder(D.id,p,`${x.name} moved`)}else draw()};
+list.addEventListener('pointerup',drop);list.addEventListener('pointercancel',drop);
+list.addEventListener('keydown',e=>{const g=e.target.closest('.grip');if(!g||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();move(g.dataset.grip,e.key==='ArrowUp'?-1:1)});
+
+// ---- the sheet for one ride ----
+const dlg=$('dlg');
+function show(title,info,b,o={}){
+  const mk=(x,i)=>x[3]==='main'?`<button class="main" data-i="${i}">${x[4]?svgi(x[4]):''}<span>${x[0]}${x[1]?`<small>${x[1]}</small>`:''}</span></button>`:x[3]==='pill'?`<button class="pill" data-i="${i}">${x[0]}</button>`:`<button class="ln ${x[3]||''}" data-i="${i}">${svgi(x[4]||'right')}<span>${x[0]}${x[1]?`<small>${x[1]}</small>`:''}</span></button>`;
+  const all=b.map((x,i)=>[x[3],mk(x,i)]), pick=k=>all.filter(([c])=>k==='ln'?c!=='main'&&c!=='pill':c===k).map(x=>x[1]).join(''), ln=pick('ln'), pl=pick('pill');
+  $('sheet').innerHTML=`<i class="grab"></i>${o.shut?'':`<button class="shut" data-i="x" aria-label="Close">${svgi('x')}</button>`}<div class="hd${o.shut?' wide':''}">${o.icon||''}<h2 id="dlgT" tabindex="-1" autofocus>${title}${o.sub?`<small>${o.sub}</small>`:''}</h2></div>${info||o.nudge?`<div class="tm"><p>${info||''}</p>${o.nudge?`<div class="ud"><button data-ud="-1" aria-label="Move it earlier"${o.top?' disabled':''}>${svgi('aup')}</button><button data-ud="1" aria-label="Move it later"${o.last?' disabled':''}>${svgi('adn')}</button></div>`:''}</div>`:''}${o.body||''}${pick('main')}${pl?`<div class="pills"><i>${o.pills}</i>${pl}</div>`:''}${ln?`<div class="grp">${ln}</div>`:''}${o.shut?`<button class="shut txt" data-i="x">${o.shut}</button>`:''}`;
+  $('sheet').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.ud){if(!move(o.nudge,+d.ud))return;sheet(o.nudge);if(kb)$('sheet').querySelector(`[data-ud="${d.ud}"]:not([disabled])`)?.focus();return}if(d.i===undefined)return;dlg.close();if(d.i!=='x')b[d.i][2]()};
+  if(!dlg.open){openAt=performance.now();dlg.showModal()}dlg.scrollTop=0;
+}
+// while a ride's sheet is up, its pin shows above it; closing puts the map back
+let HOLD=null;
+function peek(x){const p=XY[placeOf(x)||''];if(!p||up_||!scene||!sig)return;const [w,h]=size(),[cx,cy]=mid0(),top=h-dlg.offsetHeight,a=INS.t+26,X=(p[0]-V.x)*V.k+cx,Y=(p[1]-V.y)*V.k+cy;if(top-a<60||(X>36&&X<w-36&&Y>a&&Y<top-40))return;HOLD=HOLD||{V:{...V},sig,view,mode};go(clampV({k:V.k,x:p[0],y:p[1]-((a+top-14)/2-cy)/V.k}))}
+dlg.addEventListener('close',()=>{const o=HOLD;HOLD=null;if(o&&o.sig===sig&&o.view===view&&o.mode===mode)go(o.V)});
+function sheet(id){
+  const x=BY[id], q=left(all()).filter(z=>z!==SLEEP), b=[], add=(t,m,f,c,i)=>b.push([t,m,f,c,i]), i=rows().indexOf(x), can=i>=0&&rows().length>1, k=x.ride?kidOf(x)[0]:'';
+  const at=i<0?'':`<b>About ${clock(x===SLEEP?five(napT()):when(x,AT))}</b>, ${i?`after ${rows()[i-1].name}`:lastDone()?'next':'first'}`;
+  if(skip(x))add('Put it back',x===SLEEP?'':`About ${clock(tryAt(x,pos(x)))}`,()=>change({[id]:{skip:false,in:true}},`${x.name} is back`),'main');
+  else if(done(x)){if(x===SLEEP)add('Asleep again','',()=>nap('on'),'main','moon');add('Not done yet',x===SLEEP?'':'Takes the tick off',()=>x===SLEEP?nap('undo'):tick(id),x===SLEEP?'':'main','back')}
+  else if(x===SLEEP){
+    add(asleep()?'Awake now':'Asleep now','',()=>nap(asleep()?'off':'on'),'main','moon');
+    if(asleep())add('Not asleep after all','',()=>nap('undo'),'','back');else{if(st(x).p!==undefined)add('Back to about 2 PM','',()=>change({[NAP]:{p:null,hand:false}},'Nap is back at about 2 PM'),'','back');add('No nap today','',()=>change({[NAP]:{skip:true}},'Nap taken off'),'','skip')}
+  }else{
+    const first=x===q[0]||x===END;
+    if(!first)add('Go here next','',()=>reorder(id,spotFirst(x),`${x.name} is next`),'main','go');
+    add('Done','',()=>tick(id),first?'main':'','tick');
+    if(x===LUN){
+      const other=EAT.find(e=>e.id!==LUN.place);add(`Eat at ${other.name} instead`,other.tip,()=>change({lunch:{pl:EAT.indexOf(other)}},`Lunch at ${other.name}`),'','food');
+      if(!live)for(let v=LUNCH[0];v<=LUNCH[1];v+=15)if(v!==lunchAt())add(clock(v,false),'',()=>change({lunchAt:{v},lunch:{p:null,hand:false}}),'pill');
+    }
+    if(x.ride){
+      const y=bestLater(x); if(y)add(`Later, after ${y.name}`,`About ${clock(tryAt(x,spotAfter(x,y)))}, the least extra walking`,()=>later(id),'','later');
+      if(ex(x)){const [r,l]=asNow(()=>[room(x),lunchIf(x,room(x))]);add(swapOn(x)?'Leave out the swap here':'Plan a swap here',`${duo(x)}, ${ex(x)} min more: ${ROOM[r]}${l}`,()=>{const o=swapOn(x);change({[id]:{sw:o?0:1}},o?`No swap at ${x.name}`:`Swap planned at ${x.name}`)},'','swap')}
+      const y1=k==='yes', base=KID[id][0]==='yes';
+      if(!short(x))add(y1?`${C(W.kid)} skips this one`:`${C(W.kid)} rides this one`,y1&&(x.extra||x.alt)?'Then a swap here is possible':'',()=>change({[id]:y1?{sit:base,can:false}:{sit:false,can:!base}},y1?`${C(W.kid)} skips ${x.name}`:`${C(W.kid)} rides ${x.name}`),'kidb '+(y1?'no':'yes'),'kid');
+    }
+    add('Skip it','',()=>change({[id]:{skip:true,in:false}},`${x.name} skipped`),'','skip');
+  }
+  const e=x===LUN&&EAT.find(z=>z.id===placeOf(x)), sub=x.ride?(x.full!==x.name?x.full:''):x===LUN?e.name:'', info=[at,x===END?x.sub:''].filter(Boolean).join('<br>');
+  // the facts as chips, then a line or two
+  const chip=(c,t)=>`<span class="chip ${c}">${t}</span>`, w=x.ride?kidWord(x):'', chips=x.ride?[chip(k,k==='yes'?W.short.yes:w),x.ll?chip('','Lightning Lane'):chip('am','No Lightning Lane'),`<span class="chip sc" aria-label="Scary ${x.scary} of 5"><i>Scary</i>${dots(x.scary)}</span>`,x.only?chip('',STAR+'Disney World only'):''].join(''):'';
+  const note=skip(x)?[]:x===LUN?[e.tip,!live||now.min<645?'Order ahead in the Disney app by 10:45':'Order ahead in the Disney app']:x===SLEEP?[napInfo()]:asNow(()=>facts(x));
+  show(x.name,info,b,{sub,nudge:can?id:null,top:!i,last:i===rows().length-1,pills:'Aim for',icon:x.ride?icon(x):x===SLEEP?MOON:FOOD,body:(chips?`<div class="meta">${chips}</div>`:'')+(note.length?`<div class="nt">${note.map(t=>`<p>${t}</p>`).join('')}</div>`:'')});
+  safely(()=>peek(x));
+}
+dlg.onclick=e=>{if(performance.now()-swiped<350)return;if(e.target===dlg)dlg.close()};
+{let g=null;const back=o=>dlg.style.setProperty('--fade',o), rest=()=>{dlg.style.transform='';dlg.style.transition='';back(1)};
+  dlg.addEventListener('touchstart',e=>{const t=e.touches[0];g=e.touches.length===1&&!e.target.closest('input,select')?{x:t.clientX,y:t.clientY,axis:'',h:[[e.timeStamp,t.clientY]]}:null},{passive:true});
+  dlg.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+    if(!g.axis){if(Math.abs(dx)<5&&Math.abs(dy)<5)return;g.axis=dy>0&&dy>Math.abs(dx)&&dlg.scrollTop<=0?'y':'s';if(g.axis==='y'){g.y=t.clientY;dlg.style.transition='none'}}
+    if(g.axis!=='y')return;if(e.cancelable)e.preventDefault();const d=Math.max(0,t.clientY-g.y);dlg.style.transform=`translateY(${d}px)`;back(Math.max(.15,1-d/500));g.h.push([e.timeStamp,t.clientY]);if(g.h.length>8)g.h.shift()},{passive:false});
+  const end=e=>{const s=g;g=null;if(!s||s.axis!=='y')return;swiped=performance.now();const a=s.h[0],b=s.h[s.h.length-1],v=(b[1]-a[1])/Math.max(1,b[0]-a[0]),d=b[1]-s.y,out=e.type==='touchend'&&(v>.45||(d>Math.min(150,dlg.offsetHeight*.3)&&v>-.2));
+    dlg.style.transition='transform .26s cubic-bezier(.2,.9,.25,1)';if(!out){dlg.style.transform='';back(1);return}
+    dlg.style.transform=`translateY(${dlg.offsetHeight+40}px)`;back(0);setTimeout(()=>dlg.close(),200)};
+  dlg.addEventListener('touchend',end,{passive:true});dlg.addEventListener('touchcancel',end,{passive:true});dlg.addEventListener('close',rest)}
+$('reset').onclick=()=>show('Start over?','This clears every tick, skip and move, and brings back the original order'+SHARED+'.',[['Clear everything','',()=>startOver('Back to the start'),'main','back']],{shut:'Keep my plan'});
+function startOver(msg){undoTo={};for(const id in S)if(id!=='entry'&&id!=='lunchAt'&&Object.keys(S[id]).some(f=>f!=='t')){undoTo[id]=S[id];S[id]={t:stamp(id)};pending.add(id)}keep();draw();flush();toast(msg)}
+// what was changed before the day began: one clear choice, asked until the first tick
+function earlier(){if(!live||lastDone()||(S.kept?.v&&!old(S.kept.t)))return '';const l=ITEMS.filter(x=>S[x.id]&&old(st(x).t||0)),n=f=>l.filter(f).length,a=n(x=>x.ride&&st(x).skip),m=n(x=>st(x).hand),o=n(x=>x.ride&&!st(x).skip&&!st(x).hand&&(st(x).sit||st(x).can||st(x).sw!==undefined||st(x).in)),u=!m&&n(x=>x.ride&&st(x).p!==undefined);
+  const t=[a&&`${a} ride${a>1?'s':''} left out`,m&&`${m} moved`,u&&'a new order',o&&`${o} changed`].filter(Boolean);return t.length?`<div class="strip"><div><b>From last night</b><span>${C(t.join(', '))}</span></div><span class="two"><button data-kept="1">Keep</button><button class="q" data-kept="0">Start fresh</button></span></div>`:''}
+// a quick second tap must not reach what lies behind a sheet that just closed, or a button of one that just opened
+let shutAt=-1e4, openAt=-1e4; const close_=dlg.close.bind(dlg);dlg.close=()=>{shutAt=performance.now();close_()};
+document.addEventListener('click',e=>{const t=performance.now();if(dlg.open?t-openAt<350:t-shutAt<500){e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('dialog')||performance.now()-swiped<350||(performance.now()<settled&&b.closest('.act')))return;const d=b.dataset;
+  if(d.tick){if(b.closest('#list')){if(performance.now()-tickAt<500)return;tickAt=performance.now()}tick(d.tick)}else if(d.open)sheet(d.open);else if(d.later)later(d.later);else if(d.next)reorder(d.next,spotFirst(BY[d.next]),`${BY[d.next].name} is next`);else if(d.list)openList(true,d.list);else if(d.plan)advice();else if(d.swap){const x=lastDone();if(x)change({[x.id]:d.swap==='do'?{two:true,twoAt:T0(),sw:1}:d.swap==='no'?{two:false,twoAt:null,sw:0}:{two:false,twoAt:null}},d.swap==='do'?`Swap at ${x.name}`:d.swap==='no'?'No swap here':'Swap taken off')}
+  else if(d.drop)change({[d.drop]:{sw:null}},`${BY[d.drop].name} swap only if it fits`);
+  else if(d.skip)change({[d.skip]:{skip:true}},`${BY[d.skip].name} skipped`);
+  else if(d.nap)nap(d.nap);else if(d.kept)d.kept==='1'?change({kept:{v:1}},'Kept'):startOver('Fresh start')});
+
+// ---- pulling the full list up over the map ----
+const plan=$('plan'), deckE=$('next'); let DK=230, up_=false, swiped=-1e9, INS={t:90,b:290};
+function measure(){DK=Math.round(deckE.offsetHeight);document.documentElement.style.setProperty('--dk',DK+'px');const t=Math.round($('bar').getBoundingClientRect().bottom)+($('day0').hidden?0:$('day0').offsetHeight+6);CHH=$('day0').hidden?0:$('day0').offsetHeight+6;CHIP=CHH?$('day0').getBoundingClientRect().right+4:0;INS={t:t+4,b:DK+$('dock').offsetHeight+12};document.documentElement.style.setProperty('--dh',$('dock').offsetHeight+'px');if(!up_&&!plan.classList.contains('drag'))setTy(plan.offsetHeight-DK)}
+function setTy(y){const c=plan.offsetHeight-DK;plan.style.setProperty('--ty',y+'px');plan.style.setProperty('--op',Math.max(0,Math.min(1,(c-y)/60)))}
+function openList(o,to){up_=o;plan.classList.remove('drag');plan.classList.toggle('up',o);plan.inert=!o;deckE.inert=$('dock').inert=o;document.body.classList.toggle('listup',o);setTy(o?0:plan.offsetHeight-DK);
+  if(o&&to){const c=$('list').querySelector('.cur');SC.scrollTop=to==='entry'||!c||!RIDE.some(done)?0:Math.max(0,c.offsetTop-SC.offsetTop-90)}
+  if(o&&kb)$('shut').focus()}
+let kb=false;const kbd=o=>{kb=o;document.documentElement.classList.toggle('kb',o)};document.addEventListener('keydown',e=>{kbd(true);if(e.key==='Escape'&&up_&&!dlg.open)openList(false);if(!up_&&!dlg.open&&/^Arrow(Left|Right)$/.test(e.key)&&!/INPUT/.test(e.target.tagName)){const i=[...rail.children].findIndex(c=>c.dataset.card===view)+(e.key==='ArrowRight'?1:-1),c=rail.children[i];if(c){e.preventDefault();goCard(c.dataset.card)}}},true);document.addEventListener('pointerdown',()=>kbd(false),true);
+$('shut').onclick=()=>openList(false);
+let G=null;
+function gStart(e,home){if(e.touches.length!==1||drag){G=null;return}const t=e.touches[0];G={x:t.clientX,y:t.clientY,home,axis:'',head:!!e.target.closest('.ph'),no:!!e.target.closest('.grip,input'),h:[[e.timeStamp,t.clientY]]}}
+function gMove(e){if(!G||G.no||drag)return;const t=e.touches[0],dx=t.clientX-G.x,dy=t.clientY-G.y;
+  if(!G.axis){if(Math.abs(dx)<5&&Math.abs(dy)<5)return;const v=Math.abs(dy)>Math.abs(dx)*1.1;G.axis=v&&(G.home==='deck'?dy<0:G.head||(dy>0&&SC.scrollTop<=0))?'y':'x';if(G.axis==='y')plan.classList.add('drag')}
+  if(G.axis!=='y')return;if(e.cancelable)e.preventDefault();const c=plan.offsetHeight-DK;setTy(Math.max(0,Math.min(c,(G.home==='deck'?c:0)+dy)));G.h.push([e.timeStamp,t.clientY]);if(G.h.length>8)G.h.shift()}
+function gEnd(){const g=G;G=null;if(!g||g.axis!=='y')return;swiped=performance.now();const a=g.h[0],b=g.h[g.h.length-1],v=(b[1]-a[1])/Math.max(1,b[0]-a[0]),d=b[1]-g.y;openList(g.home==='deck'?v<-.35||(d<-110&&v<.3):!(v>.35||(d>130&&v>-.3)),g.home==='deck'?'1':'')}
+for(const [el,h] of [[deckE,'deck'],[plan,'plan']]){el.addEventListener('touchstart',e=>gStart(e,h),{passive:true});el.addEventListener('touchmove',gMove,{passive:false});el.addEventListener('touchend',gEnd,{passive:true});el.addEventListener('touchcancel',gEnd,{passive:true})}
+
+// ---- entry and lunch time ----
+for(const [el,id,r] of [['knob','entry',ENTRY],['knobL','lunchAt',LUNCH]]){const k=$(el);k.min=r[0];k.max=r[1];
+  k.oninput=()=>{S[id]={v:+k.value,t:stamp(id)};pending.add(id);
+    for(const z of [LUN,SLEEP])if(st(z).p!==undefined&&(!st(z).hand||(z===LUN&&id==='lunchAt'))){S[z.id]=one({...S[z.id],p:null,hand:false,t:stamp(z.id)});pending.add(z.id)}
+    keep();draw()};k.onchange=()=>flush()}
+
+// ---- the map ----
+const box=$('map'), svg=$('over'), imgs=[...box.querySelectorAll('img')];
+const AREA=[-300,-640,1600,1920]; // what the pictures cover, in map points
+let V={x:600,y:420,k:.4}, mode='', asked=false, scene=null, anim=0, sig='', aim=false;
+const size=()=>[box.clientWidth||390,box.clientHeight||280];
+const mid0=()=>{const [w,h]=size();return [w/2,Math.round((INS.t+h-INS.b)/2)]}, minK=()=>{const [w,h]=size();return Math.max(w/(AREA[2]-AREA[0]),h/(AREA[3]-AREA[1]),.3)};
+function clampV(v){const [w,h]=size();v.k=Math.min(3.2,Math.max(minK(),v.k));const [cx,cy]=mid0();v.x=Math.min(AREA[2]-(w-cx)/v.k,Math.max(AREA[0]+cx/v.k,v.x));v.y=Math.min(AREA[3]-(h-cy)/v.k,Math.max(AREA[1]+cy/v.k,v.y));return v}
+function fit(pts,pad,max){const [w,h]=size(),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  return clampV({x:(x0+x1)/2,y:(y0+y1)/2,k:Math.min(max,(w-2*pad)/Math.max(1,x1-x0),(h-INS.t-INS.b-2*pad)/Math.max(1,y1-y0))})}
+function go(v){cancelAnimationFrame(anim);if(matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden||!sig){V=v;paint();return}
+  const a={...V},t0=performance.now();const f=t=>{const u=Math.min(1,Math.max(0,(t-t0)/350)),e=1-(1-u)**3;V={x:a.x+(v.x-a.x)*e,y:a.y+(v.y-a.y)*e,k:a.k+(v.k-a.k)*e};paint();if(u<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
+const pairs=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([a[i],a[i+1]]);return o};
+function route(rest,here,nx,T){
+  let from=near()?ME:here;const ls=[];
+  for(const x of rest){const pl=placeOf(x);if(!pl)continue;const g=leg(from,pl)[1];if(g.length&&from!==pl)ls.push([g,x.id]);from=pl}
+  scene={legs:ls,here,nx,rest,T};if(!BY[view]||done(BY[view])||skip(BY[view]))view=nx?nx.id:null;
+  const s=JSON.stringify([here,nx?.id]);
+  if(s!==sig){if(mode==='me')paint();else if(mode!=='park'||!asked)frame(here==='gate'&&!near()&&(!mode||mode==='park')?'park':'leg');else paint();sig=s}else paint();
+}
+function frame(m){mode=m;zoomUI();locUI();
+  const nx=scene.nx;
+  if(m==='park'||!nx)go(fit(['Tiana','Barnstormer','Mermaid','Space','Pirates'].map(i=>XY[i]),30,1));
+  else{const L=scene.legs.find(l=>l[1]===view), i=[...rail.children].findIndex(c=>c.dataset.card===view), prev=view===NAP&&i>0?BY[rail.children[i-1].dataset.card]:BY[view]||nx, g=L?pairs(L[0]):[XY[placeOf(prev)]||XY[scene.here]];go(fit(g,L?54:70,1.700))}
+}
+const zoomUI=()=>lab('zoom',mode==='park'||mode==='free'?(scene&&scene.nx&&view!==scene.nx.id?'This stop':'Next stop'):'Whole park');
+$('zoom').onclick=()=>{asked=mode==='leg'||mode==='me';frame(asked?'park':'leg')};
+let CHIP=0, CHH=0; // the small entry and lunch chip at the top left
+const LANDS=[['ADVENTURELAND',330,575],['FRONTIERLAND',330,408],['LIBERTY SQUARE',478,345],['FANTASYLAND',640,196],['TOMORROWLAND',905,452],['MAIN STREET',627,640]];
+// the walking line with its corners rounded off
+const SOFT=new WeakMap(), soft=g=>{let d=SOFT.get(g);if(d)return d;const p=[];for(let i=0;i<g.length;i+=2)if(!i||Math.hypot(g[i]-g[i-2],g[i+1]-g[i-1])>.5)p.push([g[i],g[i+1]]);d='M'+p[0];
+  for(let i=1;i<p.length-1;i++){const [a,b,c]=[p[i-1],p[i],p[i+1]],u=Math.hypot(a[0]-b[0],a[1]-b[1]),v=Math.hypot(c[0]-b[0],c[1]-b[1]),q=Math.min(9,u/2,v/2),f=(z,l)=>[(b[0]+(z[0]-b[0])*q/l).toFixed(1),(b[1]+(z[1]-b[1])*q/l).toFixed(1)];d+='L'+f(a,u)+'Q'+b+' '+f(c,v)}
+  d+='L'+p[p.length-1];SOFT.set(g,d);return d};
+function paint(){
+  if(!scene||!XY.gate)return;const [w,h]=size(),[cx,cy]=mid0(),k=V.k,tx=cx-V.x*k,ty=cy-V.y*k;
+  for(const i of imgs)i.style.transform=i.classList.contains('area')?`translate3d(${tx+AREA[0]*k}px,${ty+AREA[1]*k}px,0) scale(${k})`:`translate3d(${tx}px,${ty}px,0) scale(${k})`;
+  const at=id=>{const p=XY[id];return [p[0]*k+tx,p[1]*k+ty]}, R=k<.55?11:Math.min(16,11.500+k*3), o=[], L=scene.legs;
+  const ln=(g,c,sw,d='',op=1)=>`<path class="ln" d="${soft(g)}" style="stroke:${c};stroke-width:${sw};opacity:${op}${d?`;stroke-dasharray:${d}`:''}"/>`, cur=L.find(l=>l[1]===view);
+  o.push(`<g transform="translate(${tx} ${ty}) scale(${k})">`);
+  for(const l of L)if(l!==cur)o.push(ln(l[0],'var(--navy)',k<.55?2.400:3,k<.55?'.1 5.500':'.1 7',.55));
+  if(cur)o.push(ln(cur[0],'var(--rim)',k<.55?8.500:11,'',.95),ln(cur[0],'var(--acc)',k<.55?4.500:6));
+  o.push('</g>');
+  // rides, nudged apart where they would overlap
+  const pins=COUNT().map(x=>{const [x0,y0]=at(x.id),me=x.id===view;return {x,x0,y0,a:x0,b:y0,me,r:me?R+5:done(x)?R-1.500:R}});
+  for(let i=0;i<30;i++){for(let m=0;m<pins.length;m++)for(let j=m+1;j<pins.length;j++){const p=pins[m],q=pins[j];let dx=q.a-p.a,dy=q.b-p.b,d=Math.hypot(dx,dy);const want=p.r+q.r+3.500;if(d<want){if(d<.01){dx=.3;dy=1;d=1}const s=(want-d)/2/d;p.a-=dx*s;p.b-=dy*s;q.a+=dx*s;q.b+=dy*s}}for(const p of pins){p.a+=(p.x0-p.a)*.05;p.b+=(p.y0-p.b)*.05}}
+  scene.pins=pins;
+  if(k>.62&&k<2.400)for(const [t,x,y] of LANDS){const a=x*k+tx,b=y*k+ty,q=t.length*5.200;if(a>-60&&a<w+60&&b>INS.t&&b<h-DK&&!pins.some(p=>Math.abs(p.a-a)<q+p.r&&Math.abs(p.b-b)<p.r+10))o.push(`<text class="land" x="${a}" y="${b}">${t}</text>`)}
+  const [hx,hy]=at(scene.here), need=id=>scene.rest.some(x=>x.id===id);
+  const tag=(id,t,dy,hot)=>{const [x,y]=at(id),W=t.length*7.300+22;if(y+dy-14<INS.t-(x-W/2>CHIP?CHH:0)||y+dy+14>h-INS.b+12)return '';return `<rect x="${x-W/2}" y="${y+dy-11}" width="${W}" height="27" rx="13.500" fill="#101722" fill-opacity=".16"/><rect x="${x-W/2}" y="${y+dy-13.500}" width="${W}" height="27" rx="13.500" style="fill:var(--card);stroke:${hot?'var(--acc)':'none'};stroke-width:2.500"/><text class="tag" x="${x}" y="${y+dy+4.600}">${t}</text>`};
+  if(need('lunch'))o.push(tag(placeOf(LUN),'Lunch '+clock(five(scene.T.lunch??LUNCH[2]),false),k<.55?17:23,view==='lunch'));
+  if(END&&END.place&&need(END.id))o.push(tag(END.place,'Dinner '+clock(END.show,false),k<.55?16:20,view===END.id));
+  if(scene.here==='gate')o.push(tag('gate','Entrance',19));
+  o.push(`<circle cx="${hx}" cy="${hy}" r="6.500" style="fill:var(--rim);stroke:var(--navy);stroke-width:4"/>`);
+  if(fix&&fix.acc)o.push(`<circle cx="${fix.x*k+tx}" cy="${fix.y*k+ty}" r="${Math.max(12,fix.acc*PX*k)}" fill="#1d7bff" fill-opacity=".15" stroke="#1d7bff" stroke-opacity=".35"/>`);
+  for(const p of [...pins].sort((a,b)=>a.me-b.me||done(b.x)-done(a.x)||(NUM[b.x.id]||0)-(NUM[a.x.id]||0))){const x=p.x,d=done(x),s=skip(x),c=kidOf(x)[0],r=p.r;
+    if(Math.hypot(p.a-p.x0,p.b-p.y0)>r*1.150)o.push(`<path d="M${p.a} ${p.b}L${p.x0} ${p.y0}" style="stroke:var(--navy);stroke-width:1.500;opacity:.6"/><circle cx="${p.x0}" cy="${p.y0}" r="2.500" style="fill:var(--navy)"/>`);
+    o.push(shape(c,p.a,p.b+2.500,r+1,'fill:#101722;fill-opacity:.2'));if(p.me)o.push(shape(c,p.a,p.b,r+7,`fill:var(--${c});fill-opacity:.28`));
+    o.push(shape(c,p.a,p.b,r,`fill:${d||s?'light-dark(#8d9fb5,#50637b)':`var(--${c})`};stroke:var(--rim);stroke-width:${p.me?3:d?2:2.400}`));
+    if(d){o.push(`<path d="M${p.a-r*.42} ${p.b+r*.04}l${r*.3} ${r*.32} ${r*.52} ${-r*.64}" style="fill:none;stroke:#fff;stroke-width:${r*.19};stroke-linecap:round;stroke-linejoin:round"/>`);continue}
+    o.push(`<text x="${p.a}" y="${p.b+r*.360}" style="font-size:${(r*1.060).toFixed(1)}px">${NUM[x.id]||''}</text>`);
+    if(x.only&&!s&&(p.me||k>.7))o.push(star(p.a+r*.82,p.b-r*.82,r*(p.me?.6:.62)));
+    if(!s&&!p.me&&k>1.050){const g=r*.36,y=p.b+r+r*.3;o.push(`<rect x="${p.a-g*2.900}" y="${y-g*.9}" width="${g*5.800}" height="${g*1.800}" rx="${g*.9}" style="fill:var(--card)"/>`);for(let i=0;i<5;i++)o.push(`<circle cx="${p.a+(i-2)*g}" cy="${y}" r="${g*.4}" style="fill:var(--ink);opacity:${i<x.scary?1:.2}"/>`)}}
+  if(fix&&(fix.src==='gps'||near())){const x=fix.x*k+tx,y=fix.y*k+ty;const fresh=near();o.push(`${fresh?CONE(x,y):''}<g class="me"><circle cx="${x}" cy="${y+1.500}" r="12" fill="#101722" fill-opacity=".25"/><circle cx="${x}" cy="${y}" r="11" fill="#fff"/><circle cx="${x}" cy="${y}" r="7.500" fill="${fresh?'#1d7bff':'#8d99a8'}"/></g>`)}
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=o.join('');
+}
+const F=new Map();let moved=0,g0=null;
+const mid=()=>{const p=[...F.values()];return p.length>1?{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}:{x:p[0].x,y:p[0].y,d:0}};
+const xyOf=e=>{const r=box.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;cancelAnimationFrame(anim);if(!F.size)moved=0;F.set(e.pointerId,xyOf(e));try{box.setPointerCapture(e.pointerId)}catch{}g0={...mid(),v:{...V}}});
+box.addEventListener('pointermove',e=>{if(!F.has(e.pointerId))return;F.set(e.pointerId,xyOf(e));const m=mid(),[w,h]=mid0().map(z=>z*2);moved=Math.max(moved,Math.hypot(m.x-g0.x,m.y-g0.y),Math.abs(m.d-g0.d));if(moved<6)return;
+  const k=Math.min(3.2,Math.max(minK(),g0.d?g0.v.k*m.d/g0.d:g0.v.k)), ux=g0.v.x+(g0.x-w/2)/g0.v.k, uy=g0.v.y+(g0.y-h/2)/g0.v.k;
+  V=clampV({k,x:ux-(m.x-w/2)/k,y:uy-(m.y-h/2)/k});paint()});
+const up=e=>{if(!F.has(e.pointerId))return;const p=F.get(e.pointerId);F.delete(e.pointerId);if(F.size){g0={...mid(),v:{...V}};return}
+  if(e.type!=='pointerup')return;
+  if(moved>=6){mode='free';lab('zoom',scene.nx&&view!==scene.nx.id?'This stop':'Next stop');locUI()}};
+box.addEventListener('click',e=>{if(e.target.closest('button')||moved>=6)return;const p=xyOf(e);
+  if(aim){const [w,h]=mid0().map(z=>z*2);aim=false;setFix({x:V.x+(p.x-w/2)/V.k,y:V.y+(p.y-h/2)/V.k,t:Date.now(),src:'tap'});locUI();return}
+  const n=(scene.pins||[]).map(q=>[Math.hypot(q.a-p.x,q.b-p.y),q.x]).sort((a,b)=>a[0]-b[0])[0];if(n&&n[0]<28&&(n[1].id===view||!goCard(n[1].id)))sheet(n[1].id)});
+box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+box.addEventListener('wheel',e=>{e.preventDefault();const p=xyOf(e),[cx,cy]=mid0(),k=Math.min(3.2,Math.max(minK(),V.k*Math.exp(-e.deltaY/(e.ctrlKey?120:500))));V=clampV({x:V.x+(p.x-cx)*(1/V.k-1/k),y:V.y+(p.y-cy)*(1/V.k-1/k),k});mode='free';zoomUI();locUI();paint()},{passive:false});
+const ro=new ResizeObserver(()=>{if(!scene)return;measure();rail.scrollLeft=[...rail.children].findIndex(c=>c.dataset.card===view)*step();if(mode==='park'||mode==='leg'){const s=sig;sig='';frame(mode);sig=s}else{V=clampV(V);paint()}});ro.observe(box);
+
+// ---- where you are ----
+function setFix(f){fix=f;XY[ME]=[f.x,f.y];for(const k in legs)if(k.startsWith(ME+'>')||k.endsWith('>'+ME))delete legs[k];draw()}
+$('spot').onclick=()=>{if(fix&&fix.src==='tap'&&near()&&!aim){fix=null;aim=false;draw();locUI();return}aim=!aim;if(aim)frame('park');locUI()};
+function flush(){pending.clear()}
+function syncText(){return 'Your ticks, order, settings and location stay on this phone. Nothing is sent anywhere.'}
+// ---- live location ----
+const GEO={"x0": -81.58665, "y1": 28.42215, "kx": 114832.536, "ky": 130015.806}; let watch=null, follow=false, geo='off', lastDraw=0; // geo: off, wait, on, no (not allowed), away (outside the park)
+function locUI(){
+  const b=$('loc');lab('loc',geo==='wait'?'Finding you…':geo==='on'?(mode==='me'?'Following':'Follow me'):'My location');b.classList.toggle('on',mode==='me');
+  $('spot').hidden=!(geo==='no'||geo==='away'||aim||(fix&&fix.src==='tap'));lab('spot',aim?'Tap where you are':fix&&fix.src==='tap'&&near()?'Clear my spot':"I'm here");$('spot').classList.toggle('on',aim);
+}
+function gpsOk(p){
+  const {latitude:a,longitude:o,accuracy:c}=p.coords, x=(o-GEO.x0)*GEO.kx, y=(GEO.y1-a)*GEO.ky;
+  if(x<0||y<0||x>1200||y>904){geo='away';const km=Math.hypot(x-XY.gate[0],y-XY.gate[1])/PX/1000;note(`You're ${km<10?km.toFixed(1):Math.round(km)} km from the park, so the map can't show you yet.`);if(fix&&fix.src==='gps')fix=null;if(mode==='me')mode='free';draw();locUI();return}
+  const first=geo!=='on', f={x,y,acc:c,t:Date.now(),src:'gps'}; if(geo!=='on')note(''); geo='on'; walked(f,p.coords);
+  if(first||Date.now()-lastDraw>10000||!fix||Math.hypot(fix.x-x,fix.y-y)>8){lastDraw=Date.now();if(drag){fix=f}else setFix(f)}else{fix={...fix,x,y,acc:c,t:f.t};paint()}
+  if(mode==='me')center(); locUI();
+}
+function gpsNo(e){
+  if(e.code===1){geo='no';gpsStop();SET.gps=false;keepSet();note("Location is turned off for this page. Allow it in the phone's settings for this browser, or tap I'm here on the map.")}
+  else if(geo!=='on')note("Can't find you yet. It works best outdoors.");
+  locUI();
+}
+let noteT=0;function note(t,ms){clearTimeout(noteT);if(ms)noteT=setTimeout(()=>note(''),ms);const n=$('gps');n.hidden=!t;n.textContent=t}
+function gpsStart(){if(!navigator.geolocation){geo='no';note("This browser can't share its location. Tap I'm here on the map.");locUI();return}
+  if(watch!==null)navigator.geolocation.clearWatch(watch);if(geo!=='on')geo='wait';SET.gps=true;keepSet();
+  watch=navigator.geolocation.watchPosition(gpsOk,gpsNo,{enableHighAccuracy:true,maximumAge:4000,timeout:25000});locUI()}
+function gpsStop(){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null}
+function center(){const k=Math.max(V.k,1.5);go(clampV({x:fix.x,y:fix.y,k}))}
+$('loc').onclick=()=>{if(comp!=='on')askTurn();if(watch===null){mode='me';gpsStart();return}if(mode==='me'){mode='free';locUI();return}mode='me';zoomUI();if(fix&&fix.src==='gps')center();locUI()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){listen(false);return}if(SET.gps)gpsStart();if(comp==='on')listen(true)}); // phones stop the location when the screen locks
+if(SET.gps)gpsStart();
+// ---- which way the phone points: a cone on the blue dot, and an arrow to the next stop ----
+const NORTH=-7.1; // the compass reads magnetic north, about 7 degrees west of the map's true north here (FAA chart for Orlando: 6.9 W in January 2025, 0.1 more a year)
+let comp='off', face=null, vec=null, turnAt=0, course=null, base0=null, wayAt=0; // comp: off, on, no
+const deg=r=>(r*180/Math.PI+360)%360, gap=(a,b)=>((a-b+540)%360+360)%360-180;
+function askTurn(){
+  const D=window.DeviceOrientationEvent;if(!D)return;
+  if(typeof D.requestPermission!=='function'){comp='on';SET.turn=true;keepSet();listen(true);return}
+  D.requestPermission().then(r=>{if(r==='granted'){comp='on';SET.turn=true;listen(true)}else{comp='no';SET.turn=false;note("Your spot shows without a direction. For the direction, open this page again, tap My location and choose Allow.",9000)}keepSet()}).catch(()=>{});
+}
+let ears=false;
+function listen(on){if(on===ears)return;ears=on;const f=on?'addEventListener':'removeEventListener';window[f]('deviceorientation',turned);window[f]('deviceorientationabsolute',turned);if(!on){vec=null;face=null;showWay()}}
+function turned(e){
+  let h=null;const w=e.webkitCompassHeading,a=e.webkitCompassAccuracy;
+  if(typeof w==='number'){if(w>=0&&!(a<0)&&!(a>40))h=w}else if(e.absolute&&typeof e.alpha==='number')h=360-e.alpha;else return;
+  if(h===null){if(face!==null){vec=null;face=null;showWay()}return}
+  h+=(screen.orientation&&Number.isFinite(screen.orientation.angle)?screen.orientation.angle:window.orientation||0)+NORTH;
+  // smoothed on a circle, so it never swings the long way round at north
+  const r=h*Math.PI/180,n=performance.now(),k=vec?1-Math.exp(-Math.min(400,Math.max(8,n-turnAt))/180):1;turnAt=n;
+  vec=vec?[vec[0]+(Math.sin(r)-vec[0])*k,vec[1]+(Math.cos(r)-vec[1])*k]:[Math.sin(r),Math.cos(r)];
+  const f=deg(Math.atan2(vec[0],vec[1]));if(face===null||Math.abs(gap(f,face))>1.5){face=f;showWay()}
+}
+// while walking, the last steps say where you're heading; it stands in when the compass can't
+function walked(f,c){
+  if(Number.isFinite(c.heading)&&c.speed>.6){course={h:c.heading,t:f.t};base0=f}
+  else{if(!base0||f.t-base0.t>45000||f.acc>35){base0=f}else{const dx=f.x-base0.x,dy=f.y-base0.y;if(Math.hypot(dx,dy)/PX>Math.max(12,f.acc*.6)){course={h:deg(Math.atan2(dx,-dy)),t:f.t};base0=f}}}
+}
+const facing=()=>face!==null?face:course&&Date.now()-course.t<20000?course.h:null;
+function cone(x,y){const h=facing();return `<defs><radialGradient id="cg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="58"><stop offset=".15" stop-color="#1d7bff" stop-opacity=".75"/><stop offset="1" stop-color="#1d7bff" stop-opacity="0"/></radialGradient></defs><g class="cone" data-at="${x} ${y}" transform="translate(${x} ${y}) rotate(${h||0})" style="${h===null?'display:none':''}"><path d="M0 0L-27 -51A58 58 0 0 1 27 -51Z" fill="url(#cg)"/></g>`}
+// the direction of the walk: a point about 25 m along the path, not straight through the buildings
+function ahead(){
+  const nx=scene&&scene.nx;if(!nx||!near()||fix.src!=='gps')return null;const pl=placeOf(nx);if(!pl)return null;const [m,g]=leg(ME,pl);if(m<20||g.length<4)return null;
+  let x=fix.x,y=fix.y,left=25*PX;for(let i=2;i<g.length;i+=2){const d=Math.hypot(g[i]-x,g[i+1]-y);if(d>=left){x+=(g[i]-x)*left/d;y+=(g[i+1]-y)*left/d;break}left-=d;x=g[i];y=g[i+1]}
+  return Math.hypot(x-fix.x,y-fix.y)<3?null:deg(Math.atan2(x-fix.x,-(y-fix.y)));
+}
+const words=d=>{const a=Math.abs(d),s=d<0?'left':'right';return a<=25?'Straight ahead':a<=65?`Ahead, a bit ${s}`:a<=135?`To your ${s}`:'Behind you'};
+function way(){
+  const c=$('rail').firstChild,p=c&&c.querySelector('.say');if(!p)return;const h=facing(),b=h===null?null:ahead();
+  if(b===null){if(p._way){p._way='';p.classList.remove('way');p.innerHTML=p._say}return}
+  const d=gap(b,h),w=words(d);if(p._way!==w){if(!p._way)p._say=p.innerHTML;p._way=w;p.classList.add('way');p.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l7.500 18L12 16.500l-7.500 4z"/></svg><b>${w}</b>`}
+  p.firstChild.style.transform=`rotate(${Math.round(d)}deg)`;
+}
+let wt=0;function showWay(){if(wt)return;wt=requestAnimationFrame(()=>{wt=0;const c=svg.querySelector('.cone'),h=facing();if(c){c.style.display=h===null?'none':'';if(h!==null)c.setAttribute('transform',`translate(${c.dataset.at}) rotate(${h.toFixed(1)})`)}way()})}
+// iPhones ask again after each opening, and only from a tap: the first tap on the page does it
+document.addEventListener('click',()=>{if(SET.gps&&SET.turn&&comp==='off')askTurn()},true);
+if(SET.gps&&SET.turn&&window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission!=='function')askTurn();
+// ---- settings, kept on this phone ----
+$('setB').onclick=()=>{
+  const hm=m=>m?`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`:'';
+  show('Settings','Kept on this phone only.',[['Save','',()=>{const v=i=>$(i).value,t=v('sBy').split(':');SET.day=v('sDay')||SET.day;SET.by=v('sBy')?+t[0]*60+ +t[1]:null;SET.at=v('sAt')||null;const h=+v('sH');SET.h=h>=50&&h<=200?h:null;keepSet();setEnd();kids();for(const k in legs)delete legs[k];sig='';draw();toast('Saved',false)},'main'],
+    ...(SET.gps?[['Turn my location off','',()=>{gpsStop();listen(false);comp='off';face=course=null;SET.gps=false;keepSet();geo='off';fix=null;note('');if(mode==='me')mode='free';draw();locUI()}]]:[])],
+  {body:`<label class="f">Day<input id="sDay" type="date" value="${DAY()}"></label><label class="f">Dinner by<input id="sBy" type="time" value="${hm(SET.by)}"></label><label class="f">Dinner place<select id="sAt">${SPOTS.map(([v,t])=>`<option value="${v}"${v===(SET.at||'')?' selected':''}>${t}</option>`).join('')}</select></label><label class="f">Little one's height, cm<input id="sH" type="number" inputmode="numeric" min="50" max="200" value="${SET.h||''}"></label>`})};
+if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
+locUI();
+document.title='Magic Kingdom ride map';
+
+draw();
+setInterval(()=>{if(!document.hidden&&!F.size&&!drag)draw()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();flush()}});
+}
+
+</script>
+</body>
+</html>
