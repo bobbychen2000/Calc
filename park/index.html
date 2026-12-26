@@ -83,7 +83,8 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .slc.late .nm i,.slc.risk .nm i{display:none}.slc .lt{flex:none}
 .rd{transition:opacity .2s,visibility 0s}.rd.gone{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}#nextB{gap:0}#nextB>svg:first-child{width:15px;height:15px;margin:0 -1px 0 -3px;stroke-width:3}#nextB>svg:last-child{width:27px;height:27px;stroke:none}#nextB>.food,#nextB>.moon{width:23px!important;height:23px!important;fill:currentColor;color:var(--acc)}
 @media(max-width:400px){.tools{gap:7px}.dock{padding-left:10px;padding-right:10px}#nap button{padding:0 12px 0 10px}}
-.row.sel{box-shadow:inset 0 0 0 2px var(--acc);border-radius:18px;margin:0 -10px;padding:0 10px;border-color:transparent}
+.row.cur:not(.sel){background:none;margin:0;padding:0;border-radius:0;border-color:var(--line)}
+.row.sel{background:light-dark(#e6f6f4,#17302f);border-radius:18px;margin:0 -10px;padding:0 10px;border-color:transparent}.row.sel.tap{box-shadow:inset 0 0 0 2px var(--acc)}.row.on.sel{background:var(--navyS)}
 .hold .dock,.hold .deck .rail,.hold .slim,.hold .deck>.grab,.hold .plan{transition:none!important}
 
 .rail{display:flex;gap:8px;padding:0 14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;align-items:stretch}
@@ -596,7 +597,9 @@ function backUI(){const nx=scene&&scene.nx,b=$('nextB'),on=!!nx&&view!==nx.id;b.
 function goCard(id){view=id;if(!place(id,true))return false;look(id);return true}
 // a tap on a pin: the map centres on that ride and its card, or its row in the full plan, comes up
 function pick(id){if(H===2){if(prior)prior.asked=false;spot_=id;if(place(id,false))view=id;showRow(id);paint();return}asked=false;spot_=id;if(place(id,true))view=id;frame('spot')}
-function mark(){for(const r of $('list').querySelectorAll('.row.sel'))if(r.dataset.row!==spot_||H!==2)r.classList.remove('sel');if(H===2&&spot_){const r=$('list').querySelector(`[data-row="${spot_}"]`);if(r)r.classList.add('sel')}}
+function mark(){const id=H===2&&spot_&&!CE.has(spot_)?spot_:view;for(const r of $('list').querySelectorAll('.row[data-row]')){r.classList.toggle('sel',r.dataset.row===id);r.classList.toggle('tap',H===2&&r.dataset.row===id&&spot_===id)}}
+// opening the plan: from the top of the list if that shows the ride he was on, else with that ride in view
+function reveal(){mark();SC.scrollTop=0;const r=$('list').querySelector('.row.sel');if(!r)return;const a=r.getBoundingClientRect(),b=SC.getBoundingClientRect(),see=innerHeight-PT-(b.top-plan.getBoundingClientRect().top);if(a.bottom-b.top>see-34)SC.scrollTop=Math.max(0,a.top-b.top-Math.max(8,(see-a.height)/2-12))}
 function showRow(id){const r=$('list').querySelector(`[data-row="${id}"]`);if(!r)return;const dt=r.closest('details');if(dt&&!dt.open){dt.open=true;doneOpen=true}mark();const a=r.getBoundingClientRect(),b=SC.getBoundingClientRect();SC.scrollTo({top:Math.max(0,SC.scrollTop+a.top-b.top-Math.max(8,(b.height-a.height)/2-40)),behavior:'smooth'})}
 // the whole park only zooms the map out: the ride he is on stays, and so does its card or row
 function wholePark(){if(H!==2)asked=true;frame('park')}
@@ -790,27 +793,31 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   else if('set' in d)$('setB').onclick();else if(d.nap)nap(d.nap);else if(d.kept)d.kept==='1'?change({kept:{v:1}},'Kept'):startOver('Fresh start')});
 
 // ---- pulling the full list up over the map ----
-const plan=$('plan'), deckE=$('next'), docE=document.documentElement; let DK=210, SK=90, PT=300, H=1, back_=1, up_=false, swiped=-1e9, INS={t:90,b:290}, prior=null;
+const plan=$('plan'), deckE=$('next'), docE=document.documentElement; let DK=210, SK=90, PT=300, H=1, SCRN=false, tall=false, tall_=0, PF=0, back_=1, up_=false, swiped=-1e9, INS={t:90,b:290}, prior=null;
 function measure(){
   const b=Math.round($('bar').getBoundingClientRect().bottom), h=innerHeight, r=$('day0').hidden?0:$('day0').offsetHeight+8, row=Math.max(r,$('listB').offsetHeight+8);
-  DK=Math.round(rail.offsetHeight-14);SK=Math.round(slim.offsetHeight-14);PT=h<520?b+6:Math.max(b+130,Math.round(h*.36));docE.style.setProperty('--pt',PT+'px');
+  DK=Math.round(rail.offsetHeight-14);SK=Math.round(slim.offsetHeight-14);PT=h<520?b+6:Math.max(b+130,Math.round(h*.36));PF=Math.min(PT,b+30);lay(tall);
   CHH=H===2?0:r;CHIP=CHH?$('day0').getBoundingClientRect().right+4:0;
   const dk=H?DK:SK, wr=H!==2&&$('warn').firstElementChild?Math.round($('warn').getBoundingClientRect().bottom):0, I=H===2?{t:b+4,b:h-PT+4}:{t:Math.max(b+row+4,wr+4),b:dk+$('dock').offsetHeight+4};
   if(I.t!==INS.t||I.b!==INS.b){const o=mid0();INS=I;const n=mid0();if(sig)V={...V,y:V.y+(n[1]-o[1])/V.k}} // the picture stays where it is; only its middle is counted anew
   docE.style.setProperty('--dh',$('dock').offsetHeight+'px');if(!G||G.axis!=='y')rest_();
 }
 // where the top edge of the sheet rests at each height, and everything drawn for an edge in between
-const tops=()=>[innerHeight-SK,innerHeight-DK,PT], rest_=()=>edge(tops()[H]);
+const tops=()=>[innerHeight-SK,innerHeight-DK,PT,PF], LV=()=>H===2&&SCRN?3:H, rest_=()=>edge(tops()[LV()]);
+// while the sheet moves to or from its tallest height it is laid out at its full length and only slides, so nothing in it jumps
+function lay(t){tall=t;docE.style.setProperty('--pt',(t?PF:PT)+'px')}
+function settle_(){clearTimeout(tall_);if(!tall||LV()===3)return;tall_=setTimeout(()=>{if(!tall||LV()===3||(G&&G.axis==='y'))return;const c=document.body.classList,had=c.contains('hold');c.add('hold');lay(false);rest_();void plan.offsetHeight;if(!had)c.remove('hold')},460)}
 function edge(y){const [y0,y1,y2]=tops(),k=Math.max(0,Math.min(1,(y0-y)/Math.max(1,y0-y1))),st=docE.style;
   st.setProperty('--k',k.toFixed(3));st.setProperty('--slide',Math.round((1-k)*(DK-SK))+'px');st.setProperty('--rise',-Math.round(k*(DK-SK))+'px');st.setProperty('--dk',Math.round(SK+k*(DK-SK))+'px');
-  st.setProperty('--ty',Math.round(Math.max(0,y-y2))+'px');st.setProperty('--op',(y<=y2+1?1:Math.max(0,Math.min(1,(y1-y)/60))).toFixed(2))}
+  st.setProperty('--ty',Math.round(Math.max(0,y-(tall?PF:y2)))+'px');st.setProperty('--op',(y<=y2+1?1:Math.max(0,Math.min(1,(y1-y)/60))).toFixed(2))}
 function setH(n,to){
-  const was=H;if(n===2&&was!==2)back_=was;H=n;up_=n===2;try{sessionStorage.setItem(KEY+'-h',n+','+back_)}catch{}
+  const was=H,lv=n;SCRN=n===3;if(SCRN)n=2;if(n===2&&was!==2)back_=was;H=n;up_=n===2;try{sessionStorage.setItem(KEY+'-h',lv+','+back_)}catch{}
+  if(SCRN)lay(true);document.body.classList.toggle('scrn',SCRN);
   document.body.classList.remove('h0','h1','h2','hold');document.body.classList.add('h'+n);document.body.classList.toggle('listup',up_);plan.classList.toggle('up',up_);
   plan.inert=!up_;deckE.inert=$('dock').inert=$('listB').inert=$('day0').inert=up_;rail.inert=n!==1;slim.inert=n!==0;
-  if(n===2&&was!==2)SC.scrollTop=0;
+  if(n===2&&was!==2)reveal();
   if(aim&&n!==was){aim=false;if(scene)locUI()}
-  measure();
+  measure();settle_();
   if(!scene)asked=n===0;
   if(!scene||n===was)return;
   // the full plan and the slim bar show the whole park, the card the way to its own ride; a map moved by hand stays where it was
@@ -823,19 +830,19 @@ function setH(n,to){
 }
 const auto=()=>asked||(scene.here==='gate'&&!near()&&(!mode||mode==='park'))?'park':'leg', focus=()=>frame(asked?'park':spot_&&spot_===view&&CE.has(spot_)?'spot':'leg');
 const openList=(o)=>setH(o?2:back_);
-let kb=false;const kbd=o=>{kb=o;document.documentElement.classList.toggle('kb',o)};document.addEventListener('keydown',e=>{kbd(true);if(e.key==='Escape'&&up_&&!dlg.open)openList(false);if(H!==2&&!dlg.open&&/^Arrow(Left|Right)$/.test(e.key)&&!/INPUT/.test(e.target.tagName)){const i=[...rail.children].findIndex(c=>c.dataset.card===view)+(e.key==='ArrowRight'?1:-1),c=rail.children[i];if(c){e.preventDefault();goCard(c.dataset.card)}}},true);document.addEventListener('pointerdown',()=>kbd(false),true);
-$('shut').onclick=()=>openList(false);
+let kb=false;const kbd=o=>{kb=o;document.documentElement.classList.toggle('kb',o)};document.addEventListener('keydown',e=>{kbd(true);if(e.key==='Escape'&&up_&&!dlg.open)$('shut').click();if(H!==2&&!dlg.open&&/^Arrow(Left|Right)$/.test(e.key)&&!/INPUT/.test(e.target.tagName)){const i=[...rail.children].findIndex(c=>c.dataset.card===view)+(e.key==='ArrowRight'?1:-1),c=rail.children[i];if(c){e.preventDefault();goCard(c.dataset.card)}}},true);document.addEventListener('pointerdown',()=>kbd(false),true);
+$('shut').onclick=()=>SCRN?setH(2):openList(false);
 let G=null;
 // a swipe moves the sheet one height; a long, fast one may go two. It never presses anything.
-function gStart(e,home){if(e.touches.length!==1||drag||(G&&G.axis==='y')){return}const t=e.touches[0];G={x:t.clientX,y:t.clientY,home,axis:'',from:H,head:!!e.target.closest('.ph,.pin'),no:!!e.target.closest('.grip,input'),top:SC.scrollTop<=0,h:[[e.timeStamp,t.clientY]]}}
+function gStart(e,home){if(e.touches.length!==1||drag||(G&&G.axis==='y')){return}const t=e.touches[0];SC.style.overflowY='';G={x:t.clientX,y:t.clientY,home,axis:'',from:LV(),head:!!e.target.closest('.ph,.pin'),no:!!e.target.closest('.grip,input'),top:SC.scrollTop<=0,st:SC.scrollTop,h:[[e.timeStamp,t.clientY]]}}
 function gMove(e){if(!G||G.no||drag)return;const t=e.touches[0],dx=t.clientX-G.x,dy=t.clientY-G.y;
-  if(!G.axis){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;const v=Math.abs(dy)>Math.abs(dx)*1.1,ok=G.from===2?dy>0&&(G.head||G.top):G.from===0?dy<0:true;G.axis=v&&ok?'y':'x';if(G.axis==='y'){G.y=t.clientY;document.body.classList.add('hold')}}
+  if(!G.axis){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;const v=Math.abs(dy)>Math.abs(dx)*1.1,ok=G.from===3?dy>0&&(G.head||G.top):G.from===2?(dy<0&&PT-PF>40)||(dy>0&&(G.head||G.top)):G.from===0?dy<0:true;G.axis=v&&ok?'y':'x';if(G.axis==='y'){G.y=t.clientY;document.body.classList.add('hold');if(G.from===2&&dy<0){lay(true);SC.style.overflowY='hidden';SC.scrollTop=G.st}if(G.from<2&&dy<0)reveal()}}
   if(G.axis!=='y')return;if(e.cancelable)e.preventDefault();G.h.push([e.timeStamp,t.clientY]);if(G.h.length>8)G.h.shift();
-  const T_=tops(),y0=T_[G.from],d=t.clientY-G.y,nx=d<0?Math.min(2,G.from+1):Math.max(0,G.from-1),lim=T_[nx]-y0;edge(y0+(Math.abs(d)<=Math.abs(lim)?d:lim+(d-lim)*.18))}
-function gEnd(e){const g=G;G=null;if(!g||g.axis!=='y')return;swiped=performance.now();document.body.classList.remove('hold');
-  const a=g.h[0],b=g.h[g.h.length-1],v=(b[1]-a[1])/Math.max(1,b[0]-a[0]),d=b[1]-g.y,dir=d<0?1:-1,T_=tops(),gap=Math.abs(T_[Math.max(0,Math.min(2,g.from+dir))]-T_[g.from]);
+  const T_=tops(),y0=T_[G.from],d=t.clientY-G.y,nx=d<0?Math.min(3,G.from+1):Math.max(0,G.from-1),lim=T_[nx]-y0;edge(y0+(Math.abs(d)<=Math.abs(lim)?d:lim+(d-lim)*.18))}
+function gEnd(e){const g=G;G=null;if(!g||g.axis!=='y')return;if(SC.style.overflowY){SC.scrollTop=g.st;setTimeout(()=>{SC.style.overflowY=''},60)}swiped=performance.now();document.body.classList.remove('hold');
+  const a=g.h[0],b=g.h[g.h.length-1],v=(b[1]-a[1])/Math.max(1,b[0]-a[0]),d=b[1]-g.y,dir=d<0?1:-1,T_=tops(),gap=Math.abs(T_[Math.max(0,Math.min(3,g.from+dir))]-T_[g.from]);
   let n=0;if(e.type!=='touchcancel'){const fast=Math.abs(v)>.35&&Math.sign(v)===Math.sign(d);if(fast||(Math.abs(d)>Math.min(44,gap*.35)&&v*Math.sign(d)>-.2))n=1;if(n&&fast&&Math.abs(v)>1.3&&Math.abs(d)>200)n=2}
-  setH(Math.max(0,Math.min(2,g.from+dir*n)))}
+  setH(g.from===3?3-Math.min(1,dir<0?n:0):g.from===2&&dir>0?2+Math.min(1,n):Math.max(0,Math.min(2,g.from+dir*n)))}
 for(const [el,h] of [[deckE,'deck'],[plan,'plan']]){el.addEventListener('touchstart',e=>gStart(e,h),{passive:true});el.addEventListener('touchmove',gMove,{passive:false});el.addEventListener('touchend',gEnd,{passive:true});el.addEventListener('touchcancel',gEnd,{passive:true})}
 
 // ---- entry and lunch time ----
@@ -859,7 +866,7 @@ const pairs=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([a[i],a[i+1]]);ret
 function route(rest,here,nx,T){
   let from=near()?ME:here;const ls=[];
   for(const x of rest){const pl=placeOf(x);if(!pl)continue;const g=leg(from,pl)[1];if(g.length&&from!==pl)ls.push([g,x.id]);from=pl}
-  scene={legs:ls,here,nx,rest,T};if(!BY[view]||done(BY[view])||skip(BY[view]))view=nx?nx.id:null;
+  scene={legs:ls,here,nx,rest,T};if(!BY[view]||done(BY[view])||skip(BY[view])){if(spot_===view)spot_=null;view=nx?nx.id:null}mark();
   const s=JSON.stringify([here,nx?.id]);
   if(s!==sig){sig=s;if(prior&&prior.mode!=='me')prior.mode='';if(mode==='me'||(H===2&&mode==='free')||(mode==='park'&&asked))paint();else frame(H===2?'park':auto())}else if(again_&&H!==2&&!F.size&&(again_==='view'?mode!=='me':/^(leg|spot|park)$/.test(mode))){if(again_==='view')focus();else frame(mode)}else paint();
   again_='';backUI();
@@ -1025,7 +1032,7 @@ document.title='Magic Kingdom ride map';
 
 $('listB').innerHTML=svgi('list');
 draw();
-{let h=[1,1];try{h=(sessionStorage.getItem(KEY+'-h')||'1,1').split(',').map(Number)}catch{}back_=h[1]===0?0:1;const n=[0,1,2].includes(h[0])?h[0]:1;H=n===2?back_:1;document.body.classList.add('hold');setH(n);requestAnimationFrame(()=>document.body.classList.remove('hold'))}
+{let h=[1,1];try{h=(sessionStorage.getItem(KEY+'-h')||'1,1').split(',').map(Number)}catch{}back_=h[1]===0?0:1;const n=[0,1,2,3].includes(h[0])?h[0]:1;H=n>1?back_:1;document.body.classList.add('hold');setH(n);requestAnimationFrame(()=>document.body.classList.remove('hold'))}
 setInterval(()=>{if(!document.hidden&&!F.size&&!drag)drawSoon()},20000);
 document.addEventListener('visibilitychange',()=>{FING=0;if(!document.hidden){draw();flush()}});
 }
