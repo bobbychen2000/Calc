@@ -17,7 +17,7 @@ Many rows of this list stand for several numbers. All paths are relative to `hwd
 States: **open** · **not checked** (somebody reported it or it was never tried; nobody has verified it) · **on purpose** (left as it is, with the reason) · **owner** (needs the owner) ·
 **done** (repaired since; the row keeps its number). Numbers of rows do not change any more.
 
-312 entries for 632 numbers of the long list: 240 open, 48 not checked, 23 on purpose, 1 for the owner.
+313 entries for 633 numbers of the long list: 240 open, 49 not checked, 23 on purpose, 1 for the owner.
 
 ## Repaired on 25 and 26 December 2026, so not in the tables
 
@@ -93,6 +93,7 @@ States: **open** · **not checked** (somebody reported it or it was never tried;
 | A60 | A part of all labels is marked "provisional" for up to a minute and a half. | on purpose | 6 to 21 % of the time. Whether a low pass becomes a touch-and-go is known only from later reports, so the label says that it may change. Start: js/live/classifier.js. | T-117 |
 | A61 | Six silent aircraft in the seven test hours stand on the line of a taxi lane or taxiway to the end of the hour, because no parking place is near. | open | 3 in the weekend hour, 2 in the heli hour, 1 in the pat hour; the nearest place of any kind is 28 m or more away. Each stands where it was last heard. Start: js/live/traffic.js handBack(); a place would have to be invented. | T-198 |
 | A62 | A helicopter that falls silent while it hovers low over its place counts as lost in the air: it fades out after about three minutes and stands there again when it is next heard. | open | Its transponder never says that it is on the ground, so the silence is not a parking (js/live/traffic.js, STALE_AIR_MS and the rule for silent aircraft in the air). Treat a last report at walking pace and within a few metres of the ground as set down there. Seen once in the page's hour. | T-199 |
+| A63 | An aircraft that falls silent behind the hold line with its tail to the runway would read "Holding short · no signal", although it has just left the runway. | not checked | Found by reading the code; in the page's hour it does not happen. js/live/traffic.js keeps the last label when a signal ends (tr._stillLabel): store the label that is shown (phaseLabel, leftRunway) instead. | T-200 |
 
 ## B. Aircraft: the models
 

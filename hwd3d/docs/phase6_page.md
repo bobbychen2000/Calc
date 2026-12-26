@@ -1,6 +1,6 @@
 # Phase 6 — the shareable page
 
-Written 2026-12-22, last changed 2026-12-23. The owner wants a link that opens on an iPhone, with the full-quality version (OD1, OD2). `tools/page/build_page.mjs` writes that page
+Written 2026-12-22, last changed 2026-12-26 (section 10: the last version). The owner wants a link that opens on an iPhone, with the full-quality version (OD1, OD2). `tools/page/build_page.mjs` writes that page
 into `out/page/` (gitignored); the orchestrator publishes it as an artifact. The page replays a recorded hour (or one instant of it), asks no other
 server for anything and shows every aircraft by type or by class only. **[obs]** = measured or read here, **[inf]** = a choice.
 
@@ -271,3 +271,20 @@ ready to publish. **Still nobody has opened the page on a real iPhone.**
 - **Checked again on the one build of section 6** by a reader who had made none of these repairs (W-033): all of them hold, and nothing in the page had to be changed. Only the publish plan of
   the builder was extended (served and absolute path of every file, the sum) before that build was made.
 - **Then:** compare the sum (section 7), publish that build, open the link on a real iPhone.
+
+## 10. The last version (2026-12-26)
+
+Built once from the final state, with the measured airport, the parked planes of the photograph, the light of the picture round and the traffic engine of round 10, and put at the same private address. Sections 6 and 9 describe the first version.
+
+| | First version (2026-12-23) | Last version |
+|---|---|---|
+| Files, size | 87, 30.4 MB | 131, 29.7 MB |
+| Detailed models | C172, PC-12 (never in the picture) | C152, C172, C182, SR22, PA-28, R44, Bell 206B |
+| Sum of the build | `ef53252b…` | `f3d36866a3bb086235619606ad197f656d22014565639e3f1d7105bee0abe67f` |
+| Graphics memory on a phone at pixel ratio 3, counted by the page | not comparable (old airport) | 833 MB, limit 935 MB |
+
+- **Tests on exactly this build** [obs], Chromium 158 with software rendering: every run of `tools/page/test_page.mjs` (load, views, class, model, touch, mem, fail, lean, frame, snapshot, lost, turn) at 390 x 844, views and turn at 430 x 932, views at 844 x 390, views, class, model, snapshot and fail at
+  1280 x 720: all passed.
+- **Independent check** of the build before it: one reader took privacy, licences, words and the host's rules, one walked through the page with real clicks and taps. Two false statements were found: the About sheet contradicted itself on paint (W-047), and an aircraft that had just left a runway read "Holding short" (U-043). Both are
+  repaired; a third reader confirmed them on the final build, with its own search for identities (none) and for the types that only flagged aircraft fly (none named).
+- **Not tested:** Safari's engine, which is not installed on this machine (the first version was tested in it), a real iPhone and a real graphics card (Q-011, Q-012).
