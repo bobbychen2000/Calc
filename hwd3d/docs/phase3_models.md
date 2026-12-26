@@ -2426,3 +2426,36 @@ at dusk and at night. The two film aircraft keep theirs; seen from ahead at nigh
 
 **Taxi light** (R-117). None of the seven files has a lamp of the kind `taxi`. An aircraft without one taxis with its landing lamps, drawn at the taxi light's intensity (`js/env/aircraft_lights.js`) [inf]; a lit landing light gets nothing on top.
 
+
+### 16.15 The ground under aircraft on grey days and at night (2026-12-26): R-092
+
+Under a closed cloud deck and at night the only shadow the renderer knew, the sun's, is gone, and an aircraft or a truck seemed to float. On days and nights without a sun the shadow maps now work for the sky.
+
+**How it works** (`js/renderer.js` SKY_SHADE, `skyCascades`, `drawSkyShade`; `js/shaders/common.js` `skyOpen`). Two of the three shadow maps look straight up from below the ground, one for the first 80 m from the camera, one
+to 450 m and more. Together they become one picture: which share of a spot is covered, and how high above the ground the cover begins. For a spot on the ground `skyOpen()` takes that height `h` and asks eight places round it, at
+`h x sqrt(u / (1 - u))`, which count alike in the light of an even sky. The ground loses 0.85 of the light those places cover (the rest stands for light that comes back from the underside [inf]). It is the drawn shape that covers, so it holds for every
+type, stand-in, parked aircraft and vehicle, and it fades with the height of an aircraft as geometry says. There is one method; Hongqiao's bars and plates were not taken over. With a sun (up to a broken deck, without rain) nothing of it is active and the picture is the same as before.
+
+**Checked against the real shapes.** What is drawn was pushed over onto the ground along 200 directions, each of which carries the same light of an even sky; the share of them that ends on something is what a spot loses. The same spots were then asked with `skyOpen()`
+(without the 0.85). Sum = the lost light added up over 24 x 24 m of ground (3 m: 38 x 38 m), as square metres of fully dark ground; deviation = root mean square over all places where either loses more than 5 percent. Camera 15 m away at eye height:
+
+| | sum, real | sum, first version | sum, now | deviation, first version | deviation, now |
+|---|---|---|---|---|---|
+| PA-28 | 26.8 | 20.3 | 22.6 | 0.073 | 0.049 |
+| C172 | 27.4 | 19.0 | 22.9 | 0.072 | 0.046 |
+| Phenom 300 | 63.4 | 49.4 | 57.6 | 0.077 | 0.052 |
+| R44 | 13.3 | 6.9 | 7.7 | 0.089 | 0.088 |
+| fuel trucks (four of them, a drain and posts) | 81.4 | 33.8 | 48.8 | 0.218 | 0.128 |
+| PA-28, wheels at 3 m | 25.1 | | 19.2 | | 0.019 |
+| PA-28, wheels at 10 m | 19.2 | | 10.8 | | 0.011 |
+
+**What fell short in the first version, and was repaired:**
+
+1. The two maps left gaps. Within 5 m of the camera hardly anything was darkened, and at one distance between 80 and 130 m the shade fell to between 0 and 70 percent of what it should be, depending on the lens and the direction of the view: an aircraft lost its shade and got it back while the camera came nearer. Each map now begins
+   where it is needed and overlaps the next; in a check of six lenses (10 to 60 degrees) and all directions the shade is whole from the camera's feet to 350 m.
+2. Small amounts were cut off, which left a patch with an edge under a low aircraft: 5.6 percent within 0.3 m, where the real shape gives 2.2 (PA-28 at 3 m). Now 2.3.
+3. Painted lines were not darkened and shone under a belly (`js/live/markings.js`).
+4. Under a closed deck the shade went out when the sun had set and came back over the next ten minutes. It now stays. Under a clear or broken sky it comes in evenly while the sun goes from 0.3 to 2.3 degrees below the horizon; the light of the sun is gone before that.
+
+**What is left.** The maps know where a thing begins, not how tall it is: beside a truck the ground loses 0.1 to 0.15 too little, beside the skids of a helicopter 0.1 to 0.15, at the foot of a tyre up to 0.3 within the first ten centimetres. Things that lie on the ground (the tie-down rings) are not darkened
+themselves. Beyond 450 to 650 m from the camera, by the lens, nothing is. A new weather report changes the whole light in one step, this with it. The cost is about that of the sun's shadows: two maps are drawn in place of three.

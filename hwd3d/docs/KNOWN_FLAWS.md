@@ -17,7 +17,7 @@ Many rows of this list stand for several numbers. All paths are relative to `hwd
 States: **open** · **not checked** (somebody reported it or it was never tried; nobody has verified it) · **on purpose** (left as it is, with the reason) · **owner** (needs the owner) ·
 **now** (moved to the repairs that are running; the row keeps its number until it is closed). Numbers of rows do not change any more.
 
-295 entries for 616 numbers of the long list: 224 open, 48 not checked, 22 on purpose, 1 for the owner.
+299 entries for 620 numbers of the long list: 227 open, 49 not checked, 22 on purpose, 1 for the owner.
 
 ## Being repaired now, so not in the tables
 
@@ -91,6 +91,7 @@ States: **open** · **not checked** (somebody reported it or it was never tried;
 | A58 | In a turn on the ground an aircraft can pass up to 3 metres inside the corner that its reports give. | on purpose | The corner is rounded so that the wheels can follow it; the place shown there is inferred (docs/phase2_run.md 18.1 item 2, 18.5). Start: js/live/traffic.js cornerScan, cornerCut. | T-081 |
 | A59 | Some landed aircraft gain speed again while they roll out. | on purpose | Their reports say so: 131 / 1,160 / 0 / 631 / 609 / 0 / 131 frames of 0.1 s (landing_roll_rise_reported), none of it added by the engine. Start: look at one case in each hour. | T-116 |
 | A60 | A part of all labels is marked "provisional" for up to a minute and a half. | on purpose | 6 to 21 % of the time. Whether a low pass becomes a touch-and-go is known only from later reports, so the label says that it may change. Start: js/live/classifier.js. | T-117 |
+| A61 | Six silent aircraft in the seven test hours stand on the line of a taxi lane or taxiway to the end of the hour, because no parking place is near. | open | 3 in the weekend hour, 2 in the heli hour, 1 in the pat hour; the nearest place of any kind is 28 m or more away. Each stands where it was last heard. Start: js/live/traffic.js handBack(); a place would have to be invented. | T-198 |
 
 ## B. Aircraft: the models
 
@@ -208,6 +209,9 @@ States: **open** · **not checked** (somebody reported it or it was never tried;
 | C14 | The taxi light goes off, on and off within three pictures as the aircraft stops. | open | js/env/aircraft_lights.js aircraftLightStates(): on from 1 kt, without any delay; the speed wobbles around 1 kt at the stop. A delay of a second cures it. | V-022 |
 | C15 | At a low sun the ground seen from steeply above can have a pale patch. | not checked | js/shaders/common.js applyFog: the haze of a ray that points down takes the colour of the horizon in a direction that means nothing there. Not seen in out/phase4/pictures/final/overview_low.png. Hongqiao: hazeAzimuth in sha3d/js/shaders/common.js. | R-038 |
 | C16 | How strongly a near landing light glares and how dark a stowed wheel is were chosen by eye. | on purpose | js/shaders/sprites.js GLARE_I, GLARE_LOG, GLARE_PX; js/aircraft/detailed.js GEAR_STOWED_AO 0.75. No measured photograph was compared. | R-055 |
+| C17 | Small faults of the grey sky: a few blue holes in a closed deck seen from below and near the horizon; the light jumps in one step when a new weather report comes. | open | js/shaders/env.js; js/env/render_env.js. Found by the light and shade jobs, 2026-12-26. | R-127 |
+| C18 | On a grey day the ground beside fuel trucks and helicopter skids is darkened too little. | open | The shade knows where a thing begins, not how tall it is (docs/phase3_models.md 16.15): 0.1 to 0.15 too little light taken beside a truck. Start: a further map from above. | R-128 |
+| C19 | The strength of the landing lamps of light aircraft is a guess: a fifth of an airliner's lamp. | not checked | LOOK.landing.part in js/env/aircraft_lights.js; no data sheet of such a lamp was read. | R-129 |
 
 ## D. The airport
 

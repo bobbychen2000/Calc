@@ -1449,7 +1449,7 @@ export class Traffic {
   handBack(tr, t) {
     const c = tr.ctl, T = tr.dims; if (tr.hand || t < (tr.handT ?? tr.last.t + HAND_WAIT_S * 1000)) return;
     tr.handT = Infinity;
-    if (!T || T.cls === 'heli' || T.cls === 'jet' || tr.vehicle || tr.staleAir || tr.hidden || !tr.stalePose || (tr.park && (tr.park.inside || tr.park.spotId)) || !this.parking || !this.net.ok) return;
+    if (!T || T.cls === 'heli' || T.cls === 'jet' || tr.vehicle || tr.staleAir || tr.hidden || !tr.stalePose || (tr.park && tr.park.inside) || !this.parking || !this.net.ok) return;
     if (!c || !c.ground || Math.abs(c.v) > 0.05 || !(tr.disp.alpha > 0.99)) { tr.handT = t + 5000; return; }
     const f = hvR(c.psi), a = T.xMain - T.ant, x = c.x + f[0] * a, z = c.z + f[1] * a;   // (its antenna)
     let lane = false; for (const k of this.net.cand(x, z)) { const e = this.net.E[k]; if (/^taxi(lane|way)$/.test((this.net.ways[e.w] || {}).kind) && this.net.proj(e, x, z).d <= HAND_LANE_M) { lane = true; break; } } if (!lane) return;
@@ -1460,7 +1460,8 @@ export class Traffic {
   handPlan(tr, t) {
     const c = tr.ctl, T = tr.dims, r = Math.max((T.track || 2.4) / 2, HAND_R), L = [];
     for (const s of this.parking.near(c.x, c.z, HAND_M + 3)) {
-      if (s.kind !== 'tiedown' || s.hdg == null || s.ref !== 'tee_junction' || this.parking.occupancy().has(s.id) || (s.cap != null && T.span > s.cap + PARK_RULES.SPAN_TOL)) continue;
+      const own = this.parking.occupancy().get(s.id) === tr.key;   // (the place it counts as parked at while it stands on the lane beside it: matched within MATCH_R, not driven onto)
+      if (s.kind !== 'tiedown' || s.hdg == null || s.ref !== 'tee_junction' || (this.parking.occupancy().has(s.id) && !own) || (tr.park && tr.park.spotId && !own) || (s.cap != null && T.span > s.cap + PARK_RULES.SPAN_TOL)) continue;
       const p = this.parking.parkPose(s, T, { x: c.x, z: c.z, hdg: null }), hE = p.hdg * D2R, D = Math.hypot(c.x - p.x, c.z - p.z); if (D > HAND_M || D < 1) continue;
       // the smallest turn, the tail going back in it, after which a curve of one radius, driven backwards, ends at p in the direction hE: its direction is then as far off the chord as hE, on the other side
       for (const sg of [1, -1]) {
