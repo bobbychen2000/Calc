@@ -288,3 +288,18 @@ Built once from the final state, with the measured airport, the parked planes of
 - **Independent check** of the build before it: one reader took privacy, licences, words and the host's rules, one walked through the page with real clicks and taps. Two false statements were found: the About sheet contradicted itself on paint (W-047), and an aircraft that had just left a runway read "Holding short" (U-043). Both are
   repaired; a third reader confirmed them on the final build, with its own search for identities (none) and for the types that only flagged aircraft fly (none named).
 - **Not tested:** Safari's engine, which is not installed on this machine (the first version was tested in it), a real iPhone and a real graphics card (Q-011, Q-012).
+
+## 11. One page for everything (2026-12-26)
+
+The owner asked for the 3-D airport and both films together in one private page that can be pinned. It has an address of its own; the page of section 10 stays as it is.
+
+- **What it is:** a start page with three pictures (`tools/page/hub.html`). The airport opens in a frame, as the build of section 10 without any change (sums compared, only its `index.html` is called `airport.html`). Each film opens in a player. A bar leads back to the start; `#airport`, `#sf50-takeoff` and
+  `#pc12-landing` open them directly.
+- **The films are the originals, byte for byte.** The host takes 32 MiB a file, so `tools/page/split_film.py` cuts each film at key frames into seven films that play alone, without encoding anything again; the page puts them together. A film plays once all of it has arrived (166 and 173 MB).
+- **Two limits of the host:** 64 MiB a publish, and 256 MiB for all files of one version. The airport and both films are 353 MiB. So the seven pieces of the SF50 film are uploaded assets of the page, which are counted apart (1 GiB), and the page asks for them by their address. `out/bundle/assets.json`
+  holds file, id and sum of each; `bundle.mjs` compares the sums.
+- **Commands:** `node tools/page/bundle.mjs` (writes `out/bundle/site` and the publish plan `out/bundle/publish.json`), then `node tools/page/test_bundle.mjs desktop`, `phone` and `landscape`.
+- **Checked** [obs], Chromium 158: all checks at the three sizes (both films play at 2560 x 1440 and are the original files, jumping works, going back frees the film, the airport starts and answers, a missing piece is said in words). In the host's own viewer code: the airport runs, the PC-12 film plays, and all seven
+  uploaded pieces come back with the right sums; the SF50 film as a whole was not played there, because that tool holds 128 MiB of uploads at most.
+- **Not tested:** Safari and a real iPhone (Q-011). The films lie in the phone's memory while they play.
+- **Never commit** `out/bundle`: the films and their stills show recorded flights.

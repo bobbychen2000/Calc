@@ -9,15 +9,15 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 const HWD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml', woff2: 'font/woff2' };
-export const policy = (connect = "'self'") => `default-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src ${connect}; worker-src 'self' blob:; base-uri 'none'; form-action 'none'`;
+const TYPE = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml', woff2: 'font/woff2', mp4: 'video/mp4' };
+export const policy = (connect = "'self'") => `default-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src ${connect}; worker-src 'self' blob:; frame-src 'self'; base-uri 'none'; form-action 'none'`;
 const packed = new Map();   // text files go out gzipped, as from any web host
 export function serve({ dir = path.join(HWD, 'out/page'), port = 0, host = '127.0.0.1', connect = "'self'", fail = null } = {}) {
   const log = [], srv = http.createServer((q, r) => {
     const u = new URL(q.url, 'http://x'), rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
     if (rel === 'frame') { r.writeHead(200, { 'Content-Type': TYPE.html }); return r.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%;display:block}</style><iframe sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms" src="/"></iframe>'); }
-    const f = path.resolve(dir, rel), ext = path.extname(f).slice(1); let code = 200, b = null;
-    if (!f.startsWith(path.resolve(dir) + path.sep) || !TYPE[ext] || !fs.existsSync(f)) code = 404; else if (fail && fail.test(rel)) code = 500; else { b = fs.readFileSync(f); if (rel === 'index.html' && !b.toString('utf8', 0, 15).startsWith('<!DOCTYPE html>')) { code = 500; b = null; } }
+    const blob = /^_blob\/([0-9a-f]{32})$/.exec(rel), root = path.resolve(dir, blob ? '../assets' : '.'), f = path.resolve(root, blob ? blob[1] + '.mp4' : rel), ext = path.extname(f).slice(1); let code = 200, b = null;   // (_blob: an uploaded asset)
+    if (!f.startsWith(root + path.sep) || !TYPE[ext] || !fs.existsSync(f)) code = 404; else if (fail && fail.test(rel)) code = 500; else { b = fs.readFileSync(f); if (rel === 'index.html' && !b.toString('utf8', 0, 15).startsWith('<!DOCTYPE html>')) { code = 500; b = null; } }
     const gz = b && rel !== 'index.html' && /^(js|css|json)$/.test(ext) && /gzip/.test(q.headers['accept-encoding'] || ''), raw = b ? b.length : 0; if (gz) { const k = f + fs.statSync(f).mtimeMs; if (!packed.has(k)) packed.set(k, zlib.gzipSync(b, { level: 6 })); b = packed.get(k); }
     log.push({ rel, code, bytes: raw, sent: b ? b.length : 0 });
     if (code !== 200) { r.writeHead(code); return r.end(); }

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hayward Live 3D: airport and films</title>
+<meta name="claude:search" content="Start page of Hayward Live 3D. It opens the 3-D view of Hayward Executive Airport (KHWD), California, which replays one recorded hour of real air traffic, and two films made with it: a Cirrus SF50 take-off and a Pilatus PC-12 landing on runway 28L. Three large pictures to tap, a back button in each. A flight simulator scene, flight tracker and video player in one.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0e13">
+<style>
+:root{color-scheme:dark;--bg:#0a0e13;--ink:#f3f1ea;--dim:#b9c0c9;--sun:#ffb24a;--l:max(20px,env(safe-area-inset-left));--r:max(20px,env(safe-area-inset-right));--gap:6px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+[hidden]{display:none!important}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
+#home{display:grid;gap:var(--gap);min-height:100vh;min-height:100dvh;grid-template:minmax(300px,56fr) minmax(210px,44fr)/1fr 1fr;padding-bottom:env(safe-area-inset-bottom)}
+#home a{position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:22px var(--r) 20px var(--l);background:#131a22 center/cover no-repeat}
+#home a::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(6,9,13,.86),rgba(6,9,13,.34) 38%,rgba(6,9,13,0) 66%);transition:opacity .2s}
+#home a>div{position:relative;width:100%;display:flex;gap:14px 24px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.sky{grid-column:1/-1;background-image:url(start/airport.jpg)!important;background-position:50% 62%!important}
+.jet{background-image:url(start/sf50-takeoff.jpg)!important}
+.turbo{background-image:url(start/pc12-landing.jpg)!important}
+h1{margin:0;font-size:clamp(34px,5vw,60px);line-height:1.03;font-weight:750;letter-spacing:-.02em}
+h2{margin:0;font-size:clamp(21px,2.1vw,29px);line-height:1.12;font-weight:700;letter-spacing:-.01em}
+p{margin:6px 0 0;color:var(--dim)}
+.go{flex:none;min-height:48px;display:inline-flex;align-items:center;gap:10px;padding:0 22px;border-radius:6px;background:var(--sun);color:#14100a;font-weight:700}
+.play{flex:none;width:54px;height:54px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.play svg{width:22px;height:22px;margin-left:4px;fill:#0a0e13}
+@media (hover:hover){#home a:hover::before{opacity:.72}#home a:hover .play{background:var(--sun)}}
+@media (max-width:700px){#home{grid-template:minmax(320px,46fr) minmax(200px,27fr) minmax(200px,27fr)/1fr}#home a>div{flex-wrap:nowrap}.sky>div{flex-direction:column;align-items:flex-start}}
+#view{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+#bar{flex:none;display:flex;align-items:center;gap:4px;min-height:44px;margin-top:env(safe-area-inset-top);padding:0 var(--r) 0 max(6px,env(safe-area-inset-left))}
+#bar a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;font-weight:650;color:var(--sun)}
+#bar svg{width:11px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#bar span{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage{flex:1;min-height:0;position:relative}
+#stage iframe,#stage video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
+#stage video{object-fit:contain;padding-bottom:env(safe-area-inset-bottom)}
+#wait{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:rgba(6,9,13,.84)}
+#wait b{font-size:21px}#wait p{margin:0;max-width:34ch}
+#wait progress{width:min(320px,70vw);height:8px;appearance:none;border:0;border-radius:4px;overflow:hidden;background:#2a333e}
+progress::-webkit-progress-bar{background:#2a333e}progress::-webkit-progress-value{background:var(--sun)}progress::-moz-progress-bar{background:var(--sun)}
+button{min-height:48px;padding:0 22px;border:0;border-radius:6px;background:var(--sun);color:#14100a;font:700 17px system-ui,-apple-system,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<main id="home">
+<a class="sky" id="go-airport" href="#airport"><div><div><h1>Hayward Live 3D</h1><p>One recorded hour of real traffic, replayed over the airport.</p></div><span class="go">Open the 3D airport</span></div></a>
+<a class="jet" id="go-takeoff" href="#sf50-takeoff"><div><div><h2>SF50 take-off</h2><p>Runway 28L, %SF50%</p></div><span class="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 1l17 9-17 9z"/></svg></span></div></a>
+<a class="turbo" id="go-landing" href="#pc12-landing"><div><div><h2>PC-12 landing</h2><p>Runway 28L, %PC12%</p></div><span class="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 1l17 9-17 9z"/></svg></span></div></a>
+</main>
+<section id="view" hidden>
+<nav id="bar"><a href="#" id="back"><svg viewBox="0 0 11 18" aria-hidden="true"><path d="M9 2L2 9l7 7"/></svg>Start</a><span id="what"></span></nav>
+<div id="stage"></div>
+</section>
+<script type="module">
+// Three things in one page: the 3-D airport (airport.html, a page of its own in a frame) and two films. #airport, #sf50-takeoff and #pc12-landing open them directly.
+// The host takes 32 MiB a file, so each film lies there as seven films that play alone (p.at: a piece kept as an uploaded asset, since one version of the page holds 256 MiB at most). Its head and the picture data of the seven, one after the other, are the original file, byte for byte.
+const FILMS = %FILMS%;
+const NAME = { airport: '3D airport', 'sf50-takeoff': 'SF50 take-off', 'pc12-landing': 'PC-12 landing' };
+const $ = (id) => document.getElementById(id), home = $('home'), view = $('view'), stage = $('stage'), MB = (n) => Math.round(n / 1e6);
+let run = 0, url = null, stop = null;
+const clear = () => { run++; if (stop) stop.abort(); stop = null; const v = stage.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } stage.replaceChildren(); if (url) URL.revokeObjectURL(url); url = null; };   // (a film or the 3-D view that is left gives its memory back)
+
+async function part(id, p, signal, got) {   // one piece, three tries; got(bytes) while it arrives
+  for (let k = 0; ; k++) { let n = 0;
+    try { const r = await fetch(p.at || `films/${id}/${p.f}`, { signal }); if (!r.ok) throw new Error('HTTP ' + r.status); const bits = [];
+      if (r.body && r.body.getReader) { const q = r.body.getReader(); for (;;) { const { done, value } = await q.read(); if (done) break; bits.push(value); n += value.length; got(value.length); } } else { const b = await r.arrayBuffer(); bits.push(b); n = b.byteLength; got(n); }
+      if (n !== p.bytes) throw new Error(`${n} of ${p.bytes} bytes`); return new Blob(bits).slice(p.a, p.b);
+    } catch (e) { got(-n); if (signal.aborted || k >= 2) throw e; await new Promise(q => setTimeout(q, 800 * (k + 1))); } }
+}
+async function film(id) {
+  const F = FILMS[id], me = run, signal = (stop = new AbortController()).signal, total = F.parts.reduce((s, p) => s + p.bytes, 0), v = document.createElement('video'); let have = 0;
+  v.controls = v.playsInline = v.muted = true; v.preload = 'auto'; v.poster = `start/${id}.jpg`;
+  const wait = document.createElement('div'); wait.id = 'wait'; wait.innerHTML = '<b>Loading the film</b><progress max="1" value="0"></progress><p role="status"></p>'; const bar = wait.querySelector('progress'), line = wait.querySelector('p');
+  const show = () => { bar.value = have / total; line.textContent = `${MB(have)} of ${MB(total)} MB. It plays in full quality once all of it is here.`; }; show(); stage.append(v, wait);
+  try { const P = new Array(F.parts.length); let next = 0; const lane = async () => { while (next < P.length) { const i = next++; P[i] = await part(id, F.parts[i], signal, (n) => { have += n; if (me === run) show(); }); } }; await Promise.all([lane(), lane()]);
+    if (me !== run) return; const file = new Blob([Uint8Array.from(atob(F.head), c => c.charCodeAt(0)), ...P], { type: 'video/mp4' }); if (file.size !== F.bytes) throw new Error('the pieces do not fit together');
+    v.onerror = () => { if (me === run) fail(id, 'This browser cannot play the film.'); }; v.src = url = URL.createObjectURL(file); wait.remove(); v.play().catch(() => {});   // (no sound in the films; muted, so that it may start by itself)
+  } catch (e) { if (me === run) fail(id, 'A part of the film did not arrive.'); }
+}
+function fail(id, why) { clear(); const w = document.createElement('div'); w.id = 'wait'; w.innerHTML = '<b></b><button>Try again</button>'; w.firstChild.textContent = why; w.lastChild.onclick = () => open(id); stage.append(w); }
+function airport() {
+  const f = document.createElement('iframe'); f.title = 'Hayward Live 3D'; f.allow = 'fullscreen'; f.src = 'airport.html';
+  f.onload = () => { try { f.contentDocument.documentElement.style.setProperty('--safe-t', '0px'); f.contentWindow.focus(); } catch (e) { /* another origin: it keeps its own margin */ } };   // (the bar above it already keeps clear of the notch)
+  stage.append(f);
+}
+function open(id) { clear(); $('what').textContent = NAME[id]; if (id === 'airport') airport(); else film(id); }
+function route() { const id = location.hash.slice(1), on = Object.hasOwn(NAME, id); home.hidden = on; view.hidden = !on; document.body.style.overflow = on ? 'hidden' : ''; if (on) open(id); else clear(); }
+addEventListener('hashchange', route); route();
+</script>
+</body>
+</html>

@@ -20,7 +20,7 @@ How to use it:
 |---|---|---|---|---|
 | Decisions (Q) | 49 | 3 | 11 | 63 |
 | Traffic (T) | 0 | 124 | 76 | 200 |
-| Web page (W) | 0 | 15 | 35 | 50 |
+| Web page (W) | 0 | 15 | 36 | 51 |
 | Aircraft (A) | 9 | 371 | 216 | 596 |
 | Picture and light (R) | 0 | 77 | 54 | 131 |
 | Airport (F) | 0 | 28 | 102 | 130 |
@@ -30,7 +30,7 @@ How to use it:
 | Shared parts (S) | 0 | 64 | 72 | 136 |
 | Films (V) | 0 | 32 | 42 | 74 |
 | Process and documents (X) | 2 | 33 | 50 | 85 |
-| All | 62 | 792 | 708 | 1562 |
+| All | 62 | 792 | 709 | 1563 |
 <!-- counts:end -->
 
 ## Where everything stands (2026-12-26, 19:30 UTC)
@@ -1626,6 +1626,7 @@ These items are finished. They stay here so that anybody can see that they were 
 | X-008 | **Major.** Go through the whole list again before phase 6 is called finished. A gate at the end of the work. | main session transcript, line 13763; owner message of 2026-12-23 | Gone through on 2026-12-26 after both films. Every row is done, left for later with its place in docs/KNOWN_FLAWS.md, or waits for your word (section Q, X-003, X-005, U-001, D-014). All tests of the project ran once more on the final state: everything passes but the strict traffic harness (T-002) and 11 known faults of the shared parts (KNOWN_FLAWS G7). |
 | X-002 | **Major.** Go through the list at least once an hour. A scheduled task runs at 18 minutes past every hour; the first one is due at 04:18 UTC. If the list is not there by then, the check has nothing to go through. | main session transcript, line 13763, 13813, 13850 | Done every hour while work ran, until 2026-12-26; switched off with the end of the work (X-033). |
 | X-033 | Delete the hourly task when everything is finished. Part of the task's own text. | main session transcript, line 13813 | Switched off on 2026-12-26, when everything planned was finished. It can be switched on again. |
+| W-051 | One private page with the 3-D airport and both films, so that everything opens from one place and can be pinned. | message of the owner, passed on 2026-12-26 | Out since 2026-12-26, private, at an address of its own; the earlier page stays as it is. Both films are the original files, byte for byte. Not opened on a real iPhone yet (Q-011). docs/phase6_page.md 11. |
 
 ### Done: traffic
 

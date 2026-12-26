@@ -130,6 +130,7 @@ RELAY=spawn WAIT=80000 node livetest.mjs jobs/relaycheck.mjs   # end-to-end agai
 
 # the shareable page (docs/phase6_page.md)
 node tools/page/build_page.mjs                 # -> out/page/ + out/page_work/publish.json; exit code 1 on any failed check
+node tools/page/bundle.mjs                     # airport + both films behind one start page -> out/bundle/ (docs/phase6_page.md 11); then tools/page/test_bundle.mjs desktop|phone|landscape
 node tools/page/serve_page.mjs --port=8790     # behaves like the host; --lan for a phone on the same Wi-Fi
 
 # one aircraft type of the library: build, pack, test, then into the app
