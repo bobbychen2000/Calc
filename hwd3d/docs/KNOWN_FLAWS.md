@@ -17,7 +17,7 @@ Many rows of this list stand for several numbers. All paths are relative to `hwd
 States: **open** · **not checked** (somebody reported it or it was never tried; nobody has verified it) · **on purpose** (left as it is, with the reason) · **owner** (needs the owner) ·
 **done** (repaired since; the row keeps its number). Numbers of rows do not change any more.
 
-318 entries for 639 numbers of the long list: 243 open, 51 not checked, 23 on purpose, 1 for the owner.
+323 entries for 644 numbers of the long list: 248 open, 51 not checked, 23 on purpose, 1 for the owner.
 
 ## Repaired on 25 and 26 December 2026, so not in the tables
 
@@ -248,6 +248,9 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 | D22 | Walking along a hangar row, the ribs of the hangar doors still shimmer a little at 10 to 20 m. | not checked | js/shaders/objects.js boxRib() averages over two pixels since 2026-12-26: a third to a half less by calculation, nobody has walked along row F again. Do that first. The grass border beside the taxiways is calm. | F-116 |
 | D23 | The road outside the fence at the 28L end is soft when seen from below 15 m. | open | The photograph there has 0.6 m a pixel, no sharper open one exists. | F-030 |
 | D24 | Five openly licensed photographs of the airport on Wikimedia Commons could not be opened and were never looked at. | not checked | Pages 63575004 (the south company building from the air), 108429074, 1180460, 1180461 and 26057044; Commons refused the automated download. Look at them by hand, then compare doors and colours. | F-029 |
+| D25 | The thin wind mast of the weather station blinks from a distance: there for a few pictures, then gone. | open | Thinner than a pixel. js/world/field_gear.js: draw it wider and paler with distance, as F3 and D8 need it too. | F-127 |
+| D26 | The shadow of a distance-remaining sign is a hollow ring: the frame throws one, the panel does not. | open | js/world/signs.js: the faces have castShadow false, and the back panel does not seem to reach the shadow map; cause not traced. | F-128 |
+| D27 | A pale bluish smear lies on the shaded grass under the trees in front of a hall of the north-east ramp, like a wet spot. | open | Most likely a bright mark in the aerial photograph; tone it down in tools/world/ground_pictures.py, like D15 and D20. | F-129 |
 
 ## E. App and web page
 
@@ -300,6 +303,8 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 | F11 | The jet of the take-off film climbs very shallow and fast at first, with its nose rather high, and then suddenly steeper. | on purpose | Its reports ask for it: about 700 ft/min while it gains 25 kt, then over 1,000 ft/min more after the hand-over (rule handover_vs_episodes 1 in od3s; docs/phase2_run.md 10.5, 16.5, 16.9). Start: js/live/traffic.js, climb after a forced take-off. | T-080, T-105, T-123 |
 | F12 | The turboprop of the landing film stops rather hard at the hold line after the landing. | on purpose | 12 to 0.5 kt in 3 s, about 1.9 m/s2, the same on the present engine; the film shows it eight times faster. Start: js/live/traffic.js taxiGentle, with the new render only. | T-102 |
 | F13 | In the landing film a dark distance sign close to the moving camera breaks up into fine dots instead of an even blur. | open | On the landing roll, seen enlarged in one still. The motion blur takes ten samples (js/shaders/post.js MBLUR_FS, N): more of them would smooth it. | V-069 |
+| F14 | In the landing film a large dark distance sign, seen from its blank side, stands at the lower right for the first three pictures of the landing roll and is gone. | open | Start the shot three pictures later or move the camera car (tools/video/jobs/P.template.json, c-roll-dolly). Not worth a render of its own. | V-070 |
+| F15 | The dark shade behind the title ends in a very faint upright edge in the blue sky. | open | A step of one in 255, seen clearly only with raised contrast. js/video/overlay.js, .vv-scrim-top: a softer end or a little noise. | V-071 |
 
 ## G. Tests: never run, skipped or incomplete
 
