@@ -15,17 +15,17 @@ How to use it: take a row, look at it first in a picture, then repair. Set the s
 Many rows of this list stand for several numbers. All paths are relative to `hwd3d/`.
 
 States: **open** · **not checked** (somebody reported it or it was never tried; nobody has verified it) · **on purpose** (left as it is, with the reason) · **owner** (needs the owner) ·
-**now** (moved to the repairs that are running; the row keeps its number until it is closed). Numbers of rows do not change any more.
+**done** (repaired since; the row keeps its number). Numbers of rows do not change any more.
 
 309 entries for 630 numbers of the long list: 236 open, 49 not checked, 23 on purpose, 1 for the owner.
 
-## Being repaired now, so not in the tables
+## Repaired on 25 and 26 December 2026, so not in the tables
 
-- **Airport:** the hall beside the terminal that seems to float (F-098: an old shadow in the aerial photograph) and two doors that really do; taxiway edge lines that run over grass and yellow lines over the white paint of the runways; the smeared ground under long final and behind every arrival; the dish in the tower view; hangars that the free camera can enter; a flag pole with a false height; aircraft that stand across taxi lanes on the ramps (T-196).
-- **Light:** the overview shows only cloud on a cloudy day; sharp dark shadows under a closed cloud deck; grainy high clouds; rings on the ribbed hangar walls at a low sun; shadows too dark and too blue; hard white discs for lamps; no glow round the sun.
-- **Aircraft:** stand-ins of propeller aircraft have no propeller, stand-ins of helicopters a plank for a rotor; the PC-12 and the SF50 appear late; strobes stay off while an aircraft crosses a runway.
-- **App and page:** the picture on a phone became too coarse; four false sentences in the About sheet; a green "Live" without any data source; a name shown before both sources have answered; the first picture and "28L Final" are badly framed.
-- **Films:** background aircraft would change their paint between two parts of a film; the end cards do not name the sources of the new airport; a render that runs out of memory can keep bad pictures.
+- **Airport:** the hall that seemed to float, walls and doors above the ground, lines on grass and over white paint, the smeared ground and a row of false trees under the finals, the dish in the tower view, the camera inside hangars, aircraft on taxi lanes, empty ramps (parked planes from the aerial photograph).
+- **Light:** clouds over the overview, sharp shadows and floating aircraft on grey days, grainy high clouds, rings on hangar walls, white discs for lamps, the sun without a glow.
+- **Aircraft:** propellers and rotors of the plain stand-ins, their back-to-front windows and wings, the late PC-12 and SF50, strobes on a runway.
+- **App and page:** the coarse picture on phones, false sentences in About, "Live" without a source, names before both sources have answered, two badly framed views.
+- **Films (tools):** fixed paint, whole credits, a guarded render in pieces.
 
 ## A. Traffic: how the aircraft move and what their labels say
 
@@ -308,7 +308,7 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 | G11 | The check that every outside surface of the SF50 is in its packed file is skipped, because the plain model is not there. | open | tools/models/test_models.mjs needs out/sf50_src; build the plain model once. In the last recheck of the model, on a rebuild of its own, the check ran; the file is the same since. | X-021 |
 | G12 | The test of the phone layout looks at the card while it may still be moving. | open | jobs/phone_ui.mjs waits 0.8 s after a selection; in software the card moved from 1.8 to 4.8 s. | X-035 |
 | G13 | The tests of the shared parts have to be started by hand beside those of the aircraft library. | open | tools/models/fleet/parts/test_parts.py (2 min) and test_parts_kin.mjs (10 s); both stand in the table of gates in CLAUDE.md. | X-049 |
-| G14 | The strict traffic test still fails in every test hour: 14 / 12 / 6 / 12 / 20 / 3 / 8 of its 127 rules are broken at least once (heli / pat / night / weekday / weekend / od3s / od3p). | open | docs/phase2_run.md 21.3; an independent run on frozen copies gave the same numbers on 2026-12-25. What each broken rule means stands in the rows below, most count single seconds in an hour. Start: tools/traffic/replay_engine.mjs <window> --strict. | T-002 |
+| G14 | The strict traffic test still fails in every test hour: 14 / 12 / 6 / 13 / 20 / 3 / 8 of its 127 rules are broken at least once (heli / pat / night / weekday / weekend / od3s / od3p). | open | docs/phase2_run.md 21.3 and 21.7; an independent run on frozen copies gave the same numbers on 2026-12-25. What each broken rule means stands in the rows below, most count single seconds in an hour. Start: tools/traffic/replay_engine.mjs <window> --strict. | T-002 |
 | G15 | The counts of landings, take-offs and touch-and-goes are no longer compared with a second, independent count. | open | The reference files out/traffic/ref_*.json are lost, the test prints "offline 0"; the older differences (one landing, two take-offs) were traced, not changed. Start: rebuild them with tools/traffic/ref_window.py from the committed recordings. | T-032, T-052, T-113 |
 | G16 | Three older test programs were not run on the newer engines: the counter inside the app, its jump alarm, and the first reviewer's own measurements. | open | docs/phase2/phase2_run_job.mjs last ran in round 3 (docs/phase2_run.md 7.5, 7.8, 9.4). The test outside the app and two later independent readers cover the same things. Start: run the job once more with one planted jump. | T-050, T-096, T-097 |
 | G17 | Some figures of the drawn motion have no limit in the test: the largest sideways and turning values, and how fast the nose wheel turns. | open | tools/traffic/replay_engine.mjs prints them under motion.exceed_frames. Start: split them by class, then add rules; proposed for the nose wheel: 25 degrees per second. | T-055, T-126 |
@@ -442,4 +442,4 @@ From two independent reviews of the new airport (2026-12-25): one against the so
 | J49 | Please confirm: only own or openly licensed models are used. | In force; all detailed models are own work (js/aircraft/models/SOURCES.json). | Q-056 |
 | J50 | Please confirm: the page has no live mode, because its host allows no connection to another server. | As built: one recorded hour in quarters or one frozen instant, no live mode, no sound (docs/phase6_page.md section 3). | Q-061 |
 | J51 | May a common library of aircraft for all three projects be built? | Only the plan exists; our side answered its six questions on 2026-12-24. Nothing is built until you say so. | S-135 |
-| J52 | Do you accept the traffic app (phase 2)? No text records an acceptance or what it would need. | It runs on recorded and live data. The strict test still fails in every window: 14, 12, 6, 12, 20, 3 and 8 of 127 rules (CLAUDE.md, "Status"). | X-005 |
+| J52 | Do you accept the traffic app (phase 2)? No text records an acceptance or what it would need. | It runs on recorded and live data. The strict test still fails in every window: 14, 12, 6, 13, 20, 3 and 8 of 127 rules (CLAUDE.md, "Status"). | X-005 |

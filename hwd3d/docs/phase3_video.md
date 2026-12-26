@@ -343,7 +343,7 @@ segment's factor.
 
 | Shot | Frames | Video | Speed | What |
 |---|---|---|---|---|
-| (a) `a-establish` | 0–180 | 0:00–0:06 | 1× | wide shot of the FBO ramp: 72 m south-east of the parked SF50, 12 m up, slow drift; hero on the right third |
+| (a) `a-establish` | 0–180 | 0:00–0:06 | 1× | wide shot of the FBO ramp: 50 m south-south-west of the parked SF50 (205°), 8 m up, slow drift; hero on the right third (section 26.2; before 72 m south-east, 12 m up) |
 | (b) `b-taxi-chase` | 181–958 | 0:06–0:32 | 1× → 8× | chase 40 m behind, 16 m up, aim 14 m ahead along the smoothed heading; heading spring 3.0 s (video) |
 | `hold-wide` | 959–1098 | 0:32–0:36.6 | 24× | (cut: 10 s of data skipped) wide static view of the hold / run-up stop, 85 m south-south-east, 14 m up |
 | `lineup-chase` | 1099–1514 | 0:36.6–0:50.5 | 4× → 1× | (cut: 34 s skipped) chase 34 m behind, 9 m up: to the runway end, line-up |
@@ -1273,6 +1273,8 @@ Every command can be given again after a stop and goes on where it was. Nothing 
 - **A calm camera car.** The car beside the runway took the height of the ground under it. The measured ground has bumps there, so in case P the picture jumped by 7 cm of camera height from one frame to the next, and the plan failed its gate (1.55 px/frame², limit 1.5). The height is
   now evened out over 90 m of its line (`js/video/camera.js` `rideHeight`): 0.31 px/frame² in case P, 0.21 in case S (0.52 before).
 - **Colours.** The films are encoded by the BT.709 matrix and say so. Before, ffmpeg took BT.601 without a word, while players read a picture of this height as BT.709.
+- **The opening of case S.** With the parked aircraft of the photograph (OD20) a parked Phenom 300 stands 18 m from the SF50 at 123°, close to the line from the old camera (135°, 72 m): it hid part of the SF50 and looked like the subject. The camera stands at
+  205°, 50 m away and 8 m up now. No parked aircraft lies between; the wing and one engine of the Phenom show at the right edge of the first picture and leave it as the SF50 taxis off. From 72 m the Phenom would stay in the picture beside the SF50, whole and as large.
 - **End cards** (V-016, V-018). They name the sources of the measured airport (`CREDITS` of `js/world/about_airport.js`), say that the time at which gear and flaps move and the way the gear folds are assumed, and what the other aircraft are.
 
 ### 26.3 The trial (2026-12-25 and 26)

@@ -77,12 +77,18 @@ function hullPt(T, H, u, th, off = 0) {
 }
 function hullPatch(g, T, H, u0, u1, t0, t1, nu, nt, off, col, ext) {
   const b = g.nv; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nt; j++) { const q = hullPt(T, H, lerp(u0, u1, i / nu), lerp(t0, t1, j / nt), off); g.vert(q.p, q.n, col, ext, [i / nu, j / nt]); }
-  for (let i = 0; i < nu; i++) for (let j = 0; j < nt; j++) { const k = b + i * (nt + 1) + j; g.idx.push(k, k + nt + 1, k + 1, k + 1, k + nt + 1, k + nt + 2); }
+  // the port side runs through its angles the other way round: its triangles are turned too, or the shader takes the panes for the inside of a skin and lights them as mirrors
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nt; j++) { const k = b + i * (nt + 1) + j, r = k + nt + 1, [m, n] = t1 > t0 ? [r, k + 1] : [k + 1, r]; g.idx.push(k, m, n, n, m, r + 1); }
+}
+// every triangle of g from index `from` on turned so that it faces the way the normals of its corners point: the shader takes a triangle seen from behind for the inside of a skin and turns its normal
+function faceOut(g, from) {
+  const P = g.pos, N = g.nrm, I = g.idx; for (let k = from; k < I.length; k += 3) { const a = I[k] * 3, b = I[k + 1] * 3, c = I[k + 2] * 3, u = [0, 1, 2].map(i => P[b + i] - P[a + i]), v = [0, 1, 2].map(i => P[c + i] - P[a + i]);
+    const f = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], d = [0, 1, 2].reduce((q, i) => q + f[i] * (N[a + i] + N[b + i] + N[c + i]), 0); if (d < 0) { const t = I[k + 1]; I[k + 1] = I[k + 2]; I[k + 2] = t; } }
 }
 // a lifting surface between two sections { le, y, z, c, t }: chord c aft of le, thickness ratio t, a rounded-nose symmetric section; vert = a fin (thickness along z)
 const SEC = [[1, 0.0], [0.75, 0.55], [0.45, 0.94], [0.25, 1], [0.1, 0.78], [0.025, 0.42], [0, 0]];
 function foil(g, secs, col, ext, vert = false) {
-  const ring = [...SEC.map(([x, y]) => [x, y]), ...SEC.slice(1, -1).reverse().map(([x, y]) => [x, -y])], m = ring.length;
+  const from = g.idx.length, ring = [...SEC.map(([x, y]) => [x, y]), ...SEC.slice(1, -1).reverse().map(([x, y]) => [x, -y])], m = ring.length;
   for (let k = 0; k + 1 < secs.length; k++) { const A = secs[k], Z = secs[k + 1], b = g.nv;
     for (const S of [A, Z]) for (let i = 0; i < m; i++) { const [x, y] = ring[i], h = y * S.c * S.t / 2, pr = ring[(i + m - 1) % m], nx = ring[(i + 1) % m]; let n = [-(nx[1] - pr[1]) * S.t / 2, -(nx[0] - pr[0])];
       const sgn = y === 0 ? 0 : Math.sign(y); if (i === 0) n = [-1, 0]; else if (y === 0) n = [1, 0]; else if (n[1] * sgn < 0) n = [-n[0], -n[1]]; const l = Math.hypot(n[0], n[1]) || 1; n = [n[0] / l, n[1] / l];
@@ -91,6 +97,7 @@ function foil(g, secs, col, ext, vert = false) {
   const S = secs[secs.length - 1], b = g.nv, dz = vert ? [0, 1, 0] : [0, 0, Math.sign(S.z) || 1];   // the tip cap
   for (let i = 0; i < m; i++) { const [x, y] = ring[i], h = y * S.c * S.t / 2; g.vert([S.le - x * S.c, S.y + (vert ? 0 : h), S.z + (vert ? h : 0)], dz, col, ext, [x, 0]); }
   for (let i = 1; i + 1 < m; i++) g.idx.push(b, b + i, b + i + 1);
+  faceOut(g, from);   // (the port side and the tip cap run the other way round)
 }
 // a round leg / strut from a to b
 function leg(g, a, b, r, col, ext, seg = 8) {

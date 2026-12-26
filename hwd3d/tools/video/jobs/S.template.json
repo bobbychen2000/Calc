@@ -19,7 +19,7 @@
  ],
  "end": { "seconds": 10 },
  "shots": [
-  { "name": "a-establish", "kind": "establish", "from": -456, "az": 135, "dist": 72, "h": 12, "drift": [0, 0.5], "fov": 38, "frame": [0.33, -0.25] },
+  { "name": "a-establish", "kind": "establish", "from": -456, "az": 205, "dist": 50, "h": 8, "drift": [0, 0.5], "fov": 38, "frame": [0.33, -0.25] },
   { "name": "b-taxi-chase", "kind": "chase", "from": -446, "back": 40, "up": 16, "lead": 14, "hdgSmooth": 3, "fov": 40, "frame": [0, -0.22] },
   { "name": "hold-wide", "kind": "establish", "from": -232, "az": 157.5, "dist": 85, "h": 14, "fov": 38, "frame": [-0.33, -0.25] },
   { "name": "lineup-chase", "kind": "chase", "from": -86, "back": 34, "up": 9, "lead": 20, "hdgSmooth": 3, "fov": 40, "frame": [0, -0.18] },

@@ -3673,3 +3673,10 @@ Another reader measured the switched state on frozen copies, with recordings and
 | The number of gates is wrong in several places, and table 21.3 was not the state that was switched on | right; the table above is the final state |
 | Two explanations in 21.3 do not cover every case | right; both cases are named now. The jet's turn is not made by `nextMove()`, but by the start of the planned way |
 | At 60 s of lookahead three gates leave 0 | right; measured again and named in 21.5. The hand-over is a climb rate 5 per cent above the same one on the old site |
+
+### 21.7 The final airport (2026-12-26)
+
+All seven windows once more on the airport as repaired after its reviews (pavement, buildings, signs), with the push-back of 21.1 for an aircraft that already counts as parked beside its place. Failed gates of 127, heli / pat / night / weekday / weekend / od3s / od3p:
+14 / 12 / 6 / 13 / 20 / 3 / 8, 76 in all. Six windows fail the same gates as in 21.3. In the weekday window `doubleback_episodes` counts one: a light single leaves a run-up pad, turns left by 114 degrees onto the runway and so comes to lie 16 m behind its farthest
+point (limit 15; it was 12.9 m before a notch in the pavement there was closed). It does not drive back. The rule stays as it is and the count is accepted. Eight aircraft are pushed back from a lane, without a fault; six silent ones stay on the line of a lane or taxiway, 28 m or
+more from any place.

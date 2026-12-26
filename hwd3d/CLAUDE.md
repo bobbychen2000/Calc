@@ -215,7 +215,7 @@ What is left of phases 4 to 6 is in `docs/PLAN.md` section 7. Every single item 
 5. Round 8 (18): labels are checked against the drawn body, no side slip, wheels from the drawn model, nearly the same picture at 10 and at 30 frames a second. Its independent recheck is section 18.6; round 9 starts with that table.
 
 Rounds 9 and 10 (20, 21): parked aircraft no longer fade, no swing to the other runway on final, labels that follow the drawn flight, landings that change their speed evenly, aircraft whose signal ends on a taxi lane are pushed back onto a free tie-down, and the engine on the measured
-airport. At 120 s of lookahead 14 / 12 / 6 / 12 / 20 / 3 / 8 of the 127 gates fail (heli / pat / night / weekday / weekend / od3s / od3p). Two take-offs that no plan fits stay hidden (20.1, a question for the owner). Never tried: live mode with real daytime traffic, east flow.
+airport. At 120 s of lookahead 14 / 12 / 6 / 13 / 20 / 3 / 8 of the 127 gates fail (heli / pat / night / weekday / weekend / od3s / od3p). Two take-offs that no plan fits stay hidden (20.1, a question for the owner). Never tried: live mode with real daytime traffic, east flow.
 
 **Aircraft library** (`tools/models/fleet/`; OD5). `lib/` holds the parts, `types/<type>/` the numbers with their evidence (`FACTS.md`, `facts.json`), `pack/` turns a build into the
 file of the app (four levels, shadow level, baked light, lamp tables), `parts/` exports single parts. Nine types of the first wave: c172, c182, c152, sr22, p28a, e55p, glf4, r44,
