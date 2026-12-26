@@ -48,8 +48,13 @@ float cover(float x, float a, float b, float w){ return clamp((x - a) / w + 0.5,
 float band(float x, float a, float b, float w){ x = fract(x); return cover(x, a, b, w) + cover(x - 1.0, a, b, w) + cover(x + 1.0, a, b, w); }
 // a line of half width h (in periods) at every whole number
 float ruleAt(float x, float h, float w){ return min(1.0, band(x + 0.5, 0.5 - h, 0.5 + h, max(w, 1e-4))); }
-// box ribs of a metal sheet: x = slope of the flanks along u (-1..1), y = share of the pixel on a rib
-vec2 boxRib(float x, float w){ w = max(w, 0.02); return vec2(band(x, 0.02, 0.10, w) - band(x, 0.24, 0.32, w), band(x, 0.06, 0.28, w)); }
+// the same for fine stripes in full contrast: the mean over two pixels, the middle one counting most (a mean over one still lets three pixels a stripe beat with the picture's own raster)
+float ease(float t){ t = clamp(0.5 * t + 0.5, 0.0, 1.0); return t < 0.5 ? 2.0 * t * t : 1.0 - 2.0 * (1.0 - t) * (1.0 - t); }
+float wide(float x, float a, float b, float w){ return ease((x - a) / w) - ease((x - b) / w); }
+float stripe(float x, float a, float b, float w){ x = fract(x); return wide(x, a, b, w) + wide(x - 1.0, a, b, w) + wide(x + 1.0, a, b, w); }
+// box ribs of a metal sheet: share of the pixel on the flank that faces along u, on the one that faces back, on the rib as a whole. From some six pixels a rib on they go over into their mean, before the raster of the
+// picture makes rings and waves of them (R-125)
+vec3 boxRib(float x, float w){ w = max(w, 0.02); return mix(vec3(0.08, 0.08, 0.22), vec3(stripe(x, 0.02, 0.10, w), stripe(x, 0.24, 0.32, w), stripe(x, 0.06, 0.28, w)), 1.0 - smoothstep(0.16, 0.40, w)); }
 void main(){
   if (uAlpha < 0.999 && uAlpha >= 0.0 && bayer4(gl_FragCoord.xy) > uAlpha) discard;
   vec3 wp = vWP; vec3 V = uCamPos - wp; float dist = length(V); V /= dist;
@@ -59,7 +64,7 @@ void main(){
   // wall param: u along wall, v = height
   vec2 wt = normalize(vec2(-LN.z, LN.x) + 1e-5);
   float u = dot(vLP.xz, wt), v = vLP.y;
-  float ao = 1.0; float specOcc = 1.0;
+  float ao = 1.0; float specOcc = 1.0, ribs = 0.0, graze = 1.0;   // ribs: what the ribs of a sheet add to the sun's light on it (cosine); graze: share of a sun almost along the sheet that gets past the ribs
   vec3 extraEmis = vec3(0); float meshA = 1.0;
   if (mat == 1) { // glass curtain wall
     float isWall = 1.0 - abs(LN.y);
@@ -164,8 +169,11 @@ void main(){
     vec3 grit = texture(uNoise, q * vec2(0.021, 0.013) + 0.37).rgb;
     if (mat != 25 && mat != 27 && mat != 29) ao = vCol.a;
     if (mat == 21 || mat == 22 || mat == 23 || mat == 28) { // ribbed sheet: wall, sliding leaf, leaf with a fold, band under the roof
-      float pitch = mat == 21 || mat == 28 ? max(P, 0.05) : 0.305, w = fw.x / pitch; vec2 rb = boxRib(q.x / pitch, w); float keep = 1.0 - smoothstep(0.30, 0.85, w);
-      N = normalize(N + T * rb.x * 0.62 * keep); albedo *= 1.0 + (rb.y - 0.22) * 0.05 * keep; ao *= 1.0 - 0.10 * (1.0 - rb.y) * keep;
+      float pitch = mat == 21 || mat == 28 ? max(P, 0.05) : 0.305; vec3 rb = boxRib(q.x / pitch, fw.x / pitch);
+      // the sun's light on both flanks and on the flat part, each worked out for itself and then averaged: a mean normal gives another light than the sheet has when a low sun meets one flank only
+      graze = smoothstep(0.02, 0.14, dot(N, uSunDir));   // (the last degrees: one rib stands in the light of the next, and a shadow map cannot say either what a sun along a wall reaches: it left an edge where one map ends and the next begins)
+      ribs = rb.x * max(dot(normalize(N + T * 0.62), uSunDir), 0.0) + rb.y * max(dot(normalize(N - T * 0.62), uSunDir), 0.0) + (1.0 - rb.x - rb.y) * max(dot(N, uSunDir), 0.0);
+      N = normalize(N + T * (rb.x - rb.y) * 0.62); ribs -= max(dot(N, uSunDir), 0.0); albedo *= 1.0 + (rb.z - 0.22) * 0.05; ao *= 1.0 + 0.10 * (rb.z - 0.22);
       float streak = texture(uNoise, vec2(q.x * 0.31, q.y * 0.017 + 0.2)).g; albedo *= 0.93 + 0.12 * grit.b;
       if (mat == 28) { albedo = mix(albedo, vec3(dot(albedo, vec3(0.5, 0.4, 0.1))) * 1.35, 0.10 * grit.g); albedo *= 0.94 + 0.10 * streak; rough = 0.74; }
       else { albedo *= 1.0 - (0.07 + 0.10 * streak) * smoothstep(1.4, 0.0, q.y); albedo = mix(albedo, albedo * vec3(0.80, 0.76, 0.70), smoothstep(0.45, 0.02, q.y) * (0.35 + 0.5 * grit.r)); }
@@ -197,14 +205,14 @@ void main(){
       a = mix(a, 1.0 - (1.0 - 2.0 * h) * (1.0 - 2.0 * h), smoothstep(0.35, 0.9, w)); meshA = 1.0 - pow(1.0 - clamp(a, 0.0, 0.98), min(4.0, 1.0 / max(abs(dot(vLN, V)), 0.2)));
     }
   }
-  float sh = getShadow(wp, Ns, dist) * cloudShadow(wp);
+  float sh = graze > 0.0 ? getShadow(wp, Ns, dist) * cloudShadow(wp) * graze : 0.0;
   // cheap ground-contact AO for buildings
   // ground-contact AO: height above the ground under the object (uGroundRef = item.groundRef, set by the renderer for
   // every draw; -1e4 = off). sfo3d used wp.y - 3.0 (its flat GROUND_Y = 3); HWD ground is 8.4-15.9 m NAVD 88.
   if (mat >= 21) { if (uGroundRef > -1000.0) ao *= mix(0.72, 1.0, smoothstep(0.0, 1.6, wp.y - uGroundRef)); }
   else if (mat != 7 && uGroundRef > -1000.0) ao *= mix(0.55, 1.0, smoothstep(0.0, 4.0, wp.y - uGroundRef));
   vec3 col = shadePBR(albedo, N, V, rough, metal, sh, ao, specOcc);
-  col += albedo * emis * uEmissiveBoost + extraEmis;
+  col += albedo * emis * uEmissiveBoost + extraEmis + albedo * uSunColor * (ribs * sh * 0.96 * (1.0 - metal) / PI);
   if (mat == 7) col += albedo * uSunColor * 0.08 * max(dot(-V, uSunDir), 0.0) * sh; // translucency
   col = applyFog(col, wp);
   writeOut(col, wp, meshA);

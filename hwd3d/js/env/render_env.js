@@ -15,6 +15,7 @@ import { CLOUD_VS, CLOUD_FS } from '../shaders/env.js';
 import { metarSummary } from './wx/metar.js';
 import { FIELD_ELEV_Y, FT } from '../geo.js';
 import { towerOpenAt } from '../live/lights.js';
+import { PICTURE } from './lighting/lamp_glare.js';
 
 const DEG = Math.PI / 180;
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -74,6 +75,8 @@ export function applyEnvToRenderer(R, world, E, { quality = 'high', force = fals
     cloud: [ownOf(main), main ? baseOf(main) : 1500, lowSlab ? 4200 : 14000, 0.5],
     cloudWind: [windTo[0] * wms, windTo[2] * wms], cloudTex: world.textures.clouds, noiseTex: world.textures.noise, refPos: [0, GY + 45, 0],
     slab: lowSlab, wind: [windTo[0] * wms, windTo[2] * wms], twilight: twilight(elN),
+    // how much of the sky all layers but the high thin ones cover together, and does it rain: js/renderer.js CLOUD_SUN (a sky hidden in fog, VV, is closed)
+    cover: Math.max(E.clouds.reduce((m, c) => (c.baseFt < 20000 ? Math.max(m, c.total ?? c.own ?? 0) : m), 0), ((E.wx.decoded && E.wx.decoded.sky) || []).some(q => q.cover === 'VV') ? 1 : 0), rain: !!E.precip,
   };
   R.setupSky(env);
   const nightF = sstep(6, -4, elN);
@@ -84,10 +87,13 @@ export function applyEnvToRenderer(R, world, E, { quality = 'high', force = fals
   if (world.setWind) world.setWind(E.wind && E.wind.fromTrue != null ? E.wind.fromTrue : null, E.wind ? E.wind.speed : 0, E.wind ? E.wind.sockExt : null);
   world.nightF = nightF; world.sunEl = elN;
   world.lightEnv = { sunEl: elN, nightW: E.photocell ? E.photocell.asosNightW : (elN < 0 ? 1 : 0), towerOpen: towerOpenAt(E.tEnv), sigma: E.atm.sigmaSurface, tEnv: E.tEnv };
-  st.exposure = exposure; st.nightF = nightF;
+  st.exposure = PICTURE.exposure = exposure; st.nightF = nightF;
   return { exposure, nightF, changed: true, metar: M };
 }
 
+// A layer of the deck seen from above fades to a thin veil while the camera rises from `from` to `to` metres over it, so that the airport under it is seen from the overview (R-037). The rule and its
+// numbers are Hongqiao's (sha3d/js/live/app.js DECK) [inf].
+export const VEIL = { op: 0.012, from: -10, to: 30 };
 function setClouds(R, world, st, slab) {
   world.items = world.items.filter(it => !st.cloudItems.includes(it)); st.cloudItems = [];
   if (!slab) return;
@@ -101,7 +107,7 @@ function setClouds(R, world, st, slab) {
   for (let k = 0; k < 3; k++) {
     const L = { H: slab.H + k * 32, cov: slab.cov, k: k / 2, off: 0, op: 0.55 };
     const it = { mesh: setClouds.plane, prog: 'cloud', blend: 'alpha', bothPasses: true, bbox: null, castShadow: false, noCull: true, sortKey: (cp) => Math.abs(cp[1] - L.H),
-      uniforms: () => ({ uH: L.H, uExtent: 40000, uLayer: [L.cov, L.k, L.off, L.op], uCamDir: R.curCam.dir, uRange: R.curRange }) };
+      uniforms: () => ({ uH: L.H, uExtent: 40000, uLayer: [L.cov, L.k, L.off, L.op + (VEIL.op - L.op) * sstep(VEIL.from, VEIL.to, R.curCam.pos[1] - L.H)], uSunColor: R.light.sunTop, uCamDir: R.curCam.dir, uRange: R.curRange }) };
     st.cloudItems.push(it); world.items.push(it);
   }
 }

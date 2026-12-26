@@ -45,6 +45,44 @@
     0.1301
    ],
    "use": "ground to 12 km at 8 m"
+  },
+  "town": {
+   "file": "naip_town.webp",
+   "width": 4096,
+   "height": 2048,
+   "pixel_size_m": 2.21,
+   "grid": {
+    "s": {
+     "c": 2900.0,
+     "a": 2.2,
+     "b": 0.0008,
+     "lo": -5000.0,
+     "hi": 8800.0
+    },
+    "t": {
+     "c": 0.0,
+     "a": 2.3,
+     "b": 0.0018,
+     "lo": -4550.0,
+     "hi": 3550.0
+    }
+   },
+   "quads": [
+    "m_3712232_ne_10_060_20240520",
+    "m_3712232_nw_10_060_20240520",
+    "m_3712231_ne_10_060_20240520",
+    "m_3712231_nw_10_060_20240520",
+    "m_3712224_ne_10_060_20240520",
+    "m_3712224_nw_10_060_20240520",
+    "m_3712224_se_10_060_20240520",
+    "m_3712224_sw_10_060_20240520",
+    "m_3712223_ne_10_060_20240520",
+    "m_3712223_nw_10_060_20240520",
+    "m_3712223_se_10_060_20240520"
+   ],
+   "service": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage",
+   "fetched": "2026-12-25",
+   "use": "the town: 13.8 x 8.1 km along the runways, 2.2 m a pixel under the final of 28L and 28R, up to 8 m at its border; the part under naip_out12.webp is left soft"
   }
  },
  "asphalt": {
@@ -74,16 +112,26 @@
   "naip_in06.webp",
   "naip_out12.webp",
   "naip_region8.webp",
+  "naip_town.webp",
   "asphalt_a.webp",
   "asphalt_b.webp",
   "pavement_tone.webp"
  ],
  "bytes": {
-  "naip_in06.webp": 1246806,
+  "naip_in06.webp": 1237116,
   "naip_out12.webp": 1292262,
   "naip_region8.webp": 1473390,
-  "asphalt_a.webp": 208462,
-  "asphalt_b.webp": 130964,
-  "pavement_tone.webp": 76338
+  "naip_town.webp": 1649002,
+  "asphalt_a.webp": 208804,
+  "asphalt_b.webp": 130958,
+  "pavement_tone.webp": 76990
+ },
+ "graphics_bytes": {
+  "in06": 53516160,
+  "out12": 46065312,
+  "region8": 48000000,
+  "town": 44739243,
+  "tone": 30041920,
+  "detail": 42085035
  }
 }

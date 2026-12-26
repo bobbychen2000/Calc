@@ -1,4 +1,4 @@
-// Forked from sfo3d/js/shaders/env.js @ a967f9b. Kept: sky (sun disk, cirrus, cloud layer), env-map compose, water, decal, low cloud slab shaders. Changed: the top of the cloud deck at night (uLamps) (the water shader is unused at HWD in Phase 2: no Bay water is modelled). Dropped: nothing.
+// Forked from sfo3d/js/shaders/env.js @ a967f9b. Kept: sky (sun disk, cirrus, cloud layer), env-map compose, water, decal, low cloud slab shaders. Changed: the top of the cloud deck at night (uLamps); high thin clouds as veils and a glow round the sun (light round) (the water shader is unused at HWD in Phase 2: no Bay water is modelled). Dropped: nothing.
 // Sky, water, simple colored geometry, env compose
 export const SKY_VS = `
 layout(location=0) in vec3 aPos; out vec2 vNdc;
@@ -34,24 +34,31 @@ vec3 cloudLayer(vec3 ro, vec3 rd, vec3 bg, out float alpha){
   lit = mix(bg, lit, fogT);
   return mix(bg, lit, alpha);
 }
-float cirrus(vec3 ro, vec3 rd){
-  if (rd.y <= 0.01) return 0.0;
-  float t = (9000.0 - ro.y) / rd.y; vec2 p = ro.xz + rd.xz * t;
-  vec2 q = vec2(p.x * 0.00008 + p.y * 0.00003, p.y * 0.0004 - p.x * 0.0001);
-  float n = texture(uNoise, q * 0.6 + vec2(uTime * 0.0004, 0.0)).b * 0.7 + texture(uNoise, q * 2.3).g * 0.3;
-  float s = texture(uNoise, p * 0.000021 + 0.3).b;
-  return smoothstep(0.55, 0.85, n) * smoothstep(0.55, 0.72, s) * (1.0 - smoothstep(30000.0, 90000.0, t));
+// Thin ice cloud at 9 km [inf]: veils drawn out by the wind up there, in patches; how much of the sky behind it is hidden (0..1). Three layers of coarse noise, bent by a
+// fourth, and a soft threshold: with fine noise and a hard one it broke up into white grains (R-077, R-112). pxA: width of a pixel (rad). The size of a pixel up there is worked out here and given to the
+// lookups, so no grain finer than the picture is left. (The bend and the levels after the Hongqiao project, sha3d/js/shaders/env.js cirrus.)
+float cirrus(vec3 ro, vec3 rd, float pxA){
+  if (rd.y <= 0.012) return 0.0;
+  float t = (9000.0 - ro.y) / rd.y; if (t <= 0.0) return 0.0; float m = log2(max(t * pxA / sqrt(rd.y) * 512.0, 1e-6)); vec2 p = ro.xz + rd.xz * t;
+  float s = smoothstep(0.48, 0.76, textureLod(uNoise, p * 2.1e-5 + 0.3, m - 15.5).b) * (1.0 - smoothstep(45000.0, 150000.0, t)); if (s <= 0.0) return 0.0;
+  p += (textureLod(uNoise, p * 1.6e-5 + 0.17, m - 15.9).rb - 0.5) * 5000.0;
+  float a = p.x * 0.94 + p.y * 0.34 - uTime * 8.0, b = p.y * 0.94 - p.x * 0.34;   // along and across the wind
+  float f = textureLod(uNoise, vec2(a * 1.1e-5, b * 6.5e-5), m - 13.9).b * 0.55 + textureLod(uNoise, vec2(a * 2.6e-5 + 0.4, b * 1.7e-4 + 0.1), m - 12.5).b * 0.30 + textureLod(uNoise, vec2(a * 4.1e-5 + 0.7, b * 4.3e-4), m - 11.2).b * 0.15;
+  return smoothstep(0.36, 0.80, f) * s;
 }
 
 void main(){
   vec4 w = uInvViewProj * vec4(vNdc, 1.0, 1.0);
   vec3 rd = normalize(w.xyz / w.w);
   vec3 col = textureLod(uSkyBase, dirToEquirect(rd), 0.0).rgb;
-  // sun disk
-  float mu = dot(rd, uSunDir);
+  float mu = dot(rd, uSunDir), pxA = length(fwidth(rd)) * 0.6;
+  // The light of the sun scattered in the air round it and in the lens: falls with the square of the angle, as glare does, ends 25 degrees out. Without it the sun was a small white disc with a
+  // hard edge (R-078). uSunDiskScale 0: hidden behind a closed deck [inf: strength by eye, restrained]
+  float off2 = 2.0 * max(1.0 - mu, 0.0), far = 1.0 - smoothstep(0.0, 0.19, off2);   // (angle in radians, squared)
+  col += uSunColor * (uSunDiskScale * far * far * 2.0e-4 / (off2 + 1.6e-5));
   float sunR = 0.99998918;
   if (mu > sunR) { float r = sqrt(max(0.0, 1.0 - (1.0 - mu) / (1.0 - sunR))); col += uSunColor * 900.0 * uSunDiskScale * (0.4 + 0.6 * r); }
-  float ci = cirrus(uCamPos, rd) * 0.22 * (1.0 - uCloud.x * 0.6);
+  float ci = cirrus(uCamPos, rd, pxA) * 0.28 * (1.0 - uCloud.x * 0.6);
   col = mix(col, (uSunColor * 0.25 * (1.0 + 2.0 * pow(max(mu, 0.0), 8.0)) + uSkyUp * 0.9), ci);
   float a; if (uSkyClouds > 0.5) col = cloudLayer(uCamPos, rd, col, a);
   oColor = vec4(col, 1.0);
@@ -198,7 +205,8 @@ void main(){
   bool below = uCamPos.y < uH;
   if (below) {
     // underside: gray base, brighter at thin edges, silver lining toward the sun
-    col = uSkyUp * 0.5 + uGroundBounce * 0.3 + uSunColor * (0.035 + 0.14 * (1.0 - d) * (1.0 - d)) * (0.5 + hg * 6.0);
+    // (a closed deck is the light of a grey day, so it is brighter than anything white under it; the lamps of the town light it as before)
+    col = (uSkyUp - uLamps) * 0.85 + uLamps * 0.5 + uGroundBounce * 0.3 + uSunColor * (0.035 + 0.14 * (1.0 - d) * (1.0 - d)) * (0.5 + hg * 6.0);
     col *= mix(0.72, 1.0, k) * mix(1.0, 0.82, d);
   } else {
     float shade = exp(-d2 * 1.4 * (1.0 - k * 0.6));

@@ -6,6 +6,7 @@ asphalt_a.webp, asphalt_b.webp   grey, 0.255 m a pixel, west and east half in th
 pavement_tone.webp               colour, 0.6 m a pixel, same rectangle: NAIP 2024 on the pavement without paint, aircraft, vehicles and shadows
 naip_in06.webp                   NAIP 2024 at its full 0.6 m around the field; the pavement (drawn from the two pictures above) is filled with the colour of the ground beside it
 naip_out12.webp                  NAIP 2024 at 1.2 m, 3.8 x 3.3 km, the middle left plain
+naip_town.webp                   NAIP 2024 round the airport, 13.8 x 8.1 km along the runways, 2.2 m a pixel under the final of 28L and 28R
 naip_region8.webp                NAIP image service, 24 x 24 km at 8 m, as fetched by js/world/tex/fetch_region.py
 pictures.json                    all of them with size, place, source and use; the page builder packs what is named there
 """
@@ -31,6 +32,14 @@ def pavement(): return json.loads(re.search(r'export const PAVEMENT = (.*);\n', 
 def rect_of(P, margin=4.0):
     pts = np.array([p for k in ('airside', 'closed') for q in P[k] for p in q[0]]); s, t = to_st(pts[:, 0], pts[:, 1])
     s0, t0 = np.floor(s.min() - margin), np.floor(t.min() - margin); return dict(s0=float(s0), t0=float(t0), w=float(np.ceil(s.max() + margin) - s0), h=float(np.ceil(t.max() + margin) - t0))
+
+
+# the rectangle of the pavement pictures and of the painted map: js/live/world.js PAVE_RECT has the same numbers
+RECT = dict(s0=-924.0, t0=-664.0, w=1937.0, h=1047.0)
+
+
+def the_rect(P):
+    r = rect_of(P, 1.0); assert r['s0'] >= RECT['s0'] and r['t0'] >= RECT['t0'] and r['s0'] + r['w'] <= RECT['s0'] + RECT['w'] and r['t0'] + r['h'] <= RECT['t0'] + RECT['h'], ('the pavement leaves the rectangle', r); return dict(RECT)
 
 
 def mask_of(polys, R, res, W, H, ss=2):
@@ -71,6 +80,12 @@ def buildings():
             for v in o: walk(v, h)
     for b in B['buildings']: walk(b)
     walk(B['tower'], 20.4); return out
+
+
+def since_the_survey():
+    """the same for what was built after the laser flight and stood on the day of the photograph: fire station and training centre (data/buildings/buildings.js)"""
+    t = open(os.path.join(ROOT, 'data', 'buildings', 'buildings.js')).read(); D = json.JSONDecoder().raw_decode(t[t.index('{', t.index('export const')):])[0]
+    return [(np.array(p['ring'], float), max([p.get('rim_h') or 0] + [h for _, h in p['roof'].get('profile', [])])) for b in D['buildings'] if b['id'].startswith('naip2024:') for p in b['parts']]
 
 
 def painted_lines():
@@ -125,7 +140,7 @@ def asphalt(): tone(); detail()
 
 
 def tone():
-    P = pavement(); R = rect_of(P); polys = P['airside'] + P['closed']; B = buildings(); print('rectangle', R); print(len(B), 'building outlines')
+    P = pavement(); R = the_rect(P); polys = P['airside'] + P['closed']; B = buildings(); print('rectangle', R); print(len(B), 'building outlines')
     # ---- tone, worked at 0.5 m
     q = 0.5; W, H = int(R['w'] / q), int(R['h'] / q); M = mask_of(polys, R, q, W, H) > 0.98; m, ce, cn = naip_affine(); im = np.asarray(Image.open(NAIP + '.jpg').convert('RGB')).astype(np.float32) / 255
     S, T = np.meshgrid(R['s0'] + (np.arange(W) + .5) * q, R['t0'] + (np.arange(H) + .5) * q); X, Z = to_xz(S, T); c = ce[0] * X + ce[1] * Z + ce[2] - .5; r = cn[0] * X + cn[1] * Z + cn[2] - .5
@@ -179,7 +194,7 @@ def tone():
 
 def detail():
     """cracks and patches from the brightness of the laser picture"""
-    P = pavement(); R = rect_of(P); res = R['h'] / 4096; polys = P['airside'] + P['closed']; lines = painted_lines(); print('detail', round(res, 4), 'm,', len(lines), 'painted lines')
+    P = pavement(); R = the_rect(P); res = R['h'] / 4096; polys = P['airside'] + P['closed']; lines = painted_lines(); print('detail', round(res, 4), 'm,', len(lines), 'painted lines')
     L = np.asarray(Image.open(LASER)).astype(np.float32); half = int(np.ceil(R['w'] / res / 2)); ov = 64; parts = []
     lw = half + ov
     for name, x0 in (('a', 0), ('b', half - ov)):
@@ -214,6 +229,70 @@ def aircraft():
     return [a for a in out if np.hypot(a[0] - 53, a[1] - 9) > 14]   # (the white cross there is the weather station, not an aircraft)
 
 
+SUN = np.array([np.sin(np.radians(102.7 + 180)), -np.cos(np.radians(102.7 + 180))]) * 0.856   # metres a shadow reaches for a metre of height, in world x, z: sun of the flight, 48.7 deg high (report A)
+
+
+def old_shadows(L, hole, to_px, px):
+    """The photograph holds the shadows of its own hour at the foot of the halls (and the lower part of their walls, because a roof leans outward in it). The app draws its own sun: what is
+    left of the old shadow then reads as a gap under the wall (F-098). -> masks: the ground at the foot of a building with what is dark where its shadow fell; the shadow alone; the glare of a roof beside it"""
+    h, w = hole.shape; foot = Image.new('L', (w, h), 0); fd = ImageDraw.Draw(foot); shade = Image.new('L', (w, h), 0); sd = ImageDraw.Draw(shade)
+    for ring, high in buildings() + since_the_survey():
+        fd.polygon([tuple(p) for p in to_px(ring)], fill=255)
+        for k in np.linspace(0, 1, 9): sd.polygon([tuple(p) for p in to_px(ring + SUN * (high + 1) * k)], fill=255)
+    foot = ndi.binary_dilation(np.asarray(foot) > 0, iterations=int(round(1.2 / px))); shade = ndi.binary_dilation(np.asarray(shade) > 0, iterations=int(round(2.4 / px))) & ~hole
+    Y = L @ np.array([.2126, .7152, .0722]); ref, _ = gauss(Y, ~hole & ~foot & ~shade, 6 / px); far, _ = gauss(Y, ~hole & ~foot & ~shade, 25 / px); ref = np.where(_ > 1e-3, np.maximum(ref, .7 * far), .25)
+    dark = shade & (ndi.gaussian_filter(Y, .6) < ref * .66); dark = ndi.binary_dilation(ndi.binary_opening(dark, iterations=1), iterations=2) & (shade | foot); 
+    # the rim of a white roof beside its outline is no ground either, nor is a red vehicle beside the wall: they do not colour what is filled in
+    red = (L[..., 0] > 2.2 * L[..., 1]) & (L[..., 0] > 2 * L[..., 2]); glare = ndi.binary_dilation(foot, iterations=int(round(1.8 / px))) & ~foot & (Y > .42) | ndi.binary_dilation(red, iterations=2) & ndi.binary_dilation(foot | dark, iterations=8) & ~foot & ~dark; return (foot | dark | glare) & ~hole, dark & ~foot, glare
+
+
+# The picture of the town lies in the HWD grid (s, t), so that its fine part follows the final of 28L and 28R. A pixel is sqrt(a^2 + (b d)^2) metres long, d = distance from the middle c:
+# place of a pixel = asinh(b d / a), the same rule in js/shaders/ground.js. [inf: chosen for this use; 4096 x 2048 pixels are what the graphics memory was planned for]
+TOWN = dict(width=4096, height=2048, s=dict(c=2900.0, a=2.2, b=0.0008, lo=-5000.0, hi=8800.0), t=dict(c=0.0, a=2.3, b=0.0018, lo=-4550.0, hi=3550.0))
+
+
+def town():
+    """NAIP 2024 round the airport, from the tiles of tools/world/fetch_town_picture.py (local); averaged in linear light over the ground each pixel covers"""
+    D = os.path.join(ROOT, 'refs', 'cache', 'local', 'naip', 'town_2024'); J = json.load(open(os.path.join(D, 'index.json'))); W, H = TOWN['width'], TOWN['height']; src = np.zeros((J['height'], J['width'], 3), np.uint8)
+    for t in J['tiles']:
+        f = os.path.join(D, t['file']); assert sha(f) == t['sha256'], f; src[t['row']:t['row'] + t['h'], t['col']:t['col'] + t['w']] = np.asarray(Image.open(f).convert('RGB'))
+    g = np.arange(-9000, 9001, 750.); X, Z = np.meshgrid(g, g); E, N = F.world_to_utm10_np(X.ravel(), Z.ravel()); A = np.stack([X.ravel(), Z.ravel(), np.ones(X.size)], 1); px = J['pixel_size_m']
+    ce = np.linalg.lstsq(A, (E - J['origin_E']) / px, rcond=None)[0]; cn = np.linalg.lstsq(A, (J['origin_N'] - N) / px, rcond=None)[0]; print('fit', round(float(np.abs(A @ ce - (E - J['origin_E']) / px).max() * px), 2), 'm')
+    def axis(q, n):
+        f = lambda v: np.arcsinh(q['b'] * (v - q['c']) / q['a']); e = q['c'] + q['a'] / q['b'] * np.sinh(f(q['lo']) + (f(q['hi']) - f(q['lo'])) * np.arange(n + 1) / n); return e[:-1], np.diff(e)
+    s0, ds = axis(TOWN['s'], W); t0, dt = axis(TOWN['t'], H); print('metres a pixel: along', ds.min().round(2), ds[[0, -1]].round(2), 'across', dt.min().round(2), dt[[0, -1]].round(2))
+    table = lin(np.arange(256) / 255.).astype(np.float32); out = np.zeros((H, W, 3), np.float32); have = np.zeros((H, W), np.float32); B = 128
+    for i in range(0, W, B):
+        for j in range(0, H, B):
+            a, b = slice(i, min(W, i + B)), slice(j, min(H, j + B)); ka, kb = (int(np.ceil(v.max() / px)) for v in (ds[a], dt[b])); acc = np.zeros((b.stop - j, a.stop - i, 3), np.float32); ok = np.zeros(acc.shape[:2], np.float32)
+            for u in range(ka):
+                for v in range(kb):
+                    S, T = np.meshgrid(s0[a] + ds[a] * (u + .5) / ka, t0[b] + dt[b] * (v + .5) / kb); x, z = to_xz(S, T); c = ce[0] * x + ce[1] * z + ce[2] - .5; r = cn[0] * x + cn[1] * z + cn[2] - .5; c0, r0 = np.floor(c).astype(int), np.floor(r).astype(int); fc, fr = (c - c0)[..., None], (r - r0)[..., None]
+                    at = lambda rr, cc: table[src[np.clip(rr, 0, J['height'] - 1), np.clip(cc, 0, J['width'] - 1)]]; acc += ((at(r0, c0) * (1 - fc) + at(r0, c0 + 1) * fc) * (1 - fr) + (at(r0 + 1, c0) * (1 - fc) + at(r0 + 1, c0 + 1) * fc) * fr).astype(np.float32); ok += (c >= 0) & (c < J['width'] - 1) & (r >= 0) & (r < J['height'] - 1)
+            out[b, a] = acc / ka / kb; have[b, a] = ok / ka / kb
+    del src; void = (out.max(-1) < .002) | (have < .99); void = ndi.binary_dilation(ndi.binary_opening(void, iterations=3), iterations=4)   # (no photograph over the open Bay)
+    # under the picture of 1.2 m nothing of this one is seen: a soft copy there costs no bytes
+    P = json.load(open(os.path.join(TEX, 'pictures.json')))['photographs']['out12']; S, T = np.meshgrid(s0 + ds / 2, t0 + dt / 2); x, z = to_xz(S, T); m, c1, n1 = naip_affine(); k = m['pixel_size_m']; c = (c1[0] * x + c1[1] * z + c1[2]) * k; r = (n1[0] * x + n1[1] * z + n1[2]) * k; w, h = P['width'] * P['pixel_size_m'], P['height'] * P['pixel_size_m']
+    under = np.clip((np.minimum(np.minimum(c, w - c), np.minimum(r, h - r)) - 130) / 60, 0, 1)[..., None]
+    out = np.stack([fill(out[..., q], ~void, 2.0, 9) for q in range(3)], -1)
+    # the mean over a pixel is a little softer than the ground: roofs and streets get their edge back (unsharp mask of 0.9 pixels, half strength) [inf look]
+    out = np.stack([np.maximum(out[..., q] + .5 * (out[..., q] - ndi.gaussian_filter(out[..., q], .9)), out[..., q] * .5) for q in range(3)], -1); soft = np.stack([ndi.gaussian_filter(out[..., q], 24) for q in range(3)], -1); out = out * (1 - under) + soft * under
+    f = os.path.join(TEX, 'naip_town.webp'); Image.fromarray(np.uint8(np.clip(srgb(out), 0, 1) * 255 + .5)).save(f, quality=TOWN_Q, method=6); print('naip_town.webp', (W, H), os.path.getsize(f))
+    meta = dict(file='naip_town.webp', width=W, height=H, pixel_size_m=round(float(ds.min()), 2), grid=dict(s=TOWN['s'], t=TOWN['t']), quads=J['quads'], service=J['service'], fetched=J['fetched'], use='the town: 13.8 x 8.1 km along the runways, 2.2 m a pixel under the final of 28L and 28R, up to 8 m at its border; the part under naip_out12.webp is left soft')
+    f = os.path.join(TEX, 'pictures.json'); J = json.load(open(f)); J['photographs']['town'] = meta; index(J)
+
+
+TOWN_Q = 56
+
+
+def index(J):
+    """files and bytes of pictures.json follow from its entries"""
+    J['files'] = [p['file'] for p in J['photographs'].values()] + J['asphalt']['files'] + [J['asphalt']['tone']]; J['bytes'] = {f: os.path.getsize(os.path.join(TEX, f)) for f in J['files']}
+    # graphics memory with the smaller copies (a third more): four bytes a pixel, the detail of the asphalt one byte in two layers. js/live/app.js counts it on phones (fixedBytes)
+    A = J['asphalt']; J['graphics_bytes'] = dict({k: round(p['width'] * p['height'] * 16 / 3) for k, p in J['photographs'].items()}, tone=round(A['tone_size'][0] * A['tone_size'][1] * 16 / 3), detail=round(A['width'] * A['height'] * 8 / 3))
+    json.dump(J, open(os.path.join(TEX, 'pictures.json'), 'w'), indent=1); print('all pictures', sum(J['bytes'].values()), 'graphics memory', sum(J['graphics_bytes'].values()))
+
+
 def photos():
     P = pavement(); m, ce, cn = naip_affine(); im = Image.open(NAIP + '.jpg').convert('RGB'); px = m['pixel_size_m']; pics = {}
     col = lambda x, z: ce[0] * np.asarray(x) + ce[1] * np.asarray(z) + ce[2]; row = lambda x, z: cn[0] * np.asarray(x) + cn[1] * np.asarray(z) + cn[2]
@@ -224,8 +303,11 @@ def photos():
         for k, r in enumerate(p): a = np.array(r); d.polygon(list(zip((col(a[:, 0], a[:, 1]) - c0) * 2, (row(a[:, 0], a[:, 1]) - r0) * 2)), fill=0 if k else 255)
     M = np.asarray(pm.resize((w, h), Image.BOX)) > 40; hole = ndi.binary_dilation(M, iterations=2); Y = L @ np.array([.2126, .7152, .0722]); med, _ = gauss(Y, ~hole, 7); near = np.zeros((h, w), bool); ii = Image.new('L', (w, h), 0); d = ImageDraw.Draw(ii)
     for x, z, rr in aircraft(): u, v = float(col(x, z)) - c0, float(row(x, z)) - r0; q = rr / px; d.ellipse([u - q, v - q, u + q, v + q], fill=255)
-    near = (np.asarray(ii) > 0) & ~hole; odd = ndi.binary_dilation(near & ((Y > med * 1.17) | (Y < med * .72)), iterations=2) & near; print('grass pixels under aircraft wings and shadows:', int(odd.sum())); good = ~hole & ~odd
-    F_ = np.stack([fill(L[..., k], good, 1.2) for k in range(3)], -1); out = np.where((hole | odd)[..., None], F_, L)
+    near = (np.asarray(ii) > 0) & ~hole; odd = ndi.binary_dilation(near & ((Y > med * 1.17) | (Y < med * .72)), iterations=2) & near; print('grass pixels under aircraft wings and shadows:', int(odd.sum())); 
+    old, dark, glare = old_shadows(L, hole, lambda q: np.stack([col(q[:, 0], q[:, 1]) - c0, row(q[:, 0], q[:, 1]) - r0], 1), px); print('ground at the foot of buildings and under their old shadows: %d m2' % (old.sum() * px * px)); good = ~hole & ~odd & ~old & ~glare
+    F_ = np.stack([fill(L[..., k], good, 1.2) for k in range(3)], -1); out = np.where((hole | odd | old)[..., None], F_, L)
+    # what the shadow covered keeps its own small detail: its brightness over its local mean, where the shade is not cut by its own edge
+    core = ndi.binary_erosion(dark, iterations=3); mean, _ = gauss(Y, core, 3); out = np.where(core[..., None], F_ * np.clip(Y / np.maximum(mean, 1e-4), .78, 1.22)[..., None] ** .7, out)
     save = lambda im_, name, q: (im_.save(os.path.join(TEX, name), quality=q, method=6), print(name, im_.size, os.path.getsize(os.path.join(TEX, name))))
     save(Image.fromarray(np.uint8(np.clip(srgb(out), 0, 1) * 255 + .5)), 'naip_in06.webp', 78)
     utm = lambda c, r, p: dict(crs=m['crs'], origin_E=m['origin_E'] + c * px, origin_N=m['origin_N'] - r * px, pixel_size_m=p)
@@ -237,16 +319,16 @@ def photos():
     N = json.load(open(os.path.join(TEX, 'naip2024.json'))); G = N['region']; save(Image.open(os.path.join(TEX, G['file'])).convert('RGB'), 'naip_region8.webp', 76)
     pics['region8'] = dict(file='naip_region8.webp', width=G['width'], height=G['height'], crs=G['crs'], origin_E=G['origin_E'], origin_N=G['origin_N'], pixel_size_m=G['pixel_size_m'], border_linear_rgb=G['border_linear_rgb'], use='ground to 12 km at 8 m')
     D = json.load(open(os.path.join(WORK, 'detail.json'))) if os.path.exists(os.path.join(WORK, 'detail.json')) else json.load(open(os.path.join(TEX, 'pictures.json')))['asphalt']
-    t = Image.open(os.path.join(TEX, 'pavement_tone.webp')).size
+    t = Image.open(os.path.join(TEX, 'pavement_tone.webp')).size; old = json.load(open(os.path.join(TEX, 'pictures.json')))
+    if 'town' in old['photographs']: pics['town'] = old['photographs']['town']   # (made by itself: build_ground.py town)
     out = dict(what='Pictures of the ground, made by tools/world/build_ground.py (phase 4, W1). The page builder packs every file named here. Places: UTM zone 10N (EPSG:26910) for the photographs, the HWD grid (js/world/grid.js: s along 10 -> 28, t across) for the pavement',
                made_by='hwd3d/tools/world/build_ground.py asphalt photos', credit=m['credit'] if 'credit' in m else N['credit'], flight_date=N['flight_date'],
                region=dict(dated=G.get('dated', False), note='image service mosaic, holds undated overviews'), photographs=pics,
                asphalt=dict(files=['asphalt_a.webp', 'asphalt_b.webp'], tone='pavement_tone.webp', tone_size=list(t), **{k: D[k] for k in ('rect', 'res', 'half', 'overlap', 'width', 'height')}, source='USGS 3DEP laser survey CA_AlamedaCo_2_2021 (intensity, flown 2019-08-14 and 15) and USDA NAIP 2024, both public domain'))
-    out['files'] = [p['file'] for p in pics.values()] + out['asphalt']['files'] + [out['asphalt']['tone']]; out['bytes'] = {f: os.path.getsize(os.path.join(TEX, f)) for f in out['files']}
-    json.dump(out, open(os.path.join(TEX, 'pictures.json'), 'w'), indent=1); print('all pictures', sum(out['bytes'].values()))
+    index(out)
 
 
 def main(what):
-    dict(asphalt=asphalt, tone=tone, detail=detail, photos=photos)[what]()
+    dict(asphalt=asphalt, tone=tone, detail=detail, photos=photos, town=town)[what]()
     f = os.path.join(TEX, 'pictures.json')
-    if os.path.exists(f): J = json.load(open(f)); J['asphalt']['tone_size'] = list(Image.open(os.path.join(TEX, 'pavement_tone.webp')).size); J['bytes'] = {k: os.path.getsize(os.path.join(TEX, k)) for k in J['files']}; json.dump(J, open(f, 'w'), indent=1)
+    if os.path.exists(f): J = json.load(open(f)); J['asphalt']['tone_size'] = list(Image.open(os.path.join(TEX, 'pavement_tone.webp')).size); index(J)

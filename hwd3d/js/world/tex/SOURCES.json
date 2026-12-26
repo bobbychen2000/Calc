@@ -22,7 +22,14 @@
   "url": null,
   "licence": "USDA NAIP, public domain (data.gov 'License: https://www.usa.gov/publicdomain/label/1.0/'; USDA FSA asks for 'appropriate byline/photo/image credits'; quoted from sfo3d/docs/research/imagery.md via refs/cache/naip/SOURCES.json, NOT re-read in hwd3d - the credit wording is kept as requested, its terms text is unverified here). Credit: USDA NAIP (USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations).",
   "made_by": "hwd3d/tools/world/build_ground.py photos from refs/cache/naip/naip_2024_hwd_rgb.jpg (committed)",
-  "note": "phase 4: USDA NAIP 2024 (flown 2024-05-20) at its full 0.6 m around the field, the pavement filled with the colour beside it; and at 1.2 m with the middle left plain"
+  "note": "phase 4: USDA NAIP 2024 (flown 2024-05-20) at its full 0.6 m around the field, the pavement filled with the colour beside it, the old shadows at the foot of the airport's buildings painted out; and at 1.2 m with the middle left plain"
+ },
+ "naip_town.webp": {
+  "url": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage",
+  "licence": "USDA NAIP, public domain (data.gov 'License: https://www.usa.gov/publicdomain/label/1.0/'; USDA FSA asks for 'appropriate byline/photo/image credits'; quoted from sfo3d/docs/research/imagery.md via refs/cache/naip/SOURCES.json, NOT re-read in hwd3d - the credit wording is kept as requested, its terms text is unverified here). Credit: USDA NAIP (USDA Farm Production and Conservation Business Center, Geospatial Enterprise Operations).",
+  "fetched": "2026-12-25",
+  "made_by": "hwd3d/tools/world/fetch_town_picture.py (30 requests, eleven quarter quads locked, 1.5 m a pixel) and hwd3d/tools/world/build_ground.py town",
+  "note": "phase 4: USDA NAIP 2024 (all quads flown 2024-05-20, no undated overview), 13.8 x 8.1 km along the runways, 2.2 m a pixel under the final of 28L and 28R, up to 8.6 m at the border; the tiles as downloaded stay local (refs/cache/local/naip/town_2024/, sha256 of each in its index.json)"
  },
  "naip_region8.webp": {
   "url": "https://apps.geo.fpac.usda.gov/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage",

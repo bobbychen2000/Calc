@@ -1,4 +1,4 @@
-// Forked from sfo3d/js/shaders/common.js @ a967f9b. Kept: noise, common (camera-relative clip, sky env, cloud shadow, height fog, GGX PBR), shadow (3 cascades), sky precompute, fullscreen VS. Changed: the sky after sunset (see SKY_PRECOMPUTE_FS); the shadow lookup (OD5 review round 1: sixteen lookups against the receiving plane in place of five turned at random, see the shadow chunk). Dropped: nothing.
+// Forked from sfo3d/js/shaders/common.js @ a967f9b. Kept: noise, common (camera-relative clip, sky env, cloud shadow, height fog, GGX PBR), shadow (3 cascades), sky precompute, fullscreen VS. Changed: the sky after sunset (see SKY_PRECOMPUTE_FS); the shadow lookup (OD5 review round 1: sixteen lookups against the receiving plane in place of five turned at random, see the shadow chunk); skyOpen, the shade under things on a day or a night without a sun. Dropped: nothing.
 import { defineChunk } from '../gl.js';
 
 defineChunk('noise', `
@@ -148,7 +148,33 @@ float shadowAt(vec3 wp, vec3 N, float viewDist, float lift, vec2 bias){
 }
 float getShadow(vec3 wp, vec3 N, float viewDist){ return shadowAt(wp, N, viewDist, 1.5, vec2(0.02, 0.5)); }        // a surface that casts: N = its own normal, not one that a pattern has turned
 float getShadowGround(vec3 wp, vec3 N, float viewDist){ return shadowAt(wp, N, viewDist, 0.25, vec2(0.01, 0.0)); }   // terrain, pavement, paint, water
+// How much of the sky a spot on the ground still sees, on days and nights without a sun (1 when there is one; js/renderer.js SKY_SHADE). uShade holds, seen from below, the share of each place that
+// is covered (x) and that share x the height where the cover begins (y); its smaller copies are the means over wider places. A sheet at the height h takes the light of the directions that
+// pass through it: half of what a level spot gets comes from within 45 degrees of straight up, which is a disc of the radius h, so eight places at h x sqrt(u / (1 - u)) count alike. h is the mean height
+// of what covers the surroundings: the belly of an aircraft darkens a narrow strip, a high wing a wide and pale one, and a wheel its own foot
+uniform sampler2D uShade; uniform vec4 uShadeK; uniform vec4 uShadeA[2];   // K: strength, height of the zero (m); A: middle (x, z), 1 / width (1/m), metres a pixel, of the near and the far half
+vec2 shadeAt(int i, vec2 p, float r){ vec2 q = clamp((p - uShadeA[i].xy) * uShadeA[i].z, -0.495, 0.495) + 0.5; return textureLod(uShade, vec2((q.x + float(i)) * 0.5, q.y), log2(max(r / uShadeA[i].w, 1.0))).xy; }
+float shadeOf(int i, vec3 wp){
+  vec2 s = shadeAt(i, wp.xz, 1.5) + 0.15 * shadeAt(i, wp.xz, 9.0); if (s.x < 0.0005) return 0.0;
+  float h = clamp(s.y / s.x - wp.y + uShadeK.y, 0.12, 14.0), sum = 0.0;
+  for (int j = 0; j < 8; j++) { float u = (float(j) + 0.5) / 8.0, r = h * sqrt(u / (1.0 - u)), a = float(j) * 2.39996; sum += shadeAt(i, wp.xz + vec2(cos(a), sin(a)) * r, 0.55 * r + 0.25 * h).x; }
+  return sum * 0.125 * smoothstep(0.0005, 0.004, s.x);
+}
+float skyOpen(vec3 wp){
+  if (uShadeK.x <= 0.0) return 1.0;
+  vec2 a = abs(wp.xz - uShadeA[0].xy) * uShadeA[0].z, b = abs(wp.xz - uShadeA[1].xy) * uShadeA[1].z; float w = smoothstep(0.38, 0.45, max(a.x, a.y)), e = 1.0 - smoothstep(0.38, 0.45, max(b.x, b.y)), s = 0.0;
+  if (w < 1.0) s += (1.0 - w) * shadeOf(0, wp); if (w > 0.0 && e > 0.0) s += w * e * shadeOf(1, wp);
+  return 1.0 - uShadeK.x * s;
+}
 `);
+// The two views from below (js/renderer.js skyCascades) as one picture for skyOpen(). uAt: first pixel of the half, pixels of the map per pixel; uH: height at depth 0 over the zero, height of the whole range
+export const SHADE_FS = `
+out vec4 o; uniform sampler2D uDepth; uniform vec2 uAt; uniform vec2 uH;
+void main(){
+  int n = int(uAt.y + 0.5); ivec2 p = (ivec2(gl_FragCoord.xy) - ivec2(int(uAt.x + 0.5), 0)) * n; vec2 s = vec2(0.0);
+  for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) { float d = texelFetch(uDepth, p + (2 * ivec2(i, j) + 1) * n / 4, 0).r; if (d < 1.0) s += vec2(0.25, 0.25 * (uH.x + d * uH.y)); }
+  o = vec4(s, 0.0, 1.0);
+}`;
 
 // Precompute sky: single scattering Rayleigh + Mie, equirect.
 // Below a sun 4 deg high (uTwi.x > 0; js/env/render_env.js twilight(), docs/phase6_page.md section 5) two things change, because the sky of the day went black at -4 deg and brown-red before that:

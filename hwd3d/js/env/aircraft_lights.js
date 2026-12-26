@@ -1,4 +1,4 @@
-// Forked from sfo3d/js/env/aircraft_lights.js @ a967f9b. Kept: aircraft light states and sprites (14 CFR 25.1385-1401 intensities, Allard visibility, flash timing). Changed: DAY_GAIN is a local constant (= sfo3d js/env/lighting/airfield.js DAY_GAIN 30, I) instead of an import of the SFO fixture system. Not checked: whether 14 CFR Part 23 light values differ for GA aircraft (fork map 4.3, open). Dropped: nothing.
+// Forked from sfo3d/js/env/aircraft_lights.js @ a967f9b. Kept: aircraft light states and sprites (14 CFR 25.1385-1401 intensities, Allard visibility, flash timing). Changed: DAY_GAIN is a local constant (= sfo3d js/env/lighting/airfield.js DAY_GAIN 30, I) instead of an import of the SFO fixture system; how landing and taxi lights, strobes and beacons look is js/env/lighting/lamp_glare.js (light round). Not checked: whether 14 CFR Part 23 light values differ for GA aircraft (fork map 4.3, open). Dropped: nothing.
 // Aircraft exterior lights (docs/research/environment_spec.md §6; step 2, gates A-NAV1 / A-FLASH1). Renderer-agnostic,
 // no DOM: which lights are on in which flight phase, the position-light sectors and intensities, the anti-collision
 // flashes, and the sprite records both renderers draw (js/aircraft/fleet.js lightSprites delegates here).
@@ -29,9 +29,14 @@
 // others); taxi light 50,000 cd (parameter, NV: not regulated).
 import { clamp, flashGain, lampUnits, visibilityFactor, aureole } from './lighting/photometry.js';
 export const DAY_GAIN = 30;   // = sfo3d js/env/lighting/airfield.js DAY_GAIN (I, its header); the SFO fixture module is not forked
+import { lampLook, eyeAt } from './lighting/lamp_glare.js';
 import { renderSlabs, slabTau } from './atmo/sky_model.js';   // one σ field with the scene fog (review truth1-3)
 export { lampUnits };
 
+// How the lamps look (js/env/lighting/lamp_glare.js lampLook; numbers of the Hongqiao project) [inf]: radius of the lens (m); the flashing ones get four times the glare of the least intensity the rules
+// ask for, which real ones exceed. LANDING_CD is the lamp of an airliner; the light aircraft and small jets of this field carry far weaker ones: `part` of it [inf, no source read]. Position lights are not
+// here: they keep their lens by day and their glow at night (lensGain below)
+export const LOOK = { beacon: { lens: 0.055, cap: 'red', glow: 4 }, strobe: { lens: 0.035, glow: 4 }, landing: { lens: 0.095, part: 0.2 }, taxi: { lens: 0.065 } };
 const DEG = Math.PI / 180;
 export const NAV_H = [[10, 40], [20, 30], [110, 5]];                      // 25.1391 forward red / green (V)
 export const NAV_REAR_CD = 20;                                            // 25.1391 rear white (V)
@@ -147,7 +152,7 @@ export function setLightEnv(env, dayGain) {
   const w = env.photocell ? env.photocell.asosNightW : 1;
   const slabs = env.atm ? renderSlabs(env) : null;
   const g = Math.pow(dayGain ?? 1, 1 - w), G = Math.pow(DAY_GAIN, 1 - w);
-  viewEnv = { slabs, ET: env.lightVis ? env.lightVis.ET : 6.99e-7, gain: g, w, G, rf: G > 0 ? g / G : 1, fogAur: !!(slabs && slabs[0] && slabs[0].sigma > 1e-4) };   // aureoles only in mist / fog (airfield.js)
+  viewEnv = { slabs, ET: env.lightVis ? env.lightVis.ET : 6.99e-7, gain: g, w, G, eye: env.sun ? eyeAt(env.sun.elTrue ?? env.sun.el) : w, rf: G > 0 ? g / G : 1, fogAur: !!(slabs && slabs[0] && slabs[0].sigma > 1e-4) };   // aureoles only in mist / fog (airfield.js)
 }
 // Position-light lens by day (close-out round 3, env-6; engine verify finding engine-v3 residual). The sprite size s of a
 // record is the footprint the light is drawn over: 0.22 m for the position lights is their night look (lens + glare). By
@@ -198,7 +203,9 @@ export function aircraftSprites(L, axes, on, seed, t, gearDown = 1) {
     let k = 1, aur = 0, aurR = 0, sD = s, lens = false;
     if (viewEnv && viewer) {                     // Allard visibility through the EnvState slabs (spec §4.10)
       const d = Math.hypot(viewer[0] - p[0], viewer[1] - p[1], viewer[2] - p[2]) || 1;
-      const T = viewEnv.slabs ? Math.exp(-slabTau(viewEnv.slabs, viewer, p)) : Math.exp(-3.3e-5 * d); const v = visibilityFactor(cd * T / (d * d), viewEnv.ET);
+      const T = viewEnv.slabs ? Math.exp(-slabTau(viewEnv.slabs, viewer, p)) : Math.exp(-3.3e-5 * d);
+      const look = pxAngle > 0 && extra && LOOK[extra.beam || extra.flash]; if (look) { for (const r of lampLook(p, c, cd * (look.part ?? 1), look, d, T, pxAngle, viewEnv.eye)) S.push(Object.assign(r, extra)); return; }
+      const v = visibilityFactor(cd * T / (d * d), viewEnv.ET);
       // fog aureole (photometry.js aureole; review look1-1), also when the core is below threshold
       const A = viewEnv.fogAur ? aureole(T) : null; if (A && cd * A.f / (d * d) >= viewEnv.ET) { aur = lampUnits(cd * A.f * viewEnv.gain, s); aurR = A.theta; }
       if (!(v > 0) && !aur) return; k = T * v * viewEnv.gain;

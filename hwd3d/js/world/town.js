@@ -1,6 +1,7 @@
 // The town around the airport (phase 4, builder W2; docs/phase4_design.md 5.5, F-088): 21,800 houses and halls on their real outlines, with measured heights and
 // roof colours, and trees where the laser and the photograph found them, out to 4 km. Data and sources: data/buildings/town.js (made by
 // tools/buildings/make_town.py). Unpacked and built after the first picture in short slices (ctx.world.later); nothing waits for it.
+// The houses of the source end at 4 km, or at the edge of the laser survey: over the last 900 m they become fewer (THIN), so that the town goes over into the photograph and does not end in a line.
 // Houses stand on site.terrainY, the drawn ground. They cast no shadow: the photograph has it. Near the camera a tree gets a finer crown.
 import { gl, Mesh } from '../gl.js';
 import { TOWN } from '../../data/buildings/town.js';
@@ -10,6 +11,9 @@ import { inset, area2 } from './building_kit.js';
 
 // wall colours of the houses (linear) [inf]: light stucco and painted boards, as usual in the East Bay
 export const WALLS = [[0.56, 0.52, 0.45], [0.62, 0.60, 0.55], [0.46, 0.41, 0.34], [0.50, 0.48, 0.45], [0.40, 0.42, 0.42], [0.60, 0.55, 0.44], [0.36, 0.31, 0.26], [0.52, 0.45, 0.38]];
+export const THIN = { r: 4000, z: 3487, over: 900 };   // m from the middle of the airport where the source ends, in all directions and to north and south; width of the thinning [inf]
+/** is this house (or tree) of the source drawn? one in ten at the very edge, all of them from 900 m inside on; the same ones every time */
+export const stays = (x, z) => { const d = Math.min(THIN.r - Math.hypot(x, z), THIN.z - Math.abs(z)) / THIN.over; if (d >= 1) return true; const h = Math.sin(Math.round(x * 4) * 12.9898 + Math.round(z * 4) * 78.233) * 43758.5453; return h - Math.floor(h) < 0.1 + 0.9 * Math.max(0, d); };
 export const NEAR_TREE = [260, 360], FAR_TREE = 1200;   // metres: the fine crown fades in; from the middle of the airport: a crown of 8 triangles, not 20
 
 /** the bit stream of tools/buildings/make_town.py, chunk by chunk: { x, z, houses: [{ ring, lo, up, form, d, roof }], trees: [{ x, z, h, r, tint }] } */
@@ -73,8 +77,8 @@ export function build(ctx) {
     const g = site.terrainY, tiles = new Map(), tile = (x, z) => { const i = Math.floor(x / TILE), j = Math.floor(z / TILE), k = i + ',' + j; if (!tiles.has(k)) tiles.set(k, { V: [], T: [], I: [], trees: [], far: [] }); return tiles.get(k); }; let own = 0, t0 = performance.now();
     for (const c of readTown()) {
       const A = tile(c.x + 250, c.z + 250);
-      for (const h of c.houses) { own++; putHouse(h, g, A.V, A.T, A.I, h.roof + 64 * (((own * 2654435761) >>> 7) & 7) + (area2(h.ring) > 700 || h.up > 7.5 && area2(h.ring) > 350 ? 512 : 0) + 1024 * Math.max(1, Math.min(7, Math.floor((h.lo + 0.35) / 2.9)))); if (performance.now() - t0 > 6) { yield; t0 = performance.now(); } }
-      for (const t of c.trees) { const q = [t.x, g(t.x, t.z), t.z, t.h, t.r, t.tint, (own += 1) % 997, 0]; const far = Math.hypot(t.x, t.z) > FAR_TREE; (far ? A.far : A.trees).push(...q); near.all.push(q); } stats.houses += c.houses.length; stats.trees += c.trees.length; yield; t0 = performance.now();
+      for (const h of c.houses) { own++; if (!stays(h.ring[0][0], h.ring[0][1])) continue; stats.houses++; putHouse(h, g, A.V, A.T, A.I, h.roof + 64 * (((own * 2654435761) >>> 7) & 7) + (area2(h.ring) > 700 || h.up > 7.5 && area2(h.ring) > 350 ? 512 : 0) + 1024 * Math.max(1, Math.min(7, Math.floor((h.lo + 0.35) / 2.9)))); if (performance.now() - t0 > 6) { yield; t0 = performance.now(); } }
+      for (const t of c.trees) { own++; if (!stays(t.x, t.z)) continue; stats.trees++; const q = [t.x, g(t.x, t.z), t.z, t.h, t.r, t.tint, own % 997, 0]; const far = Math.hypot(t.x, t.z) > FAR_TREE; (far ? A.far : A.trees).push(...q); near.all.push(q); } yield; t0 = performance.now();
     }
     const box = (V, n, pad = 0) => { const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < V.length; i += n) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], V[i + k]); b[k + 3] = Math.max(b[k + 3], V[i + k]); } return pad ? [b[0] - pad, b[1] - 2, b[2] - pad, b[3] + pad, b[4] + 38, b[5] + pad] : b; }, ball = crown(false), ball8 = crown(false, true);
     for (const A of tiles.values()) {
@@ -88,10 +92,10 @@ export function build(ctx) {
   return { stats, items(p) {
     if (!near.item || !p) return items; const n = near.at; if (!n || Math.hypot(p[0] - n[0], p[2] - n[1]) > 8) { const L = [], d = NEAR_TREE[1] + 10; for (const q of near.all) if (Math.abs(q[0] - p[0]) < d && Math.abs(q[2] - p[2]) < d && Math.hypot(q[0] - p[0], q[2] - p[2]) < d) { L.push(...q); L[L.length - 1] = 1; } near.at = [p[0], p[2]]; near.n = L.length / 8; near.mesh.setInstances(new Float32Array(L.length ? L : 8), near.n, 2); }
     return near.n && p[1] - site.groundY(p[0], p[2]) < NEAR_TREE[1] ? [...items, near.item] : items; },
-    inventory: [{ element: 'houses and halls outside the fence', count: TOWN.stats.houses, obs: TOWN.stats.height_obs, inf: TOWN.stats.height_inf, src: 'obs', note: 'outlines OpenStreetMap (ODbL), heights and roof shapes USGS laser survey 2019, roof colours NAIP; inf = height by size of the outline; walls and windows inf' },
+    inventory: [{ element: 'houses and halls outside the fence', count: TOWN.stats.houses, obs: TOWN.stats.height_obs, inf: TOWN.stats.height_inf, src: 'obs', note: 'outlines OpenStreetMap (ODbL), heights and roof shapes USGS laser survey 2019, roof colours NAIP; inf = height by size of the outline; walls and windows inf; over the last 900 m before the edge of the source a growing share is left to the photograph' },
       { element: 'trees', count: TOWN.stats.trees, obs: TOWN.stats.trees, inf: 0, src: 'obs', note: 'place, height and rough width: laser survey 2019 where NAIP is green; the shape is inferred' }] };
 }
 export const ABOUT = [
-  { what: 'The town', src: 'mixed', text: 'Houses and halls out to 4 km stand on the outlines of OpenStreetMap. Their heights and roof shapes come from the laser survey, their roof colours from the aerial photograph. Walls and windows are assumed.' },
+  { what: 'The town', src: 'mixed', text: 'Houses and halls out to 4 km stand on the outlines of OpenStreetMap. Their heights and roof shapes come from the laser survey, their roof colours from the aerial photograph. Walls and windows are assumed. Toward the edge they become fewer, and the photograph takes over.' },
   { what: 'Trees', src: 'mixed', text: 'A tree stands where the laser survey of 2019 and the photograph both show one, with its measured height. Its shape is assumed. Cars are only in the photograph.' },
 ];

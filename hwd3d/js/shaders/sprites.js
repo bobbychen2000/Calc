@@ -10,7 +10,7 @@
 // tables (iL5.z / w), the near-range blend measures the SEEN part of the lamp (the projected ellipse's minor half-axis x the
 // table's share) and bounds the depth test toward the table; iteration 7, recheck M1-M3, section 15.13: every flap setting and
 // the gear in transit tabulated, uLampVis a texture array, iL5 = first layer, gear travel, layers per flap state, flap
-// position). Phase 4 (W3): the batch in both depth ranges (uRange, R-016); the lamps of the airfield and of the town have a program of their own (LAMP_VS / LAMP_FS, js/live/lights.js). Dropped: nothing.
+// position). Phase 4 (W3): the batch in both depth ranges (uRange, R-016); the lamps of the airfield and of the town have a program of their own (LAMP_VS / LAMP_FS, js/live/lights.js). Light round: landing and taxi lights, strobes and beacons as a small core with a falling glare (iM2.w < 0, js/env/lighting/lamp_glare.js). Dropped: nothing.
 // Additive light sprites (instanced billboards)
 export const SPRITE_VS = `
 #include <common>
@@ -231,8 +231,26 @@ float lensVisible(vec3 p){
   float lo = max(max(tq * smoothstep(LENS_N0, LENS_N1, T), tq - LENS_BM), tq * LENS_BLO), hi = min(1.0, tq + LENS_BM);
   return mix(mix(v5, clamp(v5, lo, hi), qn), tq, w);
 }
+// The lamps of js/env/lighting/lamp_glare.js (iM2.w < 0: landing and taxi lights, strobes, beacons of every aircraft): sizes in pixels, a core and its glare. Both arise in the eye, so the square lies over
+// the whole picture and is as bright as the lamp is seen: lensVisible for a detailed aircraft; for a stand-in, whose lamps are no more than places on its skin, five pixels round the lamp that hold nothing
+// nearer than 2 m in front of it (1 / 20 of the distance close by). Beyond the reach of this depth pass, or without a copy of the depth, the square stands in the scene at that distance before the lamp.
+float lampFree(vec4 c, vec3 v, float d, float pull){
+  if (c.w <= 0.0) return 0.0; vec2 n = c.xy / c.w; if (abs(n.x) > 1.0 || abs(n.y) > 1.0) return 1.0;
+  ivec2 sz = textureSize(uSceneDepth, 0), q = ivec2((n * 0.5 + 0.5) * vec2(sz)); vec4 e = uViewProj * vec4(v * (1.0 - pull / d), 1.0); float z = 0.5 * e.z / e.w + 0.5, s = 0.0;
+  for (int i = 0; i < 5; i++) { ivec2 o = i == 0 ? ivec2(0) : ivec2((i & 1) * 2 - 1, (i & 2) - 1); s += step(z, texelFetch(uSceneDepth, clamp(q + o, ivec2(0), sz - 1), 0).r); }
+  return 0.2 * s;
+}
+flat out vec4 vL;   // core radius (px), shape of its edge, glare, half size of the square (px); x = 0: any other sprite
 void main(){
-  vec3 p = iM0.xyz; float size = iM0.w;
+  vec3 p = iM0.xyz; float size = iM0.w; vL = vec4(0.0);
+  if (iM2.w < 0.0) {
+    vec3 v = p - uCamPos; vec4 c = uViewProj * vec4(v, 1.0); float d = length(v), vd = dot(v, uCamDir), pull = min(2.0, d * 0.05), see = 1.0; vQ = aPos.xy; vCol = iM1.rgb; vI = vLens = vGlare = 0.0;
+    gl_Position = vClip = vPrevClip = vec4(2.0, 2.0, 2.0, 1.0); if (c.w < 0.05 || vd < uRange.x || vd >= uRange.y) return;
+    vec4 q = uViewProj * vec4(v * (1.0 - pull / d), 1.0); float z = q.z / q.w;
+    if (uOcclude > 0.5) { see = iData.y > 0.5 ? lensVisible(p) : lampFree(c, v, d, pull); z = -0.9999; } if (see <= 0.0) return;
+    vec4 cp = uViewProj * vec4(v + (uCamRight * aPos.x + uCamUp * aPos.y) * (size * c.w * uFovScale), 1.0); cp.z = clamp(z, -0.9999, 0.9999) * cp.w;
+    vI = iM1.w * see; vL = vec4(max(iM2.x, 0.05), iM2.y, iM2.z * see, size); gl_Position = vClip = vPrevClip = cp; return;
+  }
   // iData.x: a position light drawn over its lens by day (js/env/aircraft_lights.js lens: true; close-out round 5, env-6 -
   // packed by js/scene.js put() as B[o + 12] = s.lens ? 1 : 0 since close-out round 6, env_closeout.md R5.2 / R6.2):
   // a lit lens by day has no glare halo, as js/three/lights.js draws it
@@ -272,10 +290,15 @@ void main(){
 export const SPRITE_FS = `
 #include <common>
 in vec4 vClip; in vec4 vPrevClip;
-in vec2 vQ; in vec3 vCol; in float vI; in float vLens; in float vGlare;
+in vec2 vQ; in vec3 vCol; in float vI; in float vLens; in float vGlare; flat in vec4 vL;
 layout(location=0) out vec4 oColor; layout(location=1) out vec4 oAux;
 void main(){
   float r2 = dot(vQ, vQ); if (r2 > 1.0) discard;
+  if (vL.x > 0.0) {   // core and glare in pixels; both run out to nothing at the edge (after sha3d/js/shaders/sprites.js)
+    float q = r2 * vL.w * vL.w, c = vL.x * vL.x, w = 1.0 - r2, l = vI > 0.0 ? vI * exp(-pow(q / c, vL.y)) : 0.0;
+    if (vL.z > 0.0) { float g = vL.z / (q + c); if (vL.y < 0.5) g *= 1.0 + 0.9 * (textureLod(uNoise, vQ * inversesqrt(max(r2, 1e-6)) * 0.21 + 0.37, 0.0).g - 0.5) * smoothstep(0.0, 0.25, r2); l += g; }   // (the glare of a real lens is a little streaky)
+    oColor = vec4(vCol * l * w * w, 0.0); oAux = vec4(0.0); return;
+  }
   float core = exp(-r2 * mix(22.0, 50.0, vGlare)); float halo = exp(-r2 * 6.0) * mix(0.08, 0.015, vGlare) * (1.0 - step(0.5, vLens));
   vec3 c = vCol * vI * (core + halo) * mix(1.0, (1.0 - r2) * (1.0 - r2), vGlare);
   oColor = vec4(c, 0.0); oAux = vec4(0.0);

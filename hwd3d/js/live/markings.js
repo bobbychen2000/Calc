@@ -88,7 +88,7 @@ void main(){
   vec3 N = vec3(0, 1, 0);
   float sh = getShadowGround(wp, N, dist) * cloudShadow(wp);
   vec3 alb = mix(vec3(0.022), vCol.rgb * (0.86 + 0.14 * texture(uNoise, wp.xz * 0.23).r) * (0.9 + 0.1 * texture(uNoise, wp.xz * 0.011).b), clamp(mark / max(field, 1e-4), 0.0, 1.0));
-  vec3 col = shadePBR(alb, N, V, 0.6, 0.0, sh, 1.0, 0.6);
+  vec3 col = shadePBR(alb, N, V, 0.6, 0.0, sh, skyOpen(wp), 0.6);
   col = applyFog(col, wp);
   writeOut(col, wp, a);
 }`;

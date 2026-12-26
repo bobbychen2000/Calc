@@ -125,15 +125,16 @@ export function reaches(polys, bb, m = 0) {
 const BLADES = 62;   // m from the camera: js/shaders/ground.js draws blades of grass to 60 m
 export function build(ctx) {
   const F = ctx.site.field; if (SITE.ground !== 'new' || !F) return { items: [] };
-  // which variant of the shader a chunk needs: water within 15 m of it, pavement or none (js/shaders/ground.js LAND_VARIANTS); blades of grass only near the camera
+  // which variant of the shader a chunk needs: a tile of the field or the land around, water within 15 m of it, pavement or none (js/shaders/ground.js LAND_VARIANTS); blades of grass
+  // only near the camera. All pavement lies in the field (tools/world/test_ground.mjs)
   const wet = [...nearPolys(), ...farPolys()], paved = [...PAVEMENT.airside, ...PAVEMENT.closed, ...PAVEMENT.old_ramp], kinds = {}, ground = [];
-  const W = ctx.world, item = (c) => { const w = reaches(wet, c.bbox, 15), p = reaches(paved, c.bbox, 3), near = w ? 'ground' : 'groundD', far = w ? 'groundF' : p ? 'groundDF' : 'groundG'; kinds[far] = (kinds[far] || 0) + 1;
+  const W = ctx.world, item = (c, field) => { const w = reaches(wet, c.bbox, 15), p = field && reaches(paved, c.bbox, 3), near = !field ? 'land' : w ? 'ground' : 'groundD', far = !field ? (w ? 'landF' : 'landG') : w ? 'groundF' : p ? 'groundDF' : 'groundG'; kinds[far] = (kinds[far] || 0) + 1;
     const it = { mesh: new Mesh({ pos: c.pos, nrm: c.nrm, idx: c.idx }), prog: near, uniforms: W.groundU, bbox: c.bbox, castShadow: false, near, far }; ground.push(it); return it; };
   const frame = (t, { cam }) => { if (cam) for (const it of ground) { const b = it.bbox, d = Math.max(b[0] - cam[0], cam[0] - b[3], b[1] - cam[1], cam[1] - b[4], b[2] - cam[2], cam[2] - b[5]); it.prog = d < BLADES ? it.near : it.far; } };
-  const items = [...fieldTiles(F), strip(fieldRim(F), 1.5, F.normal)].map(item), stats = { field: { tiles: items.length - 1, tris: 2 * (F.nx - 1) * (F.nz - 1) }, land: null, kinds };
+  const items = [...fieldTiles(F), strip(fieldRim(F), 1.5, F.normal)].map(c => item(c, true)), stats = { field: { tiles: items.length - 1, tris: 2 * (F.nx - 1) * (F.nz - 1) }, land: null, kinds };
   const ready = W.first('hills', (function* () {
     const { HILLS } = yield import('../../data/ground/hills.js');
-    const t = performance.now(), H = yield* hillsJob({ field: F, HILLS }); for (const c of H.chunks) { W.items.push(item(c)); yield; }
+    const t = performance.now(), H = yield* hillsJob({ field: F, HILLS }); for (const c of H.chunks) { W.items.push(item(c, false)); yield; }
     ctx.site.hills = H.at; stats.land = { tris: H.tris, chunks: H.chunks.length, ms: Math.round(performance.now() - t) };
   })());
   return { items, stats, ready, frame, inventory: [{ element: 'ground heights', count: F.nx * F.nz, obs: Math.round(F.nx * F.nz * 0.93), inf: Math.round(F.nx * F.nz * 0.07), src: 'USGS 3DEP CA_AlamedaCo_2_2021, flown August 2019; land around: USGS 1/3 arc-second', note: 'inf: under buildings, aircraft and trees, and the edge of the window' }] };

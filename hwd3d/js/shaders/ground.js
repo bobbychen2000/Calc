@@ -165,7 +165,7 @@ void main(){
   float sh = getShadowGround(wp, N, dist) * cloudShadow(wp);
   float NoL = max(dot(N, uSunDir), 0.0);
   float up = N.y * 0.5 + 0.5;
-  vec3 amb = mix(uSkyHorizon, uSkyUp, up);
+  vec3 amb = mix(uSkyHorizon, uSkyUp, up) * skyOpen(wp);
   vec3 col = albedo / PI * uSunColor * NoL * sh + albedo * amb;
   vec3 H = normalize(uSunDir + V); float spec = D_GGX(max(dot(N, H), 0.0), rough) * 0.03 * NoL * sh;
   col += uSunColor * spec * (1.0 - rough) * 2.0 * paved;
@@ -176,7 +176,8 @@ void main(){
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------
 // Phase 4 (W1; docs/phase4_design.md 4.5): the measured ground. One shader for field, land around, hills and water. Lighting as above. What is new:
-//   photographs   uIn (NAIP 2024 at its full 0.6 m round the field, the pavement filled with the colour beside it), uOut (1.2 m), uReg (8 m, 24 km);
+//   photographs   uIn (NAIP 2024 at its full 0.6 m round the field, the pavement filled with the colour beside it), uOut (1.2 m), uTown (13.8 x 8.1 km along the
+//                 runways, 2.2 m under the final of 28L and 28R, coarser with the distance from it: place = asinh, tools/world/ground_pictures.py TOWN), uReg (8 m, 24 km);
 //                 from there to 40 km dry grass, trees and towns by height and slope [inf]
 //   uMap          painted by js/live/airport.js from data/ground/pavement.js: R pavement, G kind (0 asphalt, 0.5 closed, 1 concrete), where
 //                 there is no pavement G = water of the small lake beside the field
@@ -213,8 +214,10 @@ vec3 waterCol(vec3 wp, vec3 V, float dist, float fw, float d, vec3 under){
 `);
 
 // Not every piece of ground needs all of it: variants for chunks without water, without pavement, farther than 60 m from the camera (js/world/terrain.js chooses; the picture is
-// the same). A graphics chip that runs every branch pays only for what a chunk can show.
-export const LAND_VARIANTS = { ground: {}, groundF: { NO_BLADES: 1 }, groundD: { NO_WATER: 1 }, groundDF: { NO_WATER: 1, NO_BLADES: 1 }, groundG: { NO_WATER: 1, NO_PAVE: 1, NO_BLADES: 1 } };
+// the same). A graphics chip that runs every branch pays only for what a chunk can show. The tiles of the field lie inside the picture of 0.6 m and never see the one of the town; the land
+// around has no pavement. So no variant reads more than 16 pictures, which is all that many chips offer (tools/world/test_ground.mjs counts them).
+export const LAND_VARIANTS = { ground: {}, groundF: { NO_BLADES: 1 }, groundD: { NO_WATER: 1 }, groundDF: { NO_WATER: 1, NO_BLADES: 1 }, groundG: { NO_WATER: 1, NO_PAVE: 1, NO_BLADES: 1 },
+  land: { TOWN: 1, NO_PAVE: 1 }, landF: { TOWN: 1, NO_PAVE: 1, NO_BLADES: 1 }, landG: { TOWN: 1, NO_PAVE: 1, NO_WATER: 1, NO_BLADES: 1 } };
 export const LAND_FS = `
 #include <common>
 #include <shadow>
@@ -224,12 +227,20 @@ export const LAND_FS = `
 #include <hwdwater>
 #endif
 in vec3 vWP; in vec3 vN;
-uniform sampler2D uMap; uniform vec4 uMapRect; uniform vec2 uGs; uniform vec2 uGt; uniform vec2 uMapSize; uniform sampler2D uTone; uniform float uToneOn;
-uniform sampler2DArray uDet; uniform vec4 uDetP;   // metres a pixel, first pixel of the second layer, width, height of a layer; 0: not loaded
+uniform sampler2D uMap; uniform vec4 uMapRect; uniform vec2 uGs; uniform vec2 uGt; uniform vec2 uMapSize;
+#ifndef NO_PAVE
+uniform sampler2D uTone; uniform float uToneOn; uniform sampler2DArray uDet; uniform vec4 uDetP;   // metres a pixel, first pixel of the second layer, width, height of a layer; 0: not loaded
+#endif
 uniform vec4 uRw[2]; uniform vec4 uRwI[2];
 uniform sampler2D uIn; uniform vec3 uInU; uniform vec3 uInV; uniform sampler2D uOut; uniform vec3 uOutU; uniform vec3 uOutV; uniform sampler2D uReg; uniform vec3 uRegU; uniform vec3 uRegV; uniform vec3 uOn;   // which photographs are there
+#ifdef TOWN
+uniform sampler2D uTown; uniform vec4 uTownS; uniform vec4 uTownT; uniform float uTownOn;   // middle, b / a, first value, 1 / length: along and across the runways
+float onTown(float v, vec4 k){ float x = (v - k.x) * k.y; return (sign(x) * log(abs(x) + sqrt(x * x + 1.0)) - k.z) * k.w; }   // (asinh, exact near zero, too)
+#endif
 uniform vec3 uBal; uniform float uSat; uniform float uGain;
+#ifndef NO_WATER
 uniform sampler2D uWatN; uniform sampler2D uWatF; uniform vec4 uWatP;   // half size and reach of the near field, of the far one
+#endif
 uniform float uNight;
 float gL;   // log2 of the metres a pixel covers, between the long and the short side of its footprint: the noise is read inside branches, where the driver may not take that itself
 vec4 nz(vec2 u, float s){ return textureLod(uNoise, u, gL + log2(s * 512.0)); }
@@ -271,21 +282,36 @@ void main(){
 #ifndef NO_PAVE
   float pr = 0.0;
   for (int i = 0; i < 2; i++) { vec2 d = wp.xz - uRw[i].xy; vec2 q = abs(vec2(dot(d, uRw[i].zw) - 0.5 * uRwI[i].y, dot(d, vec2(-uRw[i].w, uRw[i].z)))) - vec2(0.5 * uRwI[i].y, uRwI[i].x); float o = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0), f = max(fw * 0.6, 1e-3); pr = max(pr, 1.0 - smoothstep(-f, f, o)); }
-  float ragged = (nz(wp.xz * 0.11, 0.11).g * 0.6 + nz(wp.xz * 0.5, 0.5).a * 0.4 - 0.5) * 0.4 * (1.0 - smoothstep(0.1, 0.5, fw));   // a border of asphalt and grass is no drawn line
-  paved = max(pr, onMap ? crisp(clamp(m.r + ragged * 4.0 * m.r * (1.0 - m.r), 0.0, 1.0), length(vec2(length(mdx * uMapSize), length(mdy * uMapSize))) * 0.7) : 0.0);
+  // the border of asphalt and grass: straight as it was laid, over a hand's breadth the grass thins out on it; from some metres away it is as wide as a pixel
+  if (onMap) { float tp = length(vec2(length(mdx * uMapSize), length(mdy * uMapSize))) * 0.7, close = 1.0 - smoothstep(0.02, 0.10, fw);
+    float b = m.r + close * 0.5 * (nz(wp.xz * 0.21, 0.21).g - 0.5) * m.r * (1.0 - m.r); paved = max(pr, mix(clamp((b - 0.5) / max(1.5 * tp, 0.16) + 0.5, 0.0, 1.0), m.r, smoothstep(0.6, 1.4, tp))); } else paved = pr;
 #endif
   bool dry = wet < 1.0;
   // ---- photographs, only where neither asphalt nor water covers the pixel
   vec2 uI = uvOf(uInU, uInV), uO = uvOf(uOutU, uOutV), uR = uvOf(uRegU, uRegV);
   vec2 dIx = dFdx(uI), dIy = dFdy(uI), dOx = dFdx(uO), dOy = dFdy(uO), dRx = dFdx(uR), dRy = dFdy(uR);
   float wI = uOn.x * inUV(uI, 0.02), wO = uOn.y * inUV(uO, 0.02), wR = uOn.z * inUV(uR, 0.05); vec3 land = vec3(0.0);
+  float wT = 0.0;
+#ifdef TOWN
+  vec2 tw = vec2(dot(wp.xz, uGs), dot(wp.xz, uGt)), uT = vec2(onTown(tw.x, uTownS), onTown(tw.y, uTownT)), dTx = dFdx(uT), dTy = dFdy(uT); wT = uTownOn * inUV(uT, 0.05);
+#endif
   if (dry && paved < 1.0) {
-  if (max(wO, wI) < 1.0) { vec3 f = wR < 1.0 ? farLand(wp, N, h) : vec3(0.0); if (wR > 0.0) f = mix(f, photo(textureGrad(uReg, uR, dRx, dRy).rgb), wR); land = f; }
+  if (max(wT, max(wO, wI)) < 1.0) { vec3 f = wR < 1.0 ? farLand(wp, N, h) : vec3(0.0); if (wR > 0.0) f = mix(f, photo(textureGrad(uReg, uR, dRx, dRy).rgb), wR); land = f; }
+#ifdef TOWN
+  if (wT > 0.0 && wO < 1.0) land = mix(land, photo(textureGrad(uTown, uT, dTx, dTy).rgb), wT);
+#endif
   if (wO > 0.0 && wI < 1.0) land = mix(land, photo(textureGrad(uOut, uO, dOx, dOy).rgb), wO);
-  float coarse = (1.0 - wO) * wR * (1.0 - smoothstep(1.0, 5.0, fw)); if (coarse > 0.0) land *= 1.0 + coarse * (0.44 * (nz(wp.xz / 620.0, 1.0 / 620.0).g - 0.5) + 0.34 * (nz(wp.xz / 210.0, 1.0 / 210.0).a - 0.5) + 0.22 * (nz(wp.xz / 71.0 + 0.3, 1.0 / 71.0).a - 0.5));   // [inf: drawn; the photograph has 8 m a pixel there]
+  float coarse = (1.0 - wO) * (1.0 - wT) * wR * (1.0 - smoothstep(1.0, 5.0, fw)); if (coarse > 0.0) land *= 1.0 + coarse * (0.44 * (nz(wp.xz / 620.0, 1.0 / 620.0).g - 0.5) + 0.34 * (nz(wp.xz / 210.0, 1.0 / 210.0).a - 0.5) + 0.22 * (nz(wp.xz / 71.0 + 0.3, 1.0 / 71.0).a - 0.5));   // [inf: drawn; the photograph has 8 m a pixel there]
+  // the picture of the town has 2 to 8 m a pixel: from a low final a pixel covers many of the screen, and drawn grain of the size of cars and roofs keeps it from being a smear [inf: detail only]
+#ifdef TOWN
+  { float g = wT * (1.0 - wO) * (1.0 - smoothstep(0.35, 1.8, fw)); if (g > 0.0) land *= 1.0 + g * (0.30 * (nz(wp.xz / 233.0, 1.0 / 233.0).a - 0.5) + 0.26 * (nz(wp.xz / 97.0 + 0.3, 1.0 / 97.0).a - 0.5)); }
+#endif
   vec3 lp = land;
   if (wI > 0.0) { land = mix(land, photo(textureGrad(uIn, uI, dIx, dIy).rgb), wI); lp = photo(textureLod(uIn, uI, 2.0).rgb); }
   else if (wO > 0.0) lp = photo(textureLod(uOut, uO, 1.5).rgb);
+#ifdef TOWN
+  else if (wT > 0.0) lp = photo(textureLod(uTown, uT, 1.0).rgb);
+#endif
   // close to the camera a pixel of the photograph covers many of the screen: grass gets a slightly wider mean of the photograph and drawn blades, everything else keeps the photograph
   float near = 1.0 - smoothstep(0.05, 0.35, fw), veg = smoothstep(0.03, 0.09, (lp.g - lp.b) / max(lp.r + lp.g + lp.b, 1e-3));
   if (near > 0.0) { float n0 = nz(wp.xz * 0.043, 0.043).g, n1 = nz(wp.xz * 0.19, 0.19).g, n2 = nz(wp.xz * 0.47 + 0.4, 0.47).a;
@@ -312,7 +338,7 @@ void main(){
   float sh = getShadowGround(wp, N, dist) * cloudShadow(wp), NoL = max(dot(N, uSunDir), 0.0);
   // a photograph of hills already holds the light and shade of its own hour: of the slope only a part is lit again [inf]
   NoL = mix(NoL, max(uSunDir.y, 0.0), 0.35 * smoothstep(1500.0, 4000.0, far) * step(0.0, uSunDir.y));
-  vec3 amb = mix(uSkyHorizon, uSkyUp, N.y * 0.5 + 0.5); col = albedo / PI * uSunColor * NoL * sh + albedo * amb;
+  vec3 amb = mix(uSkyHorizon, uSkyUp, N.y * 0.5 + 0.5) * skyOpen(wp); col = albedo / PI * uSunColor * NoL * sh + albedo * amb;
   vec3 H = normalize(uSunDir + V); col += uSunColor * D_GGX(max(dot(N, H), 0.0), rough) * 0.03 * NoL * sh * (1.0 - rough) * 2.0 * paved;
   }
 #ifndef NO_WATER

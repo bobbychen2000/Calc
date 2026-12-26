@@ -144,7 +144,7 @@ export function buildHwdWorld(R, airport, { site, quality = 'high', taxigraph = 
   const placeholder = texture(1, 1, { data: new Uint8Array([150, 140, 120, 255]) });
   const groundU = land ? {
     uMap: mapTex, uMapRect: [map.rect.s0, map.rect.t0, map.rect.w, map.rect.h], uMapSize: [map.w, map.h], uGs: GRID.s, uGt: GRID.t, uRw: rw, uRwI: rwi, uTone: placeholder, uToneOn: 0, uDet: blankArray(), uDetP: [0, 0, 1, 1],
-    uIn: placeholder, uInU: [0, 0, -1], uInV: [0, 0, -1], uOut: placeholder, uOutU: [0, 0, -1], uOutV: [0, 0, -1], uReg: placeholder, uRegU: [0, 0, -1], uRegV: [0, 0, -1], uOn: [0, 0, 0], uBal: TONE.bal, uSat: TONE.sat, uGain: TONE.gain,
+    uIn: placeholder, uInU: [0, 0, -1], uInV: [0, 0, -1], uOut: placeholder, uOutU: [0, 0, -1], uOutV: [0, 0, -1], uReg: placeholder, uRegU: [0, 0, -1], uRegV: [0, 0, -1], uTown: placeholder, uTownS: [0, 1, 0, 1], uTownT: [0, 1, 0, 1], uTownOn: 0, uOn: [0, 0, 0], uBal: TONE.bal, uSat: TONE.sat, uGain: TONE.gain,
   } : {
     uAptMap: mapTex, uMapRect: [map.rect.s0, map.rect.t0, map.rect.w, map.rect.h], uMapSize: [map.w, map.h], uGs: GRID.s, uGt: GRID.t,
     uRw: rw, uRwI: rwi,
@@ -207,9 +207,12 @@ export function buildHwdWorld(R, airport, { site, quality = 'high', taxigraph = 
   if (land) {
     // ---- the photographs and the pictures of the pavement (async; plain colours until they are in)
     const U = groundU, on = (k) => { U.uOn = U.uOn.map((v, i) => i === k ? 1 : v); }, load = async (name, k, tex, u, v) => { const P = await photograph(name); U[tex] = P.tex; U[u] = P.U; U[v] = P.V; on(k); world.textures[name] = P.tex; (world.stats.pictures ||= {})[name] = { w: P.meta.width, h: P.meta.height, m: P.meta.pixel_size_m, fit_m: +P.residual_m.toFixed(3) }; world.groundMode = 'naip'; };
+    // the picture of the town has its own rule for the place of a pixel (js/world/tex/pictures.json grid; js/shaders/ground.js onTown)
+    const town = async () => { const P = await photograph('town'), M = P.meta, rule = (q) => { const r = q.b / q.a, f = (v) => Math.asinh((v - q.c) * r), lo = f(q.lo); return [q.c, r, lo, 1 / (f(q.hi) - lo)]; };
+      U.uTown = P.tex; U.uTownS = rule(M.grid.s); U.uTownT = rule(M.grid.t); U.uTownOn = 1; world.textures.town = P.tex; (world.stats.pictures ||= {}).town = { w: M.width, h: M.height, m: M.pixel_size_m }; };
     const pave = async () => { const A = await asphalt(); U.uTone = A.tone; U.uToneOn = 1; U.uDet = A.detail; U.uDetP = A.P; const d = Math.max(...['s0', 't0', 'w', 'h'].map(q => Math.abs(A.rect[q] - PAVE_RECT[q]))); if (d > 0.01) throw new Error('the asphalt pictures were made for another rectangle'); };
     const safe = (p, key) => p.catch(e => { log('picture not loaded: ' + e.message); world.stats[key] = { error: String(e.message || e) }; });
-    if (naip) must.push(safe(load('in06', 0, 'uIn', 'uInU', 'uInV'), 'naip'), safe(load('out12', 1, 'uOut', 'uOutU', 'uOutV'), 'naip'), safe(load('region8', 2, 'uReg', 'uRegU', 'uRegV'), 'region'), safe(pave(), 'naip'));
+    if (naip) must.push(safe(load('in06', 0, 'uIn', 'uInU', 'uInV'), 'naip'), safe(load('out12', 1, 'uOut', 'uOutU', 'uOutV'), 'naip'), safe(load('region8', 2, 'uReg', 'uRegU', 'uRegV'), 'region'), safe(town(), 'town'), safe(pave(), 'naip'));
     world.ready = Promise.all(must); world.ready.then(() => log('NAIP photographs ' + JSON.stringify(world.stats.pictures) + ' land ' + JSON.stringify((world.stats.terrain && world.stats.terrain.land) || null)));
   } else {
   // ---- NAIP backdrop (async; the ground shows the procedural grass until it is in): the 0.6 m HWD mosaic (downsampled)

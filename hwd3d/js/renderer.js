@@ -11,14 +11,16 @@
 // (render-item field `needsDepth`), the near pass's MSAA depth is resolved into a single-sample texture (R.sceneDepth) after
 // the opaque near draws, before the blended ones; frames without such items do no copy. For js/aircraft/fleet.js (many aircraft in one item): R.pass = { kind: 'shadow' | 'far' | 'near', cascade }
 // says which pass is being drawn, R.cascades holds the cascades of the frame, R.frameNo counts the frames drawn. Dropped: nothing.
+// Light round (docs/PLAN.md OD19): less sun under clouds (CLOUD_SUN), haze light in the shade (hazeShare), and the shade from the sky on days and nights without a sun (skyShade).
 import { gl, Program, FBO, texture, fullscreen } from './gl.js';
 // bloom knee (post.bloomKnee; OD4 iteration 3, docs/phase3_models.md section 15.7): display-referred luminance at which a pixel
 // gives half its bloom; 0 = no knee (sfo3d: every pixel blooms)
 export const BLOOM_KNEE = 4;
 import { m4, v3, clamp } from './math.js';
-import { SKY_PRECOMPUTE_FS, FS_VERT } from './shaders/common.js';
+import { SKY_PRECOMPUTE_FS, SHADE_FS, FS_VERT } from './shaders/common.js';
 import { POST_VS, SPECK_FS, MBLUR_FS, DOWN_FS, UP_FS, FINAL_FS } from './shaders/post.js';
 import { SKY_VS, SKY_FS, ENV_FS } from './shaders/env.js';
+import { PICTURE } from './env/lighting/lamp_glare.js';
 
 const HF = () => ({ internal: gl.RGBA16F, format: gl.RGBA, type: gl.HALF_FLOAT });
 const SHADOW_FS = `void main(){}`;
@@ -41,9 +43,29 @@ export function sunTransmittance(sunDir, mie, camH = 50) {
 
 export const SHADOW_SPLITS = [60, 400, 2500];
 
+// The sun under clouds, from the Hongqiao project (sha3d/js/renderer.js CLOUD_SUN, its numbers; all [inf]): `share` = the part of the direct light that is left by the total cover of the sky
+// (js/env/render_env.js env.cover): as before up to half a sky of clouds (1 - 0.55 x cover), a quarter under a broken deck, next to nothing under a closed one or in rain. `back`: the part of the
+// loss beyond the old rule that comes back as light of the sky, without colour: a grey day is flat, not dark.
+export const CLOUD_SUN = { share: [[0, 1], [0.5, 0.725], [0.75, 0.25], [1, 0.04]], rain: 0.04, back: 0.6 };
+export function sunShare(env) {
+  const c = env.cover ?? (env.cloud ? env.cloud[0] : 0), P = CLOUD_SUN.share; let i = 1; while (i < P.length - 1 && c > P[i][0]) i++;
+  const f = P[i - 1][1] + (P[i][1] - P[i - 1][1]) * clamp((c - P[i - 1][0]) / (P[i][0] - P[i - 1][0]), 0, 1); return env.rain ? Math.min(f, CLOUD_SUN.rain) : f;
+}
+// The light that haze throws forward out of the sun's beam is missing in a sky worked out with one scattering and little haze (mie 21e-6): the sky gave 0.17 of the light on level ground at a sun
+// of 28 degrees, the newer model of the Hongqiao project 0.23, and what is missing is the part without blue. So a share of the sun's light on level ground, 1 - exp(-HAZE_TAU / sin(height of the
+// sun)), is added to the light of the sky (not to its picture) [inf]. That makes the sky's light a third stronger at any sun from 8 degrees up (0.21 at 28 degrees) and the shade a quarter less blue
+// against red. The public domain photograph of the field (NAIP 2024, a sun near 68 degrees) says the same: the shadow of a hangar on pavement keeps 0.21 / 0.28 / 0.37 (red / green / blue) of
+// the light beside it; here it was 0.06 / 0.10 / 0.18 and is 0.09 / 0.13 / 0.21.
+export const HAZE_TAU = 0.034;
+const hazeShare = (y) => (y > 0.01 ? 1 - Math.exp(-HAZE_TAU / y) : 0);
+// Without a sun (a closed deck, rain, night) nothing darkened the ground under an aircraft or a car, and it seemed to float. The three shadow maps have no sun to work for then: two of them look up
+// from below the ground instead and hold how high above it things begin; js/shaders/common.js skyOpen() works out from that how much of the sky a spot of ground still sees. near, far: how far
+// from the camera each reaches (m); size: pixels a side in the texture; band: heights over the field that count (m): an aircraft in the air shades nothing; full: the most it takes away.
+export const SKY_SHADE = { near: 80, far: 450, size: 1024, band: [-40, 60], full: 0.85 };
+
 export class Renderer {
   constructor(W, H, opts = {}) {
-    this.W = W; this.H = H; this.samples = opts.msaa ?? 4; this.shadowRes = opts.shadowRes || 4096;
+    this.W = W; this.H = PICTURE.H = H; this.samples = opts.msaa ?? 4; this.shadowRes = opts.shadowRes || 4096;
     this.ms = new FBO(W, H, [HF(), HF()], 'rb', this.samples);
     this.resColor = new FBO(W, H, [HF()], null);
     this.resAux = new FBO(W, H, [HF()], null);
@@ -123,18 +145,22 @@ export class Renderer {
     up = up.map(v => v / wu); hz = hz.map(v => v / wh);
     const T = sunTransmittance(sunDir, mie, 30);
     const sunColor = T.map(t => t * sunI);
+    const cloudCover = env.cloud ? env.cloud[0] : 0, Y = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    // under clouds: less direct light, more from the sky (CLOUD_SUN), and that greyer, because clouds hide the blue; sunTop: the light on the clouds themselves, which are above the loss
+    const share = sunShare(env), top = Math.max(share, 1 - 0.55 * cloudCover), grey = 0.85 * (1 - share / top), level = sunColor.map(s => s * Math.max(sunDir[1], 0) / Math.PI);
+    const back = CLOUD_SUN.back * (top - share) * Y(level), haze = hazeShare(sunDir[1]) * share * (Tw ? 1 - Tw.light[0] : 1), dim = (c) => { const y = Y(c); return c.map(v => v + (y - v) * grey); };
+    const skyUp = dim(up).map((v, k) => v * (1 + 0.3 * cloudCover) + level[k] * haze + back);
     // ground bounce radiance (albedo ~0.18)
-    const E = sunColor.map((s, k) => s * Math.max(sunDir[1], 0) + up[k] * Math.PI);
-    const ground = E.map(e => e * 0.16 / Math.PI);
-    const cloudCover = env.cloud ? env.cloud[0] : 0;
-    // overcast: reduce direct, increase diffuse
-    const direct = sunColor.map(s => s * (1 - 0.55 * cloudCover));
-    this.light = { sunDir, sunColor: direct, skyUp: up.map(v => v * (1 + 0.3 * cloudCover)), skyHorizon: hz.map((v, k) => v * 0.6 + ground[k] * 0.4), ground };
+    const ground = skyUp.map((v, k) => 0.16 * (v + level[k] * share));
+    this.light = { sunDir, sunColor: sunColor.map(s => s * share), sunTop: sunColor.map(s => s * top), skyUp, skyHorizon: dim(hz).map((v, k) => v * 0.6 + ground[k] * 0.4 + level[k] * haze + 0.5 * back), ground, share };   // (an upright wall sees half the deck)
+    // is there a sun to throw shadows? (el: its height in degrees; below the horizon its light is gone, js sunTransmittance)
+    const el = Math.asin(clamp(sunDir[1], -1, 1)) * 180 / Math.PI;
+    this.skyShade = SKY_SHADE.full * (share < 0.12 ? 1 : clamp((-0.3 - el) / 2, 0, 1)); this.noSun = el < -0.3 || share < 0.12;
     // a low sun (js/env/render_env.js twilight()): the eye gets used to a part of the blue; under clouds the light is greyer and a little weaker, so that it never grows while the sun goes down; and
     // the lamps of the town all round, which are not drawn one by one, give light without a direction. All of it before the clouds are lit
     if (Tw) {
       const L = this.light, F = Tw.lamps, w = Tw.light[0], ad = (0.35 + 0.35 * cloudCover) * w, dull = 1 - Tw.dull * Math.min(1, 1.8 * cloudCover);
-      const Y = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], q = Math.min(1, 1.7 * Y(L.skyUp) / Y(L.skyHorizon));   // (light from the horizon has no direction here: the narrow glow after sunset would shine on every wall)
+      const q = Math.min(1, 1.7 * Y(L.skyUp) / Y(L.skyHorizon));   // (light from the horizon has no direction here: the narrow glow after sunset would shine on every wall)
       const mk = (c, m, f) => { const y = Y(c); return c.map((v, k) => (v + (y - v) * ad) * m + f[k]); };
       L.skyUp = mk(L.skyUp, dull, F.up); L.skyHorizon = mk(L.skyHorizon, q * dull, F.hz); L.ground = mk(L.ground, dull, F.ground);
     }
@@ -142,7 +168,7 @@ export class Renderer {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.envFB); gl.viewport(0, 0, 512, 256);
     this.envProg.use();
     this.setLightUniforms(this.envProg, env);
-    this.envProg.setAll({ uSkyBase: this.skyBase.tex[0], uRefPos: env.refPos || [0, 50, 0], uGroundCol: ground.map(g => g * 0.9) });
+    this.envProg.setAll({ uSunColor: this.light.sunTop, uSkyBase: this.skyBase.tex[0], uRefPos: env.refPos || [0, 50, 0], uGroundCol: ground.map(g => g * 0.9) });
     fullscreen();
     gl.bindTexture(gl.TEXTURE_2D, this.envTex.tex); gl.generateMipmap(gl.TEXTURE_2D);
     this.env = env;
@@ -220,6 +246,27 @@ export class Renderer {
     return out;
   }
 
+  // the two views from below (SKY_SHADE): straight up, x and z of the world are the axes of the map, what begins lowest is kept
+  skyCascades(C) {
+    const S = SKY_SHADE, y0 = (this.env.refPos ? this.env.refPos[1] - 45 : 0), lo = y0 + S.band[0], hi = y0 + S.band[1], h = 1 / (hi - lo), N = this.shadowRes, tanY = Math.tan(C.fov / 2), tanX = tanY * C.aspect, k2 = tanX * tanX + tanY * tanY;
+    return [[C.near, S.near], [S.near * 0.8, S.far]].map(([a, b]) => {
+      const r = Math.ceil(Math.max(b * Math.sqrt(k2), (b - a) / 1.52)), d = a + 0.76 * r, t = 2 * r / S.size, x = Math.floor((C.pos[0] + C.dir[0] * d) / t) * t, z = Math.floor((C.pos[2] + C.dir[2] * d) / t) * t;   // (skyOpen() trusts the inner 0.76 of a map: it begins at a and reaches b or farther, so that nothing at the camera's feet or between the two maps is left out)
+      return { vp: new Float32Array([1 / r, 0, 0, 0, 0, 0, 2 * h, 0, 0, 1 / r, 0, 0, -x / r, -z / r, -(hi + lo) * h, 1]), texel: 2 * r / N, far: b, x, z, r, lo, band: hi - lo, y0 };
+    });
+  }
+  // the two maps as one picture for skyOpen(): share of a spot that is covered, and that share x the height at which the cover begins; with its smaller copies, for wide blurs
+  drawSkyShade(cas) {
+    const S = SKY_SHADE; if (!this.shadeTex) {
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 7, gl.RGBA16F, S.size * 2, S.size);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      this.shadeTex = { tex: t }; this.shadeFB = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadeFB); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); this.shadeProg = new Program(FS_VERT, SHADE_FS);
+    }
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadeFB); this.shadeProg.use();
+    cas.forEach((c, i) => { gl.viewport(i * S.size, 0, S.size, S.size); const d = this.shadowFBO[i].depth; this.shadeProg.set('uDepth', d); const par = (f, m) => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, m); }; par(gl.NEAREST, gl.NONE);   // (read as numbers here, not compared)
+      this.shadeProg.setAll({ uAt: [i * S.size, this.shadowRes / S.size], uH: [c.lo - c.y0, c.band] }); fullscreen(); par(gl.LINEAR, gl.COMPARE_REF_TO_TEXTURE); });
+    gl.bindTexture(gl.TEXTURE_2D, this.shadeTex.tex); gl.generateMipmap(gl.TEXTURE_2D); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+  }
+
   drawItems(items, passName, vp, camPos, planes, filter) {
     for (const it of items) {
       if (filter && !filter(it)) continue;
@@ -234,6 +281,7 @@ export class Renderer {
       // ground-contact AO reference of obj / objI items (js/shaders/objects.js): set for every draw so that one item's value
       // never leaks to the next draw of the same program (GL keeps uniform values per program)
       if (p.u.uGroundRef) p.set('uGroundRef', it.groundRef ?? -1e4);
+      if (p.u.uShade) p.set('uShade', this.skyShade > 0 ? this.shadeTex : this.noDepth);   // (for every draw: its texture unit is shared with other programs, js/gl.js)
       if (p.u.uAlpha) p.set('uAlpha', it.alpha ?? 1);   // screen-door fade of obj items (fix round 1); 1 = opaque
       if (it.blend === 'add') { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); }
       else if (it.blend === 'alpha') { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); }
@@ -264,17 +312,18 @@ export class Renderer {
     // default cascade ends (view distance, m): sfo3d [120, 700, 3500] were airliner scale; HWD aircraft are 8-15 m and the
     // field ~2 km [inf, fork map 2.5 starting point]. Callers pass cam.shadowSplits to override.
     const splits = camIn.shadowSplits || SHADOW_SPLITS;
-    const cas = this.cascades = this.computeCascades(C, splits);
+    const cas = this.cascades = this.noSun ? this.skyCascades(C) : this.computeCascades(C, splits);
     this.frameUniforms.common = Object.assign({ uPrevCamPos: prev.pos, uTime: t }, this.extraCommon || {});
     this.frameUniforms.shadow = {
       uShadow0: this.shadowFBO[0].depth, uShadow1: this.shadowFBO[1].depth, uShadow2: this.shadowFBO[2].depth,
-      uShadowMat0: cas[0].vp, uShadowMat1: cas[1].vp, uShadowMat2: cas[2].vp, uShadowSplits: splits, uShadowTexel: cas.map(c => c.texel), uShadowRes: this.shadowRes,
+      uShadowMat0: cas[0].vp, uShadowMat1: cas[1].vp, uShadowMat2: (cas[2] || cas[1]).vp, uShadowSplits: this.noSun ? [0, 0, 0] : splits, uShadowTexel: [0, 1, 2].map(i => (cas[i] || cas[1]).texel), uShadowRes: this.shadowRes,   // (no sun: no spot asks for its shadow)
+      uShadeK: this.noSun ? [this.skyShade, cas[0].y0, SKY_SHADE.size, 0] : [0, 0, 1, 0], uShadeA: this.noSun ? cas.flatMap(c => [c.x, c.z, 0.5 / c.r, 2 * c.r / SKY_SHADE.size]) : [0, 0, 0, 0, 0, 0, 0, 0],
     };
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
     gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); this.cull = true;
-    for (let i = 0; i < 3; i++) {
-      this.shadowFBO[i].bind(); gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2.0);
+    for (let i = 0; i < cas.length; i++) {
+      this.shadowFBO[i].bind(); gl.clear(gl.DEPTH_BUFFER_BIT); if (this.noSun && !(this.skyShade > 0)) continue;
+      if (!this.noSun) { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2.0); }
       this.frameUniforms.common.uPrevViewProj = cas[i].vp;
       const planes = this.frustumPlanes(cas[i].vp);
       gl.disable(gl.CULL_FACE); this.pass = { kind: 'shadow', cascade: i };
@@ -282,6 +331,7 @@ export class Renderer {
       gl.enable(gl.CULL_FACE);
       gl.disable(gl.POLYGON_OFFSET_FILL);
     }
+    if (this.noSun && this.skyShade > 0) this.drawSkyShade(cas);
     this._sync('shadow');
     this._frameId++;
     // main passes
@@ -305,7 +355,7 @@ export class Renderer {
     gl.depthMask(false);
     const invVP = m4.invert(C.vpFar);
     this.skyProg.use(); this.setLightUniforms(this.skyProg, this.env);
-    this.skyProg.setAll({ uInvViewProj: invVP, uPrevViewProj: prevVP, uCamPos: C.pos, uSkyBase: this.skyBase.tex[0], uSunDiskScale: 1.0, uTime: t, uSkyClouds: this.env.slab ? 0 : 1 });
+    this.skyProg.setAll({ uInvViewProj: invVP, uPrevViewProj: prevVP, uCamPos: C.pos, uSkyBase: this.skyBase.tex[0], uSunColor: this.light.sunTop || this.light.sunColor, uSunDiskScale: this.light.share < 0.12 ? 0 : 1, uTime: t, uSkyClouds: this.env.slab ? 0 : 1 });
     fullscreen();
     gl.depthMask(true);
     this.curRange = [C.split, 1e9];
@@ -372,7 +422,7 @@ export class Renderer {
     if (W === this.W && H === this.H) return;
     const del = (f) => f && f.dispose && f.dispose();
     [this.ms, this.resColor, this.resAux, this.mb, this.ds, this.final, ...this.down, ...this.up].forEach(del);
-    this.W = W; this.H = H; this.ds = null;
+    this.W = W; this.H = PICTURE.H = H; this.ds = null;
     this.ms = new FBO(W, H, [HF(), HF()], 'rb', this.samples);
     this.resColor = new FBO(W, H, [HF()], null); this.resAux = new FBO(W, H, [HF()], null); this.mb = new FBO(W, H, [HF()], null);
     this.down = []; this.up = []; let w = W, h = H;
