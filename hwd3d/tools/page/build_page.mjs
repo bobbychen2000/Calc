@@ -11,7 +11,7 @@
 //     (globally or in the project), else copied as they are. A header that names a copyright or a licence stays whole, and the build fails if one is lost.
 //     The airport data set goes in without the aircraft types that were seen at its parking spots.
 //  3. assets: every file js/aircraft/models.js MODELS (any file:// address in it) and, when it is there, js/aircraft/fleet_index.js FLEET name - so a new type needs no
-//     change here - of the types that occur in the recorded hour (by their own designator, an ALIASES entry or the app's own choice, models.js fleetKey; --all-models: every type) - plus js/world/tex/pictures.json, the index of the ground pictures, and every picture it names; binary files as base64 in parts of 3 MB. tools/page/boot.js answers the app's fetch() from them.
+//     change here - of the types that come into the picture in the recorded hour (within 5 NM and 3,000 ft; by their own designator, an ALIASES entry or the app's own choice, models.js fleetKey; --all-models: every type) - plus js/world/tex/pictures.json, the index of the ground pictures, and every picture it names; binary files as base64 in parts of 3 MB. tools/page/boot.js answers the app's fetch() from them.
 //  4. index.html (page_text.mjs, with the host's search text), live.css, boot.js, assets/manifest.js, the data offered under ODbL as plain JSON.
 //  5. checks: the form of index.html, sizes and counts against the host's limits, syntax of every module, no file type and nothing embedded that the host refuses, no
 //     working word of this project (branch names, the name of the notes file) in any file, every licence notice still there, and tools/page/check_ident.py:
@@ -49,16 +49,19 @@ function readPack() {
   const raw = fs.readFileSync(f), P = JSON.parse((raw[0] === 0x1f ? zlib.gunzipSync(raw) : raw).toString('utf8')), bad = [];
   if (P.v !== 'hwd-pack/1') bad.push('not an hwd-pack/1'); if (!P.d1 || P.d1.ident !== 'type-only' || P.ident) bad.push('not type-only'); if (P.lookahead_s !== 120) bad.push(`lookahead ${P.lookahead_s} s, not 120`);
   if (!P.d1 || P.d1.flagged_types !== 'class') bad.push('types that only flagged aircraft flew are not given as classes (build_replay.py --flagged-types class)');
-  const no = new Set(['flight', 'r', 'ownOp', 'year', 'squawk', 'dbFlags', '_mx', 'desc', 'hex']), types = {}, first = new Set(); let recs = 0;
+  const no = new Set(['flight', 'r', 'ownOp', 'year', 'squawk', 'dbFlags', '_mx', 'desc', 'hex']), types = {}, first = new Set(), at = {}, seen = new Set(); let recs = 0;
   for (const e of P.events) for (const [k, ch] of e.p.d) { recs++; if (!/^x[0-9a-f]{8}$/.test(k)) bad.push('a key that is not opaque'); if (!first.has(k)) { first.add(k); if (ch._masked !== 'type-only') bad.push('an aircraft that is not masked'); }
     for (const q in ch) if (no.has(q)) bad.push('field ' + q); if (ch.t) { if (!/^[A-Z0-9]{2,4}$/.test(ch.t) && !isClass(ch.t)) bad.push('a type that is neither a designator nor a class of js/live/replay_classes.js'); (types[ch.t] ||= new Set()).add(k); } }
+  // the types that come into the picture: the app draws up to 5 NM and 3,000 ft over the field, a tenth more once an aircraft is in view (js/live/traffic.js inView); here a little wider still
+  for (const e of P.events) for (const [k, ch, gone] of e.p.d) { const a = Object.assign(at[k] ||= {}, ch); for (const q of gone || []) delete a[q]; if (!a.t || a.lat == null) continue;
+    const r = Math.hypot((a.lon - P.center.lon) * Math.cos(a.lat * Math.PI / 180), a.lat - P.center.lat) * 60, alt = [a.alt_baro, a.alt_geom].filter(Number.isFinite); if (r <= 5.6 && (a.alt_baro === 'ground' || !alt.length || Math.min(...alt) <= 3900)) seen.add(a.t); }
   { const r = spawnSync(process.execPath, ['tools/ramp/clear_parked.mjs', '--check', f], { cwd: HWD, encoding: 'utf8' }); if (r.status) bad.push('the parked aircraft that its own aircraft need to be away are not worked out (node tools/ramp/clear_parked.mjs <pack>): ' + r.stdout.trim()); }
   if (bad.length) throw new Error('pack refused: ' + [...new Set(bad)].slice(0, 6).join('; '));
   const when = WHEN[P.name] || 'one hour in November 2026'; if (!P.metar.length) say('WARNING: the pack carries no weather report');
   const page = { v: P.v, name: 'recorded hour', desc: when, licence: P.licence, attribution: P.attribution, attribution_map: P.attribution_map, source: { provider: 'adsb.lol' }, from: P.from, until: P.until, lookahead_s: P.lookahead_s, center: P.center, filter: P.filter,
-    d1: { ident: 'type-only', note: 'every aircraft by type only; a type flown in this hour only by aircraft with a privacy flag (LADD, PIA) is given as its class; the keys are random per build' }, ident: null, sampling: P.sampling, holes_note: P.holes_note, events: P.events, metar: P.metar, ...(P.parked ? { parked: P.parked } : {}) };
+    d1: { ident: 'type-only', note: 'every aircraft by type only; a type flown in this hour, or in the part of the sky the page draws, only by aircraft with a privacy flag (LADD, PIA) is given as its class; the keys are random per build' }, ident: null, sampling: P.sampling, holes_note: P.holes_note, events: P.events, metar: P.metar, ...(P.parked ? { parked: P.parked } : {}) };
   say(`pack: ${P.events.length} payloads, ${recs} records, ${first.size} aircraft, ${P.metar.length} weather reports, type-only`);
-  return { text: JSON.stringify(page), src: f, when, window: P.window, from: P.from * 1000, byClass: Object.keys(types).some(isClass), types: Object.fromEntries(Object.entries(types).map(([t, s]) => [t, s.size])), lookaheadS: P.lookahead_s, aircraft: first.size, parked: P.parked || null };
+  return { text: JSON.stringify(page), src: f, when, window: P.window, from: P.from * 1000, byClass: Object.keys(types).some(isClass), types: Object.fromEntries(Object.entries(types).map(([t, s]) => [t, s.size])), seen: [...seen], lookaheadS: P.lookahead_s, aircraft: first.size, parked: P.parked || null };
 }
 // ---------------------------------------------------------------- 2 program
 function modules(entry) {
@@ -97,10 +100,10 @@ async function assets(inPack, out) {
   const urls = (o, d = 0) => typeof o === 'string' ? (o.startsWith('file://') ? [fileURLToPath(o)] : []) : o && typeof o === 'object' && d < 4 ? Object.values(o).flatMap(v => urls(v, d + 1)) : [];
   const ix = path.join(HWD, 'js/aircraft/fleet_index.js'), { FLEET = {}, ALIASES = {} } = fs.existsSync(ix) ? await import(pathToFileURL(ix).href) : {}, left = [];
   const { PARKED } = await import(pathToFileURL(path.join(HWD, 'data/ramp/parked.js')).href), stand = PARKED.planes.filter(p => !(out || []).includes(p[0])).map(p => p[2]);   // the parked aircraft of the photograph that this hour shows (the page asks for a file when one is near enough to need it)
-  const flown = new Set([...Object.keys(inPack), ...stand].flatMap(t => [t, ALIASES[t], fleetKey ? fleetKey(t) : null])), wanted = (t) => flag('all-models') || flown.has(t) || (left.push(t), false);
+  const flown = new Set([...inPack, ...stand].flatMap(t => [t, ALIASES[t], fleetKey ? fleetKey(t) : null])), wanted = (t) => flag('all-models') || flown.has(t) || (left.push(t), false);
   for (const [t, e] of Object.entries(MODELS)) { const u = urls(e); if (!u.length || !wanted(t)) continue; names.push(t); for (const f of u) add(f, /\.glb$/.test(f)); }
   for (const [t, e] of Object.entries(FLEET)) { if (names.includes(t) || !wanted(t)) continue; const f = path.join(HWD, 'js/aircraft/models/fleet', e.file); add(f, true); const m = f.replace(/\.glb$/, '_meta.json'); if (fs.existsSync(m)) add(m, false); names.push(t); }
-  if (left.length) say(`models left out, no such aircraft in the recorded hour or parked on the photograph: ${[...new Set(left)].join(', ')}`);
+  if (left.length) say(`models left out, no such aircraft comes into the picture in the recorded hour or stands parked on the photograph: ${[...new Set(left)].join(', ')}`);
   const ix2 = path.join(HWD, PICS); add(ix2, false);
   return { A, names, nice: names.map(n => NICE[n] || (FLEET[n] && FLEET[n].name) || n), images: picturesOf(JSON.parse(fs.readFileSync(ix2, 'utf8'))) };
 }
@@ -134,7 +137,7 @@ async function main() {
     put(rel, t, rel.startsWith('data/') ? 'airport data' : 'program');
   }
   put('live.css', ts ? fs.readFileSync(path.join(HWD, 'live.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*\n+/g, '\n') : fs.readFileSync(path.join(HWD, 'live.css')), 'program');
-  const { A, names, nice, images } = await assets(P.types, P.parked && P.parked.out), TYPE = { '.json': 'application/json', '.glb': 'model/gltf-binary' };
+  const { A, names, nice, images } = await assets(P.seen, P.parked && P.parked.out), TYPE = { '.json': 'application/json', '.glb': 'model/gltf-binary' };
   for (const [rel, { model }] of [...A].sort((a, b) => a[0].localeCompare(b[0]))) {
     const f = path.join(HWD, rel), b = fs.readFileSync(f), base = 'assets/' + rel.replace(/^js\/(aircraft\/models|world)\//, '').replace(/[^\w.]+/g, '-'), group = model ? 'aircraft models' : 'indexes', type = TYPE[path.extname(f)] || 'application/octet-stream';
     if (path.extname(f) === '.json') { const o = JSON.parse(b.toString('utf8')); delete o._provenance;   // (how a model was built, commits and tools: not for the page)

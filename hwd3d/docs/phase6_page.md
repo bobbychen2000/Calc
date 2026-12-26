@@ -60,7 +60,7 @@ names the ODbL is offered under it at its own address, with its line in the Abou
   "a Sunday from noon to 1 pm in November 2026" instead of the date. The recording's clock values stay in it: the sun and the weather need them.
 - **Identity check** (`tools/page/check_ident.py`, part of every build): all registrations, callsigns and addresses the recording holds for that hour (780) against every
   file of the page, the JSON of the aircraft models included. Planted ones were found in each place (text, json string, comment, model), a clean file passes.
-- **Types that would point to a flagged aircraft are given as classes** (decision on Q-003). A type that flew in the page's hour only on aircraft with a privacy flag (LADD,
+- **Types that would point to a flagged aircraft are given as classes** (decision on Q-003; W-039). A type that flew in the page's hour, or in the part of the sky the app draws (5 NM, 3,000 ft; since 2026-12-26), only on aircraft with a privacy flag (LADD,
   PIA) is replaced by its class where the page's pack is made: `Business jet`, `Jet airliner`, `Piston single`, `Piston twin`, `Turboprop single`, `Turboprop twin`,
   `Helicopter`, `Glider`. The class stands in the type field, so the label, the list, the search, the card, the counts, the drawn stand-in and the traffic engine know
   nothing else. Which types these are is worked out from the recording at build time; only their number is printed. `js/live/replay_classes.js` gives each class its
@@ -206,8 +206,8 @@ maps 201, ground 120, multisampled targets 134, other targets 73, meshes 18) and
 
 Run on earlier builds only: the turned phone at 430 x 932, `--run=class` in WebKit, the models of the hour `--window=weekday`, `jobs/phone_ui.mjs`, `jobs/relaycheck.mjs`.
 
-**The PC-12 is in the page but never in its picture** [obs]. The builder packs every type that occurs in the recorded area of 8 NM; the app draws what is within 5 NM, and there is no PC-12 among
-those 52 of the 142 aircraft. Its model (15 MB of the 30.4) is therefore never fetched, although the About sheet names it among the detailed models. The C172 is there nine times.
+**The PC-12 was in the first version but never in its picture** [obs]. The builder packed every type that occurs in the recorded area of 8 NM; the app draws what is within 5 NM, and there is no PC-12 among those 52 of the 142 aircraft. Its model was half
+of the page. Since 2026-12-26 (W-039) only the models of types that come into the picture, or stand parked on the photograph, are packed; the About sheet names those.
 
 **The lights in the page**, WebKit, 390 x 844; mean brightness of the ground part of the picture, 0-255 [obs]. Day and the recorded hour have the same sun here. No part of a picture is black or burnt out (at most 1.8 % below 4
 of 255, at night in the overview).

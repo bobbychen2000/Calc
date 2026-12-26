@@ -39,7 +39,7 @@ generated into hwd3d/out/replay/ (gitignored) and never committed. A leak check 
 and compares it with the original hex addresses, registrations and callsigns of the window (counts only are reported).
 
 Types that point to flagged aircraft (--flagged-types class; the published page is built with it, docs/phase6_page.md section 3): a type that
-only LADD / PIA aircraft fly in the window is replaced by its class ('Business jet', 'Piston single' ..., the names of js/live/replay_classes.js)
+only LADD / PIA aircraft fly in the window, or in the part of it that the app draws (VIEWS), is replaced by its class ('Business jet', 'Piston single' ..., the names of js/live/replay_classes.js)
 in every record. Which types these are is found here, in memory, from the recording's flags; only their number is printed or written.
 
 usage: python3 tools/live/build_replay.py                      # both presets, type-only
@@ -72,6 +72,8 @@ KEEP = ('hex', 'type', 'flight', 'r', 't', 'desc', 'category', 'lat', 'lon', 'la
         'gs', 'track', 'true_heading', 'mag_heading', 'track_rate', 'roll', 'baro_rate', 'geom_rate', 'squawk',
         'emergency', 'nav_altitude_mcp', 'nav_qnh', 'nic', 'nac_p', 'seen', 'seen_pos', 'mlat', 'tisb', 'dbFlags',
         '_pt', '_src', '_prov', '_veh', '_drop', '_masked', '_mx')
+# the part of the area that the app draws (js/live/traffic.js VIEW_NM, VIEW_FT, a tenth more once in view): NM, ft over the sea. A type that only flagged aircraft fly in ANY of these areas is given by class
+VIEWS = ((5.5, 3400.0), (5.0, 3100.0))
 SHIM = os.path.join(HERE, 'replay_shim.js')
 OUT = os.path.join(ROOT, 'out', 'replay')
 ATTR = {'adsb': S.ATTRIBUTION['adsb'], 'metar': S.ATTRIBUTION['metar'], 'ident': S.ATTRIBUTION['ident']}
@@ -170,15 +172,17 @@ def type_class(t, cats):
 
 
 def flagged_types(t0, t1, a):
-    """{type: its class} of the types that only LADD / PIA aircraft fly in the window (inside the pack's area). In memory only."""
-    salt = secrets.token_bytes(16); d1 = S.D1(salt=salt); types = {}; cats = {}; flagged = set()
+    """{type: its class} of the types that only LADD / PIA aircraft fly in the window, inside the pack's area or inside one of VIEWS. In memory only."""
+    salt = secrets.token_bytes(16); d1 = S.D1(salt=salt); types = {}; cats = {}; flagged = set(); inner = [{} for _ in VIEWS]
     for _T, p in B.stream(t0, t1, a.rec, a.radius_nm, a.max_alt_ft, 'full', False, salt=salt):
         for x in p.get('ac', []):
             m = x.get('_masked'); k = x['hex'] if m else d1.key(x['hex'])   # (the same key before and after a flag arrived)
             if m: flagged.add(k)
             if x.get('t'): types.setdefault(x['t'], set()).add(k)
             if x.get('category'): cats.setdefault(k, set()).add(x['category'])
-    return {t: type_class(t, set().union(*(cats.get(k, set()) for k in ks))) for t, ks in types.items() if ks <= flagged}
+            for (nm, ft), q in zip(VIEWS, inner):
+                if x.get('t') and S.window_filter([x], nm, ft): q.setdefault(x['t'], set()).add(k)
+    return {t: type_class(t, set().union(*(cats.get(k, set()) for k in ks))) for t, ks in types.items() if ks <= flagged or any(q.get(t) and q[t] <= flagged for q in inner)}
 
 
 def build(name, t0, minutes, desc, a, mx):

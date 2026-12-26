@@ -37,14 +37,15 @@ def glb_json(b):
 
 
 def flagged_only(t0, t1):
-    """the types only flagged aircraft flew inside the pack's area, from the raw recording (75 s before the window: what the first payload may still hold)"""
-    typ, fl = {}, set()
+    """the types only flagged aircraft flew inside the pack's area or inside the part of it that the app draws (build_replay.py VIEWS), from the raw recording (75 s before the window: what the first payload may still hold)"""
+    areas = ((R.RADIUS_NM, R.MAX_ALT_FT),) + tuple(R.VIEWS); typ, fl = [{} for _ in areas], set()
     for _t, _pid, r in S.replay_records(S.REC_PACK, t0 - S.REPLAY_SNAP_TTL, t1):
         for a in S.window_filter(r['d'].get('ac'), R.RADIUS_NM, R.MAX_ALT_FT):
             hx = str(a.get('hex') or '').lower(); t = (a.get('t') or '').strip().upper()
-            if t: typ.setdefault(t, set()).add(hx)
+            for (nm, ft), q in zip(areas, typ):
+                if t and S.window_filter([a], nm, ft): q.setdefault(t, set()).add(hx)
             if int(a.get('dbFlags') or 0) & 12: fl.add(hx)
-    return sorted(t for t, h in typ.items() if h <= fl)
+    return sorted({t for q in typ for t, h in q.items() if h <= fl})
 
 
 def type_hits(types, texts):
