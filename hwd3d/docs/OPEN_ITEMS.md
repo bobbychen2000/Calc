@@ -19,7 +19,7 @@ How to use it:
 | Area | Being worked on | Left out | Done | All |
 |---|---|---|---|---|
 | Decisions (Q) | 49 | 3 | 11 | 63 |
-| Traffic (T) | 0 | 122 | 76 | 198 |
+| Traffic (T) | 0 | 123 | 76 | 199 |
 | Web page (W) | 4 | 12 | 30 | 46 |
 | Aircraft (A) | 10 | 371 | 215 | 596 |
 | Picture and light (R) | 2 | 76 | 53 | 131 |
@@ -30,7 +30,7 @@ How to use it:
 | Shared parts (S) | 1 | 64 | 71 | 136 |
 | Films (V) | 7 | 26 | 35 | 68 |
 | Process and documents (X) | 8 | 33 | 44 | 85 |
-| All | 92 | 772 | 681 | 1545 |
+| All | 92 | 773 | 681 | 1546 |
 <!-- counts:end -->
 
 ## Where everything stands (2026-12-26, 06:20 UTC)
@@ -261,6 +261,7 @@ The seven numbers of a gate stand for the test windows heli / pat / night / week
 | T-194 | The main wheels slide sideways in turns on the ground: the nose lags behind the way as if the aircraft turned about a point behind its main wheels (3.1 m on the longest type, 0.9 m on a C172). The strict gate counts only 25 degrees and more. | independent look at the two last types in the running app, 2026-12-25 (run wf_5c905231-794), finding 4; js/live/traffic.js, js/live/motion.js; T-191 | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md A2. |
 | T-195 | The shift of a body onto the pavement is dropped as soon as its last report is passed: the body steps back by up to 1 m and may turn on the spot. The same shift adds two wag counts on one long aircraft. | report of the engine job on the measured airport, 2026-12-25 (run wf_d1957b62-153); js/live/ground.js edgeAhead() | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md A45. |
 | T-198 | Six silent aircraft in the seven test hours stand on the line of a taxi lane or taxiway to the end of the hour, because no parking place is near. | light job and shade job, 2026-12-26 (runs wf_7f060e00-a8c, wf_4fb0cdeb-7db) | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md A61. |
+| T-199 | A helicopter that falls silent while it hovers low over its place counts as lost in the air: it fades out after about three minutes and stands there again when it is next heard. | tests of the last page, 2026-12-26 (W-038): the Bell 206 of the page's hour | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md A62. |
 
 ## Web page (W)
 

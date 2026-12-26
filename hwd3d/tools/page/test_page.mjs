@@ -129,8 +129,9 @@ if (RUN.includes('class')) {
 // a detailed aircraft from close: the page is started at a place of the recording where one is near the airport (found in the page's own file, not printed)
 if (RUN.includes('model')) {
   const { pack, seen } = nearby();
-  for (const t of Object.keys(seen)) { const q = seen[t], at = Math.max(0, q[Math.floor(q.length * 0.4)] - pack.from - 25);
-    const p = await open({ resume: at }); await p.nap(5000); let id = null; for (let i = 0; i < 60 && id == null; i++) { id = await p.E((t) => (HWD.qa.tracks().find(x => x.type === t && x.drawn && Math.hypot(x.x, x.z) < 3000) || {}).id ?? null, t); await p.nap(1500); }
+  for (const t of Object.keys(seen)) { const q = seen[t]; let p = null, id = null;
+    // (an aircraft may be silent for minutes just after the first place tried, and is not drawn then: up to three places)
+    for (const w of [0.4, 0.8, 0.15]) { if (p) await p.close(); p = await open({ resume: Math.max(0, q[Math.floor(q.length * w)] - pack.from - 25) }); await p.nap(5000); for (let i = 0; i < 60 && id == null; i++) { id = await p.E((t) => (HWD.qa.tracks().find(x => x.type === t && x.drawn && Math.hypot(x.x, x.z) < 3000) || {}).id ?? null, t); await p.nap(1500); } if (id != null) break; }
     if (id == null) { check(false, `${t}: not on the screen near the airport`); await finish(p, t); continue; }
     await p.E((id) => HWD.qa.select(id, true), id); await p.nap(1500); await p.shot('09_loading_' + t); say(t, 'line while loading:', await p.E(() => document.querySelector('#note').textContent)); check(await modelsIn(p), `${t}: the detailed model arrived`); await p.E(() => { HWD.rig.dist = 26; HWD.rig.pitch = 0.2; }); await settle(p); await p.shot('09_model_' + t); say(t, 'card:', await p.E(() => (document.querySelector('#card .model') || {}).textContent));
     await finish(p, 'model ' + t); }
