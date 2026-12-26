@@ -83,6 +83,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .slc.late .nm i,.slc.risk .nm i{display:none}.slc .lt{flex:none}
 .rd{transition:opacity .2s,visibility 0s}.rd.gone{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}#nextB{gap:0}#nextB>svg:first-child{width:15px;height:15px;margin:0 -1px 0 -3px;stroke-width:3}#nextB>svg:last-child{width:27px;height:27px;stroke:none}#nextB>.food,#nextB>.moon{width:23px!important;height:23px!important;fill:currentColor;color:var(--acc)}
 @media(max-width:400px){.tools{gap:7px}.dock{padding-left:10px;padding-right:10px}#nap button{padding:0 12px 0 10px}}
+.row,.entry{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.open *{pointer-events:none}.entry>div{touch-action:none}@media(any-pointer:coarse){.entry input{pointer-events:none}}
 .row.cur:not(.sel){background:none;margin:0;padding:0;border-radius:0;border-color:var(--line)}
 .row.sel{background:light-dark(#e6f6f4,#17302f);border-radius:18px;margin:0 -10px;padding:0 10px;border-color:transparent}.row.sel.tap{box-shadow:inset 0 0 0 2px var(--acc)}.row.on.sel{background:var(--navyS)}
 .hold .dock,.hold .deck .rail,.hold .slim,.hold .deck>.grab,.hold .plan{transition:none!important}
@@ -683,11 +684,21 @@ $('list').addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS')doneOpen
 // ---- drag to reorder ----
 const list=$('list'), SC=$('scroll'); let tickAt=-1e9, heightAt=-1e9; // a second quick tap in the list doesn't tick the row that slid under the finger
 list.addEventListener('touchstart',e=>{if(e.target.closest('.grip'))e.preventDefault()},{passive:false});
-list.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g||drag||e.button>0)return;e.preventDefault();
-  const el=g.closest('.row'), id=g.dataset.grip, sy=SC.scrollTop, B=[...list.querySelectorAll(':scope>.row.mv,:scope>h3.sec')].map(n=>{const r=n.getBoundingClientRect();return {n,id:n.dataset.row,top:r.top+sy,h:r.height,d:0}}), i=B.findIndex(b=>b.n===el);
-  drag={id,el,B,i,y0:e.clientY+sy,cy:e.clientY,y1:e.clientY,s0:sy,t1:e.timeStamp,tr:[[e.timeStamp,e.clientY]],pid:e.pointerId,t:el.querySelector('time'),was:el.querySelector('time').textContent,raf:0,k:''};
-  try{g.setPointerCapture(e.pointerId)}catch{} el.classList.add('drag'); list.classList.add('dragging'); if(mode!=='park')frame('park'); $('toast').hidden=true;
-  const box=SC.getBoundingClientRect(),lo=box.top+48,hi=Math.min(innerHeight,box.bottom)-52;let acc=0;const loop=()=>{if(!drag)return;const y=drag.cy,v=y<lo&&y<drag.y1-8?-(lo-y)/8:y>hi&&y>drag.y1+8?(y-hi)/8:0;if(v){acc+=(drag.n=(drag.n||0)+1)<14?0:Math.max(-5,Math.min(5,v));const d=Math.trunc(acc);if(d){acc-=d;SC.scrollTop+=d;slide()}}else acc=0;drag.raf=requestAnimationFrame(loop)};drag.raf=requestAnimationFrame(loop)});
+list.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g||drag||e.button>0)return;e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch{}lift(g.closest('.row'),g.dataset.grip,e.clientY,e.timeStamp,e.pointerId)});
+function lift(el,id,y_,ts,pid,tid){
+  const sy=SC.scrollTop, B=[...list.querySelectorAll(':scope>.row.mv,:scope>h3.sec')].map(n=>{const r=n.getBoundingClientRect();return {n,id:n.dataset.row,top:r.top+sy,h:r.height,d:0}}), i=B.findIndex(b=>b.n===el);
+  drag={id,el,B,i,y0:y_+sy,cy:y_,y1:y_,s0:sy,t1:ts,tr:[[ts,y_]],pid,tid,t:el.querySelector('time'),was:el.querySelector('time').textContent,raf:0,k:''};
+  el.classList.add('drag');el.style.transform='scale(1.02)'; list.classList.add('dragging'); if(mode!=='park')frame('park'); $('toast').hidden=true;
+  const box=SC.getBoundingClientRect(),lo=box.top+48,hi=Math.min(innerHeight,box.bottom)-52;let acc=0;const loop=()=>{if(!drag)return;const y=drag.cy,v=y<lo&&y<drag.y1-8?-(lo-y)/8:y>hi&&y>drag.y1+8?(y-hi)/8:0;if(v){acc+=(drag.n=(drag.n||0)+1)<14?0:Math.max(-5,Math.min(5,v));const d=Math.trunc(acc);if(d){acc-=d;SC.scrollTop+=d;slide()}}else acc=0;drag.raf=requestAnimationFrame(loop)};drag.raf=requestAnimationFrame(loop)}
+// a finger held still on a row for a moment (0.4 s) lifts that ride; a finger that moves first scrolls the list, and a tap stays a tap
+let press=null, scAt=-1e9; const unpress=()=>{if(press)clearTimeout(press.tm);press=null}, near_=(l,id)=>[...l].find(t=>t.identifier===id);
+SC.addEventListener('scroll',()=>{scAt=performance.now();if(!drag)unpress()},{passive:true});
+list.addEventListener('contextmenu',e=>e.preventDefault());
+list.addEventListener('touchstart',e=>{unpress();if(e.touches.length!==1||drag||performance.now()-scAt<120)return;const r=e.target.closest('.row.mv'),t=e.touches[0];if(!r||e.target.closest('.grip')||!r.querySelector('.grip'))return;
+  press={r,x:t.clientX,y:t.clientY,cy:t.clientY,id:t.identifier,tm:setTimeout(()=>{const q=press;press=null;if(!q||drag||!q.r.isConnected||dlg.open||H!==2)return;lift(q.r,q.r.dataset.row,q.cy,performance.now(),'touch',q.id)},400)}},{passive:true});
+list.addEventListener('touchmove',e=>{if(drag&&drag.pid==='touch'){if(e.cancelable)e.preventDefault();const t=near_(e.touches,drag.tid);if(!t)return;drag.cy=t.clientY;slide();return}
+  if(press){const t=near_(e.touches,press.id);if(!t||Math.hypot(t.clientX-press.x,t.clientY-press.y)>8)unpress();else press.cy=t.clientY}},{passive:false});
+for(const n of ['touchend','touchcancel'])list.addEventListener(n,e=>{unpress();if(!drag||drag.pid!=='touch')return;const t=near_(e.changedTouches,drag.tid);if(!t&&near_(e.touches,drag.tid))return;const y=t&&n==='touchend'?t.clientY:drag.cy,went=Math.abs(y-drag.y1)>=8||Math.abs(SC.scrollTop-drag.s0)>=8;if(went){swiped=performance.now();if(e.cancelable)e.preventDefault()}drop({type:n==='touchend'?'pointerup':'pointercancel',pointerId:'touch',clientY:y,timeStamp:performance.now()})},{passive:false});
 const slots=()=>{const {B,i}=drag,l=B.map((b,j)=>({b,at:j===i?B[i].top+drag.dy+(drag.dy>0?.01:-.01):b.top+b.d,j}));l.sort((a,b)=>a.at-b.at);return l};
 function slide(){
   const D=drag,{B,i}=D,b=B[i]; let dy=D.cy+SC.scrollTop-D.y0; const lo=B.findIndex(x=>x.id&&movable(BY[x.id])),last=B.reduce((m,x,j)=>x.id&&movable(BY[x.id])?j:m,0);
@@ -712,7 +723,7 @@ function ends(){const {B,i}=drag,x=[];let put=false;B.forEach((b,j)=>{if(j===i){
   const at=x.indexOf(null),A=x.slice(0,at).filter(b=>b.id).pop(),Z=x.slice(at+1).find(b=>b.id);return [A&&BY[A.id],Z&&BY[Z.id]]}
 function between2(a,b){const o=all().filter(z=>z.id!==drag.id);if(b){const i=o.indexOf(b);return between(a&&o[i-1]&&pos(o[i-1])>pos(a)?a:o[i-1],b)}return a?spotAfter(BY[drag.id],a):null}
 list.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;drag.cy=e.clientY;drag.tr.push([e.timeStamp,e.clientY]);if(drag.tr.length>12)drag.tr.shift();slide()});
-const drop=e=>{if(!drag||e.pointerId!==drag.pid)return;const D=drag;cancelAnimationFrame(D.raf);if(e.type==='pointerup'){D.cy=e.clientY;slide()}const {p}=D,a_=D.tr.find(q=>e.timeStamp-q[0]<90)||[e.timeStamp,e.clientY],fast=Math.abs(e.clientY-a_[1])/Math.max(16,e.timeStamp-a_[0]),took=e.timeStamp-D.t1,flick=took<190||(took<450&&fast>.65),rest_ed=Math.abs(e.clientY-D.y1)<8&&Math.abs(SC.scrollTop-D.s0)<8,moved=!flick&&!rest_ed&&D.B.some(b=>b.d&&b.id);
+const drop=e=>{if(!drag||e.pointerId!==drag.pid)return;const D=drag;cancelAnimationFrame(D.raf);if(e.type==='pointerup'){D.cy=e.clientY;slide()}const {p}=D,a_=D.tr.find(q=>e.timeStamp-q[0]<90)||[e.timeStamp,e.clientY],fast=Math.abs(e.clientY-a_[1])/Math.max(16,e.timeStamp-a_[0]),took=e.timeStamp-D.t1,flick=D.pid!=='touch'&&(took<190||(took<450&&fast>.65)),rest_ed=Math.abs(e.clientY-D.y1)<8&&Math.abs(SC.scrollTop-D.s0)<8,moved=!flick&&!rest_ed&&D.B.some(b=>b.d&&b.id);
   if(flick&&e.type==='pointerup'&&!rest_ed)setTimeout(()=>SC.scrollBy({top:(D.y1-e.clientY)*2,behavior:'smooth'}));
   if(flick&&e.type==='pointerup'&&D.B.some(b=>b.d&&b.id)&&took>=190)setTimeout(()=>toast('Too quick to tell. Hold the handle, then move it',false)); // a flick is meant for the list
   drag=null;D.el.classList.remove('drag');list.classList.remove('dragging');for(const b of D.B)b.n.style.transform='';D.t.textContent=D.was;
@@ -803,7 +814,7 @@ function measure(){
   docE.style.setProperty('--dh',$('dock').offsetHeight+'px');if(!G||G.axis!=='y')rest_();
 }
 // where the top edge of the sheet rests at each height, and everything drawn for an edge in between
-const tops=()=>[innerHeight-SK,innerHeight-DK,PT,PF], LV=()=>H===2&&SCRN?3:H, rest_=()=>edge(tops()[LV()]);
+const tops=()=>[innerHeight-SK,innerHeight-DK,PT,PF], LV=()=>H===2&&SCRN&&PT-PF>40?3:H, rest_=()=>edge(tops()[LV()]);
 // while the sheet moves to or from its tallest height it is laid out at its full length and only slides, so nothing in it jumps
 function lay(t){tall=t;docE.style.setProperty('--pt',(t?PF:PT)+'px')}
 function settle_(){clearTimeout(tall_);if(!tall||LV()===3)return;tall_=setTimeout(()=>{if(!tall||LV()===3||(G&&G.axis==='y'))return;const c=document.body.classList,had=c.contains('hold');c.add('hold');lay(false);rest_();void plan.offsetHeight;if(!had)c.remove('hold')},460)}
@@ -831,15 +842,15 @@ function setH(n,to){
 const auto=()=>asked||(scene.here==='gate'&&!near()&&(!mode||mode==='park'))?'park':'leg', focus=()=>frame(asked?'park':spot_&&spot_===view&&CE.has(spot_)?'spot':'leg');
 const openList=(o)=>setH(o?2:back_);
 let kb=false;const kbd=o=>{kb=o;document.documentElement.classList.toggle('kb',o)};document.addEventListener('keydown',e=>{kbd(true);if(e.key==='Escape'&&up_&&!dlg.open)$('shut').click();if(H!==2&&!dlg.open&&/^Arrow(Left|Right)$/.test(e.key)&&!/INPUT/.test(e.target.tagName)){const i=[...rail.children].findIndex(c=>c.dataset.card===view)+(e.key==='ArrowRight'?1:-1),c=rail.children[i];if(c){e.preventDefault();goCard(c.dataset.card)}}},true);document.addEventListener('pointerdown',()=>kbd(false),true);
-$('shut').onclick=()=>SCRN?setH(2):openList(false);
+$('shut').onclick=()=>LV()===3?setH(2):openList(false);
 let G=null;
 // a swipe moves the sheet one height; a long, fast one may go two. It never presses anything.
-function gStart(e,home){if(e.touches.length!==1||drag||(G&&G.axis==='y')){return}const t=e.touches[0];SC.style.overflowY='';G={x:t.clientX,y:t.clientY,home,axis:'',from:LV(),head:!!e.target.closest('.ph,.pin'),no:!!e.target.closest('.grip,input'),top:SC.scrollTop<=0,st:SC.scrollTop,h:[[e.timeStamp,t.clientY]]}}
+function gStart(e,home){if(e.touches.length!==1||drag||(G&&G.axis==='y')){return}const t=e.touches[0];G={x:t.clientX,y:t.clientY,home,axis:'',from:LV(),head:!!e.target.closest('.ph'),no:!!e.target.closest('.grip,input'),top:SC.scrollTop<=0,h:[[e.timeStamp,t.clientY]]}}
 function gMove(e){if(!G||G.no||drag)return;const t=e.touches[0],dx=t.clientX-G.x,dy=t.clientY-G.y;
-  if(!G.axis){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;const v=Math.abs(dy)>Math.abs(dx)*1.1,ok=G.from===3?dy>0&&(G.head||G.top):G.from===2?(dy<0&&PT-PF>40)||(dy>0&&(G.head||G.top)):G.from===0?dy<0:true;G.axis=v&&ok?'y':'x';if(G.axis==='y'){G.y=t.clientY;document.body.classList.add('hold');if(G.from===2&&dy<0){lay(true);SC.style.overflowY='hidden';SC.scrollTop=G.st}if(G.from<2&&dy<0)reveal()}}
+  if(!G.axis){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;const v=Math.abs(dy)>Math.abs(dx)*1.1,ok=G.from===3?dy>0&&G.head:G.from===2?G.head&&(dy>0||PT-PF>40):G.from===0?dy<0:true;G.axis=v&&ok?'y':'x';if(G.axis==='y'){G.y=t.clientY;document.body.classList.add('hold');if(G.from===2&&dy<0)lay(true);if(G.from<2&&dy<0)reveal()}}
   if(G.axis!=='y')return;if(e.cancelable)e.preventDefault();G.h.push([e.timeStamp,t.clientY]);if(G.h.length>8)G.h.shift();
   const T_=tops(),y0=T_[G.from],d=t.clientY-G.y,nx=d<0?Math.min(3,G.from+1):Math.max(0,G.from-1),lim=T_[nx]-y0;edge(y0+(Math.abs(d)<=Math.abs(lim)?d:lim+(d-lim)*.18))}
-function gEnd(e){const g=G;G=null;if(!g||g.axis!=='y')return;if(SC.style.overflowY){SC.scrollTop=g.st;setTimeout(()=>{SC.style.overflowY=''},60)}swiped=performance.now();document.body.classList.remove('hold');
+function gEnd(e){const g=G;G=null;if(!g||g.axis!=='y')return;swiped=performance.now();document.body.classList.remove('hold');
   const a=g.h[0],b=g.h[g.h.length-1],v=(b[1]-a[1])/Math.max(1,b[0]-a[0]),d=b[1]-g.y,dir=d<0?1:-1,T_=tops(),gap=Math.abs(T_[Math.max(0,Math.min(3,g.from+dir))]-T_[g.from]);
   let n=0;if(e.type!=='touchcancel'){const fast=Math.abs(v)>.35&&Math.sign(v)===Math.sign(d);if(fast||(Math.abs(d)>Math.min(44,gap*.35)&&v*Math.sign(d)>-.2))n=1;if(n&&fast&&Math.abs(v)>1.3&&Math.abs(d)>200)n=2}
   setH(g.from===3?3-Math.min(1,dir<0?n:0):g.from===2&&dir>0?2+Math.min(1,n):Math.max(0,Math.min(2,g.from+dir*n)))}
@@ -850,6 +861,12 @@ for(const [el,id,r] of [['knob','entry',ENTRY],['knobL','lunchAt',LUNCH]]){const
   k.oninput=()=>{k._u=k._u||Object.fromEntries([id,LUN.id,NAP].map(i=>[i,{...S[i]}]));S[id]={v:+k.value,t:stamp(id)};pending.add(id);
     for(const z of [LUN,SLEEP])if(st(z).p!==undefined&&(!st(z).hand||(z===LUN&&id==='lunchAt'))){S[z.id]=one({...S[z.id],p:null,hand:false,t:stamp(z.id)});pending.add(z.id)}
     keep();draw()};k.onchange=()=>{flush();const u=k._u;k._u=null;if(u&&id==='lunchAt'){undoTo=u;toast(`Lunch about ${$('lunchT').textContent}`)}}}
+
+for(const [bx,kn] of [['boxE','knob'],['boxL','knobL']]){const w=$(bx),k=$(kn);let s=null;
+  w.addEventListener('touchstart',e=>{const t=e.touches[0];s=e.touches.length!==1||k.disabled||k.hidden?null:{x:t.clientX,y:t.clientY,v:+k.value,ax:''}},{passive:true});
+  w.addEventListener('touchmove',e=>{if(!s)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;if(!s.ax){if(Math.max(Math.abs(dx),Math.abs(dy))<6)return;s.ax=Math.abs(dx)>Math.abs(dy)*1.2?'x':'n'}if(s.ax!=='x')return;if(e.cancelable)e.preventDefault();
+    const a=+k.min,b=+k.max,st=+k.step||1,v=Math.max(a,Math.min(b,a+Math.round((s.v-a+dx/Math.max(1,k.clientWidth-34)*(b-a))/st)*st));if(v!==+k.value){k.value=v;k.dispatchEvent(new Event('input'))}},{passive:false});
+  for(const n of ['touchend','touchcancel'])w.addEventListener(n,()=>{const q=s;s=null;if(!q||q.ax!=='x')return;if(+k.value!==q.v)k.dispatchEvent(new Event('change'));else k._u=null},{passive:true})}
 
 // ---- the map ----
 const box=$('map'), svg=$('over'), imgs=[...box.querySelectorAll('img')];
