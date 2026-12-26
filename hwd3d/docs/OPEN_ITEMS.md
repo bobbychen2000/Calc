@@ -22,15 +22,15 @@ How to use it:
 | Traffic (T) | 2 | 122 | 74 | 198 |
 | Web page (W) | 4 | 12 | 30 | 46 |
 | Aircraft (A) | 11 | 371 | 214 | 596 |
-| Picture and light (R) | 4 | 75 | 51 | 130 |
-| Airport (F) | 10 | 19 | 96 | 125 |
+| Picture and light (R) | 3 | 76 | 52 | 131 |
+| Airport (F) | 10 | 20 | 96 | 126 |
 | App (U) | 1 | 19 | 21 | 41 |
 | Relay and data (D) | 1 | 19 | 8 | 28 |
 | Privacy (P) | 0 | 6 | 20 | 26 |
 | Shared parts (S) | 1 | 64 | 71 | 136 |
 | Films (V) | 8 | 28 | 32 | 68 |
 | Process and documents (X) | 8 | 33 | 44 | 85 |
-| All | 99 | 771 | 672 | 1542 |
+| All | 98 | 773 | 673 | 1544 |
 <!-- counts:end -->
 
 ## Where everything stands (2026-12-26, 03:30 UTC)
@@ -732,7 +732,6 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | R-086 | Lamp kinds nobody draws are only kept. The ice-inspection light of the SF50. | js/aircraft/glb.js 50, 452; docs/phase3_models.md 2 | renderer R | left out | The lamp is part of the file, but no rule of the app ever switches it on. |
 | R-087 | Sheen of the PC-12 cabin fabric is not drawn. KHR_materials_sheen. | js/aircraft/glb.js 226 | renderer R | left out | The fabric lies behind the cabin glass. Nobody can see its sheen from outside. |
 | R-088 | Rotor blades fade between 8 and 11 rad/s instead of 8 to 20. The dither pattern stayed visible during a long run-down. | wf_738893b9-8b3 R:renderer open 10 | renderer R | left out | The planned range left a visible pattern during the long run-down. The shorter range avoids it. |
-| R-092 | On a grey day an aircraft floats: the ground under it gets no less sky light, only the sun's shadow. | docs/shared_parts/TAKE.md; work:judge and check:judge, 2026-12-23 | main session | being worked on | running: repair round after the independent check, run wf_4fb0cdeb-7db. |
 | R-093 | One model of the air instead of six separate light items (R-013, R-023, R-038, R-040, R-042, R-078): Hongqiao's js/atmosphere.js with SFO's monthly haze. | docs/shared_parts/TAKE.md; work:judge and check:judge, 2026-12-23 | Hayward later round | being worked on | to confirm: the small form is in (R-023); the full model of the air waits. Light job of run wf_7f060e00-a8c, 2026-12-26; its independent check follows in the same run. |
 | R-094 | renderer.js resize() leaves the old text layer behind; only js/live/app.js cleans up around it. Pages that call R.resize themselves were not checked. | work:tell, 2026-12-23 | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md I7. |
 | R-095 | Detailed aircraft and stand-ins take the evening light differently: at a sun 12 degrees down white paint on a detailed aircraft is clearly darker than on a stand-in beside it. The detailed one looks more plausible. | workflow wf_3b2030f5-a79, repair:light, later; js/aircraft/detailed.js acSky; js/shaders/common.js shadePBR | Hayward later round | left out | Later (OD19): docs/KNOWN_FLAWS.md C5. |
@@ -757,6 +756,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | R-128 | On a grey day the ground beside fuel trucks and helicopter skids is darkened too little. | light job and shade job, 2026-12-26 (runs wf_7f060e00-a8c, wf_4fb0cdeb-7db) | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md C18. |
 | R-129 | The strength of the landing lamps of light aircraft is a guess: a fifth of an airliner's lamp. | light job and shade job, 2026-12-26 (runs wf_7f060e00-a8c, wf_4fb0cdeb-7db) | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md C19. |
 | R-130 | The sky just above the horizon is a dull brown-grey at noon, and large flat roofs show a faint regular pattern in the overview. | independent checks of 2026-12-26 (runs wf_7f060e00-a8c, wf_8e214519-83c, wf_f0745388-9dd) | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md C20. |
+| R-131 | On a grey day the shade of a hall on the ground ends 5 to 11 m from its wall within half a metre. | shade under aircraft, last round, 2026-12-26 (run wf_4fb0cdeb-7db) | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md C21. |
 
 ## Airport (F)
 
@@ -791,6 +791,7 @@ T1 builds the Cessna 182 and 152, T2 the SR22 and PA-28, T3 the Phenom 300 (E55P
 | F-123 | Eleven places are taken on the photograph of 2024 although the airport data do not say so, one place lies on a taxi lane, and a piece of asphalt near (229, 397) is cut off. | jobs stand-ins and parked planes, 2026-12-26 (runs wf_7f060e00-a8c, wf_f0745388-9dd) | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md D17. |
 | F-124 | Two real power lines, one across the final of 28L and 28R and one along the shore, are drawn without pylons and wires. | independent checks of 2026-12-26 (runs wf_7f060e00-a8c, wf_8e214519-83c, wf_f0745388-9dd) | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md D18. |
 | F-125 | In live mode a parked plane can vanish while somebody watches, and a helicopter can reach one before it is gone; two parked C172 of the same paint stand tail to tail on the Green Ramp. | independent checks of 2026-12-26 (runs wf_7f060e00-a8c, wf_8e214519-83c, wf_f0745388-9dd) | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md D19. |
+| F-126 | A dark spot lies on the pavement about 1 m in front of the tug at the south FBO, so the tug seems to float a little, in the sun too; round the fuel trucks the pavement glows whitish. | shade under aircraft, last round, 2026-12-26 (run wf_4fb0cdeb-7db) | main session | left out | Later (OD19): docs/KNOWN_FLAWS.md D20. |
 
 ## App (U)
 
@@ -1614,6 +1615,7 @@ These items are finished. They stay here so that anybody can see that they were 
 | V-016 | The end card of the SF50 film does not say that the gear motion is inferred. Section 9 demands: "The SF50 take-off video credits must carry the inf marker for the gear motion". The end card explains only the interpolated motion between reports. | docs/phase3_models.md 9 last bullet | The take-off card says what is assumed about gear and flaps. Confirmed by the independent check of run wf_7f060e00-a8c, 2026-12-26. |
 | V-015 | Chrome killed at the memory limit of the container, seen as a lost graphics context. On a second machine the shell was limited to 13.7 GB while free memory showed more; three render sessions of 24 min each were lost. SFO sets a floor of 3,200 MB. | sfo3d/render_pilot/result.md (wf/render-pilot); tools/video | The render stops before memory runs out and throws unconfirmed pictures away. Tested running by its maker; the independent check of run wf_7f060e00-a8c, 2026-12-26, confirmed it in the code only. |
 | S-123 | SFO's film tool stops when the graphics context is lost, instead of writing black pictures. Commit 0880b98e; Hongqiao takes it over. Ours lost three sessions that way (V-015); whether it can write a black frame was not looked at. | sfo3d commit 0880b98e; sha3d/docs/shared_parts/VOTES.md on the Hongqiao branch, the two newest entries at 9e90cff4 | As V-015. Tested running by its maker; the independent check of run wf_7f060e00-a8c, 2026-12-26, confirmed it in the code only. |
+| R-092 | On a grey day an aircraft floats: the ground under it gets no less sky light, only the sun's shadow. | docs/shared_parts/TAKE.md; work:judge and check:judge, 2026-12-23 | On grey days and at night the ground, its paint and the pavement lose the sky light that aircraft, vehicles and buildings take away; it pales with height, so nothing is dark under an aircraft that flies high; compared with the real shapes (docs/phase3_models.md 16.15). Independent check and its last round, 2026-12-26 (run wf_4fb0cdeb-7db). No change on sunny days. |
 
 ### Done: traffic
 

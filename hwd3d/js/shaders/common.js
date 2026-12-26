@@ -150,15 +150,21 @@ float getShadow(vec3 wp, vec3 N, float viewDist){ return shadowAt(wp, N, viewDis
 float getShadowGround(vec3 wp, vec3 N, float viewDist){ return shadowAt(wp, N, viewDist, 0.25, vec2(0.01, 0.0)); }   // terrain, pavement, paint, water
 // How much of the sky a spot on the ground still sees, on days and nights without a sun (1 when there is one; js/renderer.js SKY_SHADE). uShade holds, seen from below, the share of each place that
 // is covered (x) and that share x the height where the cover begins (y); its smaller copies are the means over wider places. A sheet at the height h takes the light of the directions that
-// pass through it: half of what a level spot gets comes from within 45 degrees of straight up, which is a disc of the radius h, so eight places at h x sqrt(u / (1 - u)) count alike. h is the mean height
-// of what covers the surroundings: the belly of an aircraft darkens a narrow strip, a high wing a wide and pale one, and a wheel its own foot
+// pass through it: half of what a level spot gets comes from within 45 degrees of straight up, which is a disc of the radius h, so eight places at h x sqrt(u / (1 - u)) count alike. The belly of an
+// aircraft darkens a narrow strip, a high wing a wide and pale one, and a wheel its own foot. Two heights are asked, H.x of what is right above and H.y of the wider surroundings when that is
+// higher, and each direction takes the darker answer: with one mean height the roof of a hall lifted the tug that stands beside it, and its shade was spread over the whole apron. The second
+// counts only what is about that high, or a grate in the ground would darken the pavement beside it. The means that make up H.x are the narrower the lower the thing is, so that the shade of a
+// wing has no steps. Above 14 m (G) the pattern stays as wide as it is there and pales with the square of the height, as any small thing in the sky does: the largest business jet of the library darkens the ground by 0.13 at 14 m,
+// by 0.07 at 20 m, by 0.01 at 45 m, and by nothing one could see at 60 m, where the maps end
 uniform sampler2D uShade; uniform vec4 uShadeK; uniform vec4 uShadeA[2];   // K: strength, height of the zero (m); A: middle (x, z), 1 / width (1/m), metres a pixel, of the near and the far half
 vec2 shadeAt(int i, vec2 p, float r){ vec2 q = clamp((p - uShadeA[i].xy) * uShadeA[i].z, -0.495, 0.495) + 0.5; return textureLod(uShade, vec2((q.x + float(i)) * 0.5, q.y), log2(max(r / uShadeA[i].w, 1.0))).xy; }
 float shadeOf(int i, vec3 wp){
-  vec2 s = shadeAt(i, wp.xz, 1.5) + 0.15 * shadeAt(i, wp.xz, 9.0); if (s.x < 0.0005) return 0.0;
-  float h = clamp(s.y / s.x - wp.y + uShadeK.y, 0.12, 14.0), sum = 0.0;
-  for (int j = 0; j < 8; j++) { float u = (float(j) + 0.5) / 8.0, r = h * sqrt(u / (1.0 - u)), a = float(j) * 2.39996; sum += shadeAt(i, wp.xz + vec2(cos(a), sin(a)) * r, 0.55 * r + 0.25 * h).x; }
-  return sum * 0.125 * smoothstep(0.0005, 0.004, s.x);
+  vec2 a = shadeAt(i, wp.xz, 0.5), b = shadeAt(i, wp.xz, 1.5), c = shadeAt(i, wp.xz, 9.0), H; float n = b.x + 0.15 * c.x, y = uShadeK.y - wp.y, sum = 0.0; if (n < 0.0005) return 0.0;
+  float h = max(a.y / max(a.x, 1e-4) + y, 0.0), k = 1.0 / (1.0 + 2.0 * h * h); vec2 s = k * a + (1.0 - k * a.x) * (0.2 * b + 0.03 * (1.0 - b.x) * c);
+  H.x = s.y / s.x + y; H.y = max(H.x, c.y / max(c.x, 1e-4) + y); vec2 r = clamp(H, 0.12, 14.0), G = max(H, 14.0); G = 196.0 / (G * G);
+  for (int j = 0; j < 8; j++) { float u = (float(j) + 0.5) / 8.0, q = sqrt(u / (1.0 - u)), t = float(j) * 2.39996; vec2 d = vec2(cos(t), sin(t)) * q, w = (0.55 * q + 0.25) * r;
+    s = shadeAt(i, wp.xz + d * r.y, w.y); sum += max(G.x * shadeAt(i, wp.xz + d * r.x, w.x).x, G.y * min(s.x, 1.5 * (s.y + s.x * y) / max(H.y, 0.12))); }
+  return sum * 0.125 * smoothstep(0.0005, 0.004, n);
 }
 float skyOpen(vec3 wp){
   if (uShadeK.x <= 0.0) return 1.0;

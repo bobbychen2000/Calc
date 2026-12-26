@@ -2432,14 +2432,15 @@ at dusk and at night. The two film aircraft keep theirs; seen from ahead at nigh
 Under a closed cloud deck and at night the only shadow the renderer knew, the sun's, is gone, and an aircraft or a truck seemed to float. On days and nights without a sun the shadow maps now work for the sky.
 
 **How it works** (`js/renderer.js` SKY_SHADE, `skyCascades`, `drawSkyShade`; `js/shaders/common.js` `skyOpen`). Two of the three shadow maps look straight up from below the ground, one for the first 80 m from the camera, one
-to 450 m and more. Together they become one picture: which share of a spot is covered, and how high above the ground the cover begins. For a spot on the ground `skyOpen()` takes that height `h` and asks eight places round it, at
-`h x sqrt(u / (1 - u))`, which count alike in the light of an even sky. The ground loses 0.85 of the light those places cover (the rest stands for light that comes back from the underside [inf]). It is the drawn shape that covers, so it holds for every
-type, stand-in, parked aircraft and vehicle, and it fades with the height of an aircraft as geometry says. There is one method; Hongqiao's bars and plates were not taken over. With a sun (up to a broken deck, without rain) nothing of it is active and the picture is the same as before.
+to 450 m and more. Together they become one picture: which share of a spot is covered, and how high above the ground the cover begins. For a spot on the ground `skyOpen()` asks eight places round it, at
+`h x sqrt(u / (1 - u))`, which count alike in the light of an even sky under a cover of the height `h`. It asks for two heights, that of what is right above the spot and that of the wider surroundings when it is higher (the hall beside a tug), and takes the darker answer in each direction.
+The ground loses 0.85 of the light those places cover (the rest stands for light that comes back from the underside [inf]). It is the drawn shape that covers, so it holds for every type, stand-in, parked aircraft and vehicle. It fades with the height of an aircraft as geometry says: above 14 m the
+pattern stays as wide as it is there and pales with the square of the height. There is one method; Hongqiao's bars and plates were not taken over. With a sun (up to a broken deck, without rain) nothing of it is active and the picture is the same as before.
 
 **Checked against the real shapes.** What is drawn was pushed over onto the ground along 200 directions, each of which carries the same light of an even sky; the share of them that ends on something is what a spot loses. The same spots were then asked with `skyOpen()`
 (without the 0.85). Sum = the lost light added up over 24 x 24 m of ground (3 m: 38 x 38 m), as square metres of fully dark ground; deviation = root mean square over all places where either loses more than 5 percent. Camera 15 m away at eye height:
 
-| | sum, real | sum, first version | sum, now | deviation, first version | deviation, now |
+| | sum, real | sum, first version | sum, second version | deviation, first version | deviation, second version |
 |---|---|---|---|---|---|
 | PA-28 | 26.8 | 20.3 | 22.6 | 0.073 | 0.049 |
 | C172 | 27.4 | 19.0 | 22.9 | 0.072 | 0.046 |
@@ -2457,5 +2458,31 @@ type, stand-in, parked aircraft and vehicle, and it fades with the height of an 
 3. Painted lines were not darkened and shone under a belly (`js/live/markings.js`).
 4. Under a closed deck the shade went out when the sun had set and came back over the next ten minutes. It now stays. Under a clear or broken sky it comes in evenly while the sun goes from 0.3 to 2.3 degrees below the horizon; the light of the sun is gone before that.
 
-**What is left.** The maps know where a thing begins, not how tall it is: beside a truck the ground loses 0.1 to 0.15 too little, beside the skids of a helicopter 0.1 to 0.15, at the foot of a tyre up to 0.3 within the first ten centimetres. Things that lie on the ground (the tie-down rings) are not darkened
+**An independent check found two more faults of that second version; both are repaired.** Measured in the running app: from 81 places on the ground everything that is drawn was looked up at (five views of 90 degrees each), which gives the real share, and the same places were asked with `skyOpen()` (without the 0.85).
+
+1. *The ground stayed dark under an aircraft that flies.* The shade paled only up to 14 m, stayed the same up to 60 m and went out there at once. It now goes on paling; at 60 m less than 0.01 is left, so nothing goes out. Greatest share taken away:
+
+| wheels at | 14 m | 20 m | 30 m | 45 m | 56 m |
+|---|---|---|---|---|---|
+| G-IV: real / before / now | 0.139 / 0.160 / 0.135 | 0.082 / 0.160 / 0.069 | 0.042 / 0.160 / 0.032 | 0.022 / 0.160 / 0.015 | 0.015 / 0.160 / 0.010 |
+| Phenom 300 | | 0.035 / 0.088 / 0.038 | | 0.010 / 0.088 / 0.008 | |
+| PA-28 | | 0.017 / 0.049 / 0.022 | | 0.004 / 0.049 / 0.005 | |
+
+2. *Small vehicles beside a building still seemed to float.* The height of the roof went into the one mean height, and the shade of the vehicle was spread over the whole surroundings; the ground right round it even became a little lighter. Now two heights are asked. Deviation = root mean square over all places where the real or the drawn share is above 0.03, places inside a building left out:
+
+| | greatest share, real | before | now | deviation, before | deviation, now |
+|---|---|---|---|---|---|
+| tug beside a wall (two places) | 0.98 / 0.98 | 0.46 / 0.57 | 0.85 / 0.93 | 0.28 / 0.24 | 0.15 / 0.09 |
+| golf cart beside a wall (two places) | 0.99 / 0.98 | 0.57 / 0.57 | 0.87 / 0.92 | 0.26 / 0.27 | 0.14 / 0.10 |
+| ground power unit between buildings | 0.98 | 0.52 | 0.84 | 0.26 | 0.18 |
+| fuel truck in the open (two places) | 0.88 / 0.86 | 0.73 / 0.80 | 0.68 / 0.73 | 0.12 / 0.10 | 0.12 / 0.10 |
+| PA-28 with its tail 1.5 m from a wall (two places) | 0.93 / 0.88 | 0.91 / 0.89 | 0.95 / 0.93 | 0.12 / 0.08 | 0.11 / 0.08 |
+| PA-28 | 0.85 | 0.87 | 0.91 | 0.038 | 0.036 |
+| Phenom 300 | 0.82 | 0.88 | 0.92 | 0.048 | 0.054 |
+| R44 | 0.74 | 0.75 | 0.77 | 0.055 | 0.050 |
+| G-IV, wheels at 3 m | 0.55 | 0.62 | 0.62 | 0.027 | 0.028 |
+
+The price is a slightly darker middle under a jet on the ground, and nine more looks into the picture of the two maps for each spot of ground within some 9 m of something that stands or flies there: over the Green Ramp a picture takes 11 percent longer than before (drawn by the processor, without a graphics card: 1.29 s without any shade, 1.45 s before, 1.61 s now). With a sun nothing changes.
+
+**What is left.** The maps know where a thing begins, not how tall it is: beside a truck the ground loses 0.1 to 0.15 too little, beside the skids of a helicopter 0.1 to 0.15, at the foot of a tyre up to 0.3 within the first ten centimetres. The shade of a hall ends 5 to 11 m from its wall within half a metre, where 0.1 to 0.2 of the light should still be missing. Things that lie on the ground (the tie-down rings) are not darkened
 themselves. Beyond 450 to 650 m from the camera, by the lens, nothing is. A new weather report changes the whole light in one step, this with it. The cost is about that of the sun's shadows: two maps are drawn in place of three.
