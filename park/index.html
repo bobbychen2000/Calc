@@ -514,11 +514,13 @@ const COUNT=()=>ITEMS.filter(x=>x!==SLOT&&(!x.off||st(x).in||done(x))), PINS=()=
 const entry=()=>Math.min(ENTRY[1],Math.max(ENTRY[0],S.entry?.v??ENTRY[2]));
 const pos=x=>x.fix?x.s:st(x).p??x.p, inOrder=l=>[...l].sort((a,b)=>pos(a)-pos(b)||a.p-b.p);
 const win=x=>{const w=x.ride?st(x).w??x.pass:null;return w>0?[w,w+60]:null}; // the pass window of a ride
-const passed=x=>ITEMS.some(z=>z!==x&&done(z)&&pos(z)>pos(x)&&!(x===SLEEP&&st(x).s!==undefined&&(st(z).at||0)<=(st(x).t||0))); // something later in the plan is ticked already
-const asleep=()=>{const s=S[NAP]||{};return Number.isFinite(s.start)&&!old(s.start)&&!done(SLEEP)&&!passed(SLEEP)&&!(live&&(now.min>=1070||(now.min>=NAP_TO&&near()&&leg(ME,'see-hotel')[0]>300)))}; // nobody taps Woke up: by 5:50, or once they are away from the hotel, it is over
+const passed=x=>ITEMS.some(z=>z!==x&&done(z)&&pos(z)>pos(x)&&!(x===SLEEP&&early(z))); // something later in the plan is ticked already
+// a tick that says nothing about the nap: given before its time, or, once it is on, before it should be over (a ride of the evening done early, or ticked late)
+const early=z=>{const n=S[NAP]||{},w=Math.max(st(z).at||0,tOf(st(z))),on=Number.isFinite(n.start)&&!old(n.start);return et(w).min<(on?NAP_TO:NAP_AT)||(on&&w<=n.start)||(n.s!==undefined&&(st(z).at||0)<=(n.t||0))};
+const asleep=()=>{const s=S[NAP]||{};return Number.isFinite(s.start)&&!old(s.start)&&!done(SLEEP)&&!s.skip&&!(now.day>DAY())&&!passed(SLEEP)&&!(live&&(now.min>=1070||(now.min>=NAP_TO&&near()&&leg(ME,'see-hotel')[0]>300)))}; // nobody taps Woke up: by 5:50, or once they are away from the hotel, it is over
 const over=x=>x.s+x.dur+(x.g??10);
 // a stop nobody ticked that is no longer waited for: a show that has ended, a pass long run out, lunch in the afternoon
-const gone=x=>{if(now.day>DAY())return !done(x)&&!skip(x);if(!live||done(x)||skip(x)||st(x).bk)return false;const m=now.min,h=st(x).hand;
+const gone=x=>{if(now.day>DAY())return !done(x)&&!skip(x);if(!live||done(x)||skip(x)||(st(x).bk&&!(x===SLEEP&&tOf(st(x))-st(x).start<1000)))return false;const m=now.min,h=st(x).hand;
   if(x.fix)return m>=over(x)||(m>=x.s+x.dur&&near()&&leg(ME,x.place)[0]>60)||(m>x.s&&passed(x))||(m>=x.be&&x.s<NAP_AT&&asleep());if(x===SLEEP)return !asleep()&&(m>=1000||(m>=NAP_TO&&near()&&leg(ME,x.place)[0]>100)||passed(x));if(x===SLOT)return m>=Math.max(1075,Math.min(...FIXED.filter(z=>z.s>pos(x)&&!skip(z)).map(z=>z.be),CLOSE)-20);
   if(x===LUN)return h?passed(x)&&m>=900:m>=870||done(SLEEP)||asleep();if(x===DIN)return h?passed(x)&&m>=1200:m>=1130;
   const w=win(x);return w?m>w[1]+30:false};
