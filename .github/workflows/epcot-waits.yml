@@ -1,0 +1,33 @@
+name: EPCOT wait times
+# Keeps https://raw.githubusercontent.com/bobbychen2000/Calc/waits-data/waits.json fresh for the EPCOT day plan:
+# Sunday Dec 27, 2026 as a trial and Monday Dec 28 from 7:55 AM to 11:30 PM Eastern. Then it ends by itself.
+#
+# GitHub skips most timed starts (12 of about 186 came for the clouds map), so a push to this branch starts one run: a row of
+# jobs, one after the other, each reading the feed every 5 minutes. A new push replaces the run. This branch and waits-data
+# have nothing to do with the other files here, and both can be deleted afterwards.
+# To stop it, cancel the run in the Actions tab.
+on:
+  push:
+    branches: [waits-job]
+permissions:
+  contents: write
+concurrency:
+  group: epcot-waits
+  cancel-in-progress: true
+jobs:
+  waits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read the wait times every 5 minutes
+        env:
+          TOKEN: ${{ github.token }}
+        run: python3 -u pull.py
