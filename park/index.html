@@ -56,7 +56,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 .fl{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 14px;border-radius:22px;background:var(--glass);box-shadow:var(--sh);font-size:15px;font-weight:600;color:var(--ink)}
 .fl svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}.fl[hidden]{display:none}
 .top .strip{padding:10px 10px 10px 16px}#warn:empty{display:none}
-.pic{fill:var(--nap-t)}.food.pic{fill:var(--navy)}#nextB>.pic{width:24px!important;height:24px!important;fill:var(--acc)!important}.chip b{font-weight:600}.addr .open b{font-weight:600}.pickr .ln svg{width:32px;height:32px;stroke:none}.pickr .ln svg.star{width:15px;height:15px;vertical-align:-2px}.pickr .ln span:not(.dots){flex:1}.pickr .dots{color:var(--soft)}.pickr small b.yes{color:var(--yes-t)}.pickr small b.no{color:var(--no-t)}.pickr small b.maybe{color:var(--maybe-t)}.sheet .pickr .ln+.ln::before{left:60px}.f.pw{grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:4px 8px 4px 16px;background:var(--card2);border-radius:22px}.f.pw input{min-height:44px;padding:2px 10px;background:var(--card)}.f.pw b{color:var(--ink);font-weight:600;min-width:84px}
+.rx{display:none;grid-column:2/-1;padding:0 0 9px 43px}.row.sel .rx{display:block}.rx button{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:4px 10px 4px 18px;border-radius:20px;background:var(--acc);color:var(--onAcc);font-weight:650;font-size:16px}.rx .chev{width:18px;height:18px;margin:0;fill:none;stroke:currentColor;stroke-width:2.600;color:inherit}.chg{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:9px;background:var(--amberS);color:var(--amber);font-style:normal;font-weight:600;font-size:13px}.tagS{display:inline-block;white-space:nowrap;margin-left:4px;padding:1px 8px;border-radius:9px;background:var(--greenS);color:var(--green);font-style:normal;font-weight:600;font-size:13px;vertical-align:1px}.oh{margin:12px 6px 6px;font-size:15px;font-weight:650;color:var(--soft)}.sheet .opts .ln{min-height:52px}.sheet .opts .ln span{flex:1}.sheet .opts .ln+.ln::before{left:16px}.sheet .opts .ln.on{background:light-dark(#e6f6f4,#17302f)}.sheet .opts .ln.on>svg{color:var(--acc);stroke-width:2.600}.sheet .ln small.fx{color:var(--amber)}#map .sg{fill:#fff}:root{--sShow:light-dark(#2e4a6e,#4f73a6);--sFood:light-dark(#a65e18,#b0691f);--sNap:light-dark(#5a4a8c,#7a69b5)}.pic{fill:var(--nap-t)}.food.pic{fill:var(--navy)}#nextB>.pic{width:24px!important;height:24px!important;fill:var(--acc)!important}.chip b{font-weight:600}.addr .open b{font-weight:600}.pickr .ln svg{width:32px;height:32px;stroke:none}.pickr .ln svg.star{width:15px;height:15px;vertical-align:-2px}.pickr .ln span:not(.dots){flex:1}.pickr .dots{color:var(--soft)}.pickr small b.yes{color:var(--yes-t)}.pickr small b.no{color:var(--no-t)}.pickr small b.maybe{color:var(--maybe-t)}.sheet .pickr .ln+.ln::before{left:60px}.f.pw{grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:4px 8px 4px 16px;background:var(--card2);border-radius:22px}.f.pw input{min-height:44px;padding:2px 10px;background:var(--card)}.f.pw b{color:var(--ink);font-weight:600;min-width:84px}
 .warn{padding:9px 16px;border-radius:20px;font-size:15px;font-weight:600;line-height:1.3;background:var(--amberS);color:var(--amber);box-shadow:var(--sh)}
 
 /* what floats just above the cards */
@@ -250,7 +250,8 @@ body:has(#nap .fl) .credit{bottom:calc(var(--dk,230px) + 62px)}.credit{position:
 <script>
 {
 // ---- The plan for Sunday. Order, times and places all come from this block. Times are minutes after midnight, Eastern. ----
-const DAY=()=>'2026-12-27', ENTRY=[450,540,510], NAP_AT=780, NAP_TO=970, CLOSE=1380; // the nap: from 1 PM, and out of the hotel again by about 4:10; the park closes at 11 PM
+const DAY=()=>'2026-12-27', ENTRY=[450,540,510], NAP_DEF=780, NAP_TO=970, CLOSE=1380; // the nap: from 1 PM, and out of the hotel again by about 4:10; the park closes at 11 PM
+let NAP_AT=NAP_DEF; // moves only when someone picks another nap time
 // the three rides with a booked pass, and when each fits: [place in the order, start of the pass window, which lasts an hour]
 const TODAY={Buzz:[520,490],BigThunder:[550,535],Speedway:[630,600]};
 const RIDES=[
@@ -276,25 +277,43 @@ const RIDES=[
   {"n": 19, "id": "TRON", "name": "TRON", "full": "TRON Lightcycle / Run", "dur": 22, "ll": true, "min": 122, "scary": 5, "little": "no", "why": "Skip, five dots", "extra": 17, "only": true},
   {"n": 20, "id": "Space", "name": "Space Mountain", "full": "Space Mountain", "dur": 19, "ll": true, "min": 112, "scary": 5, "little": "no", "why": "Skip, five dots", "extra": 18}
 ];
-// what starts at a fixed time and never moves. s: when it starts, be: when to be there, dur: minutes until they can go on
+// what starts at a fixed time. It never moves by itself, only when someone picks another time. s: when it starts, alt: its other times that day, book: it is booked, be: when to be there, dur: minutes until they can go on
 const STOPS=[
-  {id:'show1',kind:'show',name:'Castle show',tag:'Castle show',full:"Mickey's Magical Friendship Faire",s:600,be:585,dur:20,place:'hub',sub:'In front of the castle',say:'On the stage in front of the castle',
-    facts:['Mickey and friends sing and dance on the castle stage, about 20 minutes.','Missed it? It plays again at 11:10 AM and 12:50 PM.']},
-  {id:'parade',kind:'parade',name:'Christmas parade',tag:'Parade',full:"Mickey's Once Upon a Christmastime Parade",s:720,be:695,dur:40,place:'mainst',sub:'On Main Street',say:'Skip this one first if the kids are tired',
-    facts:['It starts in Frontierland at noon and comes down Main Street last. It is about 25 minutes long.','Stand on the curb of Main Street: the way out to the nap is right there.','The first thing to drop if the kids are tired. It also runs at 3:00 PM.']},
-  {id:'frozen',kind:'show',name:'Frozen show',tag:'Frozen',full:'Frozen Holiday Surprise',s:1095,be:1070,dur:10,place:'hub',sub:'In front of the castle',say:'Only once tonight, about 7 minutes',
+  {id:'show1',kind:'show',name:'Castle show',tag:'Castle show',full:"Mickey's Magical Friendship Faire",s:600,alt:[670,770,840,970],be:585,dur:20,place:'hub',sub:'In front of the castle',say:'On the stage in front of the castle',
+    facts:['Mickey and friends sing and dance on the castle stage, about 20 minutes.']},
+  {id:'parade',kind:'parade',name:'Christmas parade',tag:'Parade',full:"Mickey's Once Upon a Christmastime Parade",s:720,alt:[900],be:695,dur:40,place:'mainst',sub:'On Main Street',say:'Skip this one first if the kids are tired',
+    facts:['It starts in Frontierland and comes down Main Street last. It is about 25 minutes long.','Stand on the curb of Main Street: the way out to the nap is right there.','The first thing to drop if the kids are tired.']},
+  {id:'frozen',kind:'snow',name:'Frozen show',tag:'Frozen',full:'Frozen Holiday Surprise',s:1095,be:1070,dur:10,place:'hub',sub:'In front of the castle',say:'Only once tonight, about 7 minutes',
     facts:['Olaf, Anna, Elsa and Kristoff light up the castle, about 7 minutes.','It plays only once tonight.']},
-  {id:'party',kind:'party',name:'Dessert party',tag:'Party',full:'Fireworks dessert party',s:1140,be:1135,dur:60,g:0,place:'terrace',sub:'Tomorrowland Terrace',say:'Bring the booking, photo ID and card',
-    facts:['Check in at 7:00 at Tomorrowland Terrace. Late arrivals may be turned away.','Bring the confirmation, a photo ID and the card it was booked with.','You watch the fireworks from here.']},
+  {id:'party',kind:'party',name:'Dessert party',tag:'Party',full:'Fireworks dessert party',s:1140,book:true,be:1135,dur:60,g:0,place:'terrace',sub:'Tomorrowland Terrace',say:'Bring the booking, photo ID and card',
+    facts:['Check in at Tomorrowland Terrace. Late arrivals may be turned away.','Bring the confirmation, a photo ID and the card it was booked with.','You watch the fireworks from here.']},
   {id:'fireworks',kind:'fw',name:'Fireworks',tag:'Fireworks',full:"Minnie's Wonderful Christmastime Fireworks",s:1200,be:1200,dur:20,place:'terrace',sub:'From the dessert party',say:'You watch from the dessert party',
     facts:['You watch from the dessert party at Tomorrowland Terrace.','Weather can move them, so check the Disney app tonight.']},
-  {id:'show2',kind:'show',name:'Castle night show',tag:'Night show',full:"Mickey's Most Merriest Celebration",s:1265,be:1250,dur:25,place:'hub',sub:'In front of the castle',say:"Check the Disney app, it may not run",
+  {id:'show2',kind:'show',name:'Castle night show',tag:'Night show',full:"Mickey's Most Merriest Celebration",s:1265,alt:[1350],be:1250,dur:25,place:'hub',sub:'In front of the castle',say:"Check the Disney app, it may not run",
     facts:["Check the Disney app first: three Disney news sites list it at 9:05 and 10:30 PM, but Disney's own page doesn't list it for tonight.",'A Christmas show on the castle stage.']},
-  {id:'starlight',kind:'parade',name:'Starlight parade',tag:'Starlight',full:'Disney Starlight: Dream the Night Away',s:1305,be:1290,dur:40,place:'mainst',sub:'On Main Street',say:'The last stop, close to the way out',
+  {id:'starlight',kind:'parade',name:'Starlight parade',tag:'Starlight',full:'Disney Starlight: Dream the Night Away',s:1305,alt:[1125],be:1290,dur:40,place:'mainst',sub:'On Main Street',say:'The last stop, close to the way out',
     facts:['The night parade of lit-up floats. It also ends on Main Street, close to the way out.']}
 ];
-// where lunch and dinner can be; the one on the way is chosen until someone picks another
-const EAT=[{id:'eat-cosmic',name:"Cosmic Ray's",open:630,tip:'Burgers, hot dogs and nuggets. Indoor seats'},{id:'Columbia',name:'Columbia Harbour House',open:660,tip:'Seafood and salads. Upstairs usually has seats'},{id:'Pecos',name:"Pecos Bill's",open:630,tip:'Rice bowls and other Tex-Mex. Plenty of seats'},{id:'eat-pinocchio',name:'Pinocchio Village Haus',open:660,tip:'Flatbread pizza and chicken strips'}];
+// where lunch and dinner can be. auto: one of these is chosen on the way until someone picks another. book: table service, needs a booking. Hours: Disney's own pages for the day
+const EAT=[
+  {id:'eat-cosmic',name:"Cosmic Ray's",auto:true,open:630,shut:1380,tip:'Burgers, hot dogs and nuggets. Indoor seats'},
+  {id:'Columbia',name:'Columbia Harbour House',auto:true,open:660,shut:1260,tip:'Seafood and salads. Upstairs usually has seats'},
+  {id:'Pecos',name:"Pecos Bill's",auto:true,open:630,shut:1320,tip:'Rice bowls and other Tex-Mex. Plenty of seats'},
+  {id:'eat-pinocchio',name:'Pinocchio Village Haus',auto:true,open:660,shut:1260,tip:'Flatbread pizza and chicken strips'},
+  {id:'eat-caseys',name:"Casey's Corner",open:630,shut:1380,tip:'Hot dogs, corn dog nuggets and fries'},
+  {id:'eat-friars',name:"The Friar's Nook",open:480,shut:1020,tip:'Loaded tots, hot dogs and mac and cheese. No indoor seats'},
+  {id:'eat-lunching',name:'The Lunching Pad',open:480,shut:1320,tip:'Hot dogs and filled pretzels. Outdoor tables'},
+  {id:'eat-goldenoak',name:'Golden Oak Outpost',open:480,shut:1290,tip:'Chicken strips and fries. No indoor seats'},
+  {id:'eat-sleepy',name:'Sleepy Hollow',open:480,shut:1380,tip:'Corn dogs, waffles and funnel cakes'},
+  {id:'eat-plaza',name:'The Plaza',book:true,open:660,shut:1320,tip:'Sandwiches, meatloaf and ice cream sundaes'},
+  {id:'eat-tonys',name:"Tony's Town Square",book:true,open:660,shut:1320,tip:'Italian food'},
+  {id:'eat-crystal',name:'The Crystal Palace',book:true,open:660,shut:1260,tip:'Buffet with Winnie the Pooh and friends'},
+  {id:'eat-skipper',name:'Skipper Canteen',book:true,open:660,shut:1260,tip:'Asian, African and Latin American dishes'},
+  {id:'eat-libertytree',name:'Liberty Tree Tavern',book:true,open:660,shut:1260,tip:'All you can eat turkey and pot roast'},
+  {id:'eat-horseshoe',name:'Diamond Horseshoe',book:true,open:660,shut:1260,tip:'Small plates. Has a walk-up list. No hours on its page, check the app'},
+  {id:'eat-beourguest',name:'Be Our Guest',book:true,open:660,shut:1320,tip:"French style set-price menu in the Beast's castle"},
+  {id:'eat-royaltable',name:"Cinderella's Royal Table",book:true,open:660,shut:1380,tip:'Set-price meal inside the castle, with princesses'}
+], AUTO=EAT.filter(e=>e.auto);
 // Update my plan may leave these out, the smaller the number the sooner. Anything not listed stays.
 const DROP={parade:60,slot:30,show2:45,show1:150,frozen:170,starlight:110};
 // This copy keeps everything on the phone: ticks, order, settings and location. Nothing is sent anywhere.
@@ -310,11 +329,15 @@ let hintT=0, hintOf=null;function hint(t,b,ms=1100){const h=$('hint');clearTimeo
 const $=i=>document.getElementById(i), C=s=>s[0].toUpperCase()+s.slice(1), TICK='<i><svg viewBox="0 0 24 24"><path d="M5 13l5 5 9-11"/></svg></i>', FOOD='<svg class="food" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v7a3 3 0 0 0 2 2.800V22h2V11.800A3 3 0 0 0 12 9V2h-1.400v6H9.700V2H8.300v6H7.400V2zM18 2c-2.300 1-3.500 4-3.500 7v4H16v9h2z"/></svg>', MOON='<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>', GRIP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h16M4 12h16M4 16.500h16"/></svg>',
   star=(x,y,r)=>`<polygon points="${[...Array(10)].map((_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;return (x+Math.cos(a)*q).toFixed(1)+','+(y+Math.sin(a)*q).toFixed(1)}).join(' ')}" style="fill:#ffc94a;stroke:#7a5200;stroke-width:${r*.1}"/>`, STAR=`<svg class="star" viewBox="0 0 24 24" role="img" aria-label="Disney World only">${star(12,12.500,11)}</svg>`;
 // stops that aren't rides have their own small pictures
-const PIC={show:'<path d="M3 21V11.500L4.700 8l1.700 3.500V14h1.900V9L12 2.500 15.700 9v5h1.900v-2.500L19.300 8 21 11.500V21h-6.500v-3.500a2.500 2.500 0 0 0-5 0V21z"/>',parade:'<path d="M5 2h1.800v20H5zM7.800 3.200c3.200-1.500 5.200 1.200 8.200.2 1.600-.5 3-.9 4.200-.7v9.600c-1.200-.2-2.600.2-4.200.7-3 1-5-1.700-8.200-.2z"/>',fw:'<path d="M12 1.500l1 6.500h-2zM12 22.500l-1-6.500h2zM1.500 12l6.500-1v2zM22.500 12l-6.500 1v-2zM4.600 4.600l5.300 3.900-1.400 1.400zM19.400 19.400l-5.300-3.900 1.400-1.400zM4.600 19.400l3.900-5.300 1.400 1.400zM19.400 4.600l-3.900 5.300-1.400-1.400z"/><circle cx="12" cy="12" r="1.900"/>',party:'<path d="M12 2.500a4.300 4.300 0 0 1 4.200 3.300A3.300 3.300 0 0 1 17.500 12h-11a3.300 3.300 0 0 1 1.300-6.200A4.300 4.300 0 0 1 12 2.500zM6.300 13.500h11.400L16 21.500H8z"/>',slot:'<path d="M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zM13.100 7v3.900H17v2.200h-3.900V17h-2.200v-3.900H7v-2.200h3.900V7z"/>'};
+const PIC={show:'<path d="M3 21V11.500L4.700 8l1.700 3.500V14h1.900V9L12 2.500 15.700 9v5h1.900v-2.500L19.300 8 21 11.500V21h-6.500v-3.500a2.500 2.500 0 0 0-5 0V21z"/>',parade:'<path d="M5 2h1.800v20H5zM7.800 3.200c3.200-1.500 5.200 1.200 8.200.2 1.600-.5 3-.9 4.200-.7v9.600c-1.200-.2-2.600.2-4.200.7-3 1-5-1.700-8.200-.2z"/>',fw:'<path d="M12 1.500l1 6.500h-2zM12 22.500l-1-6.500h2zM1.500 12l6.500-1v2zM22.500 12l-6.500 1v-2zM4.600 4.600l5.300 3.900-1.400 1.400zM19.400 19.400l-5.300-3.900 1.400-1.400zM4.600 19.400l3.900-5.300 1.400 1.400zM19.400 4.600l-3.900 5.300-1.400-1.400z"/><circle cx="12" cy="12" r="1.900"/>',party:'<path d="M12 2.500a4.300 4.300 0 0 1 4.200 3.300A3.300 3.300 0 0 1 17.500 12h-11a3.300 3.300 0 0 1 1.300-6.200A4.300 4.300 0 0 1 12 2.500zM6.300 13.500h11.400L16 21.500H8z"/>',snow:'<g transform="rotate(0 12 12)"><path d="M11 12V1.500h2V12z"/><path d="M12 7.800 8.700 4.500 10 3.200l2 2 2-2 1.300 1.300z"/></g><g transform="rotate(60 12 12)"><path d="M11 12V1.500h2V12z"/><path d="M12 7.800 8.700 4.500 10 3.200l2 2 2-2 1.300 1.300z"/></g><g transform="rotate(120 12 12)"><path d="M11 12V1.500h2V12z"/><path d="M12 7.800 8.700 4.500 10 3.200l2 2 2-2 1.300 1.300z"/></g><g transform="rotate(180 12 12)"><path d="M11 12V1.500h2V12z"/><path d="M12 7.800 8.700 4.500 10 3.200l2 2 2-2 1.300 1.300z"/></g><g transform="rotate(240 12 12)"><path d="M11 12V1.500h2V12z"/><path d="M12 7.800 8.700 4.500 10 3.200l2 2 2-2 1.300 1.300z"/></g><g transform="rotate(300 12 12)"><path d="M11 12V1.500h2V12z"/><path d="M12 7.800 8.700 4.500 10 3.200l2 2 2-2 1.300 1.300z"/></g>',slot:'<path d="M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zM13.100 7v3.900H17v2.200h-3.900V17h-2.200v-3.900H7v-2.200h3.900V7z"/>'};
+// lunch is a knife and fork, dinner a covered dish
+const DISH='<path d="M12 6.500A8.500 8.500 0 0 0 3.500 15h17A8.500 8.500 0 0 0 12 6.500zM10.400 4.600a1.600 1.600 0 1 1 3.200 0 1.600 1.600 0 1 1-3.200 0zM2 16.500h20v2.300H2z"/>';
 const pic=k=>`<svg class="food pic" viewBox="0 0 24 24" aria-hidden="true">${PIC[k]}</svg>`;
-const NAP='nap', RIDE=RIDES.map(r=>({...r,ride:true,p:TODAY[r.id]?TODAY[r.id][0]:1030,pass:TODAY[r.id]&&TODAY[r.id][1],off:!TODAY[r.id],place:r.id})), LUN={id:'lunch',name:'Lunch',tag:'Lunch',food:true,p:665,dur:40,nb:630}, DIN={id:'dinner',name:'Dinner',tag:'Dinner',food:true,p:990,dur:40,nb:990}, SLEEP={id:NAP,name:'Nap at the hotel',tag:'Nap',p:NAP_AT,dur:60,place:'see-hotel'}, SLOT={id:'slot',name:'One more ride',p:1030,dur:20,nb:1020};
-const ITEMS=[...RIDE,...STOPS.map(x=>({...x,fix:true,p:x.s})),LUN,SLEEP,DIN,SLOT], BY=Object.fromEntries(ITEMS.map(x=>[x.id,x])), FIXED=ITEMS.filter(x=>x.fix);
-const ico=x=>x.ride?icon(x):x===SLEEP?MOON:x.food?FOOD:pic(x.kind||'slot');
+const NAP='nap', RIDE=RIDES.map(r=>({...r,ride:true,p:TODAY[r.id]?TODAY[r.id][0]:1030,pass:TODAY[r.id]&&TODAY[r.id][1],book:!!TODAY[r.id],off:!TODAY[r.id],place:r.id})), LUN={id:'lunch',name:'Lunch',tag:'Lunch',food:true,p:665,dur:40,nb:630}, DIN={id:'dinner',name:'Dinner',tag:'Dinner',food:true,p:990,dur:40,nb:990}, SLEEP={id:NAP,name:'Nap at the hotel',tag:'Nap',p:NAP_AT,dur:60,place:'see-hotel'}, SLOT={id:'slot',name:'One more ride',p:1030,dur:20,nb:1020};
+const ITEMS=[...RIDE,...STOPS.map(x=>({...x,fix:true,p:x.s,d:{s:x.s,be:x.be}})),LUN,SLEEP,DIN,SLOT], BY=Object.fromEntries(ITEMS.map(x=>[x.id,x])), FIXED=ITEMS.filter(x=>x.fix);
+const DINE=`<svg class="food" viewBox="0 0 24 24" aria-hidden="true">${DISH}</svg>`, ico=x=>x.ride?icon(x):x===SLEEP?MOON:x===DIN?DINE:x.food?FOOD:pic(x.kind||'slot');
+// the drawing inside a stop's sign on the map
+const inner=s=>s.slice(s.indexOf('>')+1,s.lastIndexOf('</svg>')), glyph=x=>inner(ico(x));
 const PX=1.1729, XY={...(typeof NET==='object'&&NET.xy)}, PATHS=(typeof NET==='object'&&NET.paths)||{}, ME='@';XY.hub=XY.hub||[627,445];XY.mainst=[626,662];XY.terrace=[710,536]; // PX: map points per metre. ME: a spot on the map that isn't a ride
 // [id, kind, x, y, name, label on the map, shown from which zoom, what it is, facts, closed]
 const PLACES=[
@@ -424,14 +447,16 @@ const span=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`;
 let S={}, pending=new Set(), db=null, sync='wait', undoTo=null;
 const known=id=>id==='kept'||id==='entry'||!!BY[id];
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in o.S||{})if(known(k))S[k]=one(o.S[k]);pending=new Set((o.pending||[]).filter(known))}catch{}
-function one(d){const r={};if(!d||typeof d!=='object')return r;for(const k of ['done','skip','in','sit','can','hand','out','bk'])if(d[k]===true)r[k]=true;for(const k of ['at','p','pl','w','start','v','t','u','ut'])if(Number.isFinite(d[k]))r[k]=d[k];return r}
+function one(d){const r={};if(!d||typeof d!=='object')return r;for(const k of ['done','skip','in','sit','can','hand','out','bk','pk'])if(d[k]===true)r[k]=true;if(d.fr==='slot')r.fr='slot';for(const k of ['at','p','pl','w','s','start','v','t','u','ut'])if(Number.isFinite(d[k]))r[k]=d[k];return r}
 let full=false;function keep(){try{localStorage.setItem(KEY,JSON.stringify({S,pending:[...pending]}));full=false}catch{if(!full)setTimeout(()=>toast(FULL,false));full=true}}
 
 let now={day:'',min:0}, live=false, NUM={}, fix=null; // fix: where the phone is, or the spot tapped with "I'm here"
 const st=x=>S[x.id]||{};
 const old=ms=>{const e=et(ms);return live&&(e.day<DAY()||e.min<300)}; // trial ticks from the night before
 const done=x=>!!st(x).done&&!old(st(x).at||0);
-const durOf=x=>x.dur;
+const eatOf=x=>x.food?EAT.find(e=>e.id===placeOf(x)):null, durOf=x=>eatOf(x)?.book?60:x.dur; // a table meal takes longer
+// another time picked for a show or the nap; when to be there keeps its distance to the start
+const setTimes=()=>{for(const x of FIXED){x.s=st(x).s??x.d.s;x.be=x.s-(x.d.s-x.d.be);x.p=x.s}NAP_AT=SLEEP.p=st(SLEEP).s??NAP_DEF};
 const skip=x=>(!!st(x).skip||(!!x.off&&!st(x).in))&&!done(x); // off: not in the plan until someone adds it
 const COUNT=()=>ITEMS.filter(x=>x!==SLOT&&(!x.off||st(x).in||done(x))), PINS=()=>RIDE.filter(x=>!x.off||st(x).in||done(x));
 const entry=()=>Math.min(ENTRY[1],Math.max(ENTRY[0],S.entry?.v??ENTRY[2]));
@@ -467,13 +492,13 @@ function putBack(u){for(const id in u){const t=stamp(id);S[id]=one({...u[id],t,u
 const lastTap=()=>{if(!live)return 0;let m=0;for(const k in S)if(k!=='kept'&&!old(tOf(S[k])))m=Math.max(m,tOf(S[k]));return m?Math.min(now.min,et(m).min):0};
 const counted=(from,f)=>{const a=[CLK,STILL];CLK=from;STILL=from!==now.min;try{return f()}finally{[CLK,STILL]=a}};
 let NX=null; // the stop they are taken to be at, or on the way to, since the last tick
-const PACE=45, napFrom=()=>skip(BY.parade)?0:NAP_AT;
+const PACE=45, napFrom=()=>skip(BY.parade)&&NAP_AT===NAP_DEF?0:NAP_AT;
 // The day, stop by stop: walk, wait for the pass window, ride. What has a fixed time keeps it, however late they are. T.in: when they would get there
 function sim(q,o=null,sure=false){
   if(!live&&!sure)q=all().filter(x=>!skip(x));
   let {place,t}=o||(live?origin():{place:'gate',t:entry()}), first=true; const T={in:{},miss:[],eat:{},walk:0,end:t};
   for(let i=0;i<q.length;i++){const x=q[i];let pl=placeOf(x);
-    if(x.food&&st(x).pl===undefined){let n=null;for(let j=i+1;j<q.length&&!n;j++)n=q[j].food?null:q[j].place;const no=T.eat[other(x).id]||(done(other(x))&&placeOf(other(x))),det=e=>leg(place,e.id)[0]+(n?leg(e.id,n)[0]:0)+(e.id===no?400:0);pl=T.eat[x.id]=EAT.reduce((a,b)=>det(b)<det(a)-.01?b:a).id}
+    if(x.food&&st(x).pl===undefined){let n=null;for(let j=i+1;j<q.length&&!n;j++)n=q[j].food?null:q[j].place;const no=T.eat[other(x).id]||(done(other(x))&&placeOf(other(x))),det=e=>leg(place,e.id)[0]+(n?leg(e.id,n)[0]:0)+(e.id===no?400:0);pl=T.eat[x.id]=AUTO.reduce((a,b)=>det(b)<det(a)-.01?b:a).id}
     pl=pl||place;const m=leg(place,pl)[0];let a=t+m/PACE,on_=false;
     // the first stop: unless their spot says otherwise, they got there on time and are at it, so only what is left of it counts
     if(first&&live){const y=!STILL&&near()?leg(ME,pl)[0]:0;if(y>60)a=Math.max(a,CLK+y/PACE);else if(x===NX&&!x.fix&&Math.max(a,x===SLEEP?napFrom():0)<CLK)on_=true;else a=Math.max(a,CLK)}
@@ -489,6 +514,7 @@ function change(patch,msg){ // {id:{...}}
   undoTo={};
   const put=(id,o)=>{undoTo[id]??=S[id]||{};S[id]=one({...S[id],...o,t:stamp(id)});pending.add(id)};
   for(const id in patch)put(id,patch[id]);
+  setTimes();
   // while the kids nap, what is still open comes after the nap
   if(asleep()){const l=all(),i=l.indexOf(SLEEP),a=pos(SLEEP),z=l[i+1]?pos(l[i+1]):a+30;l.slice(0,i).filter(x=>!x.fix&&!done(x)&&!skip(x)&&!gone(x)).forEach((x,j,b)=>put(x.id,{p:a+(z-a)*(j+1)/(b.length+1)}))}
   keep();draw();flush();if(msg)toast(msg);
@@ -503,7 +529,7 @@ const safely=(f,d)=>{try{return f()}catch(e){console.warn('left out a step',e);r
 // a tick given late counts from when the stop was over, so it doesn't push the rest of the day
 function tick(id){doneAt=performance.now();const x=BY[id];if(x===SLOT)return addSheet();
   if(x===SLEEP)return nap(asleep()?'off':done(x)?'undo':'on');
-  if(done(x))return change({[id]:{done:false,at:null}},`${x.name} is back on the list`);
+  if(done(x))return change({[id]:{done:false,at:null,...(x.food&&!st(x).pk?{pl:null}:{})}},`${x.name} is back on the list`);
   const l=lastDone();let at=T0();if(live){if(x.fix&&now.min>x.s+x.dur)at-=(now.min-x.s-x.dur)*6e4;if(!x.fix&&l&&pos(l)>pos(x)&&T0()-st(l).at<6e5)at=st(l).at-6e4}
   change({[id]:{done:true,at,skip:false,...(x.food&&placeOf(x)?{pl:EAT.findIndex(e=>e.id===placeOf(x))}:{})}},`${x.name} done`)}
 const nap=k=>k==='on'?change({[NAP]:{start:S[NAP]?.start&&done(SLEEP)?S[NAP].start:T0(),done:false,at:null,skip:false}},'Nap started'):k==='undo'?change({[NAP]:{start:null,done:false,at:null}},'Nap is back on the list'):change({[NAP]:{done:true,at:T0()}},'Nap is over');
@@ -536,7 +562,7 @@ function bestLater(x){return asNow(()=>{const b=bestGap(x,left(all())[0]===x?1:l
 function later(id){const x=BY[id],y=bestLater(x);if(!y)return sheet(id);const p=spotAfter(x,y),t=tryAt(x,p);reorder(id,p,`${x.name} moved after ${aft(y)}, about ${clock(t)}`)}
 // a ride they add themselves: in the free slot of the evening, or where it fits best
 function place1(x,o={}){return withS(x,{skip:false,in:true,done:false,...o},()=>asNow(()=>bestGap(x).p))}
-function addRide(id){const x=BY[id],slot=!skip(SLOT)&&!gone(SLOT),p=slot?pos(SLOT):place1(x);change({[id]:{skip:false,in:true,done:false,p,hand:false},...(slot?{slot:{skip:true,out:true}}:{})},`${x.name} added`);undoGo=null;setTimeout(()=>sheet(id),30)}
+function addRide(id){const x=BY[id],slot=!skip(SLOT)&&!gone(SLOT),p=slot?pos(SLOT):place1(x);change({[id]:{skip:false,out:false,in:true,done:false,p,hand:false,...(slot?{fr:'slot'}:{})},...(slot?{slot:{skip:true,out:true}}:{})},`${x.name} added`);undoGo=null;setTimeout(()=>sheet(id),30)}
 function setPass(id,w){const x=BY[id];if((win(x)||[0])[0]===(w>0?w:0))return;change({[id]:{w:w>0?w:-1,...(done(x)||skip(x)?{}:{p:place1(x,{w:w>0?w:-1})})}},w>0?`${x.name}: pass ${clock(w,false)} to ${clock(w+60)}`:`${x.name}: no pass time`)}
 
 // ---- Update my plan: the best order for what's left, from the time now and the last tick (or where you are) ----
@@ -564,10 +590,45 @@ function advice(){
   if(a.same)return show('Your plan still works best',a.late||`I tried other orders for what's left, starting ${t}, and none is clearly better.`,[],{shut:'OK'});
   show('Suggested change',`For what's left, starting ${t}.`,[['Use it','',()=>change(a.patch,'Plan updated'),'main']],{shut:'Keep mine',body:`<ul class="adv">${a.lines.map(l=>`<li>${l}</li>`).join('')}</ul>`});
 }
-// every ride that isn't in the plan yet, the little one's first
-function addSheet(){const l=RIDE.filter(x=>skip(x)||!COUNT().includes(x)).map(x=>[kidOf(x)[0]==='yes'?0:1,x]).sort((a,b)=>a[0]-b[0]).map(z=>z[1]);
-  show('Pick a ride',`Book its Lightning Lane in the Disney app first, then tap it here${skip(SLOT)||gone(SLOT)?'':'. It goes in after dinner'}.`,[],{body:`<div class="grp pickr">${l.map(x=>`<button class="ln" data-add="${x.id}">${icon(x)}<span>${x.name}${x.only?' '+STAR:''}<small><b class="${kidOf(x)[0]}">${kidOf(x)[0]==='yes'?`${C(W.kid)} rides`:kidOf(x)[1].startsWith('Skip, ')?`${C(W.kid)} skips: ${kidOf(x)[1].slice(6)}`:kidOf(x)[1]}</b>${x.ll?'':', normal line'}</small></span>${dots(x.scary)}</button>`).join('')}</div>`})}
-
+// ---- picking something else for a stop: one sheet for all of them, with the plan's own choice on top ----
+const autoPl=x=>trial({[x.id]:{pl:null}},()=>sim(left(all())).eat[x.id])||x.place;
+// tries a change without making it
+function trial(patch,f){const s=S;S={...S};for(const id in patch)S[id]=one({...S[id],...patch[id]});setTimes();try{return asNow(f)}finally{S=s;setTimes()}}
+// is this stop as they picked it, and not as it came
+const changed=x=>!done(x)&&!skip(x)&&(x.fix?x.s!==x.d.s:x===SLEEP?NAP_AT!==NAP_DEF:x.food?st(x).pl!==undefined:x.ride?(!!x.book&&(win(x)||[0])[0]!==x.pass)||st(x).fr==='slot':false);
+const defT=x=>x.fix?clock(x.d.s)+(x.book?', your booking':''):x===SLEEP?clock(NAP_DEF):x.food?`${EAT.find(e=>e.id===autoPl(x))?.name}, suggested`:st(x).fr?'Takes this ride out, the spot stays open':`Pass ${clock(x.pass,false)} to ${clock(x.pass+60)}, your booking`;
+function toDefault(x){const id=x.id;
+  if(x.fix||x===SLEEP)return change({[id]:{s:null}},`${x.name} back to ${clock(x.fix?x.d.s:NAP_DEF)}`);
+  if(x.food)return change({[id]:{pl:null,pk:false}},`${x.name} back to the suggested place`);
+  if(st(x).fr)return change({[id]:{in:false,fr:null,w:null,p:null,hand:false},slot:{skip:false,out:false}},`${x.name} taken out`);
+  change({[id]:{w:null,p:null,hand:false}},`${x.name}: pass ${clock(x.pass,false)} to ${clock(x.pass+60)}`)}
+const BOOKED="Changing it here doesn't change your booking in the Disney app.";
+// what a change does to the rest of the day, in a few words
+function effect(x,patch){return safely(()=>{const l8=T=>left(all()).filter(z=>z.fix&&T.in[z.id]>z.s+1.5),A=asNow(()=>sim(left(all()))),a=new Set(l8(A).map(z=>z.id));
+  return trial(patch,()=>{const T=sim(left(all())),n=l8(T).find(z=>z===x||!a.has(z.id));if(n)return n===x?`You'd get there about ${clock(five(T.in[n.id]),false)}`:`Late for ${theOf(n)} then`;
+    return x!==SLEEP&&T.nap!==undefined&&A.nap!==undefined&&T.nap>A.nap+14?`Nap then about ${clock(five(T.nap),false)}`:''})},'')}
+function options(x){const o=[],m=live?now.min:0;
+  if(x.food){const q=left(all()),i=q.indexOf(x),from=q.slice(0,Math.max(0,i)).reverse().map(placeOf).find(Boolean)||(near()?ME:safely(()=>origin().place,'gate')),def=autoPl(x),cur=placeOf(x),T=asNow(()=>sim(q)),a=T.in[x.id]??m;
+    const l=EAT.map((e,n)=>({e,n,w:leg(from,e.id)[0]})).filter(({e})=>e.id===cur||e.shut>Math.max(m,a)+15).sort((p,r)=>(r.e.id===def)-(p.e.id===def)||!!p.e.book-!!r.e.book||p.w-r.w);
+    for(const {e,n,w} of l){const patch=e.id===def?{[x.id]:{pl:null,pk:false}}:{[x.id]:{pl:n,pk:true}},note=[e.open>five(a)+4&&`opens ${clock(e.open,false)}`,e.shut-a<75&&`closes ${clock(e.shut,false)}`].filter(Boolean).join(', ');
+      o.push({t:e.name,tag:e.id===def?'Suggested':'',m:`${w<20?'Right there':mins(w)+' min walk'}${note?', '+note:''}. ${e.tip}`,x:e.id===cur?'':effect(x,patch),on:e.id===cur,h:e.id===def?'':e.book?'Needs a booking':'Order at the counter',patch,say:e.id===def?`${x.name} back to ${e.name}`:`${x.name} at ${e.name}`})}
+    return o}
+  const def=x.fix?x.d.s:NAP_DEF,cur=x.fix?x.s:NAP_AT,ts=[...new Set([...(x.fix?x.alt||[]:[750,810,840]),cur])].filter(t=>t!==def).sort((a,b)=>a-b);
+  for(const t of [def,...ts]){if(t!==cur&&t+(x.fix?x.dur*.6:0)<m)continue;const patch={[x.id]:{s:t===def?null:t}};o.push({t:clock(t),tag:t===def?(x.book?'Your booking':'Suggested'):'',x:t===cur?'':effect(x,patch),on:t===cur,patch,say:`${x.name} at ${clock(t)}`})}
+  return o}
+function choose(id){const x=BY[id];if(x===SLOT)return addSheet();const L=options(x),time=!x.food;let h='',s='';
+  L.forEach((o,i)=>{if(o.h!==undefined&&o.h!==s){s=o.h;h+=`${i?'</div>':''}${s?`<h3 class="oh">${s}</h3>`:''}<div class="grp opts">`}else if(!i)h+='<div class="grp opts">';h+=`<button class="ln${o.on?' on':''}" data-ch="${i}"${o.on?' aria-current="true"':''}><span>${o.t}${o.tag?` <i class="tagS">${o.tag}</i>`:''}${o.m?`<small>${o.m}</small>`:''}${o.x?`<small class="fx">${o.x}</small>`:''}</span>${o.on?svgi('tick'):''}</button>`});
+  h+='</div>';if(time)h+=`<label class="f pw"><span>Another time</span><input id="cT" type="time"><b></b></label>`;
+  const info=x.food?`Hours are from Disney's pages. Nothing is booked for this meal.`:x.book?BOOKED:x===SLEEP?`Leave the hotel again about ${clock(NAP_TO)}.`:x.id==='show2'?"Disney's own page doesn't list this show for Sunday, so check the app.":x.alt?`Disney lists these times for Sunday.`:`Disney lists only this time for Sunday.`;
+  const pick=o=>{if(!o.on)change(o.patch,o.say)};
+  show(x.food?`Where to have ${x.name.toLowerCase()}`:`${x.name}: when?`,info,[],{icon:ico(x),body:h,ch:i=>pick(L[i])});
+  if(time){const e=$('cT');let v=0;const go=()=>{const t=e.value.split(':'),n=e.value?+t[0]*60+ +t[1]:0;if(!n||n===v)return;v=n;const cur=x.fix?x.s:NAP_AT,def=x.fix?x.d.s:NAP_DEF;if(n===cur)return;if(n<300||(live&&n+5<now.min)){toast('That time has passed',false);return}if(dlg.open)dlg.close();change({[id]:{s:n===def?null:n}},`${x.name} at ${clock(n)}`)};e.onblur=go;dlg.addEventListener('close',go,{once:true})}
+  safely(()=>peek(x))}
+const more=x=>x.food?`${EAT.length} places`:x===SLEEP?'':x.alt?`Also at ${[x.d.s,...x.alt].filter(t=>t!==x.s).sort((a,b)=>a-b).map(t=>clock(t,false)).join(', ')}`:x.book?'If you move your booking':'If Disney moves it';
+// every ride that isn't in the plan yet. For the open spot after dinner, the one closest to the way comes first
+function addSheet(){const open=!skip(SLOT)&&!gone(SLOT),l=RIDE.filter(x=>skip(x)||!COUNT().includes(x)).map(x=>[kidOf(x)[0]==='yes'?0:1,x]).sort((a,b)=>a[0]-b[0]).map(z=>z[1]);let top=null;
+  if(open)safely(()=>{const q=left(all()),i=q.indexOf(SLOT),T=asNow(()=>sim(q)),pl=z=>z&&(T.eat[z.id]||placeOf(z)),a=q.slice(0,i).reverse().map(pl).find(Boolean)||origin().place,b=q.slice(i+1).map(pl).find(Boolean),w=x=>leg(a,x.id)[0]+(b?leg(x.id,b)[0]:0);top=l.filter(x=>x.ll&&!x.book&&kidOf(x)[0]==='yes').sort((x,y)=>w(x)-w(y))[0]||null;if(top){l.splice(l.indexOf(top),1);l.unshift(top)}});
+  show('Pick a ride',`Book its Lightning Lane in the Disney app first, then tap it here${open?'. It goes in after dinner':''}.`,[],{body:`<div class="grp pickr">${l.map(x=>`<button class="ln" data-add="${x.id}">${icon(x)}<span>${x.name}${x.only?' '+STAR:''}${x===top?' <i class="tagS">Suggested</i>':''}<small>${x===top?'Closest to your way. ':''}<b class="${kidOf(x)[0]}">${kidOf(x)[0]==='yes'?`${C(W.kid)} rides`:kidOf(x)[1].startsWith('Skip, ')?`${C(W.kid)} skips: ${kidOf(x)[1].slice(6)}`:kidOf(x)[1]}</b>${x.ll?'':', normal line'}</small></span>${dots(x.scary)}</button>`).join('')}</div>`})}
 // ---- drawing ----
 const put=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};
 const shape=(k,x,y,r,s)=>k==='yes'?`<circle cx="${x}" cy="${y}" r="${r}" style="${s}"/>`:`<rect x="${x-r*.93}" y="${y-r*.93}" width="${r*1.86}" height="${r*1.86}" rx="${r*.62}" style="${s}"/>`;
@@ -591,7 +652,7 @@ function facts(x){
   if(x.tip&&k!=='no')f.push(x.tip);const n=NOTES[id];if(n)f.push(n);if(id==='Space')f.push("Check first that it's running");
   return f;
 }
-const say=x=>x.fix?x.say:x.food?ORDER:x===SLEEP?`Leave the hotel again about ${clock(NAP_TO)}`:x===SLOT?'Book its Lightning Lane, then pick it here':x.ll&&!win(x)?'Tap to set its pass time':x.min&&kidOf(x)[0]!=='no'?`Height check at the entrance, ${x.min} cm`:x.id==='Space'?"Check first that it's running":kidOf(x)[0]==='yes'?who(x):W.say;
+const say=x=>x.fix?(changed(x)&&x.id!=='show2'?`You changed this from ${clock(x.d.s)}`:x.say):x.food?(eatOf(x)?.book?'Table service, needs a booking':ORDER):x===SLEEP?`Leave the hotel again about ${clock(NAP_TO)}`:x===SLOT?'Book its Lightning Lane, then pick it here':x.ll&&!win(x)?'Tap to set its pass time':x.min&&kidOf(x)[0]!=='no'?`Height check at the entrance, ${x.min} cm`:x.id==='Space'?"Check first that it's running":kidOf(x)[0]==='yes'?who(x):W.say;
 const CHEV=`<svg class="chev" viewBox="0 0 24 24" aria-hidden="true">${ICON.right}</svg>`;
 const running=x=>x.fix&&live&&now.min>=x.s&&now.min<over(x), placeN=x=>x.food&&placeOf(x)?EAT.find(z=>z.id===placeOf(x)).name:'';
 const timeT=(x,T,first)=>x===SLEEP&&asleep()?'on now':first&&running(x)?'on now':x.fix?`at ${clock(x.s)}`:`about ${clock(when(x,T))}`;
@@ -603,7 +664,7 @@ function card(x,from,T,first){
   const head=`<p class="ey"><span><b>${first?'Next':'Then'}</b><i class="at"> ${timeT(x,T,first)}</i></span><span>${far}</span></p><button class="ttl" data-open="${id}">${ico(x)}<h2${title.length>17?' class="l2"':n>12?' class="l1"':''}>${title}${only?STAR:''}</h2>${CHEV}</button>`;
   const go=x===SLOT?`<button class="go" data-add="1">Pick it</button>`:x===SLEEP?`<button class="${first?'go':'nx'}" data-nap="${on?'off':'on'}">${on?'Woke up':'Start nap'}</button>`:first?`<button class="go" data-tick="${id}">${TICK} Done</button>`:movable(x)?`<button class="nx" data-next="${id}">Make next</button>`:'', skipb=on?'<span></span>':`<button data-skip="${id}">Skip</button>`, more=`<button data-open="${id}"${go?'':' style="grid-column:span 2"'}>${go?'More':'Details'}</button>`;
   const k=x.ride?kidOf(x)[0]:'', chip=(c,t)=>`<span class="chip ${c}">${t}</span>`;
-  const meta=x.ride?chip(k,W.short[k])+(win(x)?chip('sw',`Pass ${passT(x)}`):chip(x.ll?'':'am',x.ll?'Lightning Lane':'Normal line'))+`<span class="chip sc" aria-label="Scary ${x.scary} of 5">${win(x)?'':'<i>Scary</i>'}${dots(x.scary)}</span>`:x.fix?(x.be<x.s?chip('am',`Be there by ${clock(x.be,false)}`):'')+chip('',x.sub):x.food?chip('am',x.name)+chip('','40 minutes'):x===SLEEP?chip('sw',W.both)+chip('','Back at the park 4:30'):chip('am','After dinner')+chip('','You pick it');
+  const meta=x.ride?chip(k,W.short[k])+(win(x)?chip('sw',`Pass ${passT(x)}`):chip(x.ll?'':'am',x.ll?'Lightning Lane':'Normal line'))+`<span class="chip sc" aria-label="Scary ${x.scary} of 5">${win(x)?'':'<i>Scary</i>'}${dots(x.scary)}</span>`:x.fix?(x.be<x.s?chip('am',`Be there by ${clock(x.be,false)}`):'')+chip('',x.sub):x.food?chip('am',x.name)+chip('',`${durOf(x)} minutes`):x===SLEEP?chip('sw',W.both)+chip('','Back at the park 4:30'):chip('am','After dinner')+chip('','You pick it');
   return head+`<div class="meta">${meta}</div><p class="say">${say(x)}</p><div class="act">${go}${first&&movable(x)&&x!==SLOT&&bestLater(x)?`<button data-later="${id}">Later</button>`:more}${skipb}</div>`;
 }
 // ---- the cards along the bottom: the next stop first, then the rest in order ----
@@ -660,12 +721,13 @@ function wholePark(){if(H!==2)asked=true;frame('park')}
 for(const r of [rail,slim]){r.addEventListener('touchstart',()=>{held=true;target=null},{passive:true});for(const t of ['touchend','touchcancel'])r.addEventListener(t,()=>{held=false;if(later_)setTimeout(()=>{if(!held){later_=false;drawSoon()}},700)},{passive:true})
   let t_=0;r.addEventListener('scroll',()=>{if(target)moveAt=performance.now();if(t_)return;t_=requestAnimationFrame(()=>{t_=0;if(r!==deckNow()||H===2)return;const e=r.children[Math.round(r.scrollLeft/stepOf(r))],id=e&&(e.dataset.card||e.dataset.slim);if(!id||id==='end')return;if(target){if(id===target)target=null;return}if(id!==view){look(id);const o=r===rail?slim:rail;o.scrollLeft=[...r.children].indexOf(e)*stepOf(o)}})},{passive:true})}
 const grip=x=>movable(x)&&!skip(x)?`<button class="grip" data-grip="${x.id}" aria-label="Move ${x.name}. Use the up and down arrow keys, or drag">${GRIP}</button>`:'<span></span>';
-function subOf(x,d){if(x.ride){const [k,w]=kidOf(x);return `<b class="${k}">${W.short[k]}</b>${win(x)?`<br>Pass ${passT(x)}`:x.ll?(d?'':', no pass time yet'):', normal line'}`}
-  if(x.fix)return !d&&x.be<x.s?`Be there by ${clock(x.be,false)}`:x.sub;if(x.food)return placeN(x)||'40 minutes';if(x===SLOT)return 'Tap to pick it';
+const CHG='<i class="chg">Changed</i> ';
+function subOf(x,d){const c=!d&&x.id&&st(x).fr!=='slot'&&changed(x)?CHG:'';if(c&&(x.fix||x.food||x===SLEEP))return c+(x.fix?(x.be<x.s?`Be there by ${clock(x.be,false)}`:''):x.food?placeN(x):asleep()?'Asleep now':'');if(x.ride){const [k,w]=kidOf(x);return `<b class="${k}">${W.short[k]}</b>${win(x)?`<br>${c}Pass ${passT(x)}`:c?`<br>${c}No pass`:x.ll?(d?'':', no pass time yet'):', normal line'}`}
+  if(x.fix)return !d&&x.be<x.s?`Be there by ${clock(x.be,false)}`:x.sub;if(x.food)return placeN(x)||`${durOf(x)} minutes`;if(x===SLOT)return 'You pick it';
   return d&&S[NAP]?.start?`Slept ${span(Math.max(1,Math.round((S[NAP].at-S[NAP].start)/60000)))}`:asleep()?'Asleep now, tick when awake':'Back at the park 4:30'}
 function row(x,T,cur){
   const d=done(x), on=x===SLEEP&&asleep(), t=d&&live?et(st(x).at).min:when(x,T);
-  return `<div class="row mv${d?' done':''}${cur?' cur':''}${on?' on':''}" data-row="${x.id}">${x===SLOT?'<span></span>':`<button class="tick" role="checkbox" aria-checked="${d}" aria-label="${x===SLEEP?(on?'Woke up':d?'Take the nap tick off':'Start nap'):x.name+' done'}" data-tick="${x.id}">${TICK}</button>`}<button class="open" data-open="${x.id}">${ico(x)}<span><b>${x.name}${x.only?' '+STAR:''}</b><small>${subOf(x,d)}</small></span><em><time>${clock(t)}</time>${x.ride?dots(x.scary):''}</em></button>${grip(x)}</div>`;
+  return `<div class="row mv${d?' done':''}${cur?' cur':''}${on?' on':''}" data-row="${x.id}">${x===SLOT?'<span></span>':`<button class="tick" role="checkbox" aria-checked="${d}" aria-label="${x===SLEEP?(on?'Woke up':d?'Take the nap tick off':'Start nap'):x.name+' done'}" data-tick="${x.id}">${TICK}</button>`}<button class="open" data-pick="${x.id}">${ico(x)}<span><b>${x.name}${x.only?' '+STAR:''}</b><small>${subOf(x,d)}</small></span><em><time>${clock(t)}</time>${x.ride?dots(x.scary):''}</em></button>${grip(x)}<div class="rx"><button data-open="${x.id}" aria-label="${x.name}, details">Details${CHEV}</button></div></div>`;
 }
 function napbar(){if(!asleep())return '';const n=Math.max(0,Math.round((T0()-S[NAP].start)/60000));return `<button class="fl" data-nap="off">${MOON}<span>Woke up<small>asleep ${span(n)}</small></span></button>`}
 const napInfo=()=>{const s=S[NAP]||{};if(done(SLEEP))return s.start?`Slept ${span(Math.max(1,Math.round((s.at-s.start)/60000)))}, awake since ${clock(et(s.at).min)}.`:'';
@@ -683,7 +745,7 @@ function onTime(T,q=left(all())){
       if(a>x.s+1.5)return ['late',`${span(Math.max(2,Math.round(a-x.s)))} late`,`for ${theOf(x)}`];
       if(a>x.be+1.5)return ['tight',`${x.tag} just on time`,`There about ${clock(a,false)}`];
       return ['ok',`${x.tag} on time`,sp>0?`${span(sp)} to spare`:'No time to spare']}
-    if(x===SLEEP){const on=asleep()||(!i&&live&&T.nap<now.min);if(on&&now.min>=NAP_TO)continue;if(on)return ['ok','Nap time',`Leave again ${clock(NAP_TO,false)}`];if(T.nap>NAP_AT+14)return ['tight',`Nap about ${clock(five(T.nap),false)}`,'Later than 1:00'];return ['ok','Nap on time',`From about ${clock(five(T.nap),false)}`]}}
+    if(x===SLEEP){const on=asleep()||(!i&&live&&T.nap<now.min);if(on&&now.min>=NAP_TO)continue;if(on)return ['ok','Nap time',`Leave again ${clock(NAP_TO,false)}`];if(T.nap>NAP_AT+14)return ['tight',`Nap about ${clock(five(T.nap),false)}`,`Later than ${clock(NAP_AT,false)}`];return ['ok','Nap on time',`From about ${clock(five(T.nap),false)}`]}}
   return ['ok',`Done about ${clock(five(T.end),false)}`,`${q.length} stop${q.length>1?'s':''} left`]}
 let drag=null, doneOpen=false, FING=0, soon_=false, up_t=-1e9;
 for(const t of ['touchstart','touchend','touchcancel'])document.addEventListener(t,e=>{FING=e.touches.length;if(FING)return;setTimeout(()=>{if(!FING)F.clear()},120);up_t=performance.now();if(soon_)setTimeout(drawSoon,360)},{capture:true,passive:true});
@@ -692,7 +754,7 @@ document.addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&FING&&!--F
 function drawSoon(){if(FING||performance.now()-up_t<350){if(!FING&&!soon_)setTimeout(drawSoon,360);soon_=true;return}soon_=false;draw()}
 function draw(){
   if(drag){drag.again=true;return}
-  now=et(Date.now()); live=now.day===DAY()&&now.min>=300; $('day').textContent=TITLE();
+  now=et(Date.now()); live=now.day===DAY()&&now.min>=300; setTimes(); $('day').textContent=TITLE();
   CLK=safely(lastTap,0); STILL=true; NUM={}; let i=0; for(const x of all())if(x.ride&&!skip(x))NUM[x.id]=++i;
   const list=all(), rest=left(list); NX=rest[0]||null; const T=safely(()=>sim(rest),()=>planned(rest)), nx=rest[0]; for(const x of [LUN,DIN])if(T.eat[x.id])x.place=T.eat[x.id];
   AT={}; for(const x of list)AT[x.id]=done(x)&&live?et(st(x).at).min:x===SLEEP?T.nap:T[x.id];
@@ -701,7 +763,7 @@ function draw(){
   put('changed','Drag <span class="gr">'+GRIP+'</span> to move a ride or a meal. Shows, parades and fireworks keep their times.'+(begun?` Entered <b>${clock(entry())}</b>.`:LEAVE_LINE()));
   const N=all_.filter(x=>!skip(x)).length, seg=360/N, arc=i=>{const p=a=>{const r=a*Math.PI/180;return (27+24.500*Math.cos(r)).toFixed(2)+' '+(27+24.500*Math.sin(r)).toFixed(2)};return `M${p(i*seg+3.200)}A24.500 24.500 0 0 1 ${p((i+1)*seg-3.200)}`}, many=(a,b)=>[...Array(Math.max(0,b-a))].map((_,i)=>arc(a+i)).join('');
   put('bar',`<button class="ring" data-list="1" aria-label="${n} of ${N} stops done. Open the full list"><svg viewBox="0 0 54 54" aria-hidden="true"><path d="${many(n,N)}" style="fill:none;stroke:var(--bLine);stroke-width:4;stroke-linecap:round"/>${n?`<path d="${many(0,n)}" style="fill:none;stroke:var(--acc);stroke-width:4.500;stroke-linecap:round"/>`:''}</svg><b>${n}</b><small>of ${N}</small></button><div class="time ${c}"><b>${h1}</b><span>${h2}</span></div><button class="upd${c==='late'?' hot':''}" data-plan="1">Update<br>my plan</button>`);
-  const sk=list.filter(x=>st(x).skip&&!done(x)&&!st(x).out); put('count',n?`${n} of ${N} stops done`:`${N} stops`); put('sum',`<b>${h1}</b>${h2?', '+h2:''}${sk.length?`. ${sk.length} left out`:''}`);
+  const sk=list.filter(x=>st(x).skip&&!done(x)&&!(st(x).out&&(x!==SLOT||RIDE.some(r=>st(r).fr==='slot'&&(!skip(r)||done(r)))))); put('count',n?`${n} of ${N} stops done`:`${N} stops`); put('sum',`<b>${h1}</b>${h2?', '+h2:''}${sk.length?`. ${sk.length} left out`:''}`);
   $('day0').hidden=begun; put('day0',begun?'':`<span><i>Enter</i><b>${clock(entry(),false)}</b></span>`);
   const wr=rest.find(x=>x.ride&&win(x)&&Tn[x.id]>win(x)[1]);
   put('warn',safely(earlier,'')||(wr&&h1!=='Pass runs out'?`<p class="warn">${wr.name}: you'd get there about ${clock(five(Tn[wr.id]),false)}, and its pass ends at ${clock(win(wr)[1],false)}</p>`:''));
@@ -735,7 +797,7 @@ list.addEventListener('touchstart',e=>{unpress();if(e.touches.length!==1||drag||
   press={r,x:t.clientX,y:t.clientY,cy:t.clientY,id:t.identifier,at:performance.now(),k:e.target.closest('.tick')?'tick':e.target.closest('.open')?'open':'',tm:setTimeout(()=>{const q=press;press=null;if(!q||drag||!q.r.isConnected||dlg.open||H!==2)return;lift(q.r,q.r.dataset.row,q.cy,performance.now(),'touch',q.id);if(drag){drag.k_=q.k;drag.at_=q.at}},400)}},{passive:true});
 list.addEventListener('touchmove',e=>{if(drag&&drag.pid==='touch'){if(e.cancelable)e.preventDefault();const t=near_(e.touches,drag.tid);if(!t)return;drag.cy=t.clientY;slide();return}
   if(press){const t=near_(e.touches,press.id);if(!t||Math.hypot(t.clientX-press.x,t.clientY-press.y)>8)unpress();else press.cy=t.clientY}},{passive:false});
-for(const n of ['touchend','touchcancel'])list.addEventListener(n,e=>{unpress();if(!drag||drag.pid!=='touch')return;const t=near_(e.changedTouches,drag.tid);if(!t&&near_(e.touches,drag.tid))return;const y=t&&n==='touchend'?t.clientY:drag.cy,went=Math.abs(y-drag.y1)>=8||Math.abs(SC.scrollTop-drag.s0)>=8;const {id,k_,at_}=drag,do_=!went&&n==='touchend'&&performance.now()-at_<1000?k_:'';if(went)swiped=performance.now();if(e.cancelable)e.preventDefault();drop({type:n==='touchend'?'pointerup':'pointercancel',pointerId:'touch',clientY:y,timeStamp:performance.now()});if(do_==='tick'&&performance.now()-tickAt>500){tickAt=performance.now();tick(id)}else if(do_==='open')sheet(id)},{passive:false});
+for(const n of ['touchend','touchcancel'])list.addEventListener(n,e=>{unpress();if(!drag||drag.pid!=='touch')return;const t=near_(e.changedTouches,drag.tid);if(!t&&near_(e.touches,drag.tid))return;const y=t&&n==='touchend'?t.clientY:drag.cy,went=Math.abs(y-drag.y1)>=8||Math.abs(SC.scrollTop-drag.s0)>=8;const {id,k_,at_}=drag,do_=!went&&n==='touchend'&&performance.now()-at_<1000?k_:'';if(went)swiped=performance.now();if(e.cancelable)e.preventDefault();drop({type:n==='touchend'?'pointerup':'pointercancel',pointerId:'touch',clientY:y,timeStamp:performance.now()});if(do_==='tick'&&performance.now()-tickAt>500){tickAt=performance.now();tick(id)}else if(do_==='open')pick(id)},{passive:false});
 const slots=()=>{const {B,i}=drag,l=B.map((b,j)=>({b,at:j===i?B[i].top+drag.dy+(drag.dy>0?.01:-.01):b.top+b.d,j}));l.sort((a,b)=>a.at-b.at);return l};
 function slide(){
   const D=drag,{B,i}=D,b=B[i]; let dy=D.cy+SC.scrollTop-D.y0; const lo=B.findIndex(x=>x.id&&movable(BY[x.id])),last=B.reduce((m,x,j)=>x.id&&movable(BY[x.id])?j:m,0);
@@ -775,7 +837,7 @@ function show(title,info,b,o={}){closeP(true);
   const mk=(x,i)=>x[3]==='main'?`<button class="main" data-i="${i}">${x[4]?svgi(x[4]):''}<span>${x[0]}${x[1]?`<small>${x[1]}</small>`:''}</span></button>`:x[3]==='pill'?`<button class="pill" data-i="${i}">${x[0]}</button>`:`<button class="ln ${x[3]||''}" data-i="${i}">${svgi(x[4]||'right')}<span>${x[0]}${x[1]?`<small>${x[1]}</small>`:''}</span></button>`;
   const all=b.map((x,i)=>[x[3],mk(x,i)]), pick=k=>all.filter(([c])=>k==='ln'?c!=='main'&&c!=='pill':c===k).map(x=>x[1]).join(''), ln=pick('ln'), pl=pick('pill');
   $('sheet').innerHTML=`<i class="grab"></i>${o.shut?'':`<button class="shut" data-i="x" aria-label="Close">${svgi('x')}</button>`}<div class="hd${o.shut?' wide':''}">${o.icon||''}<h2 id="dlgT" tabindex="-1" autofocus>${title}${o.sub?`<small>${o.sub}</small>`:''}</h2></div>${info||o.nudge?`<div class="tm"><p>${info||''}</p>${o.nudge?`<div class="ud"><button data-ud="-1" aria-label="Move it earlier"${o.top?' disabled':''}>${svgi('aup')}</button><button data-ud="1" aria-label="Move it later"${o.last?' disabled':''}>${svgi('adn')}</button></div>`:''}</div>`:''}${o.body||''}${pick('main')}${pl?`<div class="pills"><i>${o.pills}</i>${pl}</div>`:''}${ln?`<div class="grp">${ln}</div>`:''}${o.shut?`<button class="shut txt" data-i="x">${o.shut}</button>`:''}`;
-  $('sheet').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.add){dlg.close();addRide(d.add);return}if(d.ud){if(!move(o.nudge,+d.ud))return;if(H!==2&&CE.has(o.nudge)&&view!==o.nudge){view=o.nudge;place(view,false);mark();paint()}sheet(o.nudge);if(kb)$('sheet').querySelector(`[data-ud="${d.ud}"]:not([disabled])`)?.focus();return}if(d.i===undefined)return;dlg.close();if(d.i!=='x')b[d.i][2]()};
+  $('sheet').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.add){dlg.close();addRide(d.add);return}if(d.ch){dlg.close();o.ch(+d.ch);return}if(d.ud){if(!move(o.nudge,+d.ud))return;if(H!==2&&CE.has(o.nudge)&&view!==o.nudge){view=o.nudge;place(view,false);mark();paint()}sheet(o.nudge);if(kb)$('sheet').querySelector(`[data-ud="${d.ud}"]:not([disabled])`)?.focus();return}if(d.i===undefined)return;dlg.close();if(d.i!=='x')b[d.i][2]()};
   if(!dlg.open){openAt=performance.now();dlg.showModal()}dlg.scrollTop=0;
 }
 // while a ride's sheet is up, its pin shows above it; closing puts the map back
@@ -784,28 +846,30 @@ function peek(x){const p=XY[placeOf(x)||''];if(!p||!scene||!sig)return;const row
 dlg.addEventListener('close',()=>{const o=HOLD;HOLD=null;if(o&&o.row){if(H===2){frame('park');mark()}return}if(o&&o.sig===sig&&o.view===view&&o.mode===mode)go(o.V)});
 function sheet(id){if(aim){aim=false;locUI()}
   const x=BY[id], q=left(all()), b=[], add=(t,m,f,c,i)=>b.push([t,m,f,c,i]), i=q.indexOf(x), can=i>=0&&movable(x)&&q.length>1, k=x.ride?kidOf(x)[0]:'', lost=gone(x);
-  const at=i<0?(lost&&x.fix?`It was at ${clock(x.s)}`:''):x.fix?`<b>${clock(x.s)}</b>${x.be<x.s?`, be there by ${clock(x.be,false)}`:''}`:`<b>About ${clock(when(x,AT.nap===undefined?AT:{...AT,nap:AT.nap}))}</b>, ${i?`after ${aft(q[i-1])}`:lastDone()?'next':'first'}`;
+  const pickB=()=>{if(done(x)||skip(x))return;if((x.fix&&(!lost||(x.alt||[]).some(t=>t>now.min)))||(x===SLEEP&&!asleep()&&!lost))add(x.book?'Change the time':'Pick another time',more(x),()=>setTimeout(()=>choose(id),30),'','later');if(changed(x)&&!(x===SLEEP&&asleep()))add(st(x).fr?'Back to the open ride':'Back to default',safely(()=>defT(x),''),()=>toDefault(x),'','back')}; // another time for shows, parades, the party and the nap, and the way back for anything they changed
+  const at=i<0?(lost&&x.fix?`It was at ${clock(x.s)}`:''):x.fix?`<b>${clock(x.s)}</b>${x.be<x.s?`, be there by ${clock(x.be,false)}`:''}${changed(x)?`<br>Changed from ${clock(x.d.s)}`:''}`:`<b>About ${clock(when(x,AT.nap===undefined?AT:{...AT,nap:AT.nap}))}</b>, ${i?`after ${aft(q[i-1])}`:lastDone()?'next':'first'}`;
   if(lost&&!skip(x)&&x!==SLOT)add('Done','',()=>{if(!done(x))tick(id)},x.fix?'main':'','tick');
   if((skip(x)||lost)&&!(lost&&x.fix))add(x.off&&!st(x).skip?'Add to the plan':'Put it back',x.fix?`At ${clock(x.s)}`:'',()=>x.off?addRide(id):change({[id]:{skip:false,out:false,in:true,bk:lost||undefined}},`${x.name} is back`),'main');
   else if(done(x)){if(x===SLEEP&&S[NAP].start)add('Asleep again','',()=>nap('on'),'main','moon');add('Not done yet',x===SLEEP?'':'Takes the tick off',()=>x===SLEEP?nap('undo'):done(x)&&tick(id),x===SLEEP?'':'main','back')}
-  else if(lost);
+  else if(lost)pickB();
   else if(x===SLEEP){
     add(asleep()?'Woke up':'Start nap','',()=>nap(asleep()?'off':'on'),'main','moon');
-    if(asleep())add('Not asleep after all','',()=>nap('undo'),'','back');else{add('Back from the hotel already','Ticks the nap',()=>nap('off'),'','tick');add('No nap today','',()=>change({[NAP]:{skip:true}},'Nap taken off'),'','skip')}
+    if(asleep())add('Not asleep after all','',()=>nap('undo'),'','back');else{add('Back from the hotel already','Ticks the nap',()=>nap('off'),'','tick');pickB();add('No nap today','',()=>change({[NAP]:{skip:true}},'Nap taken off'),'','skip')}
   }else if(x===SLOT){add('Pick the ride','',()=>setTimeout(addSheet,30),'main','go');add('Skip it','',()=>change({slot:{skip:true}},'No extra ride'),'','skip')}
   else{
     const first=i===0;
     if(!first&&movable(x))add('Make next','',()=>reorder(id,spotFirst(x),`${x.name} is next`),'main','go');
     add('Done','',()=>{if(!done(x))tick(id)},first||x.fix?'main':'','tick');
-    if(x.food)for(const e of EAT)if(e.id!==placeOf(x))add(`Eat at ${e.name}`,e.tip,()=>change({[id]:{pl:EAT.indexOf(e)}},`${x.name} at ${e.name}`),'','food');
+    if(x.food)add('Pick another place',more(x),()=>setTimeout(()=>choose(id),30),'','food');
     if(movable(x)){const y=bestLater(x); if(y)add(`Later, after ${aft(y)}`,`About ${clock(tryAt(x,spotAfter(x,y)))}, the best fit for the rest`,()=>later(id),'','later')}
     if(x.ride&&!short(x)){const y1=k==='yes', base=KID[id][0]==='yes';add(y1?`${C(W.kid)} skips this one`:`${C(W.kid)} rides this one`,'',()=>change({[id]:y1?{sit:base,can:false}:{sit:false,can:!base}},y1?`${C(W.kid)} skips ${x.name}`:`${C(W.kid)} rides ${x.name}`),'kidb '+(y1?'no':'yes'),'kid')}
+    pickB();
     add('Skip it','',()=>change({[id]:{skip:true,...(x.off?{in:false}:{})}},`${x.name} skipped`),'','skip');
   }
   const sub=x.ride||x.fix?(x.full!==x.name?x.full:''):placeN(x)||(x===SLEEP?W.hotel:''), info=done(x)&&live&&x!==SLEEP?`<b>Done at ${clock(et(st(x).at).min)}</b>`:at;
   // the facts as chips, then a line or two
   const chip=(c,t)=>`<span class="chip ${c}">${t}</span>`, w=x.ride?kidWord(x):'', chips=x.ride?[chip(k,k==='yes'?W.short.yes:w),x.ll?'':chip('am','No Lightning Lane'),`<span class="chip sc" aria-label="Scary ${x.scary} of 5"><i>Scary</i>${dots(x.scary)}</span>`,x.only?chip('',STAR+'Disney World only'):''].join(''):'';
-  const note=x.food?[EAT.find(z=>z.id===placeOf(x))?.tip,ORDER].filter(Boolean):x===SLEEP?[napInfo()].filter(Boolean):facts(x), pw=x.ride&&x.ll&&!done(x)&&!skip(x), hm=w=>w?`${String(Math.floor(w[0]/60)).padStart(2,'0')}:${String(w[0]%60).padStart(2,'0')}`:'';
+  const note=x.food?[EAT.find(z=>z.id===placeOf(x))?.tip,ORDER].filter(Boolean):x===SLEEP?[napInfo()].filter(Boolean):[...facts(x),...(x.book&&changed(x)?[`Changed here only. Your booking in the Disney app stays ${x.fix?`at ${clock(x.d.s)}`:`${clock(x.pass,false)} to ${clock(x.pass+60)}`}.`]:[])], pw=x.ride&&x.ll&&!done(x)&&!skip(x), hm=w=>w?`${String(Math.floor(w[0]/60)).padStart(2,'0')}:${String(w[0]%60).padStart(2,'0')}`:'';
   show(x.name,info,b,{sub,nudge:can?id:null,top:!i,last:i===q.length-1,icon:ico(x),body:(chips?`<div class="meta">${chips}</div>`:'')+(pw?`<label class="f pw"><span>Pass from</span><input id="wT" type="time" value="${hm(win(x))}"><b id="wE">${win(x)?'to '+clock(win(x)[1]):'not set'}</b></label>`:'')+(x.ride&&BLURB[id]?`<p class="bl">${BLURB[id]}</p>`:'')+(note.length?`<div class="nt">${note.map(t=>`<p>${t}</p>`).join('')}</div>`:'')});
   if(pw){const e=$('wT'),val=()=>{const t=e.value.split(':');return e.value?+t[0]*60+ +t[1]:0};let was=val();e.oninput=()=>{const v=val();$('wE').textContent=v?'to '+clock(v+60):'not set'};const save=()=>{const v=val();if(v===was)return;was=v;setPass(id,v)};e.onblur=save;dlg.addEventListener('close',save,{once:true})}
   safely(()=>peek(x));
@@ -823,7 +887,7 @@ dlg.onclick=e=>{if(performance.now()-swiped<350)return;if(e.target===dlg)dlg.clo
 $('reset').onclick=()=>show('Start over?','This clears every tick, skip and move, and brings back the original order'+SHARED+'.',[['Clear everything','',()=>startOver('Back to the start'),'main','back']],{shut:'Keep my plan'});
 function startOver(msg){undoTo={};for(const id in S)if(id!=='entry'&&Object.keys(S[id]).some(f=>f!=='t')){undoTo[id]=S[id];S[id]={t:stamp(id)};pending.add(id)}keep();draw();flush();toast(msg)}
 // what was changed before the day began: one clear choice, asked until the first tick
-function earlier(){if(!live||lastDone()||(S.kept?.v&&!old(S.kept.t)))return '';const l=ITEMS.filter(x=>S[x.id]&&old(tOf(st(x)))),n=f=>l.filter(f).length,g=n(x=>x.off&&st(x).in&&!st(x).skip),a=n(x=>st(x).skip&&!st(x).out),m=n(x=>st(x).hand&&!st(x).skip),o=n(x=>!st(x).skip&&!st(x).hand&&!(x.off&&st(x).in)&&(st(x).sit||st(x).can||st(x).w!==undefined||st(x).pl!==undefined)),u=0;
+function earlier(){if(!live||lastDone()||(S.kept?.v&&!old(S.kept.t)))return '';const l=ITEMS.filter(x=>S[x.id]&&old(tOf(st(x)))),n=f=>l.filter(f).length,g=n(x=>x.off&&st(x).in&&!st(x).skip),a=n(x=>st(x).skip&&!st(x).out),m=n(x=>st(x).hand&&!st(x).skip),o=n(x=>!st(x).skip&&!st(x).hand&&!(x.off&&st(x).in)&&(st(x).sit||st(x).can||st(x).w!==undefined||st(x).pl!==undefined||st(x).s!==undefined)),u=0;
   const t=[g&&`${g} added`,a&&`${a} left out`,m&&`${m} moved`,u&&'a new order',o&&`${o} changed`].filter(Boolean);return t.length?`<div class="strip"><div><b>From last night</b><span>${C(t.join(', '))}</span></div><span class="two"><button data-kept="1">Keep</button><button class="q" data-kept="0">Start fresh</button></span></div>`:''}
 document.addEventListener('touchstart',e=>{const t=performance.now();pr_=e.touches.length===1?{b:e.target.closest('button'),t,no:t-moveAt<250}:null;autoTo=0},{capture:true,passive:true});
 document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')pr_=null},true);
@@ -836,7 +900,7 @@ document.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(down_&&t
 document.addEventListener('click',e=>{if(slid>9&&performance.now()-slidAt<400&&!e.target.closest('input,select')){e.preventDefault();e.stopImmediatePropagation()}},true); const close_=dlg.close.bind(dlg);dlg.close=()=>{shutAt=performance.now();close_()};
 document.addEventListener('click',e=>{const t=performance.now();if(dlg.open?t-openAt<450:t-shutAt<500){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('dialog')||performance.now()-swiped<350||(performance.now()<settled&&b.closest('.act,#slim'))||(performance.now()<goAt&&b.classList.contains('go')&&b.closest('.act,#slim')))return;const d=b.dataset;
-  if(d.tick){if(b.closest('#list')){if(performance.now()-tickAt<500)return;tickAt=performance.now()}if(!b.classList.contains('go')||!done(BY[d.tick])){tick(d.tick)}}else if(d.open)sheet(d.open);else if(d.later)later(d.later);else if(d.next)reorder(d.next,spotFirst(BY[d.next]),`${BY[d.next].name} is next`);else if(d.list)openList(true,d.list);else if(d.plan)advice();else if(d.add)addSheet();
+  if(d.tick){if(b.closest('#list')){if(performance.now()-tickAt<500)return;tickAt=performance.now()}if(!b.classList.contains('go')||!done(BY[d.tick])){tick(d.tick)}}else if(d.pick)pick(d.pick);else if(d.open)sheet(d.open);else if(d.later)later(d.later);else if(d.next)reorder(d.next,spotFirst(BY[d.next]),`${BY[d.next].name} is next`);else if(d.list)openList(true,d.list);else if(d.plan)advice();else if(d.add)addSheet();
   else if(d.skip){change({[d.skip]:{skip:true}},`${BY[d.skip].name} skipped`);settled=Math.max(settled,performance.now()+1200)}
   else if(d.nap){if(performance.now()-tickAt<900)return;tickAt=performance.now();nap(d.nap)}else if(d.kept)d.kept==='1'?change({kept:{v:1}},'Kept'):startOver('Fresh start')});
 
@@ -953,7 +1017,7 @@ const badge=(k,on)=>`<svg class="pbg${on?' on':''}" viewBox="0 0 36 36" aria-hid
 const FROM=[.85,1.150,1.900]; let LAY=null, laid=0;
 function layPlaces(pins,k,tx,ty,rects,line){
   const key=[k.toFixed(3),view,PC,GT&&GT.id,laid].join();if(LAY&&LAY.key===key)return LAY.out;
-  const r0=Math.min(13,7.5+Math.max(0,k-.85)*3), out=[], T=pins.map(p=>[p.a-tx,p.b-ty,p.r+2]), B=rects.map(b=>[b[0]-tx,b[1]-ty,b[2]-tx,b[3]-ty]), inPlan=new Set(PINS().map(x=>'ride-'+x.id));
+  const r0=Math.min(13,7.5+Math.max(0,k-.85)*3), out=[], T=pins.map(p=>[p.a-tx,p.b-ty,p.r+2]), B=rects.map(b=>[b[0]-tx,b[1]-ty,b[2]-tx,b[3]-ty]), inPlan=new Set([...PINS().map(x=>'ride-'+x.id),...pins.filter(p=>p.x&&!p.x.ride).map(p=>placeOf(p.x).replace(/^(Columbia|Pecos)$/,z=>'eat-'+z.toLowerCase()))]);
   for(const id of new Set([PC,GT&&GT.id]))if(id)T.push([PL[id].x*k,PL[id].y*k,19]);
   const free=(x,y,r)=>T.every(t=>Math.hypot(t[0]-x,t[1]-y)>=t[2]+r+3)&&B.every(b=>x+r<b[0]||x-r>b[2]||y+r<b[1]||y-r>b[3]);
   if(k>=FROM[0])for(const a of PLACES){const p=PL[a[0]];if(k<FROM[p.lv]||p.id===PC||(GT&&GT.id===p.id)||inPlan.has(p.id))continue;const r=p.lv===2?r0*.92:r0,x0=p.x*k,y0=p.y*k;let q=free(x0,y0,r)?[x0,y0]:null;
@@ -973,32 +1037,31 @@ function paint(){
   if(way_&&way_.length)o.push(ln(way_,'var(--rim)',k<.55?8.500:11,'',.95),ln(way_,'var(--acc)',k<.55?4.500:6));
   o.push('</g>');
   // rides, nudged apart where they would overlap
-  const pins=PINS().map(x=>{const [x0,y0]=at(x.id),me=x.id===view;return {x,x0,y0,a:x0,b:y0,me,r:me?R+5:done(x)?R-1.500:R}});
+  const seenT=new Set(),stops=[...scene.rest].sort((a,b)=>(b.id===view)-(a.id===view)).filter(x=>{const p=x.ride||x===SLOT?null:placeOf(x);if(!p||!XY[p]||seenT.has(p))return false;seenT.add(p);return true});
+  const pins=[...PINS(),...stops].map(x=>{const [x0,y0]=at(x.ride?x.id:placeOf(x)),me=x.id===view;return {x,x0,y0,a:x0,b:y0,me,r:me?R+5:done(x)?R-1.500:R}});
   for(let i=0;i<30;i++){for(let m=0;m<pins.length;m++)for(let j=m+1;j<pins.length;j++){const p=pins[m],q=pins[j];let dx=q.a-p.a,dy=q.b-p.b,d=Math.hypot(dx,dy);const want=p.r+q.r+3.500;if(d<want){if(d<.01){dx=.3;dy=1;d=1}const s=(want-d)/2/d;p.a-=dx*s;p.b-=dy*s;q.a+=dx*s;q.b+=dy*s}}for(const p of pins){p.a+=(p.x0-p.a)*.05;p.b+=(p.y0-p.b)*.05}}
   scene.pins=pins;scene.tags=[];
   // the places, under everything of the plan
-  // one label for each place where something waits: the chosen stop first, then the next ones; a label that would cover another is left out
-  const tagR=[],tagL=[],seenT=new Set();for(const x of [...scene.rest].sort((a,b)=>(b.id===view)-(a.id===view))){const p=x.ride||x===SLOT?null:placeOf(x);if(!p||!XY[p]||seenT.has(p))continue;const [X,Y]=at(p),t=`${x.tag} ${clock(when(x,scene.T),false)}`,W=t.length*7.300+22,b=[X-W/2-3,Y+3,X+W/2+3,Y+37];seenT.add(p);if(tagR.some(z=>b[0]<z[2]&&b[2]>z[0]&&b[1]<z[3]&&b[3]>z[1]))continue;tagR.push(b);tagL.push([p,t,x])}
-  if(scene.here==='gate'&&!seenT.has('gate')){const [X,Y]=at('gate'),b=[X-54,Y+2,X+54,Y+36];if(!tagR.some(z=>b[0]<z[2]&&b[2]>z[0]&&b[1]<z[3]&&b[3]>z[1])){tagR.push(b);tagL.push(['gate','Entrance',null])}}
+  // under everything of the plan: the places. The entrance is one of the light signs too
+  const tagR=[],gate_=scene.here==='gate';if(gate_){const [X,Y]=at('gate');tagR.push([X-15,Y-15,X+15,Y+15])}
   const signs=layPlaces(pins,k,tx,ty,tagR,way_||(cur&&cur[0])), under=[];scene.spots=[];
   for(const q of signs){const x=q.x+tx,y=q.y+ty;if(x<-60||x>w+60||y<-30||y>h+30)continue;scene.spots.push({id:q.p.id,a:x,b:y,r:q.r});
     under.push(`<g opacity="${q.o.toFixed(2)}">${Math.hypot(q.x-q.x0,q.y-q.y0)>2?`<path d="M${x} ${y}L${q.x0+tx} ${q.y0+ty}" class="pl"/><circle class="pd" cx="${q.x0+tx}" cy="${q.y0+ty}" r="2.200"/>`:''}<circle class="pb ${q.p.kind}" cx="${x}" cy="${y}" r="${q.r}"/>${signG(q.p.kind,x,y,q.r)}${q.lx?`<text class="pn" x="${q.lx+tx}" y="${q.ly+ty}">${q.p.lab}</text>`:''}</g>`)}
   o.push(...under);
   if(k>.62&&k<2.400)for(const [t,x,y] of LANDS){const a=x*k+tx,b=y*k+ty,q=t.length*5.200;if(a>-60&&a<w+60&&b>INS.t&&b<h-INS.b&&!pins.some(p=>Math.abs(p.a-a)<q+p.r&&Math.abs(p.b-b)<p.r+10)&&!scene.spots.some(p=>Math.abs(p.a-a)<q+p.r&&Math.abs(p.b-b)<p.r+9)&&![PC,GT&&GT.id].some(i=>i&&Math.abs(PL[i].x*k+tx-a)<q+26&&Math.abs(PL[i].y*k+ty-b)<34)&&!signs.some(p=>p.lx&&Math.abs(p.lx+tx-a)<q+p.p.lab.length*3.100&&Math.abs(p.ly+ty-4-b)<13))o.push(`<text class="land" x="${a}" y="${b}">${t}</text>`)}
   const [hx,hy]=at(scene.here);
-  const tag=([p,t,x])=>{const [X,Y]=at(p),dy=20,W=t.length*7.300+22,hot=x&&x.id===view;if(Y+dy-14<INS.t-(X-W/2>CHIP?CHH:0)||Y+dy+14>h-INS.b+12)return '';if(x)scene.tags.push([x.id,X-W/2-6,Y+dy-22,X+W/2+6,Y+dy+22]);return `${x?`<circle cx="${X}" cy="${Y}" r="${hot?6.500:5}" style="fill:${hot?'var(--acc)':'var(--navy)'};stroke:var(--rim);stroke-width:2.500"/>`:''}<rect x="${X-W/2}" y="${Y+dy-11}" width="${W}" height="27" rx="13.500" fill="#101722" fill-opacity=".16"/><rect x="${X-W/2}" y="${Y+dy-13.500}" width="${W}" height="27" rx="13.500" style="fill:var(--card);stroke:${hot?'var(--acc)':'none'};stroke-width:2.500"/><text class="tag" x="${X}" y="${Y+dy+4.600}">${t}</text>`};
-  const tagsNow=[...tagL].reverse().map(tag);
+  if(gate_&&hy>INS.t-20)o.push(`<circle class="pb see" cx="${hx}" cy="${hy}" r="14"/><path class="pg see" transform="translate(${(hx-10).toFixed(1)} ${(hy-10).toFixed(1)}) scale(.833)" d="M3 21V9.500C3 5 7 2.500 12 2.500S21 5 21 9.500V21h-3.600V10c0-2.600-2.400-4-5.400-4s-5.400 1.400-5.400 4v11zM10.900 9h2.200v12h-2.200z"/>`);else
   o.push(`<circle cx="${hx}" cy="${hy}" r="6.500" style="fill:var(--rim);stroke:var(--navy);stroke-width:4"/>`);
   if(fix&&fix.acc)o.push(`<circle cx="${fix.x*k+tx}" cy="${fix.y*k+ty}" r="${Math.max(12,fix.acc*PX*k)}" fill="#1d7bff" fill-opacity=".15" stroke="#1d7bff" stroke-opacity=".35"/>`);
-  for(const p of [...pins].sort((a,b)=>a.me-b.me||done(b.x)-done(a.x)||(NUM[b.x.id]||0)-(NUM[a.x.id]||0))){const x=p.x,d=done(x),s=skip(x),c=kidOf(x)[0],r=p.r;
+  for(const p of [...pins].sort((a,b)=>a.me-b.me||!!b.x.ride-!!a.x.ride||done(b.x)-done(a.x)||(NUM[b.x.id]||0)-(NUM[a.x.id]||0))){const x=p.x,d=done(x),s=skip(x),c=x.ride?kidOf(x)[0]:'',r=p.r;
     if(Math.hypot(p.a-p.x0,p.b-p.y0)>r*1.150)o.push(`<path d="M${p.a} ${p.b}L${p.x0} ${p.y0}" style="stroke:var(--navy);stroke-width:1.500;opacity:.6"/><circle cx="${p.x0}" cy="${p.y0}" r="2.500" style="fill:var(--navy)"/>`);
+    if(!x.ride){const f=x.food?'var(--sFood)':x===SLEEP?'var(--sNap)':'var(--sShow)',g=r*1.180/24;o.push(`<circle cx="${p.a}" cy="${p.b+2.500}" r="${r+1}" fill="#101722" fill-opacity=".2"/>${p.me?`<circle cx="${p.a}" cy="${p.b}" r="${r+7}" style="fill:${f};fill-opacity:.28"/>`:''}<circle cx="${p.a}" cy="${p.b}" r="${r}" style="fill:${f};stroke:var(--rim);stroke-width:${p.me?3:2.400}"/><g class="sg" transform="translate(${(p.a-12*g).toFixed(1)} ${(p.b-12*g).toFixed(1)}) scale(${g.toFixed(3)})">${glyph(x)}</g>`);continue}
     o.push(shape(c,p.a,p.b+2.500,r+1,'fill:#101722;fill-opacity:.2'));if(p.me)o.push(shape(c,p.a,p.b,r+7,`fill:var(--${c});fill-opacity:.28`));
     o.push(shape(c,p.a,p.b,r,`fill:${d||s?'light-dark(#71859d,#5d728c)':`var(--${c})`};stroke:var(--rim);stroke-width:${p.me?3:d?2:2.400}`));
     if(d){o.push(`<path d="M${p.a-r*.42} ${p.b+r*.04}l${r*.3} ${r*.32} ${r*.52} ${-r*.64}" style="fill:none;stroke:#fff;stroke-width:${r*.19};stroke-linecap:round;stroke-linejoin:round"/>`);continue}
     o.push(`<text x="${p.a}" y="${p.b+r*.360}" style="font-size:${(r*1.060).toFixed(1)}px">${NUM[x.id]||''}</text>`);
     if(x.only&&!s&&(p.me||k>.7))o.push(star(p.a+r*.82,p.b-r*.82,r*(p.me?.6:.62)));
     if(!s&&!p.me&&k>1.050){const g=r*.36,y=p.b+r+r*.3;o.push(`<rect x="${p.a-g*2.900}" y="${y-g*.9}" width="${g*5.800}" height="${g*1.800}" rx="${g*.9}" style="fill:var(--card)"/>`);for(let i=0;i<5;i++)o.push(`<circle cx="${p.a+(i-2)*g}" cy="${y}" r="${g*.4}" style="fill:var(--ink);opacity:${i<x.scary?1:.2}"/>`)}}
-  o.push(...tagsNow);
   for(const id of new Set([GT&&GT.id,PC]))if(id){const p=PL[id],x=p.x*k+tx,y=p.y*k+ty;scene.spots.push({id,a:x,b:y,r:17});o.push(`<circle class="ph_ ${p.kind}" cx="${x}" cy="${y}" r="24"/><circle cx="${x}" cy="${y+2.500}" r="18" fill="#101722" fill-opacity=".2"/><g class="on"><circle class="pb ${p.kind}" cx="${x}" cy="${y}" r="16.500"/>${signG(p.kind,x,y,16)}</g>`)}
   if(fix&&(fix.src==='gps'||near())){const x=fix.x*k+tx,y=fix.y*k+ty;const fresh=near();o.push(`${fresh?CONE(x,y):''}<g class="me"><circle cx="${x}" cy="${y+1.500}" r="12" fill="#101722" fill-opacity=".25"/><circle cx="${x}" cy="${y}" r="11" fill="#fff"/><circle cx="${x}" cy="${y}" r="7.500" fill="${fresh?'#1d7bff':'#8d99a8'}"/></g>`)}
   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=o.join('');
