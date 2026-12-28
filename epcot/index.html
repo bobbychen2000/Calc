@@ -35,6 +35,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) #map .day{display:none}:root:not([data-theme=light]) #map .night{display:block}}
 #map svg{position:absolute;inset:0;width:100%;height:100%;font:700 13px var(--disp)}
 #map svg text{text-anchor:middle;fill:#fff}
+#map canvas{position:absolute;left:0;top:0;pointer-events:none;color:light-dark(#0b6b64,#b4efe4)}#map{--walk:light-dark(#b8e0d8,#24594f)}
 #map svg .land{font:600 12px var(--sans);letter-spacing:.14em;fill:light-dark(#5b7086,#8fa3b8);stroke:light-dark(rgba(255,255,255,.85),rgba(16,23,34,.8));stroke-width:3.5px;paint-order:stroke;stroke-linejoin:round}
 #map svg .tag{font:600 13px var(--sans);fill:var(--ink)}
 #map .ln{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
@@ -352,7 +353,7 @@ dialog #toast,.listup:is(.scrn,.nst) #toast{pointer-events:auto}
 <body>
 <div id="map" role="group" aria-label="Park map with numbered rides">
   <img class="area day" src="area-light.webp" alt=""><img class="area night" src="area-dark.webp" alt=""><img class="park day" src="park-light.webp" alt=""><img class="park night" src="park-dark.webp" alt="">
-  <svg id="over" aria-hidden="true"></svg>
+  <svg id="lines" aria-hidden="true"></svg><canvas id="flow" aria-hidden="true"></canvas><svg id="over" aria-hidden="true"></svg>
 </div>
 <div class="top" id="top">
   <div id="bar"></div>
@@ -1492,6 +1493,40 @@ const LANDS=[['WORLD CELEBRATION',716,470],['WORLD DISCOVERY',1000,560],['WORLD 
 const SOFT=new WeakMap(), soft=g=>{let d=SOFT.get(g);if(d)return d;const p=[];for(let i=0;i<g.length;i+=2)if(!i||Math.hypot(g[i]-g[i-2],g[i+1]-g[i-1])>.5)p.push([g[i],g[i+1]]);d='M'+p[0];
   for(let i=1;i<p.length-1;i++){const [a,b,c]=[p[i-1],p[i],p[i+1]],u=Math.hypot(a[0]-b[0],a[1]-b[1]),v=Math.hypot(c[0]-b[0],c[1]-b[1]),q=Math.min(9,u/2,v/2),f=(z,l)=>[(b[0]+(z[0]-b[0])*q/l).toFixed(1),(b[1]+(z[1]-b[1])*q/l).toFixed(1)];d+='L'+f(a,u)+'Q'+b+' '+f(c,v)}
   d+='L'+p[p.length-1];SOFT.set(g,d);return d};
+// ---- the walk to the stop that is up: a light path, and small arrows that flow along it to that stop ----
+// They stand between the lines and the signs on a sheet of their own, so only that sheet is drawn again, 30 times a second,
+// and only while someone can see them move. flowMs: how long they have flowed so far; it stands still with them, so nothing jumps
+const lineE=$('lines'), flowE=$('flow'), flowC=flowE.getContext('2d'), CALM=matchMedia('(prefers-reduced-motion:reduce)');
+let flowG=null, flowMs=0, flowAt=0, flowR=0, flowP=-1e9, flowO=null, flowV=false, flowB=[0,0,0], flowUI='';
+// the same rounded corners as the line, as points, with the length up to each one
+const TRACE=new WeakMap(), trace=g=>{let o=TRACE.get(g);if(o)return o;const p=[],add=(x,y)=>{const n=p.length;if(!n||Math.hypot(x-p[n-1][0],y-p[n-1][1])>.05)p.push([x,y,n?p[n-1][2]+Math.hypot(x-p[n-1][0],y-p[n-1][1]):0])};
+  let a=null,u=null;const seg=/([MLQ])([^MLQ]+)/g,d=soft(g);for(let m;m=seg.exec(d);){const v=m[2].trim().split(/[ ,]+/).map(Number);if(m[1]==='Q')for(let i=1;i<=4;i++){const t=i/4,q=1-t;add(q*q*a[0]+2*q*t*v[0]+t*t*v[2],q*q*a[1]+2*q*t*v[1]+t*t*v[3])}else add(v[0],v[1]);u=v.length-2;a=[v[u],v[u+1]]}
+  TRACE.set(g,p);return p};
+function flowD(){
+  const c=flowC,q=flowG?flowG.q:1,[X0,Y0]=flowB;if(flowO){c.setTransform(1,0,0,1,0,0);c.clearRect(...flowO);flowO=null}
+  if(!flowG)return 0;const {p,k,tx,ty,w,h,z}=flowG,L=p[p.length-1][2]*k,GAP=18,b=[1e9,1e9,-1e9,-1e9],soft_=[];let i=p.length-1,n=0;c.setTransform(q,0,0,q,-X0*q,-Y0*q);c.strokeStyle=flowUI||(flowUI=getComputedStyle(flowE).color);c.lineWidth=2*z;c.lineCap=c.lineJoin='round';
+  // counted back from the stop, which stays where it is while the blue dot walks: s is the way already gone
+  const at=s=>{while(i>1&&p[i-1][2]*k>=s)i--;while(i<p.length-1&&p[i][2]*k<s)i++;const a=p[i-1],e=p[i],t=(s/k-a[2])/(e[2]-a[2]||1);return [(a[0]+(e[0]-a[0])*t)*k+tx,(a[1]+(e[1]-a[1])*t)*k+ty]};
+  const arrow=(x,y,ux,uy)=>{const l=2.300*z,m=2.700*z;c.moveTo(x-ux*l-uy*m,y-uy*l+ux*m);c.lineTo(x+ux*l,y+uy*l);c.lineTo(x-ux*l+uy*m,y-uy*l-ux*m)};
+  c.beginPath();for(let s=L-GAP+(flowMs*.016)%GAP;s>flowG.a;s-=GAP){const o=Math.min(1,(s-flowG.a)/14,(L-flowG.e-s)/14);if(o<=.02)continue;const [x,y]=at(s);if(x<-8||y<-8||x>w+8||y>h+8)continue;
+    const f=at(Math.min(L,s+3)),e=at(Math.max(0,s-3)),l=Math.hypot(f[0]-e[0],f[1]-e[1])||1,v=[x,y,(f[0]-e[0])/l,(f[1]-e[1])/l];n++;b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y);if(o<1)soft_.push([o,v]);else arrow(...v)}
+  c.stroke();for(const [o,v] of soft_){c.globalAlpha=o;c.beginPath();arrow(...v);c.stroke()}c.globalAlpha=1;
+  if(n)flowO=[Math.floor((b[0]-7-X0)*q),Math.floor((b[1]-7-Y0)*q),Math.ceil((b[2]-b[0]+14)*q)+1,Math.ceil((b[3]-b[1]+14)*q)+1];return n}
+const flowT=()=>flowV&&!document.hidden&&H!==2&&!dlg.open&&!F.size&&!CALM.matches; // someone sees them, and the map is at rest
+function flowGo(){if(flowR||!flowT())return;flowAt=0;const f=t=>{flowR=0;if(!flowT())return;flowR=requestAnimationFrame(f);if(!flowAt){flowAt=t;return}const d=t-flowAt;if(d<30)return;flowAt=t;if(performance.now()-flowP<80)return;if(flowP>0&&flowS(true))flowP=-1e9;flowMs+=Math.min(d,100);flowD()};flowR=requestAnimationFrame(f)}
+// g: the walk, or null. Drawn with the map, so the arrows move with it
+function flow(g,k,tx,ty,w,h,a,e){
+  flowP=performance.now();const p=g&&g.length>3?trace(g):null;flowG=p&&p.length>1?{p,k,tx,ty,w,h,z:k<.55?.85:1,a,e,q:Math.min(3,devicePixelRatio||1)}:null;
+  // is any of it on the screen?
+  flowV=false;const b=[1e9,1e9,-1e9,-1e9];if(flowG&&p[p.length-1][2]*k>a+e)for(let i=1;i<p.length;i++){const x=p[i-1][0]*k+tx,y=p[i-1][1]*k+ty,u=p[i][0]*k+tx,v=p[i][1]*k+ty,l=Math.max(0,Math.min(x,u)),t=Math.max(0,Math.min(y,v)),r=Math.min(w,Math.max(x,u)),o=Math.min(h,Math.max(y,v));if(l<=r&&t<=o){flowV=true;b[0]=Math.min(b[0],l);b[1]=Math.min(b[1],t);b[2]=Math.max(b[2],r);b[3]=Math.max(b[3],o)}}
+  if(flowV){flowG.b=[Math.floor(b[0])-9,Math.floor(b[1])-9,Math.ceil(b[2])+9,Math.ceil(b[3])+9];flowS(false)}
+  flowD();flowGo()}
+// the sheet is only as large as the walk on the screen. While the map moves it only grows, in steps; at rest it is cut to size
+function flowS(cut_){if(!flowG||!flowG.b)return;const [x,y,u,v]=flowG.b,q=flowG.q,n=z=>Math.ceil(z/128)*128,W=n(u-x),H_=n(v-y),cw=flowE.width/q,ch=flowE.height/q;
+  if(flowG.q!==flowB[2]||W>cw||H_>ch||(cut_&&cw*ch>W*H_)){const a=cut_?W:Math.max(W,cw),b=cut_?H_:Math.max(H_,ch);flowE.width=Math.round(a*q);flowE.height=Math.round(b*q);flowE.style.width=a+'px';flowE.style.height=b+'px';flowO=null}
+  if(x!==flowB[0]||y!==flowB[1]){if(flowO){flowC.setTransform(1,0,0,1,0,0);flowC.clearRect(...flowO);flowO=null}flowE.style.transform=`translate(${x}px,${y}px)`}flowB=[x,y,q];return true}
+dlg.addEventListener('close',flowGo);for(const t of ['pointerup','pointercancel'])document.addEventListener(t,()=>setTimeout(flowGo,0));
+for(const m of [CALM,matchMedia('(prefers-color-scheme:dark)')])m.addEventListener?.('change',()=>{flowUI='';flowD();flowGo()});
 let backOf='';
 // ---- the live waits as small signs on the rides: a switch, and the map stays as it is ----
 const waitB=$('waitB');let WL=false;try{WL=LIVE_WAITS&&localStorage.getItem(KEY+'-wl')==='1'}catch{}
@@ -1548,9 +1583,8 @@ function paint(){
   const ln=(g,c,sw,d='',op=1)=>`<path class="ln" d="${soft(g)}" style="stroke:${c};stroke-width:${sw};opacity:${op}${d?`;stroke-dasharray:${d}`:''}"/>`, cur=way_?null:L.find(l=>l[1]===view);
   o.push(`<g transform="translate(${tx} ${ty}) scale(${k})">`);
   for(const l of L)if(l!==cur)o.push(ln(l[0],'var(--navy)',k<.55?2.400:3,k<.55?'.1 5.500':'.1 7',.55));
-  if(cur)o.push(ln(cur[0],'var(--rim)',k<.55?8.500:11,'',.95),ln(cur[0],'var(--acc)',k<.55?4.500:6));
-  if(way_&&way_.length)o.push(ln(way_,'var(--rim)',k<.55?8.500:11,'',.95),ln(way_,'var(--acc)',k<.55?4.500:6));
-  o.push('</g>');
+  const walk_=way_?way_.length?way_:null:cur?cur[0]:null;if(walk_)o.push(ln(walk_,'var(--rim)',k<.55?10.500:13,'',.95),ln(walk_,'var(--walk)',k<.55?7.500:9.500));
+  o.push('</g>');lineE.setAttribute('viewBox',`0 0 ${w} ${h}`);lineE.innerHTML=o.join('');o.length=0;
   // rides, nudged apart where they would overlap
   const sw_=showW();
   const seenT=new Set(),stops=[...scene.rest].sort((a,b)=>(b.id===view)-(a.id===view)).filter(x=>{const p=x.ride?null:placeOf(x);if(!p||!XY[p]||seenT.has(p))return false;seenT.add(p);return true});
@@ -1584,6 +1618,7 @@ function paint(){
   if(sw_){for(const id of new Set([GT&&GT.id,PC]))if(id&&PL[id].kind==='ride')waits_.push([id.slice(5),PL[id].x*k+tx,PL[id].y*k+ty,17]);if(gate_)scene.more.push({a:hx,b:hy,r:15});if(fix&&(fix.src==='gps'||near()))scene.more.push({a:fix.x*k+tx,b:fix.y*k+ty,r:12});waitSigns(waits_,o)}
   if(fix&&(fix.src==='gps'||near())){const x=fix.x*k+tx,y=fix.y*k+ty;const fresh=near();o.push(`${fresh?CONE(x,y):''}<g class="me"><circle cx="${x}" cy="${y+1.500}" r="12" fill="#101722" fill-opacity=".25"/><circle cx="${x}" cy="${y}" r="11" fill="#fff"/><circle cx="${x}" cy="${y}" r="7.500" fill="${fresh?'#1d7bff':'#8d99a8'}"/></g>`)}
   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=o.join('');
+  flow(walk_,k,tx,ty,w,h,scene.here==='gate'&&!near()?14:9,way_?18:R+3);
 }
 const F=new Map();let moved=0,g0=null,F_t=-1e9;
 const mid=()=>{const p=[...F.values()];return p.length>1?{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}:{x:p[0].x,y:p[0].y,d:0}};
