@@ -187,7 +187,7 @@ dialog::backdrop{background:rgba(10,12,14,.3);opacity:var(--fade,1);transition:o
 .listup #toast{bottom:calc(14px + var(--sb))}.listup:not(.scrn):not(.nst) #toast{bottom:calc(100% - var(--mp,300px) + 10px)}.scroll{transition:margin-bottom .25s}.listup:is(.scrn,.nst):has(#toast:not([hidden])) .scroll{margin-bottom:calc(var(--sb) + var(--ts,56px) + 20px);padding-bottom:16px;transition:none}#toast{pointer-events:none}#undo{pointer-events:auto}.listup .dock,.listup .deck,.listup #listB,.listup #day0{opacity:0;pointer-events:none}.listup .dock *{pointer-events:none}#listB,#day0{transition:opacity .2s}.h2 #listB,.h2 #day0{display:none}#parkB{margin-left:auto}#parkB[hidden]{display:none}#parkB{transition:opacity .2s}.scrn #parkB{opacity:0;pointer-events:none}.h2 #warn,.h2 #wm{display:none}
 #toast[hidden],#undo[hidden]{display:none}#toast span{flex:1}
 #toast button{min-height:44px;padding:0 18px;border-radius:22px;background:color-mix(in srgb,var(--card) 20%,transparent);color:var(--card)}
-body:has(#nap .fl) .credit{bottom:calc(var(--dk,230px) + 62px)}.credit{position:fixed;z-index:1;left:16px;bottom:calc(var(--dk,230px) + 5px);font-size:10px;line-height:1.2;color:var(--soft);pointer-events:none}
+#fmB{gap:7px;min-height:48px;padding:0 14px 0 11px;border-radius:24px;text-align:left}#fmB[hidden]{display:none}#fmB .wa{width:21px;height:21px}#fmB span{white-space:nowrap}#fmB b{display:block;font:700 15px/1.2 var(--disp)}#fmB small{display:block;font-size:13px;font-weight:500;line-height:1.2;color:var(--soft)}@media(max-width:380px){#fmB{gap:5px;padding:0 10px 0 8px}#fmB b{font-size:14px}#fmB .wa{width:18px;height:18px}}body:has(#fmB:not([hidden])) .credit,body:has(#nap .fl) .credit{bottom:calc(var(--dk,230px) + 62px)}.credit{position:fixed;z-index:1;left:16px;bottom:calc(var(--dk,230px) + 5px);font-size:10px;line-height:1.2;color:var(--soft);pointer-events:none}
 @media(max-width:389px){.mt{display:none}.gc .meta{gap:4px}.gc .chip{padding:0 8px;font-size:13px}.gc .chip.sc{padding:0 2px;gap:4px}}@media(max-width:369px){.chip.sc>i{display:none}}@media(max-width:379px){.ttl h2{font-size:24px}.ttl h2.l1{font-size:20px}.ttl h2.l2{font-size:18px}.chip{font-size:13px;padding:0 8px}.time b{font-size:16px}#bar>.upd{padding:0 12px}.act button{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -204,8 +204,10 @@ body:has(#nap .fl) .credit{bottom:calc(var(--dk,230px) + 62px)}.credit{position:
 .gb{display:flex;align-items:center;gap:4px;background:var(--card);border-radius:30px;padding:5px;box-shadow:var(--sh);transition:transform .25s var(--ease);touch-action:none;user-select:none;-webkit-user-select:none}.gb[hidden]{display:none}
 .gm{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:50px;padding:0 6px 0 5px;text-align:left}.ga{flex:none;width:40px;height:40px;display:grid;place-items:center}.ga svg{width:40px;height:40px}.ga .gar{width:32px;height:32px;fill:light-dark(#1f5fa6,#8fc0fa);transition:transform .15s linear}
 .gt{flex:1;min-width:0}.gt b{display:block;font:700 17px/1.2 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gt small{display:block;font-size:13.500px;line-height:1.25;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gm em{flex:none;font:700 19px/1 var(--disp);font-style:normal}
-.gx{flex:none;width:50px;height:50px;border-radius:50%;background:var(--card2);display:grid;place-items:center}.gx svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}.dn svg{transform:rotate(180deg)}.pb2 .ew{flex:1;text-align:center;color:light-dark(#a51d36,#ff9fae)}.h0.pcgo .pc,.h1.pcgo .pc{min-height:min(calc(max(var(--dk,200px),var(--oh,0px)) + 82px),calc(100% - 12px));display:flex}.pcgo .pc .sheet{flex:1;min-width:0;display:flex;flex-direction:column}.pcgo .pb2{margin-top:auto}@media(max-height:479px){.h1 .gb{margin-right:60px}}.pcgo .shut svg{color:var(--ink)}
-#wcB{position:relative;display:flex;align-items:center;gap:5px;max-width:100%;font-size:14px;font-weight:600;line-height:20px;color:light-dark(#1f5fa6,#8fc0fa)}#wcB[hidden]{display:none}#wcB::after{content:'';position:absolute;inset:-10px -8px -10px -14px}#wcB span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wcB .pbg{width:18px;height:18px;flex:none}#wcB>svg:last-child{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.wy{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 13px;border-radius:22px;background:light-dark(#dff3ef,#17332f)}.wy[hidden]{display:none}.sheet .wy p{flex:1;min-width:0;margin:0;padding:0;line-height:1.25;color:var(--ink)}.wy p b{display:block;font:700 18px/1.2 var(--disp)}.wy p small{display:block;margin-top:1px;font-size:14px;line-height:1.25;color:var(--soft)}.wa{flex:none;display:grid;place-items:center;width:28px;height:28px}.sheet .wa svg,.wa svg{width:100%;height:100%;fill:light-dark(#1f5fa6,#8fc0fa);stroke:none;transition:transform .15s linear}.sheet .wy button{flex:none;min-height:46px;padding:0 15px;border-radius:23px;background:var(--acc);color:var(--onAcc);font:700 16px/1.1 var(--disp)}.sheet .wy button.ew{background:var(--card);color:light-dark(#a51d36,#ff9fae)}.wy .due_,.gwy .due_,#fmB .due_,.pc .due_{color:var(--due)!important;font-weight:600}
+.gwy{flex:none;text-align:right}.gwy b{display:flex;align-items:center;justify-content:flex-end;gap:4px;font:700 18px/1.2 var(--disp)}.gwy .wa{width:19px;height:19px}.gwy small{display:block;font-size:13.500px;line-height:1.25;color:var(--soft)}@media(max-width:374px){.sheet .wy button{padding:0 12px;font-size:15px}.wy{gap:8px;padding-left:10px}}
+.gx{flex:none;width:50px;height:50px;border-radius:50%;background:var(--card2);display:grid;place-items:center}.gx svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}.dn svg{transform:rotate(180deg)}.pb2 .dt_{flex:1;text-align:center}.pb2 .ew{flex:1;text-align:center;color:light-dark(#a51d36,#ff9fae)}.h0.pcgo .pc,.h1.pcgo .pc{min-height:min(calc(max(var(--dk,200px),var(--oh,0px)) + 82px),calc(100% - 12px));display:flex}.pcgo .pc .sheet{flex:1;min-width:0;display:flex;flex-direction:column}.pcgo .pb2{margin-top:auto}@media(max-height:479px){.h1 .gb{margin-right:60px}}.pcgo .shut svg{color:var(--ink)}
+#wcB{position:relative;display:flex;align-items:center;gap:5px;max-width:100%;font-size:14px;font-weight:600;line-height:20px;color:light-dark(#1f5fa6,#8fc0fa)}#wcB[hidden]{display:none}#wcB::after{content:'';position:absolute;inset:-10px -8px -10px -14px}#wcB span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#wcB>svg:first-child,#wcB .pbg{width:18px;height:18px;flex:none}#wcB>svg:last-child{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .slc .nm [hidden]{display:none}@media(max-width:380px){.slc .nm small{font-size:13.500px}}
 .sheet .bl{font-size:16px;line-height:1.35}
 /* EPCOT: second turns, repeats, adding, lines */
@@ -364,7 +366,7 @@ dialog #toast,.listup:is(.scrn,.nst) #toast{pointer-events:auto}
 <div class="dock" id="dock">
   <p class="gps" id="gps" role="status" hidden></p>
   <div id="swap"></div>
-  <div class="tools"><div id="nap"></div><button class="fl rd gone" id="nextB" aria-label="Back to next ride"></button><button class="fl rd" id="zoom"></button><button class="fl rd" id="loc"></button><button class="fl rd" id="spot"></button><button class="fl rd" id="listB" data-list="1" aria-label="Full plan"></button><span id="hint" role="status" hidden></span></div>
+  <div class="tools"><button class="fl" id="fmB" hidden></button><div id="nap"></div><button class="fl rd gone" id="nextB" aria-label="Back to next ride"></button><button class="fl rd" id="zoom"></button><button class="fl rd" id="loc"></button><button class="fl rd" id="spot"></button><button class="fl rd" id="listB" data-list="1" aria-label="Full plan"></button><span id="hint" role="status" hidden></span></div>
   <div class="gb" id="gb" role="status" hidden></div>
 </div>
 <main class="deck" id="next" aria-label="Next stops"><i class="grab"></i><div class="rail" id="rail" aria-live="polite"></div><div class="slim" id="slim" aria-live="polite"></div></main>
@@ -733,7 +735,7 @@ const COUNT=()=>ITEMS, entry=()=>Math.min(ENTRY[1],Math.max(ENTRY[0],S.entry?.v?
 const pos=x=>x.fix?x.s:x.turn&&(tied(x)||st(x).p===undefined)?pos(BY[x.turn])+1e-6:st(x).p??x.p;
 const inOrder=l=>{const q=[...l].sort((a,b)=>pos(a)-pos(b)||a.p-b.p||(a.id<b.id?-1:1));for(const z of l)if(tied(z)){const i=q.indexOf(z),m=BY[z.turn];if(q[i-1]!==m&&q.includes(m)){q.splice(i,1);q.splice(q.indexOf(m)+1,0,z)}}return q};
 // one pin on the map for each ride, however often it is in the plan: it stands for the next time they ride it, or the time that is up on the cards
-const PINS=()=>{const o=[];for(const r of RIDES){const l=all().filter(x=>x.r===r.id&&!skip(x)&&(!x.turn||cur(x)===x));if(l.length)o.push(l.find(x=>x.id===view)||l.find(x=>!done(x)&&!gone(x))||l[l.length-1])}return o};
+const PINS=()=>{const o=[];for(const r of RIDES){const l=all().filter(x=>x.r===r.id&&!skip(x)&&(!x.turn||cur(x)===x));if(l.length)o.push((GT&&GT.st&&l.find(x=>x.id===GT.st))||l.find(x=>x.id===view)||l.find(x=>!done(x)&&!gone(x))||l[l.length-1])}return o};
 const passed=x=>ITEMS.some(z=>z!==x&&z!==SLEEP&&done(z)&&pos(z)>pos(x)&&(!x.fix||et(st(z).at).min>=x.s)); // something later in the plan is ticked already
 const asleep=()=>{const s=S[NAP]||{};return done(SLEEP)&&!skip(SLEEP)&&Number.isFinite(s.start)&&!s.wk&&T0()-s.start<144e5}; // nobody taps Woke up: after four hours it is over
 const over=x=>x.s+x.dur+(x.g??10), endOf=x=>x.hs?x.hs[x.hs.length-1][1]:null;
@@ -1104,7 +1106,7 @@ const stepOf=r=>{const c=r.children;return c.length>1?c[1].offsetLeft-c[0].offse
 function place(id,smooth){const i=[...rail.children].findIndex(e=>e.dataset.card===id);if(i<0)return false;
   for(const r of [rail,slim]){const left=i*stepOf(r),now_=r===deckNow()&&H!==2;if(Math.abs(r.scrollLeft-left)<2)continue;if(now_)target=id;r.scrollTo({left,behavior:now_&&smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'})}return true}
 function look(id){if(H)offGo();view=id;backUI();if(!scene)return;if(aim){aim=false;locUI()}spot_=null;if(H!==2)focus()}
-function backUI(){const nx=scene&&scene.nx,b=$('nextB'),w=walkAway(),on=w||(!!nx&&view!==nx.id);b.classList.toggle('gone',!on);b.inert=!on;if(!nx&&!w)return;const h=svgi('left')+(w?badge(PL[GT.id].kind,true):ico(nx));if(b._h!==h){b._h=h;b.innerHTML=h;b.setAttribute('aria-label',w?'Back to the walk':'Back to next ride')}}
+function backUI(){safely(fmUp);const nx=scene&&scene.nx,b=$('nextB'),w=walkAway(),on=w||(!!nx&&view!==nx.id);b.classList.toggle('gone',!on);b.inert=!on;if(!nx&&!w)return;const h=svgi('left')+(w?stG(GT)?ico(stG(GT)):badge(PL[GT.id].kind,true):ico(nx));if(b._h!==h){b._h=h;b.innerHTML=h;b.setAttribute('aria-label',w?'Back to the walk':'Back to next ride')}}
 // on a walk with the map moved off it: the round button leads back to it
 const walkAway=()=>!!GT&&H!==2&&!/^(go|me)$/.test(mode);
 function goCard(id){view=id;if(!place(id,true))return false;look(id);return true}
@@ -1196,7 +1198,7 @@ function draw(){
   if(sk.length)h+='<h3>Left out</h3>'+sk.map(x=>`<div class="row"><span></span><button class="open" data-open="${x.id}">${ico(x)}<span><b>${x.title}${nthTag(x)}</b><small>${x.turn?W.turn+'. ':''}${x.fix?`At ${clock(x.s)}. `:''}Tap to put it back</small></span></button><span></span></div>`).join('');
   const g=document.activeElement?.dataset?.grip; put('list',h); if(g)$('list').querySelector(`[data-grip="${g}"]`)?.focus();
   mark(); put('key',legend()); put('sync',full?FULL:syncText()); put('wline',waitsNote());
-  {const t=INS.t;safely(measure);if(INS.t!==t&&!again_)again_='top'} safely(()=>route(rest,here,nx,T));safely(wcUI);safely(checkGo);if(PC&&!GT)safely(pcDraw);
+  {const t=INS.t;safely(measure);if(INS.t!==t&&!again_)again_='top'} safely(()=>route(rest,here,nx,T));safely(wcUI);safely(checkGo);safely(wyUp);if(PC&&!GT)safely(pcDraw);
 }
 // every ride of the day has a number, by its place in the plan, and a ride that comes again gets one of its own. The other parent's turn has the number of its ride
 function number(){NUM={};let i=0;for(const x of all())if(x.ride&&!skip(x)&&(!x.turn||skip(BY[x.turn])))NUM[x.turn||x.id]=++i}
@@ -1333,9 +1335,9 @@ function sheet(id){if(aim){aim=false;locUI()}
   const chip=(c,t)=>`<span class="chip ${c}">${t}</span>`;
   const note=x.food?[...(x.place===x.d.place?[x.id==='lunch'?'Plan about 90 minutes, some take two hours.':'The table is outside by the lake, so bring coats. Check in 15 minutes early.']:[]),...PL[x.place].facts.filter(t=>t!=='Book ahead.'||x.place!==x.d.place),...(changed(x)?[`Changed here only. Your booking in the Disney app stays at ${PL[x.d.place].name}, ${clock(x.d.s)}.`]:[])]:nap_?[napInfo()].filter(Boolean):facts(x);
   const act=!done(x)&&!skip(x)&&!lost;
-  show(x.title+nthTag(x),info,b,{cls:'one dt',card:true,hold:dlg.open&&dlg.dataset.k===m.id&&!grow_,redo:()=>stay(id),sub,nudge:can?id:null,top:!i,last:i===hq.length-1,icon:ico(x),body:(bad?`<p class="bad2">${bad}</p>`:'')+(x.ride?(!done(m)&&(skip(m)||lost)?'':turns(x,AT))+'<i class="bk_"></i>'+(skip(x)||lost?'':whoRow(x))+liveLine(x.r):'')+(x.ride&&act?lineBox(x):''),tail:(x.ride&&BLURB[x.r]?`<p class="bl">${BLURB[x.r]}</p>`:'')+(note.length?`<div class="nt">${note.map(t=>`<p>${t}</p>`).join('')}</div>`:'')+corner(),
-    on:d=>{if(d.kid){kidGo(d.of,d.kid==='1');grow_=true;stay(id);return true}return lineOn(x,()=>stay(id))(d)}});dlg.dataset.k=m.id;grow_=false; // a second line comes or goes above the switch: there the sheet grows upward, and the switch stays where it is
-  lineIn(x,()=>stay(id));
+  show(x.title+nthTag(x),info,b,{cls:'one dt',card:true,hold:dlg.open&&dlg.dataset.k===m.id&&!grow_,redo:()=>stay(id),sub,nudge:can?id:null,top:!i,last:i===hq.length-1,icon:ico(x),body:(act&&!nap_?`<div class="wy" id="wyR" data-of="${id}"${wyIn(x)?'':' hidden'}>${wyIn(x)}</div>`:'')+(bad?`<p class="bad2">${bad}</p>`:'')+(x.ride?(!done(m)&&(skip(m)||lost)?'':turns(x,AT))+'<i class="bk_"></i>'+(skip(x)||lost?'':whoRow(x))+liveLine(x.r):'')+(x.ride&&act?lineBox(x):''),tail:(x.ride&&BLURB[x.r]?`<p class="bl">${BLURB[x.r]}</p>`:'')+(note.length?`<div class="nt">${note.map(t=>`<p>${t}</p>`).join('')}</div>`:'')+corner(),
+    on:d=>{if(d.wy){const h=HOLD,on=GT&&GT.st===id;if(!on)HOLD=null;dlg.close();setTimeout(()=>{if(on){endGo('x');return}const x=BY[id];if(!openS(x))return;startGo(placeOf(x),null,id);if(GT&&h&&h.V&&h.mode==='free'&&GT.back.view===h.view)GT.back.V=h.V},30);return true}if(d.kid){kidGo(d.of,d.kid==='1');grow_=true;stay(id);return true}return lineOn(x,()=>stay(id))(d)}});dlg.dataset.k=m.id;grow_=false; // a second line comes or goes above the switch: there the sheet grows upward, and the switch stays where it is
+  safely(wyUp);lineIn(x,()=>stay(id));
   safely(()=>peek(x));
 }
 // the same sheet again after a small change in it, without jumping to its top
@@ -1480,7 +1482,7 @@ function route(rest,here,nx,T){
 function frame(m){mode=m;zoomUI();locUI();
   const nx=scene.nx;
   if(m==='park'||(!nx&&!(m==='go'&&GT)))go(fit(['SSE','Remy','Frozen','Land','Mission','eat-regal-eagle'].map(i=>XY[i]),H===2?24:30,1));
-  else if(m==='go'&&GT){const [d,g]=wayTo(GT.id);GT.fr=d;go(fit(g.length?pairs(g):[XY[GT.id]],Math.max(20,Math.min(62,(size()[1]-INS.t-INS.b)*.22)),1.700))}
+  else if(m==='go'&&GT){const [d,g]=wayTo(GT.id);GT.fr=d;go(goView()[0])}
   else if(m==='spot'){const p=XY[placeOf(BY[spot_]||{})||''];if(!p){frame(auto(H));return}go(clampV({x:p[0],y:p[1],k:Math.min(1.8,Math.max(1.1,zk_||V.k))}))}
   else{const L=scene.legs.find(l=>l[1]===view), i=[...rail.children].findIndex(c=>c.dataset.card===view), prev=BY[view]&&placeOf(BY[view])?BY[view]:nx, g=L?pairs(L[0]):[XY[placeOf(prev)]||XY[scene.here]],at_=XY[placeOf(BY[view]||nx)||''];if(at_&&size()[1]-INS.t-INS.b<190)go(clampV({x:at_[0],y:at_[1],k:Math.min(1.7,Math.max(1.1,zk_||V.k))}));else go(fit(g,L?54:70,1.700))}
 }
@@ -1540,7 +1542,7 @@ const ageT=at=>{const n=Math.max(0,Math.round((Date.now()-at)/6e4));return n<2?'
 const waitTag=(r,big)=>{const x=rawOf(r);if(!x||(!big&&(!live||wOld(x)))||(x.s==='OPERATING'&&x.w===null))return '';return `<span class="wt ${wCls(x)}${wOld(x)?' old':''}${!big&&x.s==='OPERATING'&&Date.now()-x.at>6e5?' ag':''}" role="img" aria-label="${x.s==='OPERATING'?`Normal line, ${x.w} minutes`:'Closed'}, ${ageT(x.at)}">${x.s==='OPERATING'?`${svgi('sb')}<data value="${x.w}">${x.w}</data>${big?' min':Date.now()-x.at>6e5?` at ${clock(et(x.at).min,false)}`:''}`:`${svgi('x')}${big?'Closed':''}`}</span>`};
 const hasW=r=>{const x=rawOf(r);return !!x&&!(x.s==='OPERATING'&&x.w===null)};
 let WO=[]; // what lies over the map: the band on top and the round buttons
-const overs=()=>{const m=box.getBoundingClientRect();WO=['bar','waitB','wv','listB','day0','wnB','zoom','loc','spot','nextB'].map($).filter(e=>e&&!e.hidden&&!e.classList.contains('gone')).map(e=>e.getBoundingClientRect()).filter(r=>r.width).map(r=>[r.left-m.left,r.top-m.top,r.right-m.left,r.bottom-m.top])};
+const overs=()=>{const m=box.getBoundingClientRect();WO=['bar','waitB','wv','fmB','listB','day0','wnB','zoom','loc','spot','nextB'].map($).filter(e=>e&&!e.hidden&&!e.classList.contains('gone')).map(e=>e.getBoundingClientRect()).filter(r=>r.width).map(r=>[r.left-m.left,r.top-m.top,r.right-m.left,r.bottom-m.top])};
 // a sign floats above its marker and points to it, and stands below only where the band or a button would lie on it. The full one says min; where that would cover another marker or sign, a low one has the number alone
 const lap_=(p,q,m)=>p[0]<q[2]+m&&p[2]>q[0]-m&&p[1]<q[3]+m&&p[3]>q[1]-m, on_=(b,c,m)=>Math.hypot(c.a-Math.max(b[0],Math.min(b[2],c.a)),c.b-Math.max(b[1],Math.min(b[3],c.b)))<c.r+m;
 function waitSigns(W,o){const f=n=>+n.toFixed(1),cut=b=>WO.some(z=>lap_(b,z,2)),L=[],C=[...scene.pins,...scene.spots,...scene.more],mine=(z,c)=>Math.hypot(c.a-z.a,c.b-z.y)<1;
@@ -1568,7 +1570,7 @@ const FROM=[.85,1.150,1.900]; let LAY=null, laid=0;
 function layPlaces(pins,k,tx,ty,rects,line){
   const key=[k.toFixed(3),view,PC,GT&&GT.id,laid,showW()].join();if(LAY&&LAY.key===key)return LAY.out;
   const r0=Math.min(13,7.5+Math.max(0,k-.85)*3), out=[], T=pins.flatMap(p=>p.sg?[[p.a-tx,p.b-ty,p.r+2],[p.a-tx,p.b-ty-p.r-13,14]]:[[p.a-tx,p.b-ty,p.r+2]]), B=rects.map(b=>[b[0]-tx,b[1]-ty,b[2]-tx,b[3]-ty]), inPlan=new Set([...PINS().map(x=>'ride-'+x.r),...pins.filter(p=>p.x&&!p.x.ride).map(p=>placeOf(p.x))]);
-  for(const id of new Set([PC,GT&&GT.id]))if(id)T.push([PL[id].x*k,PL[id].y*k,19]);
+  for(const id of new Set([PC,GT&&GT.id]))if(plOf(id))T.push([plOf(id).x*k,plOf(id).y*k,19]);
   const free=(x,y,r)=>T.every(t=>Math.hypot(t[0]-x,t[1]-y)>=t[2]+r+3)&&B.every(b=>x+r<b[0]||x-r>b[2]||y+r<b[1]||y-r>b[3]);
   if(k>=FROM[0]||showW())for(const a of PLACES){const p=PL[a[0]];if((k<FROM[p.lv]&&!(p.kind==='ride'&&showW()))||p.id===PC||(GT&&GT.id===p.id)||inPlan.has(p.id))continue;const r=p.lv===2?r0*.92:r0,sg=p.kind==='ride'&&showW()&&hasW(p.id.slice(5)),fits=(x,y)=>free(x,y,r)&&(!sg||free(x,y-r-13,13)),x0=p.x*k,y0=p.y*k;let q=fits(x0,y0)?[x0,y0]:null;
     if(!q&&(k>=2.300||(p.kind==='ride'&&showW())))for(let d=r*1.300;!q&&d<r*6;d+=r*.7)for(let i=0;i<12&&!q;i++){const x=x0+Math.cos(i*Math.PI/6)*d,y=y0+Math.sin(i*Math.PI/6)*d;if(fits(x,y))q=[x,y]}
@@ -1587,8 +1589,8 @@ function paint(){
   o.push('</g>');lineE.setAttribute('viewBox',`0 0 ${w} ${h}`);lineE.innerHTML=o.join('');o.length=0;
   // rides, nudged apart where they would overlap
   const sw_=showW();
-  const seenT=new Set(),stops=[...scene.rest].sort((a,b)=>(b.id===view)-(a.id===view)).filter(x=>{const p=x.ride?null:placeOf(x);if(!p||!XY[p]||seenT.has(p))return false;seenT.add(p);return true});
-  const pins=[...PINS(),...stops].map(x=>{const [x0,y0]=at(placeOf(x)),me=x.id===view;return {x,x0,y0,a:x0,b:y0,me,sg:sw_&&x.ride&&hasW(x.r)?12:0,r:me?R+5:done(x)?R-1.500:R}}); // sg: how far the sign on top moves its middle up
+  const seenT=new Set(),gx_=stG(GT), gp_=x=>!!gx_&&(x.ride?x.r===gx_.r:!gx_.ride&&placeOf(x)===GT.id), stops=[...scene.rest].sort((a,b)=>(b===gx_)*2+(b.id===view)-(a===gx_)*2-(a.id===view)).filter(x=>{const p=x.ride?null:placeOf(x);if(!p||!XY[p]||seenT.has(p))return false;seenT.add(p);return true});
+  const pins=[...PINS(),...stops].map(x=>{const [x0,y0]=at(placeOf(x)),gw=gp_(x),me=gw||(x.id===view&&!(gx_&&!GT.off));return {x,x0,y0,a:x0,b:y0,me,gw,sg:sw_&&x.ride&&hasW(x.r)?12:0,r:me?R+5:done(x)?R-1.500:R}}); // sg: how far the sign on top moves its middle up
   for(let i=0,n_=sw_?70:30;i<n_;i++){for(let m=0;m<pins.length;m++)for(let j=m+1;j<pins.length;j++){const p=pins[m],q=pins[j];const u=p.sg||q.sg?.8:1;let dx=q.a-p.a,dy=(q.b-q.sg-p.b+p.sg)*u,d=Math.hypot(dx,dy);const want=p.r+q.r+3.500+(p.sg?5:0)+(q.sg?5:0);if(d<want){if(d<.01){dx=.3;dy=1;d=1}const s=(want-d)/2/d;p.a-=dx*s;p.b-=dy*s/u;q.a+=dx*s;q.b+=dy*s/u}}if(!sw_||i<55)for(const p of pins){p.a+=(p.x0-p.a)*.05;p.b+=(p.y0-p.b)*.05}}
   scene.pins=pins;scene.tags=[];scene.more=[];
   // the places, under everything of the plan
@@ -1604,21 +1606,22 @@ function paint(){
   o.push(`<circle cx="${hx}" cy="${hy}" r="6.500" style="fill:var(--rim);stroke:var(--navy);stroke-width:4"/>`);
   if(fix&&fix.acc)o.push(`<circle cx="${fix.x*k+tx}" cy="${fix.y*k+ty}" r="${Math.max(12,fix.acc*PX*k)}" fill="#1d7bff" fill-opacity=".15" stroke="#1d7bff" stroke-opacity=".35"/>`);
   const waits_=[];for(const q of under_)if(sw_&&q.p.kind==='ride')waits_.push([q.p.id.slice(5),q.x+tx,q.y+ty,q.r,q.p.id]);
-  for(const p of [...pins].sort((a,b)=>a.me-b.me||!!b.x.ride-!!a.x.ride||done(b.x)-done(a.x)||(numOf(b.x)||0)-(numOf(a.x)||0))){const x=p.x,d=done(x),s=skip(x),c=x.ride?kidOf(x)[0]:'',r=p.r;
+  for(const p of [...pins].sort((a,b)=>a.gw-b.gw||a.me-b.me||!!b.x.ride-!!a.x.ride||done(b.x)-done(a.x)||(numOf(b.x)||0)-(numOf(a.x)||0))){const x=p.x,d=done(x),s=skip(x),c=x.ride?kidOf(x)[0]:'',r=p.r;
     if(Math.hypot(p.a-p.x0,p.b-p.y0)>r*1.150)o.push(`<path d="M${p.a} ${p.b}L${p.x0} ${p.y0}" style="stroke:var(--navy);stroke-width:1.500;opacity:.6"/><circle cx="${p.x0}" cy="${p.y0}" r="2.500" style="fill:var(--navy)"/>`);
-    if(!x.ride){const f=x.food?'var(--sFood)':x===SLEEP?'var(--sNap)':'var(--sShow)',g=r*1.180/24;o.push(`<circle cx="${p.a}" cy="${p.b+2.500}" r="${r+1}" fill="#101722" fill-opacity=".2"/>${p.me?`<circle cx="${p.a}" cy="${p.b}" r="${r+7}" style="fill:${f};fill-opacity:.28"/>`:''}<circle cx="${p.a}" cy="${p.b}" r="${r}" style="fill:${f};stroke:var(--rim);stroke-width:${p.me?3:2.400}"/><g class="sg" transform="translate(${(p.a-12*g).toFixed(1)} ${(p.b-12*g).toFixed(1)}) scale(${g.toFixed(3)})">${glyph(x)}</g>`);continue}
-    o.push(shape(c,p.a,p.b+2.500,r+1,'fill:#101722;fill-opacity:.2'));if(p.me)o.push(shape(c,p.a,p.b,r+7,`fill:var(--${c});fill-opacity:.28`));
+    if(!x.ride){const f=x.food?'var(--sFood)':x===SLEEP?'var(--sNap)':'var(--sShow)',g=r*1.180/24;o.push(`<circle cx="${p.a}" cy="${p.b+2.500}" r="${r+1}" fill="#101722" fill-opacity=".2"/>${p.me?`<circle cx="${p.a}" cy="${p.b}" r="${r+7}" style="fill:${f};fill-opacity:.28${p.gw?';stroke:var(--acc);stroke-width:2.6':''}"/>`:''}<circle cx="${p.a}" cy="${p.b}" r="${r}" style="fill:${f};stroke:var(--rim);stroke-width:${p.me?3:2.400}"/><g class="sg" transform="translate(${(p.a-12*g).toFixed(1)} ${(p.b-12*g).toFixed(1)}) scale(${g.toFixed(3)})">${glyph(x)}</g>`);continue}
+    o.push(shape(c,p.a,p.b+2.500,r+1,'fill:#101722;fill-opacity:.2'));if(p.me)o.push(shape(c,p.a,p.b,r+7,`fill:var(--${c});fill-opacity:.28${p.gw?';stroke:var(--acc);stroke-width:2.6':''}`));
     o.push(shape(c,p.a,p.b,r,`fill:${d||s?'light-dark(#71859d,#5d728c)':`var(--${c})`};stroke:var(--rim);stroke-width:${p.me?3:d?2:2.400}`));
     if(d&&sw_)waits_.push([x.r,p.a,p.b,r,x.id]);if(d){o.push(`<path d="M${p.a-r*.42} ${p.b+r*.04}l${r*.3} ${r*.32} ${r*.52} ${-r*.64}" style="fill:none;stroke:#fff;stroke-width:${r*.19};stroke-linecap:round;stroke-linejoin:round"/>`);continue}
     o.push(`<text x="${p.a}" y="${p.b+r*.360}" style="font-size:${(r*1.060).toFixed(1)}px">${numOf(x)}</text>`);
     {const m=ITEMS.filter(z=>z.r===x.r&&!z.turn&&!skip(z)).length;if(m>1){const a=p.a+r*.86,b=p.b+(p.sg?r*.86:-r*.86),q=r*.56;scene.more.push({a,b,r:q});o.push(`<circle cx="${a}" cy="${b}" r="${q}" style="fill:var(--card);stroke:var(--${c});stroke-width:1.500"/><text x="${a}" y="${b+q*.42}" style="font-size:${(q*1.150).toFixed(1)}px;fill:var(--ink)">×${m}</text>`)}} // more than once in the plan
     if(sw_&&hasW(x.r)){waits_.push([x.r,p.a,p.b,r,x.id]);continue}
     if(!s&&!p.me&&k>1.050){const g=r*.36,y=p.b+r+r*.3;o.push(`<rect x="${p.a-g*2.900}" y="${y-g*.9}" width="${g*5.800}" height="${g*1.800}" rx="${g*.9}" style="fill:var(--card)"/>`);for(let i=0;i<5;i++)o.push(`<circle cx="${p.a+(i-2)*g}" cy="${y}" r="${g*.4}" style="fill:var(--ink);opacity:${i<x.scary?1:.2}"/>`)}}
-  for(const id of new Set([GT&&GT.id,PC]))if(id){const p=PL[id],x=p.x*k+tx,y=p.y*k+ty;scene.spots.push({id,a:x,b:y,r:17});o.push(`<circle class="ph_ ${p.kind}" cx="${x}" cy="${y}" r="24"${GT&&GT.id===id?' style="stroke:var(--acc);stroke-width:2.6"':''}/><circle cx="${x}" cy="${y+2.500}" r="18" fill="#101722" fill-opacity=".2"/><g class="on"><circle class="pb ${p.kind}" cx="${x}" cy="${y}" r="16.500"/>${signG(p.kind,x,y,16)}</g>`)}
-  if(sw_){for(const id of new Set([GT&&GT.id,PC]))if(id&&PL[id].kind==='ride')waits_.push([id.slice(5),PL[id].x*k+tx,PL[id].y*k+ty,17]);if(gate_)scene.more.push({a:hx,b:hy,r:15});if(fix&&(fix.src==='gps'||near()))scene.more.push({a:fix.x*k+tx,b:fix.y*k+ty,r:12});waitSigns(waits_,o)}
+  const onPin=pins.some(p=>p.gw), sg2_=[...new Set([GT&&GT.id,PC])].filter(id=>id&&plOf(id)&&!(onPin&&id===GT.id)); // a stop of the plan has its own sign there
+  for(const id of sg2_){const p=plOf(id),x=p.x*k+tx,y=p.y*k+ty;scene.spots.push({id,a:x,b:y,r:17});o.push(`<circle class="ph_ ${p.kind}" cx="${x}" cy="${y}" r="24"${GT&&GT.id===id?' style="stroke:var(--acc);stroke-width:2.6"':''}/><circle cx="${x}" cy="${y+2.500}" r="18" fill="#101722" fill-opacity=".2"/><g class="on"><circle class="pb ${p.kind}" cx="${x}" cy="${y}" r="16.500"/>${signG(p.kind,x,y,16)}</g>`)}
+  if(sw_){for(const id of sg2_){const p=plOf(id);if(p.kind==='ride')waits_.push([p.id.slice(5),p.x*k+tx,p.y*k+ty,17])}if(gate_)scene.more.push({a:hx,b:hy,r:15});if(fix&&(fix.src==='gps'||near()))scene.more.push({a:fix.x*k+tx,b:fix.y*k+ty,r:12});waitSigns(waits_,o)}
   if(fix&&(fix.src==='gps'||near())){const x=fix.x*k+tx,y=fix.y*k+ty;const fresh=near();o.push(`${fresh?CONE(x,y):''}<g class="me"><circle cx="${x}" cy="${y+1.500}" r="12" fill="#101722" fill-opacity=".25"/><circle cx="${x}" cy="${y}" r="11" fill="#fff"/><circle cx="${x}" cy="${y}" r="7.500" fill="${fresh?'#1d7bff':'#8d99a8'}"/></g>`)}
   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=o.join('');
-  flow(walk_,k,tx,ty,w,h,scene.here==='gate'&&!near()?14:9,way_?18:R+3);
+  flow(walk_,k,tx,ty,w,h,scene.here==='gate'&&!near()?14:9,way_&&!onPin?18:R+3);
 }
 const F=new Map();let moved=0,g0=null,F_t=-1e9;
 const mid=()=>{const p=[...F.values()];return p.length>1?{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}:{x:p[0].x,y:p[0].y,d:0}};
@@ -1661,12 +1664,15 @@ const farT=(id,long)=>{const m=wayTo(id)[0],l=lastDone(),f=near()?'':` from ${sc
 function nearest(){const a=XY[fromP()];if(!a)return null;return PLACES.filter(p=>p[1]==='wc').map(p=>[Math.hypot(p[2]-a[0],p[3]-a[1]),p[0]]).sort((x,y)=>x[0]-y[0]).slice(0,5).map(([,id])=>[wayTo(id)[0],id]).sort((x,y)=>x[0]-y[0])[0]}
 const openT=p=>{if(p.shut)return 'Closed';const m=live?now.min:0;if(p.ts){const l=p.ts.filter(t=>t+p.dur*.5>m);return l.length?`${live?'Next at':'At'} ${l.slice(0,6).map(t=>clock(t,false)).join(', ')}`:'No more times today'}
   if(p.hs&&p.kind!=='ride'){const l=p.hs.filter(h=>h[1]>m);return l.length?l.map(h=>`${h[0]<=m?'Open until':'Open'} ${h[0]<=m?clock(h[1]):`${clock(h[0],false)} to ${clock(h[1])}`}`).join(', then ').replace(/then Open/,'then'):'Closed by now'}return ''};
-function pcDraw(){const p=PL[PC],on=GT&&GT.id===PC,r=p.kind==='ride'&&BY[p.id.slice(5)],tm=openT(p);
+function pcDraw(){const gx=GT&&GT.id===PC?stG(GT):null,w=gx&&wyOf(gx);
+  if(w){const sub=gx.food?(PL[placeOf(gx)]||{}).name||'':gx.ride?gx.full&&gx.full!==gx.title?gx.full:'':gx.sub||'',t=gx.title+' details';
+    put('pc',`<div class="sheet"><i class="grab"></i><button class="shut dn" data-px="1" aria-label="Close, keep walking">${svgi('up')}</button><div class="hd">${ico(gx)}<h2>${gx.title}${nthTag(gx)}${sub?`<small>${sub}</small>`:''}</h2></div><p class="pf"><b>${w.m<20?'Right here':`${w.M} min walk, ${dist(w.m)}${near()?'':` from ${w.f}`}`}</b></p><p class="po${w.due?' due_':''}">${!gx.fix?`In your plan about ${clock(when(gx,AT))}`:w.m<20?`At ${clock(gx.s)}`:w.due?`${C(w.s)}, it is at ${clock(gx.s)}`:`${C(w.s)} to be there by ${clock(w.be)}`}</p><div class="pb2"><button class="pa ew" data-pd="1">End walk</button><button class="pa dt_" data-po="${gx.id}">${t.length>18?'Details':t}</button></div></div>`);return}
+  const p=plOf(PC),on=GT&&GT.id===PC,r=p.kind==='ride'&&BY[p.id.slice(5)],tm=openT(p);
   put('pc',`<div class="sheet"><i class="grab"></i><button class="shut${on?' dn':''}" data-px="1" aria-label="${on?'Close, keep walking':'Close'}">${svgi(on?'up':'x')}</button><div class="hd">${badge(p.kind,on)}<h2>${kindOf(p)}<small>${whereOf(p)}</small></h2></div><p class="pf"><b>${pcNear&&!on?'Nearest one: ':''}${farT(PC,true)}</b></p>${p.kind==='ride'?liveLine(p.id.slice(5)):''}${tm?`<p class="po">${tm}</p>`:''}<p class="pt">${p.facts.join(' ')}</p>${p.shut?'':`<div class="pb2">${on?`<button class="pa ew" data-pd="1">End walk</button>`:`<button class="main" data-pg="1">${svgi('go')}<span>Take me there</span></button>`}${on?'':`<button class="pa" data-pa="${r?r.id:p.id}">${svgi('plus')}<span>${r?'Put it back':'Add to plan'}</span></button>`}</div>`}</div>`)}
 // the map moves just far enough for the sign to stand clear of the card
 function bringIn(p){const [w,h]=size(),[cx,cy]=mid0(),X=(p.x-V.x)*V.k+cx,Y=(p.y-V.y)*V.k+cy,t=INS.t+30,sd=innerHeight<480&&H!==2,b=Math.max(t+10,Math.min(sd?h-40:h-pcE.offsetHeight-(H===2?0:58),H===2?PT:h)-30),x=Math.min(w-34,Math.max(sd?pcE.offsetLeft+pcE.offsetWidth+34:34,X)),y=Math.min(b,Math.max(t,Y));
   if(Math.abs(x-X)<1&&Math.abs(y-Y)<1){goal_={};paint();return}go(clampV({k:V.k,x:V.x+(X-x)/V.k,y:V.y+(Y-y)/V.k}))}
-function openP(id,o={}){const p=PL[id];if(!p||!scene||!XY.gate||dlg.open)return;if(aim){aim=false;locUI()}
+function openP(id,o={}){const p=plOf(id);if(!p||!scene||!XY.gate||dlg.open)return;if(aim){aim=false;locUI()}
   if(!PC){PB={V:o.V||{...V},mode:o.mode||mode,H,asked:o.mode?o.asked:asked};if(mode==='me')mode='free'}
   docE.style.setProperty('--oh',(PC&&PC!==id&&!document.body.classList.contains('pcgo')?pcE.offsetHeight:0)+'px');PC=id;pcNear=!!o.near;pcAt=performance.now();document.body.classList.toggle('pcgo',!!GT&&GT.id===id);pcDraw();docE.style.setProperty('--pch',pcE.offsetHeight+'px');document.body.classList.add('pcup');pcE.inert=false;pcE.style.transform='';
   cancelAnimationFrame(anim);bringIn(p);PB.to=goal_;PB.now=mode;locUI()}
@@ -1680,34 +1686,57 @@ function planNow(b){if(H===2){const q=prior&&prior.view===view&&prior.mode!=='go
 let zk_=0; // the zoom they had, for the views that keep it
 function mapBack(b,exact){asked=b&&b.H===H?b.asked:H===0;b=b&&b.view===view?b:null;spot_=b&&b.mode==='spot'&&b.spot===view?b.spot:null;
   if(mode==='me'&&fix){center();zoomUI();locUI()}else if(b&&exact&&b.mode==='free'){mode='free';go(clampV({...b.V}));zoomUI();locUI()}else{zk_=b?b.V.k:0;focus();zk_=0}mark();backUI()}
+// a walk to a stop of the plan: GT.st is that stop and GT.id its place, which can be a ride or the spot of an own event. The plan never changes through it
+const plOf=id=>id?PL[id]||PL['ride-'+id]||(XY[id]?{id,kind:'see',x:XY[id][0],y:XY[id][1],name:BY[id]?BY[id].title:'Your spot',what:'',facts:[]}:null):null, stG=g=>g&&g.st&&BY[g.st]||null;
+const goN=g=>stG(g)?theOf(stG(g)):thisOne(PL[g.id]);
+// the walk from where they are to that stop, and when to leave for one with a fixed time: counted back from when to be there
+const WYA='<i class="wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l7.500 18L12 16.500l-7.500 4z"/></svg></i>';
+function wyOf(x){const p=placeOf(x);if(!p||!XY[p]||!scene)return null;const m=wayTo(p)[0],M=mins(m),l=lastDone(),be=Math.min(x.be??x.s,x.s),by=be-M,o={m,M,be,s:'',due:false,f:near()?'you':scene.here==='gate'||!l?'the entrance':aft(l)==='the nap'?'here':aft(l)};
+  if(x.fix){if(!live||now.min<=by)o.s=`leave by ${clock(by,false)}`;else{const n=now.min+M-x.s;o.due=true;o.s=n<=tol(x)?'leave now':`${span(Math.round(n))} late`}}return o}
+const wySub=x=>x.food&&placeN(x)||!x.ride&&x.sub&&x.sub.split(',')[0]||(x.fix?`At ${clock(x.s)}`:`About ${clock(when(x,AT))}`);
+// in the details of every stop still to come. Not while they are there already
+function wyIn(x){const w=wyOf(x);if(!w||w.m<20||(running(x)&&!near()))return '';const on=!!GT&&GT.st===x.id;return `${WYA}<p><b>${w.M} min walk</b><small>from ${w.f}${w.s?`, <span${w.due?' class="due_"':''}>${w.s.replace(/ /g,'\u00a0')}</span>`:''}</small></p><button data-wy="1"${on?' class="ew"':''}>${on?'End walk':'Take me there'}</button>`}
+function wyUp(){fmUp();const e=$('wyR'),x=e&&BY[e.dataset.of];if(!x)return;const h=wyIn(x);if(e._h!==h){e._h=h;e.hidden=!h;e.innerHTML=h;WAY()}}
+// on the map, beside the round buttons, while the card of a later stop is up: how far that one is from here. A tap shows the way
+function fmUp(){const b=$('fmB'),nx=scene&&scene.nx,x=nx&&view!==nx.id&&!GT&&!PC&&near()&&!$('nap').firstElementChild&&BY[view],w=openS(x)&&!running(x)?wyOf(x):null,h=w&&w.m>=20?`${WYA}<span><b>${w.M} min from you</b>${w.s?`<small${w.due?' class="due_"':''}>${w.s}</small>`:''}</span>`:'';
+  b.dataset.of=h?view:'';if(b._h===h)return;b._h=h;b.hidden=!h;b.innerHTML=h;if(h)b.setAttribute('aria-label',`${C(theOf(x))}: ${w.M} min walk from you${w.s?', '+w.s:''}. Show the way`);WAY()}
+$('fmB').onclick=()=>{const x=BY[$('fmB').dataset.of];if(openS(x)&&performance.now()-swiped>350)startGo(placeOf(x),null,x.id)};
+// the whole way has to be on the map, with both its ends clear. [the view, whether it is]. Where the card leaves no room for that, the plan goes down to its slim bar until the walk ends
+function goView(){const g=wayTo(GT.id)[1],P=g.length?pairs(g):[XY[GT.id]],[w,h]=size(),r=h-INS.t-INS.b;let v0=null;for(const q of [62,44,30]){const v=fit(P,Math.max(20,Math.min(q,r*.22)),1.700),[cx,cy]=mid0();v0=v0||v;
+  if(P.every(([x,y],i)=>{const a=(x-v.x)*v.k+cx,b=(y-v.y)*v.k+cy,m=i&&i<P.length-1?8:q===62?18:26;return a>m&&a<w-m&&b>INS.t+m&&b<h-INS.b-m}))return [v,true]}return [v0,false]}
 const thisOne=p=>p.kind==='wc'?'this restroom':p.name;
 const onWalk=()=>{if(mode!=='me'||!near())frame('go');else center()};
-function startGo(id,g){settled=Math.max(settled,performance.now()+1200);const old=GT,bk=g&&g.back||(old&&!old.off?old.back:planNow(PB));closeP(true);undoGo=null;$('toast').hidden=true;
-  GT=g?{...g,back:bk}:{id,at:Date.now(),far:false,fr:0,off:false,back:bk};laid++;if(!GT.off)spot_=null;gbDraw();if(H===2)setH(back_===0?0:1);if(H===1&&innerHeight<480)setH(0);measure();if(GT.off)paint();else onWalk();backUI();wcUI();checkGo();
-  if(old&&!g&&old.id!==id){undoTo=null;toast(`Walking to ${thisOne(PL[id])} instead`);undoGo=old}}
+function startGo(id,g,st){if(g)delete g.low;settled=Math.max(settled,performance.now()+1200);const old=GT,bk=g&&g.back||(old&&!old.off?old.back:planNow(PB));closeP(true);undoGo=null;$('toast').hidden=true;
+  GT=g?{...g,back:bk}:{id,...(st?{st}:{}),at:Date.now(),far:false,fr:0,off:false,back:bk};laid++;if(!GT.off)spot_=null;gbDraw();if(H===2)setH(back_===0?0:1);if(H===1&&innerHeight<480)setH(0);measure();if(!GT.off&&H===1&&!goView()[1]){GT.low=true;setH(0);measure()}if(GT.off)paint();else onWalk();backUI();wcUI();checkGo();
+  if(old&&!g&&GT&&(old.id!==id||old.st!==GT.st)){undoTo=null;toast(`Walking to ${goN(GT)} instead`);undoGo=old}}
 // the round button: the map on the walk again, and the plan on its next stop
-function backGo(){GT.off=false;const nx=scene.nx;if(nx&&view!==nx.id){view=nx.id;place(view,true);mark()}spot_=null;asked=H===0;keepGo();onWalk();backUI()}
+function backGo(){GT.off=false;const nx=CE.has(GT.st)?stG(GT):scene.nx;if(nx&&view!==nx.id){view=nx.id;place(view,true);mark()}spot_=null;asked=H===0;keepGo();onWalk();backUI()}
 // its card: the whole way in the room above it, or at least its sign where there is no room
 function openGo(){const was={V:{...V},mode,asked},on=mode==='go'||mode==='me',u=was.V;if(!on){frame('go');const v=goal_;cancelAnimationFrame(anim);V={...v}}openP(GT.id,on?{}:was);if(!PC)return;
   let t=goal_&&goal_.k?goal_:null;const [,h]=size(),I=INS,B=pcE.offsetHeight+54,g=wayTo(GT.id)[1],room=h-I.t-B;
   if(H!==2&&innerHeight>=480&&room>110&&g.length&&was.mode!=='me'){const o=(INS={t:I.t,b:B},mid0()),v=fit(pairs(g),Math.max(20,Math.min(50,room*.2)),1.700);INS=I;t=clampV({...v,y:v.y+(mid0()[1]-o[1])/v.k})}else if(!t&&!on)t={...V};
   if(t){V=u;go(t);PB.to=goal_}}
 const offGo=()=>{if(GT&&!GT.off){GT.off=true;keepGo()}};
-// how: x ended by hand, there arrived
-function endGo(how){const g=GT;if(!g)return;settled=Math.max(settled,performance.now()+1200);if(g.off&&PC===g.id)closeP();else closeP(true);GT=null;laid++;gbDraw();measure();
+// how: x ended by hand, there arrived, gone: that stop is done, left out or taken away
+function endGo(how){const g=GT;if(!g)return;settled=Math.max(settled,performance.now()+1200);if(g.off&&PC===g.id)closeP();else closeP(true);GT=null;laid++;gbDraw();if(g.low&&H===0)setH(1);measure();
   if(H===2){if(prior&&prior.mode==='go')prior.mode='';paint()}else if(!g.off)mapBack(g.back,how==='x'&&Date.now()-g.at<20000);else{paint();backUI()}
-  const p=PL[g.id];wcUI();if(how==='x'){undoTo=null;toast('Walk ended');undoGo=g}else toast(p.kind==='wc'?`The restroom is right here: ${p.name.replace(/^B(?=y |ehind )/,'b')}`:`${p.name} is right here`,false)}
+  const p=plOf(g.id);wcUI();if(how==='gone')return;if(how==='x'){undoTo=null;toast('Walk ended');undoGo=g}else toast(stG(g)?`${C(theOf(stG(g)))} ${g.st==='fireworks'?'are':'is'} right here`:p.kind==='wc'?`The restroom is right here: ${p.name.replace(/^B(?=y |ehind )/,'b')}`:`${p.name} is right here`,false)}
 // kept on this phone for an hour, so a page that reloads in the pocket comes back to the walk
-let goKept='';function keepGo(){const s=GT?JSON.stringify({id:GT.id,at:GT.at,far:GT.far,off:GT.off}):'';if(s===goKept)return;goKept=s;try{if(s)localStorage.setItem(KEY+'-go',s);else localStorage.removeItem(KEY+'-go')}catch{}}
-function wakeGo(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY+'-go')||'null')}catch{}if(!o||!scene||!PL[o.id]||PL[o.id].shut||!(Date.now()-o.at<36e5&&Date.now()>=o.at-6e4))return;
-  GT={id:o.id,at:o.at,far:!!o.far,fr:0,off:false,back:planNow()};laid++;gbDraw();measure();if(H===2)paint();else onWalk();backUI();wcUI()}
-function gbDraw(){gbE.hidden=!GT;document.body.classList.toggle('going',!!GT);keepGo();if(!GT)return;const p=PL[GT.id],m=wayTo(GT.id)[0];put('gb',`<button class="gm" data-gm="1" aria-label="Walking to ${kindOf(p)}, ${farT(GT.id)}. Open its card"><i class="ga">${badge(p.kind,true)}</i><span class="gt"><b>${kindOf(p)}</b><small>${whereOf(p)}</small></span><em>${m<20?'Here':dist(m)}</em></button><button class="gx" data-gx="1" aria-label="Open its card">${svgi('up')}</button>`);WAY()}
+let goKept='';function keepGo(){const s=GT?JSON.stringify({id:GT.id,st:GT.st,at:GT.at,far:GT.far,off:GT.off}):'';if(s===goKept)return;goKept=s;try{if(s)localStorage.setItem(KEY+'-go',s);else localStorage.removeItem(KEY+'-go')}catch{}}
+const openS=x=>!!x&&!done(x)&&!skip(x)&&!!XY[placeOf(x)||''];
+function wakeGo(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY+'-go')||'null')}catch{}const sx=o&&o.st?BY[o.st]:null;if(!o||!scene||(o.st?!openS(sx):!PL[o.id]||PL[o.id].shut)||!(Date.now()-o.at<36e5&&Date.now()>=o.at-6e4))return;
+  GT={id:sx?placeOf(sx):o.id,...(sx?{st:o.st}:{}),at:o.at,far:!!o.far,fr:0,off:false,back:planNow()};laid++;gbDraw();measure();if(H===2)paint();else onWalk();backUI();wcUI()}
+function gbDraw(){gbE.hidden=!GT;document.body.classList.toggle('going',!!GT);keepGo();if(!GT)return;const q_=stG(GT);
+  if(q_){const w=wyOf(q_);if(!w)return;put('gb',`<button class="gm" data-gm="1" aria-label="Walking to ${theOf(q_)}, ${w.m<20?'right here':`${w.M} min${w.s?', '+w.s:''}`}. Open its card"><i class="ga">${ico(q_)}</i><span class="gt"><b>${q_.title}${nthTag(q_)}</b><small>${wySub(q_)}</small></span><span class="gwy">${w.m<20?'<b>Here</b>':`<b>${WYA}${w.M} min</b>${w.s?`<small${w.due?' class="due_"':''}>${w.s}</small>`:''}`}</span></button><button class="gx" data-gx="1" aria-label="Open its card">${svgi('up')}</button>`);WAY();return}
+  const p=PL[GT.id],m=wayTo(GT.id)[0];put('gb',`<button class="gm" data-gm="1" aria-label="Walking to ${kindOf(p)}, ${farT(GT.id)}. Open its card"><i class="ga">${badge(p.kind,true)}</i><span class="gt"><b>${kindOf(p)}</b><small>${whereOf(p)}</small></span><em>${m<20?'Here':dist(m)}</em></button><button class="gx" data-gx="1" aria-label="Open its card">${svgi('up')}</button>`);WAY()}
 // there: a good fix within 25 m, once they have been farther away than that. The signs are drawn by eye, so no closer
-function checkGo(){if(!GT)return;gbDraw();if(PC)pcDraw();if(!near()||fix.src!=='gps'||F.size||dlg.open||G)return;const p=PL[GT.id],d=Math.hypot(fix.x-p.x,fix.y-p.y)/PX;if(d>28&&!GT.far){GT.far=true;keepGo()}if(GT.far&&d<=25&&!(fix.acc>35)){endGo('there');return}
+function checkGo(){if(!GT)return;
+  if(GT.st){const x=stG(GT);if(!openS(x)){endGo('gone');return}const to=placeOf(x);if(to!==GT.id){if(PC===GT.id)PC=to;GT.id=to;GT.fr=0;GT.far=false;laid++;if(mode==='go'&&!PC)frame('go');else paint()}} // lunch at another place: the walk goes there
+  gbDraw();if(PC)pcDraw();if(!near()||fix.src!=='gps'||F.size||dlg.open||G)return;const p=plOf(GT.id),d=Math.hypot(fix.x-p.x,fix.y-p.y)/PX;if(d>28&&!GT.far){GT.far=true;keepGo()}if(GT.far&&d<=25&&!(fix.acc>35)){endGo('there');return}
   if(mode==='go'&&!PC){const m=wayTo(GT.id)[0];if(m>30&&(m<GT.fr*.55||m>GT.fr*1.300+30))frame('go')}}
-function wcUI(){const b=$('wcB'),n=safely(()=>GT?[wayTo(GT.id)[0],GT.id]:nearest(),null);b.hidden=!n;if(!n)return;const p=PL[n[1]];put('wcB',`${badge(p.kind,true)}<span>${GT?(n[0]<20?'Right here: ':dist(n[0])+' to ')+(p.kind==='wc'?'the restroom':p.name):'Restroom, '+(n[0]<20?'right here':dist(n[0]))}</span>${svgi('right')}`);b.dataset.p=n[1]}
+function wcUI(){const b=$('wcB'),n=safely(()=>GT?[wayTo(GT.id)[0],GT.id]:nearest(),null);b.hidden=!n;if(!n)return;const p=plOf(n[1]),q_=stG(GT);put('wcB',`${q_?ico(q_):badge(p.kind,true)}<span>${GT?(n[0]<20?'Right here: ':dist(n[0])+' to ')+(q_?theOf(q_):p.kind==='wc'?'the restroom':p.name):'Restroom, '+(n[0]<20?'right here':dist(n[0]))}</span>${svgi('right')}`);b.dataset.p=n[1]}
 const tapOk=()=>performance.now()-pcAt>450&&performance.now()-swiped>350;
-pcE.onclick=e=>{const b=e.target.closest('button');if(!b||!PC||!tapOk())return;const d=b.dataset;if(d.px)closeP();else if(d.pd){shutAt=performance.now();endGo('x')}else if(d.pg)startGo(PC);else if(d.pa){const x=BY[d.pa];closeP(true);if(x&&x.ride&&skip(x))putIn(x.id);else setTimeout(()=>addOne(d.pa),30)}};
+pcE.onclick=e=>{const b=e.target.closest('button');if(!b||!PC||!tapOk())return;const d=b.dataset;if(d.px)closeP();else if(d.pd){shutAt=performance.now();endGo('x')}else if(d.po)sheet(d.po);else if(d.pg)startGo(PC);else if(d.pa){const x=BY[d.pa];closeP(true);if(x&&x.ride&&skip(x))putIn(x.id);else setTimeout(()=>addOne(d.pa),30)}};
 gbE.onclick=e=>{const b=e.target.closest('button');if(!b||!GT||performance.now()-swiped<350)return;shutAt=performance.now();openGo()};
 $('wcB').onclick=()=>{const id=$('wcB').dataset.p;if(id&&performance.now()-swiped>350)openP(id,{near:!GT})};
 // pulled down: the card closes and the bar goes away; up on the bar opens the card
@@ -1952,8 +1981,8 @@ function walked(f,c){
 const facing=()=>face!==null&&performance.now()-turnAt<10000?face:course&&Date.now()-course.t<20000?course.h:null;
 function cone(x,y){const h=facing();return `<defs><radialGradient id="cg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="58"><stop offset=".15" stop-color="#1d7bff" stop-opacity=".75"/><stop offset="1" stop-color="#1d7bff" stop-opacity="0"/></radialGradient></defs><g class="cone" data-at="${x} ${y}" transform="translate(${x} ${y}) rotate(${h||0})" style="${h===null?'display:none':''}"><path d="M0 0L-27 -51A58 58 0 0 1 27 -51Z" fill="url(#cg)"/></g>`}
 // the direction of the walk: a point about 25 m along the path, not straight through the buildings
-function ahead(){
-  const nx=scene&&scene.nx;if((!nx&&!GT)||!near()||fix.src!=='gps')return null;const pl=GT?GT.id:placeOf(nx);if(!pl)return null;const [m,g]=leg(ME,pl);if(m<20||g.length<4)return null;
+function ahead(to){
+  const nx=scene&&scene.nx;if((!to&&!nx&&!GT)||!near()||fix.src!=='gps')return null;const pl=to||(GT?GT.id:placeOf(nx));if(!pl)return null;const [m,g]=leg(ME,pl);if(m<20||g.length<4)return null;
   let x=fix.x,y=fix.y,left=25*PX+Math.min(25*PX,Math.hypot(g[2]-x,g[3]-y));for(let i=2;i<g.length;i+=2){const d=Math.hypot(g[i]-x,g[i+1]-y);if(d>=left){x+=(g[i]-x)*left/d;y+=(g[i+1]-y)*left/d;break}left-=d;x=g[i];y=g[i+1]}
   return Math.hypot(x-fix.x,y-fix.y)<3?null:deg(Math.atan2(x-fix.x,-(y-fix.y)));
 }
@@ -1961,7 +1990,8 @@ const words=d=>{const a=Math.abs(d),s=d<0?'left':'right';return a<=25?'Straight 
 function way(){
   if(FING)return;
   // walking to a place: the arrow is on its bar, not on the ride's card
-  const ga=GT&&gbE.querySelector('.ga');if(ga){const h=facing(),b=h===null?null:ahead();if(b===null){if(ga._w){ga._w=0;ga.innerHTML=badge(PL[GT.id].kind,true)}}else{if(!ga._w){ga._w=1;ga.innerHTML='<svg class="gar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l7.500 18L12 16.500l-7.500 4z"/></svg>'}ga.firstChild.style.transform=`rotate(${Math.round(gap(b,h))}deg)`}}
+  for(const e of document.querySelectorAll('.wa>svg')){const h=facing(),of=e.closest('[data-of]')?.dataset.of,to=of?BY[of]&&placeOf(BY[of]):GT&&GT.id,b=h===null||!to?null:ahead(to);e.style.transform=`rotate(${b===null?45:Math.round(gap(b,h))}deg)`} // no compass: it only stands for a walk
+  const ga=GT&&!GT.st&&gbE.querySelector('.ga');if(ga){const h=facing(),b=h===null?null:ahead();if(b===null){if(ga._w){ga._w=0;ga.innerHTML=badge(PL[GT.id].kind,true)}}else{if(!ga._w){ga._w=1;ga.innerHTML='<svg class="gar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l7.500 18L12 16.500l-7.500 4z"/></svg>'}ga.firstChild.style.transform=`rotate(${Math.round(gap(b,h))}deg)`}}
   // on the card and the slim bar the arrow stands in place of the little walker, beside the minutes
   const h=facing(),b=h===null||GT?null:ahead();
   for(const e of [$('rail').firstChild,$('slim').firstChild]){const p=e&&e.querySelector('.wk');if(!p||!p.firstElementChild)continue;
