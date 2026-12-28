@@ -609,7 +609,7 @@ const DISH='<path d="M12 6.500A8.500 8.500 0 0 0 3.500 15h17A8.500 8.500 0 0 0 1
 const pic=k=>`<svg class="food pic" viewBox="0 0 24 24" aria-hidden="true">${PIC[k]}</svg>`;
 
 
-const DINE=`<svg class="food" viewBox="0 0 24 24" aria-hidden="true">${DISH}</svg>`, ico=x=>x.ride?icon(x):x===SLEEP?MOON:x===DIN?DINE:x.food?FOOD:pic(x.kind);
+const DINE=`<svg class="food" viewBox="0 0 24 24" aria-hidden="true">${DISH}</svg>`, ico=(x,n)=>x.ride?icon(x,n):x===SLEEP?MOON:x===DIN?DINE:x.food?FOOD:pic(x.kind);
 // the drawing inside a stop's sign on the map
 const inner=s=>s.slice(s.indexOf('>')+1,s.lastIndexOf('</svg>')), glyph=x=>inner(ico(x));
 const PX=1.1729, XY={...NET.xy}, ME='@', PACE=45, STOP=2; // PX: map points per metre. ME: a spot on the map that isn't a ride. PACE: metres a minute with a stroller, STOP: minutes lost at each stop
@@ -1010,8 +1010,9 @@ const more=x=>{const l=(x.added?x.ts:x.d&&[x.d.s,...(x.alt||[])])||[],o=l.filter
 // ---- drawing ----
 const put=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};
 const shape=(k,x,y,r,s)=>k==='yes'?`<circle cx="${x}" cy="${y}" r="${r}" style="${s}"/>`:`<rect x="${x-r*.93}" y="${y-r*.93}" width="${r*1.86}" height="${r*1.86}" rx="${r*.62}" style="${s}"/>`;
+const numOf=x=>NUM[x.turn||x.id]||'', pinN=()=>Object.fromEntries(PINS().map(x=>[x.r,numOf(x)])); // pinN: the number each ride has on the map
 // a second turn has the number of its ride and a colour of its own
-const icon=x=>{const k=kidOf(x)[0];return `<svg viewBox="0 0 36 36" aria-hidden="true">${shape(k==='wait'?'no':k,18,18,15.5,`fill:var(--${k})`)}<text x="18" y="24" text-anchor="middle" style="font:700 17px var(--disp);fill:#fff">${NUM[x.r]||''}</text></svg>`};
+const icon=(x,n=numOf(x))=>{const k=kidOf(x)[0];return `<svg viewBox="0 0 36 36" aria-hidden="true">${shape(k==='wait'?'no':k,18,18,15.5,`fill:var(--${k})`)}<text x="18" y="24" text-anchor="middle" style="font:700 17px var(--disp);fill:#fff">${n}</text></svg>`};
 const dots=n=>`<span class="dots" role="img" aria-label="Scary ${n} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'f':''}"></i>`).join('')}</span>`;
 const kidWord=x=>{const [k,w]=kidOf(x);return k==='yes'?`${C(W.kid)} can ride`:k==='wait'?W.turn:`${C(W.kid)} sits out: ${w.replace(/^Sits.*/,'your choice').replace(/^From/,'from').replace(/^Skel/,'skel')}`};
 const legend=()=>`<b>${C(W.kid)}:</b>`+[['yes','Yes'],['no','No']].map(([k,t])=>`<span><svg viewBox="0 0 36 36" aria-hidden="true">${shape(k,18,18,16,`fill:var(--${k})`)}</svg>${t}</span>`).join('')+`<span><svg viewBox="0 0 36 36" aria-hidden="true">${shape('no',18,18,16,'fill:var(--wait)')}</svg>${W.turn}</span><span class="sc">${dots(3)} Scary</span>`;
@@ -1196,8 +1197,8 @@ function draw(){
   mark(); put('key',legend()); put('sync',full?FULL:syncText()); put('wline',waitsNote());
   {const t=INS.t;safely(measure);if(INS.t!==t&&!again_)again_='top'} safely(()=>route(rest,here,nx,T));safely(wcUI);safely(checkGo);if(PC&&!GT)safely(pcDraw);
 }
-// every ride has one number, by when it first comes in the plan. The same ride again keeps it
-function number(){NUM={};let i=0;for(const x of all())if(x.ride&&!skip(x)&&!NUM[x.r])NUM[x.r]=++i}
+// every ride of the day has a number, by its place in the plan, and a ride that comes again gets one of its own. The other parent's turn has the number of its ride
+function number(){NUM={};let i=0;for(const x of all())if(x.ride&&!skip(x)&&(!x.turn||skip(BY[x.turn])))NUM[x.turn||x.id]=++i}
 $('list').addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS')doneOpen=e.target.open},true);
 
 // ---- drag to reorder ----
@@ -1232,7 +1233,7 @@ function preview(id,p){
   const x=BY[id], keep_=[S,NUM,view];S={...S,[id]:{...st(x),p,done:false,skip:false,in:true,hand:true}};setTimes();
   try{counted(now.min,()=>{number();
     const l=left(all()),T=sim(l),n=l.find(z=>z!==SLEEP);const [c,h1,h2]=safely(()=>onTime(T,l),['ok','Your plan','']);
-    for(const r of list.querySelectorAll(':scope>.row.mv')){const z=BY[r.dataset.row];if(!z||done(z))continue;const t=r.querySelector('time'),v=clock(when(z,T));if(t.textContent!==v)t.textContent=v;const t2=r.querySelector('[data-t2]'),w=t2&&clock(when(BY[t2.dataset.t2],T),false);if(w&&t2.textContent!==w)t2.textContent=w;if(z.ride&&r._n!==NUM[z.r]){r._n=NUM[z.r];r.querySelector('.open>svg').outerHTML=icon(z)}}
+    for(const r of list.querySelectorAll(':scope>.row.mv')){const z=BY[r.dataset.row];if(!z||done(z))continue;const t=r.querySelector('time'),v=clock(when(z,T));if(t.textContent!==v)t.textContent=v;const t2=r.querySelector('[data-t2]'),w=t2&&clock(when(BY[t2.dataset.t2],T),false);if(w&&t2.textContent!==w)t2.textContent=w;if(z.ride&&r._n!==numOf(z)){r._n=numOf(z);r.querySelector('.open>svg').outerHTML=icon(z)}}
     const b=$('bar').querySelector('.time');if(b){b.className='time '+c;b.innerHTML=`<b>${h1}</b><span>${h2||''}</span>`}
     view=id;const here=safely(()=>origin().place,'gate');let from=near()?ME:here;const ls=[];for(const z of l){const pl=placeOf(z);if(!pl)continue;const g=leg(from,pl)[1];if(g.length&&from!==pl)ls.push([g,z.id]);from=pl}
     scene={...scene,legs:ls,here,nx:n,rest:l,T};paint()})}
@@ -1569,13 +1570,13 @@ function paint(){
   o.push(`<circle cx="${hx}" cy="${hy}" r="6.500" style="fill:var(--rim);stroke:var(--navy);stroke-width:4"/>`);
   if(fix&&fix.acc)o.push(`<circle cx="${fix.x*k+tx}" cy="${fix.y*k+ty}" r="${Math.max(12,fix.acc*PX*k)}" fill="#1d7bff" fill-opacity=".15" stroke="#1d7bff" stroke-opacity=".35"/>`);
   const waits_=[];for(const q of under_)if(sw_&&q.p.kind==='ride')waits_.push([q.p.id.slice(5),q.x+tx,q.y+ty,q.r,q.p.id]);
-  for(const p of [...pins].sort((a,b)=>a.me-b.me||!!b.x.ride-!!a.x.ride||done(b.x)-done(a.x)||(NUM[b.x.r]||0)-(NUM[a.x.r]||0))){const x=p.x,d=done(x),s=skip(x),c=x.ride?kidOf(x)[0]:'',r=p.r;
+  for(const p of [...pins].sort((a,b)=>a.me-b.me||!!b.x.ride-!!a.x.ride||done(b.x)-done(a.x)||(numOf(b.x)||0)-(numOf(a.x)||0))){const x=p.x,d=done(x),s=skip(x),c=x.ride?kidOf(x)[0]:'',r=p.r;
     if(Math.hypot(p.a-p.x0,p.b-p.y0)>r*1.150)o.push(`<path d="M${p.a} ${p.b}L${p.x0} ${p.y0}" style="stroke:var(--navy);stroke-width:1.500;opacity:.6"/><circle cx="${p.x0}" cy="${p.y0}" r="2.500" style="fill:var(--navy)"/>`);
     if(!x.ride){const f=x.food?'var(--sFood)':x===SLEEP?'var(--sNap)':'var(--sShow)',g=r*1.180/24;o.push(`<circle cx="${p.a}" cy="${p.b+2.500}" r="${r+1}" fill="#101722" fill-opacity=".2"/>${p.me?`<circle cx="${p.a}" cy="${p.b}" r="${r+7}" style="fill:${f};fill-opacity:.28"/>`:''}<circle cx="${p.a}" cy="${p.b}" r="${r}" style="fill:${f};stroke:var(--rim);stroke-width:${p.me?3:2.400}"/><g class="sg" transform="translate(${(p.a-12*g).toFixed(1)} ${(p.b-12*g).toFixed(1)}) scale(${g.toFixed(3)})">${glyph(x)}</g>`);continue}
     o.push(shape(c,p.a,p.b+2.500,r+1,'fill:#101722;fill-opacity:.2'));if(p.me)o.push(shape(c,p.a,p.b,r+7,`fill:var(--${c});fill-opacity:.28`));
     o.push(shape(c,p.a,p.b,r,`fill:${d||s?'light-dark(#71859d,#5d728c)':`var(--${c})`};stroke:var(--rim);stroke-width:${p.me?3:d?2:2.400}`));
     if(d&&sw_)waits_.push([x.r,p.a,p.b,r,x.id]);if(d){o.push(`<path d="M${p.a-r*.42} ${p.b+r*.04}l${r*.3} ${r*.32} ${r*.52} ${-r*.64}" style="fill:none;stroke:#fff;stroke-width:${r*.19};stroke-linecap:round;stroke-linejoin:round"/>`);continue}
-    o.push(`<text x="${p.a}" y="${p.b+r*.360}" style="font-size:${(r*1.060).toFixed(1)}px">${NUM[x.r]||''}</text>`);
+    o.push(`<text x="${p.a}" y="${p.b+r*.360}" style="font-size:${(r*1.060).toFixed(1)}px">${numOf(x)}</text>`);
     {const m=ITEMS.filter(z=>z.r===x.r&&!z.turn&&!skip(z)).length;if(m>1){const a=p.a+r*.86,b=p.b+(p.sg?r*.86:-r*.86),q=r*.56;scene.more.push({a,b,r:q});o.push(`<circle cx="${a}" cy="${b}" r="${q}" style="fill:var(--card);stroke:var(--${c});stroke-width:1.500"/><text x="${a}" y="${b+q*.42}" style="font-size:${(q*1.150).toFixed(1)}px;fill:var(--ink)">×${m}</text>`)}} // more than once in the plan
     if(sw_&&hasW(x.r)){waits_.push([x.r,p.a,p.b,r,x.id]);continue}
     if(!s&&!p.me&&k>1.050){const g=r*.36,y=p.b+r+r*.3;o.push(`<rect x="${p.a-g*2.900}" y="${y-g*.9}" width="${g*5.800}" height="${g*1.800}" rx="${g*.9}" style="fill:var(--card)"/>`);for(let i=0;i<5;i++)o.push(`<circle cx="${p.a+(i-2)*g}" cy="${y}" r="${g*.4}" style="fill:var(--ink);opacity:${i<x.scary?1:.2}"/>`)}}
@@ -1692,9 +1693,9 @@ const D_='xdraft000', newId=()=>{let k;do k='x'+Date.now().toString(36)+Math.ran
 const herePl=()=>near()?ME:safely(()=>origin().place,'gate');
 // what can still be added, group by group: [id, name, small line, big right, small right, sort]
 function backlog(k,f){const m=live?now.min:0,o=[],from=herePl(),fits=t=>!f||norm(t).includes(f);
-  if(k==='ride')for(const x of [...RIDES].sort((a,b)=>(NUM[a.id]||99)-(NUM[b.id]||99))){if(!fits(x.name+' '+x.full))continue;const l=ITEMS.filter(z=>z.r===x.id&&!z.turn&&!skip(z)).sort((a,b)=>pos(a)-pos(b)),shut=isShut(x.id),w=liveOf(x.id),a=l.map(z=>done(z)?`${clock(AT[z.id],false)} done`:clock(when(z,AT),false)).slice(0,3).join(', '),g=live?lineAt(x.id,m).v:guess(x.id,780);
+  const pn=k==='ride'?pinN():{};if(k==='ride')for(const x of [...RIDES].sort((a,b)=>(pn[a.id]||99)-(pn[b.id]||99))){if(!fits(x.name+' '+x.full))continue;const l=ITEMS.filter(z=>z.r===x.id&&!z.turn&&!skip(z)).sort((a,b)=>pos(a)-pos(b)),shut=isShut(x.id),w=liveOf(x.id),a=l.map(z=>done(z)?`${clock(AT[z.id],false)} done`:clock(when(z,AT),false)).slice(0,3).join(', '),g=live?lineAt(x.id,m).v:guess(x.id,780);
     if(live&&m>=x.shut)continue;
-    o.push([x.id,x.name,l.length?`In your plan: ${a}${l.length>3?' …':''}`:'Not in your plan',w&&w.s!=='OPERATING'?'Closed':w&&w.w!==null?`${w.w} min`:w?'Open':`${g} min`,w&&w.s!=='OPERATING'?(m<x.open?`opens ${clock(x.open,false)}`:'right now'):w?(Date.now()-w.at>6e5?`normal line at ${clock(et(w.at).min,false)}`:'normal line now'):live?'normal line, guess':'normal line at 1 PM',ico({ride:true,r:x.id,id:'',sit:0})])}
+    o.push([x.id,x.name,l.length?`In your plan: ${a}${l.length>3?' …':''}`:'Not in your plan',w&&w.s!=='OPERATING'?'Closed':w&&w.w!==null?`${w.w} min`:w?'Open':`${g} min`,w&&w.s!=='OPERATING'?(m<x.open?`opens ${clock(x.open,false)}`:'right now'):w?(Date.now()-w.at>6e5?`normal line at ${clock(et(w.at).min,false)}`:'normal line now'):live?'normal line, guess':'normal line at 1 PM',ico({ride:true,r:x.id,id:'',sit:0},pn[x.id]||'')])}
   else for(const p of PLACES){const q=PL[p[0]];if(q.kind!==k||q.shut||!fits(q.name+' '+q.lab+' '+q.what+' '+q.facts.join(' ')))continue;const w=mins(leg(from,q.id)[0]);
     if(k==='show'){if(q.ts){const l=q.ts.filter(t=>t>m);if(!l.length)continue;o.push([q.id,q.name,q.what,clock(l[0],false),l.length>1?`+${l.length-1} more`:'last one',pic(/meet-/.test(q.id)?'meet':'show'),l[0]])}else{const h=(q.hs||[]).find(z=>z[1]>m+10);if(!h)continue;o.push([q.id,q.name,q.what,h[0]>m?clock(h[0],false):'Open',`until ${clock(q.hs[q.hs.length-1][1],false)}`,pic(/meet-|mickey|goofy/.test(q.id)?'meet':'show'),Math.max(h[0],m)+.5])}}
     else{const h=q.hs?q.hs[0]:k==='eat'||/shop/i.test(q.what)?[540,PARK]:null;if(h&&h[1]<=m+10)continue;const kind={'Table service':1,'Counter service':0,'Festival booth':2,'Snack stand':3,'Snack shop':3}[q.what]??0;o.push([q.id,q.name,q.facts.find(t=>!/^Book ahead/.test(t))||q.what,`${w} min`,h&&live&&h[0]>m?`opens ${clock(h[0],false)}`:'walk',pic(k),kind*1000+w,q.what])}}
@@ -1739,8 +1740,8 @@ const sayBad=t=>{let e=$('sheet').querySelector('.bad2.tm_');if(!e){e=document.c
 // one thing from the list, a sign on the map, or a ride again
 function addOne(ref,back){const rd=Object.hasOwn(BASE,ref),q=rd?null:PL[ref];if(!rd&&!q)return;const OP=[];
   const n=rd?ITEMS.filter(z=>z.r===ref&&!z.turn&&!skip(z)).length:0, rec={r:ref,...(rd?{ln:BASE[ref].ll&&!passUse(ref)?'ll':'sb'}:{})};let du=null, at_='';
-  const shut_=rd&&live&&now.min>=(BASE[ref].shut||CLOSE)-5; if(shut_)return show(BASE[ref].name,'It has closed for the day.',[],{icon:ico({ride:true,r:ref,id:''}),back,fresh:dlg.open,shut:back?'':'OK'});
-  const head=rd?{icon:ico({ride:true,r:ref,id:''}),sub:n?`${nthOf(n+1)} ride`:BASE[ref].full}:{icon:pic(q.kind==='show'&&/meet-|mickey|goofy/.test(q.id)?'meet':q.kind),sub:q.kind==='wc'?'Restroom':q.what};
+  const shut_=rd&&live&&now.min>=(BASE[ref].shut||CLOSE)-5; if(shut_)return show(BASE[ref].name,'It has closed for the day.',[],{icon:ico({ride:true,r:ref,id:''},pinN()[ref]||''),back,fresh:dlg.open,shut:back?'':'OK'});
+  const head=rd?{icon:ico({ride:true,r:ref,id:''},'+'),sub:n?`${nthOf(n+1)} ride`:BASE[ref].full}:{icon:pic(q.kind==='show'&&/meet-|mickey|goofy/.test(q.id)?'meet':q.kind),sub:q.kind==='wc'?'Restroom':q.what};
   const draw_=fresh=>{const y=fresh?0:dlg.scrollTop;let body='';
     if(rd){body+=`<div class="lbox">${liveLine(ref)}${BASE[ref].ll?seg(RSW.includes(ref)?['sb','ll','rs']:['sb','ll'],rec.ln):''}<p class="why">${whyLine(ref,rec.ln,D_)}</p></div>`}
     if(q&&q.ts){const l=q.ts.filter(t=>t>(live?now.min:0));OP.length=0;let got=false;body+=`<h3 class="oh">Which time?</h3><div class="grp opts wh">${l.map(t=>{const o=look1(rec,{s:t});OP.push({s:t});const bad=o&&(o.bad||o.fx),tag=!bad&&!got?(got=true,'Fits'):'';return optB(OP.length-1,clock(t),o&&o.after?`After ${o.after}`:'',bad,tag)}).join('')}</div>`;if(!got&&l.length)body+=`<p class="why">Your plan is full at ${l.length>1?'these times':'this time'}. Add it anyway, then tap Update my plan.</p>`}
