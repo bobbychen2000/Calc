@@ -272,10 +272,11 @@ dialog.adds{height:88vh;height:88dvh}.adds .sheet{height:100%;display:flex;flex-
 /* the live waits: a switch on the map, small signs under the pins, and the same sign on cards and details */
 .r2{position:relative}#waitB{position:absolute;right:0;top:0}#waitB[hidden]{display:none}#waitB svg{width:25px;height:25px}#waitB.on{background:var(--acc);color:var(--onAcc)}
 #wv{position:absolute;right:0;top:53px;min-width:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px;min-height:22px;padding:0 6px;border-radius:11px;background:var(--glass);box-shadow:var(--sh);font-size:11.500px;font-weight:600;white-space:nowrap;pointer-events:none!important}#wv[hidden]{display:none}#wv i{width:6px;height:6px;flex:none;border-radius:50%;background:var(--green)}#wv i.off{background:var(--soft)}
-#map svg .wb rect{stroke:var(--rim);stroke-width:2}.wb.w1 rect,.wt.w1{fill:light-dark(#0d6d64,#157a6e);background:light-dark(#0d6d64,#157a6e)}.wb.w2 rect,.wt.w2{fill:light-dark(#a85b00,#a9640f);background:light-dark(#a85b00,#a9640f)}.wb.w3 rect,.wt.w3{fill:light-dark(#b0283f,#c8405a);background:light-dark(#b0283f,#c8405a)}.wb.wx rect,.wt.wx{fill:light-dark(#5b6878,#56667b);background:light-dark(#5b6878,#56667b)}
-#map svg .wb text{font:700 13px var(--disp);fill:#fff;text-anchor:middle}#map svg .wb.old,.wt.old{opacity:.5}#map svg .wb .x_{stroke:#fff;stroke-width:2.500;stroke-linecap:round}
-.wt{display:inline-flex;align-items:center;gap:3px;height:21px;padding:0 8px 0 6px;border-radius:11px;color:#fff;font:700 13.500px/1 var(--disp);font-style:normal}.wt svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}.wt.none{background:var(--card2);color:var(--soft);padding:0 9px}.gc .ey span.wt{flex:none;flex-direction:row;height:21px;margin:-1px 0 -2px 4px;overflow:visible}
-.sheet .lv{display:flex;align-items:center;gap:9px;font-size:15.500px;padding:0}.sheet .lv b{font-weight:600;color:var(--ink)}.lv .wt{height:25px;border-radius:13px;padding:0 10px 0 8px;font-size:15px}.lv small{font-size:14px;color:var(--soft);margin-left:auto}
+/* the waits are small signs of one very light turquoise, a colour no marker has; only the number has the colour of the wait */
+.wb,.wt{--bd:light-dark(#d3f3f7,#16383d);--bq:light-dark(#4a5c74,#b5cdd6)}.w1{--wc:light-dark(#0f7846,#5fe0a0)}.w2{--wc:light-dark(#925f00,#ffd34d)}.w3{--wc:light-dark(#ba4700,#ffa35c)}.w4{--wc:light-dark(#cc1834,#ff8f96)}.wx{--wc:light-dark(#5a6a80,#a9bccb)}#map svg .wb .bx{fill:var(--bd);stroke:var(--rim);stroke-width:1.500;stroke-linejoin:round}#map svg .wb .sh_{fill:#101722;fill-opacity:.16;stroke:#101722;stroke-opacity:.07;stroke-width:3;stroke-linejoin:round}.wt{background:var(--bd)}
+#map svg .wb text{font:800 14.500px var(--disp);fill:var(--wc);text-anchor:middle;letter-spacing:-.01em}#map svg .wb .n_{font-size:15.500px}#map svg .wb .mn{font:600 8px var(--sans);fill:var(--bq);letter-spacing:.01em}#map svg .wb.old text,#map svg .wb.old .x_,.wt.old>*{opacity:.62}#map svg .wb .x_{fill:none;stroke:var(--wc);stroke-width:2.300;stroke-linecap:round}
+.wt{display:inline-flex;align-items:center;gap:3px;height:21px;padding:0 8px 0 6px;border-radius:8px;color:var(--bq);font:700 13.500px/1 var(--disp);font-style:normal}.wt data{color:var(--wc);font-weight:800}.wt svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}.wt.none{background:var(--card2);color:var(--soft);padding:0 9px}.gc .ey span.wt{flex:none;flex-direction:row;height:21px;margin:-1px 0 -2px 4px;overflow:visible}
+.sheet .lv{display:flex;align-items:center;gap:9px;font-size:15.500px;padding:0}.sheet .lv b{font-weight:600;color:var(--ink)}.lv .wt{height:25px;border-radius:9px;padding:0 10px 0 8px;font-size:15px}.lv small{font-size:14px;color:var(--soft);margin-left:auto}
 
 .wk.way{color:var(--ink)}.wk.way svg{width:23px;height:23px;margin:-3px 1px -3px 0;fill:#1d7bff;stroke:none}
 .sheet .bks{margin:2px 0 4px}
@@ -1497,18 +1498,23 @@ const rawOf=r=>{const x=LIVE_WAITS?WT[r]:null;if(!x||Date.now()-x.at>=432e5)retu
 const roomW=()=>LV()!==3&&size()[1]-INS.t-INS.b>=120, showW=()=>WL&&roomW(); // a common phone in Safari with the card up has about 165
 // the switch itself stands wherever it fits above the buttons at the bottom of the map
 const fitsB=()=>{const y=$('waitB').parentNode.getBoundingClientRect().top+52;return H===2?LV()!==3&&y+26<=PT:y<=innerHeight-(H?DK:SK)-$('dock').offsetHeight};
-const wCls=x=>x.s!=='OPERATING'?'wx':x.w<=20?'w1':x.w<=45?'w2':'w3', wOld=x=>Date.now()-x.at>OLD;
+const wCls=x=>x.s!=='OPERATING'?'wx':x.w<=20?'w1':x.w<=45?'w2':x.w<=70?'w3':'w4', wOld=x=>Date.now()-x.at>OLD;
 // how old, in as few words as it takes
 const ageT=at=>{const n=Math.max(0,Math.round((Date.now()-at)/6e4));return n<2?'now':n<60?`${n} min ago`:clock(et(at).min)};
-const waitTag=(r,big)=>{const x=rawOf(r);if(!x||(!big&&(!live||wOld(x)))||(x.s==='OPERATING'&&x.w===null))return '';return `<span class="wt ${wCls(x)}${wOld(x)?' old':''}${!big&&x.s==='OPERATING'&&Date.now()-x.at>6e5?' ag':''}" role="img" aria-label="${x.s==='OPERATING'?`Normal line, ${x.w} minutes`:'Closed'}, ${ageT(x.at)}">${x.s==='OPERATING'?`${svgi('sb')}${x.w}${big?' min':Date.now()-x.at>6e5?` at ${clock(et(x.at).min,false)}`:''}`:`${svgi('x')}${big?'Closed':''}`}</span>`};
+const waitTag=(r,big)=>{const x=rawOf(r);if(!x||(!big&&(!live||wOld(x)))||(x.s==='OPERATING'&&x.w===null))return '';return `<span class="wt ${wCls(x)}${wOld(x)?' old':''}${!big&&x.s==='OPERATING'&&Date.now()-x.at>6e5?' ag':''}" role="img" aria-label="${x.s==='OPERATING'?`Normal line, ${x.w} minutes`:'Closed'}, ${ageT(x.at)}">${x.s==='OPERATING'?`${svgi('sb')}<data value="${x.w}">${x.w}</data>${big?' min':Date.now()-x.at>6e5?` at ${clock(et(x.at).min,false)}`:''}`:`${svgi('x')}${big?'Closed':''}`}</span>`};
 const hasW=r=>{const x=rawOf(r);return !!x&&!(x.s==='OPERATING'&&x.w===null)};
 let WO=[]; // what lies over the map: the band on top and the round buttons
 const overs=()=>{const m=box.getBoundingClientRect();WO=['bar','waitB','wv','listB','day0','wnB','zoom','loc','spot','nextB'].map($).filter(e=>e&&!e.hidden&&!e.classList.contains('gone')).map(e=>e.getBoundingClientRect()).filter(r=>r.width).map(r=>[r.left-m.left,r.top-m.top,r.right-m.left,r.bottom-m.top])};
-// above the marker; below it only where the band or a button would lie on it
-function waitSign(r,a,y,q,o,id){const x=rawOf(r);if(!hasW(r))return;const c=wCls(x),w=c==='wx'?22:x.w>99?34:28,cut=b=>WO.some(z=>a-w/2<z[2]+2&&a+w/2>z[0]-2&&b-9<z[3]+2&&b+9>z[1]-2);let b=y-q-6;if(cut(b)&&!cut(y+q+6)&&(!WO[0]||y>WO[0][3])&&!scene.pins.some(p=>Math.abs(p.a-a)<w/2+p.r&&p.b>y+4&&p.b-p.sg*2-p.r<y+q+16&&p.b+p.r>y+q-4))b=y+q+6; // not where the next marker stands
-  
-  if(id)scene.tags.push([id,a-w/2-3,b-12,a+w/2+3,b+12]);
-  o.push(`<g class="wb ${c}${wOld(x)?' old':''}"><rect x="${(a-w/2).toFixed(1)}" y="${(b-9).toFixed(1)}" width="${w}" height="18" rx="9"/>${c==='wx'?`<path class="x_" d="M${a-3.500} ${b-3.500}l7 7M${a+3.500} ${b-3.500}l-7 7"/>`:`<text x="${a}" y="${b+4.500}">${x.w}</text>`}</g>`)}
+// a sign floats above its marker and points to it, and stands below only where the band or a button would lie on it. The full one says min; where that would cover another marker or sign, a low one has the number alone
+const lap_=(p,q,m)=>p[0]<q[2]+m&&p[2]>q[0]-m&&p[1]<q[3]+m&&p[3]>q[1]-m, on_=(b,c,m)=>Math.hypot(c.a-Math.max(b[0],Math.min(b[2],c.a)),c.b-Math.max(b[1],Math.min(b[3],c.b)))<c.r+m;
+function waitSigns(W,o){const f=n=>+n.toFixed(1),cut=b=>WO.some(z=>lap_(b,z,2)),L=[],C=[...scene.pins,...scene.spots,...scene.more],mine=(z,c)=>Math.hypot(c.a-z.a,c.b-z.y)<1;
+  for(const [r,a,y,q,id] of W){const x=rawOf(r);if(!hasW(r))continue;const op=x.s==='OPERATING',wide=op&&x.w>99,at=(w,h,g)=>dn=>{const t=dn?y+q+g:y-q-g-h;return [a-w/2,t,a+w/2,t+h]};L.push({id,a,y,x,q,lo:at(wide?35:op?29:25,19,5),hi:at(wide?37:30,27,6)})}
+  for(const z of L)z.b=z.lo(false);
+  for(const z of L){const b=z.lo(true);if(cut(z.b)&&!cut(b)&&(!WO[0]||z.y>WO[0][3])&&!C.some(c=>!mine(z,c)&&on_(b,c,1))&&!L.some(l=>l!==z&&lap_(b,l.b,1))){z.dn=true;z.b=b}} // below: only where nothing else stands
+  for(const z of [...L].reverse()){const b=z.hi(z.dn);if(z.x.s==='OPERATING'&&!cut(b)&&!C.some(c=>!mine(z,c)&&on_(b,c,2))&&!L.some(l=>l!==z&&lap_(b,l.b,2))){z.b=b;z.full=true}}
+  for(const {id,a,y,q,x,b,full,dn} of L){if(id)scene.tags.push([id,b[0]-3,b[1]-3,b[2]+3,b[3]+3]);const c=wCls(x),[x0,y0,x1,y1]=b.map(f),A=f(a),R=full?8:7,tip=f(dn?y+q+1.500:y-q-1.500),m=(y0+y1)/2,
+      d=`M${x0+R} ${y0}${dn?`H${A-4.500}L${A} ${tip}L${A+4.500} ${y0}`:''}H${x1-R}Q${x1} ${y0} ${x1} ${y0+R}V${y1-R}Q${x1} ${y1} ${x1-R} ${y1}${dn?'':`H${A+4.500}L${A} ${tip}L${A-4.500} ${y1}`}H${x0+R}Q${x0} ${y1} ${x0} ${y1-R}V${y0+R}Q${x0} ${y0} ${x0+R} ${y0}Z`;
+    o.push(`<g class="wb ${c}${wOld(x)?' old':''}"><path class="sh_" transform="translate(0 1.5)" d="${d}"/><path class="bx" d="${d}"/>${c==='wx'?`<path class="x_" d="M${A-3.500} ${m-3.500}l7 7M${A+3.500} ${m-3.500}l-7 7"/>`:full?`<text class="n_" x="${A}" y="${f(y0+14.800)}">${x.w}</text><text class="mn" x="${A}" y="${f(y0+23.200)}">min</text>`:`<text x="${A}" y="${f(y0+14.700)}">${x.w}</text>`}</g>`)}}
 function waitsUI(){if(!waitB)return;const on=showW(),e=$('wv');waitB.hidden=!LIVE_WAITS||!fitsB()||(H!==1&&!roomW());e.hidden=!on;overs();waitB.classList.toggle('on',on);waitB.setAttribute('aria-pressed',on);put('waitB',svgi('sb'));if(on)put('wv',Object.keys(WT).some(rawOf)?`<i${Date.now()-wtAt>OLD?' class="off"':''}></i>${ageT(wtAt).replace(/ (ago|AM|PM)$/,'')}`:`<i class="off"></i>${Date.now()-wtAt<OLD&&(now.min<ENTRY[0]||now.min>=555)?'closed':'none'}`)}
 if(waitB){waitB.setAttribute('aria-label','Live waits on the map');waitB.onclick=()=>{WL=!showW();try{localStorage.setItem(KEY+'-wl',WL?'1':'0')}catch{}if(WL&&!roomW())setH(0); // too little map beside the card: it makes room
   if(WL&&Date.now()-wtTried>6e4)pull(true);waitsUI();LAY=null;paint();hint(WL?'Live waits':'Waits off',waitB)}}
@@ -1525,12 +1531,12 @@ const badge=(k,on)=>`<svg class="pbg${on?' on':''}" viewBox="0 0 36 36" aria-hid
 const FROM=[.85,1.150,1.900]; let LAY=null, laid=0;
 function layPlaces(pins,k,tx,ty,rects,line){
   const key=[k.toFixed(3),view,PC,GT&&GT.id,laid,showW()].join();if(LAY&&LAY.key===key)return LAY.out;
-  const r0=Math.min(13,7.5+Math.max(0,k-.85)*3), out=[], T=pins.map(p=>[p.a-tx,p.b-ty-p.sg,p.r+2+(p.sg?6:0)]), B=rects.map(b=>[b[0]-tx,b[1]-ty,b[2]-tx,b[3]-ty]), inPlan=new Set([...PINS().map(x=>'ride-'+x.r),...pins.filter(p=>p.x&&!p.x.ride).map(p=>placeOf(p.x))]);
+  const r0=Math.min(13,7.5+Math.max(0,k-.85)*3), out=[], T=pins.flatMap(p=>p.sg?[[p.a-tx,p.b-ty,p.r+2],[p.a-tx,p.b-ty-p.r-13,14]]:[[p.a-tx,p.b-ty,p.r+2]]), B=rects.map(b=>[b[0]-tx,b[1]-ty,b[2]-tx,b[3]-ty]), inPlan=new Set([...PINS().map(x=>'ride-'+x.r),...pins.filter(p=>p.x&&!p.x.ride).map(p=>placeOf(p.x))]);
   for(const id of new Set([PC,GT&&GT.id]))if(id)T.push([PL[id].x*k,PL[id].y*k,19]);
   const free=(x,y,r)=>T.every(t=>Math.hypot(t[0]-x,t[1]-y)>=t[2]+r+3)&&B.every(b=>x+r<b[0]||x-r>b[2]||y+r<b[1]||y-r>b[3]);
-  if(k>=FROM[0]||showW())for(const a of PLACES){const p=PL[a[0]];if((k<FROM[p.lv]&&!(p.kind==='ride'&&showW()))||p.id===PC||(GT&&GT.id===p.id)||inPlan.has(p.id))continue;const r=p.lv===2?r0*.92:r0,sg=p.kind==='ride'&&showW()&&hasW(p.id.slice(5)),fits=(x,y)=>sg?free(x,y-7,r+6):free(x,y,r),x0=p.x*k,y0=p.y*k;let q=fits(x0,y0)?[x0,y0]:null;
+  if(k>=FROM[0]||showW())for(const a of PLACES){const p=PL[a[0]];if((k<FROM[p.lv]&&!(p.kind==='ride'&&showW()))||p.id===PC||(GT&&GT.id===p.id)||inPlan.has(p.id))continue;const r=p.lv===2?r0*.92:r0,sg=p.kind==='ride'&&showW()&&hasW(p.id.slice(5)),fits=(x,y)=>free(x,y,r)&&(!sg||free(x,y-r-13,13)),x0=p.x*k,y0=p.y*k;let q=fits(x0,y0)?[x0,y0]:null;
     if(!q&&(k>=2.300||(p.kind==='ride'&&showW())))for(let d=r*1.300;!q&&d<r*6;d+=r*.7)for(let i=0;i<12&&!q;i++){const x=x0+Math.cos(i*Math.PI/6)*d,y=y0+Math.sin(i*Math.PI/6)*d;if(fits(x,y))q=[x,y]}
-    if(!q)continue;T.push(sg?[q[0],q[1]-7,r+6]:[q[0],q[1],r]);out.push({p,x:q[0],y:q[1],r,x0,y0,o:p.kind==='ride'&&showW()?1:Math.min(1,.3+(k-FROM[p.lv])/.12)})}
+    if(!q)continue;T.push([q[0],q[1],r]);if(sg)T.push([q[0],q[1]-r-13,13]);out.push({p,x:q[0],y:q[1],r,x0,y0,o:p.kind==='ride'&&showW()?1:Math.min(1,.3+(k-FROM[p.lv])/.12)})}
   // names, only close in, and only where they cover nothing
   if(k>=1.900){if(line)for(let i=2;i<line.length;i+=2){const ax=line[i-2]*k,ay=line[i-1]*k,dx=line[i]*k-ax,dy=line[i+1]*k-ay,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/12));for(let j=0;j<=n;j++)T.push([ax+dx*j/n,ay+dy*j/n,4])}const cut=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];for(const q of out){if(!q.p.lab)continue;const w=q.p.lab.length*6.200+4;for(const [x,y] of [[q.x,q.y+q.r+9],[q.x,q.y-q.r-9],[q.x+q.r+4+w/2,q.y+1],[q.x-q.r-4-w/2,q.y+1]]){const b=[x-w/2,y-7,x+w/2,y+7];if(B.some(z=>cut(b,z))||T.some(t=>t[0]+t[2]>b[0]&&t[0]-t[2]<b[2]&&t[1]+t[2]>b[1]&&t[1]-t[2]<b[3]&&!(t[0]===q.x&&t[1]===q.y)))continue;B.push(b);q.lx=x;q.ly=y+4;break}}}
   LAY={key,out};return out}
@@ -1547,9 +1553,9 @@ function paint(){
   // rides, nudged apart where they would overlap
   const sw_=showW();
   const seenT=new Set(),stops=[...scene.rest].sort((a,b)=>(b.id===view)-(a.id===view)).filter(x=>{const p=x.ride?null:placeOf(x);if(!p||!XY[p]||seenT.has(p))return false;seenT.add(p);return true});
-  const pins=[...PINS(),...stops].map(x=>{const [x0,y0]=at(placeOf(x)),me=x.id===view;return {x,x0,y0,a:x0,b:y0,me,sg:sw_&&x.ride&&hasW(x.r)?8:0,r:me?R+5:done(x)?R-1.500:R}}); // sg: how far the sign on top moves its middle up
-  for(let i=0,n_=sw_?70:30;i<n_;i++){for(let m=0;m<pins.length;m++)for(let j=m+1;j<pins.length;j++){const p=pins[m],q=pins[j];let dx=q.a-p.a,dy=q.b-q.sg-p.b+p.sg,d=Math.hypot(dx,dy);const want=p.r+q.r+3.500+(p.sg?6:0)+(q.sg?6:0);if(d<want){if(d<.01){dx=.3;dy=1;d=1}const s=(want-d)/2/d;p.a-=dx*s;p.b-=dy*s;q.a+=dx*s;q.b+=dy*s}}if(!sw_||i<55)for(const p of pins){p.a+=(p.x0-p.a)*.05;p.b+=(p.y0-p.b)*.05}}
-  scene.pins=pins;scene.tags=[];
+  const pins=[...PINS(),...stops].map(x=>{const [x0,y0]=at(placeOf(x)),me=x.id===view;return {x,x0,y0,a:x0,b:y0,me,sg:sw_&&x.ride&&hasW(x.r)?12:0,r:me?R+5:done(x)?R-1.500:R}}); // sg: how far the sign on top moves its middle up
+  for(let i=0,n_=sw_?70:30;i<n_;i++){for(let m=0;m<pins.length;m++)for(let j=m+1;j<pins.length;j++){const p=pins[m],q=pins[j];const u=p.sg||q.sg?.8:1;let dx=q.a-p.a,dy=(q.b-q.sg-p.b+p.sg)*u,d=Math.hypot(dx,dy);const want=p.r+q.r+3.500+(p.sg?5:0)+(q.sg?5:0);if(d<want){if(d<.01){dx=.3;dy=1;d=1}const s=(want-d)/2/d;p.a-=dx*s;p.b-=dy*s/u;q.a+=dx*s;q.b+=dy*s/u}}if(!sw_||i<55)for(const p of pins){p.a+=(p.x0-p.a)*.05;p.b+=(p.y0-p.b)*.05}}
+  scene.pins=pins;scene.tags=[];scene.more=[];
   // the places, under everything of the plan
   // under everything of the plan: the places. The entrance is one of the light signs too
   const tagR=[],gate_=scene.here==='gate';if(gate_){const [X,Y]=at('gate');tagR.push([X-15,Y-15,X+15,Y+15])}
@@ -1570,11 +1576,11 @@ function paint(){
     o.push(shape(c,p.a,p.b,r,`fill:${d||s?'light-dark(#71859d,#5d728c)':`var(--${c})`};stroke:var(--rim);stroke-width:${p.me?3:d?2:2.400}`));
     if(d&&sw_)waits_.push([x.r,p.a,p.b,r,x.id]);if(d){o.push(`<path d="M${p.a-r*.42} ${p.b+r*.04}l${r*.3} ${r*.32} ${r*.52} ${-r*.64}" style="fill:none;stroke:#fff;stroke-width:${r*.19};stroke-linecap:round;stroke-linejoin:round"/>`);continue}
     o.push(`<text x="${p.a}" y="${p.b+r*.360}" style="font-size:${(r*1.060).toFixed(1)}px">${NUM[x.r]||''}</text>`);
-    {const m=ITEMS.filter(z=>z.r===x.r&&!z.turn&&!skip(z)).length;if(m>1){const a=p.a+r*.86,b=p.b+(p.sg?r*.86:-r*.86),q=r*.56;o.push(`<circle cx="${a}" cy="${b}" r="${q}" style="fill:var(--card);stroke:var(--${c});stroke-width:1.500"/><text x="${a}" y="${b+q*.42}" style="font-size:${(q*1.150).toFixed(1)}px;fill:var(--ink)">×${m}</text>`)}} // more than once in the plan
+    {const m=ITEMS.filter(z=>z.r===x.r&&!z.turn&&!skip(z)).length;if(m>1){const a=p.a+r*.86,b=p.b+(p.sg?r*.86:-r*.86),q=r*.56;scene.more.push({a,b,r:q});o.push(`<circle cx="${a}" cy="${b}" r="${q}" style="fill:var(--card);stroke:var(--${c});stroke-width:1.500"/><text x="${a}" y="${b+q*.42}" style="font-size:${(q*1.150).toFixed(1)}px;fill:var(--ink)">×${m}</text>`)}} // more than once in the plan
     if(sw_&&hasW(x.r)){waits_.push([x.r,p.a,p.b,r,x.id]);continue}
     if(!s&&!p.me&&k>1.050){const g=r*.36,y=p.b+r+r*.3;o.push(`<rect x="${p.a-g*2.900}" y="${y-g*.9}" width="${g*5.800}" height="${g*1.800}" rx="${g*.9}" style="fill:var(--card)"/>`);for(let i=0;i<5;i++)o.push(`<circle cx="${p.a+(i-2)*g}" cy="${y}" r="${g*.4}" style="fill:var(--ink);opacity:${i<x.scary?1:.2}"/>`)}}
   for(const id of new Set([GT&&GT.id,PC]))if(id){const p=PL[id],x=p.x*k+tx,y=p.y*k+ty;scene.spots.push({id,a:x,b:y,r:17});o.push(`<circle class="ph_ ${p.kind}" cx="${x}" cy="${y}" r="24"${GT&&GT.id===id?' style="stroke:var(--acc);stroke-width:2.6"':''}/><circle cx="${x}" cy="${y+2.500}" r="18" fill="#101722" fill-opacity=".2"/><g class="on"><circle class="pb ${p.kind}" cx="${x}" cy="${y}" r="16.500"/>${signG(p.kind,x,y,16)}</g>`)}
-  if(sw_){for(const id of new Set([GT&&GT.id,PC]))if(id&&PL[id].kind==='ride')waits_.push([id.slice(5),PL[id].x*k+tx,PL[id].y*k+ty,17]);for(const [r,a,y,q,id] of waits_)waitSign(r,a,y,q,o,id)}
+  if(sw_){for(const id of new Set([GT&&GT.id,PC]))if(id&&PL[id].kind==='ride')waits_.push([id.slice(5),PL[id].x*k+tx,PL[id].y*k+ty,17]);if(gate_)scene.more.push({a:hx,b:hy,r:15});if(fix&&(fix.src==='gps'||near()))scene.more.push({a:fix.x*k+tx,b:fix.y*k+ty,r:12});waitSigns(waits_,o)}
   if(fix&&(fix.src==='gps'||near())){const x=fix.x*k+tx,y=fix.y*k+ty;const fresh=near();o.push(`${fresh?CONE(x,y):''}<g class="me"><circle cx="${x}" cy="${y+1.500}" r="12" fill="#101722" fill-opacity=".25"/><circle cx="${x}" cy="${y}" r="11" fill="#fff"/><circle cx="${x}" cy="${y}" r="7.500" fill="${fresh?'#1d7bff':'#8d99a8'}"/></g>`)}
   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=o.join('');
 }
@@ -1602,11 +1608,12 @@ const up=e=>{if(!F.has(e.pointerId))return;const p=F.get(e.pointerId);F.delete(e
 box.addEventListener('click',e=>{if(e.target.closest('button')||moved>=6||eat_)return;const p=xyOf(e);
   if(PICKING){const [w,h]=mid0().map(z=>z*2);once_(()=>PICKING&&picked([V.x+(p.x-w/2)/V.k,V.y+(p.y-h/2)/V.k],p));return}
   if(aim){const [w,h]=mid0().map(z=>z*2),f={x:V.x+(p.x-w/2)/V.k,y:V.y+(p.y-h/2)/V.k,src:'tap'};once_(()=>{if(!aim)return;aim=false;setFix({...f,t:Date.now()});locUI()});return}
-  const n=(scene.pins||[]).map(q=>[Math.hypot(q.a-p.x,q.b-p.y),q.x,q.r]).sort((a,b)=>a[0]-b[0])[0],tg=(scene.tags||[]).find(q=>p.x>q[1]&&p.x<q[3]&&p.y>q[2]&&p.y<q[4]);  // a place: the finger is on or beside its sign, and no pin of the plan is as near. The pin wins when both are.
-  if(tg&&/^ride-/.test(tg[0])&&!(n&&n[0]<16)){const id=tg[0];once_(()=>PC===id?0:openP(id));return}
+  const n=(scene.pins||[]).map(q=>[Math.hypot(q.a-p.x,q.b-p.y),q.x,q.r]).sort((a,b)=>a[0]-b[0])[0],tgs=(scene.tags||[]).filter(q=>p.x>q[1]&&p.x<q[3]&&p.y>q[2]&&p.y<q[4]),tgo=tgs.findLast(q=>p.x>=q[1]+3&&p.x<=q[3]-3&&p.y>=q[2]+3&&p.y<=q[4]-3),tg=tgo||tgs[0],byPin=!tgo&&n&&n[0]<16; // right on a sign it is that ride, whatever stands beside it
+  // a place: the finger is on or beside its sign, and no pin of the plan is as near. The pin wins when both are.
+  if(tg&&/^ride-/.test(tg[0])&&!byPin){const id=tg[0];once_(()=>PC===id?0:openP(id));return}
   const s=(scene.spots||[]).map(q=>[Math.hypot(q.a-p.x,q.b-p.y),q]).sort((a,b)=>a[0]-b[0])[0];
   if(s&&s[0]<26&&!(tg&&s[0]>s[1].r)&&(!n||n[0]>=28||(s[0]<=s[1].r+2&&n[0]>n[2]+4))){const id=s[1].id;once_(()=>PC===id?0:openP(id));return}
-  if((!n||n[0]>=28)&&!tg){if(PC)once_(()=>closeP());return}const id=tg&&!(n&&n[0]<16)?tg[0]:n[1].id,had=CE.has(id);once_(()=>{if(!BY[id]||(had&&!CE.has(id)))return;if(H===2||CE.has(id))pick(id);else{closeP(true);sheet(id)}})});
+  if((!n||n[0]>=28)&&!tg){if(PC)once_(()=>closeP());return}const id=tg&&!byPin?tg[0]:n[1].id,had=CE.has(id);once_(()=>{if(!BY[id]||(had&&!CE.has(id)))return;if(H===2||CE.has(id))pick(id);else{closeP(true);sheet(id)}})});
 for(const t of ['pointerup','pointercancel'])document.addEventListener(t,up,true);
 box.addEventListener('wheel',e=>{e.preventDefault();const p=xyOf(e),[cx,cy]=mid0(),k=Math.min(3.2,Math.max(minK(),V.k*Math.exp(-e.deltaY/(e.ctrlKey?120:500))));V=clampV({x:V.x+(p.x-cx)*(1/V.k-1/k),y:V.y+(p.y-cy)*(1/V.k-1/k),k});goal_=null;mode='free';zoomUI();locUI();paint()},{passive:false});
 // PC: the place whose card is up; PB: what the page showed before it. GT: the place they are walking to, and what to come back to. Neither is saved, and the plan never changes.
