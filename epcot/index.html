@@ -238,7 +238,7 @@ dialog.adds{height:88vh;height:88dvh}.adds .sheet{height:100%;display:flex;flex-
 .pg.show{fill:light-dark(#2e4a6e,#a3b9dc)}.on .pb.show,.ph_.show{fill:light-dark(#2e4a6e,#4f73a6)}.one .grp .ln>span{flex:1}
 .open b,.open small,.sheet h2,.sheet p,.sheet .ln span,.gc h2,.gc .say,#toastT,.adv li,.warn{overflow-wrap:anywhere}.gc .ttl h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 @media(max-width:379px){.act [data-rem],.act [data-skip]{font-size:15px;padding:0 2px}}
-.napP{flex:none;display:flex;align-items:center;gap:10px;margin:2px 14px 8px;padding:6px 6px 6px 14px;border-radius:26px;background:var(--navyS)}.napP[hidden]{display:none}.napP .open{flex:1;grid-template-columns:30px 1fr;padding:2px 0}.napP .open svg{width:26px;height:26px;margin:0}.napP .wk{flex:none;min-height:46px;padding:0 20px;border-radius:23px;background:var(--acc);color:var(--onAcc);font:700 17px/1 var(--disp)}
+.napP{flex:none;display:flex;align-items:center;gap:10px;margin:2px 14px 8px;padding:6px 6px 6px 14px;border-radius:26px;background:var(--navyS)}.napP[hidden]{display:none}@media(max-width:380px){.listup:not(.scrn) .napP small{display:none}}.napP .open{flex:1;grid-template-columns:30px 1fr;padding:2px 0}.napP .open svg{width:26px;height:26px;margin:0}.napP .wk{flex:none;min-height:46px;padding:0 20px;border-radius:23px;background:var(--acc);color:var(--onAcc);font:700 17px/1 var(--disp)}
 @media(max-width:350px){.gc .ey{font-size:13.2px;gap:6px}.slim small{font-size:12.6px}}
 #bar>.upd.ask{background:var(--acc);color:var(--onAcc)}.time.ask b::before{background:var(--soft)}.ckL .ck{min-height:56px}.ckL .ck .tick{min-height:0;flex:none;margin-right:2px}.ckL .ck:not(.on)>span{color:var(--soft)}.ckL .ck.on .tick>i{background:var(--acc);border-color:var(--acc)}.ckL .ck.on .tick svg{visibility:visible}.ckL .ck .tick>i>svg{width:23px!important;height:23px!important;stroke:var(--onAcc)!important;stroke-width:4!important}.ckS .main{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2;box-shadow:0 0 0 12px var(--card)}
 .advS .main{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:2}.advS .sheet .shut.txt,.advS .shut.txt{position:sticky!important;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2;box-shadow:0 0 0 12px var(--card)}.advS .main{box-shadow:0 -14px 14px -4px var(--card),0 14px 0 2px var(--card)}
@@ -268,8 +268,8 @@ dialog.adds{height:88vh;height:88dvh}.adds .sheet{height:100%;display:flex;flex-
 .fl.one_{width:48px;padding:0!important;justify-content:center}#day0 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round}
 
 /* the live waits: a switch on the map, small signs under the pins, and the same sign on cards and details */
-.r2{position:relative}#waitB{position:absolute;right:0;top:56px}#waitB[hidden]{display:none}#waitB svg{width:25px;height:25px}#waitB.on{background:var(--acc);color:var(--onAcc)}
-#wv{position:absolute;right:0;top:109px;min-width:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px;min-height:22px;padding:0 6px;border-radius:11px;background:var(--glass);box-shadow:var(--sh);font-size:11.500px;font-weight:600;white-space:nowrap;pointer-events:none!important}#wv[hidden]{display:none}#wv i{width:6px;height:6px;flex:none;border-radius:50%;background:var(--green)}#wv i.off{background:var(--soft)}
+.r2{position:relative}#waitB{position:absolute;right:0;top:0}#waitB[hidden]{display:none}#waitB svg{width:25px;height:25px}#waitB.on{background:var(--acc);color:var(--onAcc)}
+#wv{position:absolute;right:0;top:53px;min-width:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px;min-height:22px;padding:0 6px;border-radius:11px;background:var(--glass);box-shadow:var(--sh);font-size:11.500px;font-weight:600;white-space:nowrap;pointer-events:none!important}#wv[hidden]{display:none}#wv i{width:6px;height:6px;flex:none;border-radius:50%;background:var(--green)}#wv i.off{background:var(--soft)}
 #map svg .wb rect{stroke:var(--rim);stroke-width:2}.wb.w1 rect,.wt.w1{fill:light-dark(#0d6d64,#157a6e);background:light-dark(#0d6d64,#157a6e)}.wb.w2 rect,.wt.w2{fill:light-dark(#a85b00,#a9640f);background:light-dark(#a85b00,#a9640f)}.wb.w3 rect,.wt.w3{fill:light-dark(#b0283f,#c8405a);background:light-dark(#b0283f,#c8405a)}.wb.wx rect,.wt.wx{fill:light-dark(#5b6878,#56667b);background:light-dark(#5b6878,#56667b)}
 #map svg .wb text{font:700 13px var(--disp);fill:#fff;text-anchor:middle}#map svg .wb.old,.wt.old{opacity:.5}#map svg .wb .x_{stroke:#fff;stroke-width:2.500;stroke-linecap:round}
 .wt{display:inline-flex;align-items:center;gap:3px;height:21px;padding:0 8px 0 6px;border-radius:11px;color:#fff;font:700 13.500px/1 var(--disp);font-style:normal}.wt svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}.wt.none{background:var(--card2);color:var(--soft);padding:0 9px}.gc .ey span.wt{flex:none;flex-direction:row;height:21px;margin:-1px 0 -2px 4px;overflow:visible}
@@ -279,6 +279,50 @@ dialog.adds{height:88vh;height:88dvh}.adds .sheet{height:100%;display:flex;flex-
 .sheet .bks{margin:2px 0 4px}
 .gc.late .ey .ag,.gc.risk .ey .ag{display:none}
 @media(max-height:360px){.gc .tl{display:flex;gap:0 2.5vw}.gc .tl p{min-width:0;gap:0 6px}.gc .tl.two p+p u::before{display:none}}
+
+/* the plan as a card of its own, over the map and the card of the stop */
+.deck{bottom:-360px}.rail>.gc{padding-bottom:calc(12px + max(0px,var(--sb) - 8px) + 360px)}.slim{bottom:360px}
+.deck .rail,.deck>.grab{transform:translateY(calc(var(--slide,0px) + var(--lift,0px)))}
+.listup .deck{opacity:1}
+.plan{left:6px;right:6px;bottom:6px;max-width:628px;border-radius:28px;overflow:hidden;opacity:1;transform:translate3d(0,var(--ty,calc(100% + 26px)),0);box-shadow:0 8px 44px rgba(10,12,14,.42),0 0 0 1px light-dark(rgba(10,12,14,.05),rgba(200,215,240,.14));transition:transform .38s var(--ease)}
+.plan:not(.up){visibility:hidden;transition:transform .38s var(--ease),visibility 0s .38s}.hold .plan{visibility:visible}
+.plan .scroll{padding:0 14px 16px}.ph{padding-left:18px}
+.pb_{flex:none;position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:8px 12px calc(10px + max(0px,var(--sb) - 6px));background:var(--card)}
+.pb_::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:18px;background:linear-gradient(to top,var(--card),transparent);pointer-events:none}
+.pb_ #addB{flex:1;justify-content:center;min-height:50px;border-radius:25px}
+.cn{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--card);color:var(--ink);box-shadow:0 2px 12px rgba(10,12,14,.22),0 0 0 1px light-dark(rgba(10,12,14,.05),rgba(200,215,240,.16))}
+.cn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.800;stroke-linecap:round;stroke-linejoin:round}
+.listup:is(.scrn,.nst) #toast{bottom:calc(88px + max(0px,var(--sb) - 6px))}.listup:is(.scrn,.nst):has(#toast:not([hidden])) .scroll{margin-bottom:calc(var(--ts,56px) + 14px)}
+.r2:has(#waitB:not([hidden])) #parkB{margin-right:56px}
+#nextB.gone{position:absolute}#listB{margin-left:0}
+@media(max-width:359px){.tools:has(#nextB:not(.gone)) #nap span{display:none}}
+/* the details of a stop: the same card, taller */
+dialog.dt{max-height:calc(100dvh - var(--st) - 82px);box-shadow:0 -10px 40px rgba(10,12,14,.28)}dialog.dt::backdrop{background:rgba(10,12,14,.1)}
+.dt .sheet{padding-bottom:0}.tb{position:sticky;bottom:0;z-index:4;display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0 -18px;padding:22px 14px calc(12px + var(--sb));background:linear-gradient(to top,var(--card) 72%,transparent);pointer-events:none}.tb button{pointer-events:auto}
+
+dialog #toast{bottom:calc(80px + var(--sb))!important}
+@media(max-height:520px){dialog.dt{max-height:92dvh}.plan .ph .r{padding-right:150px}.pb_{position:absolute;right:0;top:4px;padding:6px 10px 0 0;gap:6px;background:none}.pb_::before{display:none}.pb_ #addB{min-height:44px;padding:0 14px 0 10px}.pb_ .cn{width:44px;height:44px}.tb{padding-top:10px}}
+@media(max-height:620px){.pb_{padding-top:5px;padding-bottom:calc(7px + max(0px,var(--sb) - 6px))}.pb_ #addB{min-height:44px}.pb_ .cn{width:44px;height:44px}}
+@media(max-width:350px){.plan{left:4px;right:4px}.plan .scroll{padding-left:11px;padding-right:11px}.plan .row{grid-template-columns:42px 1fr 34px}.plan .open{grid-template-columns:28px 1fr auto;gap:0 7px}.plan .open>svg{width:28px;height:28px}.plan .addr .open{grid-template-columns:44px 1fr;gap:12px}.plan .open b{font-size:16px}.plan .open time{font-size:16px}}
+/* on its side with the card up there is no room for the round buttons: the ring on top opens the plan */
+.low .tools{visibility:hidden}.low .tools *{visibility:hidden!important}
+html,body{overscroll-behavior:none} /* a swipe down on a card never reloads the page */
+@media(max-height:520px){.listup:is(.scrn,.nst) #toast{bottom:14px}.listup:is(.scrn,.nst):has(#toast:not([hidden])) .scroll{margin-bottom:calc(var(--ts,56px) + 10px)}}
+/* the white strip under the round arrow and the Undo bar over a card take the taps that fall on them: nothing behind them is pressed */
+.tb::before{content:"";position:absolute;inset:22px 0 0;z-index:-1;pointer-events:auto}
+dialog #toast,.listup:is(.scrn,.nst) #toast{pointer-events:auto}
+@media(max-height:520px){.tb::before{inset:10px 0 0}}
+/* while the plan slides between its heights the bar stays at its foot, on the screen */
+.pb_{transform:translateY(var(--pb,0px));transition:transform .38s var(--ease)}.hold .pb_{transition:none}
+/* back to the plan: at the top right of the details, in a head that stays while they scroll. The head is solid, so nothing under it can be pressed */
+.dt .sheet:has(.st_)>.grab{position:sticky;top:9px;z-index:6}
+.sheet .st_{position:sticky;top:0;z-index:5;margin:-25px -18px 0;padding:25px 14px 6px 18px;background:var(--card)}
+.sheet .st_.bkd{padding-left:64px}
+.sheet .st_::after{content:"";position:absolute;left:0;right:0;top:100%;height:7px;background:linear-gradient(var(--card),transparent);pointer-events:none}
+.sheet .st_{gap:9px}.sheet .st_ h2{flex:1;min-width:0;font-size:23px;overflow-wrap:anywhere}
+.sheet .plB{flex:none;display:flex;align-items:center;gap:2px;min-height:46px;padding:0 15px 0 8px;border-radius:23px;background:light-dark(#dff4f1,#173b38);color:var(--yes-t);font:700 18px/1 var(--disp)}
+.sheet .plB svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.800;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:359px){.sheet .plB{padding:0 13px 0 7px;font-size:17px}.sheet .st_ h2{font-size:21px}}
 /* the dinner menu */
 #mag{position:fixed;inset:0;width:100%;max-width:560px;height:100%;max-height:none;margin:0 auto;padding:0;border:0;background:var(--card);color:var(--ink);overflow:hidden;transition:transform .16s}
 #mag:not([open]){display:none}#mag::backdrop{background:rgba(12,18,34,.55)}#mag .ms{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;outline:0;padding-bottom:calc(26px + env(safe-area-inset-bottom))}
@@ -309,19 +353,19 @@ dialog.adds{height:88vh;height:88dvh}.adds .sheet{height:100%;display:flex;flex-
 </div>
 <div class="top" id="top">
   <div id="bar"></div>
-  <div class="r2"><button class="fl" id="day0" data-list="entry" hidden></button><button class="fl rd" id="listB" data-list="1" aria-label="Full plan"></button><button class="fl rd" id="waitB" hidden></button><span id="wv" role="status" hidden></span><button class="fl rd" id="parkB" aria-label="Whole park" hidden></button></div>
+  <div class="r2"><button class="fl" id="day0" data-list="entry" hidden></button><button class="fl rd" id="waitB" hidden></button><span id="wv" role="status" hidden></span><button class="fl rd" id="parkB" aria-label="Whole park" hidden></button></div>
   <div id="warn"></div>
 </div>
 <p class="credit">© OpenStreetMap contributors<br>Overture Maps</p>
 <div class="dock" id="dock">
   <p class="gps" id="gps" role="status" hidden></p>
   <div id="swap"></div>
-  <div class="tools"><div id="nap"></div><button class="fl rd gone" id="nextB" aria-label="Back to next ride"></button><button class="fl rd" id="zoom"></button><button class="fl rd" id="loc"></button><button class="fl rd" id="spot"></button><span id="hint" role="status" hidden></span></div>
+  <div class="tools"><div id="nap"></div><button class="fl rd gone" id="nextB" aria-label="Back to next ride"></button><button class="fl rd" id="zoom"></button><button class="fl rd" id="loc"></button><button class="fl rd" id="spot"></button><button class="fl rd" id="listB" data-list="1" aria-label="Full plan"></button><span id="hint" role="status" hidden></span></div>
   <div class="gb" id="gb" role="status" hidden></div>
 </div>
 <main class="deck" id="next" aria-label="Next stops"><i class="grab"></i><div class="rail" id="rail" aria-live="polite"></div><div class="slim" id="slim" aria-live="polite"></div></main>
 <section class="plan" id="plan" aria-label="Full list" inert>
-  <div class="ph" id="ph"><i class="grab"></i><div class="r"><div><h1 class="ey" id="day">EPCOT</h1><h2 id="count"></h2><button id="wcB" hidden></button></div><button id="addB" data-add="1" aria-label="Add something to the plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button><button class="ic" id="setB" aria-label="Settings"><i><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.300"/><circle cx="8" cy="17" r="2.300"/></svg></i></button><button class="x" id="shut" aria-label="Back to the map"><i><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></i></button></div></div>
+  <div class="ph" id="ph"><i class="grab"></i><div class="r"><div><h1 class="ey" id="day">EPCOT</h1><h2 id="count"></h2><button id="wcB" hidden></button></div><button class="ic" id="setB" aria-label="Settings"><i><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.300"/><circle cx="8" cy="17" r="2.300"/></svg></i></button></div></div>
   <div class="entry pin" id="entry">
     <div id="boxE"><label for="knob"><span id="entryL">Enter</span> <b id="entryT"></b></label><input type="range" id="knob" step="15" min="510" max="600" value="510"></div>
   </div>
@@ -338,6 +382,7 @@ dialog.adds{height:88vh;height:88dvh}.adds .sheet{height:100%;display:flex;flex-
       <button id="reset">Start over with the plan</button>
     </div>
   </div>
+<div class="pb_"><button id="addB" data-add="1" aria-label="Add something to the plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button><button class="cn" id="shut" aria-label="Close the plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div>
 </section>
 <section class="pc" id="pc" aria-label="Place on the map" inert></section>
 <div id="pickB" role="status" hidden></div>
@@ -789,9 +834,9 @@ function change(patch,msg){ // {id:{...}}
   const o={};for(const id in patch)if('done' in patch[id]&&S[id+'-b']?.p!==undefined&&patch[id+'-b']?.p===undefined)o[id+'-b']={p:null};if(Object.keys(o).length)put(o);
   keep();draw();flush();if(msg)toast(msg);else $('toast').hidden=true}
 const stamp=id=>Math.max(Date.now(),(S[id]?.t||0)+1); // always newer than what it replaces, even if two phones' clocks differ
-let toastTimer;
-function toast(m,undo=true){undoGo=null;$('toastT').innerHTML=m;$('undo').hidden=!undo;$('toast').hidden=false;document.documentElement.style.setProperty('--ts',$('toast').offsetHeight+'px');clearTimeout(toastTimer);let n=0;const bye=()=>{if((FING||drag)&&n++<16){toastTimer=setTimeout(bye,500);return}$('toast').hidden=true};toastTimer=setTimeout(bye,8000)}
-$('undo').onclick=()=>{if(undoGo){const g=undoGo;undoGo=null;$('toast').hidden=true;startGo(g.id,g);return}const u=undoTo;if(!u)return;doneAt=-1e9;if(lost_&&u[lost_]){const b=lost_;lost_=null;setTimeout(()=>{if(CE.has(b)&&H!==2)goCard(b);else if(CE.has(b)){view=b;place(b,false);mark();paint()}})}putBack(u);undoTo=null;$('toast').hidden=true;keep();draw();flush()};
+let toastTimer, gone_=[-1e4,0,0]; // when and where the Undo bar went away by itself: a finger on its way to it presses nothing else
+function toast(m,undo=true){undoGo=null;$('toastT').innerHTML=m;$('undo').hidden=!undo;$('toast').hidden=false;document.documentElement.style.setProperty('--ts',$('toast').offsetHeight+'px');clearTimeout(toastTimer);let n=0;const bye=()=>{if((FING||drag)&&n++<16){toastTimer=setTimeout(bye,500);return}const q=$('toast');if(!q.hidden&&q.parentNode===dlg){const g=q.getBoundingClientRect();gone_=[performance.now(),g.top-8,g.bottom+8]}q.hidden=true};toastTimer=setTimeout(bye,8000)}
+$('undo').onclick=()=>{if(undoGo){const g=undoGo;undoGo=null;$('toast').hidden=true;startGo(g.id,g);return}const u=undoTo;if(!u)return;doneAt=-1e9;if(lost_&&u[lost_]){const b=lost_;lost_=null;setTimeout(()=>{if(CE.has(b)&&H!==2)goCard(b);else if(CE.has(b)){view=b;place(b,false);mark();paint()}})}putBack(u);undoTo=null;$('toast').hidden=true;keep();draw();flush();if(dlg.open&&redo)safely(redo)};
 
 const T0=()=>Date.now();
 const safely=(f,d)=>{try{return f()}catch(e){console.warn('left out a step',e);return typeof d==='function'?d():d}}, planned=q=>{const T={in:{},d:{},miss:[],shut:[],walk:0,line:0,end:0};for(const x of q){T.in[x.id]=T[x.id]=x.fix?x.s:Math.max(live?now.min:0,pos(x));T.d[x.id]=x.dur||30}return T};
@@ -888,7 +933,7 @@ function advise_(){
   const solve=(runs=12,N=4000)=>{seen=new Map();const l=left(all());let b=quick(l,[]);
     {let c=slide(l,[]);for(let n=0;n<16;n++){let m=null;for(const [q,u] of drops(c.q)){const w=C(q)+price(c.out)+price(u);if(!m||w<m.w)m={w,q,u}}if(!m||m.w>c.v-1)break;c=slide(m.q,[...c.out,...m.u])}if(c.v<b.v-.01)b=c}
     {let q=l,out=[],v=C(l);for(let n=0;n<20;n++){let m=null;for(const [c,u] of drops(q)){const w=C(c)+price(out)+price(u);if(!m||w<m.w)m={w,c,u}}if(!m||m.w>v-.5)break;v=m.w;q=m.c;out=[...out,...m.u]}if(out.length){const c=quick(q,out);if(c.v<b.v-.01)b=c}}
-    const t0=performance.now();for(let k=0,dry=0;k<runs&&dry<3&&performance.now()-t0<700;k++){const v0=b.v;let sd=k*7919+7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;let {v,q,out}=b,u=units(q);
+    const t0=performance.now();for(let k=0,dry=0;k<runs&&dry<3&&performance.now()-t0<1000;k++){const v0=b.v;let sd=k*7919+7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;let {v,q,out}=b,u=units(q);
       for(let n=0;n<N;n++){const T=100*(1-n/N)**2+.3,z=rnd(),i=Math.floor(rnd()*u.length),x=u[i];let c,o2=out;
         if(!u.length&&!out.length)break;
         if(u.length&&z<.35){if(stays(x))continue;const r=u.filter(y=>y!==x),j=Math.floor(rnd()*(r.length+1));c=flat([...r.slice(0,j),x,...r.slice(j)])}
@@ -1059,10 +1104,12 @@ function backUI(){const nx=scene&&scene.nx,b=$('nextB'),w=walkAway(),on=w||(!!nx
 const walkAway=()=>!!GT&&H!==2&&!/^(go|me)$/.test(mode);
 function goCard(id){view=id;if(!place(id,true))return false;look(id);return true}
 // a tap on a pin: the map centres on that ride and its card, or its row in the full plan, comes up
-function pick(id){closeP(true);offGo();if(H===2){if(prior)prior.asked=false;spot_=id;if(place(id,false))view=id;showRow(id);const p_=XY[placeOf(BY[id])||''],[cx_]=mid0();if(p_&&(Math.abs((p_[0]-V.x)*V.k)>cx_-26||Math.abs((p_[1]-V.y)*V.k)>(size()[1]-INS.t-INS.b)/2-26)){mode='free';zoomUI();locUI();go(clampV({x:p_[0],y:p_[1],k:V.k}))}paint();backUI();return}asked=false;spot_=id;if(place(id,true))view=id;backUI();frame('spot')}
+// the map over the plan goes to that stop, near enough to read; the round button shows the whole park again
+function rowMap(id){const p=XY[placeOf(BY[id])||''],v=goal_&&goal_.k?goal_:V;if(p){mode='free';zoomUI();locUI();go(clampV({x:p[0],y:p[1],k:Math.min(1.4,Math.max(.95,v.k))}))}else paint()}
+function pick(id){closeP(true);offGo();if(H===2){if(prior)prior.asked=false;spot_=id;if(place(id,false))view=id;showRow(id);rowMap(id);backUI();return}asked=false;spot_=id;if(place(id,true))view=id;backUI();frame('spot')}
 function mark(){const id=H===2&&spot_&&!CE.has(spot_)?spot_:view;for(const r of $('list').querySelectorAll('.row[data-row]')){r.classList.toggle('sel',r.dataset.row===id);r.classList.toggle('tap',H===2&&r.dataset.row===id&&spot_===id)}}
 // opening the plan: from the top of the list if that shows the ride he was on, else with that ride in view
-function reveal(){mark();SC.scrollTop=0;const r=$('list').querySelector('.row.sel');if(!r)return;const a=r.getBoundingClientRect(),b=SC.getBoundingClientRect(),see=innerHeight-PT-(b.top-plan.getBoundingClientRect().top);if(a.bottom-b.top>see-34)SC.scrollTop=Math.max(0,a.top-b.top-Math.max(8,(see-a.height)/2-12))}
+function reveal(){mark();SC.scrollTop=0;const r=$('list').querySelector('.row.sel');if(!r)return;const a=r.getBoundingClientRect(),b=SC.getBoundingClientRect(),see=b.height-(tall&&LV()!==3?PT-PF:0);if(a.bottom-b.top>see-34)SC.scrollTop=Math.max(0,a.top-b.top-Math.max(8,(see-a.height)/2-12))}
 function showRow(id){autoTo=performance.now()+1000;const r=$('list').querySelector(`[data-row="${id}"]`);if(!r)return;const dt=r.closest('details');if(dt&&!dt.open){dt.open=true;doneOpen=true}mark();const a=r.getBoundingClientRect(),b=SC.getBoundingClientRect();SC.scrollTo({top:Math.max(0,SC.scrollTop+a.top-b.top-Math.max(8,(b.height-a.height)/2-40)),behavior:'smooth'})}
 // the whole park only zooms the map out: the ride he is on stays, and so does its card or row
 function wholePark(){if(H!==2)asked=true;frame('park')}
@@ -1159,7 +1206,7 @@ function lift(el,id,y_,ts,pid,tid){
   const sy=SC.scrollTop, B=[...list.querySelectorAll(':scope>.row.mv,:scope>h3.sec')].map(n=>{const r=n.getBoundingClientRect();return {n,id:n.dataset.row,top:r.top+sy,h:r.height,d:0}}), i=B.findIndex(b=>b.n===el);
   const x_=BY[id];if(!x_||!movable(x_))return;drag={id,el,B,i,y0:y_+sy,cy:y_,y1:y_,s0:sy,t1:ts,tr:[[ts,y_]],pid,tid,t:el.querySelector('time'),was:el.querySelector('time').textContent,raf:0,k:''};
   el.classList.add('drag');el.style.transform='scale(1.02)'; list.classList.add('dragging'); if(mode!=='park')frame('park'); $('toast').hidden=true;
-  const box=SC.getBoundingClientRect(),lo=box.top+48,hi=innerHeight-52;let acc=0;const loop=()=>{if(!drag)return;const y=drag.cy,v=y<lo&&y<drag.y1-8?-(lo-y)/8:y>hi&&y>drag.y1+8?(y-hi)/8:0;if(v){acc+=(drag.n=(drag.n||0)+1)<14?0:Math.max(-5,Math.min(5,v));const d=Math.trunc(acc);if(d){acc-=d;SC.scrollTop+=d;slide()}}else acc=0;drag.raf=requestAnimationFrame(loop)};drag.raf=requestAnimationFrame(loop)}
+  const box=SC.getBoundingClientRect(),lo=box.top+48,hi=Math.min(innerHeight,box.bottom)-52;let acc=0;const loop=()=>{if(!drag)return;const y=drag.cy,v=y<lo&&y<drag.y1-8?-(lo-y)/8:y>hi&&y>drag.y1+8?(y-hi)/8:0;if(v){acc+=(drag.n=(drag.n||0)+1)<14?0:Math.max(-5,Math.min(5,v));const d=Math.trunc(acc);if(d){acc-=d;SC.scrollTop+=d;slide()}}else acc=0;drag.raf=requestAnimationFrame(loop)};drag.raf=requestAnimationFrame(loop)}
 // a finger held still on a row for a moment (0.4 s) lifts that ride; a finger that moves first scrolls the list, and a tap stays a tap
 let press=null, scAt=-1e9; const unpress=()=>{if(press)clearTimeout(press.tm);press=null}, near_=(l,id)=>[...l].find(t=>t.identifier===id);
 let moveAt=-1e9, autoTo=0, pr_=null;
@@ -1205,18 +1252,26 @@ list.addEventListener('keydown',e=>{const g=e.target.closest('.grip');if(!g||!/^
 // ---- the sheet for one stop ----
 const dlg=$('dlg');
 // title, a line under it, the buttons [text, small text, what it does, kind, picture], and what else: body goes above the buttons, tail below them, on: a press on anything else in it
-let redo=null;function show(title,info,b,o={}){closeP(true);redo=o.redo||null;delete dlg.dataset.k;
+let redo=null, CAME=null, away_=false; // CAME: the plan these details were opened from, its height and where it was scrolled to
+const bodyT=()=>{if($('toast').parentNode!==document.body)document.body.appendChild($('toast'))};
+// a card that goes down out of the picture, by its corner or by "‹ Plan"
+function slideOut(){if(away_)return;away_=true;swiped=performance.now();const c=dlg.style;c.animation='none';c.transition='transform .24s cubic-bezier(.4,0,.8,.5)';c.transform=`translateY(${dlg.offsetHeight+40}px)`;setTimeout(()=>{away_=false;if(dlg.open)dlg.close()},200)}
+const corner=()=>`<div class="tb"><button class="cn" data-i="x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></div>`;
+// back in the plan as they left it: the same height, the same place in the list, the same stop marked
+function toPlan(c){if(!c)return;if(c.stay){return}if(CE.has(c.id)){view=c.id;place(view,false)}LASTP={id:view,y:c.y};setH(c.h);if(!CE.has(c.id))return;spot_=c.id;mark();if(!rowIn(c.id))showRow(c.id);rowMap(c.id);backUI()}
+function show(title,info,b,o={}){closeP(true);redo=o.redo||null;delete dlg.dataset.k;
   const mk=(x,i)=>x[3]==='main'?`<button class="main" data-i="${i}">${x[4]?svgi(x[4]):''}<span>${x[0]}${x[1]?`<small>${x[1]}</small>`:''}</span></button>`:x[5]?`<button class="ln ${x[3]||''}" data-mag="1">${svgi(x[4])}<span>${x[0]}<small>${x[1]}</small></span></button>`:`<button class="ln ${x[3]||''}" data-i="${i}">${svgi(x[4]||'right')}<span>${x[0]}${x[1]?`<small>${x[1]}</small>`:''}</span></button>`;
   const all=b.map((x,i)=>[x[3],mk(x,i)]), pick=k=>all.filter(([c])=>k==='ln'?c!=='main'&&c!=='bk_':c===k).map(x=>x[1]).join(''), ln=pick('ln'), S_=$('sheet');
-  dlg.className=o.cls||'';const hh=o.hold?dlg.offsetHeight+'px':'',y0=o.hold?dlg.scrollTop:0;dlg.style.height='';S_.innerHTML=`<i class="grab"></i>${o.back?`<button class="shut bkB" data-back="1" aria-label="Back to the list">${svgi('left')}</button>`:''}${o.shut?'':`<button class="shut" data-i="x" aria-label="Close">${svgi('x')}</button>`}<div class="hd${o.shut?' wide':''}${o.back?' bkd':''}">${o.icon||''}<h2 id="dlgT" tabindex="-1" autofocus>${title}${o.sub?`<small>${o.sub}</small>`:''}</h2></div>${info||o.nudge?`<div class="tm"><p>${info||''}</p>${o.nudge?`<div class="ud"><button data-ud="-1" aria-label="Move it earlier"${o.top?' disabled':''}>${svgi('aup')}</button><button data-ud="1" aria-label="Move it later"${o.last?' disabled':''}>${svgi('adn')}</button></div>`:''}</div>`:''}${(o.body||'').replace('<i class="bk_"></i>',pick('bk_')?`<div class="grp bks">${pick('bk_')}</div>`:'')}${pick('main')}${ln?`<div class="grp">${ln}</div>`:''}${o.tail||''}${o.shut?`<button class="shut txt" data-i="x">${o.shut}</button>`:''}`;
-  S_.onclick=e=>{const g=e.target.closest('button'),d=g?.dataset;if(!d)return;if(d.mag){openMag();return}if(o.on&&o.on(d,g))return;if(d.back){o.back();return}if(d.ch){dlg.close();o.ch(+d.ch);return}if(d.ud){if(!move(o.nudge,+d.ud))return;if(H!==2&&CE.has(o.nudge)&&view!==o.nudge){view=o.nudge;place(view,false);mark();paint()}sheet(o.nudge);if(kb)S_.querySelector(`[data-ud="${d.ud}"]:not([disabled])`)?.focus();return}if(d.i===undefined)return;dlg.close();if(d.i!=='x')b[d.i][2]()};
+  dlg.className=o.cls||'';const hh=o.hold?dlg.offsetHeight+'px':'',y0=o.hold?dlg.scrollTop:0;dlg.style.height='';const bk_=o.back?`<button class="shut bkB" data-back="1" aria-label="Back to the list">${svgi('left')}</button>`:'';S_.innerHTML=`<i class="grab"></i>${o.card&&CAME?'':bk_}${o.shut||o.card?'':`<button class="shut" data-i="x" aria-label="Close">${svgi('x')}</button>`}<div class="hd${o.shut||o.card?' wide':''}${o.back?' bkd':''}${o.card&&CAME?' st_':''}">${o.card&&CAME?bk_:''}${o.icon||''}<h2 id="dlgT" tabindex="-1" autofocus>${title}${o.sub?`<small>${o.sub}</small>`:''}</h2>${o.card&&CAME?`<button class="plB" data-pl="1" aria-label="Back to the plan">${svgi('left')}Plan</button>`:''}</div>${info||o.nudge?`<div class="tm"><p>${info||''}</p>${o.nudge?`<div class="ud"><button data-ud="-1" aria-label="Move it earlier"${o.top?' disabled':''}>${svgi('aup')}</button><button data-ud="1" aria-label="Move it later"${o.last?' disabled':''}>${svgi('adn')}</button></div>`:''}</div>`:''}${(o.body||'').replace('<i class="bk_"></i>',pick('bk_')?`<div class="grp bks">${pick('bk_')}</div>`:'')}${pick('main')}${ln?`<div class="grp">${ln}</div>`:''}${o.tail||''}${o.shut?`<button class="shut txt" data-i="x">${o.shut}</button>`:''}`;
+  S_.onclick=e=>{if(away_)return;const g=e.target.closest('button'),d=g?.dataset;if(!d)return;if(d.mag){openMag();return}if(o.on&&o.on(d,g))return;if(d.pl){const c=CAME;CAME=null;HOLD=null;slideOut();toPlan(c);return}if(d.back){o.back();return}if(d.ch){dlg.close();o.ch(+d.ch);return}if(d.ud){if(!move(o.nudge,+d.ud))return;if(H!==2&&CE.has(o.nudge)&&view!==o.nudge){view=o.nudge;place(view,false);mark();paint()}sheet(o.nudge);if(kb)S_.querySelector(`[data-ud="${d.ud}"]:not([disabled])`)?.focus();return}if(d.i===undefined)return;const cn=S_.querySelector('.tb .cn')?.getBoundingClientRect();if(o.card&&(d.i==='x'||(cn&&e.detail&&e.clientX>cn.left-16&&e.clientY>cn.top-16))){slideOut();return}dlg.close();if(d.i!=='x')b[d.i][2]()};
+  if(o.card){if($('toast').parentNode!==dlg)dlg.appendChild($('toast'))}else bodyT();
   if(!dlg.open){openAt=performance.now();dlg.showModal()}else if(o.fresh)openAt=performance.now()-150;dlg.style.height=hh;dlg.scrollTop=y0; // the same sheet again keeps its height, so the arrows stay under the finger
 }
 addEventListener('resize',()=>{dlg.style.height=''});
 // while a ride's sheet is up, its pin shows above it; closing puts the map back
 let HOLD=null, grow_=false;
 function peek(x){const p=XY[placeOf(x)||''];if(!p||!scene||!sig)return;const row_=H===2,[w,h]=size(),[cx,cy]=mid0(),top=h-dlg.offsetHeight,a=INS.t+26,X=(p[0]-V.x)*V.k+cx,Y=(p[1]-V.y)*V.k+cy;if(row_){spot_=x.id;if(place(x.id,false))view=x.id;mark();HOLD={row:x.id};paint()}if(top-a<60||(!row_&&X>36&&X<w-36&&Y>a&&Y<top-40))return;HOLD=HOLD||{V:{...V},sig,view,mode};const k=row_?1.1:V.k;go(clampV({k,x:p[0],y:p[1]-((a+top-14)/2-cy)/k}))}
-dlg.addEventListener('close',()=>{const o=HOLD;HOLD=null;if(o&&o.row){if(H===2){frame('park');mark()}return}if(o&&o.sig===sig&&o.view===view&&o.mode===mode)go(o.V)});
+dlg.addEventListener('close',()=>{bodyT();setTimeout(()=>{if(!dlg.open)CAME=null},140);const o=HOLD;HOLD=null;if(o&&o.row){if(H===2){frame('park');mark()}return}if(o&&o.sig===sig&&o.view===view&&o.mode===mode)go(o.V)});
 // ---- the line: which one, and how long it is ----
 const passUse=(r,not)=>ITEMS.find(x=>x.r===r&&!x.turn&&x.id!==not&&!skip(x)&&x.ln!=='sb');
 const seg=(l,on)=>`<div class="seg" role="group" aria-label="Which line">${l.map(k=>`<button data-ln="${k}" aria-pressed="${k===on}"${k===on?' class="on"':''}>${LNAME[k]}</button>`).join('')}</div>`;
@@ -1235,10 +1290,13 @@ const lineOn=(x,again)=>d=>{const id=x.id;if(d.ln){if(d.ln!==lnAt(x,AT[x.id]??0)
 function lineIn(x,again){const id=x.id,e=$('wtI');if(!e)return;const was=e.value,save=()=>{const v=parseInt(e.value,10);if(e.value===was||e._s)return;e._s=true;if(!Number.isFinite(v)||v<0||v>300){e.value=was;e._s=false;return}change({[id]:{wt:v}});setTimeout(()=>{if(dlg.open&&$('wtI')===e)again()},300)};e.onfocus=()=>setTimeout(()=>{try{e.select()}catch{}},0);e.onblur=save;e.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();e.blur()}};dlg.addEventListener('close',save,{once:true})}
 // the line of the other parent's turn, while the first two still have to ride
 function turnLine(id){const x=BY[id],m=BY[x.turn];if(!x||!tied(x))return sheet(id);const again=()=>turnLine(id);
-  show(x.title+nthTag(m),`<b>About ${clock(when(x,AT))}</b>`,[],{cls:'one',redo:again,sub:W.turn,icon:icon(x),fresh:dlg.open,back:()=>sheet(m.id),body:lineBox(x),on:lineOn(x,again)});lineIn(x,again)}
+  show(x.title+nthTag(m),`<b>About ${clock(when(x,AT))}</b>`,[],{cls:'one dt',card:true,tail:corner(),redo:again,sub:W.turn,icon:icon(x),fresh:dlg.open,back:()=>sheet(m.id),body:lineBox(x),on:lineOn(x,again)});lineIn(x,again)}
 const lo=t=>/^(First|Other)/.test(t)?t.toLowerCase():t; // names keep their capital
 function sheet(id){if(aim){aim=false;locUI()}
-  if(!BY[id])return;const x=cur(BY[id]);id=x.id;const m=rideOf(x),z=pairOf(m),zOn=!!turnOf(m),zOff=!!z&&!done(z)&&skip(z);const q=left(all()), hq=heads(q), b=[], add=(t,m,f,c,i,h)=>b.push([t,m,f,c,i,h]), i=hq.indexOf(x), can=i>=0&&movable(x)&&hq.length>1, k=x.ride?kidOf(x)[0]:'', lost=gone(x), nap_=x===SLEEP;
+  if(!BY[id]){if(dlg.open)dlg.close();return} // Undo took it out again while its details were open
+  const x=cur(BY[id]);id=x.id;
+  // from the plan: the plan goes down and that stop's own card is under its details. What has no card (done, left out) stays over the plan
+  if(H===2&&!dlg.open){const c=CE.has(id)?id:CE.has(rideOf(x).id)?rideOf(x).id:'';CAME={h:LV(),y:SC.scrollTop,id:c||id,stay:!c};if(c){spot_=null;view=c;setH(1)}}const m=rideOf(x),z=pairOf(m),zOn=!!turnOf(m),zOff=!!z&&!done(z)&&skip(z);const q=left(all()), hq=heads(q), b=[], add=(t,m,f,c,i,h)=>b.push([t,m,f,c,i,h]), i=hq.indexOf(x), can=i>=0&&movable(x)&&hq.length>1, k=x.ride?kidOf(x)[0]:'', lost=gone(x), nap_=x===SLEEP;
   const again=()=>{if(x.ride)add('Ride again','',()=>setTimeout(()=>addOne(x.r),30),'','again')};
   const out=()=>{if(x.added&&!x.turn)add('Remove','Back to the list under Add',()=>takeOut(id),'rem','bin')};
   const times=()=>{if(!x.fix)return;add('Change the time',more(x),()=>setTimeout(()=>choose(id),30),'','later');if(x.food)add('Pick another place','What else is open then',()=>setTimeout(()=>choose(id,true),30),'','food');if(x.added&&!x.ts)add('Let it move with the day','No fixed time',()=>change({[id]:{s:null,p:x.s}},`${x.name} can move now`),'','swap')};
@@ -1269,7 +1327,7 @@ function sheet(id){if(aim){aim=false;locUI()}
   const chip=(c,t)=>`<span class="chip ${c}">${t}</span>`;
   const note=x.food?[...(x.place===x.d.place?[x.id==='lunch'?'Plan about 90 minutes, some take two hours.':'The table is outside by the lake, so bring coats. Check in 15 minutes early.']:[]),...PL[x.place].facts.filter(t=>t!=='Book ahead.'||x.place!==x.d.place),...(changed(x)?[`Changed here only. Your booking in the Disney app stays at ${PL[x.d.place].name}, ${clock(x.d.s)}.`]:[])]:nap_?[napInfo()].filter(Boolean):facts(x);
   const act=!done(x)&&!skip(x)&&!lost;
-  show(x.title+nthTag(x),info,b,{cls:'one',hold:dlg.open&&dlg.dataset.k===m.id&&!grow_,redo:()=>stay(id),sub,nudge:can?id:null,top:!i,last:i===hq.length-1,icon:ico(x),body:(bad?`<p class="bad2">${bad}</p>`:'')+(x.ride?(!done(m)&&(skip(m)||lost)?'':turns(x,AT))+'<i class="bk_"></i>'+(skip(x)||lost?'':whoRow(x))+liveLine(x.r):'')+(x.ride&&act?lineBox(x):''),tail:(x.ride&&BLURB[x.r]?`<p class="bl">${BLURB[x.r]}</p>`:'')+(note.length?`<div class="nt">${note.map(t=>`<p>${t}</p>`).join('')}</div>`:''),
+  show(x.title+nthTag(x),info,b,{cls:'one dt',card:true,hold:dlg.open&&dlg.dataset.k===m.id&&!grow_,redo:()=>stay(id),sub,nudge:can?id:null,top:!i,last:i===hq.length-1,icon:ico(x),body:(bad?`<p class="bad2">${bad}</p>`:'')+(x.ride?(!done(m)&&(skip(m)||lost)?'':turns(x,AT))+'<i class="bk_"></i>'+(skip(x)||lost?'':whoRow(x))+liveLine(x.r):'')+(x.ride&&act?lineBox(x):''),tail:(x.ride&&BLURB[x.r]?`<p class="bl">${BLURB[x.r]}</p>`:'')+(note.length?`<div class="nt">${note.map(t=>`<p>${t}</p>`).join('')}</div>`:'')+corner(),
     on:d=>{if(d.kid){kidGo(d.of,d.kid==='1');grow_=true;stay(id);return true}return lineOn(x,()=>stay(id))(d)}});dlg.dataset.k=m.id;grow_=false; // a second line comes or goes above the switch: there the sheet grows upward, and the switch stays where it is
   lineIn(x,()=>stay(id));
   safely(()=>peek(x));
@@ -1284,14 +1342,15 @@ function askBehind(){const q=behind();if(!q.length)return;const on=new Set(q.map
 function takeOut(id){const x=BY[id];if(!x||!x.added)return;const n=x.name;if(H===2&&spot_===id)spot_=null;change({[id]:{rm:true}},`${n} removed`)}
 // the page about dinner opens beside this one, and this one stays as it is
 dlg.onclick=e=>{if(performance.now()-swiped<350)return;if(e.target===dlg)dlg.close()};
-{let g=null;const back=o=>dlg.style.setProperty('--fade',o), rest=()=>{dlg.style.transform='';dlg.style.transition='';back(1)};
-  dlg.addEventListener('touchstart',e=>{const t=e.touches[0];g=e.touches.length===1&&!e.target.closest('input,select')?{x:t.clientX,y:t.clientY,axis:'',h:[[e.timeStamp,t.clientY]]}:null},{passive:true});
+{let g=null;const back=o=>dlg.style.setProperty('--fade',o), rest=()=>{dlg.style.transform='';dlg.style.transition='';dlg.style.animation='';back(1)};
+  dlg.addEventListener('touchstart',e=>{const t=e.touches[0];if(g&&g.axis==='y'&&e.touches.length>1){dlg.style.transition='transform .26s cubic-bezier(.2,.9,.25,1)';dlg.style.transform='';back(1);swiped=performance.now()} // a second finger lands while it is pulled down: it springs back
+    g=e.touches.length===1&&!away_&&!e.target.closest('input,select')?{x:t.clientX,y:t.clientY,axis:'',h:[[e.timeStamp,t.clientY]]}:null},{passive:true});
   dlg.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
-    if(!g.axis){if(Math.abs(dx)<5&&Math.abs(dy)<5)return;{const sc=e.target.closest('.bk');g.axis=dy>0&&dy>Math.abs(dx)&&(sc?sc.scrollTop<=0:dlg.scrollTop<=0)?'y':'s'}if(g.axis==='y'){g.y=t.clientY;dlg.style.transition='none'}}
+    if(!g.axis){if(Math.abs(dx)<5&&Math.abs(dy)<5)return;{const sc=e.target.closest('.bk');g.axis=dy>0&&dy>Math.abs(dx)&&(sc?sc.scrollTop<=0:dlg.scrollTop<=0||!!e.target.closest('.st_,.sheet>.grab'))?'y':'s'}if(g.axis==='y'){g.y=t.clientY;dlg.style.transition='none'}}
     if(g.axis!=='y')return;if(e.cancelable)e.preventDefault();const d=Math.max(0,t.clientY-g.y);dlg.style.transform=`translateY(${d}px)`;back(Math.max(.15,1-d/500));g.h.push([e.timeStamp,t.clientY]);if(g.h.length>8)g.h.shift()},{passive:false});
   const end=e=>{const s=g;g=null;if(!s||s.axis!=='y')return;swiped=performance.now();const a=s.h[0],b=s.h[s.h.length-1],v=(b[1]-a[1])/Math.max(1,b[0]-a[0]),d=b[1]-s.y,out=e.type==='touchend'&&(v>.45||(d>Math.min(150,dlg.offsetHeight*.3)&&v>-.2));
     dlg.style.transition='transform .26s cubic-bezier(.2,.9,.25,1)';if(!out){dlg.style.transform='';back(1);return}
-    dlg.style.transform=`translateY(${dlg.offsetHeight+40}px)`;back(0);setTimeout(()=>dlg.close(),200)};
+    dlg.style.transform=`translateY(${dlg.offsetHeight+40}px)`;back(0);away_=true;setTimeout(()=>{away_=false;const s0=settled;dlg.close();settled=s0},200)}; // after a swipe the card's buttons wait half a second, not a whole one: no second tap can come of a swipe
   dlg.addEventListener('touchend',end,{passive:true});dlg.addEventListener('touchcancel',end,{passive:true});dlg.addEventListener('close',rest)}
 $('reset').onclick=()=>show('Start over with the plan?','This clears every tick, skip and move, takes out what you added, and brings back the original plan'+SHARED+'.',[['Keep my plan','',()=>{},'main'],['Start over','',()=>startOver('Back to the original plan'),'rem','back']]);
 function startOver(msg){undoTo={};for(const id in S)if(Object.keys(S[id]).some(f=>f!=='t'&&f!=='u'&&f!=='ut')){undoTo[id]=S[id];S[id]={t:stamp(id)};pending.add(id)}setTimes();keep();draw();flush();toast(msg)}
@@ -1308,43 +1367,45 @@ let shutAt=-1e4, openAt=-1e4, slid=0, slidAt=-1e4, down_=null;
 document.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1){down_=[t.clientX,t.clientY];slid=0}},{capture:true,passive:true});
 document.addEventListener('touchmove',e=>{const t=e.touches[0];if(down_)slid=Math.max(slid,Math.hypot(t.clientX-down_[0],t.clientY-down_[1]))},{capture:true,passive:true});
 document.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(down_&&t)slid=Math.max(slid,Math.hypot(t.clientX-down_[0],t.clientY-down_[1]));slidAt=performance.now()},{capture:true,passive:true});
-document.addEventListener('click',e=>{if(slid>9&&performance.now()-slidAt<400&&!e.target.closest('input,select')){e.preventDefault();e.stopImmediatePropagation()}},true); const close_=dlg.close.bind(dlg);dlg.close=()=>{shutAt=performance.now();settled=Math.max(settled,shutAt+900);close_()};
-document.addEventListener('click',e=>{const t=performance.now();if(dlg.open?t-openAt<450:t-shutAt<500){e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener('click',e=>{if(slid>9&&performance.now()-slidAt<400&&!e.target.closest('input,select')){e.preventDefault();e.stopImmediatePropagation()}},true); const close_=dlg.close.bind(dlg);dlg.close=()=>{shutAt=performance.now();settled=Math.max(settled,shutAt+900);close_();bodyT()};
+document.addEventListener('click',e=>{const t=performance.now();if(dlg.open?t-openAt<450||(t-gone_[0]<400&&e.detail&&e.clientY>gone_[1]&&e.clientY<gone_[2]):t-shutAt<500){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('dialog')||performance.now()-swiped<350||(performance.now()<settled&&b.closest('.act,#slim'))||(performance.now()<goAt&&b.classList.contains('go')&&b.closest('.act,#slim')))return;const d=b.dataset;
   if(d.rem){takeOut(d.rem);settled=Math.max(settled,performance.now()+1200)}else if(d.tick){if(b.closest('#list')){if(performance.now()-tickAt<(Math.abs(e.clientY-tickY)<40?900:500))return;tickAt=performance.now();tickY=e.clientY}if(!b.classList.contains('go')||!done(BY[d.tick])){tickL(d.tick)}}else if(d.kid){kidGo(d.of,d.kid==='1')}else if(d.pick)pick(d.pick);else if(d.open)sheet(d.open);else if(d.later)later(d.later);else if(d.next)reorder(d.next,spotFirst(BY[d.next]),`${BY[d.next].name} is next`);else if(d.list)openList(true,d.list);else if(d.plan)advice();else if(d.catch)askBehind();else if(d.add)openAdd();
   else if(d.skip){skipIt(d.skip);settled=Math.max(settled,performance.now()+1200)}
   else if(d.nap){if(performance.now()-tickAt<(d.nap==='off'?2000:900))return;tickAt=performance.now();nap(d.nap)}else if(d.kept)d.kept==='1'?change({kept:{v:1}},'Kept'):startOver('Fresh start')});
-// ---- pulling the full list up over the map ----
-const plan=$('plan'), deckE=$('next'), docE=document.documentElement; let DK=210, SK=90, PT=300, H=1, SCRN=false, tall=false, tall_=0, PF=0, back_=1, up_=false, swiped=-1e9, INS={t:90,b:290}, prior=null;
+// ---- the card at the bottom, and the full plan as a card of its own over it ----
+// H: 0 the slim bar, 1 the card, 2 the plan lies over it (back_: which of the two is under it)
+const plan=$('plan'), deckE=$('next'), docE=document.documentElement; let DK=210, SK=90, PT=300, H=1, EXT=360, LASTP=null, SCRN=false, tall=false, tall_=0, PF=0, back_=1, up_=false, swiped=-1e9, INS={t:90,b:290}, prior=null;
 function measure(){
-  const b=Math.round($('bar').getBoundingClientRect().bottom), h=innerHeight, r=$('day0').hidden?0:$('day0').offsetHeight+8, row=Math.max(r,$('listB').offsetHeight+8);
-  DK=Math.round(rail.offsetHeight-14);SK=Math.round(slim.offsetHeight-14);PT=h<520?b+6:Math.max(b+130,Math.round(h*.36));PF=Math.min(PT,b+30);docE.style.setProperty('--mp',PT+'px');document.body.classList.toggle('nst',PT-b<90);lay(tall);
+  const b=Math.round($('bar').getBoundingClientRect().bottom), h=innerHeight, r=$('day0').hidden?0:$('day0').offsetHeight+8, row=Math.max(r,LIVE_WAITS?56:0);
+  DK=Math.round(rail.offsetHeight-14-EXT);SK=Math.round(slim.offsetHeight-14);PT=h<520?b+6:Math.max(b+130,Math.round(h*.36));PF=Math.min(PT,b+30);docE.style.setProperty('--mp',PT+'px');document.body.classList.toggle('nst',PT-b<90);lay(tall);
   CHH=H===2?0:r;CHIP=CHH?$('day0').getBoundingClientRect().right+4:0;
   const dk=H?DK:SK, wr=H!==2&&$('warn').firstElementChild?Math.round($('warn').getBoundingClientRect().bottom):0, I=H===2?{t:b+4,b:h-PT+4}:{t:Math.max(b+row+4,wr+4),b:dk+$('dock').offsetHeight+4};
   if(I.t!==INS.t||I.b!==INS.b){const o=mid0();INS=I;const n=mid0();if(sig)V={...V,y:V.y+(n[1]-o[1])/V.k}} // the picture stays where it is; only its middle is counted anew
-  docE.style.setProperty('--dh',$('dock').offsetHeight+'px');if(!G||G.axis!=='y')rest_();if(sig)waitsUI();
+  docE.style.setProperty('--dh',$('dock').offsetHeight+'px');document.body.classList.toggle('low',H===1&&h-DK-$('dock').offsetHeight<b-6);if(!G||G.axis!=='y')rest_();if(sig)waitsUI();
 }
 // where the top edge of the sheet rests at each height, and everything drawn for an edge in between
-const tops=()=>[innerHeight-SK,innerHeight-DK,PT,PF], LV=()=>H===2&&SCRN&&PT-PF>40?3:H, rest_=()=>edge(tops()[LV()]);
+const tops=()=>[innerHeight-SK,innerHeight-DK,PT,PF], LV=()=>H===2&&SCRN&&PT-PF>40?3:H, rest_=()=>{edge(tops()[H===2?back_:H]);planTo(H===2?tops()[LV()]:null)};
 // while the sheet moves to or from its tallest height it is laid out at its full length and only slides, so nothing in it jumps
 function lay(t){tall=t;docE.style.setProperty('--pt',(t?PF:PT)+'px')}
 function settle_(){clearTimeout(tall_);if(!tall||LV()===3)return;tall_=setTimeout(()=>{if(!tall||LV()===3||(G&&G.axis==='y'))return;const c=document.body.classList,had=c.contains('hold');c.add('hold');lay(false);rest_();void plan.offsetHeight;if(!had)c.remove('hold')},460)}
-function edge(y){const [y0,y1,y2]=tops(),k=Math.max(0,Math.min(1,(y0-y)/Math.max(1,y0-y1))),st=docE.style;
+function planTo(y){docE.style.setProperty('--pb',tall&&y!==null?-Math.round(Math.min(PT-PF,Math.max(0,y-PF)))+'px':'0px');docE.style.setProperty('--ty',y===null?'calc(100% + 26px)':Math.round(Math.max(0,y-(tall?PF:PT)))+'px')}
+function edge(y){const [y0,y1]=tops(),k=Math.max(0,Math.min(1,(y0-y)/Math.max(1,y0-y1))),st=docE.style;
   st.setProperty('--k',k.toFixed(3));st.setProperty('--slide',Math.round((1-k)*(DK-SK))+'px');st.setProperty('--rise',-Math.round(k*(DK-SK))+'px');st.setProperty('--dk',Math.round(SK+k*(DK-SK))+'px');
-  st.setProperty('--ty',Math.round(Math.max(0,y-(tall?PF:y2)))+'px');st.setProperty('--op',(y<=y2+1&&(H===2||y<y1)?1:Math.max(0,Math.min(1,(y1-y)/60))).toFixed(2))}
+  st.setProperty('--lift',Math.round(Math.max(20-EXT,Math.min(0,y-y1)))+'px')} // pulled up beyond its place the card follows the finger; its details take over when it is let go
 function setH(n,to){
-  const was=H,lv=n;SCRN=n===3;if(SCRN)n=2;if(n===2&&was!==2)back_=was;H=n;up_=n===2;try{sessionStorage.setItem(KEY+'-h',lv+','+back_)}catch{}
+  const was=H,lv=n,l0=LV(),V0={...V};SCRN=n===3;if(SCRN)n=2;if(n===2&&was!==2)back_=was;H=n;up_=n===2;try{sessionStorage.setItem(KEY+'-h',lv+','+back_)}catch{}
   if(SCRN)lay(true);document.body.classList.toggle('scrn',SCRN);
   document.body.classList.remove('h0','h1','h2','hold');document.body.classList.add('h'+n);document.body.classList.toggle('listup',up_);plan.classList.toggle('up',up_);
   plan.inert=!up_;deckE.inert=$('dock').inert=$('listB').inert=$('day0').inert=up_;rail.inert=n!==1;slim.inert=n!==0;
-  if(n!==was)closeP(true);if(n===2&&was!==2)reveal();
+  if(n!==was)closeP(true);if(was===2&&n!==2)LASTP={id:view,y:SC.scrollTop};if(n===2&&was!==2)again2();
   if(aim&&n!==was){aim=false;if(scene)locUI()}
   measure();settle_();
   if(!scene)asked=n===0;
-  waitsUI();if(!scene||n===was)return;
+  waitsUI();if(!scene||n===was){if(scene&&LIVE_WAITS&&LV()!==l0)paint();return}
   // the full plan and the slim bar show the whole park, the card the way to its own ride; a map moved by hand stays where it was
   place(view,false);
-  if(n===2){prior={mode,V:{...V},spot:spot_,view,asked:was===1&&asked};spot_=null;frame('park')}
+  if(n===2){prior={mode,V:V0,spot:spot_,view,asked:was===1&&asked};spot_=null;frame('park')}
   else{const p=prior,m=p?p.mode:mode;prior=null;if(p&&p.view===view)spot_=p.spot;asked=n===0||!!(p&&p.asked);
     if((m==='free'||m==='me')&&(!p||p.view===view)){mode=m;if(p)go(clampV(p.V));else paint();zoomUI();locUI()}else focus()}
   mark();
@@ -1353,19 +1414,29 @@ function setH(n,to){
 const going=()=>!!GT&&!GT.off;
 const auto=()=>going()?'go':asked||(scene.here==='gate'&&!near()&&(!mode||mode==='park'))?'park':'leg', focus=()=>frame(going()?'go':asked?'park':spot_&&spot_===view&&CE.has(spot_)?'spot':'leg');
 const openList=(o)=>setH(o?2:back_);
+// opened again on the same stop, the plan stands where it was left; else it opens at the stop they are on
+const rowIn=id=>{const r=$('list').querySelector(`.row[data-row="${id}"]`);if(!r||!r.offsetHeight)return false;const a=r.getBoundingClientRect(),b=SC.getBoundingClientRect(),cut=LV()===3?0:PT-PF;return a.top>=b.top-4&&a.bottom<=b.bottom-(tall?cut:0)+4};
+function again2(){const l=LASTP;LASTP=null;if(l&&l.id===view){mark();SC.scrollTop=l.y;if(rowIn(view))return}reveal()}
 let kb=false;const kbd=o=>{kb=o;document.documentElement.classList.toggle('kb',o)};document.addEventListener('keydown',e=>{kbd(true);if(e.key==='Escape'&&up_&&!dlg.open&&!PC)$('shut').click();if(H!==2&&!dlg.open&&/^Arrow(Left|Right)$/.test(e.key)&&!/INPUT/.test(e.target.tagName)){const i=[...rail.children].findIndex(c=>c.dataset.card===view)+(e.key==='ArrowRight'?1:-1),c=rail.children[i];if(c){e.preventDefault();goCard(c.dataset.card)}}},true);document.addEventListener('pointerdown',()=>kbd(false),true);
-$('shut').onclick=()=>LV()===3?setH(2):openList(false);
+$('shut').onclick=()=>{if(performance.now()-swiped>350)openList(false)};
 let G=null;
-// a swipe moves the sheet one height; a long, fast one may go two. It never presses anything.
+// a swipe moves a card one height; on the plan a long, fast one down closes it. It never presses anything. The plan moves by its head only.
 function gStart(e,home){if(e.touches.length!==1||drag||(G&&G.axis==='y')){return}const t=e.touches[0];G={x:t.clientX,y:t.clientY,home,axis:'',from:LV(),head:!!e.target.closest('.ph'),no:!!e.target.closest('.grip,input'),top:SC.scrollTop<=0,h:[[e.timeStamp,t.clientY]]}}
 function gMove(e){if(!G||G.no||drag)return;const t=e.touches[0],dx=t.clientX-G.x,dy=t.clientY-G.y;
-  if(!G.axis){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;const v=Math.abs(dy)>Math.abs(dx)*1.1,ok=G.from===3?dy>0&&G.head:G.from===2?G.head&&(dy>0||PT-PF>40):G.from===0?dy<0:true;G.axis=v&&ok?'y':'x';if(G.axis==='y'){G.y=t.clientY;document.body.classList.add('hold');if(G.from===2&&dy<0)lay(true);if(G.from<2&&dy<0)reveal()}}
+  if(!G.axis){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;const v=Math.abs(dy)>Math.abs(dx)*1.1,ok=G.from===3?dy>0&&G.head:G.from===2?G.head&&(dy>0||PT-PF>40):G.from===0?dy<0:true;G.axis=v&&ok?'y':'x';if(G.axis==='y'){G.y=t.clientY;document.body.classList.add('hold');if(G.from===2&&dy<0)lay(true)}}
   if(G.axis!=='y')return;if(e.cancelable)e.preventDefault();G.h.push([e.timeStamp,t.clientY]);if(G.h.length>8)G.h.shift();
-  const T_=tops(),y0=T_[G.from],d=t.clientY-G.y,nx=d<0?Math.min(3,G.from+1):Math.max(0,G.from-1),lim=T_[nx]-y0;edge(y0+(Math.abs(d)<=Math.abs(lim)?d:lim+(d-lim)*.18))}
+  const T_=[...tops()],P=G.from>1,f=G.from;if(P)T_[1]=innerHeight;else T_[2]=T_[1]-Math.min(200,innerHeight*.3); // the plan leaves over the bottom edge; the card may be lifted this far
+  const y0=T_[f],d=t.clientY-G.y;G.lo=Math.min(G.lo||0,d);G.hi=Math.max(G.hi||0,d);const nx=d<0?Math.min(3,f+1):Math.max(0,f-1),lim=(P&&d>0?innerHeight:T_[nx])-y0,y=y0+(Math.abs(d)<=Math.abs(lim)?d:lim+(d-lim)*.18);G.at=y;(P?planTo:edge)(y)}
 function gEnd(e){const g=G;G=null;if(!g||g.axis!=='y')return;swiped=performance.now();document.body.classList.remove('hold');
-  const a=g.h[0],b=g.h[g.h.length-1],v=(b[1]-a[1])/Math.max(1,b[0]-a[0]),d=b[1]-g.y,dir=d<0?1:-1,T_=tops(),gap=Math.abs(T_[Math.max(0,Math.min(3,g.from+dir))]-T_[g.from]);
-  let n=0;if(e.type!=='touchcancel'){const fast=Math.abs(v)>.35&&Math.sign(v)===Math.sign(d);if(fast||(Math.abs(d)>Math.min(44,gap*.35)&&v*Math.sign(d)>-.2))n=1;if(n&&fast&&Math.abs(v)>1.3&&Math.abs(d)>200)n=2}
-  setH(g.from===3?3-Math.min(1,dir<0?n:0):g.from===2&&dir>0?2+Math.min(1,n):Math.max(0,Math.min(2,g.from+dir*n)))}
+  const a=g.h[0],b=g.h[g.h.length-1],v=(b[1]-a[1])/Math.max(1,b[0]-a[0]),d=b[1]-g.y,dir=d<0?1:-1,T_=tops(),gap=g.from===1&&dir>0?126:g.from===2&&dir<0?innerHeight-PT:Math.abs(T_[Math.max(0,Math.min(3,g.from+dir))]-T_[g.from]);
+  let n=0;if(e.type!=='touchcancel'){const fast=Math.abs(v)>.35&&Math.sign(v)===Math.sign(d);if(fast||(Math.abs(d)>Math.min(44,gap*.35)&&v*Math.sign(d)>-.2))n=1;if(n&&fast&&Math.abs(v)>1.3&&Math.abs(d)>200)n=2;if((dir<0?-g.lo:g.hi)>24&&Math.abs(d)<60)n=0} // moved one way and brought back: it stays
+  // always the card in the middle, also when the thumb starts on the one that peeks in at the side
+  if(g.from===1&&dir>0){if(n&&!dlg.open&&g.at<T_[1]){if(BY[view]){cardUp(g.at);return}}setH(1);return}
+  if(g.from===3&&dir<0&&n&&g.at>PT+(innerHeight-PT)*.2)n=2; // drawn far down it closes, however slowly
+  if(g.from>1){const to=dir>0?Math.min(3,g.from+(n?1:0)):g.from-n;setH(to>1?to:back_);return}
+  setH(Math.max(0,Math.min(1,g.from+dir*n)))}
+// the card let go high up: its details rise from where its edge is now, and the card goes back to its place under them
+function cardUp(y){sheet(view);if(!dlg.open){setH(1);return}const d=Math.max(0,Math.round(y-(innerHeight-dlg.offsetHeight))),c=dlg.style;c.animation='none';c.transition='none';c.transform=`translateY(${d}px)`;void dlg.offsetHeight;c.transition='transform .3s cubic-bezier(.2,.9,.25,1)';c.transform='';document.body.classList.add('hold');setH(1);void deckE.offsetHeight;document.body.classList.remove('hold')}
 for(const [el,h] of [[deckE,'deck'],[plan,'plan']]){el.addEventListener('touchstart',e=>gStart(e,h),{passive:true});el.addEventListener('touchmove',gMove,{passive:false});el.addEventListener('touchend',gEnd,{passive:true});el.addEventListener('touchcancel',gEnd,{passive:true})}
 
 // ---- entry time ----
@@ -1418,9 +1489,9 @@ let backOf='';
 // ---- the live waits as small signs on the rides: a switch, and the map stays as it is ----
 const waitB=$('waitB');let WL=false;try{WL=LIVE_WAITS&&localStorage.getItem(KEY+'-wl')==='1'}catch{}
 const rawOf=r=>{const x=LIVE_WAITS?WT[r]:null;if(!x||Date.now()-x.at>=432e5)return null;const e=et(x.at);return (live&&e.day!==DAY())||(x.s!=='OPERATING'&&(e.min<BASE[r].open+3||noneOpen(x)||(now.min>=PARK&&x.s!=='DOWN')))?null:x}; // also tonight's, to try it out
-const roomW=()=>H!==2&&size()[1]-INS.t-INS.b>=120, showW=()=>WL&&roomW(); // a common phone in Safari with the card up has about 165
+const roomW=()=>LV()!==3&&size()[1]-INS.t-INS.b>=120, showW=()=>WL&&roomW(); // a common phone in Safari with the card up has about 165
 // the switch itself stands wherever it fits above the buttons at the bottom of the map
-const fitsB=()=>H!==2&&$('listB').getBoundingClientRect().bottom+56<=innerHeight-(H?DK:SK)-$('dock').offsetHeight;
+const fitsB=()=>{const y=$('waitB').parentNode.getBoundingClientRect().top+52;return H===2?LV()!==3&&y+26<=PT:y<=innerHeight-(H?DK:SK)-$('dock').offsetHeight};
 const wCls=x=>x.s!=='OPERATING'?'wx':x.w<=20?'w1':x.w<=45?'w2':'w3', wOld=x=>Date.now()-x.at>OLD;
 // how old, in as few words as it takes
 const ageT=at=>{const n=Math.max(0,Math.round((Date.now()-at)/6e4));return n<2?'now':n<60?`${n} min ago`:clock(et(at).min)};
@@ -1433,7 +1504,7 @@ function waitSign(r,a,y,q,o,id){const x=rawOf(r);if(!hasW(r))return;const c=wCls
   
   if(id)scene.tags.push([id,a-w/2-3,b-12,a+w/2+3,b+12]);
   o.push(`<g class="wb ${c}${wOld(x)?' old':''}"><rect x="${(a-w/2).toFixed(1)}" y="${(b-9).toFixed(1)}" width="${w}" height="18" rx="9"/>${c==='wx'?`<path class="x_" d="M${a-3.500} ${b-3.500}l7 7M${a+3.500} ${b-3.500}l-7 7"/>`:`<text x="${a}" y="${b+4.500}">${x.w}</text>`}</g>`)}
-function waitsUI(){if(!waitB)return;const on=showW(),e=$('wv');waitB.hidden=!LIVE_WAITS||!fitsB()||(H===0&&!roomW());e.hidden=!on;overs();waitB.classList.toggle('on',on);waitB.setAttribute('aria-pressed',on);put('waitB',svgi('sb'));if(on)put('wv',Object.keys(WT).some(rawOf)?`<i${Date.now()-wtAt>OLD?' class="off"':''}></i>${ageT(wtAt).replace(/ (ago|AM|PM)$/,'')}`:`<i class="off"></i>${Date.now()-wtAt<OLD&&(now.min<ENTRY[0]||now.min>=555)?'closed':'none'}`)}
+function waitsUI(){if(!waitB)return;const on=showW(),e=$('wv');waitB.hidden=!LIVE_WAITS||!fitsB()||(H!==1&&!roomW());e.hidden=!on;overs();waitB.classList.toggle('on',on);waitB.setAttribute('aria-pressed',on);put('waitB',svgi('sb'));if(on)put('wv',Object.keys(WT).some(rawOf)?`<i${Date.now()-wtAt>OLD?' class="off"':''}></i>${ageT(wtAt).replace(/ (ago|AM|PM)$/,'')}`:`<i class="off"></i>${Date.now()-wtAt<OLD&&(now.min<ENTRY[0]||now.min>=555)?'closed':'none'}`)}
 if(waitB){waitB.setAttribute('aria-label','Live waits on the map');waitB.onclick=()=>{WL=!showW();try{localStorage.setItem(KEY+'-wl',WL?'1':'0')}catch{}if(WL&&!roomW())setH(0); // too little map beside the card: it makes room
   if(WL&&Date.now()-wtTried>6e4)pull(true);waitsUI();LAY=null;paint();hint(WL?'Live waits':'Waits off',waitB)}}
 // the signs: a light disc, so they stay behind the plan's solid pins. Drawn in a 24 by 24 box
