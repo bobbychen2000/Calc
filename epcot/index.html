@@ -614,7 +614,9 @@ function pull(front){if(!LIVE_WAITS||wtBusy)return wtBusy;const a=front?0:wtTurn
 if(LIVE_WAITS){setInterval(()=>{if(!document.hidden&&Date.now()-wtTried>285e3)pull()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-wtTried>6e4)pull(true)});addEventListener('online',()=>pull(true));setTimeout(()=>pull(true),50)}
 // what is known about a ride right now, or null. Only on the day itself: tonight's numbers say nothing about Monday
 const liveOf=r=>{const x=LIVE_WAITS&&live?WT[r]:null;return x&&Date.now()-x.at<OLD&&et(x.at).day===DAY()?x:null};
-const isShut=r=>{const x=liveOf(r);return !!x&&x.s!=='OPERATING'&&et(x.at).min>=BASE[r].open+3&&now.min<PARK};
+// not one ride open: the park is not open yet for whoever counts, so nothing is said to be closed
+const noneOpen=x=>x.s==='CLOSED'&&!Object.values(WT).some(y=>y.s==='OPERATING'&&y.at>x.at-OLD);
+const isShut=r=>{const x=liveOf(r);return !!x&&x.s!=='OPERATING'&&et(x.at).min>=BASE[r].open+3&&now.min<PARK&&!noneOpen(x)};
 function fore(f,m){const l=f.map(z=>[et(z[0]),z[1]]).filter(z=>z[0].day===DAY()).map(z=>[z[0].min,z[1]]).sort((a,b)=>a[0]-b[0]);if(!l.length||m<l[0][0]-60||m>l[l.length-1][0]+180)return null;if(m<=l[0][0])return l[0][1];for(let i=1;i<l.length;i++)if(m<=l[i][0]){const [a,v]=l[i-1],[b,w]=l[i];return v+(w-v)*(m-a)/Math.max(1,b-a)}return l[l.length-1][1]}
 // the normal line of a ride at a time of the day: the live number for the next few minutes, later the forecast, moved by how far it is off right now
 function lineAt(r,a){const g=guess(r,a),x=liveOf(r);if(!x||x.s!=='OPERATING')return {v:g,how:'guess'};const F=fore(x.f,a);if(x.w===null)return F===null?{v:g,how:'guess'}:{v:Math.max(5,five(F)),how:'fore'};
@@ -838,7 +840,7 @@ const start=()=>live?{...(near()?{place:ME}:{place:origin().place}),t:near()?Mat
 const block=x=>{const z=turnOf(x);return z?[x,z]:[x]};
 // the best place in the order for one stop, among everything still ahead; from: how many stops must come before it
 function bestGap(x,from=0){const o=start(),b_=block(x),q=left(all()).filter(z=>!b_.includes(z)),m=mainOf(x);if(m)from=Math.max(from,q.indexOf(m)+1);let b=null;for(let i=from;i<=q.length;i++){if(i&&i<q.length&&q[i].turn&&q[i].turn===q[i-1].id&&q[i]!==x)continue;const v=cost([...q.slice(0,i),...b_,...q.slice(i)],o);if(!b||v<b.v-.01)b={v,i,after:q[i-1],p:between(q[i-1],q[i])}}return b}
-function bestLater(x){return asNow(()=>{const l=left(all()),b=bestGap(x,l.find(z=>z!==SLEEP)===x?l.indexOf(x)+1:l.indexOf(x)+1);return b&&b.after&&b.v<cost(l,start())+120?b.after:null})}
+function bestLater(x){return asNow(()=>{const l=left(all()),b=bestGap(x,l.find(z=>z!==SLEEP)===x?l.indexOf(x)+1:l.indexOf(x)+1);return b&&b.after&&b.v<cost(l,start())+(x.turn&&tryAt(x,spotAfter(x,b.after))<PARK?330:120)?b.after:null})} // a turn on its own costs more than a ride, so it may, as long as it lands before nine
 function later(id){const x=BY[id],y=bestLater(x);if(!y)return sheet(id);const p=spotAfter(x,y),t=tryAt(x,p);reorder(id,p,`${x.name} moved after ${aft(y)}, about ${clock(t,false)}`)}
 // skipping a ride takes its second turn along; putting it back brings both, at the best time for them
 function skipIt(id){const x=BY[id],z=turnOf(x);change({[id]:{skip:true,...(x===SLEEP?{done:false,at:null,start:null,wk:null}:{})}},x.turn?`${W.other} skipped`:`${x.name} skipped`)}
@@ -1415,7 +1417,7 @@ const SOFT=new WeakMap(), soft=g=>{let d=SOFT.get(g);if(d)return d;const p=[];fo
 let backOf='';
 // ---- the live waits as small signs on the rides: a switch, and the map stays as it is ----
 const waitB=$('waitB');let WL=false;try{WL=LIVE_WAITS&&localStorage.getItem(KEY+'-wl')==='1'}catch{}
-const rawOf=r=>{const x=LIVE_WAITS?WT[r]:null;if(!x||Date.now()-x.at>=432e5)return null;const e=et(x.at);return (live&&e.day!==DAY())||(x.s!=='OPERATING'&&(e.min<BASE[r].open+3||(now.min>=PARK&&x.s!=='DOWN')))?null:x}; // also tonight's, to try it out
+const rawOf=r=>{const x=LIVE_WAITS?WT[r]:null;if(!x||Date.now()-x.at>=432e5)return null;const e=et(x.at);return (live&&e.day!==DAY())||(x.s!=='OPERATING'&&(e.min<BASE[r].open+3||noneOpen(x)||(now.min>=PARK&&x.s!=='DOWN')))?null:x}; // also tonight's, to try it out
 const roomW=()=>H!==2&&size()[1]-INS.t-INS.b>=120, showW=()=>WL&&roomW(); // a common phone in Safari with the card up has about 165
 // the switch itself stands wherever it fits above the buttons at the bottom of the map
 const fitsB=()=>H!==2&&$('listB').getBoundingClientRect().bottom+56<=innerHeight-(H?DK:SK)-$('dock').offsetHeight;
@@ -1431,7 +1433,7 @@ function waitSign(r,a,y,q,o,id){const x=rawOf(r);if(!hasW(r))return;const c=wCls
   
   if(id)scene.tags.push([id,a-w/2-3,b-12,a+w/2+3,b+12]);
   o.push(`<g class="wb ${c}${wOld(x)?' old':''}"><rect x="${(a-w/2).toFixed(1)}" y="${(b-9).toFixed(1)}" width="${w}" height="18" rx="9"/>${c==='wx'?`<path class="x_" d="M${a-3.500} ${b-3.500}l7 7M${a+3.500} ${b-3.500}l-7 7"/>`:`<text x="${a}" y="${b+4.500}">${x.w}</text>`}</g>`)}
-function waitsUI(){if(!waitB)return;const on=showW(),e=$('wv');waitB.hidden=!LIVE_WAITS||!fitsB()||(H===0&&!roomW());e.hidden=!on;overs();waitB.classList.toggle('on',on);waitB.setAttribute('aria-pressed',on);put('waitB',svgi('sb'));if(on)put('wv',Object.keys(WT).some(rawOf)?`<i${Date.now()-wtAt>OLD?' class="off"':''}></i>${ageT(wtAt).replace(/ (ago|AM|PM)$/,'')}`:'<i class="off"></i>none')}
+function waitsUI(){if(!waitB)return;const on=showW(),e=$('wv');waitB.hidden=!LIVE_WAITS||!fitsB()||(H===0&&!roomW());e.hidden=!on;overs();waitB.classList.toggle('on',on);waitB.setAttribute('aria-pressed',on);put('waitB',svgi('sb'));if(on)put('wv',Object.keys(WT).some(rawOf)?`<i${Date.now()-wtAt>OLD?' class="off"':''}></i>${ageT(wtAt).replace(/ (ago|AM|PM)$/,'')}`:`<i class="off"></i>${Date.now()-wtAt<OLD&&(now.min<ENTRY[0]||now.min>=555)?'closed':'none'}`)}
 if(waitB){waitB.setAttribute('aria-label','Live waits on the map');waitB.onclick=()=>{WL=!showW();try{localStorage.setItem(KEY+'-wl',WL?'1':'0')}catch{}if(WL&&!roomW())setH(0); // too little map beside the card: it makes room
   if(WL&&Date.now()-wtTried>6e4)pull(true);waitsUI();LAY=null;paint();hint(WL?'Live waits':'Waits off',waitB)}}
 // the signs: a light disc, so they stay behind the plan's solid pins. Drawn in a 24 by 24 box
