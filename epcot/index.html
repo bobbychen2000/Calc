@@ -230,7 +230,7 @@ dialog::backdrop{background:rgba(10,12,14,.3);opacity:var(--fade,1);transition:o
 .sheet .ln .pic{fill:var(--navy);stroke:none}.one .grp .ln>svg[viewBox="0 0 24 24"]{stroke-linecap:round}
 /* the list of everything there is */
 dialog.adds{height:88vh;height:88dvh}.adds .sheet{height:100%;display:flex;flex-direction:column;padding-bottom:0}.adds .bk{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -18px;padding:0 18px calc(24px + var(--sb));touch-action:pan-y}.adds .bk .oh:first-child{margin-top:2px}
-.grp.np_{margin-top:12px}.np_ .ln>span{flex:1}
+.sheet .ln .nr_{flex:none;font:600 14px/1.2 var(--sans);color:var(--yes-t)}.sheet .ln.on .nr_{color:var(--soft)}.bl_ small b.ne_{color:var(--due);font-weight:600}.grp.np_{margin-top:12px}.np_ .ln>span{flex:1}
 .fnd{display:flex;align-items:center;gap:9px;padding:0 14px;border-radius:23px;background:var(--card2)}.fnd svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--soft);stroke-width:2.400;stroke-linecap:round}.fnd input{-webkit-appearance:none;appearance:none;flex:1;min-height:46px;border:0;background:none;font:500 17px var(--sans);color:var(--ink);outline:0}.fnd input::placeholder{color:var(--soft)}.fnd input::-webkit-search-cancel-button{-webkit-appearance:none}
 .sheet .bl_{min-height:60px;gap:11px;padding:7px 14px}.sheet .bl_>svg{width:34px;height:34px;stroke:none}.sheet .bl_>svg.pic{width:27px;height:27px;margin:0 3px}.sheet .bl_>svg.food{width:27px;height:27px;margin:0 3px;fill:currentColor}.bl_ span{flex:1}.sheet .bl_+.bl_::before{left:59px}.bl_ em{flex:none;font-style:normal;text-align:right}.bl_ em b{display:block;font:700 16.500px/1.2 var(--disp);white-space:nowrap}.sheet .bl_ em small{font-size:12.500px;white-space:nowrap}
 .sheet .none{padding:0 4px 8px;font-size:15px}.mk{margin-top:14px}
@@ -681,6 +681,7 @@ function waitsNote(){if(!LIVE_WAITS)return "This page can't read live wait times
   const x=Object.values(WT).filter(z=>Date.now()-z.at<OLD);return x.length?`Normal lines use live wait times, as of ${clock(et(wtAt).min)}.`:'No live wait times right now, so the normal lines are my estimates.'}
 // saved state: one small record per stop, newest change wins
 // done/at: finished. skip: left out. sit/can: the little one sits it out, or rides it after all. p: its place in the order, once moved. hand: moved by a person. s: another start time. ps: another place to eat. in: put back in though the entry time had left it out
+// ns: ridden in turns only because of the nap, together again once it is over.
 // ln: the line (ll Lightning Lane, sb normal line, rs Rider Switch). wt: minutes in the line, typed in by hand. start, wk: when the nap began and ended.
 // stops they added themselves have an id of their own, x and some letters: r says what it is (a ride, a place on the map, or own), nm, du, x, y are the name, minutes and spot of an event of their own, rm: taken out again
 let S={}, pending=new Set(), db=null, sync='wait', undoTo=null;
@@ -693,7 +694,7 @@ const SLEEP={id:NAP,name:'Stroller nap',title:'Stroller nap',tag:'Nap',p:NAP_DEF
 let ITEMS=PLANNED, BY=PID, FIXED=[];
 const esc=t=>String(t).replace(/[&<>"'`]/g,c=>'&#'+c.charCodeAt(0)+';');
 const isNew=id=>/^x[a-z0-9]{6,16}(-b)?$/.test(id), known=id=>id==='kept'||id==='entry'||isNew(id)||Object.hasOwn(PID,id), refOk=r=>r==='own'||Object.hasOwn(BASE,r)||(Object.hasOwn(PL,r)&&PL[r].kind!=='ride');
-function one(d){const r={};if(!d||typeof d!=='object')return r;for(const k of ['done','skip','in','sit','can','hand','bk','rm'])if(d[k]===true)r[k]=true;
+function one(d){const r={};if(!d||typeof d!=='object')return r;for(const k of ['done','skip','in','sit','can','hand','bk','rm','ns'])if(d[k]===true)r[k]=true;
   for(const k of ['at','p','s','start','wk','v','t','u','ut','wt','du','x','y'])if(typeof d[k]==='number'&&Number.isFinite(d[k])&&Math.abs(d[k])<8e15)r[k]=d[k];
   if(r.wt!==undefined)r.wt=Math.min(300,Math.max(0,Math.round(r.wt)));if(r.du!==undefined)r.du=Math.min(300,Math.max(5,Math.round(r.du)));if(r.s!==undefined)r.s=Math.min(1435,Math.max(300,r.s));
   if(typeof d.r==='string'&&refOk(d.r))r.r=d.r;if(typeof d.ps==='string'&&Object.hasOwn(PL,d.ps)&&PL[d.ps].kind==='eat')r.ps=d.ps;if(typeof d.np==='string'&&Object.hasOwn(PL,d.np))r.np=d.np;if(d.ln==='ll'||d.ln==='sb'||d.ln==='rs')r.ln=d.ln;if(typeof d.nm==='string'){const n=cut(d.nm);if(n)r.nm=n}return r}
@@ -816,25 +817,29 @@ const firstAt=x=>FS&&x===NX&&FS.id===x.id&&FS.m[x.id]?et(FS.m[x.id]).min:0;
 // when a place is open: the first minute from a on that they could go in, or null
 const inside=(x,a)=>{if(!x.hs)return a;const w=x.hs.find(h=>a<=h[1]-(x.last||0));return w?Math.max(a,w[0]):null};
 // The day, stop by stop: walk, wait in line, ride. What has a fixed time keeps it, however late they are. T.in: when they would get there, T.d: how long it takes
+// nz: from when to when the little one naps at a place of their own
 function sim(q,o=null,sure=false){
   if(!live&&!sure)q=all().filter(x=>!skip(x));
   if(TB)q=tabled(q,TB);
-  let {place,t}=o||(live?origin():{place:'gate',t:entry()}), first=true, table=null; const T={in:{},d:{},miss:[],shut:[],walk:0,line:0,end:t};
+  let {place,t}=o||(live?origin():{place:'gate',t:entry()}), first=true, table=null, was=null, nz=napAt()&&asleep()?[0,Math.max(et(S[NAP].start).min+80,now.min+20)]:null; const T={in:{},d:{},miss:[],shut:[],walk:0,line:0,end:t};
   for(const x of q){
     if(first&&live&&x!==SLEEP)t=Math.max(t,Math.min(x===NX&&!(CLK>t+90&&!lastDone())?firstAt(x):CLK,now.min)); // any other stop than the one they are at: the walk there starts now. Nothing ticked long after the entry time: they are only just in
-    if(x===SLEEP){const a=first&&live?Math.max(t,CLK):t;T[NAP]=T.in[NAP]=T.nap=a;T.d[NAP]=0;continue} // the nap runs along with the rides, it holds nothing up
+    if(x===SLEEP){const a=first&&live?Math.max(t,CLK):t;T[NAP]=T.in[NAP]=T.nap=a;T.d[NAP]=0;if(napAt())nz=[a,a+80];continue} // the nap runs along with the rides, it holds nothing up
     const pl=placeOf(x)||(first&&live&&!STILL&&near()?ME:place), m=pl===ME||pl===place||(first&&place===ME&&byDot(pl))?0:leg(place,pl)[0];let a=t+m/PACE+(m>0?STOP:0),on_=false;
     // the first stop: unless their spot says otherwise, they got there on time and are at it, so only what is left of it counts
     const on_f=first&&live&&x.fix&&!x.ride&&(x===NX||x===TB)&&CLK>=x.s&&CLK<over(x)&&(!STILL&&near()?pl===ME||byDot(pl):a<=CLK); // they sit there: it ends at its own time, not a whole length from now
     if(on_f)a=Math.min(a,CLK);else if(x.kind==='fw'&&table&&table[0]===pl)a=Math.min(a,Math.max(table[1],live?CLK:0,x.s));table=x.food?[pl,a]:null; // the fireworks are seen from the table
     if(on_f){}else if(first&&live){const g=!STILL&&near(),y=g&&pl!==ME?leg(ME,pl)[0]:0,R=x.ride?60:80;if(g&&y<=R)a=Math.min(a,CLK);if(y>R)a=Math.max(t,CLK)+y/PACE;else if(x===NX&&!x.fix&&(inside(x,a)??a)<CLK)on_=true;else a=Math.max(a,CLK)}
     if(x===TB)a=Math.min(a,x.be);
+    if(x.turn&&nz&&a<nz[1]){const w=swapT(pl);if(was===x.turn){a+=w;T.walk+=w*PACE}else if(first&&live&&done(BY[x.turn]))a=Math.max(a,et(st(BY[x.turn]).at).min+w)}
     T.in[x.id]=a;
     if(x.fix){const d=T.d[x.id]=lenOf(x,Math.max(a,x.s));T[x.id]=x.s;if(x.show&&a>x.s+x.dur*.6&&!on_f){T.miss.push(x.id);T.walk+=m;first=false;continue}
       t=x.show?Math.max(a,x.s+d):(on_f?x.s:Math.max(a,x.s))+d;if(on_f)t=Math.max(t,CLK+(x.show?2:5));if(x.ride&&lnAt(x,a)==='sb')T.line+=d-x.R;const w=inside(x,Math.max(a,x.s));if(w===null)T.shut.push(x.id)}
     else{const w=inside(x,a);if(w===null)T.shut.push(x.id);else a=w;const d=T.d[x.id]=lenOf(x,a);T[x.id]=a;if(x.ride&&lnAt(x,a)==='sb')T.line+=d-x.R;t=on_?Math.max(a+d,CLK+Math.min(5,d)):a+d}
-    T.walk+=m;place=pl===ME?ME:pl;first=false}
-  T.end=t;return T}
+    T.walk+=m;place=pl===ME?ME:pl;first=false;was=x.id}
+  T.end=t;T.nz=nz;return T}
+// one of them stays with the little one at the nap's place: the first two walk back there, then the other parent walks to the ride
+const swapT=pl=>{const m=napAt()?leg(napAt(),pl)[0]:0;return m<60?0:2*m/PACE};
 // the other parent's turn is never shown before the first two are off
 const when=(x,T)=>{if(x.fix)return x.s;const t=five(T[x.id]??pos(x)),m=x.turn&&live&&done(BY[x.turn])?et(st(BY[x.turn]).at).min:0;return m>t?Math.ceil(m/5)*5:t};
 
@@ -857,7 +862,8 @@ function tick(id){const x=BY[id];if(!x)return;doneAt=performance.now();
   if(done(x))return change({[id]:{done:false,at:null}},x.turn?`${W.other} is back`:pairOf(x)?`${W.two} back`:`${x.name} is back`);
   const l=lastDone();let at=T0();if(live){if(x.show&&x.fix&&now.min>x.s+x.dur)at-=(now.min-x.s-x.dur)*6e4;if(!x.fix&&l&&pos(l)>pos(x)&&T0()-st(l).at<6e5)at=st(l).at-6e4}
   change({[id]:{done:true,at,skip:false}},x.turn?`${W.other} done`:turnOf(x)?`${W.two} done`:`${x.name} done`)}
-const nap=k=>{const s=S[NAP]||{};return k==='on'?change({[NAP]:{start:s.start&&done(SLEEP)?s.start:T0(),wk:null,done:true,at:T0(),skip:false}},'Nap started'):k==='again'?change({[NAP]:T0()-(s.wk||0)>9e5?{start:T0(),at:T0(),wk:null}:{wk:null}},'Asleep again'):k==='undo'?change({[NAP]:{start:null,wk:null,done:false,at:null}},'Nap is back on the list'):change({[NAP]:done(SLEEP)?{wk:T0()}:{done:true,at:T0(),wk:T0()}},'Nap is over')};
+const napBack=()=>{const p={};for(const x of ITEMS)if(x.ride&&!x.turn&&st(x).ns&&!done(x))p[x.id]={sit:false,can:KID[x.r][0]!=='yes',ns:null};return p};
+const nap=k=>{const s=S[NAP]||{},B=k==='off'||k==='undo'?napBack():{},all_=Object.keys(B).length?', everyone rides again':'';return k==='on'?change({[NAP]:{start:s.start&&done(SLEEP)?s.start:T0(),wk:null,done:true,at:T0(),skip:false}},'Nap started'):k==='again'?change({[NAP]:T0()-(s.wk||0)>9e5?{start:T0(),at:T0(),wk:null}:{wk:null}},'Asleep again'):k==='undo'?change({...B,[NAP]:{start:null,wk:null,done:false,at:null}},'Nap is back on the list'+all_):change({...B,[NAP]:done(SLEEP)?{wk:T0()}:{done:true,at:T0(),wk:T0()}},'Nap is over'+all_)};
 
 // ---- moving things ----
 const between=(a,b)=>a&&b?(pos(a)+pos(b))/2:a?pos(a)+1:b?pos(b)-1:1000;
@@ -889,9 +895,12 @@ function cost(q,o){const T=sim(q,o,true);let c=T.walk*.02+T.line*.25;const ix=ne
     if(T.shut.includes(x.id))c+=1500;if(!x.fix&&a+T.d[x.id]>CLOSE)c+=1500;if(!x.fix&&a>=PARK)c+=x.added?20:ADV&&x.ride&&kidOf(x)[0]==='yes'?200:60;if(!x.fix&&x.added)c+=Math.max(0,a-now.min)*.02;
     if(x.turn&&ix.has(x.turn)&&ix.get(x.turn)!==i-1)c+=ix.get(x.turn)>i?500:60;if(x.turn&&i&&!(i===1&&q[0]===SLEEP)&&lastDone()===BY[x.turn])c+=150; // they stand at the ride: the other turn is next
     
-    if(n!==undefined&&i>n&&x.ride&&!x.added&&kidOf(x)[0]==='yes'&&a<T.nap+80)c+=35;if(n===undefined&&asleep()&&x.ride&&kidOf(x)[0]==='yes'&&a<et(S[NAP].start).min+80)c+=35});
+    if(T.nz&&x.ride&&!x.turn&&a<T.nz[1]&&(n===undefined||i>n))c+=Math.max(0,leg(napAt(),placeOf(x))[0]/PACE-6)*4; // while they nap at a place: the rides around it
+    if(n!==undefined&&i>n&&x.ride&&!x.added&&kidOf(x)[0]==='yes')c+=15; // what all of them ride comes before the nap where it fits
+    if(n!==undefined&&i>n&&!x.added&&forKid(x)&&a<T.nap+80)c+=35;if(n===undefined&&asleep()&&(x.ride||!x.added)&&forKid(x)&&a<et(S[NAP].start).min+80)c+=35});
   const f=live&&q.find(x=>x.fix);if(f&&f.kind!=='fw'&&f.s-T.in[f.id]>45&&(!ADV||q.slice(q.indexOf(f)+1).some(x=>!x.fix&&x!==SLEEP)))c+=(f.s-T.in[f.id]-45)*2; // more than 45 minutes of waiting before what comes next: bring something forward
   return c}
+const forKid=x=>x.ride?kidOf(x)[0]==='yes':x.kind==='meet'||x.kind==='see'; // better with the little one awake
 const start=()=>live?{...(near()?{place:ME}:{place:origin().place}),t:near()?Math.max(now.min,byDot(origin().place)?origin().t:0):origin().t}:{place:'gate',t:entry()};
 const block=x=>{const z=turnOf(x);return z?[x,z]:[x]};
 // the best place in the order for one stop, among everything still ahead; from: how many stops must come before it
@@ -899,10 +908,19 @@ function bestGap(x,from=0){const o=start(),b_=block(x),q=left(all()).filter(z=>!
 function bestLater(x){return asNow(()=>{const l=left(all()),b=bestGap(x,l.find(z=>z!==SLEEP)===x?l.indexOf(x)+1:l.indexOf(x)+1);return b&&b.after&&b.v<cost(l,start())+(x.turn&&tryAt(x,spotAfter(x,b.after))<PARK?330:120)?b.after:null})} // a turn on its own costs more than a ride, so it may, as long as it lands before nine
 function later(id){const x=BY[id],y=bestLater(x);if(!y)return sheet(id);const p=spotAfter(x,y),t=tryAt(x,p);reorder(id,p,`${x.name} moved after ${aft(y)}, about ${clock(t,false)}`)}
 // skipping a ride takes its second turn along; putting it back brings both, at the best time for them
-function skipIt(id){const x=BY[id],z=turnOf(x);change({[id]:{skip:true,...(x===SLEEP?{done:false,at:null,start:null,wk:null}:{})}},x.turn?`${W.other} skipped`:`${x.name} skipped`)}
+function skipIt(id){const x=BY[id],z=turnOf(x);change({...(x===SLEEP?napBack():{}),[id]:{skip:true,...(x===SLEEP?{done:false,at:null,start:null,wk:null}:{})}},x.turn?`${W.other} skipped`:`${x.name} skipped`)}
 // the little one rides it and they all go together, or sits it out and they take turns
-function kidGo(id,on){const x=BY[id];if(!x||!x.ride||x.turn||x.min)return;const base=KID[x.r][0]==='yes';if((kidOf(x)[0]==='yes')===on)return;const p={[id]:{sit:!on&&base,can:on&&!base}},z=BY[id+'-b'];if(!on)p[z.id]={skip:false,in:true};
+function kidGo(id,on){const x=BY[id];if(!x||!x.ride||x.turn||x.min)return;const base=KID[x.r][0]==='yes';if((kidOf(x)[0]==='yes')===on)return;const p={[id]:{sit:!on&&base,can:on&&!base,ns:null}},z=BY[id+'-b'];if(!on)p[z.id]={skip:false,in:true};
   const n=on?0:five(trial(p,()=>{const T=sim(left(all()));return T.d[z.id]??lenOf(z,pos(z))}));change(p,on?`${W.four} ride`.replace('one ride','one rides'):`${W.other}: ${n} min more`)}
+// while the little one naps: the rides still to come around that place, or around them when the stroller comes along. First what the little one sits out anyway. What they would all ride is better later, with everyone, and can be ridden in turns now
+const openNow=x=>{const b=BASE[x.r];return now.min>=b.open-10&&now.min<b.shut-30};
+function napNear(){const at=napAt()||herePl(),q=heads(left(all())),f=q.find(x=>x!==SLEEP);return q.filter(x=>x.ride&&movable(x)&&!isShut(x.r)&&openNow(x)).map(x=>({x,m:leg(at,placeOf(x))[0],all_:kidOf(x)[0]==='yes',on:x===f})).filter(o=>o.m<=540).sort((a,b)=>a.m-b.m)}
+function napBox(){if(!live||!asleep())return '';const l=napNear(),A=l.filter(o=>!o.all_).slice(0,4),B=l.filter(o=>o.all_).slice(0,3),p=!!napAt();
+  const btn=({x,m,on,all_})=>{const z=x.turn?null:BY[x.id+'-b'],t=now.min,two=z&&(all_||!done(z)&&!skip(z)),e=on&&!all_?'':effect(x.id,napPut(x)).replace(/ then, (you'd be there )?about .*$/,''), n=five(lenOf(x,t)+(two?lenOf(z,t)+(p?swapT(placeOf(x)):0):0));return `<button class="ln bl_${on&&!all_?' on':''}" data-nr="${x.id}">${icon(x)}<span>${x.title}${nthTag(x)}<small>${m<60?'Right here':`${mins(m)} min walk`}, ${two?'both turns':x.turn?lo(W.other):'ride'} ${n} min${e?`<br><b class="ne_">${e}</b>`:''}</small></span><em class="nr_">${all_?'Take turns':on?'Next':'Make next'}</em></button>`};
+  return (A.length?`<h3 class="oh">Rides near ${p?'the nap':'you'}</h3><div class="grp">${A.map(btn).join('')}</div>`:'')+(B.length?`<h3 class="oh">Better together later</h3><div class="grp">${B.map(btn).join('')}</div>`:'')+(p&&l.some(({x})=>RSW.includes(x.r)&&!x.turn)?`<div class="nt"><p>For Rider Switch, all of you go to the entrance first. Or ${W.p2} uses their own pass.</p></div>`:'')}
+// what a tap on one of them changes: it goes first, and one for all of them is ridden in turns for now
+function napPut(x){const f=heads(left(all())).find(z=>z!==SLEEP),p={};if(x!==f)p[x.id]={p:spotFirst(x),skip:false,in:true,hand:true};if(!x.turn&&kidOf(x)[0]==='yes'){p[x.id]={...p[x.id],sit:KID[x.r][0]==='yes',can:false,ns:true};p[x.id+'-b']={skip:false,in:true}}return p}
+function napNext(id){const x=BY[id];if(!x||done(x)||!movable(x))return;const p=napPut(x);if(Object.keys(p).length)change(p,`${x.name} is next${p[id]?.ns?', in turns':''}`)}
 function putIn(id){const x=BY[id],z=pairOf(x),lost=gone(x)||undefined,base={[id]:{skip:false,in:true,done:false,bk:lost}};// the other turn comes back as it was. Version three skipped both in one go: there it comes along
   const pair_=z&&st(z).skip&&st(x).skip&&Math.abs(tOf(st(z))-tOf(st(x)))<60;if(z&&!done(z)&&(pair_||lost))base[z.id]={...(pair_?{skip:false}:{}),bk:lost};
   if(x.fix||x.turn)return change(base,x.turn?`${W.other} is back`:`${x.name} is back`);
@@ -1340,8 +1358,8 @@ function sheet(id){if(aim){aim=false;locUI()}
   const chip=(c,t)=>`<span class="chip ${c}">${t}</span>`;
   const note=x.food?[...(x.place===x.d.place?[x.id==='lunch'?'Plan about 90 minutes, some take two hours.':'The table is outside by the lake, so bring coats. Check in 15 minutes early.']:[]),...PL[x.place].facts.filter(t=>t!=='Book ahead.'||x.place!==x.d.place),...(changed(x)?[`Changed here only. Your booking in the Disney app stays at ${PL[x.d.place].name}, ${clock(x.d.s)}.`]:[])]:nap_?[napInfo()].filter(Boolean):facts(x);
   const act=!done(x)&&!skip(x)&&!lost;
-  show(x.title+nthTag(x),info,b,{cls:'one dt',card:true,hold:dlg.open&&dlg.dataset.k===m.id&&!grow_,redo:()=>stay(id),sub,nudge:can?id:null,top:!i,last:i===hq.length-1,icon:ico(x),body:(act||(nap_&&asleep())?`<div class="wy" id="wyR" data-of="${id}"${wyIn(x)?'':' hidden'}>${wyIn(x)}</div>`:'')+(bad?`<p class="bad2">${bad}</p>`:'')+(x.ride?(!done(m)&&(skip(m)||lost)?'':turns(x,AT))+'<i class="bk_"></i>'+(skip(x)||lost?'':whoRow(x))+liveLine(x.r):'')+(x.ride&&act?lineBox(x):''),tail:(x.ride&&BLURB[x.r]?`<p class="bl">${BLURB[x.r]}</p>`:'')+(note.length?`<div class="nt">${note.map(t=>`<p>${t}</p>`).join('')}</div>`:'')+corner(),
-    on:d=>{if(d.wy){const h=HOLD,on=GT&&GT.st===id;if(!on)HOLD=null;dlg.close();setTimeout(()=>{if(on){endGo('x');return}const x=BY[id];if(!openS(x))return;startGo(whr(x),null,id);if(GT&&h&&h.V&&h.mode==='free'&&GT.back.view===h.view)GT.back.V=h.V},30);return true}if(d.kid){kidGo(d.of,d.kid==='1');grow_=true;stay(id);return true}return lineOn(x,()=>stay(id))(d)}});dlg.dataset.k=m.id;grow_=false; // a second line comes or goes above the switch: there the sheet grows upward, and the switch stays where it is
+  show(x.title+nthTag(x),info,b,{cls:'one dt',card:true,hold:dlg.open&&dlg.dataset.k===m.id&&!grow_,redo:()=>stay(id),sub,nudge:can?id:null,top:!i,last:i===hq.length-1,icon:ico(x),body:(act||(nap_&&asleep())?`<div class="wy" id="wyR" data-of="${id}"${wyIn(x)?'':' hidden'}>${wyIn(x)}</div>`:'')+(bad?`<p class="bad2">${bad}</p>`:'')+(x.ride?(!done(m)&&(skip(m)||lost)?'':turns(x,AT))+'<i class="bk_"></i>'+(skip(x)||lost?'':whoRow(x))+liveLine(x.r):'')+(x.ride&&act?lineBox(x):''),tail:(nap_&&!skip(x)?napBox():'')+(x.ride&&BLURB[x.r]?`<p class="bl">${BLURB[x.r]}</p>`:'')+(note.length?`<div class="nt">${note.map(t=>`<p>${t}</p>`).join('')}</div>`:'')+corner(),
+    on:d=>{if(d.nr){HOLD=null;dlg.close();napNext(d.nr);return true}if(d.wy){const h=HOLD,on=GT&&GT.st===id;if(!on)HOLD=null;dlg.close();setTimeout(()=>{if(on){endGo('x');return}const x=BY[id];if(!openS(x))return;startGo(whr(x),null,id);if(GT&&h&&h.V&&h.mode==='free'&&GT.back.view===h.view)GT.back.V=h.V},30);return true}if(d.kid){kidGo(d.of,d.kid==='1');grow_=true;stay(id);return true}return lineOn(x,()=>stay(id))(d)}});dlg.dataset.k=m.id;grow_=false; // a second line comes or goes above the switch: there the sheet grows upward, and the switch stays where it is
   safely(wyUp);lineIn(x,()=>stay(id));
   safely(()=>peek(x));
 }
