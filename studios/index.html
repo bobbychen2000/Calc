@@ -30,7 +30,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 /* the map fills the screen */
 #bar{touch-action:none}#scroll{touch-action:pan-y}#map{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #map img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}
-#map .area{width:2480px;height:2880px}#map .wide{width:6400px;height:6800px}#map .lake{width:1240px;height:1700px}#map .park{width:1200px;height:1240px}
+#map .area{width:1240px;height:1440px}#map .wide{width:1280px;height:1360px}#map .lake{width:992px;height:1360px}#map .park{width:1200px;height:1240px}
 #map .night{display:none}:root[data-theme=dark] #map .day{display:none}:root[data-theme=dark] #map .night{display:block}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) #map .day{display:none}:root:not([data-theme=light]) #map .night{display:block}}
 #map svg{position:absolute;inset:0;width:100%;height:100%;font:700 13px var(--disp)}
@@ -1393,7 +1393,7 @@ for(const [bx,kn] of [['boxE','knob']]){const w=$(bx),k=$(kn);let s=null;
     const a=+k.min,b=+k.max,st=+k.step||1,v=Math.max(a,Math.min(b,a+Math.round((s.v-a+dx/Math.max(1,k.clientWidth-34)*(b-a))/st)*st));if(v!==+k.value){k.value=v;k.dispatchEvent(new Event('input'))}},{passive:false});
   for(const n of ['touchend','touchcancel'])w.addEventListener(n,e=>{const q=s,c=e.changedTouches[0];s=null;if(q&&q.ok&&!q.ax&&n==='touchend'&&c&&Math.hypot(c.clientX-q.x,c.clientY-q.y)<6&&performance.now()-q.t0<300&&!k.disabled){const r=k.getBoundingClientRect(),a=+k.min,b=+k.max,st=+k.step||1,at=r.left+17+(+k.value-a)/(b-a)*(r.width-34);if(Math.abs(q.x-at)>20){k.value=Math.max(a,Math.min(b,a+Math.round((q.x-r.left-17)/Math.max(1,r.width-34)*(b-a)/st)*st));k.dispatchEvent(new Event('input'));k.dispatchEvent(new Event('change'))}return}if(!q||q.ax!=='x')return;if(+k.value!==q.v)k.dispatchEvent(new Event('change'));else k._u=null},{passive:true})}
 // ---- the map ----
-const box=$('map'), svg=$('over'), IMGAT={wide:[-2600,-2900],area:[-640,-640],lake:[300,-1240],park:[0,0]}, imgs=[...box.querySelectorAll('img')];
+const box=$('map'), svg=$('over'), IMGAT={wide:[-2600,-2900,5],area:[-640,-640,2],lake:[300,-1240,1.25],park:[0,0,1]}, imgs=[...box.querySelectorAll('img')]; // the third number: how much a picture is enlarged. Laid out small, as an iPhone keeps a sheet of three times its size in memory and closes the page when it is too much
 const AREA=[-640,-640,1840,2240]; // what the pictures cover, in map points
 let V={x:560,y:720,k:.4,r:0}, mode='', asked=false, scene=null, anim=0, sig='', aim=false;
 const size=()=>[box.clientWidth||390,box.clientHeight||280];
@@ -1530,7 +1530,7 @@ function layPlaces(pins,k,tx,ty,rects,line){
   LAY={key,out,r:V.r,at:V.r};return out}
 function paint(){
   if(!scene||!XY.gate)return;const bk=view+' '+(scene.nx?scene.nx.id:'');if(bk!==backOf){backOf=bk;backUI()}const [w,h]=size(),[cx,cy]=mid0(),k=V.k,cs=Math.cos(V.r),sn=Math.sin(V.r),tx=cx-(V.x*cs-V.y*sn)*k,ty=cy-(V.x*sn+V.y*cs)*k,SX=(x,y)=>(x*cs-y*sn)*k+tx,SY=(x,y)=>(x*sn+y*cs)*k+ty;northUI();
-  for(const i of imgs){const [a,b]=IMGAT[i.classList[0]];i.style.transform=`translate3d(${SX(a,b)}px,${SY(a,b)}px,0) rotate(${V.r}rad) scale(${k})`}
+  for(const i of imgs){const [a,b,f]=IMGAT[i.classList[0]];i.style.transform=`translate3d(${SX(a,b)}px,${SY(a,b)}px,0) rotate(${V.r}rad) scale(${k*f})`}
   const at=id=>{const p=XY[id];return [SX(p[0],p[1]),SY(p[0],p[1])]}, R=k<.55?11:Math.min(16,11.500+k*3), o=[], L=scene.legs, way_=GT&&XY[fromP()]?wayTo(GT.id)[1]:null;
   const ln=(g,c,sw,d='',op=1)=>`<path class="ln" d="${soft(g)}" style="stroke:${c};stroke-width:${sw};opacity:${op}${d?`;stroke-dasharray:${d}`:''}"/>`, tr_=GT&&PL[GT.id]&&PL[GT.id].trip?trip(GT.id,GT.by):null,pv_=!tr_&&PC&&PL[PC]&&PL[PC].trip&&!asking()&&!(GT&&!GT.off)?[trip(PC,'boat'),trip(PC,'walk')]:null,cur=way_||pv_?null:L.find(l=>l[1]===view);
   o.push(`<g transform="translate(${tx} ${ty}) rotate(${V.r*180/Math.PI}) scale(${k})">`);
