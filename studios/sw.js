@@ -1,7 +1,7 @@
 // Keeps this page usable without a signal. It only handles its own folder.
 // The page and everything it needs are saved as one set. A newer set takes over only when every file of it has arrived.
-const NAME = 'studios-day-', VER = '1', DONE = 'complete';
-const FILES = ['./', 'ways.js', 'park-light.webp', 'park-dark.webp', 'area-light.webp', 'area-dark.webp', 'manifest.json', 'icon.png'];
+const NAME = 'studios-day-', VER = '2', DONE = 'complete';
+const FILES = ['./', 'ways.js', 'park-light.webp', 'park-dark.webp', 'area-light.webp', 'area-dark.webp', 'lake-light.webp', 'lake-dark.webp', 'wide-light.webp', 'wide-dark.webp', 'manifest.json', 'icon.png'];
 const WAIT = 2500; // how long to wait for the newest page before the saved one opens
 const url = f => new URL(f, self.location.href).href;
 let now = null, busy = null; // the set in use, and the one being fetched
