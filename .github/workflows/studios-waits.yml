@@ -1,6 +1,6 @@
-name: EPCOT wait times
-# Keeps https://raw.githubusercontent.com/bobbychen2000/Calc/waits-data/waits.json fresh for the EPCOT day plan:
-# Sunday Dec 27, 2026 as a trial and Monday Dec 28 from 7:55 AM to 11:30 PM Eastern. Then it ends by itself.
+name: Hollywood Studios wait times
+# Keeps https://raw.githubusercontent.com/bobbychen2000/Calc/waits-data/studios.json fresh for the Hollywood Studios day plan:
+# Tuesday Dec 29, 2026 from 7:55 AM to 11:30 PM Eastern, after a short trial at 12:05 AM. Then it ends by itself.
 #
 # GitHub skips most timed starts (12 of about 186 came for the clouds map), so a push to this branch starts one run: a row of
 # jobs, one after the other, each reading the feed every 5 minutes. A new push replaces the run. This branch and waits-data
@@ -12,7 +12,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: epcot-waits
+  group: epcot-waits # the same as before, so that this run takes the place of the last one
   cancel-in-progress: true
 jobs:
   waits:
