@@ -813,7 +813,7 @@ const cur=x=>{const m=rideOf(x),z=turnOf(m);return z&&done(m)?z:m}, heads=l=>l.f
 const whole=x=>{const z=turnOf(x);return done(x)&&!(z&&!gone(z))}; // all of it done, the other turn too
 const lastOf=x=>{const z=turnOf(x);return z&&tied(z)?z:x};
 function spotAfter(x,y){const z=turnOf(x),l=all().filter(q=>q!==x&&q!==z&&!skip(q)),i=l.indexOf(lastOf(y));return between(l[i],l[i+1])}
-function spotFirst(x){const z=turnOf(x),l=all().filter(q=>q!==x&&q!==z&&!skip(q)),f=left(l).find(q=>q!==SLEEP),i=l.indexOf(f);return f?f.fix&&!f.ride&&running(f)?between(f,l[i+1]):between(l[i-1],f):pos(x)}
+function spotFirst(x){const z=turnOf(x),l=all().filter(q=>q!==x&&q!==z&&!skip(q)),f=left(l).find(q=>q!==SLEEP||!!napHo()),i=l.indexOf(f);return f?f.fix&&!f.ride&&running(f)?between(f,l[i+1]):between(l[i-1],f):pos(x)}
 function reorder(id,p,msg){const m=mainOf(BY[id]);if(m)id=m.id;change({[id]:{p,skip:false,in:true,hand:true}},msg)}
 const asNow=f=>counted(now.min,f);
 // tries a change without making it
@@ -1031,8 +1031,10 @@ function card(x,from,T,first){
 // ---- the cards along the bottom: the next stop first, then the rest in order ----
 const rail=$('rail'), slim=$('slim'), CE=new Map(); let held=false, goAt=0, doneAt=-1e9, lost_=null, again_='', later_=false, settled=0, view=null, target=null, shown='';
 const step=()=>{const c=rail.children;return c.length>1?c[1].offsetLeft-c[0].offsetLeft:rail.clientWidth};
+// a nap at the hotel takes everyone along: moved ahead of the next stop, its card comes first too. A stroller nap runs along with the rides
+const napTop=rest=>!!rest&&rest[0]===SLEEP&&!!napHo(), leadOf=()=>scene&&(scene.nx&&napTop(scene.rest)?SLEEP:scene.nx);
 function cards(rest,nx,here,T){
-  const l=nx?heads([nx,...rest.filter(x=>x!==nx)]):[null], ids=l.map(x=>x?x.id:'end'), was=shown.split(' '), kept=ids.includes(view)&&ids[0]===was[0]?view:null; let from=here;
+  const l0=napTop(rest)?SLEEP:nx,l=nx?heads([l0,...rest.filter(x=>x!==l0)]):[null], ids=l.map(x=>x?x.id:'end'), was=shown.split(' '), kept=ids.includes(view)&&ids[0]===was[0]?view:null; let from=here;
   l.forEach((x,i)=>{const id=ids[i];let e=CE.get(id);if(!e){e=document.createElement('article');e.className='gc';e.dataset.card=id;CE.set(id,e)}
     const h=safely(()=>i?card(x,from,T,false):asNow(()=>card(x,from,T,true)),()=>`<button class="ttl" data-open="${id}"><h2>${x.name}</h2>${CHEV}</button><div class="act"><button class="go" data-tick="${id}">${TICK} Did it</button><button data-skip="${id}">Skip</button></div>`);if(e._h!==h){e._h=h;e.innerHTML=h}if(x)from=placeOf(x)||from});
   const now=ids.join(' ');
@@ -1070,7 +1072,7 @@ const stepOf=r=>{const c=r.children;return c.length>1?c[1].offsetLeft-c[0].offse
 function place(id,smooth){const i=[...rail.children].findIndex(e=>e.dataset.card===id);if(i<0)return false;
   for(const r of [rail,slim]){const left=i*stepOf(r),now_=r===deckNow()&&H!==2;if(Math.abs(r.scrollLeft-left)<2)continue;if(now_)target=id;r.scrollTo({left,behavior:now_&&smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'})}return true}
 function look(id){if(H)offGo();view=id;backUI();if(!scene)return;if(aim){aim=false;locUI()}spot_=null;if(H!==2)focus()}
-function backUI(){safely(fmUp);if(GT&&two_!==null&&two_!==twoB()){gbDraw();measure()}const nx=scene&&scene.nx,b=$('nextB'),w=walkAway(),on=w||(!!nx&&view!==nx.id);b.classList.toggle('gone',!on);b.inert=!on;if(!nx&&!w)return;const h=svgi('left')+(w?stG(GT)?ico(stG(GT)):badge(PL[GT.id].kind,true):ico(nx));if(b._h!==h){b._h=h;b.innerHTML=h;b.setAttribute('aria-label',w?'Back to the walk':'Back to next ride')}}
+function backUI(){safely(fmUp);if(GT&&two_!==null&&two_!==twoB()){gbDraw();measure()}const nx=leadOf(),b=$('nextB'),w=walkAway(),on=w||(!!nx&&view!==nx.id);b.classList.toggle('gone',!on);b.inert=!on;if(!nx&&!w)return;const h=svgi('left')+(w?stG(GT)?ico(stG(GT)):badge(PL[GT.id].kind,true):ico(nx));if(b._h!==h){b._h=h;b.innerHTML=h;b.setAttribute('aria-label',w?'Back to the walk':'Back to next ride')}}
 // on a walk with the map moved off it: the round button leads back to it
 const walkAway=()=>!!GT&&H!==2&&!/^(go|me)$/.test(mode);
 function goCard(id){view=id;if(!place(id,true))return false;look(id);return true}
@@ -1478,7 +1480,7 @@ function frame(m){if(SPIN&&m!=='me'){SPIN=false;TR=R0}mode=m;zoomUI();locUI();
   else{const L=scene.legs.find(l=>l[1]===view), i=[...rail.children].findIndex(c=>c.dataset.card===view), prev=BY[view]&&whr(BY[view])?BY[view]:nx, g=L?pairs(L[0]):[XY[whr(prev)]||XY[scene.here]],at_=XY[whr(BY[view]||nx)||''];if(at_&&size()[1]-INS.t-INS.b<190)go(clampV({x:at_[0],y:at_[1],k:Math.min(1.7,Math.max(1.1,zk_||V.k))}));else go(fit(g,L?54:70,1.700))}
 }
 const zoomUI=()=>{lab('zoom',mode!=='park'?'Whole park':scene&&going()?'The walk':'This stop');if(scene)backUI();$('parkB').hidden=!(H===2&&mode!=='park')};
-$('zoom').onclick=()=>{hint($('zoom').getAttribute('aria-label'),$('zoom'));if(mode!=='park'){wholePark();return}asked=false;focus()};$('nextB').onclick=()=>{if(walkAway()){hint($('nextB').getAttribute('aria-label'),$('nextB'));backGo();return}const nx=scene&&scene.nx;if(!nx)return;hint($('nextB').getAttribute('aria-label'),$('nextB'));if(goCard(nx.id))return;view=nx.id;look(view)};
+$('zoom').onclick=()=>{hint($('zoom').getAttribute('aria-label'),$('zoom'));if(mode!=='park'){wholePark();return}asked=false;focus()};$('nextB').onclick=()=>{if(walkAway()){hint($('nextB').getAttribute('aria-label'),$('nextB'));backGo();return}const nx=leadOf();if(!nx)return;hint($('nextB').getAttribute('aria-label'),$('nextB'));if(goCard(nx.id))return;view=nx.id;look(view)};
 $('parkB').innerHTML=svgi('zoom');$('parkB').onclick=()=>wholePark();
 let CHIP=0, CHH=0; // the small entry and lunch chip at the top left
 // the walking line with its corners rounded off
