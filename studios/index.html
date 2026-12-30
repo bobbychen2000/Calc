@@ -398,7 +398,7 @@ dialog #toast,.listup:is(.scrn,.nst) #toast{pointer-events:auto}
 <script>
 {
 // ---- The plan for Tuesday. Order, lines and places all come from this block. Times are minutes after midnight, Eastern. ----
-const DAY0='2026-12-29', dayAt=ms=>{const o={};for(const x of new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ms-18e6)))o[x.type]=x.value;return `${o.year}-${o.month}-${o.day}`}, TODAY=dayAt(Date.now()), FREE=TODAY>DAY0, DAY=()=>FREE?TODAY:DAY0, KEEP=()=>KEY+(FREE?'-'+TODAY:''), NYE=TODAY==='2026-12-31', ENTRY=FREE?[NYE?540:510,660,NYE?540:510]:[510,660,630], NAP_DEF=800, PARK=NYE?1439:1260, CLOSE=NYE?1439:1290; // the park closes at 9 PM. ENTRY: the earliest and the latest entry time, and the one the page opens on
+const DAY0='2026-12-29', FLIP=1798592400000, dayAt=ms=>{const o={};for(const x of new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ms-(ms>=FLIP&&ms<FLIP+324e5?-144e5:18e6))))o[x.type]=x.value;return `${o.year}-${o.month}-${o.day}`}, TODAY=dayAt(Date.now()), FREE=TODAY>DAY0, DAY=()=>FREE?TODAY:DAY0, KEEP=()=>KEY+(FREE?'-'+TODAY:''), NYE=TODAY==='2026-12-31', ENTRY=FREE?[NYE?540:510,660,NYE||TODAY==='2026-12-30'?540:510]:[510,660,630], NAP_DEF=800, PARK=NYE?1439:1260, CLOSE=NYE?1439:1290; // the park closes at 9 PM. ENTRY: the earliest and the latest entry time, and the one the page opens on
 // the rides. R: minutes on the ride, pl_: minutes to plan in the Lightning Lane (a guess), open and shut: when it runs, hrs: usual minutes in the normal line for each hour from 8 AM (a guess for a very full day). cm: the height rule at the entrance, min: that rule is taken as not met by everyone, chk: look at the rule once more at the ride
 const RIDES=[
   {id:'Railway',name:'Runaway Railway',full:"Mickey & Minnie's Runaway Railway",ll:true,scary:2,open:510,shut:1260,R:8,pl_:12,ca:true,hrs:[20,35,50,60,60,55,50,50,45,45,40,40,35,35,25]},
@@ -413,8 +413,22 @@ const RIDES=[
 ];
 // the order of the day: [ride, its place in the order, line, minutes in the line for the second turn]. A second turn is the other grown-up riding after the first two. The times come from dayOf(), for each entry time
 const TURNS=[['Railway',1,'ll'],['Slinky',2,'ll'],['TSM',3,'ll'],['Saucers',4,'ll'],['Smugglers',5,'ll'],['Rise',6,'ll'],['Rise',6,'rs',15],['StarTours',7,'ll'],['StarTours',7,'rs',6],['Tower',8,'ll'],['Tower',8,'rs',12],['RnRC',9,'ll'],['RnRC',9,'rs',15]];
+// The show day, the 30th: the shows, at the times Touring Plans, Theme Park IQ and Inside the Magic list for that day. alt: the other times. be: when to be in line
+const SHOWDAY='2026-12-30', SHOWS=[
+  {id:'w-frozen',kind:'show',show:true,fix:true,name:'Frozen Sing-Along',tag:'Frozen',full:'For the First Time in Forever: A Frozen Sing-Along',s:570,alt:[630,690,750,810,870,930,990,1050,1110],be:550,dur:30,place:'sh-frozen',sub:'By Echo Lake',say:'Sing with Anna and Elsa, 30 minutes',
+    facts:['Sing with Anna and Elsa, 30 minutes, with a holiday ending.','Indoors. The doors open about 15 minutes before.','Has a Lightning Lane.']},
+  {id:'w-clubhouse',kind:'show',show:true,fix:true,name:'Clubhouse Live!',tag:'Clubhouse',full:'Mickey Mouse Clubhouse Live!',s:615,alt:[675,735,795,905,955,1005,1055],be:605,dur:20,place:'sh-clubhouse',sub:'By the Animation building',say:'Sing and dance with Mickey, 20 minutes',
+    facts:['Sing and dance with Mickey and friends, 20 minutes.','Indoors, most sit on the floor. It fills up fast.','A short dark scene with flashlights.','Has a Lightning Lane.']},
+  {id:'lunch',food:true,fix:true,kind:'eat',name:'Lunch',tag:'Lunch',s:650,be:645,dur:60,place:'eat-sci-fi'},
+  {id:'w-olaf',kind:'show',name:'Olaf Draws!',tag:'Olaf Draws',full:'Olaf Draws!',p:725,dur:20,place:'sh-olaf-draws',hs:[[600,1110]],sub:'Animation building',say:'Draw a Disney character, 20 minutes',
+    facts:['Draw a Disney character step by step, 20 minutes.','Small room, indoors. On busy days you sign up at the door.']},
+  {id:'w-beauty',kind:'show',show:true,fix:true,name:'Beauty and the Beast',tag:'Beauty',full:'Beauty and the Beast, live on stage',s:960,alt:[660,720,780,900,1035],be:930,dur:30,place:'sh-beauty-beast',sub:'Sunset Boulevard, theater',say:'The story on stage, about 30 minutes',
+    facts:['The story on stage, with songs, about 30 minutes.','Seats under a roof, open at the sides.','A fight and a mob scene, both mild.','Has a Lightning Lane.']},
+  {id:'w-fantasmic',kind:'show',show:true,fix:true,name:'Fantasmic!',tag:'Fantasmic!',full:'Fantasmic!',s:1110,alt:[1200,1290],be:1085,dur:30,place:'sh-fantasmic',sub:'Amphitheater, Sunset Boulevard',say:'Night show on the water, 30 minutes',
+    facts:['Night show on the water, 30 minutes.','Loud and dark, with fire, villains and a dragon. Farther back is calmer.','Outside. Front rows can get wet.']}
+];
 // everything else in the plan. Lunch is not booked: it moves with the day. dur: minutes
-const STOPS=[{id:'lunch',food:true,kind:'eat',name:'Lunch',tag:'Lunch',p:5.5,dur:40,place:'eat-docking-bay-7'}];
+const STOPS=TODAY===SHOWDAY?SHOWS:[{id:'lunch',food:true,kind:'eat',name:'Lunch',tag:'Lunch',p:5.5,dur:40,place:'eat-docking-bay-7'}];
 // Update my plan may leave these out, the smaller the number the sooner: second turns first, what the little one rides last
 const DROP={'StarTours-b':40,'Rise-b':80,'RnRC-b':85,'Tower-b':95,StarTours:120,Smugglers:200,TSM:215,Saucers:230,RnRC:240,Tower:260,Railway:300,Rise:330,Slinky:340};
 // one line on what each ride is
@@ -515,7 +529,9 @@ for(const r of RIDES)PLACES.push(['ride-'+r.id,'ride',XY[r.id][0],XY[r.id][1],r.
 const PL=Object.fromEntries(PLACES.map(([id,kind,x,y,name,lab,lv,what,facts,shut,dur,h])=>[id,{id,kind,x,y,name,lab,lv,what,facts:FREE?facts.map(t=>t.replace(', and your pass covers it once','')):facts,shut,dur,ts:TODAY==='2026-12-31'&&id==='sh-beauty-beast'?[660,720,780,870,930]:h&&h.t||null,hs:h&&h.h||(Array.isArray(h)?[h]:null)}]));for(const id in PL)XY[id]=[PL[id].x,PL[id].y];
 // the walk between two places, along the footways: [metres, the line]
 const legs={};
-function leg(a,b){if(a===b||!XY[b])return [0,[...XY[a]||[],...XY[a]||[]]];const k=a+'>'+b;if(legs[k])return legs[k];if(a===ME)return legs[k]=fromMe(b);if(!XY[a])return [200,[]];
+const hoIs=a=>typeof a==='string'&&/^ho-(?!park)/.test(a), HONAP=90, napHo=()=>{const a=napAt();return hoIs(a)?a:null};
+function leg(a,b){const h=hoIs(b)?b:hoIs(a)?a:null,r=legM(a,b);if(!h||a===b)return r;const o=h===b?a:b,in_=!hoIs(o)&&XY[o]&&inPark(...XY[o]),out=in_?Math.min(r[0],legM('gate',h)[0]):r[0];return [r[0]-out+out*PACE/OPENPACE,r[1]]}
+function legM(a,b){if(a===b||!XY[b])return [0,[...XY[a]||[],...XY[a]||[]]];const k=a+'>'+b;if(legs[k])return legs[k];if(a===ME)return legs[k]=fromMe(b);if(!XY[a])return [200,[]];
   const n=WALK.at[a],r=n===undefined?fromMe(b,...XY[a]):fromMe(b,WX(n),WY(n));return legs[k]=[r[0],[...XY[a],...r[1]]]}
 const WN=WALK.n.length/2, WX=i=>WALK.n[2*i], WY=i=>WALK.n[2*i+1], NEXT=Array.from({length:WN},()=>[]), FIELD={};
 for(let i=0;i<WALK.e.length;i+=2){const a=WALK.e[i],b=WALK.e[i+1],side=i=>WX(i)>700&&WX(i)<1045&&WY(i)<-10&&WY(i)>-262&&WX(i)<1010+(WY(i)+130)*.6,l=Math.hypot(WX(a)-WX(b),WY(a)-WY(b))/PX*(side(a)&&side(b)?1.25:1);NEXT[a].push([b,l]);NEXT[b].push([a,l])}
@@ -587,7 +603,7 @@ for(const [r,p,ln,sw] of TURNS){const b=BASE[r],again=PLANNED.some(x=>x.r===r),x
 // every other ride has a second turn ready too: it is in the day only while the little one sits that ride out
 for(const b of RIDES)if(!PLANNED.some(x=>x.id===b.id+'-b')){const m=PLANNED.find(x=>x.r===b.id);PLANNED.push({...m,id:b.id+'-b',ln0:RSW.includes(b.id)?'rs':b.ll&&!FREE?'ll':'sb',W:b.pl_,turn:b.id,little:'wait'})}
 for(const x of STOPS)PLANNED.push({...x,title:x.name,p:x.fix?x.s:x.p,d:{s:x.s,be:x.be,place:x.place,dur:x.dur},hs:x.food?PL[x.place].hs:x.hs});
-const SLEEP={id:NAP,name:'Stroller nap',title:'Stroller nap',tag:'Nap',p:NAP_DEF,dur:0};PLANNED.push(SLEEP);for(const x of PLANNED)PID[x.id]=x;if(FREE)for(const x of PLANNED)if(!x.turn)x.off=true;
+const SLEEP={id:NAP,name:'Stroller nap',title:'Stroller nap',tag:'Nap',p:NAP_DEF,dur:0};PLANNED.push(SLEEP);for(const x of PLANNED)PID[x.id]=x;if(TODAY===SHOWDAY){SLEEP.p=780;SLEEP.from=780}if(FREE)for(const x of PLANNED)if(!x.turn&&!(TODAY===SHOWDAY&&(x===SLEEP||SHOWS.some(z=>z.id===x.id))))x.off=true;
 let ITEMS=PLANNED, BY=PID, FIXED=[];
 const esc=t=>String(t).replace(/[&<>"'`]/g,c=>'&#'+c.charCodeAt(0)+';');
 const isNew=id=>/^x[a-z0-9]{6,16}(-b)?$/.test(id), known=id=>id==='kept'||id==='entry'||isNew(id)||Object.hasOwn(PID,id), refOk=r=>r==='own'||Object.hasOwn(BASE,r)||(Object.hasOwn(PL,r)&&PL[r].kind!=='ride');
@@ -630,6 +646,7 @@ function setTimes(){
   for(const x of l)if(x.ride){x.ln=x.ll?st(x).ln??x.ln0:'sb';x.nth=1;x.name=x.turn?`${x.title}, ${W.turn}`:x.title}else if(x.added)x.name=x.title;
   for(const x of l)if(x.turn)x.p=BY[x.turn].p;
   const n={};for(const x of inOrder(l))if(x.ride&&!x.turn&&!skip(x)){n[x.r]=(n[x.r]||0)+1;if(n[x.r]>1){x.nth=n[x.r];x.name=`${x.title} (${nthOf(x.nth)})`;const z=BY[x.id+'-b'];if(z){z.nth=x.nth;z.name=`${x.name}, ${W.turn}`}}}
+  SLEEP.name=SLEEP.title=napHo()?'Nap at the hotel':'Stroller nap';
   {const z=S[NAP]||{},p=!z.np&&Number.isFinite(z.x)&&Number.isFinite(z.y)?[z.x,z.y]:null;if(String(XY[NAP]||'')!==String(p||'')){for(const k in legs)if(k.startsWith(NAP+'>')||k.endsWith('>'+NAP))delete legs[k];if(p)XY[NAP]=p;else delete XY[NAP]}}
   FIXED=l.filter(x=>x.fix)}
 // The day for an entry time: when each ride would come up. Lunch goes where it is near a quarter to twelve, once it is open. The nap goes before the first ride after lunch that the little one sits out, from one o'clock on: lunch gets a little longer where that would come up sooner. Star Tours changes places with Rise where that leaves less waiting about before the nap
@@ -700,6 +717,7 @@ const seated=()=>{if(!live||!near())return null;const at=(x,m)=>!done(x)&&!skip(
 const tabled=(q,x)=>{const i=x?q.indexOf(x):-1;if(i<1)return q;const a=q.slice(0,i),b=q.slice(i+1);return b[0]&&b[0].kind==='fw'&&placeOf(b[0])===placeOf(x)?[x,b[0],...a,...b.slice(1)]:[x,...a,...b]};
 let TB=null; // that table, while something is counted from now
 function origin(){
+  if(live&&napHo()&&done(SLEEP)&&!skip(SLEEP)&&(S[NAP].start||0)>=(st(lastDone()||{}).at||0)){const z=S[NAP],a=et(z.start).min+HONAP;return {place:napHo(),t:z.wk?et(z.wk).min:asleep()?Math.max(a,now.min+5):a}}
   const l=lastDone(); if(!l&&!live)return {place:'gate',t:entry()};
   let o=l?{place:placeOf(l),t:live?et(st(l).at).min:(AT[l.id]??entry())+durOf(l)}:{place:'gate',t:entry()};
   if(l&&live&&holds(l))o.t=upAt(l);
@@ -730,10 +748,11 @@ const inside=(x,a)=>{if(!x.hs)return a;const w=x.hs.find(h=>a<=h[1]-(x.last||0))
 function sim(q,o=null,sure=false){
   if(!live&&!sure)q=all().filter(x=>!skip(x));
   if(TB)q=tabled(q,TB);
-  let {place,t}=o||(live?origin():{place:'gate',t:entry()}), first=true, table=null, was=null, nz=napAt()&&asleep()?[0,Math.max(et(S[NAP].start).min+80,now.min+20)]:null; const T={in:{},d:{},miss:[],shut:[],walk:0,line:0,end:t};
+  let {place,t}=o||(live?origin():{place:'gate',t:entry()}), first=true, table=null, was=null, nz=napAt()&&!napHo()&&asleep()?[0,Math.max(et(S[NAP].start).min+80,now.min+20)]:null; const T={in:{},d:{},miss:[],shut:[],walk:0,line:0,end:t};
   for(const x of q){
     if(first&&live&&x!==SLEEP)t=Math.max(t,Math.min(x===NX&&!(CLK>t+90&&!lastDone())?firstAt(x):CLK,now.min)); // any other stop than the one they are at: the walk there starts now. Nothing ticked long after the entry time: they are only just in
-    if(x===SLEEP){const a=first&&live?Math.max(t,CLK):t;T[NAP]=T.in[NAP]=T.nap=a;T.d[NAP]=0;if(napAt())nz=[a,a+80];continue} // the nap runs along with the rides, it holds nothing up
+    if(x===SLEEP&&napHo()){const h=napHo(),fr=first&&live&&!STILL&&seen_()?ME:place,m=fr===h?0:leg(fr,h)[0],a=(first&&live?Math.max(t,CLK):t)+m/PACE+(m>0?STOP:0);T[NAP]=T.in[NAP]=T.nap=a;T.d[NAP]=HONAP;T.walk+=m;t=a+HONAP;place=h;first=false;was=NAP;continue}
+    if(x===SLEEP){const a=Math.max(first&&live?Math.max(t,CLK):t,SLEEP.from||0);T[NAP]=T.in[NAP]=T.nap=a;T.d[NAP]=0;if(napAt())nz=[a,a+80];continue} // the nap runs along with the rides, it holds nothing up
     const pl=placeOf(x)||(first&&live&&!STILL&&near()?ME:place), m=pl===ME||pl===place||(first&&place===ME&&byDot(pl))?0:leg(place,pl)[0];let a=t+m/PACE+(m>0?STOP:0),on_=false;
     // the first stop: unless their spot says otherwise, they got there on time and are at it, so only what is left of it counts
     const on_f=first&&live&&x.fix&&!x.ride&&(x===NX||x===TB)&&CLK>=x.s&&CLK<over(x)&&(!STILL&&near()?pl===ME||byDot(pl):a<=CLK); // they sit there: it ends at its own time, not a whole length from now
@@ -829,7 +848,7 @@ function kidGo(id,on){const x=BY[id];if(!x||!x.ride||x.turn||x.min)return;const 
 // while the little one naps: the rides still to come around that place, or around them when the stroller comes along. First what the little one sits out anyway. What they would all ride is better later, with everyone, and can be ridden in turns now
 const openNow=x=>{const b=BASE[x.r];return now.min>=b.open-10&&now.min<b.shut-30};
 function napNear(){const at=napAt()||herePl(),q=heads(left(all())),f=q.find(x=>x!==SLEEP);return q.filter(x=>x.ride&&movable(x)&&!isShut(x.r)&&openNow(x)).map(x=>({x,m:leg(at,placeOf(x))[0],all_:kidOf(x)[0]==='yes',on:x===f})).filter(o=>o.m<=540).sort((a,b)=>a.m-b.m)}
-function napBox(){if(!live||!asleep())return '';const l=napNear(),A=l.filter(o=>!o.all_).slice(0,4),B=l.filter(o=>o.all_).slice(0,3),p=!!napAt();
+function napBox(){if(!live||!asleep()||napHo())return '';const l=napNear(),A=l.filter(o=>!o.all_).slice(0,4),B=l.filter(o=>o.all_).slice(0,3),p=!!napAt();
   const btn=({x,m,on,all_})=>{const z=x.turn?null:BY[x.id+'-b'],t=now.min,two=z&&(all_||!done(z)&&!skip(z)),e=on&&!all_?'':effect(x.id,napPut(x)).replace(/ then, (you'd be there )?about .*$/,''), n=five(lenOf(x,t)+(two?lenOf(z,t)+(p?swapT(placeOf(x)):0):0));return `<button class="ln bl_${on&&!all_?' on':''}" data-nr="${x.id}">${icon(x)}<span>${x.title}${nthTag(x)}<small>${m<60?'Right here':`${mins(m)} min walk`}, ${two?'both turns':x.turn?lo(W.other):'ride'} ${n} min${e?`<br><b class="ne_">${e}</b>`:''}</small></span><em class="nr_">${all_?'Take turns':on?'Next':'Make next'}</em></button>`};
   return (A.length?`<h3 class="oh">Rides near ${p?'the nap':'you'}</h3><div class="grp">${A.map(btn).join('')}</div>`:'')+(B.length?`<h3 class="oh">Better together later</h3><div class="grp">${B.map(btn).join('')}</div>`:'')+(p&&l.some(({x})=>RSW.includes(x.r)&&!x.turn)?`<div class="nt"><p>For Rider Switch, all of you go to the entrance first. Or ${W.p2} uses their own pass.</p></div>`:'')}
 // what a tap on one of them changes: it goes first, and one for all of them is ridden in turns for now
@@ -970,7 +989,7 @@ function facts(x){
   if(TIP[x.r]&&!x.turn)f.push(TIP[x.r]);if(x.ca&&!x.turn)f.push('Also in California.');return f}
 const say=x=>{if(x.ride){if(isShut(x.r))return `<b class="shutN">Closed right now</b>, ${asOf(x.r)}`;const t=who(x);if(lnAt(x,AT[x.id]??0)==='sb'){const l=liveOf(x.r);return l&&l.w!==null&&st(x).wt===undefined&&lineAt(x.r,AT[x.id]??0).how!=='now'?`${nowT(x.r)}, ${lineT(x).replace(', if it stays like now','')}`:`${LNAME.sb}: ${lineT(x)}`}return t+(x.min&&!x.turn&&kidOf(x)[0]!=='no'?`. Height check, ${x.min} cm`:'')}
   if(x.food)return PL[x.place].what==='Table service'?'Table service, needs a booking':ORDER;
-  if(x===SLEEP)return napAt()?'Rides go on meanwhile':'Seats inside: ABC Commissary';if(!x.added&&changed(x))return `You changed this from ${clock(x.d.s)}`;return x.say||''};
+  if(x===SLEEP)return napHo()?'Everyone goes along':napAt()?'Rides go on meanwhile':'Seats inside: ABC Commissary';if(!x.added&&changed(x))return `You changed this from ${clock(x.d.s)}`;return x.say||''};
 const CHEV=`<svg class="chev" viewBox="0 0 24 24" aria-hidden="true">${ICON.right}</svg>`;
 const running=x=>x.fix&&live&&now.min>=x.s&&now.min<over(x), placeN=x=>x.food&&placeOf(x)?PL[placeOf(x)].name.replace(/ (Restaurant|Dining Room)$/,''):'';
 const timeT=(x,T,first)=>first&&running(x)&&!x.ride?now.min<x.s+(T.d[x.id]||x.dur)?'on now':'just ended':x.fix?`at ${clock(x.s)}`:`about ${clock(when(x,T))}`;
@@ -1074,6 +1093,7 @@ function row(x,T,cur){
 function napbar(){if(asleep()){const n=Math.max(0,Math.round((T0()-S[NAP].start)/60000));return `<button class="fl" data-open="nap" aria-label="${C(W.kid)} is asleep, ${span(n)}. Woke up?">${MOON}<span>${span(n)}</span></button>`}
   const l=left(all()),i=l.indexOf(SLEEP);return live&&i>=0&&!(lastDone()&&holds(lastDone())&&now.min<upAt(lastDone())-15)&&(i===0||now.min>=(AT[NAP]??pos(SLEEP))-10)?`<button class="fl one_" data-nap="on" aria-label="Start nap" title="Start nap">${MOON}</button>`:''}
 const napInfo=()=>{const s=S[NAP]||{};if(done(SLEEP)&&s.wk)return s.start?`Slept ${span(Math.max(1,Math.round((s.wk-s.start)/60000)))}, awake since ${clock(et(s.wk).min)}.`:'';
+  if(!asleep()&&napHo()){const w=trip(napHo(),'walk'),b=trip(napHo(),'boat');return `Everyone goes along. ${w.min} min on foot, about ${b.min} by boat. The plan counts the walk both ways and ${HONAP} minutes of sleep.`}
   if(!asleep())return `One of you stays with the stroller while the others ride.${napAt()?'':' ABC Commissary and Backlot Express have seats inside, near Star Tours.'}`;
   return `Asleep since ${clock(et(s.start).min)}, ${span(Math.max(0,Math.round((T0()-s.start)/60000)))}.`};
 const theOf=x=>x===SLEEP?'the nap':x.food?x.title.toLowerCase():x.kind==='fw'?'the fireworks':x.name;
@@ -1271,7 +1291,7 @@ function sheet(id){if(aim){aim=false;locUI()}
   const note=x.food?[...PL[x.place].facts]:nap_?[napInfo()].filter(Boolean):facts(x);
   const act=!done(x)&&!skip(x)&&!lost;
   show(x.title+nthTag(x),info,b,{cls:'one dt',card:true,hold:dlg.open&&dlg.dataset.k===m.id&&!grow_,redo:()=>stay(id),sub,nudge:can?id:null,top:!i,last:i===hq.length-1,icon:ico(x),body:(act||(nap_&&asleep())?`<div class="wy" id="wyR" data-of="${id}"${wyIn(x)?'':' hidden'}>${wyIn(x)}</div>`:'')+(bad?`<p class="bad2">${bad}</p>`:'')+(x.ride?(!done(m)&&(skip(m)||lost)?'':turns(x,AT))+'<i class="bk_"></i>'+(skip(x)||lost?'':whoRow(x))+liveLine(x.r):'')+(x.ride&&act?lineBox(x):''),tail:(nap_&&!skip(x)?napBox():'')+(x.ride&&BLURB[x.r]?`<p class="bl">${BLURB[x.r]}</p>`:'')+(note.length?`<div class="nt">${note.map(t=>`<p>${t}</p>`).join('')}</div>`:'')+corner(),
-    on:d=>{if(d.nr){HOLD=null;dlg.close();napNext(d.nr);return true}if(d.wy){const h=HOLD,on=GT&&GT.st===id;if(!on)HOLD=null;dlg.close();setTimeout(()=>{if(on){endGo('x');return}const x=BY[id];if(!openS(x))return;startGo(whr(x),null,id);if(GT&&h&&h.V&&h.mode==='free'&&GT.back.view===h.view)GT.back.V=h.V},30);return true}if(d.kid){kidGo(d.of,d.kid==='1');grow_=true;stay(id);return true}return lineOn(x,()=>stay(id))(d)}});dlg.dataset.k=m.id;grow_=false; // a second line comes or goes above the switch: there the sheet grows upward, and the switch stays where it is
+    on:d=>{if(d.nr){HOLD=null;dlg.close();napNext(d.nr);return true}if(d.wy){const h=HOLD,on=GT&&GT.st===id;if(!on)HOLD=null;dlg.close();setTimeout(()=>{if(on){endGo('x');return}const x=BY[id];if(!openS(x))return;if(x===SLEEP&&napHo()){openP(napHo());return}startGo(whr(x),null,id);if(GT&&h&&h.V&&h.mode==='free'&&GT.back.view===h.view)GT.back.V=h.V},30);return true}if(d.kid){kidGo(d.of,d.kid==='1');grow_=true;stay(id);return true}return lineOn(x,()=>stay(id))(d)}});dlg.dataset.k=m.id;grow_=false; // a second line comes or goes above the switch: there the sheet grows upward, and the switch stays where it is
   safely(wyUp);lineIn(x,()=>stay(id));
   safely(()=>peek(x));
 }
@@ -1666,8 +1686,8 @@ const inPark=(x,y)=>{let c=false;for(let i=0,j=PARKG.length-1;i<PARKG.length;j=i
 const seaTo=n=>{const o=[];for(let j=0;j<n;j++)o.push(...pairs(SEA[j]).slice(j?1:0));return o}, lenM=g=>{let s=0;for(let i=1;i<g.length;i++)s+=Math.hypot(g[i][0]-g[i-1][0],g[i][1]-g[i-1][1]);return s/PX};
 const TRIPS=new Map();
 function trip(to,by){const back=to==='ho-park',home=back?(GT&&GT.id===to&&GT.ho)||homeOf():to,from=seen_()?ME:back?home:scene.here,sail=!!GT&&GT.id===to&&GT.by==='boat',key=[to,by,home,from,sail,from===ME?fix.x+','+fix.y:''].join('|');let t=TRIPS.get(key);if(t)return t;
-  const n=STOPN[home],at=XY[from]||XY.gate,inP=!back&&(from!==ME||inPark(...at)),foot=(a,b)=>{const [m,g]=leg(a,b);return {k:'walk',m,g,min:m/OPENPACE}};
-  const first=b=>{if(!inP)return foot(from,b);const A=leg(from,'gate'),B=leg('gate',b);return {k:'walk',m:A[0]+B[0],g:[...A[1],...B[1]],min:A[0]/PACE+B[0]/OPENPACE}};
+  const n=STOPN[home],at=XY[from]||XY.gate,inP=!back&&(from!==ME||inPark(...at)),foot=(a,b)=>{const [m,g]=legM(a,b);return {k:'walk',m,g,min:m/OPENPACE}};
+  const first=b=>{if(!inP)return foot(from,b);const A=legM(from,'gate'),B=legM('gate',b);return {k:'walk',m:A[0]+B[0],g:[...A[1],...B[1]],min:A[0]/PACE+B[0]/OPENPACE}};
   let l;const dest=back?'gate':to;
   if(by!=='boat')l=[first(dest)];else{const L=seaTo(n);if(back)L.reverse();const A=back?'dk'+n:'dk0',B=back?'dk0':'dk'+n,all=lenM(L);let on=null;
     if(from===ME&&sail){const dA=Math.hypot(at[0]-XY[A][0],at[1]-XY[A][1]),dB=Math.hypot(at[0]-XY[B][0],at[1]-XY[B][1]);let b=null;
@@ -1740,7 +1760,7 @@ function wyUp(){fmUp();const e=$('wyR'),x=e&&BY[e.dataset.of];if(!x)return;const
 // on the map, beside the round buttons, while the card of a later stop is up: how far that one is from here. A tap shows the way
 function fmUp(){const b=$('fmB'),nx=scene&&scene.nx,x=nx&&view!==nx.id&&!GT&&!PC&&near()&&!$('nap').firstElementChild&&BY[view],w=openS(x)&&!running(x)?wyOf(x):null,h=w&&w.m>=20?`${WYA}<span><b>${w.M} min from you</b>${w.s?`<small${w.due?' class="due_"':''}>${w.s}</small>`:''}</span>`:'';
   b.dataset.of=h?view:'';if(b._h===h)return;b._h=h;b.hidden=!h;b.innerHTML=h;if(h)b.setAttribute('aria-label',`${C(theOf(x))}: ${w.M} min walk from you${w.s?', '+w.s:''}. Show the way`);WAY()}
-$('fmB').onclick=()=>{const x=BY[$('fmB').dataset.of];if(openS(x)&&performance.now()-swiped>350)startGo(whr(x),null,x.id)};
+$('fmB').onclick=()=>{const x=BY[$('fmB').dataset.of];if(openS(x)&&performance.now()-swiped>350){if(x===SLEEP&&napHo())openP(napHo());else startGo(whr(x),null,x.id)}};
 // the whole way has to be on the map, with both its ends clear. [the view, whether it is]. Where the card leaves no room for that, the plan goes down to its slim bar until the walk ends
 function goView(){const g=wayTo(GT.id)[1],P=g.length?pairs(g):[XY[GT.id]],[w,h]=size(),r=h-INS.t-INS.b;let v0=null;for(const q of [62,44,30]){const v=fit(P,Math.max(20,Math.min(q,r*.22)),1.700);v0=v0||v;
   if(P.every(([x,y],i)=>{const [a,b]=onS(x,y,v),m=i&&i<P.length-1?8:q===62?18:26;return a>m&&a<w-m&&b>INS.t+m&&b<h-INS.b-m}))return [v,true]}return [v0,false]}
@@ -1871,11 +1891,12 @@ function ownSheet(d){DR=d;const OP=[];const rec=()=>({r:'own',nm:cut(d.nm),du:d.
 function napSheet(){let q_='';const on=napAt(),from=herePl(),row_=([id,t])=>{const w=leg(from,id)[0];return `<button class="ln${on===id?' on':''}" data-np="${id}"${on===id?' aria-current="true"':''}><span>${plNm(PL[id])}<small>${w<20?'Right here':`${mins(w)} min walk`}${t?`. ${t}`:''}</small></span>${on===id?svgi('tick'):''}</button>`},
     grp=(h,l)=>l.length?`<h3 class="oh">${h}</h3><div class="grp opts">${l.map(row_).join('')}</div>`:'', by=(f,n)=>PLACES.map(p=>PL[p[0]]).filter(p=>p.kind!=='wc'&&p.kind!=='home'&&!p.shut&&f(p)).map(p=>[p.id,'',leg(from,p.id)[0]]).sort((a,b)=>a[2]-b[2]).slice(0,n),
     map_=`<div class="grp np_"><button class="ln${on===NAP?' on':''}" data-pt="1">${svgi('spot')}<span>${on===NAP?napN():'Another spot'}<small>Tap it on the map</small></span>${svgi('right')}</button></div>`,
+    ho_=()=>{const l=HOTEL()?[HOTEL()]:HOTELS.map(h=>'ho-'+h[0]);return `<h3 class="oh">${HOTEL()?'Hotel':'Hotels'}</h3><div class="grp opts">${l.map(id=>`<button class="ln${on===id?' on':''}" data-np="${id}"${on===id?' aria-current="true"':''}><span>${PL[id].name}<small>${trip(id,'walk').min} min on foot, ${trip(id,'boat').min} by boat</small></span>${on===id?svgi('tick'):''}</button>`).join('')}</div>`},
     with_=`<div class="grp opts"><button class="ln${on?'':' on'}" data-nopt="1"${on?'':' aria-current="true"'}><span>In the stroller<small>Comes along with you</small></span>${on?'':svgi('tick')}</button></div>`,
     list=()=>{const f=norm(q_.trim());if(f){const l=by(p=>norm(`${plNm(p)} ${p.name} ${p.lab}`).includes(f),20);return (l.length?grp('Places',l):'<p class="none">Nothing found by that name.</p>')+map_}
-      const top=NAPS.map(n=>n[0]),mine=on&&on!==NAP&&!top.includes(on)?[[on,'']]:[];return with_+grp('Now',mine)+grp('Indoors',NAPS)+map_+grp('Other places',by(p=>p.kind==='eat'&&p.what==='Counter service'&&p.dur>=40&&p.id!==on&&!top.includes(p.id),12))};
+      const top=NAPS.map(n=>n[0]),mine=on&&on!==NAP&&!hoIs(on)&&!top.includes(on)?[[on,'']]:[];return with_+ho_()+grp('Now',mine)+grp('Indoors',NAPS)+map_+grp('Other places',by(p=>p.kind==='eat'&&p.what==='Counter service'&&p.dur>=40&&p.id!==on&&!top.includes(p.id),12))};
   show('Where to nap','',[],{cls:'adds',body:`<label class="fnd">${svgi('find')}<input id="fnd" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Search places"></label><div class="bk" id="bk">${list()}</div>`,
-    on:d=>{if(d.np){if(d.np===on)dlg.close();else napSet({np:d.np,x:null,y:null},`Nap at ${plNm(PL[d.np])}`);return true}if(d.nopt){if(!on)dlg.close();else napSet({np:null,x:null,y:null},'Nap in the stroller');return true}if(d.pt){HOLD=null;dlg.close();startPick({nap:true});return true}}});
+    on:d=>{if(d.np){if(hoIs(d.np)&&!HOTEL()){SET.hotel=d.np.slice(3);keepSet();homeB()}if(d.np===on)dlg.close();else napSet({np:d.np,x:null,y:null},`Nap at ${hoIs(d.np)?theHo(PL[d.np]):plNm(PL[d.np])}`);return true}if(d.nopt){if(!on)dlg.close();else napSet({np:null,x:null,y:null},'Nap in the stroller');return true}if(d.pt){HOLD=null;dlg.close();startPick({nap:true});return true}}});
   const e=$('fnd');e.oninput=()=>{q_=e.value;$('bk').innerHTML=list();$('bk').scrollTop=0};e.onkeydown=k=>{if(k.key==='Enter')e.blur()}}
 // saved like any other change, with Undo. The map then shows the marker, unless a walk or the plan is up
 function napSet(o,t){HOLD=null;if(dlg.open)dlg.close();change({[NAP]:o},t);if(napAt()&&H!==2&&!GT){if(view===NAP)focus();else rowMap(NAP)}}
