@@ -1,6 +1,6 @@
 #!/bin/bash
 # New files every 15 minutes (3 minutes after a set that failed); each time the data branch is replaced by one commit, so the repository doesn't grow.
-quit=$(( $(date +%s) + ${MAX_SECONDS:-19800} )); mkdir -p good
+stop=$(date -ud "${STOP:?}" +%s); quit=$(( $(date +%s) + ${MAX_SECONDS:-19800} )); [ "$quit" -gt "$stop" ] && quit=$stop; mkdir -p good
 url="${REMOTE:-https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY}"
 while [ "$(date +%s)" -lt "$quit" ]; do
   begun=$(date +%s); next=$(( begun + 180 )); maps=; now=

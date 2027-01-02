@@ -1,23 +1,16 @@
 name: Clouds refresh
 # Makes new cloud and rain pictures of the San Francisco Bay Area, and a small file of what was measured just now, for
 # https://bobbychen2000.github.io/Calc/clouds/ every 15 minutes from public data of NOAA, AirNow and Open-Meteo. They go to the branch clouds-bay.
-# There is no set end: a run lasts about 9 days and then starts the next one.
-# To stop it for good: Actions tab, this workflow, cancel the run that is going.
+# One run may last 35 days at most, so this one ends on Thursday, February 4, 2027; a new push to this branch starts the next.
+# To stop it sooner, cancel the run in the Actions tab.
 on:
   push:
     branches: [clouds-job]
-  workflow_dispatch:
-    inputs:
-      short:
-        description: One set of pictures only, then a normal run
-        type: boolean
-        default: false
 permissions:
   contents: write
-  actions: write
 concurrency:
   group: clouds
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  cancel-in-progress: true
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -27,7 +20,9 @@ jobs:
       max-parallel: 1
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.short && '[1]' || '[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40]') }}
+        part: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148]
+    env:
+      STOP: '2027-02-05T02:00Z'
     steps:
       - uses: actions/checkout@v4
         id: a
@@ -45,14 +40,3 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
           MAX_SECONDS: 19800
-          ONCE: ${{ inputs.short && '1' || '' }}
-  again:
-    needs: refresh
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    steps:
-      - name: Start the next run
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: for k in $(seq 1 20); do gh workflow run clouds.yml -R "$GITHUB_REPOSITORY" --ref clouds-job && exit 0; sleep $((k*20)); done; exit 1
