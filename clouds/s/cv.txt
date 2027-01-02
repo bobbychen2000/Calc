@@ -1,0 +1,307 @@
+CVS|298 W Mc Kinley Ave|090c04fd62c9
+CVS Pharmacy|1871 El Camino Real|06a40650fq1l
+CVS Pharmacy|124 De Anza Blvd|06nj05k3fqal
+CVS Pharmacy|872 N Delaware St|06ou060tfqal
+CVS Pharmacy|2220 Bridgepointe Pkwy|072l05upfqal
+CVS Pharmacy|987 E Hillsdale Blvd|075505uefq48
+CVS Pharmacy|133 Serramonte Center|05mi06ptfq2t
+CVS Pharmacy|850 California St|08mr04kefq77
+CVS Pharmacy|19661 Hesperian Blvd|08by06onfq4w
+CVS Pharmacy|1059 Hyde St|061a07n6fqa5
+CVS Pharmacy|7200 Bancroft Ave|07w307ggfq7r
+CVS Pharmacy|809 Bay Ave|09lg01e7fq1y
+CVS Pharmacy|800 1st St|0cfz01n6fq4m
+CVS|879 Blossom Hill Rd|0ac303hmfqaf
+CVS Pharmacy|16995 Walnut Grove Dr|0c1s02jffq71
+CVS Pharmacy|5630 Cottle Rd|0as503h8fqaf
+CVS Pharmacy|3220 S White Rd|0ava03z4fqaf
+CVS Pharmacy|43950 Pacific Commons Blvd|09i605ewfq4g
+CVS|35720 Fremont Blvd|092k05xbfq4g
+CVS Pharmacy|125 Shoreline Pkwy|05h008wxfqaq
+CVS Pharmacy|180 Donahue St|05bh08a9fqbg
+CVS Pharmacy|670 El Cerrito Plz|06y008hdfq3h
+CVS Pharmacy|1555 40th St|070t07xofq3t
+CVS Pharmacy|3678 Sonoma Blvd|07as0a7vfqcy
+CVS|5059 Business Center Dr|08610axafq3y
+CVS Pharmacy|1960 Tice Valley Blvd|08ox08bgfqd7
+CVS Pharmacy|2771 4th St|03xr0cqgfqbb
+CVS Pharmacy|291 S Coombs St|070w0bfrfq7f
+CVS Pharmacy|10424 Trinity Pkwy|0e3l09nrfqc4
+CVS Pharmacy|8400 Bradshaw Rd|0edy0cqyfq3n
+CVS Pharmacy|60 Cabrillo Hwy N|05wl055vfq4v
+CVS Pharmacy|4242 S El Camino Real|071305mqfqal
+CVS Pharmacy|1324 San Carlos Ave|078a05g2fqa3
+CVS Pharmacy|1039 El Camino Real|07h205acfq90
+CVS Pharmacy|375 Gellert Blvd|05n906oefq2t
+CVS Pharmacy|10 Bayhill Shopping Ctr|05za06dpfqa2
+CVS Pharmacy|1150 El Camino Real|061i06ggfqa2
+CVS Pharmacy|2701 Middlefield Rd|089f04w1fq84
+CVS|2630 W El Camino Real|08dj04nbfq77
+CVS Pharmacy|6247 Graham Hill Rd|08q601xufq40
+CVS Pharmacy|1401 Washington Ave|081w074lfqai
+CVS Pharmacy|699 Lewelling Blvd|086x06umfqai
+CVS Pharmacy|26059 Mission Blvd|08ql06khfq4w
+CVS Pharmacy|2499 Whipple Rd|08s3068afq4w
+CVS Pharmacy|377 32nd Ave|05gf07kufqa5
+CVS Pharmacy|2675 Geary Blvd|05t907krfqa5
+CVS Pharmacy|3600 Geary Blvd|05q307kofqa5
+CVS Pharmacy|701 Van Ness Ave|060f07ktfqa5
+CVS Pharmacy|789 Mission St|065507lgfqa5
+CVS Pharmacy|2314 Santa Clara Ave|07ds07g6fq07
+CVS Pharmacy|2700 5th St|073i07mmfq07
+CVS Pharmacy|270 Mount Hermon Rd|090f01wxfqbh
+CVS Pharmacy|1496 Pollard Rd|09dm03ktfq68
+CVS Pharmacy|750 Blossom Hill Rd|09jy03cqfq68
+CVS Pharmacy|2069 Camden Ave|09ri03klfqaf
+CVS Pharmacy|10455 S De Anza Blvd|08zy03zhfq2s
+CVS Pharmacy|2700 Homestead Rd|09gi045jfqb3
+CVS Pharmacy|1720 S Bascom Ave|09sk03stfq1u
+CVS Pharmacy|4550 Meridian Ave|0a1f03izfqaf
+CVS Pharmacy|470 Blossom Hill Rd|0ajo03h8fqaf
+CVS Pharmacy|576 E El Camino Real|091u04c2fqc9
+CVS Pharmacy|4110 N 1st St|09m304r2fqaf
+CVS Pharmacy|2455 San Ramon Valley Blvd|09fk07ilfqar
+CVS Pharmacy|9120 Alcosta Blvd|09sj0761fqar
+CVS Pharmacy|6750 Bernal Ave|0a1o06lzfq8i
+CVS Pharmacy|45 N Milpitas Blvd|0a0m04w0fq6o
+CVS Pharmacy|1401 Berryessa Rd|0a6f04e2fqaf
+CVS Pharmacy|3475 McKee Rd|0al304hifqaf
+CVS Pharmacy|3999 Santa Rita Rd|0a7o06x5fq8i
+CVS Pharmacy|2800 Dublin Blvd|0adz06yufq37
+CVS Pharmacy|3010 Bernal Ave|0ad406pnfq8i
+CVS Pharmacy|4405 1st St|0b8u06x2fq60
+CVS Pharmacy|759 E Blithedale Ave|057m08ihfq6m
+CVS Pharmacy|401 Kenilworth Dr|04f90b5gfq8d
+CVS Pharmacy|2035 Novato Blvd|04ol0a47fq7p
+CVS Pharmacy|1617 Canyon Dr|06xk0981fq8f
+CVS Pharmacy|1414 University Ave|072j0895fq13
+CVS Pharmacy|3320 Fruitvale Ave|07le07pgfq7r
+CVS Pharmacy|4100 Redwood Rd|07um07pbfq7r
+CVS Pharmacy|2000 Mountain Blvd|07n307xdfq7r
+CVS Pharmacy|175 41st St|07b007x6fq7r
+CVS Pharmacy|2655 Telegraph Ave|079k086zfq13
+CVS Pharmacy|3625 Mt Diablo Blvd|08al08ezfq5m
+CVS Pharmacy|455 Center St|02jf0dzvfq4y
+CVS Pharmacy|6877 Sebastopol Ave|02ww0cd0fqbj
+CVS Pharmacy|463 Stony Point Rd|03iq0clnfqbb
+CVS Pharmacy|950 Coddingtown Center|03mn0cs6fqbb
+CVS|2075 Mendocino Ave|03pr0ct6fqbb
+CVS Pharmacy|6378 Commerce Blvd|03sj0bxjfq9g
+CVS Pharmacy|291 N McDowell Blvd|04e00b72fq8d
+CVS Pharmacy|2700 Yulupa Ave|04420ck1fqbb
+CVS Pharmacy|9030 Brooks Rd S|031m0dibfqdk
+CVS Pharmacy|1123 S California Blvd|08ri08gjfqd7
+CVS Pharmacy|738 Bancroft Rd|08y708prfqd7
+CVS Pharmacy|3158 Danville Blvd|090c0847fq09
+CVS Pharmacy|650 San Ramon Valley Blvd|09as07tkfq2v
+CVS Pharmacy|3420 Camino Tassajara|09vm07pffq2v
+CVS Pharmacy|5408 Ygnacio Valley Rd|09kj08vafq2i
+CVS|4028 Lone Tree Way|0arv0932fq0j
+CVS Pharmacy|300 Travis Blvd|08zc0b99fq3y
+CVS Pharmacy|3340 N Texas St|09020bi9fq3y
+CVS Pharmacy|625 Elmira Rd|09mx0bzdfqcx
+CVS Pharmacy|191 Depot St|09eq0c0vfqcx
+CVS|1175 2 Nd St|0bkq08rqfq1c
+CVS|2605 West March Lane|0ech0959fqc4
+CVS Pharmacy|6632 Pacific Ave|0eid09cdfqc4
+CVS Pharmacy|1000 W Kettleman Ln|0es10a53fq63
+CVS|4601 2 Nd St|0bkq0dj9fq2x
+CVS|1350 Florin Rd|0d2p0d2wfq9r
+CVS Pharmacy|7465 Rush River Dr|0cug0d0hfq9r
+CVS Pharmacy|3710 Franklin Blvd|0dat0dfhfq9r
+CVS Pharmacy|5611 Stockton Blvd|0dkh0db2fq9r
+CVS|6401 Mack Rd|0dob0cx7fq9r
+CVS Pharmacy|8351 Elk Grove Florin Rd|0e470crkfq9r
+CVS Pharmacy|1063 C St|0eos0b7wfq4l
+CVS|5039 Folsom Blvd|0djn0dl9fq9r
+CVS Pharmacy|2636 Marconi Ave|0dvw0e10fq9r
+CVS Pharmacy|4959 Marconi Ave|0eaj0e15fq1z
+CVS Pharmacy|3301 Zinfandel Dr|0esd0dqwfq8v
+CVS Pharmacy|1175 W Lathrop Rd|0f5s07x8fq6a
+CVS Pharmacy|1190 N Main St|0fba07tlfq6a
+CVS Pharmacy|243 W Jackson St|08k006krfq4w
+CVS Pharmacy|3667 Castro Valley Blvd|08pg06wefq22
+CVS|1750 41st Ave|09jf01cifq1y
+CVS Pharmacy|4020 Fremont Hub|09cl05rkfq4g
+CVS|1550 E Covell Blvd|0bbt0dl7fq2x
+CVS Pharmacy|2111 Bay Rd|07lt05affq90
+CVS Pharmacy|2085 Fair Oaks Blvd|0drj0dp2fq9r
+CVS Pharmacy|2004 El Camino Real|09k5048rfqb3
+CVS Pharmacy|15555 E 14th St|08b306xtfqai
+CVS Pharmacy|1285 Lincoln Ave|0a1d03w9fqaf
+CVS Pharmacy|1400 Fitzgerald Dr|06vf095zfq8f
+CVS Pharmacy|1825 41st Ave|09i101cmfq1y
+CVS|1811 Hillsdale Ave|09vw03l5fqaf
+CVS Pharmacy|3320 N Tracy Blvd|0dmp07eyfqcm
+CVS Pharmacy|2800 Naglee Rd|0dfs07e2fqcm
+CVS|200 Vintage Way|04zo09ycfq7p
+CVS Pharmacy|1980 Santa Rosa Ave|03s90ch8fqbb
+CVS Pharmacy|1871 N Main St|08rg08iyfqd7
+CVS Pharmacy|14830 Highway 4|0c6a08evfq34
+CVS Pharmacy|8585 Elk Grove Blvd|0e030cf9fq3n
+CVS Beauty|3000 Harbison Dr|09k00c1ofqcx
+CVS Photo|1800 Saratoga Ave|09am03rofqaf
+Cvs Pharmacy|555 Showers Dr|08fv04mufq77
+Cvs Pharmacy|499 Haight St|05xu07i0fqa5
+Cvs Pharmacy|1690 Folsom St|061q07hhfqa5
+Cvs Pharmacy|1600 Saratoga Ave|09ci03spfqaf
+Cvs Pharmacy|2161 Monterey Hwy|0aan03w2fqaf
+Cvs Pharmacy|1061 Cochrane Rd|0bx902rcfq71
+Cvs Pharmacy|533 Coleman Ave|09zv045rfqaf
+Cvs Pharmacy|4300 Las Positas Rd|0b7r06ycfq60
+Cvs Pharmacy|1057 Eastshore Hwy|06w708crfq0a
+Cvs Pharmacy|2100 Columbus Pkwy|07ru09vwfq12
+Cvs Pharmacy|3000 Harbison Dr|09js0c1qfqcx
+Cvs Pharmacy|2005 Town Center Plz|0cu50dhyfqdf
+Cvs Pharmacy|6507 4th Ave|0dom0dhlfq9r
+Cvs Pharmacy|7505 Laguna Blvd|0drs0cjtfq3n
+Cvs Pharmacy|10881 Olson Dr|0erq0duzfq8v
+CVS Beauty|445 Castro St|05wk07f5fqa5~
+Cvs Pharmacy|77 Bovet Rd|06u205sdfqal
+Cvs Pharmacy|325 Sharon Park Dr|07qf04t7fq6j
+Cvs Pharmacy|855 El Camino Real|080n04xafq84
+Cvs Pharmacy|352 University Ave|080r04zkfq84
+Cvs Pharmacy|1041 El Monte Ave|08ix04jyfq77
+Cvs Pharmacy|1165 W El Camino Real|08u904fffqc9
+Cvs Pharmacy|1700 Mission St|08xh01a0fqb5
+Cvs Pharmacy|12940 Saratoga Sunnyvale Rd|090o03pjfqbf
+Cvs Pharmacy|600 Front St|092k01cbfqb5
+Cvs Pharmacy|1675 Hollenbeck Ave|08xj045kfqc9
+Cvs Pharmacy|5170 Moorpark Ave|09au03xcfqaf
+CVS Pharmacy|490 Rodriguez St|0b4400unfqda
+Cvs Pharmacy|1405 Foxworthy Ave|0a3a03o2fqaf
+Cvs Pharmacy|1125 Branham Ln|0a7303ksfqaf
+Cvs Pharmacy|6910 Almaden Expy|0afx0366fqaf
+Cvs Pharmacy|3155 Silver Creek Rd|0ap403wvfqaf
+Cvs Pharmacy|1750 Story Rd|0ahr0460fqaf
+Cvs Pharmacy|1599 Tiburon Blvd|05pu08avfq0z
+Cvs Pharmacy|4500 Macdonald Ave|06qd08qgfq96
+Cvs Pharmacy|1382 Solano Ave|070o08exfq0a
+Cvs Pharmacy|50 Moraga Way|07uy08bkfq7z
+Cvs Pharmacy|2059 Cadenasso Dr|08q70b5tfq3y
+Cvs Pharmacy|16858 Golden Valley Pkwy|0eob07s4fq5t
+Cvs Pharmacy|2355 W Kettleman Ln|0emu0a60fq63
+Cvs Pharmacy|100 W Lodi Ave|0euu0a9cfq63
+Cvs Pharmacy|8101 Cosumnes River Blvd|0ds60csufq9r
+Cvs Pharmacy|9285 Elk Grove Blvd|0e8t0cf3fq3n
+Cvs Pharmacy|3338 Arden Way|0dzz0dulfq9r
+Cvs Pharmacy|1919 Fulton Ave|0dv70dw9fq9r
+Cvs Pharmacy|2610 Bishop Dr|09jb07f9fqar
+CVS Pharmacy|5769 Lone Tree Way|0ba408zhfq0j
+Cvs Pharmacy|4707 Pacific Ave|0ejm0973fqc4
+CVS Pharmacy|3601 N Freeway Blvd|0d4m0e7ffq9r
+Cvs Pharmacy|1775 E Bayshore Rd|087p053efq3d
+Cvs Pharmacy|1885 W 11th St|0dy70793fqcm
+Cvs Pharmacy|3420 Camino Tassajara|0a7l07pffq2v
+Cvs Pharmacy|2485 El Camino Real|07ky057ofq90
+Cvs Pharmacy|1798 Miramonte Ave|08kw04f0fq77
+Cvs Pharmacy|700 El Camino Real|07vq0511fq6j
+CVS pharmacy|1285 A Sutter St|060a07mafqa5
+Cvs Pharmacy|1415 Main St|0b0200vwfqda
+Cvs Pharmacy|6705 Camino Arroyo|0cp101jhfq4m
+Cvs Pharmacy|5407 Camden Ave|09zk03e8fqaf
+Cvs Pharmacy|2964 Broadway|078m07uufq7r
+Cvs Pharmacy|6668 Alhambra Ave|08j408xvfq6d
+CVS pharmacy|788 Gravenstein Hwy N|02rx0ceofqbj
+Cvs Pharmacy|560 Contra Costa Blvd|08qn092yfq8h
+Cvs Pharmacy|4301 Century Blvd|0aho09bjfq8g
+CVHS Football Field|1101 Alberta Way|09hd08vm8r2i~
+CVC|41049 Fremont Blvd|09ka05nc9x4g
+CVS Health|850 S Guild Ave|0f2o0a7pfq63~
+Cvi Brands|1025 Tanklage Rd|07ag05g8h6a3
+CVS Pharmacy|4550 Meridian Ave|09r2041hfqaf~
+Cvs|490 Rodriguez St|0b4300up6rda
+CVS Pharmacy|1193 Admiral Callaghan Ln|07lx0abi55cy
+CVS Pharmacy|475 Rohnert Park Expy W|03p90bxi559g
+C.V. Starr East Asian Library, UC Berkeley|C.V. Starr East Asian Library Univ|075f086mcs13
+Cvs|783 Rio Del Mar Blvd|0a3y01cd6r0l
+CVS Pharmacy|1966 Main St|0ay000x855da
+CVS Pharmacy|2151 Meeker Ave|06ki08na5596
+Cvs|442 Las Gallinas Ave|053309ap6raq
+Cvs|1057 N 1st St|0amc0cru6r35
+CVS Pharmacy|3171 Balfour Rd|0ber08ow551c
+CVS Pharmacy|1587 W El Camino Ave|0d5a0dzs559r
+CVS Pharmacy|5001 Junipero Serra Blvd|05oe06qp552g
+CVS Beauty|330 Bon Air Ctr|058508u7ig4s
+CVS Beauty|365 E Washington St|04c70b3mig8d
+CVS Pharmacy|580 Moraga Rd|08af085hig70
+CVS Beauty|5040 Laguna Blvd|0diz0cinig3n
+CVS Beauty|4850 San Felipe Rd|0b0s03uvigaf
+Cvs|22501 Foothill Blvd|08ml06qz6r4w
+CVS Pharmacy|351 California St|065y07nu55a5
+Cvs|222 Saratoga Ave|09io042v6rb3
+CVS Pharmacy|821 The Alameda|09z7043s55af
+CVS Pharmacy|1097 Leigh Ave|09uu03w655af
+CVS Pharmacy|909 Grand Ave|0595091d55aq
+Cvs|1400 Fitzgerald Dr|06vc095v6r8f
+Cvs Pharmacy|4349 San Pablo Ave|073a07z66r3t
+Cvs Pharmacy|5070 West Ln|0eqy099m6rc4
+CVS/pharmacy|149 Plaza Dr|07kg0aaofqcy
+CVS Hearing Center|1871 El Camino Real|06a0064ya61l
+C.V. Starr East Asian Library, UC Berkeley|C.V. Starr East Asian Library Univ|079208a8cs13
+CVS Beauty|135 Pierce St|05m206tzig2t
+CVS Beauty|533 Coleman Ave|09zv045qigaf
+CVS Beauty|2151 Meeker Ave|06kg08n9ig96
+CVS Beauty|560 Center Ave|08c40976ig6d
+CVS Beauty|2677 Clayton Rd|091n092nig2i
+CVS Beauty|2085 Fair Oaks Blvd|0drl0dotig9r
+CVS Beauty|201 W Napa St|05ot0bhwigbs
+Care Plus CVS Pharmacy|3031 Telegraph Ave|07980852fq13~
+CVS Pharmacy|200 Vintage Way|050e09xk557p
+CVS Hearing Center|2771 4th St|03xr0cqja6bb
+Cvs Pharmacy Specialty Services|445 Castro St|05wk07f5fqa5
+CVS|399 Geary St|063k07m56ra5~
+CV Floors|3087 N Main St|08se08q38gd7
+CVS Pharmacy|233 WINSTON Dr|05l1075eiga5
+CVS Pharmacy|135 Pierce St|05m206tyig2t
+CVS Pharmacy|701 Portola Dr|05rf07a9iga5
+CVS Pharmacy|2280 Market St|05x307fziga5
+CVS Pharmacy|2025 Van Ness Ave|05zp07o5iga5
+CVS Pharmacy|581 Market St|066207mviga5
+CVS Pharmacy|525 W Capitol Expy|0aed03o8igaf
+CVS Pharmacy|1685 Tully Rd|0al9041digaf
+CVS Pharmacy|4850 San Felipe Rd|0b0w03v4igaf
+CVS Pharmacy|35080 Newark Blvd|08w805snig7i
+CVS Pharmacy|7200 Amador Plaza Rd|09sa06zvig37
+CVS Pharmacy|46445 Mission Blvd|09th05caig4g
+CVS Pharmacy|2514 Berryessa Rd|0acm04j2igaf
+CVS Pharmacy|1500 1st St|0ayz06shig60
+CVS Pharmacy|1885 W 11th St|0dhs079digcm
+CVS Pharmacy|1707 Grant Ave|04si0a3cig7p
+CVS Pharmacy|880 Sir Francis Drake Blvd|04wc0944iga0
+CVS Pharmacy|2187 Shattuck Ave|07710895ig13
+CVS Pharmacy|560 Center Ave|08c40975ig6d
+CVS Pharmacy|201 W Napa St|05ox0bhuigbs
+CVS Pharmacy|1558 Trancas St|06wy0br2ig7f
+CVS Pharmacy|675 Trancas St|071g0brbig7f
+CVS Pharmacy|2677 Clayton Rd|091o092oig2i
+CVS Pharmacy|4424 Treat Blvd|09bc08ywig2i
+CVS Pharmacy|6490 Clayton Rd|09sl08t9ig2d
+CVS Pharmacy|1471 W Covell Blvd|0b270dlbig2x
+CVS Pharmacy|1900 19TH Ave|05l807cjiga5
+CVS Pharmacy|1550 E 14th St|082x074gigai
+CVS|1 Jefferson St|062p07s5iga5
+CVS Pharmacy|11 El Camino Real|077105i8iga3
+CVS Pharmacy|1760 Ocean Ave|05pa074ziga5
+CVS Pharmacy|186 El Camino Real|05zv06i8igbw
+CVS Pharmacy|14869 E 14th St|088w06zpigai
+CVS Pharmacy|995 Market St|063g07kwiga5
+CVS Pharmacy|885 Island Dr|07ej0789ig07
+CVS Pharmacy|931 Marina Village Pkwy|075s07lcig07
+CVS Pharmacy|400 Sutter St|064807mviga5
+CVS Pharmacy|148 N San Tomas Aquino Rd|09ga03rcig1u
+CVS Pharmacy|490 Market Pl|09n207fqigar
+CVS Pharmacy|2000 Driscoll Rd|09o805pwig4g
+CVS Pharmacy|3074 Story Rd|0anm049zigaf
+CVS Pharmacy|10650 San Pablo Ave|06vu08l5ig3h
+CVS Pharmacy|344 Thomas L Berkley Way|077j07s6ig7r
+CVS Pharmacy|3236 Lakeshore Ave|07da07slig7r
+CVS Pharmacy|1480 Moraga Rd|089y07zrig70
+CVS Pharmacy|230 Atlantic Ave|0a4009b9ig8g
+CVS Optical|222 Saratoga Ave|09im042sigb3
+CVS Pharmacy inside Target Store|15555 E 14th St|08a606xtigai
+Cv Auction|3553 Castro Valley Blvd|08p506wk1422~
+CV2|San Jose State University|0a71044l3oaf~
+CVS Pharmacy inside Target Store|225 Bush St|065w07n8iga5
+Glacier Water (Outside of CVS)|32720 Fremont Blvd|092j05xb554g~
+Workbench True Value Hardware -Cv|19640 Center St|08sc06y8ig22

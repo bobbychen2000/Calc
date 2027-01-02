@@ -1,0 +1,300 @@
+Li cha tea|1245 N Broadway St|08sw08h037d7
+Li Yuan Dim Sum|2070 N Capitol Ave|0a5704o8auaf
+Li Jeffrey Z|3925 Irving St|05ef07fbh6a5
+Chef Li|2033 Camden Ave|09ru03ke4daf
+Golden Sushi Li|2217 San Ramon Valley Blvd|09f107klk1ar
+Apt Li-Xiang|290 Barber Ct|09wb04t84d6o
+Li Zhou Chinese Restaurant|36456 Fremont Blvd|095705vu9x4g
+Li CHA Tea|4010 East Ave|0b7c06so3760~
+Jin Li Yuan|37140 Fremont Blvd|096t05v04d4g
+Science Library (li And Ma)|376 Lomita Dr|07xq04v9csc1
+Gou Bu Li|3340 San Pablo Dam Rd|06qs08yp4dao
+Jia Li Market|4990 Mission St|05v807389oa5~
+Hop Li Restaurant|5029 3rd St|068o07714da5~
+Chef Li Kitchen|2360 S Bascom Ave|09sj03pkh61u~
+Li Po Cocktail Lounge|916 Grant Ave|064f07oi4oa5
+Shuang Li Trading Co|749 Jackson St|064507oniea5
+Lina Lei Dba Tian Li Trading Company|25007 Viking St|08ah06gsh64w
+Li Do Vietnamese Sandwiches|1338 Fairmont Dr|089v06yylkai~
+Taco Palace of Antioch Li|2404 Mahogany Way|0aj809ajh60j~
+Tai Li Co|807 Grant Ave|064f07o99ba5~
+Li Ka Shing Center For Learning and Knowledge|291 Campus Dr|07wi04vi3oc1
+Li Ka Shing Center for Biomedical & Health Sciences|Oxford Street|077l089y3o13~
+Oakland Public Library|9255 Edes Ave|07sz078hcs7r
+Oakland Public Library|125 14th St|078307q1cs7r
+Sonoma County Library|211 E St|03ry0cnxcsbb
+Oakland Public Library|6833 International Blvd|07se07eucs7r
+San Jose Public Library|1580 Naglee Ave|09ts043rcsaf
+San Jose Public Library|1780 Hillsdale Ave|09wt03kycsaf
+San Jose Public Library|491 E Empire St|0a4t048rcsaf
+LifeLong Medical Care|3075 Adeline St|076i084db013
+Sacramento Public Library|14177 Market St|0d0c0b48csd8
+Sacramento Public Library|2901 Truxel Rd|0d4f0e16cs9r
+Sacramento Public Library|2109 Del Paso Blvd|0dhr0dytcs9r
+Sacramento Public Library|5605 Marconi Ave|0ee90e0xcs1z
+San Jose Public Library|3411 Rocky Mountain Dr|0asq049hcsaf
+Sacramento Public Library|8900 Elk Grove Blvd|0e400cevcs3n
+Sacramento Public Library|170 Primasing Ave|0cls0bt7cs2o
+Live Oak Park|641 Moreland Way|09o104lrfab3
+Sonoma County Library|6135 State Farm Dr|03t20byxcs9g
+San Jose Public Library|921 S 1st St|0a6j0411csaf
+Sacramento Public Library|412 Union St|0ca20ai8cs5b
+Sacramento Public Library|1000 Caroline Ave|0eoy0b74cs4l
+Sacramento Public Library|6132 66th Ave|0dmn0d21cs9r
+Sacramento Public Library|2112 22nd St|0d8z0dlvcs9r
+Sacramento Public Library|891 Watt Ave|0e0k0dqpcs9r
+Bayshore Library|460 Martin St|060t06ygcs2t
+Bascom Branch Library|1000 S Bascom Ave|09sh03wycsaf
+Almaden Branch Library|6445 Camden Ave|0a9h0392csaf
+Alviso Branch Library|5050 N First St|09hw04ticsaf
+Vacaville Town Square Library|1 Town Square Pl|09cu0c0mcscx
+Niles Library|150 I St|09fe05zkcs4g
+Ohlone College Library|43600 Mission Blvd|09x205mlcs4g
+Dublin Library|200 Civic Plaza|09vy06yscs37
+Marin City Library|164 Donahue St|05b808a4csbg
+Civic Center Library|3501 Civic Center Dr|0561098kcsaq
+Belle Cooledge Library|5600 S Land Park Dr|0d0w0dawcs9r
+McKinley Library|601 Alhambra Blvd|0del0dpncs9r
+Arcade Library|2443 Marconi Ave|0duw0e14cs9r
+Chabot College Library|25555 Hesperian Blvd|08fw06hvcs4w
+Cherryland Library|278 Hampton Rd|08e606tncs4w
+Melrose Branch Library|4805 Foothill Blvd|07nn07i5cs7r
+Newark Library|37055 Newark Blvd|090x05ojcs7i
+UC Davis Library|100 NW Quad|0b700dfbcs2x
+Pt. Bonita Lighthouse|961 Field Rd|057r07y7fabg
+Lincoln Park|199 University Ave|08bz04gxfa66
+Lincoln Park|Lincoln Park|0dpl079xfacm
+Centerville Library|3801 Nicolet Ave|093505xbcs4g
+Lichtenberger Park|6615 Kilconnell Dr|0dol0cgbfa3n
+Lincoln Park|1450 High St|07hj07e1fa07
+Oakland Public Library|1801 Adeline St|072307tecs7r
+Lincoln Park|261 11th St|076t07pvfa7r
+Liberty High School|660 W Walnut St|0esz0a9saa63
+Little Free Library|995 Flying Fish St|07af05w3cs48
+Linden Park|Linden St. and Park St|07ko056vfa90
+Liberty High School|850 2nd St|0bly08rfaa1c
+Evergreen Branch Library|2635 Aborn Rd|0au103ypcsaf
+Arden-Dimick Library|891 Watt Ave|0e0m0dqocs9r
+Little Sweet|790 Valencia St|060707er37a5
+Little Sweet|75 O'Farrell St|064k07m137a5
+West Valley Branch Library|1243 San Tomas Aquino Rd|09f403vkcsaf
+Pearl Avenue Branch Library|4270 Pearl Ave|0aaf03lzcsaf
+Santa Teresa Branch Library|290 International Cir|0asz03dkcsaf
+Seven Trees Branch Library|3590 Cas Dr|0ajm03qocsaf
+Tully Community Branch Library|880 Tully Rd|0ahi03y3csaf
+Hillview Branch Library|1600 Hopkins Dr|0ak7045fcsaf
+Village Square Branch Library|4001 Evergreen Village Square|0b0103yocsaf
+East San Jose Carnegie Library|1102 E Santa Clara St|0a9x047scsaf
+Berryessa Branch Library|3355 Noble Ave|0ahj04l0csaf
+Belvedere Tiburon Library|1501 Tiburon Blvd Belvedere|05p508b7cscj
+Richmond Public Library|325 Civic Center Plz|06lu08rjcs96
+Berkeley Tool Lending Library|1901 Russell St|0760085gcs13
+Little Caesars Pizza|5433 Clayton Rd|09m608wafy2d
+Del Paso Heights Library|920 Grand Ave|0djf0e61cs9r
+Little Caesars Pizza|5038 Marconi Ave|0eav0e0pfy1z
+Laney College Library|900 Fallon St|078h07owcs7r
+Linden Park|2601 Summerfield Dr|0cpw0diafadf
+Linden Park|4001 Innovator Dr|0d120e7lfa9r
+College of San Mateo Library|1700 W Hillsdale Blvd|06ob05oc4sal
+Limón|1101 Burlingame Ave|06le060kfm1l
+Blue Line Pizza|1108 Burlingame Ave|06la060kfy1l
+Little Caesars Pizza|615 E 3rd Ave|06sk05x7fyal
+Blue Line Pizza|1201 San Carlos Ave|078s05g8fya3
+Little Caesars Pizza|2193 Roosevelt Ave|07e80550fy90
+Little Caesars Pizza|1000 King Dr|05mv06k9fy2t
+Daly City Public Library|40 Wembley Dr|05mo06nmcs2t
+Little Caesars|955 Geneva Ave|05v4072hfya5
+Little Caesars Pizza|660 Magnolia Ave|067e0675fy6n
+Limón|800 California St|08mx04kcfm77
+Blue Line Pizza|146 Castro St|08nh04l6fy77
+Little Caesars Pizza|1254 Davis St|07y90740fyai
+Little Caesars Pizza|3020 Castro Valley Blvd|08mi06wxfy22
+Little Caesars Pizza|338 W Tennyson Rd|08r906fefy4w
+Bob's Discount Liquor|7000 Jarvis Ave|08tw05q59o7i
+Little Sweet|1253 9th Ave|05nq07g137a5
+The Little Chihuahua|4123 24th St|05wm07c8doa5
+Limon|524 Valencia St|060407fxfma5
+The Little Chihuahua|292 Divisadero St|05vx07i0doa5
+The Little Chihuahua|1431 Polk St|060h07n1doa5
+Little Caesars Pizza|3209-3211 International Blvd|07in07jify7r
+Little Caesars Pizza|1521 Webster St|074f07ikfy07
+Cholita Linda|1337 Park St|07dp07fock07
+Little Caesars Pizza|6447 International Blvd|07r507fgfy7r
+Cholita Linda|1 Ferry|068407ojcka5
+West Valley College Library|Library|097103kxcsbf
+Little Caesars Pizza|1795 Hillsdale Ave|09wh03kxfyaf
+Calabazas Branch Library|1230 S Blaney Ave|092u03vmcsaf
+Blue Line Pizza|415 E Campbell Ave|09pa03rbfy1u
+Little Caesars Pizza|1306 S Winchester Blvd|09nc03v8fyaf
+Little Caesars Pizza|1504 Freedom Blvd|0b1j010ifyda
+Little Caesars Pizza|1340 1st St|0cdl01n2fy4m
+Little Caesars Pizza|401 McCray St|0dwj00egfy53
+Willow Glen Branch Library|1157 Minnesota Ave|0a1303vpcsaf
+Vineland Branch Library|1450 Blossom Hill Rd|0a3703eacsaf
+Little Caesars Pizza|16117 Monterey Rd|0c0702f7fy71
+Little Caesars Pizza|5550 Monterey Rd|0atm03i0fyaf
+Little Caesars Pizza|6025 Snell Ave|0ak603dpfyaf
+Edenvale Branch Library|101 Branham Ln E|0amz03lwcsaf
+Little Caesars Pizza|1075 Tully Rd|0aif03z3fyaf
+Little Caesars Pizza|1809 E Capitol Expy|0aq303xsfyaf
+Little Caesars Pizza|1039 Sunnyvale Saratoga Rd|090804b6fyc9
+Little Caesars Pizza|2000 Homestead Rd|09kg046xfyb3
+Little Caesars Pizza|4376 Thornton Ave|095a05u0fy4g
+Little Caesars Pizza|39490 Fremont Blvd|09er05r4fy4g
+Little Caesars Pizza|287 Jacklin Rd|09zz04zufy6o
+Little Caesars Pizza|1201 E Julian St|0a970499fyaf
+Little Caesars Pizza|2811 Story Rd|0am4049ofyaf
+Little Caesars Pizza|3085 McKee Rd|0aiu04ftfyaf
+Little Caesars|976 Lundy Ave|0a8w04fbfyaf
+Little Caesars Pizza|7387 Village Pkwy|09tr071cfy37
+Little Caesars Pizza|2071 23rd St|06l108ymfyao
+Little Caesars Pizza|11299 San Pablo Ave|06tm08n5fy3h
+Little Caesars Pizza|936 7th St|04sv0a36fy7p
+Terra Linda High School|320 Nova Albion Way|04zi0994aaaq
+Little Caesars Pizza|454 Appian Way|06zc093gfy3k
+Little Caesars Pizza|1199 40th St|073c07ybfy3t
+Berkeley Public Library|2090 Kittredge St|076r088pcs13
+Alameda County Law Library|125 12th St|077y07pqcs7r
+Little Caesars Pizza|2218 MacArthur Blvd|07lf07pvfy7r
+Cholita Linda|4923 Telegraph Ave|078d07zuck7r
+Little Caesars Pizza|2813 Redwood Pkwy|07i90a7jfycy
+Little Caesars Pizza|2550 Guerneville Rd|03b30cqyfybb
+Little Caesars Pizza|750 Stony Point Rd|03jn0ck9fybb
+Little Caesars Pizza|1470 Mendocino Ave|03q30crmfybb
+Little Caesars Pizza|6585 Commerce Blvd|03rz0bxhfy9g
+Little Caesars Pizza|173 N McDowell Blvd|04er0b6pfy8d
+Sonoma Valley Regional Library|755 W Napa St|05m10biocsbs
+Little Caesars Pizza|2375 California Blvd|06x90bmjfy7f
+Little Caesars|1500 Monument Boulevard|08xh08wdfy2i
+Blue Line Pizza|550 Hartz Ave|09a107vffy2v
+Little Caesars|4475 East Treat Boulevard|09az08z8fy2i
+Little Caesars Pizza|2904 Delta Fair Blvd|0aiu099hfy0j
+Little Caesars Pizza|4819 Lone Tree Way|0b2808z3fy0j
+Little Caesars Pizza|100 E Tabor Ave|09010bb5fy3y
+Little Caesars Pizza|176 Atlantic Ave|0a3l09befy8g
+Little Caesars Pizza|881-A Markham Ave|09eh0c1afycx
+Little Caesars|1145 Pitt School Road|0ahf0cs3fy35
+Little Caesars Pizza|417 E 18th St|0atp09asfy0j
+Little Caesars|3940 Walnut Blvd|0blg08qgfy1c
+Little Caesars Pizza|6935 Lone Tree Way|0bdu08ykfy1c
+Little Caesars Pizza|2170 Main St|0bbu09a5fy7t
+Little Caesars Pizza|2339 W Hammer Ln|0ebd09fmfyc4
+Little Caesars Pizza|15344 S Harlan Rd|0eql07w9fy5t
+Little Caesars|2520 Pacific Ave|0ene091yfyc4
+Little Caesars Pizza|1420 W Kettleman Ln|0eqi0a5bfy63
+Little Caesars Pizza|1101 E March Ln|0epk09a2fyc4
+Little Caesars|2491 E. Fremont St|0ezu08zrfyc4
+Little Caesars Pizza|5301 Freeport Blvd|0d5a0dbmfy9r
+Little Caesars Pizza|5029 Fruitridge Rd|0dja0db9fy9r
+Colonial Heights Library|4799 Stockton Blvd|0dje0dd8cs9r
+Little Caesars Pizza|7215 Stockton Blvd|0do70d2wfy9r
+Little Caesars Pizza|6100 Mack Rd|0dna0cwwfy9r
+Little Caesars Pizza|4805 Laguna Blvd|0did0cj4fy3n
+Franklin Community Library|10055 Franklin High Rd|0dn90ca8cs3n
+Valley Hi-North Laguna Library|7400 Imagination Pkwy|0dr90cqzcs9r
+Little Caesars|8325 Elk Grove Florin Rd|0e470crxfy9r
+Little Caesars Pizza|1583 W El Camino Ave|0d5f0dzqfy9r
+Little Caesars Pizza|1340 E Covell Blvd|0bb70dl5fy2x
+Little Caesars Pizza|825 Jefferson Blvd|0cx70dqffydf
+Little Caesars Pizza|2456 Rio Linda Blvd|0dib0dz8fy9r
+Little Caesars Pizza|4110 Norwood Ave|0dgc0e7yfy9r
+Little Caesars Pizza|2430 Marconi Ave|0dup0e0xfy9r
+Little Caesars Pizza|1433 Fulton Ave|0dvh0dtnfy9r
+Little Caesars Pizza|2833 Zinfandel Dr|0ere0duqfy8v
+University Library|25800 Carlos Bee Blvd|08tp06mfcs4w
+Cupertino Library|10800 Torre Ave|091c03zwcs2s
+Live Oak Park|Live Oak Park|076l08d6fa13
+Little Free Library|466-498 Trident Dr|07bd05mjcs90
+Little Caesars Pizza|17900 Hesperian Blvd|08bf06qhfyaj
+Little Caesars|4767 Lafayette Street|09jt04myfyb3
+Little Caesars Pizza|19209 Sonoma Hwy|05l50bkgfybs
+Little Caesars Pizza|8836 Lakewood Dr|031o0dhofydk
+Little Caesars Pizza|2711 Willow Pass Rd|09pj09glfy0v
+Little Caesars Pizza|353 W Louise Ave|0f9v07t6fy6a
+Little Caesars Pizza|638 San Antonio Rd|08dn04nefy77
+Life Chiropractic College West|25001 Industrial Blvd|08cq06gu4s4w
+Presidio Library Mini Park|Presidio Library Mini Park|05to07mrfaa5
+Little Caesars|233 Ocean St|094j01befyb5
+Little Caesars Pizza|39237 Cedar Blvd|098005kpfy7i
+Little Caesars Pizza|1092 E Stanley Blvd|0axl06sffy60
+Little Caesars Pizza|1690 W Texas St|08t10b6nfy3y
+Little Caesars Pizza|1929 Peabody Rd A|09hm0buxfycx
+Little Caesars Pizza|310 N Ham Ln|0er40ac0fy63
+Little Caesars Pizza|7119 Elk Grove Blvd|0dqq0cf7fy3n
+Little Caesars|9416 Kiefer Blvd|0eae0dh3fy9r
+Sacramento Public Library|9051 River Rd|0cwk0clgcs9r
+Lion Market|471 Saratoga Ave|09ge04059oaf
+Lion Supermarket|1838 N Milpitas Blvd|09y8052c9o6o
+Oakland Public Library|3301 E 12th St|07iu07j5cs7r
+Linden Park|43rd St|074n07yzfa7r
+Liberty High School|351 E J St|083709ndaa12
+Lincoln Park|245 S Powers Ave|0fds07o6fa6a
+Little Caesars Pizza|1701 Portola Dr|09cr0199fyb5
+Little Caesars Pizza|3283 Bernal Ave|0act06p0fy8i
+Little Caesars|2904 Delta Fair Blvd|0aii099ify0j
+Little Caesars Pizza|905 C St|0eo30b7pfy4l
+Campbell Library|77 Harrison Ave|09p303rmcs1u
+Freedom Branch Library|2021 Freedom Blvd|0az0012ccs4d
+Live Oak High School|1505 E Main Ave|0c2w02ocaa71
+Larkspur Library|10 Rose Ln|055d08s0cs5s
+Elk Grove Library|8900 Elk Grove Blvd|0e3z0cewcs3n
+Live Oak Park|2490 Darla Dr|03bu0cm6fabb
+Lion Supermarket|1031 E Capitol Expy|0am903v19oaf
+Lion Supermarket|1710 Tully Rd|0ama040r9oaf
+Sonoma County Wine Library|139 Piper St|02jm0e01cs4y
+Atherton Library|2 Dinkelspiel Station Ln|07qm0549cs0r
+Lathrop Library|518 Memorial Way|07yt04uscsc1
+Live Oak High School|1708 F St|0ap909awaa0j
+LifeLong Medical Care|7200 Bancroft Ave|07vs07gqb07r~
+Little Caesars|2829 Florin Rd|0dbe0d36fy9r
+Limekiln Trail|Limekiln Trail|09kq031kfa68
+Larkspur Library|400 Magnolia Ave|054m08r3cs5s
+University Library|1156 High St|08ut01dbcsb5
+Cupertino Library|14600 Winchester Blvd|09j103igcs68
+University Library|1801 E Cotati Ave|04190bvvcs9g
+Lion Market|1070 Story Rd|0adw043o9oaf
+Livermore Public Library|1188 S Livermore Ave|0b5k06qrcs60
+Little Caesars Pizza|90 Charter Oak Ave|064q0789fya5
+Little Caesars|2889 Hopyard Rd|0a2k06rgfy8i
+Little Caesars Pizza|1109 University Ave|070b08920e13
+Little Caesars Pizza|353 W Charter Way|0epx08s4fyc4
+Martin Luther King Jr Library|7340 24th St Bypass|0d9j0d1tcs9r
+Alameda Free Library|788 Santa Clara Ave|075i07iacs07
+Livermore Public Library|998 Bluebell Dr|0baa06zwcs60
+Limón|2450 Valdez St|078707tsfm7r
+Lions Park|South end of 1st and 3rd Avenue|064r06crfaa2
+Freedom Branch Library|2021 Freedom Blvd|0aqx018lcs4d
+101 Livestock Supply|4410 Highway 101|0c8g00hqa00p
+Public Library of Science|185 Berry St|068107j5csa5
+Alameda Free Library|1550 Oak St|07dz07gkcs07
+Campbell Library|77 Harrison Ave|09nj03r8cs1u
+Theatre of Lights|106 K St|0d2o0dr4km9r
+Linea Caffe|3417 18th St|060o07f54ra5
+Bushy Peak Livermore Ca.||0dhr06xsfacm
+Pigeon Point Lighthouse|Pigeon Point Lighthouse|08x10192fab5
+Little Theater Company|1102 Lincoln Ave|077l07irkm07
+Robert Livermore Park|491 Loyola Way|0b9l06t3fa60
+Portola Valley Library|765 Portola Rd|07hk04hjcs8p
+San Bruno Library|701 Angus Ave W|062706d4csa2
+East Palo Alto Library|2415 University Ave|086k056rcs3d
+Ortega Branch Library|3223 Ortega St|05f007c9csa5
+Lick Mill Park|4750 Lick Mill Blvd|09le04npfab3
+Livermore 13 Cinema|2490 First St|0b2206tfe760
+Tracy Public Library|20 E Eaton Ave|0doz079vcscm
+Marina Branch Library|1890 Chestnut St|05wq07q4csa5
+El Cerrito Library|6510 Stockton Ave|06wv08jwcs3h
+Albany Library|1247 Marin Ave|06zy08e7cs0a
+San Anselmo Library|110 Tunstead Ave|04x00928csa0
+Lincoln University|401 15th St|076f07r34s7r
+Moraga Library|1500 St Marys Rd|08b90815cs70
+Morrison Library|101 Library Ct|0798089ucs13
+Ethnic Studies Library|30 Stephens Hall|079s089mcs13
+Pinole Library|2935 Pinole Valley Rd|07260978cs8f
+Crockett Library|991 Loring Ave|07k009oqcs2r
+Orinda Library|26 Orinda Way|07t708cpcs7z
+Occidental Library|73 Main St|01y70cebcs7w
+Yountville Library|6516 Washington St|06h90cczcsdr
+Walnut Creek Library|1644 N Broadway|08sm08hvcsd7
+Concord Library|2900 Salvio St|092c094acs2i
+Troke Library|502 W Benjamin Holt Dr|0eiv09chcsc4
+Lathrop Branch Library|450 Spartan Way|0ent07wucs5t

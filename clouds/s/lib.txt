@@ -1,0 +1,300 @@
+Ad Lib|1600 Atlas Peak Rd|077y0by50e7f
+Library (LIB)|CSUS|0dpj0dku3o9r~
+Oakland Public Library|9255 Edes Ave|07sz078hcs7r
+Oakland Public Library|125 14th St|078307q1cs7r
+Sonoma County Library|211 E St|03ry0cnxcsbb
+Oakland Public Library|6833 International Blvd|07se07eucs7r
+San Jose Public Library|1580 Naglee Ave|09ts043rcsaf
+San Jose Public Library|1780 Hillsdale Ave|09wt03kycsaf
+San Jose Public Library|491 E Empire St|0a4t048rcsaf
+Sacramento Public Library|14177 Market St|0d0c0b48csd8
+Sacramento Public Library|2901 Truxel Rd|0d4f0e16cs9r
+Sacramento Public Library|2109 Del Paso Blvd|0dhr0dytcs9r
+Sacramento Public Library|5605 Marconi Ave|0ee90e0xcs1z
+San Jose Public Library|3411 Rocky Mountain Dr|0asq049hcsaf
+Sacramento Public Library|8900 Elk Grove Blvd|0e400cevcs3n
+Sacramento Public Library|170 Primasing Ave|0cls0bt7cs2o
+Sonoma County Library|6135 State Farm Dr|03t20byxcs9g
+San Jose Public Library|921 S 1st St|0a6j0411csaf
+Sacramento Public Library|412 Union St|0ca20ai8cs5b
+Sacramento Public Library|1000 Caroline Ave|0eoy0b74cs4l
+Sacramento Public Library|6132 66th Ave|0dmn0d21cs9r
+Sacramento Public Library|2112 22nd St|0d8z0dlvcs9r
+Sacramento Public Library|891 Watt Ave|0e0k0dqpcs9r
+Bayshore Library|460 Martin St|060t06ygcs2t
+Bascom Branch Library|1000 S Bascom Ave|09sh03wycsaf
+Almaden Branch Library|6445 Camden Ave|0a9h0392csaf
+Alviso Branch Library|5050 N First St|09hw04ticsaf
+Vacaville Town Square Library|1 Town Square Pl|09cu0c0mcscx
+Niles Library|150 I St|09fe05zkcs4g
+Ohlone College Library|43600 Mission Blvd|09x205mlcs4g
+Dublin Library|200 Civic Plaza|09vy06yscs37
+Marin City Library|164 Donahue St|05b808a4csbg
+Civic Center Library|3501 Civic Center Dr|0561098kcsaq
+Belle Cooledge Library|5600 S Land Park Dr|0d0w0dawcs9r
+McKinley Library|601 Alhambra Blvd|0del0dpncs9r
+Arcade Library|2443 Marconi Ave|0duw0e14cs9r
+Chabot College Library|25555 Hesperian Blvd|08fw06hvcs4w
+Cherryland Library|278 Hampton Rd|08e606tncs4w
+Melrose Branch Library|4805 Foothill Blvd|07nn07i5cs7r
+Newark Library|37055 Newark Blvd|090x05ojcs7i
+UC Davis Library|100 NW Quad|0b700dfbcs2x
+Centerville Library|3801 Nicolet Ave|093505xbcs4g
+Oakland Public Library|1801 Adeline St|072307tecs7r
+Liberty High School|660 W Walnut St|0esz0a9saa63
+Little Free Library|995 Flying Fish St|07af05w3cs48
+Liberty High School|850 2nd St|0bly08rfaa1c
+Evergreen Branch Library|2635 Aborn Rd|0au103ypcsaf
+Arden-Dimick Library|891 Watt Ave|0e0m0dqocs9r
+West Valley Branch Library|1243 San Tomas Aquino Rd|09f403vkcsaf
+Pearl Avenue Branch Library|4270 Pearl Ave|0aaf03lzcsaf
+Santa Teresa Branch Library|290 International Cir|0asz03dkcsaf
+Seven Trees Branch Library|3590 Cas Dr|0ajm03qocsaf
+Tully Community Branch Library|880 Tully Rd|0ahi03y3csaf
+Hillview Branch Library|1600 Hopkins Dr|0ak7045fcsaf
+Village Square Branch Library|4001 Evergreen Village Square|0b0103yocsaf
+East San Jose Carnegie Library|1102 E Santa Clara St|0a9x047scsaf
+Berryessa Branch Library|3355 Noble Ave|0ahj04l0csaf
+Belvedere Tiburon Library|1501 Tiburon Blvd Belvedere|05p508b7cscj
+Richmond Public Library|325 Civic Center Plz|06lu08rjcs96
+Berkeley Tool Lending Library|1901 Russell St|0760085gcs13
+Del Paso Heights Library|920 Grand Ave|0djf0e61cs9r
+Laney College Library|900 Fallon St|078h07owcs7r
+College of San Mateo Library|1700 W Hillsdale Blvd|06ob05oc4sal
+Daly City Public Library|40 Wembley Dr|05mo06nmcs2t
+West Valley College Library|Library|097103kxcsbf
+Calabazas Branch Library|1230 S Blaney Ave|092u03vmcsaf
+Willow Glen Branch Library|1157 Minnesota Ave|0a1303vpcsaf
+Vineland Branch Library|1450 Blossom Hill Rd|0a3703eacsaf
+Edenvale Branch Library|101 Branham Ln E|0amz03lwcsaf
+Berkeley Public Library|2090 Kittredge St|076r088pcs13
+Alameda County Law Library|125 12th St|077y07pqcs7r
+Sonoma Valley Regional Library|755 W Napa St|05m10biocsbs
+Colonial Heights Library|4799 Stockton Blvd|0dje0dd8cs9r
+Franklin Community Library|10055 Franklin High Rd|0dn90ca8cs3n
+Valley Hi-North Laguna Library|7400 Imagination Pkwy|0dr90cqzcs9r
+University Library|25800 Carlos Bee Blvd|08tp06mfcs4w
+Cupertino Library|10800 Torre Ave|091c03zwcs2s
+Little Free Library|466-498 Trident Dr|07bd05mjcs90
+Presidio Library Mini Park|Presidio Library Mini Park|05to07mrfaa5
+Sacramento Public Library|9051 River Rd|0cwk0clgcs9r
+Oakland Public Library|3301 E 12th St|07iu07j5cs7r
+Liberty High School|351 E J St|083709ndaa12
+Campbell Library|77 Harrison Ave|09p303rmcs1u
+Freedom Branch Library|2021 Freedom Blvd|0az0012ccs4d
+Larkspur Library|10 Rose Ln|055d08s0cs5s
+Elk Grove Library|8900 Elk Grove Blvd|0e3z0cewcs3n
+Sonoma County Wine Library|139 Piper St|02jm0e01cs4y
+Atherton Library|2 Dinkelspiel Station Ln|07qm0549cs0r
+Lathrop Library|518 Memorial Way|07yt04uscsc1
+Larkspur Library|400 Magnolia Ave|054m08r3cs5s
+University Library|1156 High St|08ut01dbcsb5
+Cupertino Library|14600 Winchester Blvd|09j103igcs68
+University Library|1801 E Cotati Ave|04190bvvcs9g
+Livermore Public Library|1188 S Livermore Ave|0b5k06qrcs60
+Martin Luther King Jr Library|7340 24th St Bypass|0d9j0d1tcs9r
+Alameda Free Library|788 Santa Clara Ave|075i07iacs07
+Livermore Public Library|998 Bluebell Dr|0baa06zwcs60
+Freedom Branch Library|2021 Freedom Blvd|0aqx018lcs4d
+Public Library of Science|185 Berry St|068107j5csa5
+Alameda Free Library|1550 Oak St|07dz07gkcs07
+Campbell Library|77 Harrison Ave|09nj03r8cs1u
+Portola Valley Library|765 Portola Rd|07hk04hjcs8p
+San Bruno Library|701 Angus Ave W|062706d4csa2
+East Palo Alto Library|2415 University Ave|086k056rcs3d
+Ortega Branch Library|3223 Ortega St|05f007c9csa5
+Tracy Public Library|20 E Eaton Ave|0doz079vcscm
+Marina Branch Library|1890 Chestnut St|05wq07q4csa5
+El Cerrito Library|6510 Stockton Ave|06wv08jwcs3h
+Albany Library|1247 Marin Ave|06zy08e7cs0a
+San Anselmo Library|110 Tunstead Ave|04x00928csa0
+Moraga Library|1500 St Marys Rd|08b90815cs70
+Morrison Library|101 Library Ct|0798089ucs13
+Ethnic Studies Library|30 Stephens Hall|079s089mcs13
+Pinole Library|2935 Pinole Valley Rd|07260978cs8f
+Crockett Library|991 Loring Ave|07k009oqcs2r
+Orinda Library|26 Orinda Way|07t708cpcs7z
+Occidental Library|73 Main St|01y70cebcs7w
+Yountville Library|6516 Washington St|06h90cczcsdr
+Walnut Creek Library|1644 N Broadway|08sm08hvcsd7
+Concord Library|2900 Salvio St|092c094acs2i
+Troke Library|502 W Benjamin Holt Dr|0eiv09chcsc4
+Lathrop Branch Library|450 Spartan Way|0ent07wucs5t
+Lodi Public Library|201 W Locust St|0eun0abccs63
+Little Free Library|200 E Leland Rd|0a4c09cbcs8g
+Hillsdale Library|205 W Hillsdale Blvd|06wq05nqcsal
+Belmont Public Library|1110 Alameda de las Pulgas|06zw05gwcs0x
+Foster City Library|1000 E Hillsdale Blvd|076905uscs48
+San Carlos Library|610 Elm St|078h05fgcsa3
+Woodside Library|3140 Woodside Rd|079o04uscsdp
+Sutro Library|1630 Holloway Ave|05kj073xcsa5
+Merced Branch Library|155 Winston Dr|05lj075fcsa5
+Brisbane Library|163 Visitacion Ave|065e06tdcs1f
+Portola Branch Library|380 Bacon St|064e075icsa5
+Lane Medical Library|300 Pasteur Dr|07wk04vscsc1
+Cecil H Green Library|557 Escondido Mall|07yx04u4csc1
+Downtown Library|270 Forest Ave|081404yvcs84
+Children's Library|1276 Harriet St|085104z4cs84
+Rinconada Library|1213 Newell Rd|086q04z6cs84
+Los Altos Library|13 S San Antonio Rd|08du04hdcs66
+Woodland Library|1975 Grant Rd|08oe0476cs66
+Menlo Park Library|800 Alma St|07vf051ncs6j
+Manor Branch Library|1241 Manor Blvd|082x06vmcsai
+San Lorenzo Library|395 Paseo Grande|08ad06spcsaj
+Weekes Branch Library|27300 Patrick Ave|08nf06fics4w
+Castro Valley Library|3600 Norbridge Ave|08pl06w3cs22
+Sunset Branch Library|1305 18th Ave|05l207fmcsa5
+Problem Library|1288 15th Ave|05m007fscsa5
+Anza Branch Library|550 37th Ave|05f807jtcsa5
+Gleeson Library|2130 Fulton St|05rt07j8csa5
+Holt Labor Library|4444 Geary Blvd|05nk07kkcsa5
+Park Branch Library|1833 Page St|05s207hicsa5
+Prelinger Library|301 8th St|063j07iscsa5
+F. W. Olin Library|5000 MacArthur Blvd|07uo07kkcs7r
+Saratoga Library|13650 Saratoga Ave|095503mlcsbf
+BSSC Library|840 N Branciforte Ave|095g01e6csb5
+Aptos Branch Library|7695 Soquel Dr|09yo01eacs0l
+Gilroy Library|350 W 6th St|0ck101kzcs4m
+SJSU King Library|1 Washington Sq|0a59044scsaf
+Mission Branch Library|1098 Lexington St|09on0480csb3
+San Ramon Library|100 Montgomery St|09ma07fwcsar
+Bolinas Library|14 Wharf Rd|03yu08k6cs19
+Corte Madera Library|707 Meadowsweet Dr|059f08o9cs2l
+San Pablo Library|13751 San Pablo Ave|06mx08xncsao
+Novato Library|1720 Novato Blvd|04s80a34cs7p
+South Novato Library|931 C St|057909pccs7p
+El Sobrante Library|4191 Appian Way|06vb090ccs3k
+Kensington Library|61 Arlington Ave|073808l6cs13
+Moffitt Library|350 Moffitt Library|078w089ycs13
+Hercules Library|109 Civic Dr|077o09c0cs50
+Springstowne Library|1003 Oakwood Ave|07kq0a29cscy
+Martinez Library|740 Court St|088309eccs6d
+Forestville Library|7050 Covey Rd|02e80cyvcs47
+Napa County Library|580 Coombs St|072i0bjhcs7f
+Prewett Library|4703 Lone Tree Wy|0b0108zxcs0j
+Pittsburg Library|80 Power Ave|0a3m09eics8g
+Dixon Library|230 N 1st St|0amp0cpgcs35
+Oakley Library|1050 Neroly Rd|0bf4090scs7t
+Library|52915 Netherlands Ave|0cwu0cgycs2c
+Southgate Library|6132 66th Ave|0dmp0d1zcs9r
+South Natomas Library|2901 Truxel Rd|0d4e0e17cs9r
+Rancho Cordova Library|9845 Folsom Blvd|0efp0dpkcs9r
+Manteca Public Library|320 W Center St|0fa107pbcs6a
+Lathrop Library|15461 7th St|0euj07vucs5t
+Cupertino Library|10800 Torre Ave|08z40402cs2s
+Felton Branch Library|6121 Gushee St|08om01xkcs40
+Zief Law Library|2195 Fulton St|05rs07iucsa5
+San Francisco Public Library|Project Read-Main Library|061t07jzcsa5
+UCSC Libraries|1156 High St|08v901ejcsb5
+The Bancroft Library|University of|079i089vcs13
+Half Moon Bay Library|620 Correas St|05xn053ncs4v
+Canada College Library|4200 Farm Hill Blvd|077l0509csdp
+Millbrae Library|1 Library Ave|067m066ucs6n
+Mitchell Park Library|3700 Middlefield Rd|08e004sucs84
+Hayward Public Library|888 C St|08m606pzcs4w
+The Wikipedia Library|149 New Montgomery St|066c07m6csa5
+San Francisco Public Library|1616 20th St|066w07eocsa5
+Los Gatos Library|100 Villa Ave|09fe038rcs68
+Morgan Hill Library|660 W Main Ave|0buy02i5cs71
+Union City Library|34007 Alvarado-Niles Road|091s062xcscv
+Fremont Main Library|2400 Stevenson Blvd|09hr05s8cs4g
+Sausalito Library|420 Litho St|05hk086dcsbg
+North Beach Branch Library|850 Columbus Ave|062k07qicsa5
+Pickleweed Library|50 Canal St|05ev090gcsaq
+Cal Maritime Library|200 Maritime Academy Dr|07h709sbcscy
+Benicia Public Library|150 E L St|082h09o4cs12
+Lafayette Library|3491 Mount Diablo Blvd|08d608fdcs5m
+JX Wilson Library|246 Brittain Ln|03h60clncsbb
+PUC Library|1 Angwin Ave|05v60dnkcs0g
+Pleasant Hill Library|2 Monticello Ave|08qi08r2cs8h
+Ygnacio Valley Library|2661 Oak Grove Rd|095x08oacsd7
+Antioch Library|501 W 18th St|0ape09ancs0j
+Los Medanos College Library|E Leland Rd|0abz09b4cs8g
+Liberty High|5845 Allen Ave|0ad303fcaaaf
+Goodman Library|1219 1st St|071k0bk6cs7f
+Educational Park Branch Library|1772 Educational Park Dr|0acv04d4csaf
+Gunn Library|780 Arastradero Rd|088704nfcs84
+CCA Libraries|1111 8th St|066a07gocsa5
+Vacaville Town Square Library|1 Town Sq|07xr079ccscx
+Cancer Center Library|1800 N California St|0er10914csc4
+Library Park|320 W Center St|0fa307pgfa6a
+9845 Folsom Blvd Library Computers|9845 Folsom Blvd|0efp0dphcs9r
+Grove Elk Library|828 I St|0d5l0dqycs9r
+Little Free Library|Burrows St|06560762csa5~
+Little Free Library|54 Monterey Vista|08yf01aqcsb5~
+Little Free Library|1658 Excelsior Ave|07jn07qbcs7r~
+Little Free Library|635 S Main St|02xa0cbkcsbj~
+Little Free Library|860 Scenic Ave|03hm0c5pcsbb~
+Little Free Library|1835 W Steele Ln|03kf0ct6csbb~
+Little Free Library|320 Jean|03xi0cp8csbb~
+Little Free Library|3201 Fitzpatrick Ct|03un0cwbcsbb~
+Little Free Library|1940 Neotomas Ave|041t0clbcsbb~
+Little Free Library|1250 Mountain View Ave p I|05un0d0acs9x~
+Little Free Library|1547 Main St|05m00d61cs9x~
+Liberty High School|809 Prarie Rose Way|0bnj08roaa1c~
+Little Free Library|2765 Donner Way|0dau0dhncs9r~
+Little Free Library|3170 Carly Way|0ddr0dmwcs9r~
+Atherton Library|2 Dinkelspiel Station Ln|07re051ics0r
+Central Park Library|2635 Homestead Rd|09gn0467csb3
+Doe Library|Doe Library|079a089ucs13
+Lafayette Branch Contra Costa County Library|925 Moraga Rd|08d508fccs5m
+Sacramento Central Public Library|828 I St|0d5l0dqxcs9r
+Main Library Children's Room|125 14th Street|078407q2cs7r
+Ichiban Music Library|2234 Westborough Blvd|05s706ibcsbw
+Ben Lomond Library|9525 Mill St|08k70288cs11
+New Felton Library|6121 Gushee St|08om01xkcs40
+McHenry Library|414 McHenry Rd|08sz01igcsb5
+South Branch Library|14799 E 14th St|0884070fcsai
+Santa Clara County Library|14600 Winchester Blvd|09iy03igcs68
+Pajaro Library|29 Bishop St|0b6x00s8cs9k
+Santa Clara County Library|7652 Monterey Rd|0cko01mmcs4m
+Villages Library|5000 Cribari Ln|0b5h03t8csaf
+Dishari Public Library|310 S Abel St|09yz04u6cs6o
+Stinson Beach Library|3521 Shoreline Hwy|04bg08h5csc3
+Medical Library|250 Bon Air Rd|054h08uqcs4s
+Basil Seed Library|2530 San Pablo Ave|070w086fcs13
+Inverness Library|15 Park Ave|02ob0a0dcs58
+Big House Library|333 Casa Grande Rd|04n00b4pcs8d
+Fairfax Library|2097 Sir Francis Drake Blvd|04op096mcs3w
+Moya Library|30 Sir Francis Drake Blvd|04yy08z7cs9j
+XR Libraries|931 C St|057b09p9cs7p
+Herold Mahoney Library|680 Sonoma Mountain Pkwy|04cw0bbucs8d
+Calistoga Library|1108 Myrtle St|04s80dpdcs1s
+Suisun City Library|601 Pintail Dr|096k0b6icsc8
+Bay Point Library|205 Pacifica Ave|09ir09iocs8g
+Solano County Library|301 Brown St|09fc0c2ccscx
+Fair Oaks Library|2370 E Main St|0f0008wrcsc4
+Isleton Library|412 Union St|0ca10ai9cs5b
+Old Fair Oaks Library|4200 Temescal St|0ewt0e7qcs3v
+North Fair Oaks Library|2510 Middlefield Rd|07lv0588cs90
+Pacifica Sharp Park Library|104 Hilton Way|05go06f4cs81
+J. Paul Leonard Library|1630 Holloway Ave|05ki073ycsa5
+Ingleside Branch Library|1298 Ocean Ave|05ql074pcsa5
+Branner Earth Sciences Library|The Ruth Wattis Mitchell Earth Sci|07xd04u0csc1
+Foothill College Library|12345 El Monte Rd|089e04c3cs67
+Parkside Branch Library|1200 Taraval St|05k607a0csa5
+Presidio Branch Library|3150 Sacramento St|05ts07mocsa5
+Jewish Community Library|1835 Ellis St|05w207kmcsa5
+Cambrian Branch Library|1780 Hillsdale Ave|09ww03l1csaf
+Rose Garden Branch Library|1580 Naglee Ave|09ts043qcsaf
+Watsonville Public Library|275 Main St|0b5700u8csda
+San Benito County Free Library|470 5th St|0dul00eccs53
+City of Pleasanton Library|400 Old Bernal Ave|0a6f06m5cs8i
+Richmond Public Library-leap|440 Civic Center Plaza|06m308rscs96
+Petaluma Regional Library|100 Fairgrounds Dr|04dv0b4ncs8d
+California Digital Library|415 20th St|077107s5cs7r
+Kresge Engineering Library|University Dr|079m08abcs13
+American Canyon Library|300 Crawford Way|07ab0ak6cs0e
+Fairfield Cordelia Library|5050 Business Center Dr|085a0axvcs3y
+Diablo Valley College Library|321 Golf Club Rd|08pc090jcs8h
+Guerneville Regional Library|14107 Armstrong Woods Rd|01k90d5acs4u
+Roseland Regional Library|470 Sebastopol Rd|03nn0ckucsbb
+Northwest Santa Rosa Library|150 Coddingtown Center|03ma0csvcsbb
+Clayton Community Library|6125 Clayton Rd|09r808tdcs2d
+Ella K. Mcclatchy Library|2112 22nd St|0d8z0dlvcs9r
+Redwood City Public Library|1120 Roosevelt Ave|07g2056kcs90
+Milpitas Library|160 N Main St|09z504vocs6o
+Orinda Historical Society Library|24 Orinda Way|07tb08cncs7z
+Pacifica Sanchez Library|1111 Terra Nova Blvd|05l2061xcs81
+Burlingame Public Library|480 Primrose Rd|06kb060hcs1l
+Redwood Shores Branch Library|399 Marine Pkwy|079i05mxcs90

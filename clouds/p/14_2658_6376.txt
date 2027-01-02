@@ -1,0 +1,149 @@
+Monger Sanitarium|1170 San Miguel St|0cet01l8b44m
+Launderland|8049 Wren Ave|0cfz01nncl4m
+Victoria's Mexican Restaurant|757 1st St|0cgy01nkdo4m
+Curves|7901 Westwood Dr|0ce101n19t4m
+Resharp|1260B 1ST St|0cdu01n0ca4m
+Claddagh Irish Restaurant|1300 1st St|0cdq01n2h64m
+First Street Coffee House|1211 1st St|0ce001nf4r4m
+GNC|787 1st St|0cgg01nklm4m
+Marathon|700 1st St|0che01n88z4m
+Circle K|398 1st St|0cix01n8554m
+Arteaga Super Save Market|211 1st St|0cje01nh9o4m
+Gilroy Medical Pharmacy|700 W 6th St|0cit01klfq4m
+Papa Murphy's Take 'N' Bake Pizza|767 1st St|0cgm01ncfy4m
+Classic Cleaners|1280 1st St D|0cdq01n16s4m
+Metro by T-Mobile|737 1st St|0ch201njdu4m
+Nola Street Kitchen|1340 1st St|0cdl01n43k4m~
+Alter Ego Cafe|707 1st St|0ch801ndh64m~
+Banrasiya|Fourth St|0cih01lobg4m~
+Elay's Oriental Store|671 1st St|0chp01ng124m~
+Campus Burgers|565 1st Street|0ci501nd3c4m~
+El Patron|8401 Church St|0cin01p3do4m~
+Cafe 152 Burger Co.|8401 Church St|0cin01p30e4m~
+Buy & Go Market|8401 Church St|0cil01p09o4m~
+Abercrombie & Fitch|681 Leavesley Rd Spc C350|0cfg01n4dk4m
+Gilroy - 815 First St|815 First St|0cfw01nlfy4m
+Cali Pet Goodz|1230 1st St|0cdx01n3fn4m
+Carzilla|8352 Church St|0cj401oj1b4m
+Yotealicious|1230 1st St|0cdx01n2654m
+Little Star Daycare|759 Gary St|0cfz01p3gg4m
+Super Donut|193-B Welburn Ave|0cj001p26l4m
+Bottles & More|7901 Westwood Dr G|0ce201n0cx4m
+The Hub TCG|7901 Westwood Dr|0ce101n1ah4m
+Eagle Ridge Liquors|1331 1st St|0cdt01nfcx4m
+Garlic City Liquors|8110 Westwood Dr|0cec01njcx4m
+The Vineyards|7936 Westwood Dr|0ce901mwaf4m
+Black Bear Diner West|7877 Wren Ave|0cfv01ms684m
+Yogofino|745 1st St|0ch001nk654m
+Gilroy Car Club|190 Welburn Ave|0ciz01ou1b4m
+El Indito|291 1st St|0cj601nfea4m
+Valero Corner Store|1190 1st St|0cea01na944m~
+Mobil|700 1st St|0chf01n7944m~
+Tacos El Grullense, Jal|251 1st St|0cj801ngdo4m
+M & M Liquors|7901 Westwood Dr|0ce101n0cx4m
+Gilroy Donut House|703 1st St|0chc01nf6l4m
+K Cleaners|8037 Wayland Ln|0chb01nn6s4m
+Saigon -2- Siam Bistro|1280 1st St|0cdp01n1lk4m
+Crossfit|1300 1st St|0cdt01n09t4m~
+Quiznos|1280 1st St|0cdo01n1ht4m~
+Dragon Phoenix Restaurant|769 1st St|0cgm01nj4d4m~
+Acapulco Grill Restaurants|433 1st St|0cii01ncdo4m~
+Josephine's Bakery And Cafe|381 1st St|0cit01nc314m~
+Tasso's Old House Restaurant|383 First Street|0ciu01nb9m4m~
+Super Juicy Burger & More|8401 Church St|0cin01p33c4m~
+Taqueria y Birrieria El Patron|8401 Church St|0cik01p2do4m~
+Nob Hill Division Office|8440 Church St|0cis01p49o4m~
+Crossfit|8380 Church St|0cj201op9t4m~
+The Cove|303 1st St|0cj101nefy4m~
+All Natural Paleteria|1120 1st St|0ceh01n8654m
+La Michoacana Palmera Ice Cream Store|575 1st St|0ci301nd9o4m
+Coast Range CrossFit|1300 1st St|0cdm01my9t4m
+One World Preschool|8387 Wren Ave|0cg201oggg4m
+THE BABY RESALE SHOP|969 W 6th St|0cgm01kgi44m
+Water Mart|631 1st St|0cht01ne2u4m
+Shifty Cycles|275 Welburn Ave|0cig01ox2h4m
+Cafe Thyme|433 1st St|0cih01na8m4m
+Fun Party|451 1st St|0cid01ndfd4m
+Pierre Silber|383 1st St|0ciu01nc5b4m
+First Street Kitchen & Cocktails|383 1st St|0ciu01nb0e4m
+Dry Creek Village|Church St|0cip01omaf4m
+Mekong Pure Water|193 Welburn Ave|0cj001p32u4m
+Cool Rides|8380 Church St|0cj201op9g4m
+Mike's Used Cars|8405 Monterey Rd|0cja01oy1b4m
+Market Auto Sales|8352 Church St|0cj501oj1b4m
+Cypress Pointe Apartments|8200 Kern Ave|0cf501nsaf4m
+Verizon|753 1st St|0cgm01njdu4m
+Monte Bello Ridge|985 Montebello Dr|0cft01mmaf4m
+Westside Market and Liquor|1340 1st St|0cdm01n5554m
+Mechanics Bank - Gilroy Branch|805 1st St|0cg201nf1q4m
+Lapels|775 1st St|0cgs01ni6s4m
+Pacific Ocean Water Sports|431 1st St|0cij01nchz4m
+Navy Federal Credit Union|691 1st St|0chl01nf5h4m~
+Tony's Smoke Shop|First Street|0cja01nhiu4m~
+Little Star WeeCare|759 Gary St|0cfz01p2gg4m
+Dulceria Del Sol|451 1st St|0cie01ndfd4m
+Gilroy Unified School District|7800 Carmel St|0cio01mq774m~
+Rosies & Posies Florist|8355 Monterey Rd|0cje01oq8j4m
+Neighborhood Market Gilroy|7901 Westwood Dr|0ce201n0554m
+Creative Bodies With Pilates|1295 1st St|0cdw01nhfx4m
+Plum Tree West Apartments|1055 Montebello Dr|0cf801mlaf4m
+Bellagio Villas Apartments|1129 Montebello Dr|0ceq01mjaf4m
+Sears Hometown Store|835 1st St|0cfr01nm0k4m
+First Baptist Church|8455 Wren Ave|0cft01ov1r4m
+Hearts and Hands Christian Childcare and Preschool|8455 Wren Ave|0cg101ougg4m
+Las Animas Fire Station|8383 Wren Ave|0cg201oc834m
+Cricket Wireless|751 1st St|0cgw01nbdt4m
+Discount Cigarettes|8027 Wayland Ln|0ch801nkkr4m
+Stubby's Sports Bar & Grill|707 1st St|0ch901nkjj4m
+Bay Area Cars And Motorcycles|190 Welburn Ave|0cj201ot1b4m
+California Flow Music Studio|8315 Monterey St|0cjg01opeb4m
+Silicon Valley Automotive|8352 Church St|0cj301oj1b4m
+Paps Hecker Pass Liquors|221 1st St|0cja01nhcx4m
+Marie La Beau Designers|314 1st St|0cj201nam64m
+Intoxalock Ignition Interlock|1220 1st St|0cdx01n8hm4m~
+Social Security Administration|1059 1st St|0cek01nl9l4m
+Frank's Garden Florist|401 1st St|0cir01na8j4m~
+Joyeria Torres INC.|281 1st St|0cj901nic14m
+T & K|7888 Wren Ave|0cg601mi7y4m~
+Lacandon Home of ProClub|447 1st St|0cif01nc4m4m
+The Church of Jesus Christ of Latter-day Saints|7999 Miller Ave|0chg01n44g4m
+South County MX Repair|1370 3rd St|0cdi01lu2h4m~
+Vineyards Gym|Vineyard Apartments|0cec01mt9t4m~
+J-V Liquors|420 1st St|0cip01n6cx4m~
+GUESS Factory Store|681 Leavesley Rd|0cit01ni7v4m~
+KD Liquor|8401 Church St|0cil01ozcx4m~
+Brite and Clean Laundromat|8035 Wayland Ln|0chb01nlcl4m
+Salinas Auto Sales|10 Welburn Ave|0cj801ovlb4m
+Fusion Smoke Shop|8375 Monterey St|0cjf01oskr4m
+Full Circle Martial Arts|8380 Church St|0cj901ondb4m
+Gilroy Piano Outlet|8401 Church St|0cin01p0fu4m~
+The Power Source Inc|8380 Church St|0cj401oo234m~
+Macaco Spicy Chicken Sandwiches|1280 1st St|0cdp01n0ht4m
+Navy Recruiting Gilroy|1300 1st St|0cdn01n49l4m
+Gilroy Auto Outlet|8352 Church St|0cj501ojlb4m
+Gilroy Chevrolet|6720 Automall Dr|0cgh01o9lb4m
+Kays Kids Daycare and Preschool|8345 Kern Ave|0ceq01oagg4m
+Taekwondo Jeongsin|8401 Church St|0cil01p1db4m
+The Foothills|8335 Church St|0cis01ok4g4m
+Espino Appliances|8380 Church St suit H|0cj201op0k4m
+Santa Clara County ROP|700 W 6th St|0ciq01ko3o4m
+Marine Corps Recruiting|1280 1st St|0cds01nf9l4m~
+Ats transportation Services|8195 Parish Way|0cfe01nulg4m
+Gilroy-takko Student Exchange Program|777 1st St|0cgk01nkae4m
+Sprig Lake Trail Mt. Madonna||0ci001mwab4m
+Dilly Dally Alley|1321 1st St|0cdw01nh4a4m~
+Samwell Group|1210 1st St|0cdx01n7eq4m~
+Around A Dollar|8401 Church St|0cin01p06b4m~
+Inkoutlet|7881 Church St|0cje01nceq4m~
+Jv Auto Sales L.l.c.|8352 Church St|0cj501ojlb4m~
+Living Word Gilroy Revival Center|8335 Church St|0ciq01oj4g4m
+Cathedral of Faith Gilroy|7800 Carmel St|0cid01mo4g4m
+American Rock & Royalty|1230 1st St|0cdq01n2m64m~
+Coastline Academy Driving School - Gilroy|7530 Santa Paula Drive|0cfe01kw6p4m
+Angies Near-by Storage Units|7610 Santa Theresa Dr|0cgv01ljju4m~
+Gilroy Appliance Repair|Serving|0ci801n60k4m~
+New Age Hardwood Flooring|8380 Church St|0cj301oq3a4m~
+Saint Stephen's Episcopal Church|651 Broadway|0chh01nm4g4m
+Ant Dawg's MMA Training Center|8120 Westwood Dr|0ce901nkdb4m~
+Gavilan Hills Church|1000 1st St|0cez01n14g4m~
+Brazilian Jiu Jitsu Society - Gilroy|1057 1st St|0cek01njdb4m

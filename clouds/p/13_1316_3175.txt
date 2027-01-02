@@ -1,0 +1,260 @@
+Gateway 101|1781 E Bayshore Rd|087c053fe73d
+Target|1775 E Bayshore Rd|087p053e623d
+City National Bank|245 Lytton Ave|07zq04zd1p84
+Ace Hardware|875 Alma St|081604xza084
+Shell|1161 Embarcadero Road|08ac04zt9484
+Bank of America|530 Lytton Ave|080v050c1q84
+The Home Depot|1781 E Bayshore Rd|087p0533a03d
+Onigilly|164 University Ave|080104yyby84
+Rangoon Ruby|445 Emerson St|080104z63d84
+Verve Coffee Roasters|162 University Ave|080004yy4r84
+Oren's Hummus|261 University Ave|080b04zcdj84
+Color Me Mine|321 University Ave|080g04zk9z84
+Salt & Straw|250 University Ave|080e04z9ba84
+Philz Coffee|101 Forest Ave|080g04yd4r84
+Marugame Udon|383 University Ave|080o04zsby84
+Pizzeria Delfina|651 Emerson St|080r04yqbu84
+Buca di Beppo|643 Emerson St|080p04yrbu84
+Curry Up Now|321 Hamilton Ave|080v04zbbg84
+Peet's Coffee|153 Homer Ave|080z04yc4r84
+Starbucks|2190 West Bayshore Road|08a904zz4r84
+Mademoiselle Colette|499 Lytton Ave|080p050b1l84
+Chevron|2101 University Ave|085t0545943d
+Taco Bell|1701 E Bayshore Rd|087705337y3d
+McDonald's|1721 E Bayshore Avenue|0872053e7y3d
+Wingstop|1765 E Bayshore Rd|087o053k7y3d
+Mountain Mike's Pizza|1765 E Bayshore Rd|087r053nfy3d
+Blue Bottle Coffee|456 University Ave|081104zw4r84
+McDonald's|2401 University Ave|086f056n7y3d
+Starbucks|151 University Ave|07zy04z04r84
+Baskin-Robbins|1765 E Bayshore Rd|0877053sba3d
+Starbucks|1745 East Bayshore Blvd|0878053s4r3d
+Palo Alto Ca|Palo Alto|084204xtfa84
+Pizza My Heart|220 University Ave|080804z5fy84
+Krispy Krunchy Chicken|1493 E Bayshore Rd|085905477y3d
+Coupa Cafe|538 Ramona St|080h04z33i84
+La Hacienda Market|1933 Menalto Ave|082x05369o6j
+Landmark's Aquarius Theatre|430 Emerson St|07zv04z6e784
+Curry Pizza House|320 University Ave|080k04zify84
+Taqueria Guadalajara|1211 Willow Rd|082d0571do6j
+Dickey's Barbecue Pit|185 University Ave|080004z31u84
+Cardenas Markets|1731 E Bayshore Rd|0874053s9o3d
+Facebook|471 Emerson St|07zv04ywfa84
+La Strada|335 University Ave|080j04zkbu84
+Whole Foods Market|774 Emerson St|081304yf9o84
+Shell|2194 University Ave|0862054t943d
+Westin|675 El Camino Real|080004xxb484
+Tane Vegan Izakaya|461 Emerson St|080104z6le84
+Ramen Nagi|541 Bryant St|080o04zaby84
+Fifth Third Bank|275 3rd St|07zy04ze1p66
+Project Read|2415 University Ave|086g056rcs3d
+Pho Banh Mi|405 University Ave|080s04ztlk84
+East Palo Alto Library|2415 University Ave|086k056rcs3d
+Downtown Library|270 Forest Ave|081404yvcs84
+Children's Library|1276 Harriet St|085104z4cs84
+Rinconada Library|1213 Newell Rd|086q04z6cs84
+Proper Food|525 University Ave|081205090e84
+Stanford Theatre|221 University Ave|080604z7e784
+Graduate by Hilton Palo Alto|488 University Ave|081204zzb484
+Taste|423 University Ave|080u04zv4d84
+Dosa Point|840 Willow Rd|081r054xbg6j
+Pardee Park|1271 Channing Ave|085q050dfa84
+Bell Park|Bell Park|085s054kfa6j
+YAYOI Palo Alto|403 University Ave|080r04ztby84
+Brentwood Academy|2086 Clarke Ave|0881053v773d
+First Citizens Bank|420 Cowper Street|080u05061p84
+Veritas Prep|625 El Camino Real|07zw04y84s84
+University Square Park|1956 McNair St|088j0534fa3d
+Martin Luther King Junior Park|435 Daisy Ln|08a60548fa3d
+U.S. Bank Branch|400 University Ave|080w04zs1q84
+Wells Fargo Bank|400 Hamilton Ave|081a04zl1p84
+Community Pharmacy|328 University Ave|080m04zkfq84
+Comerica Bank|250 Lytton Ave|07zy04ze1p84
+Gelato Classico|435 Emerson St|080004z8ba84
+T4|165 University Ave|07zz04z13784
+Nick the Greek|322 University Ave|080m04zh9m84
+Cvs Pharmacy|352 University Ave|080r04zkfq84
+Flagstar Private Bank|600 Ramona St|080p04yz1q84
+O2 Valley|452 University Ave|080z04zxkd84
+Pluto's|482 University Ave|081105000e84
+Il Fornaio|520 Cowper St|081604zxbu84
+76|710 Willow Rd|081l054h946j
+Tony's Pizza|820 Willow Rd|081q054vfy6j
+ExtraMile|2101 University Ave|085x0545943d
+Notre Dame-California|345 Hamilton Ave|07zq04yv4s84
+Ravenswood Open Space Preserve|2070 Bay Rd|089o0578fa3d
+P.ZA Kitchen|643 Emerson St|080r04yrfy84
+MLK Park|MLK Park|08a60543fa3d
+Sharetea|540 Bryant St|080m04z84r84
+Palo Alto Library Main Branch|1213 Newell Rd|086o04z6cs84
+Panda Express|1741 Bayshore Rd|086z053sh63d
+Panda Express|1741 Bayshore Rd|08aj050eh63d
+Taqueria El Jarocho|2395 University Ave|086h056ido3d
+Varsity Theatre|456 University Ave|081204zve784
+Presidio Bank|325 Lytton Ave 101|080404zt1q84
+Sushirrito|448 University Ave|080z04zw1084
+Sheraton Palo Alto Hotel|625 El Camino Real|07zt04y6b484
+Design Within Reach|355 University Ave|080m04zp9284
+Pho Ha Noi|185 University Ave|080104z3lk84
+Sancho's Taqueria|491 Lytton Ave|080o0509do84
+El Rancho Taqueria|812 Willow Rd|081p054t9o6j
+La Tiendita Market|510 Oconnor St|085e053f9o3d
+Tasty Pot|443 Emerson St|080204z84d84
+Genji Sushi|774 Emerson St|081204yf1184
+Cvs Pharmacy|1775 E Bayshore Rd|087p053efq3d
+LensCrafters|270 University Avenue|080e04zc7o84
+Mendocino Farms|167 Hamilton Ave|080c04ytht84
+Sweetgreen|581 Ramona St|080l04z3hq84
+Warby Parker|555 Ramona St|080l04z47o84
+Crepevine Restaurants|367 University Ave|080o04zpf884
+SOMISOMI|440 University Ave|080x04zw6584
+Joe & The Juice|508 University Ave|08170505iw84
+House of Bagels|2190 W Bayshore Rd|08a905011j84
+Sweet Maple|150 University Ave|080204yx3184
+Solidcore|499 University Avenue|080z05049t84
+KinderCare|848 Ramona St|081l04yegg84
+IKEA|1700 East Bayshore Road|086r053n923d
+Jamba|1765 E Bayshore Rd B|087o053miw3d
+Togo's|1765 E Bayshore Rd|087o053mht3d
+Little Sky Bakery|506 Santa Cruz Ave|082i053f1l6j
+Martin Luther King Park|2277 CA-109|085x055ffa3d
+Apple|340 University Avenue|080n04zk7684
+Mochiko Mochi Pizza|448 University Ave|080z04zwfy84
+Fred Eyerly Tower Well Park|201 Alma St|07yv04zgfa84
+Hahn's Hibachi|460 Ramona St|08030501ce84
+Mandarin Gourmet|420 Ramona St|080104zd4d84
+Patxi's Pizza|441 Emerson St|080004z5fy84
+Zao Noodle Bar|261 University Ave|080b04zcgx84
+DAVIDsTEA|318 University Ave|080i04zh4r84
+Kung Fu Tea|318 University Ave|080m04zh3784
+Gong Cha|439 Waverley St|080p04zw3784
+Paris Baguette|383 University Ave|080q04zr4r84
+Boston Private|420 Cowper St|080u05061p84
+Union Bank|400 University Ave|080w04zs1p84
+Peet's Coffee & Tea|436 University Ave|080x04zv4r84
+Umami Burger|452 University Ave|080y04zx3c84
+Rise Together Education|380 Hamilton Ave|081404ze4s84
+Chase Bank|2180 W Bayshore Rd|08ab05041p3d
+Mike's Cafe|150 Middlefield Rd|07zr051uh66j
+Menlo Park Surgical Hospital|570 Willow Rd|0816053rb06j
+HSBC Bank|567 University Ave|081b050d1q84
+Rainer's Distribution Service|1242 Carlton Ave B|082d057els6j
+Fuel Cafe|1950 University Ave|085w0534313d
+Citibank|2101 University Ave|085u05461p13
+TD Ameritrade|1950 University Ave|0858053o1q84
+Seniore’s Pizza|1491 E Bayshore Rd|08580547fy3d
+Walgreens Specialty Pharmacy|217 Alma St|07yw04zefq84
+Taverna|800 Emerson St|081504ye9m84
+Three Brothers Tacos|1760 W Bayshore Rd|087g052ldo3d
+Patagonia|525 Alma St|080204ynjh84
+The RealReal|396 University Ave|080s04zpi584
+Nordstrom Rack|1771 E Bayshore Rd|087n053fez3d
+Café Venetia|95 University Ave|07zh04yr4r84
+Sprout Cafe|168 University Ave|080204yz3i84
+Wahlburgers|185 University Ave|080004z33c84
+Reposado|236 Hamilton Ave|080l04yydo84
+Chantal Guillon|444 University Ave|080z04zv1l84
+Cafe Zoe|1929 Menalto Ave|082x05353i6j
+Back A Yard Caribbean Grill|1189 Willow Rd|082a056v3x6j
+Las michoacanitas|2373 University Ave|086e056cdo3d
+Joe & The Juice|240 Hamilton Ave|080n04z0iw84
+Elizabeth F. Gamble Garden|1431 Waverley St|084404xs2t84
+Cafe Venetia|419 University Ave|080s04zv4r84
+Las Michoacanitas|660 Donohoe St|086g053zh63d
+Creamistry|164 University Ave|080304yyba84
+Spot A Pizza Place|115 Hamilton Ave|080504ymbu84
+John's Cafe|401 Lytton Ave|080e04zz3i84
+Son & Garden|535 Bryant St|080o04zch684
+Crawfish Fusion|423 University Ave|080v04zu1084
+Three Brothers Tacos|2220 University Ave|08640554do3d
+Palo Alto City Library|270 Forest Avenue|081404yvcs84
+Camp Galileo|1525 Middlefield Rd|085j04yn3n84
+Orangetheory Fitness|2190 W Bayshore Rd|08aa05019t84
+Charlie's Market|1441 E Bayshore Rd|084x054d9o3d
+Leafy|482 Hamilton Ave|081g04zseo84
+Mntstudio|575 High St|080a04ysfx84
+Hidden Tap And Barrel|320 University Ave|080k04zi1s84
+True Food Kitchen|660 Stanford Shopping Ctr|082y052jh684
+575 Miishien|326 University Ave|080n04zi4d84
+Avocado Green Mattress|370 University Ave|080r04znde84
+The Magic Forest|1400 block Hopkins Ave|086b04yyfa84~
+Baskin-Robbins|1741 E Bayshore Rd|087n052tba3d
+Drew Center Pharmacy|2111 CA-109|085w0547fq3d
+El Camino Hospital|2415 University Ave|086j056nb03d~
+Ike's Love & Sandwiches|401 Lytton Ave|080e0500ht84
+Palo Alto-Main|250 University Ave|080d04z91p84
+DBA DNA LAKESHORE INC|710 WILLOW RD|081l054h946j
+Left At Albuquerque|445 Emerson St|080104z8h684
+University Cafe|271 University Ave|080d04zd0e84
+Tōno Coffee Project|369 Lytton Ave|080a04zx4r84
+Pasta?|326 University Ave|080l04zjbu84
+Hyderabad House|448 University Ave|080z04zwbg84
+Simmer & Steamer|444 University Ave|080y04zxce84
+Killiney Kopitiam|552 Waverley St|080y04zm3i84
+Cafe Renzo|473 University Ave|08100501bu84
+Drew Center Pharmacy|2242 University Ave|08640558fq3d
+Festive Occasions|107 Verbena Dr|089p051sh63d
+J.P. Morgan Private Bank|310 University Ave 3rd|080j04zg1q84
+The Clement Palo Alto|711 El Camino Real|080304xub484
+Hotel Keen|425 High St|07zr04z3b484
+He&c Tea + Pot|544 Emerson St|080b04yw1284
+The Cardinal Hotel|235 Hamilton Ave|080j04z1b484
+Nobu Hotel Palo Alto|180 Hamilton Ave|080h04ytb484
+Ettan|518 Bryant St|080j04zbbg84
+el PRADO Hotel|520 Cowper St|081704zzb484
+The Market At Edgewood|2170 W Bayshore Rd|08ad05019o3d
+El Rancho Market|812 Willow Rd|081p054t9o6j
+Garden Market|1933 Pulgas Ave|089805209o3d
+Darbar Indian Cuisine|129 Lytton Ave|07zh04z4bg84
+Poolside Grill|625 El Camino Real|080004y40e84
+Evvia Estiatorio|420 Emerson St|07zu04z79m84
+Iki Omakase|460 Ramona St|080304zck184
+Araki Sushi|201 University Ave|080304z4k184
+Arya Steakhouse|140 University Ave|07zy04yvfk84
+Steam|209 University Ave|080404z66784
+Kanpai|330 Lytton Ave|080804zrby84
+La Comida|450 Bryant St|080804zhh684
+Local Union 271|271 University Ave|080b04ze0e84
+Thaiphoon restaurant|543 Emerson St|080d04yykl84
+Bell's Books|536 Emerson St|080a04yx2r84
+Scotty's Bar & Grill|548 Emerson St|080d04yx1t84
+Dan Gordon’s|640 Emerson St|080m04yqh684
+Osteria Toscana|247 Hamilton Ave|080l04z1bu84
+Mr. Sun Tea Palo Alto|436 University Ave|080y04zu3784
+Ethel's Fancy|550 Waverley St|080y04zm0e84
+Tai Pan|560 Waverley St|081004zl4d84
+Gyros Gyros|452 University Ave|081004zv9m84
+Lou & Herbert's|488 University Ave|081205013i84
+Chef Zhao Kitchen|2180 W Bayshore Rd|08a905034d84
+The Willows Market|60 Middlefield Rd|07zz051t9o6j
+Tamarine Restaurant|546 University Ave|081b0509lk84
+Tru School|625 Hamilton Ave|081r050b7784
+Oakwood Market|2106 Oakwood Dr|084d054o9o3d
+Taqueria La Cazuela|2390 Clarke Ave|087x056hdo3d
+El PATAS|2398 University Ave|086o056edo3d
+Pamf 1950 University|1950 University Ave|085z0535b03d~
+San Mateo County Offices|2415 University Ave|086h056rcs3d~
+Stanford Law School||080804xz4sc1~
+Scoop|203 University Ave|080304z6ba84
+Willow Road Market|408 Willow Rd|080q053fh66j
+Haven Wine & Cheese|1925 Menalto Ave|082w0534h66j
+Mid Peninsula High School|870 California Ave|088k04y2aa84~
+Alkymists|140 University Ave|07zy04yvh684
+The Rose and Crown|547 Emerson St|080e04z03684
+Nola|535 Ramona St|080h04z53k84
+Zola + BarZola|585 Bryant St|080s04z98w84
+Saint Michael's Alley|140 Homer Ave|080z04y70e84
+ROOH Palo Alto|473 University Ave|080y0501bg84
+Thyme|496 Hamilton Ave|081g04zt0e84
+Menlo Park VA Hospital & Arbor Free Clinic|795 Willow Rd|081a055ab06j
+Menlo BBQ|555 Willow Rd|080y053u1u6j
+Mariscos el paraíso|2398 ave University|086k056gi23f
+Hall Madden|535 Ramona St|080h04z6dk84
+United States Postal Service|380 Hamilton Ave|081304zgge84
+Studio Cake|104 Gilbert Ave|082u05321l6j
+Cibele's Ice Cream|1199 Willow Rd|082b056wba6j
+201 University Ave Inc|201 University Ave|080304z6h684
+Bon Vivant Cafe|535 Bryant St|080o04zch684
+Fratelli Deli|405 University Ave|080r04zuh684
+M Spot|459 Hamilton Ave|081a04zsh684
+V-grocerystore Inc|68 Willow Rd|07z705159o6j

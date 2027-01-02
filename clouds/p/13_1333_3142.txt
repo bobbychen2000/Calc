@@ -1,0 +1,260 @@
+Target|1919 Fulton Ave Sacramento|0dv50dwa629r
+Burlington|1596 Ethan Way|0dr70dub629r
+Marshalls|1250 Howe Ave|0dsc0dsr629r
+Cinemark Century Arden|1590 Ethan Wy|0dqx0du8e79r
+Country Club Cinema|2405 Butano Dr|0e1d0dyee79r
+Costco Wholesale|3360 El Camino Ave|0dzn0dy3ls9r
+Passport Health|2233 Watt Ave|0e0m0dx7b09r
+U.S. Bank|3320 Arden Wy|0dzn0dui1p9r
+Carl's Jr.|2280 Arden Way|0dsw0duv7y9r
+ARCO|1949 Arden Wy|0dq90dv4949r
+World Market|1821 Howe Ave|0drf0dvp9z9r
+The Home Depot|2000 Howe Avenue|0ds40dwna09r
+Starbucks|2100 Arden Way|0drh0duu4r9r
+Smart and Final|1734 Watt Ave|0e150dv69o9r
+Starbucks|2222 Watt Ave|0e0x0dxn4r9r
+ARCO|2200 El Camino Ave|0drw0dyy949r
+Chipotle Mexican Grill|2795 Fulton Ave|0dvg0e0cdo9r
+Wingstop|3308 El Camino Ave|0dzp0dyu479r
+Raising Cane's|3348 El Camino Ave|0e0d0dyt7y9r
+Sherwin-Williams|3119 Arden Wy|0dye0duza09r
+McDonald's|3412 Arden Way|0e090dus7y9r
+Chipotle Mexican Grill|3302 Arden Way|0dzs0duudo9r
+Dutch Bros Coffee|3140 Arden Way|0dyi0dur4r9r
+Pizza Hut|1100 Fulton Ave Sacramento|0dvo0dryfy9r
+Mountain Mike's Pizza|1319 Fulton Ave|0dvh0dt6fy9r
+Little Caesars Pizza|1433 Fulton Ave|0dvh0dtnfy9r
+Wienerschnitzel|2737 Arden Way|0dwf0duzb29r
+Jimboy's Tacos|3033 Arden Way|0dxy0duyka9r
+In-N-Out Burger|2001 Alta Arden Expy|0dqm0dvh3c9r
+IHOP|2035 Arden Way|0dr20dv2319r
+Chick-fil-A|2101 Alta Arden Expy|0dr60dvo7y9r
+California Fish Grill|2100 Arden Wy|0dra0duvi29r
+McDonald's|1721 Howe Ave|0drm0dv27y9r
+Icicles|1431 Howe Ave|0drm0dtuba9r
+Round Table Pizza|1566 Howe Ave|0drw0dujfy9r
+MOD Pizza|2100 Arden Way|0drl0dukfy9r
+Applebee's|2024 Arden Way|0dqt0duu0e9r
+Bonchon|1600 Ethan Way|0dqq0ducce9r
+La Bou Bakery and Cafe|945 Howe Ave|0drm0drh1l9r
+Taco Bell|1300 Howe Ave|0dru0dt07y9r
+Chevron|1266 Howe Ave|0dru0dsw949r
+El Pollo Loco|1212 Howe Ave|0drv0dsk7y9r
+Dutch Bros Coffee|1234 Howe Ave|0drv0dsq4r9r
+Taco Bell|1801 Watt Ave|0e0k0dvd7y9r
+Chick-fil-A|2436 Watt Avenue|0e0y0dyi7y9r
+Popeyes|3501 El Camino Ave|0e0u0dz07y9r
+McDonald's|2535 Watt Ave|0e0k0dza7y9r
+Starbucks|2648 Watt Ave|0e0u0dzs4r9r
+Dairy Queen|3341 Arden Way 3341 Arden Way|0dzz0duy7y9r
+Pizza Guys|1310 Fulton Ave|0dvp0dt2fy9r
+Chipotle Mexican Grill|1729 Howe Ave|0drl0dv9do9r
+Harbor Freight Tools|1900 Howe Ave|0dry0dw2a09r
+KFC|2312 Arden Way|0dta0dut7y9r
+Subway|1649 Watt Ave|0e0m0duo7y9r
+Wendy's|2646 Watt Ave|0e0w0dzp7y9r
+The Habit Burger Grill|1431 Howe Avenue|0drl0dtu3c9r
+Kmart|2000 Howe Ave|0ds40dwn629r
+Macy's|3500 El Camino Ave|0e180dyp629r
+Smashburger|1600 Ethan Way|0dqq0duf3c9r
+Cafe Europa|1537 Howe Ave|0drk0du9dj9r
+Safeway|3320 Arden Way|0dzr0dui9o9r
+Shell|2281 El Camino Ave|0dsx0dz3949r
+Chevron|2500 Fulton Ave|0dvq0dz3949r
+Burger King|3409 Arden Way|0e080dux7y9r
+Starbucks|1919 Fulton Ave|0dvc0dw94r9r
+The Container Store|2030 Arden Wy|0dqz0dur9z9r
+Chevron|2000 Arden Way|0dql0duu949r
+ARCO|1855 Watt Ave|0e0m0dvm949r
+The Old Spaghetti Factory|1625 Watt Ave|0e0j0dukbu9r
+Kura Revolving Sushi Bar|1600 Ethan Way|0dqq0duak19r
+Breining Institute|2775 Cottage Way|0dwp0dx34s9r
+Century Plaza|1537 Howe Ave|0drk0dubih9r
+American River Trail|1337 Howe Ave|0drl0dsnfa9r
+Kash Career College|2344 Arden Way|0dtm0dus4s9r
+Crabtree Park|3249 Windsor Dr|0dzt0dsbfa9r
+Leatherbys Family Creamery|2333 Arden Wy|0dtl0dv1ba9r
+Asher College|1215 Howe Ave|0drm0dsl4s9r
+Deterding Park|1415 Rushden Dr|0dz80dtqfa9r
+Starbucks Coffee Company|3320 Arden Wy|0dzp0dui3i9r
+ZENSHI Handcrafted Sushi|3320 Arden Wy|0dzn0duhk19r
+Cinemark Century Arden XD and ScreenX|1590 Ethan Way|0dqw0du8e79r
+Howe Community Park|2201 Cottage Way|0dsc0dxofa9r
+Price cutter market|3033 Hurley Way|0dy40dsz9o9r
+Taqueria Garibaldi|1841 Howe Ave|0drn0dvtdo9r
+Culichi Town|2243 Arden Way|0dsg0dv1do9r
+Fire Wings Howe Ave.|1229 Howe Ave|0drl0dsq1t9r
+Bridgeway Island Pond|Bridgeway Island Pond|0dv70dr9fa9r
+Sacramento Medical Center|2025 Morse Ave|0dy30dwjb09r
+Chevron|1700 FULTON AVE|0dvo0dv0949r
+Chevron|2200 FULTON|0dvr0dxs949r
+Larkspur Park|2763 Larkspur Ln|0dwi0dryfa9r
+Fulton Hurley Plaza|1310 Fulton Ave|0dvp0dt1ih9r
+Training Source|1410 Ethan Wy|0dqk0dti4s9r
+Premier Department|3400 Cottage Way|0e0l0dwt629r
+WinCo|2300 Watt Ave|0e1g0dy29o9r
+76|2281 El Camino Ave|0dsx0dz2949r
+Speedway|2281 El Camino Ave|0dsx0dz3949r
+76|1300 Fulton Ave|0dvp0dsy949r
+Speedway|2600 Arden Way|0dvp0dus949r
+76|2600 Arden Way|0dvq0dut949r
+Red Lobster|1400 Howe Ave|0drz0dtji29r
+Banda Burrito|1322 Howe Ave|0drv0dt5do9r
+Denny's Restaurant|1322 Howe Ave|0drv0dt5h69r
+U.S. Bank|2460 Watt Ave|0e0u0dyt1q9r
+Valero|2101 El Camino Ave|0dr70dz3949r
+Dave's Hot Chicken|3409 Arden Way|0e080duy479r
+Cvs Pharmacy|3338 Arden Way|0dzz0dulfq9r
+ARCO|1300 Fulton Avenue|0dvn0dsz949r
+Cvs Pharmacy|1919 Fulton Ave|0dv70dw9fq9r
+Jack in the Box|2293 Arden Way|0dsx0duy7y9r
+Chili's Grill & Bar|2029 Arden Way|0dqz0dv1h69r
+Arby's|2238 Arden Way|0ds80dut7y9r
+Panda Express|1431 Howe Ave|0drl0dts7y9r
+Del Taco|2200 Arden Way|0drw0duu7y9r
+Paris Baguette|1229 Howe Ave|0drl0dsp1l9r
+Chase Bank|3600 El Camino Ave|0e1u0dyt1q9r
+Raley's|3518 Marconi Ave|0e130e0o9o9r
+Carl’s Jr.|2795 Fulton Ave|0dvg0e0c3c9r
+Bank Of The West|3509 El Camino Ave|0e0x0dz01p9r
+Walmart|3460 El Camino Ave|0e0h0dygfq9r
+Pizza Twist|1441 Howe Ave|0drm0dtufy9r
+Jack in the Box|1001 Howe Ave|0drp0drlka9r
+Exxon & Mobil Stations|2600 Arden Way|0dvp0duu949r~
+The Burger Den|1322 Howe Ave|0dru0dt0h69r
+ExtraMile|2500 Fulton Ave|0dvn0dz3559r
+Chicken & Waffles House|3129 Arden Way|0dyi0duz319r
+Big 5 Sporting Goods|3420 Arden Way|0e0h0dupjh9r
+GameStop|3198 Arden Way|0dyx0duslj9r
+The Futon Shop|2011 Arden Wy|0dqk0dv8929r
+ampm|1949 Arden Wy|0dqb0dv4559r
+Michaels|Howe Bout Arden|0dr90dul0y9r
+SalonCentric|1537 Howe Ave|0drh0du99v9r
+OshKosh B'Gosh|2100 Arden Wy|0dr70duq4a9r
+Carter's|2100 Arden Way|0dr50duq4a9r
+Dollar Tree|2540 Watt Ave|0e100dzb6b9r
+Kabob House|1726 Fulton Ave|0dvq0dv5dj9r
+Arigato Sushi|1608 Howe Ave|0drz0dunk19r
+Taco Exxpress|1661 Watt Ave|0e0l0dupdo9r
+Pardon My Cheesesteak|2035 Arden Way|0dr30dv2h69r
+A&w Restaurant|2312 Arden Way|0dt70dut7y9r
+dd's DISCOUNTS|2214 El Camino Ave|0ds10dyq6b9r
+Loyalty Pawn|3409 El Camino Ave|0e070dz0fg9r
+Ross Dress for Less|3338 Arden Wy|0dzy0duh6b9r
+Dollar Tree|3308 Arden Way|0dzj0duj6b9r
+BevMo!|3106 Arden Wy|0dyb0duocx9r
+Crossroads Trading|2935 Arden Way|0dx20duzi59r
+Men's Wearhouse|1701 Ethan Wy|0dqc0dvcdk9r
+Buffalo Wild Wings|2023 Arden Way|0dqt0dv1jj9r
+Goodwill|2040 Alta Arden Expy|0dr00dvdi59r
+Guitar Center|2120 Alta Arden Expy|0drc0dvbed9r
+Total Wine & More|2121 Arden Way|0drc0dv5cx9r
+Outback Steakhouse|1340 Howe Ave|0drw0dtfjt9r
+Mattress Firm|2100 Arden Way|0dr80duude9r
+HomeGoods|1600 Ethan Wy|0dqq0duiap9r
+Rainbow Shops|1250 Howe Ave|0ds10dsj4m9r
+Sally Beauty|1250 Howe Ave|0ds80dsm9v9r
+Rainbow Shops|2330 Watt Ave|0e120dy74m9r
+Jamba|2100 Arden Way|0drl0duqiw9r
+Pinkberry|2100 Arden Way|0drj0dus8y9r
+Subway|1250 Howe Ave|0dsa0dsoht9r
+Togo's Sandwiches|2334 Arden Way|0dth0duuht9r
+Mariscos El TitO|2330 Arden Way|0dth0dush69r
+L&L Hawaiian Barbecue|1900 Fulton Ave|0dvq0dw2a29r
+BP|Arden Way 1949|0dqb0dv5949r
+PetSmart|1738 Watt Ave|0e160dvbfn9r
+Planet Fitness|2400 Watt Ave|0e140dyb9t9r
+Nike|2100 Arden Way|0drk0dulez9r
+Howe|1234 Howe Ave|0ds00dst4r9r
+Panera Bread|3328 El Camino Ave|0dzz0dyv4r9r
+Falafel Corner|3045 Arden Way|0dy20duz9m9r
+The Sandwich Spot|3355 Arden Way|0e040duy3i9r
+Straw Hat Pizza|3033 Hurley Way|0dy00dszfy9r
+Starbucks|2345 Arden Way|0dtt0dv14r9r
+It's Just Wings|2029 Arden Way|0dqz0dv1489r
+Mechanics Bank|1751 Howe Ave|0drq0dvd1q9r
+Johnny Garlic's|2243 Arden Way|0dsg0dv00e9r
+Peet's Coffee & Tea|1441 Howe Ave|0dro0dtw4r9r
+Kiki's Chicken Place|2212 Arden Way|0ds00duu479r
+Pizza Hut Express|1590 Ethan Way|0dqy0du6fy9r
+Cream|1600 Ethan Way|0dqn0dukba9r
+Buca Di Beppo|1249 Howe Ave|0drm0dsufy9r
+P.ZA Kitchen|1249 Howe Ave|0drm0dsufy9r
+Citibank|3501 Arden Way|0e0u0dux1q9r
+Arden Creek Town Center|1730 Watt Ave|0e120dv7ih9r
+BBVA Bank|2277 Watt Ave|0e0m0dxs1q9r
+Strings Italian Cafe|2380 Watt Ave|0e0r0dyabu9r
+Union Bank|2650 Watt Ave|0e0x0dzu1p9r
+Emigh Ace Hardware|3555 El Camino Ave|0e1i0dz4a09r
+Dollar Tree|1895 Howe Ave|0drm0dvx6b9r
+Nordstrom Rack|1600 Ethan Way|0dqp0dulez9r
+Goodwill|2502 Watt Ave|0e100dz7i59r
+Jonas Larkspur Park||0dwj0drmfa9r
+Ocean Fish & Chips|2558 Cottage Way|0dve0dwv879r
+Bell Market|1725 Bell St|0dsv0dv59o9r
+Wedashii|1841 Howe Ave|0drk0dvsk19r
+Pho Saigon Bay|1537 Howe Ave|0drh0duelk9r
+Luxury Cinema|2310 Watt Ave|0e1c0dyce79r
+Fulton Point Shopping Center|2440 Fulton Ave|0dvs0dyqih9r
+Prime Time Nutrition|2143 Hurley Way|0drh0dt19o9r
+Ross Dress for Less|1250 Howe Ave|0ds90dsm6b9r
+Subway|2648 Watt Ave|0e0v0dzrht9r
+T-Mobile|3376 El Camino Ave|0e010dyjkh9r
+Los Inmortales Taqueria|2598 Alta Arden Expy|0dvg0dvvdo9r
+Waffle Square|2107 Fulton Ave|0dvg0dx1319r
+Blue House Korean BBQ|1030 Howe Ave|0drv0drmce9r
+Flaming Grill Cafe|2319 El Camino Ave|0dt80dz13c9r
+Cafe Europa|1120 Watt Ave|0e0u0ds03i9r
+Creekside Nature Area|2611 Kent Dr|0dy00dzwfa9r
+Mirage Restaurant|1361 Fulton Ave|0dvn0du3h69r
+ampm|2200 El Camino Ave|0drv0dyv559r
+Work World|2820 Arden Way|0dwl0dut4m9r
+ampm|1855 Watt Ave|0e0n0dvm559r
+Lazi Cow|1582 Howe Ave|0ds20duk379r
+United States Postal Service|2801 Arden Wy|0dwo0dv0ge9r
+Estelle Bakery & Pâtisserie|2530 Arden Wy|0dva0dut1l9r
+Stanton Optical|2125 Arden Wy|0dri0dv07o9r
+Hustler Hollywood|2285 Arden Way|0dst0dv1cw9r
+La-Z-Boy Furniture Galleries|2248 Watt Ave|0e0v0dxr929r
+Country Club Centre|3308-3460 El Camino Ave|0dzp0dytih9r~
+Alta Arden Plaza|Alta Arden Expy|0dr50dvkih9r~
+Arden Howe Plaza|1566-1612 Howe Ave|0drx0dunih9r~
+Business Coach|2025 Hurley Way|0dr90dszcs9r~
+Zeal for Life|1111 howe ave|0dri0ds4b09r~
+Money Mart|2202 El Camino Ave|0drx0dz01q9r
+Starbucks|2119 Fulton Ave|0dvh0dx34r9r
+Banner Bank|1750 Howe Ave|0dry0dv61q9r
+World of Stereo|2951 Arden Way|0dx70duz159r
+Galls|2333 Arden Wy|0dtg0duzl89r
+International Food Market|1345 Fulton Ave|0dvd0dtb9o9r
+DQ Grill & Chill|3341 Arden Way|0dzz0dux7y9r
+Arden|3140 Arden Way|0dyg0dus4r9r
+Chay Corner|2319 El Camino Ave|0dt80dz2ld9r
+Teriyaki To Go|3419 El Camino Ave|0e080dz0129r
+The Wok|3045 Arden Wy|0dy20duz4d9r
+Exotic Plants|1525 Fulton Ave|0dvg0du3eo9r
+Tex Wasabi's|2243 Arden Way|0dsg0dv1k19r
+Ella Dining Room & Bar|2225 Hurley Way|0ds10dt10e9r
+Ahipoki|1600 Ethan Way|0dqn0duka29r
+Los Rios Community College District|1410 Ethan Way|0dqj0dth4s9r
+Certified Farmers' Market|2405 Butano Dr|0e1o0dyd7t9r
+Century Stadium 14|1590 Ethan Way|0dqu0du7b49r
+Greer Elementary|2301 Hurley Way|0dtf0dt2779r
+Beto's Tacos|2234 El Camino Ave|0ds90dyxdo9r
+Saint Philomene School|2320 El Camino Ave|0dta0dyx779r
+Sactown Kabob|2440 Fulton Ave|0dvp0dysfk9r
+Cottage Elementary|2221 Morse Ave|0dy20dxg779r
+Famous Kabob|1290 Fulton Ave|0dvp0dsrfk9r
+Abyssinia Ethiopian Restaurant|1346 Fulton Ave|0dvp0dt97j9r
+Nile Ethio Kitchen|1547 Fulton Ave|0dvh0dudh69r
+Toasted Rooster Cafe|1650 Fulton Ave|0dvo0dun3i9r
+Caspian Cafe & Market|1826 Fulton Ave|0dvp0dvp3i9r
+Majesty African Market|2590 Alta Arden Expy|0dv90dvwbp9r
+Howe Avenue Elementary|2404 Howe Ave|0drt0dye779r
+Circle 6 Food Stores|1810 Ethan Wy|0dqk0dvk9o9r
+PT|1441 Howe Ave|0drm0dtufy9r
+Thai Terrace|1596 Howe Ave|0ds20duokl9r
+Boiling Avenue|943 Howe Ave|0drm0drg4d9r
+Canton Buffet|1000 Howe Ave|0drw0drh4d9r
+Kico's Mexican Food|2324 Arden Way|0dte0duudo9r
+Finjan Coffee House|2344 Arden Wy|0dtk0dus4r9r

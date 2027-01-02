@@ -1,0 +1,839 @@
+Aptos High School|100 Mariner Way|0abo01d9aa0l
+Foothill High School|4375 Foothill Rd|09vk06qcaa8i
+John F. Kennedy High School|39999 Blacow Rd|09d205mfaa4g
+Jefferson High School|6996 Mission St|05ni06wvaa2t
+St. Francis High School|2400 E Lake Ave|0b9h012xaada
+Tamalpais High School|700 Miller Ave|056808f8aa6m
+Vista High School|2625 Barnard St|06r4090laa96
+Vallejo High School|840 Nebraska St|07d50a5eaacy
+Alameda High School|2200 Central Ave|07cn07ftaa07
+Santa Rosa High School|1235 Mendocino Ave|03pt0cqxaabb
+Pittsburg High School|1750 Harbor St|0a6409eoaa8g
+Woodside High School|199 Churchill Ave|07h204z1aa90
+Mt Eden High School|2300 Panama St|08kf06d7aa4w
+Tennyson High School|27035 Whitman St|08qq06hnaa4w
+Newark Memorial High School|39375 Cedar Blvd|098t05k9aa7i
+Albany High School|603 Key Route Blvd|070508geaa0a
+Benicia High School|1101 Military W|07wk09rcaa12
+Piner High School|1700 Fulton Rd|03bm0ctfaabb
+Antioch High School|700 W 18th St|0aod09b6aa0j
+Natomas High School|3301 Fong Ranch Rd|0d5d0e49aa9r
+Manteca High School|450 E Yosemite Ave|0fcg07o9aa6a
+West Campus High School|123 Qwerty St|0dil0debaa9r
+Liberty High School|660 W Walnut St|0esz0a9saa63
+Liberty High School|850 2nd St|0bly08rfaa1c
+Redwood High School|1968 Old County Rd|07dg05d3aa90
+Oakland Technical High School|4351 Broadway|07am07ysaa7r
+Redwood High School|18400 Clifton Way|08jn071paa22
+Credo High School|1300 Valley House Dr|04090brdaa9g
+Delta Alternative High School|6500 Soquel Dr|09tz01feaa0l
+DCP El Primero High School|1402 Monterey Hwy|0a8n03ziaaaf
+Apostles Lutheran High School|479 Blossom Hill Rd|0ajc03hqaaaf
+ACE Charter High School|1776 Educational Park Dr|0acz04d9aaaf
+Terra Linda High School|320 Nova Albion Way|04zi0994aaaq
+High Tech Burrito|914-A Sir Francis Drake Blvd|04w20948doa0
+Berean Christian High School|245 El Divisadero Ave|090808lfaad7
+High Tech Burrito|120-A Alamo Plaza|08zn084cdo09
+High Tech Burrito|3452 Camino Tassajara|09vo07p6do2v
+Health Professions High School|451 McClatchy Way|0d140dliaa9r
+Redwood High School|395 Doherty Dr|057o08s7aa5s
+Analy High School|6950 Analy Ave|02vu0cegaabj
+College Park High School|201 Viking Dr|08pu08zmaa8h
+Will C Wood High School|998 Marshall Rd|09fh0bxjaacx
+Liberty High School|351 E J St|083709ndaa12
+Independence High School|1350 7th Ave|05oh07flaaa5
+Gateway High School|1430 Scott St|05vu07l4aaa5
+Del Mar High School|1224 Del Mar Ave|09su03w0aaaf
+Live Oak High School|1505 E Main Ave|0c2w02ocaa71
+Central High School|85 Tilton Ave|0bqh02qaaa71
+Independence High School|617 N Jackson Ave|0ad504dxaaaf
+Foothill High School|230 Pala Ave|0ai104dzaaaf
+La Paloma High School|400 Ghiggeri Dr|0bq208n9aa1c
+Mercy High School|2750 Adeline Dr|06az061daa1l
+Notre Dame High School|1540 Ralston Ave|071p05iqaa0x
+Pegasus High School|1776 Educational Park Dr|0acr04d9aaaf
+Technology High School|1801 E Cotati Ave|04280bvpaa9g
+Technology High School|550 Bonnie Ave|03ux0bu2aa9g
+Live Oak High School|1708 F St|0ap909awaa0j
+Independence High School|929 2nd St|0blg08riaa1c
+Edison High School|100 W Dr Martin Luther King Jr Blv|0equ08s2aac4
+Franklin High School|4600 E Fremont St|0f56090jaac4
+High Tech Burrito|1815 Ygnacio Valley Rd|08yt08medod7
+Analy High School||02re0cceaabj
+El Camino High School|1320 Mission Rd|05ui06okaabw
+Notre Dame High School|596 S Second St|0a5y042qaaaf
+Vintage High School|1375 Trower Ave|06wq0btwaa7f
+Lathrop High School|647 Spartan Way|0emj07wzaa5t
+Valley High School|6300 Ehrhardt Ave|0dnw0crgaa9r
+Franklin High School|6400 Whitelock Pkwy|0dnn0cagaa3n
+Credo High School|1290 Southwest Blvd|03xi0bvwaa9g
+John F. Kennedy High School|6715 Gloria Dr|0cum0d53aa9r
+West Campus High School|5022 58th St|0dku0dc8aa9r
+Pegasus High School|617 N Jackson Ave|0adx04dnaaaf
+Valley High School|6901 York Dr|09va070paa37
+John F. Kennedy High School|4300 Cutting Blvd|06q208ohaa96
+Summit Shasta High School||05nh06wraa2t
+Mercy High School|3250 19th Ave|05lq0767aaa5
+Gateway High School|235 Pacifica Ave|09ih09ipaa8g
+Discovery High School|3401 Fong Ranch Rd|0d5x0e57aa9r
+Hillsdale High School|3115 Del Monte St|06u105n8aaal
+Oceana High School|401 Paloma Ave|05i006gzaa81
+Los Altos High School|201 Almond Ave|08f004j1aa66
+Hayward High School|1633 East Ave|08q406pyaa4w
+Harbor High School|300 La Fonda Ave|09bd01fpaab5
+Broadway High School|4825 Speak Ln|0a6703jxaaaf
+Sobrato High School|401 Burnett Ave|0bt902rqaa71
+San Jose High School|275 N 24th St|0a8w048saaaf
+Ralph J. Bunche High|1240 18th St|071o07tiaa7r
+Maybeck High School|2727 College Ave|07b7086oaa13
+Holden High School|10 Irwin Way|07sl08deaa7z
+Creekside High School|950 Brd.way|05pr0bfjaabs
+Las Lomas High School|1460 S Main St|08tn08ezaad7
+Olympic High School|2730 Salvio St|091k093yaa2i
+Armijo High School|824 Washington St|08yw0b72aa3y
+Elk Grove High School|9800 Elk Grove Florin Rd|0e390ccqaa3n
+Encina High School|1400 Bell St|0dt40du1aa9r
+Jesuit High School|1200 Jacob Ln|0e9b0ds2aa1z
+Pilarcitos High School|498 Kelly Ave|05w7054faa4v
+Peninsula High School|860 Hinckley Rd|06eq065oaa1l
+Aragon High School|900 Alameda de las Pulgas|06pv05sfaaal
+Pescadero High School|360 Butano Cutoff|06g503gbaa8c
+Thornton High School|115 1st Ave|05oe06vlaa2t
+Palo Alto High School|50 Embarcadero Rd|081p04wyaa84
+Abraham Lincoln High School|2162 24th Ave|05jq07b5aaa5
+Downtown High School|693 Vermont St|065407f3aaa5
+Castlemont High School|8601 MacArthur Blvd|080207ehaa7r
+MetWest High School|314 E 10th St|079o07ogaa7r
+Costanoa High School|840 N Branciforte Ave|095i01e8aab5
+Cypress High School|2039 Merrill St|09e0019taab5
+Abraham Lincoln High School|555 Dana Ave|09u7042naaaf
+Sequoia High Schools|229 Green Valley Rd|0b0u012daada
+Anzar High School|2000 San Juan Hwy|0col00myaaah
+Phoenix High School|6150 Snell Ave|0akx03ckaaaf
+Calero High School|420 Calero Ave|0ale03epaaaf
+Robertson High School|4455 Seneca Park Ave|09j405jyaa4g
+Wilson High School|1840 Benton St|09ly047kaab3
+Averroes High School|43433 Mission Blvd|09vj05n5aa4g
+Emerald High School|3600 Central Pkwy|0ab7070faa37
+Granada High School|400 Wall St|0avs06r0aa60
+Mountain House High School|1090 S Central Pkwy|0crb07g0aacm
+Tracy High School|315 E 11th St|0dqd0799aacm
+Tamiscal High School|305 Doherty Dr|056508s2aa5s
+Petaluma High School|201 Fair St|049u0b0laa8d
+Middle College High School|2600 Mission Bell Dr|06mi090jaaao
+McClymonds High School|2607 Myrtle St|074007v3aa7r
+Oakland High School|1023 MacArthur Blvd|07fr07qyaa7r
+Millennium High School|760 Magnolia Ave|07ge07w4aa8e
+Holy Names High School|4660 Harbord Dr|07h5080raa7r
+John Swett High School|1098 Pomona St|07js09nzaa2r
+Vicente Martinez High School|614 F St|0891099jaa6d
+Vicente Martinez High School|925 Susana St|088s09djaa6d
+El Molino High School|7050 Covey Rd|02e80cz5aa47
+Valley Oak High School|1600 Myrtle Ave|06xe0bosaa7f
+Crossroads High School|2701 Willow Pass Rd|091l093naa2i
+Monte Vista High School|3131 Stone Valley Rd|09ee081yaa2v
+Dixon High School|555 College Way|0anv0cmiaa35
+Prospects High School|820 W 2nd St|0ao609e3aa0j
+Freedom High School|1050 Neroly Rd|0bf4090uaa7t
+Middle College High School|5151 Pacific Ave|0eiy097xaac4
+Stagg High School|1621 Brookside Rd|0egq094raac4
+New Vision High School|4726 McCuen Ave|0els08gxaac4
+River City High School|2801 Jefferson Blvd|0ct00dgzaadf
+Las Flores High School|5900 Bamford Dr|0dn00cw6aa9r
+Calvine High School|8333 Vintage Park Dr|0e1w0craaa9r
+Estrellita High School|12945 Marengo Rd|0eum0bh3aa4l
+Yolo High School|919 Westacre Rd|0cw10dpvaadf
+St. Francis High School|5900 Elvas Ave|0dns0dkmaa9r
+El Sereno High School|10700 Fair Oaks Blvd|0ey00e8raa3v
+Walnutwood High School|10850 Gadsten Way|0etg0dxzaa8v
+Sierra High School|1700 Thomas St|0f3e07nraa6a
+California High School|9870 Broadmoor Dr|09og07azaaar
+Design Tech High School|275 Oracle Pkwy|077y05nkaa90
+Sequoia High School|1201 Brewster Ave|07fh05a8aa90
+Bridgemont High School|444 E Market St|05pv06v6aa2t
+Baden High School|825 Southwood Dr|05w706k8aabw
+Alta Vista High School|1325 Bryant Ave|08rm04bmaa77
+Mission High School|3750 18th St|05yo07f3aaa5
+Island High School|500 Pacific Ave|073507j6aa07
+Latitude High 37.8|1045 Derby Ave|07hk07jfaa7r
+Saratoga High School|20300 Herriman Ave|091403llaabf
+Boynton High School|901 Boynton Ave|09iq03xvaaaf
+Mt. Madonna High|8750 Hirasaki Ct|0cdt01p7aa4m
+Dublin High School|8151 Village Pkwy|09uf073oaa37
+Richmond High School|1250 23rd St|06kx08w1aa96
+Casa Grande High School|333 Casa Grande Rd|04n80b4paa8d
+San Rafael High School|150 3rd St|05an090zaaaq
+Berkeley High School|2223 Martin Luther King Jr Way|0763088daa13
+Lodi High School|3 S Pacific Ave|0eq70aajaa63
+Burlingame High School|1 Mangini Way|06kt061haa1l
+San Mateo High School|506 N Delaware St|06pu0607aaal
+Carlmont High School|1400 Alameda de las Pulgas|070y05g2aa0x
+Lowell High School|1101 Eucalyptus Dr|05ja076gaaa5
+Westmoor High School|131 Westmoor Ave|05j606tiaa2t
+Balboa High School|1000 Cayuga Ave|05uy073zaaa5
+Gunn High School|Gunn High School Bike Path|088j04niaa84
+Saint Francis High School|1885 Miramonte Ave|08lc04e8aa77
+Mountain View High School|3535 Truman Ave|08qf04bkaa77
+Arise High School|3301 E 12th St|07j207j4aa7r
+Fremont High School|4610 Foothill Blvd|07n307ioaa7r
+Santa Cruz High School|415 Walnut Ave|090001boaab5
+Westmont High School|4805 Westmont Ave|09dc03mraa1u
+Los Gatos High School|20 High School Ct|09fu039caa68
+Soquel High School|401 Soquel San Jose Rd|09kj01h8aabu
+Leigh High School|5210 Leigh Ave|09v503esaaaf
+Lynbrook High School|1280 Johnson Ave|097x03v2aaaf
+Homestead High School|21370 Homestead Rd|08vz044vaa2s
+Cupertino High School|10100 Finch Ave|096t040aaa2s
+Prospect High School|18900 Prospect Rd|098x03staabf
+Gilroy High School|750 W 10th St|0cj001i6aa4m
+Branham High School|1570 Branham Ln|0a1803i8aaaf
+Pioneer High School|1290 Blossom Hill Rd|0a5v03gaaaaf
+Oak Grove High School|285 Blossom Hill Rd|0and03hnaaaf
+Gunderson High School|622 Gaundabert Ln|0ado03jkaaaf
+Irvington High School|41800 Blacow Rd|09ii05l2aa4g
+American High School|36300 Fremont Blvd|094s05wmaa4g
+Washington High School|38442 Fremont Blvd|09as05t4aa4g
+Milpitas High School|1285 Escuela Pkwy|0a0z050uaa6o
+James Lick High School|57 N White Rd|0aki04dnaaaf
+Mt. Pleasant High School|1750 S White Rd|0aqn047taaaf
+Village High School|4645 Bernal Ave|0a8206lqaa8i
+Livermore High School|600 Maple St|0b3k06snaa60
+John Henry High School|1402 Marina Way S|06ip08l8aa96
+El Cerrito High School|540 Ashbury Ave|06zc08jtaa3h
+San Marin High School|15 San Marin Dr|04jq0a6saa7p
+Novato High School|625 Arthur St|04u409y4aa7p
+Marin Oaks High School|720 Diablo Ave|04tc0a0jaa7p
+De Anza High School|5000 Valley View Rd|071b0911aa96
+Emery High School|1100 47th St|072t07zqaa3t
+Piedmont High School|800 Magnolia Ave|07gn07wbaa8e
+Miramonte High School|750 Moraga Way|08510812aa7z
+Campolindo High School|300 Moraga Rd|08aa088jaa70
+Skyline High School|12250 Skyline Blvd|080c07p8aa7r
+Alhambra High School|150 E St|088f09a5aa6d
+Rodriguez High School|5000 Red Top Rd|084o0asraa3y
+Acalanes High School|1200 Pleasant Hill Rd|08i308ilaa5m
+Healdsburg High School|1024 Prince Ave|02kc0e29aa4y
+Windsor High School|8695 Windsor Rd|02yc0dg0aadk
+Ridgway High School|325 Ridgway Ave|03oq0cq8aabb
+Napa High School|2475 Jefferson St|06yv0bntaa7f
+Carondelet High School|1133 Winton Dr|090108qtaa2i
+Northgate High School|425 Castle Rock Rd|096o08juaad7
+Concord High School|4200 Concord Blvd|09cp0931aa2i
+Heritage High School|101 American Ave|0b5e08nqaa1c
+Fairfield High School|205 E Atlantic Ave|090s0be0aa3y
+Vacaville High School|100 W Monte Vista Ave|099z0c1faacx
+Vanden High School|2951 Markeley Ln|09jr0bfuaa3y
+Wolfskill High School|200 Baker St|09gp0daeaadl
+Bear Creek High School|10555 Thornton Rd|0e9109ngaac4
+Lincoln High School|6844 Alexandria Pl|0ed809caaac4
+River Islands High School|16601 Riptide Wy|0e9107siaa5t
+Tokay High School|1111 W Century Blvd|0erx0a3waa63
+Sacramento High School|2315 34th St|0ddh0djsaa9r
+Florin High School|7956 Cottonwood Ln|0dyj0cv8aa9r
+Rosemont High School|9594 Kiefer Blvd|0ec60dgpaa9r
+Sheldon High School|8333 Kingsbridge Dr|0eax0cruaa9r
+Galt High School|145 N Lincoln Way|0ens0b8gaa4l
+Mira Loma High School|4000 Edison Ave|0e450e5gaa9r
+Cordova High School|2239 Chase Dr|0eln0dw0aa8v
+East Union High School|1700 N Union Rd|0f6d07vsaa6a
+West Campus High School|123 Qwerty St|0e5x0dudaa9r
+Liberty High|5845 Allen Ave|0ad303fcaaaf
+St Helena High School|1401 Grayson Ave|05op0d3faa9x
+Kinney High School|2710 Kilgore Rd|0eum0dweaa8v
+Summit Preparatory Charter High School|890 Broadway|07my05aqaa90
+Winters Joint Union High School|909 Grant Ave|09gx0db8aadl
+Chavez High School|20 E Fulton St|0enu095baac4~
+Del Oro High School|1963 Tice Valley Blvd|08o808b5aad7
+Liberty High School|809 Prarie Rose Way|0bnj08roaa1c~
+Jefferson Union High School District|699 Serramonte Blvd|05kv06p6aa2t
+Mt. Diablo High|2455 Grant St|08yv094d772i
+Oliver Wendell Holmes Junior High|1220 Drexel Dr|0bak0djuaa2x
+Del Mar High School|5256 Westmont Ave|09bd03mzaaaf
+Compass High School|1500 Ralston Ave|071l05jgaa0x
+Stanford Online High School|415 Broadway Academy Hall|07p805a5aa90
+Stanford Online High School|220 Panama St|07vo04v3aac1
+Audio High|165 Moffett Blvd|08ny04llar77
+Beach High School|3635 Sevilla Dr|09m401i3aabu
+Crossroads High|35753 Cedar Blvd|08yz05saaa7i
+Vineyard High School|1401 Almond Ave|0b9b06rnaa60
+Tomales High School|3850 Irvin Rd|02cn0b64aack
+Carpe Diem High School|199 Fair St|049z0b0aaa8d
+Legacy High|3000 Newell Dr|07ey0ajuaa0e
+Laguna High School|7050 Covey Rd|02eb0cyyaa47
+Riverside High School|1025 Black Diamond St|0a4v09h2aa8g
+Country High School|100 McClellan St|09du0c0taacx
+Rio Vista High School|410 S 4th St|0blk0ag7aa9a
+Sture Larsson High|1813 McClellan Way|0ee309bmaac4
+Delta High School|52810 Netherlands Ave|0cvy0cgvaa2c
+Meraki High School|10700 Fair Oaks Blvd|0exs0e8kaa3v
+June Jordan High School|325 La Grande Ave|05zb073daaa5
+San Leandro High School|2200 Bancroft Ave|08680736aaai
+San Lorenzo High School|50 E Lewelling Blvd|08bh06ueaaaj
+Castro Valley High School|19400 Santa Maria Ave|08nn06z4aa22
+Bishop O'Dowd High School|9500 Stearns Ave|082a07cuaa7r
+Christopher High School|850 Day Rd|0cbz01twaa4m
+Santa Teresa High School|6150 Snell Ave|0al303ctaaaf
+Yerba Buena High School|1855 Lucretia Ave|0af0040raaaf
+Mission San José High School|41717 Palm Ave|09ra05qvaa4g
+Calaveras Hills High School|1331 E Calaveras Blvd|0a5w04wxaa6o
+San Andreas High School|599 William Ave|057608rdaa5s
+Jesse Bethel High School|1800 Ascot Pkwy|07om0a6yaacy
+Kenilworth Junior High School|800 Riesling Rd|04bf0bd8aa8d
+Ygnacio Valley High School|755 Oak Grove Rd|092q08rsaa2i
+De La Salle High School|1130 Winton Dr|090i08r2aa2i
+Black Diamond High School|1131 Stoneman Ave|0a8409apaa8g
+C.K. McClatchy High School|3066 Freeport Blvd|0d6y0dhqaa9r
+William Daylor High School|6131 Orange Ave|0dmp0d16aa9r
+Hilltop High School|1325 Florida St|063j07c0aaa5
+Half Moon Bay High School|1 Lewis Foster Dr|05yc0570aa4v
+KIPP Esperanza High School|1039 Garden St|088o055daa3d
+Royal Sunset High School|20450 Royal Ave|08dj06pkaa4w
+Moreau Catholic High School|27170 Mission Blvd|08sr06ifaa4w
+Ida B Wells High School|1099 Hayes St|05wq07iwaaa5
+Oakland Unity High School|6038 Brann St|07u007ifaa7r
+Chinese Central High School|829 Stockton St|064007nzaaa5
+Natural Bridges High School|313 Swift St|08vu016zaab5
+Scotts Valley High School|555 Glenwood Dr|097n023faabh
+Pajaro Valley High School|500 Harkins Slough Rd|0av400vmaada
+New School Senior High School|165 Harkins Slough Rd|0az500vpaada
+Watsonville High School|250 E Beach St|0b6400viaada
+San Andreas Continuation High|191 Alvarado St|0dws00f6aa53
+Conley Caraballo High School|541 Blanche St|091k06abaa4w
+John C. Kimball High School|3200 Jaguar Run|0db90775aacm
+Stein Continuation High School|650 W 10th St|0dm6078oaacm
+Merrill F. West High School|1775 W Lowell Ave|0dit07bdaacm
+San Antonio High School|500 Vallejo St|04et0b3faa8d
+American Canyon High School|3000 Newell Dr|07ez0ajuaa0e
+Elsie Allen High School|599 Bellevue Ave|03l60cdnaabb
+Maria Carrillo High School|6975 Montecito Blvd|04650cyoaabb
+New Technology High School|920 Yount St|07130bm5aa7f
+Martin Luther King High School|635 B St|0b7s0dhuaa2x
+Plaza Robles High School|9434 Thornton Rd|0ecw09jgaac4
+Saint Mary's High School|5648 N El Dorado St|0ely09aeaac4
+Rio Cazadero High School|7825 Grandstaff Dr|0dmp0cvxaa9r
+Bradshaw Christian High School|9555 Calvine Rd|0ec70crbaa9r
+Pleasant Grove High School|9531 Bond Rd|0ecb0cjpaa3n
+Mills High School|400 Murchison Dr|0691064gaa6n
+Stuart Hall High School|1715 Octavia St|05yn07mmaaa5
+Bridgepoint High School|35753 Cedar Blvd|08yz05saaa7i
+Cal High JV Football 2019|9870 Broadmoor Dr|09o407bjjqar
+Pinole Valley High School|2900 Pinole Valley Rd|071q0970aa8f
+John W. Finney High School|1347 Amador St|07dg0a4raacy
+Centerville Jr. High School||098q05tkaa4g
+Junipero Serra High School|451 W 20th Ave|06t705r9aaal
+Archbishop Riordan High School|175 Frida Kahlo Way|05rh075raaa5
+Lick Wilmerding High School|755 Ocean Ave|05sk074baaa5
+Monta Vista High School|21840 McClellan Rd|08tp03z0aa2s
+San Lorenzo Valley High School|7105 Hwy 9|08mn020qaa40
+Menlo-Atherton High School|555 Middlefield Rd|07wp053kaa0r
+Kipp King Collegiate High|2005 Via Barrett|083m06qvaaaj
+George Washington High School|600 32nd Ave|05gy07jnaaa5
+Presentation High School|2281 Plummer Ave|0a0r03q5aaaf
+Willow Glen High School|2001 Cottle Ave|0a2603scaaaf
+Andrew P. Hill High School|3200 Senter Rd|0ak803sqaaaf
+Alpha Cindy Avitia High School|1881 Cunningham Ave|0alc043zaaaf
+Silver Creek High School|3434 Silver Creek Rd|0arh03w1aaaf
+Evergreen Valley High School|3300 Quimby Rd|0ays041naaaf
+Santa Clara High School|3000 Benton St|09em047laab3
+Adrian C. Wilcox High School|3250 Monroe St|09d604ddaab3
+Kathleen MacDonald High School|3588 Zanker Rd|09rk04osaaaf
+Piedmont Hills High School|1377 Piedmont Rd|0af004o5aaaf
+Amador Valley High School|1155 Santa Rita Rd|0a8106p3aa8i
+Dougherty Valley High School|10550 Albion Rd|0a0h07h8aaar
+Archie Williams High School|1327 Sir Francis Drake Blvd|04u6094oaaa0
+Madrone High Continuation|185 Mission Ave|05ai0915aaaq
+Berkeley High M Building|2000 Bancroft Way|0768088daa13
+Alhambra High School Pool|101 F St|087v099uaa6d
+Rancho Cotate High School|5450 Snyder Ln|03zb0bw9aa9g
+Sonoma Valley High School|20000 Broadway|05q40bfvaabs
+Justin-Siena High School|4026 Maher St|06ry0bt8aa7f
+Mount Diablo High School|2450 Grant St|08ys094eaa2i
+San Ramon Valley High School|501 Danville Blvd|097w07wwaa2v
+Deer Valley High School|4700 Lone Tree Wy|0azs08zaaa0j
+Hillview Junior High School|333 Yosemite Dr|0a4309abaa8g
+KIPP Stockton High School|2710 Colorado Ave|0eoh08n8aac4
+Weston Ranch High School|4606 McCuen Ave|0em108hlaac4
+Ronald E. McNair High School|9550 Ronald E. McNair Way|0env09k6aac4
+Cesar Chavez High School|2929 Windflower Ln|0evz09cgaac4
+Luther Burbank High School|3500 Florin Rd|0ddk0d2saa9r
+Christian Brothers High School|4315 Martin Luther King Jr Blvd|0de40de3aa9r
+Hiram W. Johnson High School|6879 14th Ave|0dp20dfaaa9r
+Laguna Creek High School|9050 Vicino Dr|0dod0ckhaa3n
+Cosumnes Oaks High School|8350 Lotz Pkwy|0dwn0cclaa3n
+Monterey Trail High School|8661 Power Inn Rd|0dwh0cq6aa3n
+Liberty Ranch High School|12945 Marengo Rd|0et90bgjaa4l
+Rio Tierra Junior High School|3201 Northstead Dr|0d9j0e33aa9r
+Grant Union High School|1400 Grand Ave|0dmc0e5oaa9r
+Rio Americano High School|4540 American River Dr|0e800dpwaa9r
+Emerson Junior High School||0b0v0djcaa2x
+Arroyo High School|15701 Lorenzo Ave|086x06saaaaj
+Hillsdale High School Football Field|Hillsdale High School|06v205nefaal
+Youth Chance High School|169 Steuart St|068g07nraaa5
+San Jose Community High|1155 E Julian St|0a910496aaaf
+MacGregor High School|1000 Jackson St|06xo08dzaa0a~
+Lathrop High School||0etu0898aa4h
+Newark Junior High School|6201 Lafayette Ave|08y605q0dq7i
+California High School|9870 Broadmoor Dr|09md07b8aaar~
+Macgregor High School|603 Key Route Blvd|070708gjaa0a~
+Discovery High School|3401 Fong Ranch Rd|0d6e0e3xaa9r~
+West Bay High School|1561 Laurel St|07cj05d8aaa3
+Sky High Sports Burlingame|1524 Rollins Rd|06ee064f0g1l
+The Forest High School Center|1109 Hilton St|07l4059qaa90
+Living Wisdom High School|4000 Middlefield Rd Rm K5|08f204rfaa84
+Coast Redwood High School|US 325 Marion Ave|08ok0273aa11
+East Bay Arts High School|20450 Royal Ave|08df06piaa4w
+Renaissance High Continuation|11 Spring Valley Rd|0ag000z3aada
+Vista Alternative High School|4455 Seneca Park Ave|09j605k0aa4g
+High Tech Burrito|349 Main St|0a7j06mrh68i
+West County Community High|777 Sonoma St|06s908u5aa96
+Sonoma Mountain High School|299 Casa Grande Rd|04mz0b4aaa8d
+High Tech Burrito|2042 4th St|0521092jdoaq
+Chamberlain High School|74 Wintun Ct|079c0bf8aa7f
+Delta Vista High School|4491 Bixler Rd|0c7a08asaa1p
+Analy High School||02sq0cd1aabj
+Tam High School||057608ecaa6m
+Mission Early College High School|3000 Mission College Blvd|09dw04kmaab3
+Mt. Pleasant High School||0arq048baaaf~
+Dozier-Libbey Medical High School|4900 Sand Creek Rd|0b1n08uvaa0j
+Dozier-Libbey Medical High School|4900 Sand Creek Rd|0az108uzaa0j
+Mountain House High School||0das077zaacm
+Harry Ells High||06mm08r8aa96
+Casa Grande High School||04m70b5baa8d
+McNair High School||0eyl09knaac4
+Wilcox High School|3250 Monroe St|09gc046qaab3~
+High Meadow Vista Point|High Meadow Trail|08eo044efab4
+Oasis High School|6500 Soquel Dr|09u801fjaa0l~
+Oasis High School|318 Union St|0b5b00uqaada~
+Credo High School|909 W School St|03np0bs4aa2m~
+Everest High School|455 5th Ave|07on0574aa90~
+Sunset High School|21000 Princeton St|08hz06q8aa4w~
+The Hayward High "H"|City Center Drive|08mg06srfa4w~
+Apollo High School|1835 Cunningham Ave|0ak1043kaaaf~
+Dive High Hang Gliding|25001 Kasson Rd|0ef1076e07cm~
+Tam High Boosters|700 Miller Ave|057408evaa6m~
+Palisades High School|1507 Grant St|04sq0drcaa1s~
+Summit Shasta High School||05oh06weaa2t
+James Logan High School||0das077zaacm
+Live Oak High School Football Field||0c1q02p18r71
+Mokelumne High School||0cl20bt3aa2o
+San Francisco Waldorf High School|470 W Portal Ave|05md077waaa5
+Thurgood Marshall Academic High School|45 Conkling St|065t077yaaa5
+Brenkwitz Continuation High School|22100A Princeton St A|08i406qmaa4w
+Cristo Rey De La Salle East Bay High School|1530 34th Ave|07ji07jwaa7r
+Fremont Union High School District Office|589 W Fremont Ave|08yx049iaac9
+Cristo Rey San Jose Jesuit High School|1390 Five Wounds Ln|0ab4048vaaaf
+Saint Vincent De Paul High School|849 Keokuk St|048s0b4yaa8d
+Hercules Middle & High School|1900 Refugio Valley Rd|07ao0997dq50
+Healdsburg Junior High School|315 Grant St|02ki0e0gdq4y
+Pacific Law Academy High School|1621 Brookside Rd|0ehn094laac4
+Washington Middle College High School|637 Todhunter Ave|0cuo0dvcaadf
+Leo A. Palmiter Junior and Senior High School|2040 Ethan Way|0dqo0dwwaa9r
+Design Tech High School|1800 Rollins Rd|06by065paa1l~
+Central High School|17960 Monterey Rd|0bw702lg7771
+Westmoor High School Football Field|104 Del Prado Dr|05k006sqaa2t
+San Leandro High School Arts Education Center|2250 Bancroft Ave|085v072skmai
+John O'Connell Technical High School|2355 Folsom St|062a07ejaaa5
+San Francisco University High School|3065 Jackson St|05tm07n9aaa5
+High Street Pharmacy|4248 MacArthur Blvd|07r507mffq7r
+Liberty Alternative High School|4849 Pearl Ave|0aar03k8aaaf
+Ann Sobrato High|401 Burnett Ave|0brv02sc7771
+High Five Pizza|171 Branham Ln|0ajy03lufyaf
+Del Valle Continuation High School|2253 5th St|0b2506s4aa60
+Livermore High School Stadium Parking|392 Church St|0b3506t9aa60
+Petaluma Junior High School|700 Bantam Way|046q0b1tdq8d
+Hogan High School|850 Rosewood Ave|07lh0a1i77cy
+Saint Patrick Saint Vincent High School|1500 Benicia Rd|07p909xeaacy
+Bidwell Continuation High School|800 Gary Ave|0aux099daa0j
+Antioch High School Football Field|700 W 18th St|0anl09ba8r0j
+Health Careers Academy High School|931 E Magnolia St|0est08zpaac4
+Stockton Alternative High School|22 S Van Buren St|0eox08vpaac4
+Jane Frederick Continuation High School|1141 E Weber Ave|0eub08x9aac4
+Nathaniel S Colley Jr Sr High School|8182 Gerber Rd|0duj0cyyaa9r
+Cristo Rey High School Sacramento|8475 Jackson Rd|0dy40dgtaa9r
+Arthur A. Benjamin Health Professions High School|451 McClatchy Way|0d140dliaa9r
+Vista Nueva Career and Technology High School|2035 North Ave|0dqx0e76aa9r
+Elinor Lincoln Hickey Junior and Senior High School|2040 Ethan Way|0dqw0dwpaa9r
+Garlic High|107 W Maude Ave|092404jgbyc9
+Mid Peninsula High School|870 California Ave|088k04y2aa84~
+Raoul Wallenberg Traditional High School|40 Vega St|05td07kbaaa5
+Elise P. Buckingham Charter Magnet High|188 Bella Vista Rd|09cr0bxzaacx
+South San Francisco High School|400 B St|05ym06joaabw
+Lincoln Continuation High School|2600 Teagarden St|080y0709aaai
+Jewish Community High School of the Bay|1835 Ellis St|05w207kpaaa5
+Sterne High School|245 Valencia St|060407h677a5
+Saint Joseph Notre Dame High School|1011 Chestnut St|07ai07g7aa07
+Valley Christian High School||0a1703hxaaaf
+William C. Overfelt High School|1835 Cunningham Ave|0akl043raaaf
+Oakland International High School|4521 Webster St|079007z5aa7r
+Saint Mary's College High School|1294 Albina Ave|072k08ctaa13
+Vallejo High School Annex Campus|1347 Amador St|07dm0a4saacy
+Clayton Valley Charter High School|1300 Alberta Way|09ii08veaa2i
+Martin Luther King Jr. Junior High School|2012 Carion Ct|0a9c09diaa8g
+Stagg High Football Stadium||0ehs09518rc4
+Consumnes Oaks High School||0dae0cdraa3n
+Davis High School Stadium||0b6c0dklaa2x
+Performing Arts Center at El Camino High School|4300 El Camino Ave|0e5y0dyokm9r
+El Camino Fundamental High School|4300 El Camino Ave|0e6e0dyoaa9r
+Grant High|1400 Grand Ave|0dll0e5caa9r~
+Prospect Alternative High School|1 Santa Barbara Rd|08r108s2aa8h
+Hercules Middle High School||075m09bcaa50
+Petaluma Junior High School|700 Bantam Way|048x0b1odq8d
+Dixon High School Football Field|555 College Way|0aoz0cmx8r35
+Woodrow Wilson High School|555 Franklin St|064u073saaa5~
+Emerson Junior High School||0b840dhhaa2x
+Davis Senior High School||0b6f0dkhaa2x
+Encinal High School|210 Central Ave|070w07htdq07
+James logan high school|H Street|092s0650hvcv
+River Islands High School|16601 Riptide Way|0eco07sbhv5t
+Palo Alto High School Library|50 Embarcadero Rd|081z04x1cs84~
+Saratoga High School Library|20300 Herriman Ave|091203ldcsbf~
+Westmont High School Theater|4801-4811 Westmont Ave|09d803mpkm1u~
+High Tech Center Training Unit|21050 McClellan Rd|08xp03z5aa2s~
+Willow Glen High School Track|2001 Cottle Ave|0a1z03sekvaf~
+Summit Denali High School|539 E Weddell Dr|095204lwaac9~
+Alhambra High School Track|150 E St|088f09a5kv6d~
+Benicia High Football Field|1101 Military W|07wq09r48r12~
+Rodriguez High School Stadium|5000 Red Top Rd|084s0ard8r3y~
+High Tech Burrito|641 Trancas St|071o0brbdo7f~
+High Tech Burrito|202 Sycamore Valley Rd W|09a507tch62v~
+Lodi high swimming and diving|3 S Pacific Ave|0eq00aa9aa63~
+Kennedy High Football Stadium|6715 Gloria Dr|0cum0d538r9r~
+Chavez High School|20 E Fulton St|0eng094f77c4
+High Five Pizza Co|800 Embedded Way|0auo03lgh6af
+Halfmoon Bay High School Football Field|1 Lewis Foster Dr|05xy05788r4v
+Stellar Preparatory High School|913 B St|08m306qaaa4w
+Lincoln High School Black Box Theatre|555 Dana Ave|09u6042ukmaf
+College Park High School Choirs|College Park High School|08p8090dfa8h
+West Sonoma County Union High School District|462 Johnson St|02wt0ce7aabj
+Ursuline High School Alumnae Association|90 Ursuline Rd|03jf0d2qaabb
+Calistoga Junior-Senior High School|1608 Lake St|04s10drkaa1s
+Lincoln High Trojans Track & Field|6488 Alexandria Pl|0ed509agaac4
+Jim Elliot Christian High School|2695 W Vine St|0el70a7paa63
+CCCS West Sacramento Pipeline High School|EPIC IB School|0cmw0djaaadf
+Sacramento New Technology High School|1400 Dickson St|0d360d9faa9r
+Pleasant Grove High School Athletic Field|9531 Bond Rd|0eci0cjljq3n
+Capital Christian High School Performing Arts|9470 Micron Ave|0eaz0dkfaa9r
+Kennedy high Richmond ca||06lx08ppaa96~
+Centerville Jr. High School||092105staa4g
+Egan Junior High School|100 W Portola Ave|08cr04lmdq66
+High XII Cafe and Coffee|1111 Franklin St|075v07qc3i7r
+Sem Yeto Continuation High|205 E Atlantic Ave|09150bdr773y
+Oasis High School|6500 Soquel Dr|09tk01gs770l~
+Del Norte High School|1301 El Dorado St|07bw0a3daa2q~
+Santa Clara High School Athletics Field|1074 Kiely Blvd|09f5047qfab3~
+Gerber Jr. Sr. High|8401 Gerber Rd|0dxw0czfhv9r
+Archbishop Mitty High School|5000 Mitty Way|09b803z777af
+Newark Memorial High School||08wk05quaa7i
+Marin Montessori Junior High|1 St Vincent Dr|057509ixdqaq
+Martinez Junior High School|1600 Court St|089309d3dq6d
+El Camino High School|1290 Southwest Blvd|03xe0bvy779g
+Thermond Drama Center at Saratoga High|20300 Herriman Ave|090x03lmkmbf
+Lincoln High School Performing Arts Theatre|6844 Alexandria Pl|0ecz09chkmc4
+Fly High RC|1035 Park Ave|09yi0428ktaf
+The High Street Salon|7205 Maple Ave|02wr0cbl0ebj
+Continuation High School|2625 Barnard St|06r6090i77ao
+Independence High School||09ss046iaaaf~
+Monte Vista High School||06vt05nbaaal~
+Ellwood P. Cubberley High School||08fc04rnaa84
+Frank Milo Football Field in El Cerrito High School|540 Ashbury Ave|06zx08j5fa3h
+High Peaks Kitchen|391 Grand Ave|07aq07s5bg7r~
+Burbank High School||0dau0d2uaa9r~
+Roy A. Johnson High|18400 Clifton Way|08jj071m7722
+Cardinal Newman High School|4320 Old Redwood Hwy|03jl0d2cgjbb
+Mountain View High School||08mk04kmaa77~
+Mcp Middle And High School|125 Bethany Dr|09a1022edqbh
+Campbell Union High School|3800 Blackford Ave Ofc|09hz03ye77af
+Aptos Junior High School|1001 Huntington Dr|0a6701dcdq0l
+High & Mighty Pizza Joint|7661 Monterey Rd|0ckl01mjfy4m
+RW Emerson Jr High School|2121 Calaveras Ave|0az10dikdq2x
+Peninsula High (continuation)|300 Piedmont Ave|05yg069maaa2
+Campbell Union High School District|3235 Union Ave|09s903la77af
+Cal High Theater||09o807avkmar~
+High Peaks Kitchen|5299 College Ave|07aw0869bg7r~
+El Rancho Verde High School||091n06acaa4w
+Sixth Grade Charter Academy At Petaluma Jr. High|700 Bantam Way|046q0b1t778d
+Edison High School||0a1t045gaaaf~
+Transition School High School|2625 Barnard St|06r3090mhvao
+Kaufman Theatre Alameda High School|2200 Central Ave|07d507g5km07
+High Water Brewing Sacramento|927 Industrial Way|0f0h0a8d3263
+Oakland Aviation High School|7801 Edgewater Dr|07os079jaa7r~
+Saint Francis High School||09ah040paa2s~
+Santa Clara High School Performing Arts Theater|3000 Benton St|09ek047rkmb3
+Gunn High School Football Stadium||087x04nnjq84
+Aptos High School|701 Ocean St|092z01dh6zb5
+Tracy High School Football Field||0dqa079mjqcm
+Liberty High School Football field||0bn608rv8r1c
+Smedburg Junior High School||0ea50csfaa9r
+High Street Center|3401 High St|07qk07m1ih7r~
+High Tide Aquatics|2819 MacArthur Blvd|07oz07oj0l7r
+Pleasant Hill High School Alumni Assoc.|1 Santa Barbara Rd|08r108s2aa8h~
+Capuchino High|1501 Magnolia Ave|060m06do77a2~
+City Arts & Technology High School|325 La Grande Ave|05zb073daaa5~
+View High School|655 W Evelyn Ave|08nx04l07777~
+Saint Ignatius High School Football Field|2155 37th Ave|05fc07b08ra5~
+San Francisco University High CA Campus|3150 California St|05tf07maaaa5~
+High Cotton Kitchen|1727 Haight St|05rz07ha4ra5~
+Sky High Cafe|1455 Market St|061c07iw3ia5~
+San Francisco International High School|655 De Haro St|065y07f7aaa5~
+High Street Express|1448 High St|07lx07i57y7r~
+High Tide Poke House|1102 Pacific Ave|092b01bug3b5~
+High Thai Restaurant|335 Saratoga Ave|09hd0415klaf~
+Mount Madonna Continuation High School|8750 Hirasaki Ct|0cdr01pjaa4m~
+East Side Union High School District Office|6150 Snell Ave|0al803d0aaaf~
+Mountain House High School Stadium|911 S Tradition St|0cs807ghjp76~
+george and evelyn stein high school|650 W 10TH St|0dm2078gaacm~
+Sky High Fries|Six Flags Discovery Kingdom|07gl0ac67ycy~
+Healdsburg Junior High School|315 Grant St|02l50dx0774y~
+Valley Oaks High School||04et0bpsaa8d~
+Little High Coffee|363 California Ave|0a5g09dx4r8g~
+Lathrop High|647 Spartan Way|0etb07x5775t~
+Cosumnes Oaks High School Theatre|8350 Lotz Pkwy|0dws0cc1km3n~
+Capital Christian High School Football Stadium|9470 Micron Ave|0eaz0dkh8r9r~
+Liberty Union High School District|20 Oak St|0bez090raa7t~
+San Mateo Middle College High School|1700 W Hillsdale Blvd|06oc05odaaal~
+High Tide Aquatics|2819 MacArthur Blvd|07nj07pd0l7r
+Vintage High School|2425 Jefferson St|06yv0bn3hv7f
+La Paloma High School|6651 Lone Tree Way|0bcc08ylhv1c
+Salesian Elementary & Junior High School|605 Enos Ln|0ant01kd77da
+High 5ive Rooftop Bar|437 25th St|077e07tq4o7r
+Rancho Medanos Junior High School|2301 Range Rd|09xk09dqdq8g
+Los Gatos High School Track||09fc039ejq68~
+High Prestige|2200 Hilltop Mall Rd|06q5093y4m96
+High Tide Cafe|5500 Coast Hwy|05cp064rf881
+Mid-Peninsula High School|1340 Willow Rd|0835057wgj6j
+High Trails Cyclery|1825 Polk St|060807o12ha5
+High Scores Arcade|1414 Park St|07dz07fy0n07
+High Street Laundromat|3401 High St|07qj07m0cl7r
+High Horse|582 Washington St|065g07ol4oa5
+Drake High School Music Department|1327 Sir Francis Drake Blvd|04u6094t77a0
+Bayhill High School|1940 Virginia St|075w08ayjb13
+Griffin Academy Middle School and High School|233 Hobbs Ave|07cc0aa9dqcy
+Frances Harper Junior High School|4000 E Covell Blvd|0bk60dltdq2x
+High Class Auto Sales|11040 N Mather Blvd|0eva0dnt1b8v
+High Street Texaco|720 High St|07kc07h1947r~
+San Jose High Bulldogs Football|275 S 24th St|0ab7046qaaaf~
+Kimball High School Interact Club||0db80776aacm
+Kimball High School Interact Club||0day073maacm
+High Water Brewing||0doo079132cm
+High Society|1969 Union St|05xg07p5dka5
+High Street Bridge|High St|07iy07g1357r
+Encore High For The Performing And Visual Arts|384 Bel Marin Keys Blvd|054109u5aa7p~
+Football Field - Livermore High School|3011 Fourth St|0b3n06tc8r60
+Fremont High School, Sunnyvale, CA|1279 Sunnyvale Saratoga Rd|0904049taac9
+Gilroy High School Track||0cjg01hykv4m~
+Amos Alanzo Stagg High School||0ehm08xxaac4~
+High Treason|443 Clement St|05of07l14oa5
+High Definition Solar|1190 Burnett Ave|08tm09347d2i
+Liberty Union High School District|101 American Ave|0b5908o2hv1c
+High Level Training Partners Inc|390 El Camino Real|072805luh60x
+Jalili High-tech Vending System|1110 Walsh Ave|09lz04e5h6b3
+Concord High School Athletic Boosters|4200 Concord Blvd|09cp092yh62i
+La Sierra HIGH School|5325 Engle Rd|0eci0e58hv1z
+Pioneer High Mustangs|1250 Blossom Hill Rd|0a6303ghfbaf
+Serra High School Athletic Department|451 W 20th Ave|06t705r877al
+Eli's Mile High Club|3629 Martin Luther King Jr Way|076d07wy1s7r
+Acalanes Union High School District|310 Moraga Rd|08as08817770
+Woodside High Performing Arts Center|199 Churchill Ave|07gu04z4ec90
+High Tech Burrito - Mill Valley|800 Redwood Hwy|05ac08h9do6m
+Cristo Rey Sj High School|1389 E Santa Clara St|0ab6048t77af~
+Maine Prairie High School|200 N Lincoln St|0aj10cpk7735~
+Lutheran High School|9270 Bruceville Rd|0dqt0ci6hv3n
+Starlight High School|1190 Benton St|09o2048q77b3~
+Healdsburg High School Football Field||02l30e25kv4y
+High Expectations|303 Hegenberger Rd|07q8077njb7r
+High Class Nails|3953 24th St|05xo07c959a5
+High Bridge Arms|3185 Mission St|060u07ar9ra5
+High Street Market|1505 High St|07h707eh5507
+High Times|7817 Oakport St|07pu079z3r7r
+High Low Music|123 E Main St|09fa0392eb68
+High Voltage Punk Shop|1824 W San Carlos St|09ty041d4maf
+Cal High Softball|9870 Broadmoor Dr|09of07b8jlar
+High Strung Bead Shop|5461 College Ave|07bg08190y7r
+Peoples Continuation High School|233 Hobbs Ave|07ce0aa8dqcy
+Laguna High|445 Taft St|02wn0ce7hvbj
+High Art Gallery|240 E Todd Rd|03rf0c8s0tbb
+Free High Fitness|808 Donahue St|03o30cno9tbb
+High Velocity Gunworks|835A Lincoln Ave|070u0bn79r7f
+High Point|2361 Greenwood Ave|04pn0dv7m51s
+High Voltage Donuts|313 Main St|09ca0c0h6lcx
+Vape Life High Society|2525 S Hutchins St|0eth0a1liu63
+High Five Sports|8460 Belvedere Ave|0dxz0deq249r
+Marina High School San Leandro, CA|15225 Wicks Blvd|080806usaaai
+George Washington Carver - Public Waldorf High School|10101 Systems Pkwy|0ej50dm5aa9r
+American Legion High School|3801 Broadway|0de10dhghv9r
+High Street Coin Laundry|1760 High St|07mg07iocl7r
+GPC High School 648|6000 Miller Ave|0cis01f2hv4m
+Vista High (alternative)|2625 Barnard St|06r6090m77ao
+James High School Track & Field||091y063ejqcv
+Life Academy High School|2111 International Blvd|07f307lihv7r
+Aptos High Track & Field|100 Mariner Way|0abe01d50x0l
+Gilroy High School Theater|750 W 10th St|0cjj01idfj4m
+Piner High School Tennis Court|1700 Fulton Rd|03ce0ctokibb
+Jason Franci Field At Montgomery High School||04070cn6jqbb
+Independence High School|3045 Santiago St|05ef07a4dqa5~
+Estrellita Continuation High School|150 Camellia Way|0eoc0b8i774l
+Los Gatos High School Helm Soccer Field|73 New York Ave|09gs039xiy68
+High School of Commerce|135 Van Ness Ave|060o07jb6za5
+King Junior High School|1771 Rose St|074a08cchv13
+High marsh trail|High Marsh Trail|04hp08puab3w
+Christopher High Tennis Courts|850 Day Rd|0cca01u7ki4m
+Slv High School||08mm020pdq40~
+Deuker Stadium Pinole Valley High School||071p0977aa8f~
+Little Falcons Preschool at Freedom High School||0bez090raa7t~
+Bradshaw Christian High Football Stadium|1 Pride Way|0d4f0cxh8r9r~
+Duncan Russell High School|164 W Grant Line Rd|0dod07cv77cm~
+High Maintenance Boutique|4417 Foothill Blvd|07ml07in4m7r
+AIMS College Prep High School|746 Grand Ave|07c707swgp7r
+Archbishop Hanna High School|17000 Arnold Dr|05dh0bpyhvbs
+High Five Music Academy|930 Detroit Ave|091m08vfeb2i
+El Centro Jr./Sr. High School|9601 Kiefer Blvd|0ecj0dh1779r
+San Mateo Union High School District|650 N Delaware St|06p90604gpal
+Datta Center for High Tech Law - DCHTL|500 El Camino Real|09rb048l4sb3
+Cumberland Chinese High School|865 Jackson St|063l07ok4ga5
+St Helena High School Football Field||05oj0d2x8rbz~
+Terra Nova High School (Pacifica)||05w00705aa2t
+Santa Cruz High Performance Tennis Academy|1 Chaminade Ln|09dk01j9kib5
+Alex G. Spanos Stadium - Lincoln High School||0edg09craac4
+High Street Sport|3950 Alameda Ave|07j807ha9t7r
+Silver Oak High School|951 Palisade St|08p606nhdq4w~
+Eastside Union High School District|1250 S King Rd|0aho045gaaaf~
+Horner Junior High|41365 Chapel Way|09jd05mhdq4g~
+Saratoga Middle High School||095j03mwdqbf~
+High Side Cycles|801 16th St|0d8m0dqhe29r~
+Oceana High School Gym|Paloma Ave|05i006h29t81~
+Sky High Smoke Shop|675 San Mateo Ave|063206dziua2~
+High Street Billiards|1450 High St|07ly07i7g97r~
+High 5 Cannabis Dispo|2855 Stevens Creek blvd|09os041v3rb3~
+Valley Christian Junior High School|100 Skyway Dr|0ali03obdqaf~
+High 5 Cannabis Store|2200 Eastridge Loop|0ap104203raf~
+High Tech Beauty salon|3313 San Felipe Rd|0av903yf59af~
+Pin High Golf Center|4701 N 1st St|09he04ta9iaf~
+High Tech Head Shop|3679 Thornton Ave|096g05vuiu4g~
+Learning in an Urban Community with High Achievement|1711 E San Antonio St|0aeb049177af~
+High Quality Fuel|251 Shoreline Hwy|057h08cg8zcc~
+High Tail Hikes|1212 19th St|071u07tnfn7r~
+San Mateo Union High School District|839 Hinckley Rd|06f4065ohv1l
+Natomas High School Football Field||0d5h0e4v8r9r~
+Pittsburg High School Baseball Field|1750 Harbor St|0a6609f71x8g
+Edison Senior high School,1425 e. Center Street,stockton|1425 N E St|0exh091raac4~
+Palo Alto High School Performing Arts Center|50 Embarcadero Rd|081i04x4fj84
+Grove High School|2601 Lyon St|05t507ob3oa5
+San Francisco High School of the Arts|1970 Page St|05ri07hijba5
+Milpitas High School Soccer Field|1281 Arizona Ave|09zu050oiy6o
+High Life Smoke Shop|2141 Morrill Ave|0a7s04qfkraf
+El Sobrante Christian High School|5070 Appian Way|06zb092xgj3k
+Aim High|601 Van Ness Ave|060f07kn70a5~
+lathrop high school,Lathrop CA||0etb08116z5t
+St. Francis High School Aquatic Center|1885 Miramonte Ave|08lv04eak377
+Encinal High School Swim Center|1351 3rd St|071307hzk307
+Rodriguez High School Gym||084y0at39t3y
+Analy High School Varsity Baseball Field|6754-6830 Sunset Ave|02wk0ceh1xbj
+West County High School|6950 Analy Ave|02w10cecdqbj~
+Nueva Vista High (continuation)|4200 Concord Blvd|09ca0933hv2i
+High Flying Foods|123 2nd St|05jo083b58bg
+Oakland Technical High School Music Department|4351 Broadway|07ak07ys717r
+Fffc, Inc. Dba High Tech Burrito|199 E Linda Mesa Ave|099a07weh62v
+Tokay High ComedySportz and Theatre|1111 W Century Blvd|0erp0a3o4u63
+Milpitas Middle College High School|1450 Escuela Pkwy|0a0r051khv6o
+Winters High School|840 Jackson St|09cp0daa4gdl
+Westmoor High School Track|Dell Prado Dr|05k406skku2t~
+Saratoga High Large Gym|20300 Herriman Ave|091503lg1zbf~
+Harbor High Baseball Field|300 LA Fonda Ave|09bn01fp1xb5~
+Los Gatos High School Pool|Brooklyn Ave|09g4039hk368~
+High Garden Volleyball Court|1185 Borregas Ave|093p04ojlpc9~
+High Standard Equestrians|11120 Bradley Ranch Rd|0ew40clj7f3n~
+santa cruz high performance tennis academy|6500 Soquel Dr|09h801evki0l
+Gilroy High School Swimming Pool|750 W 10th St|0cjb01i6k34m
+Gilroy High School Football Field|750 W 10th St|0cj901hsiy4m
+Santa Clara High School (Santa Clara, California)||09ee047naab3
+High Hamilton Lot|561 High St|080504yufb84
+Palo Alto High School Baseball Field|Palo Alto High School|082g04wf1x84
+Hayward's Silver Oak High School|22100 Princeton St|08i406qehv4w
+High Road Bike Co.|597 Hayes St|05yz07j9iga5
+Mercury Fitness High Performance Pilates Center|2904 Laguna St|05xr07p59ta5
+High Cleaners|2601 High St|07on07ky6s7r
+Santa Cruz High School Pool||090c01bgk3b5
+Los Gatos High School Lower Field|4 New York Ave|09fg039jjf68
+Kennedy High School Flea Market|39999 Blacow Rd|09dc05mi8e4g
+High Hazard Unit|Elihu M. Harris State Office Build|075e07rl9l7r
+A & C Jump High Inflatable Party Rental|100 Admiral Callaghan Ln|07hu0a4kfdcy
+Santa Rosa High School Talent Show|1235 Mendocino Ave|03pu0cqr16bb
+ArtQuest at Santa Rosa High School|1075 Mendocino Ave|03pw0cqj0vbb
+Abbott Field El Camino High School|4300 El Camino Ave|0e6t0dyehv9r
+Santa Clara High School Football Stadium||09er047mjqb3~
+Mountain View High School Castro St Mountain View CA|650 Castro St|08mc04jdhv77
+Leland High School Tennis Court|6677 Camden Ave|0agv037lkiaf
+High Street Community Church|850 High St|08wp01dp1rb5
+Ace High Concrete Supply|11337 Trade Center Dr|0ey70dy13a8v
+Oceana High School Tennis Courts|304 Paloma Ave|05hs06gkki81
+Livermore Valley Charter Preparatory High|2451 Portola Ave|0b1206v9hv60
+Independence High School, San Jose, CA||03ol0c1saa9g
+High Society Salon|4781 Hoen Ave|04520coekrbb
+Titan Stadium, Luther Burbank High School||0dcv0d2vjq9r
+Campbell Union High School District|1224 Del Mar Ave|09t803vt77af~
+High Prestige|1350 Travis Blvd|08ud0b9mdk3y~
+High Caliber Jiu Jitsu|2929 Mission St|08t40187dbb5
+Valley Christian High School Soccer Field|Diamond Heights Dr|0aml03o0iyaf
+Carl Reyna Field - Capuchino High School||063y068rjqa2~
+Cal High Track||09o707bekuar~
+Piedmont High School Softball Field|1377 Piedmont Rd|0adx04n41xaf
+High Definition Smoke Shop|965 East St|0a6a09gxkr8g
+Sky High Smoke And Vape|779 E Monte Vista Ave|09ea0c1ekrcx
+Oakland Tech High School Field|365 45th St|079v07ywje7r~
+Palo Alto High School Vikings Stadium||082t04wjji84
+Mountain View High Football Field||08qf04b3e477
+Petaluma High School Football Field||049n0b030x8d
+lathrop high school,Lathrop CA||0eri07zu6z5t
+Hoy Sun High School Alumni Assn|776 Commercial St|064l07o4dqa5~
+Rex And Margaret Fortune Early College High School|9270 Bruceville Rd|0dqt0ci8773n~
+Fly High Sports Group|900 N San Antonio Rd|08dh04mbjh66~
+High Tide|600 Geary St|062l07m51sa5~
+High Gear Powersports|7661 Monterey St|0ckj01mje24m~
+Happy High Herbs Shop|2508 Channing Way|079l088ca813~
+High Noble Safe|1310 Commerce St|04b50b8qhl8d~
+High Fashion|1803 Monument Blvd|08y308x4m62i~
+Galileo High School San Francisco CA||061n07jk77a5~
+Gunn High School Baseball Field|780 Arastradero Rd|087x04ny1x84~
+Rancho San Antonio Upper High Meadow Trail Summit|Rancho San Antonio Upper High Mead|09ay043jabb3~
+Encore Resale of High-End Designers|1375 Burlingame Ave|06kw05zsi51l~
+El Camino High School Mat Room||05uo06om9tbw~
+Mountain View High Baseball Field|3550 Truman Ave|08qp04ay1x77~
+Mountain View High School Track|3550 Truman Ave|08qh04axku77~
+Launderland Oakland-High Street|1448 High St|07lv07i8cl7r~
+Cupertino High School Volleyball Courts|10100 Finch Ave|09730407lp2s~
+Del Mar High School Softball Field|1224 Del Mar Ave|09t803vt1xaf~
+Valley Christian High School Pool|100 Skyway Dr|0ali03obk3af~
+Plank + Power High Intensity Pilates|11163 San Pablo Ave|06u108mufx3h~
+San Rafael High School Gymnasium|102 Belle Ave|05bb091h9taq~
+Jesse Bethel High Tennis Courts|1800 Ascot Pkwy|07om0a6ykicy~
+Analy High School Football Field|277-419 Eddie Ln|02w70celiybj~
+High End Smoke Shop|293 Orange Dr|09ld0c40krcx~
+John F. Kennedy High School Gym|6716 Gloria Dr|0cut0d5r9t9r~
+Palo Alto High School Flea Market||081b04wy8e84
+Alsion Montessori Middle/High School|750 Witherly Ln|09xd05negj4g
+California High-Speed Rail Authority|770 L St|0d4v0dq19l9r
+Nueva Vista High (continuation)|4200 Concord Blvd|09dc093bhv2i
+Maine Prairie High (continuation)|305 E C St|0ane0cpphv35
+Classy Hippie Tea Co - Artisanal Blends & High Tea|3200 Broadway|0dc50djekg9r
+Windsor High Fitness and Upbeat Barre|9680 Brooks Rd S|03140dkj9tdk~
+Kings Academy High School||0a6t03nq3o68
+El Camino High School Center for the Arts|4300 Eastern Ave|0e5y0dy5fj9r~
+MVLA - Mountain View Los Altos High School District|1299 Bryant Ave|08qp04bbhv77
+High Tech Regional Training Site - Sacramento, CA|6201 Midway St|0dwz0d8w9l9r
+Sacramento High Tenrikyo Church|2216 6th St|0d2s0dn44g9r~
+High Street Bridge Self Storage|500 High St|07jy07ghi77r
+Project Bike Tech - Pajaro Valley High|294 Green Valley Rd|0b1j012n2hda
+British Swim School at John C Kimball High School, Tracy|3200 Jaguar Run|0db50775k2cm
+Santa Rosa High School Baseball Field||03oy0cqi1xbb
+Napa High School Baseball Field||06xp0bnp1x7f
+Lassen High Vacuum|1059 Wright Ave|08md04ml0k77~
+De La Salle High School Athletic Summer Camps|1130 Winton Dr|090h08r1702i~
+Castro Valley High School Baseball Field||08o606zm1x22~
+Project Bike Tech - Sequoia High|229 Green Valley Rd|0b0q012f2h4d~
+South San Francisco High School - Large/Small Gym|400 B St|05ym06jj9tbw~
+High Tech Regional Training Site - Sacramento, CA|6201 Midway St|0dwz0da99l9r
+High / Alma South Garage R|528 High St|080104yqfb84~
+Watsonville High School Swimming Pool||0b6r00vdk3da~
+Wilson High School Varsity Baseball Field||09d504cy1xb3~
+Tracy High Bulldogs Baseball Field||0dl507bf1xcm~
+Boben Designs   High-quality Custom Jewelry|200 Railroad Ave|099e07vmc12v

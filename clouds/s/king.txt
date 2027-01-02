@@ -1,0 +1,559 @@
+Burger King|4780 Mission St|05vw07407ya5
+Burger King|972 El Camino Real|05x506la3cbw
+Burger King|969 East Francisco Blvd|05cz08yl7yaq
+Burger King|5304 Old Redwood Highway|043o0bdx7y8d
+Burger King|575 El Camino Real|07f605bh3c90
+Burger King|2102 Middlefield Road|07kn05903c90
+Burger King|898 John Daly Blvd|05io06yi7y2t
+Burger King|111 Colma Blvd|05ng06rn3c2g
+Burger King|San Francisco Int'l Airport|06a406bd7ya5
+Burger King|1278 El Camino Real|060n06gu3ca2
+Burger King|1934 Davis St|07us07333cai
+Burger King|15050 E 14th St|089r06zi7yai
+Burger King|950 W A St|08cu06of7y4w
+Burger King|26251 Hesperian Blvd|08h606gr3c4w
+Burger King|2757 Castro Valley Boulevard|08lm06wf7y22
+Burger King|31361 Alvarado-Niles Rd|08r7065m3ccv
+Burger King|1690 Valencia Street|060m07ao3ca5
+Burger King|3900 Geary Boulevard|05p807kl3ca5
+Burger King|819 Van Ness Avenue|060d07l33ca5
+Burger King|35 Powell Street|064007lo3ca5
+Burger King|7200 Bancroft|07vs07gq3c7r
+Burger King|580 Hegenberger Rd|07r007al3c7r
+Burger King|2015 Mission Street|08x901987yb5
+Burger King|2001 41st Ave|09iy01dm3c1y
+Burger King|49 W Hamilton Ave|09n203te7y1u
+Burger King|142 Main St|0b5z00tr3cda
+Burger King|450 Leavesley Rd|0clb01ph3c4m
+Burger King|2390 Almaden Road|0a6j03sa7yaf
+Burger King|830 E Dunne Ave|0c2202je7y71
+Burger King|1107 Cochrane Rd|0byp02qr3c71
+Burger King|4040 Monterey Rd|0aix03p57yaf
+Burger King|635 E Capitol Expy|0ajr03tc7yaf
+Burger King|1030 Mclaughlin Ave|0adt04497yaf
+Burger King|773 N Mathilda Ave|091604le7yc9
+Burger King|3750 El Camino Real|099e049b7yb3
+Burger King|1925 El Camino Real|09kv049k3cb3
+Burger King|3996 Washington Blvd|09kt05ng3c4g
+Burger King|2532 Channing Ave|09q004gm7yaf
+Burger King|34943 Newark Boulevard|08vb05sh7y7i
+Burger King|1801 Decoto Rd|093d06333ccv
+Burger King|29671 Mission Blvd|08w406ef7y4w
+Burger King|3440 Crow Canyon Rd|09hz07k83car
+Burger King|46700 Mission Blvd|09tc05bt3c4g
+Burger King|175 West Calaveras Boulevard|09y704uq7y6o
+Burger King|3098 Story Rd|0ank04ad7yaf
+Burger King|1181 Old Oakland Road|0a3904d03caf
+Burger King|5315 Hopyard Road|09zt06xv7y8i
+Burger King|3220 N Tracy Blvd|0dmf07el7ycm
+Burger King|2890 Grant Line Rd|0dco07cx3ccm
+Burger King|550 Cutting Boulevard|06g208oh7y96
+Burger King|12999 San Pablo Ave|06p308v43c96
+Burger King|6021 Central Avenue|06ww08i63c3h
+Burger King|5701 Christie Ave|06zt08013c3t
+Burger King|220 Alameda del Prado|055i09na7y7p
+Burger King|4424 Broadway|07b107yv3c7r
+Burger King|844 Willow Ave|078p09f93c50
+Burger King|3606 Sonoma Boulevard|07al0a7q7ycy
+Burger King|1 Mariposa St|07gw0a2r3ccy
+Burger King|836 Southampton Road|07zb09rv3c12
+Burger King|190 Pittman Rd|08a60ayu7yc8
+Burger King|7 Muir Rd|08c7097s3c6d
+Burger King|741 Stony Point Road|03j90ckb7ybb
+Burger King|56 Mission Cir|041x0csk3cbb
+Burger King|6125 Commerce Blvd|03s20byj7y9g
+Burger King|5020 Redwood Dr|03qy0c2k3c9g
+Burger King|8510 Gravenstein Hwy|03qt0bta3c2m
+Burger King|3025 Jefferson Street|06yg0bp73c7f
+Burger King|6351 Hembree Lane|036r0dbi3cdk
+Burger King|2855 North Main Street|08rs08op3cd7
+Burger King|1799 North Broadway|08s808ii3cd7
+Burger King|677 Contra Costa Blvd|08rp091r7y8h
+Burger King|3399 Port Chicago Hwy|090o097z3c2i
+Burger King|4320 Clayton Rd|09bs08za3c2i
+Burger King|5400 Ygnacio Valley Rd|09l508vt3c2i
+Burger King|1260 Anderson Dr|09410b4u7yc8
+Burger King|604 Bailey Rd|09pc09e03c8g
+Burger King|2162 Railroad Ave|0a3m09db7y8g
+Burger King|690 Airmen Dr|09nx0bc43ccn
+Burger King|1939 Peabody Rd|09ho0buo7ycx
+Burger King|681 Elmira Rd|09n20bz43ccx
+Burger King|171 Crocker Dr|09mq0cb73ccx
+Burger King|1350 Stratford Ave|0ahm0cso3c35
+Burger King|2440 Mahogany Way|0aj209ap7y0j
+Burger King|1105 2nd St|0ble08rp7y1c
+Burger King|2505 Main Street|0bc2098o7y7t
+Burger King|2994 W Eight Mile Rd|0e9i09p87yc4
+Burger King|4571 N Pershing Ave|0eho09613cc4
+Burger King|616 W Kettleman Ln|0est0a5a3c63
+Burger King|1502 East March Lane|0eqn099v3cc4
+Burger King|2600 Reynolds Ranch Parkway|0ex80a1a3c63
+Burger King|230 N Cherokee Ln|0eys0abk3c63
+Burger King|702 N Wilson Way|0ev808z57yc4
+Burger King|7225 Greenhaven Drive|0cxp0d2r3c9r
+Burger King|5150 Stockton Blvd|0djn0dby7y9r
+Burger King|7218 Stockton Blvd|0dnw0d2w3c9r
+Burger King|9181 E Stockton Blvd|0dyn0cje3c3n
+Burger King|8637 Elk Grove Blvd|0e0e0cf23c3n
+Burger King|8338 Power Inn Rd|0du90crp3c3n
+Burger King|8501 Gerber Rd|0dyy0cza3c9r
+Burger King|5550 S Watt Ave|0e430dbd7y9r
+Burger King|763 Ikea Ct|0cq10dt33cdf
+Burger King|7201 Fair Oaks Boulevard|0efs0e4w3c1z
+Burger King|2881 Zinfandel Drive|0er70duh7y8v
+Burger King|700 N Main St|0fay07ry7y6a
+Burger King|4881 CA-99|0f9l08j43cc4
+Burger King|4608 Waterloo Rd|0f3g09637yc4
+Burger King|30 Cabrillo Hwy|05wr055n3c4v
+Burger King|245 Bayshore Blvd|065307a97ya5
+Burger King|1541 E 12th St|07cy07mg7y7r
+Burger King|227 Mt Hermon Rd|091m01w43cbh
+Burger King|1302 Soquel Avenue|097901e93cb5
+Burger King|1007 S De Anza Blvd|090a03xn7yaf
+Burger King|385 Kiely Blvd|09gm040e7yaf
+Burger King|936 Blossom Hill Rd|0ab803h03caf
+Burger King|329 N Capitol Ave|0agl04eh3caf
+Burger King|1475 Dempsey Rd|0a7204qz3c6o
+Burger King|619 West Charter Way|0eou08rx3cc4
+Burger King|5610 Freeport Blvd|0d4s0daw3c9r
+Burger King|1915 Arden Way|0dq30dvg7y9r
+Burger King|2817 South El Camino Real|06xg05q33cal
+Burger King|4200 International Blvd|07lg07ic7y7r
+Burger King|1403 Freedom Blvd|0b2j00z83cda
+Burger King|6921 Regional St|09rw06yp3c37
+Burger King|2542 Guerneville Rd|03ba0cqx3cbb
+Burger King|4620 Lone Tree Wy|0ayn08zm3c0j
+Burger King|2005 Huntington Dr|09cs0bcx7y3y
+Burger King|15119 Harlan Rd|0er707wt7y5t
+Burger King|3601 Bradshaw Rd|0edu0dju7y9r
+King Eggroll Express|1600 Saratoga Ave|09cj03st7yaf
+Burger King|447 Great Mall Dr|0a2104r47y6o
+Burger King|1300 Mcdonald Avenue|06ia08rd3c96
+Burger King|1571 Fitzgerald Dr|06xg09727y8f
+Burger King|2026 Lyndell Ter|0b1f0dlg7y2x
+Sushi King|1650 Park St|07eu07guk107
+King Eggroll|980 Lundy Ave|0a8u04fc7yaf
+Sushi King|5089 Business Center Dr|085m0ax9k13y
+Burger King|University Union|0dpv0dkt3c9r
+Burger King|2200 Otis Drive|07bg07eg3c07
+Burger King|2415 N Texas St|08zo0bdd7y3y
+Burger King|County Road|09lo0dcv3cdl
+King Plaza|950 King Plz|05na06knih2t
+Burger King|16 Southland Mall|08h706kf7y4w
+Burger King|1980 Columbus Pkwy|07se09v87y12
+Martin Luther King Jr Library|7340 24th St Bypass|0d9j0d1tcs9r
+Burger King|7800 Stockton Blvd|0dqn0cx07y9r
+Burger King|3409 Arden Way|0e080dux7y9r
+King School Park|1700 Hopkins St|074008csfa13
+King George Hotel|334 Mason St|063j07m4b4a5
+Martin Luther King Jr. Park|725 Monte Diablo Ave|06r205yzfaal
+King Eggroll|1221 Story Rd|0ae4044blkaf
+Martin Luther King Jr. Park|360 Harbour Way S|06hh08p0fa96
+Leroy King Carousel|221 4th St|065p07l44ba5
+SJSU King Library|1 Washington Sq|0a59044scsaf
+M L King Memorial Park|1300 Virginia Ave|06i608ovfa96
+Santa Teresa County Park- King Richard Annual|260 Bernal Rd|0ats0373faaf
+Santa Teresa County Park- King Richard Annual|260 Bernal Rd|0axq038zfaaf
+Martin Luther King Jr. Park|2705 Gardendale Rd|0dau0d1pfa9r
+Burger King|211 N McDowell Blvd|04eh0b707y8d
+Martin Luther King Park|Martin Luther King Park|03oa0cq1fabb
+Monkey King Pub & Grub|1315 Park St|07dk07fi1007
+Martin Luther King Junior Park|610 Coloma St|05d8088ufabg
+Martin Luther King Junior Park|435 Daisy Ln|08a60548fa3d
+King Estate Open Space Park|8501 Fontaine St|082007ftfa7r
+Burger King|1475 Holiday Ln|08ro0b9eh63y
+Dim Sum King|99 Skyline Plaza|05hy06sy672t
+Martin Luther King Jr Fountain|750 Howard St|065k07lifaa5
+Burger King|5154 Moorpark Ave|09b203xg7yaf
+Burger King|6467 Almaden Expy|0abo038uh6af
+King Eggroll Express|2145 Morrill Ave|0a7s04qg7yaf
+Burger King|1805 Holmes St|0ay906ni3c60
+Martin Luther King High School|635 B St|0b7s0dhuaa2x
+Burger King|7847 Tam O Shanter Dr|0enk09f1h6c4
+Burger King|2714 El Centro Rd|0ctg0e097y9r
+Kipp King Collegiate High|2005 Via Barrett|083m06qvaaaj
+4th and King Street Station|700 4th St|067n07jckza5
+Shanghai Dumpling King|720 14th St|05y107gv4da5
+Dim Sum King|824 W El Camino Real|08xj04e667c9
+Velma & Lester King Park|9328 Keefe Dr|0da70chnfa3n
+Sizzling Pot King|139 8th St|062p07jf4da5
+Donut King|3123 Jefferson Ave|07ct05626l90
+Monkey King At The Brewery|1708 Park St|07ew07h01007
+Lucky 7 Súpermarket King|398 S King Rd|0afh047k9oaf
+Donut King|2250 Broadway Ave|06ll090c6lao
+Donut King|1607 Contra Costa Blvd|08sg08wr6l8h
+Sushi King|2550 W El Camino Ave|0cz50dzmk19r
+Donut King|1807 Santa Rita Rd|0a8106rv6l8i
+Shanghai Dumpling King|696 Monterey Blvd|05s1076s6ta5
+King Kong NY Pizza|4622 Meridian Ave B|0a1m03j2fyaf
+Martin Luther King Park|2277 CA-109|085x055ffa3d
+King Eggroll Express|1052 Leigh Ave|09v703w94daf
+Burger King|849 University Ave|06yt088sh613
+Sizzling Pot King|122 S Sunnyvale Ave|091c04g84dc9
+Burger King|347 Beach Rd|06o1062w3c1l
+Dim Sum King|99 Skyline Dr|05fy06vrh62t
+Burger King|369 S Winchester Blvd|09n3040x3caf
+Burger King|1645 Saratoga Ave|09b203ss7yaf
+Burger King|1305 N Bascom Ave|09qh045bh6af
+Burger King|2170 Monterey Hwy|0abt03w5h6af
+Burger King|5245 Mowry Ave|099905o37y4g
+King Eggroll Express|442 W Calaveras Blvd|09xh04tx4d6o
+Burger King|1330 E Monte Vista Ave|09h70c1ph6cx
+Burger King|526 Fairway Dr|0eq10b6wh64l
+Donut King|504 Grand Ave|061p06ly6lbw
+Renato King of the Pizza|1711 McKee Rd|0ac204bbbuaf
+BBQ King|189 El Camino Real|063t06b11ua2
+King Palace|5829 Stockton Blvd|0dky0d9w4d9r
+King Estate Recreation Area|8400 Fontaine St|082q07gafa7r
+Donut King|1270 Main St|0b0v00wh6lda
+Porridge King|55 Skyline Plaza|05hy06t74d2t
+Pineapple King Bakery|1915 Irving St|05kf07fm1la5
+Gyro King|25 Grove St|061u07jvdja5
+Martin Luther King Jr. Regional Shoreline|7250 Doolittle Dr|07le079ifa7r
+King Noodle|39226 Argonaut Way|09cz05qngx4g
+Frosty King|171 Harbour Way S|06ha08ps7y96
+King Elementary School|4022 Florida Ave|06p708po7796
+King of Kabab|3043 San Pablo Ave|071v083vdp13
+Super King Food Center|8626 N Lower Sacramento Rd|0ehp09hd9oc4
+Super King Food Center|6045 N El Dorado St|0el209bl9oc4
+King Elementary School|2640 E Lafayette St|0f1k08xs77c4
+Sizzling Pot King|6096 Stevenson Blvd|09cp05jz4d4g
+Burger King|3200 Naglee Rd|0dgh07fc3ccm
+Pizza King|600 Linden Ave|063r06mefybw
+Pho King|638 International Blvd|07b907oah67r
+King Of Thai Noodle|1507 Sloat Blvd|05hc077ckla5
+Shanghai Dumpling King|3319 Balboa St|05fy07j212a5
+King Kong NY Pizza|700 S Winchester Blvd|09nf03yxfyaf
+King Eggroll|8610 San Ysidro Ave|0clu01qu4d4m
+Sun King Chinese Restaurant|1903 E Fremont St|0ewh08yq4dc4
+Donut King|6351 Pacific Ave|0ei409be6lc4
+Martin Luther King Jr. Regional Shoreline|1 Swan Wy|07no076hfa7r
+King Palace|11040 Bollinger Canyon Rd|09uo07iyf7ar
+King Of Kabab|3043 San Pablo Ave|070y086ydj13
+Burger King|45-C Serramonte Ctr|05mt06qe3c2t
+Burger King|San Francisco Int'L Airport|067e06ci3ca5
+Gyro King|88 2nd St|066807midja5
+Noodle King|14350 Laurie Ln|06ly08zn12ao
+King Tsin Restaurant|1699 Solano Ave|072v08f54d13
+Yen King Restaurant|1327 E Monte Vista Ave|09gy0c1v4dcx
+King Tsin Restaurant|1040 W Kettleman Ln|0erv0a534d63
+Pho King 2|6830 Stockton Blvd|0dmq0d4zlk9r
+King Chuan Restaurant|1188 San Carlos Ave|078r05gb4da3
+King Sun Buffet|245 S Airport Blvd|064z06jm39bw
+King of Noodles|1639 Irving St|05l607fngxa5
+Flora King Steakhouse|4248 18th St|05vy07exh6a5
+King Charcoal Barbecue|3741 Geary Blvd|05po07khh6a5
+King Kee|101 Cyril Magnin St|063r07lr10a5
+Happy king pizza|227 King St|068a07jefya5
+Fish King|6447 International Blvd|07r307fgi27r
+King Chicken Wing|77 S Park Victoria Dr|0a5j04w44d6o
+Shabu King|3870 Fallon Rd|0aen06zg4d37
+King of the Roll|552 Magnolia Ave|054w08rrk15s
+Halal King Kitchen|1503 Carlson Blvd|06su08ko9x96
+King Valley Tea House|795 Fernandez Ave|070v09av4d8f
+Ruby King Bakery Cafe|718 Franklin St|075m07pm1l7r
+Pho King RESTAURANT|207 E 18th St|07aw07pqlk7r
+King Yen|2995 College Ave|07b3085f4d13
+King Falafel|100 Brown St|02wv0cd7djbj
+Pho King 4|226 3rd St|0b7t0dgclk2x
+Starr King K-8 School|4848 Cottage Way|0e910dw6771z
+Spicy King|65 Waverly Pl|064b07o54da5
+King Orchids|2004 S King Rd|0ak5042reoaf
+King of Dumplings 水饺大王|39229 Cedar Blvd|098005kpf77i
+Golden King Restaurant|757 Clay St|064m07o7lka5
+Martin Luther King Jr. Memorial Park|1671 Hendley St|03tv0ck6fabb
+Martin Luther King Jr. Junior High School|2012 Carion Ct|0a9c09diaa8g
+Liquor King|20892 Redwood Rd|08ow06whcx22
+King Calamari|32130 Alvarado Blvd|08qg063f4dcv
+King Lee's|1426 Fillmore St|05xa07kz4da5
+Banh Mi King|180 Howard St g2|068507n9lka5
+Tacos The King David|3725 El Camino Real|099p049lkab3
+King Wah|2705 Stoneridge Dr|0afa06ws678i
+King of Grocery|395 8th St|075p07po9o7r
+Food King|8824 International Blvd|07wq07c39o7r
+King Kong Bar|333 Bush St|065d07n6h6a5
+King Mountain Open Space Preserve|King Mountain Open Space Preserve|04zc08q6fa5f
+Martin Luther King Jr. Civic Center Park|2151 Martin Luther King Jr Way|075v0892fa13
+King Dong Restaurant|2429 Shattuck Ave|0771087wf713
+Super King Foods|8626 Lower Sacramento Rd|0ehp09he9oc4
+King Shawarma|1327 Fulton Ave|0dvk0dt9h69r
+Martin Luther King Marcus Garvey Square Company-Op Apts|1680 Eddy St|05wg07kkkma5
+Egg Roll King|22624 Vermont St|08r906t44d4w
+King School Park||078i088bfa13~
+Dim Sum King|4675 Mission St|05wd074j67a5~
+Burger King|1200 Market St|061z07ju7ya5~
+Burger King|261 Race Street|09xv041p7yaf~
+Burger King|1712 Meridian Ave|09xn03sr7yaf~
+Burger King|2074 Newpark Mall|099705ls7y7i~
+Burger King|2739 Taylor St|061u07rx7ya5~
+Burger King|216 Vintage Way|04z609y97y7p~
+Burger King|Coddingtown|03mp0csf7ybb~
+Burger King|5300 Folsom Blvd|0dkk0dkp7y9r~
+Burger King|5100 Fair Oaks Blvd|0eb90dus7y1z~
+The Empanadas King|2992 Spring St|07oy05960r90
+King Estates Eastmont Hills Oakland|King Estates Eastmont Hills|07yg07hmfa7r
+Combo King Express|5160 Fruitridge Rd|0djd0db2f79r
+King Wah Restaurant|209 Southgate Ave|05ip06x84d2t
+King Kong Chinese Restaurant|2966 Castro Valley Blvd|08me06wyf722
+King of Falafel|1801 Divisadero St|05v307ly7ra5
+King Ling|683 Geary St|062707m04da5
+Halal Pizza King|6432 International Blvd|07ra07fify7r
+Lion King Sushi|5907 Foothill Blvd|07si07huk17r
+King Kong Chinese Restaurant|3421 MacArthur Blvd|07pi07o44d7r
+Pot Sticker King|19634 Stevens Creek Blvd|094f0412122s
+New King Eggroll|7372 Thornton Ave|08yl05mp7y7i
+Curry King|34579 Alvarado Niles Rd|093n062ibgcv
+New King Restaurant|200 International Blvd|07a707p7lk7r
+Monkey King|3920 Piedmont Ave|07as07wq127r
+King Albert's|24 Tennessee St|078g0a3y1ucy
+Bel-King Indian Grill|5075 Main St|07at0anlbg0e
+Pho-King Delicious|123 Sesame St|04120bjhh68b
+King Yin Cafe|10 S Main St|0ew00aag4d63
+China King Buffet|420 E Kettleman Ln|0exn0a5i4d63
+Sun King Chinese Restaurant|1903 E Fremont St|0evd08yt4dc4
+Ocean King|6035 Stockton Blvd|0dlf0d8t4d9r
+King Kabob|1100 Richards Blvd|0d8b0dug9x9r
+Waffle King|2751 Fulton Ave|0dvg0e09319r
+King Pho|524 N Main St|0fb207r8lk6a
+Starr King Elementary School|1215 Carolina St|066f07cv77a5
+King Island Bar & Grill|11530 W Eight Mile Rd|0dfu09okh6c4
+King Of Thai Noodles House|34787 Ardenwood Blvd|08tz05srkl4g
+King of Thai Noodle Cafe|1541 Taraval St|05j7079ukla5
+King of Thai Noodle House|184 O'Farrell St|064207m2gxa5
+King Estates Middle School|8251 Fontaine St|082b07gl777r
+King Chwan Chinese Restaurant|415 Ocean St|094501c84db5
+King Wah Chinese Restaurant|219 E Washington Ave|091d04fx4dc9
+Martin Luther King Jr Academy|630 Drake Ave|05al089ydqbg
+Dumpling King Asian Cuisine|1118 16th St|0d820dpg129r
+King International Mart|1537 Fulton Ave|0dvg0du89o9r
+China King|201 E 3rd Ave|06rm05wi4dal~
+King of Thai Noodle|1699 Bayshore Hwy|06ei066jkl1l~
+China King|2455 Winchester Blvd|09my03oz4d1u~
+King of Thai Noodle|1268 Grant Ave|064707pfkla5~
+China King|2344 Monument Blvd|08u408u34d8h~
+Tiffany King Nursery|1919 S King Rd|0ajp0430eoaf
+Bargain King|1845 Story Rd|0ahi046k9oaf
+King shawarma|1950 Old Middlefield Way|08kg04qrdp77
+Martin Luther King Regional Park|Martin Luther King Regional Park|07yg079zfa7r
+King of Gluten Free Pizza|1338 Polk St|060m07mufya5
+Pezzi King Estate House|3225 W Dry Creek Rd|027i0e7fb44y
+Donut King|2808 Zinfandel Dr|0equ0dup6l8v
+2nd and King station||069107k4kza5
+Yogurtland Story & King Road|1110 S King Rd|0ah6045w8yaf
+King Liquor|693 Post St|062l07mccxa5
+Love's King Eggroll|32248 Dyer St|08q306607ycv
+Mo's Chicken King And Grill|3214 Martin Luther King Jr Way|076b07vu7y7r
+Pineapple King Bakery|145 E Third Ave|06rc05wf1lal~
+King Katsu Land|2085 Gellert Blvd|05re06k6by2t~
+BBQ King|2191 Irving St|05jn07fl4da5~
+Chicken King|212 6th St|064907k347a5~
+Pho King|385 Kiely Blvd|09gm040dlkaf~
+King Katsu Land|5890 Mowry School Rd|09b805jsce7i~
+King Noodle|3577 El Camino Real|09aq049tlkb3~
+King Gyro and Kabob|3566 Mt Diablo Blvd|08br08fc7y5m~
+Yen King Restaurant|136 Browns Valley Pkwy|09hu0c2v4dcx~
+Frosty King|1080 Sycamore Dr|0an609ak3c0j~
+Chicken King|8461 Folsom Blvd|0dy80dhj479r~
+Noodle King|2738 Sunrise Blvd|0ewg0dwi4d8v~
+Pizza King|504 W Yosemite Ave|0f9g07p0fy6a~
+King Jerry’s|1445 Harrison St|077507qti27r
+King Cong Brewing Company|1709 Del Paso Blvd|0dgg0dy7329r
+Storage King USA|6800 West Ln|0epj09dbi7c4
+King Phillip Pinoy BBQ Grill|21933 Foothill Blvd|08l806so824w
+King & I Thai Restaurant|1505 S Winchester Blvd|09n503tzklaf
+NPK Chicken King & Grill|1706 Oakland Rd|0a3104i247af
+King Plaza|250 Hamilton Ave|080s04z2go84
+Sue Fisher King|1913 Fillmore St|05wv07m9apa5
+New King Wah Cafe & Restaurant|383 9th St|075u07ps4d7r
+King of Wonton Noodle|1936 Irving St|05kb07fo4da5~
+King Liquor|2507 S King Rd|0am0040jcxaf
+Martin Luther King Community Park|725 Monte Diablo Ave|06r805ywfaal~
+Hawaiian King BBQ|in Serramonte Shopping Center|05ma06q7a22t~
+King Chopstix|851 Cherry Ave|05z506do4da2~
+Super King|1049 Quesada Ave|06bv075a9oa5~
+Burger King #1946|665 San Antonio Rd|08e804n57y77~
+King of Krung Siam|194 Castro St|08nf04l0kl77~
+Momo King|425 N Whisman Rd|08ta04mxbg77~
+King Kong B.B.Q.|13780 East 14th St|085r07294dai~
+King Hummus|840 Willow Rd|081r054xdp6j~
+Mami King|4116 Dyer St|08q1063212cv~
+Steam Rice Roll King|2228 Irving St|05jh07fm67a5~
+Dumpling King|336 Clement St|05oq07l36ta5~
+Kebab King|1109 Fillmore St|05xa07k6f5a5~
+Hunan King Restaurant|928 Geary St|061207lyh6a5~
+New King Tin|826 Washington St|064807oglka5~
+Jerky King|10919 N Wolfe Rd|0950044w7y2s~
+King Katsu|5022 Mowry Ave|099u05o7by4g~
+Congee King|43773 Boscell Rd|09gp05eg4d4g~
+King Chopstick|2374 El Camino Real|09ia049b4db3~
+Oriental King|2209 Tasman Dr|09jj04ozh6b3~
+King Noodle Newark|35201 Newark Blvd|08wd05rp4r7i~
+Falafel King and Kebob|39180 Paseo Padre Pkwy|09f305te7r4g~
+King Crab Restaurant|269 W Calaveras Blvd|09xx04ud676o~
+King Nutricion Care|1610 McKee Rd|0abi04aj9oaf~
+King Pizza|1632 Story Rd|0ago045pfyaf~
+Golden King Tea House|2650 Alum Rock Ave|0ait04c03iaf~
+Wok King Restaurant|3001 N Tracy Blvd|0dm607em4dcm~
+New King Kitchen|366 8th Street|075u07pp3s7r~
+Pepper King 川鲁居|2502 Telegraph Ave|079f087sii13~
+King Buffet|2131 County Center Dr|03nv0cta4dbb~
+Falafel King|835 Texas St|08x20b6ih63y~
+King Hall Coffee|400 Mrak Hall Dr|0b6p0dea4r2x~
+King of the Grill|3653 N San Joaquin St|0eoc094t1uc4~
+King Phan Cafe|6227 Franklin Blvd|0dd70d7tkl9r~
+Lemonade King|908 2nd St|0d350drkba9r~
+King Kabab Palace|2855 Zinfandel Dr|0ere0dujh68v~
+Martin Luther King House|2942 Martin Luther King Jr Way|0760084x7y13
+Sue Fisher King|3067 Sacramento St|05u607ml92a5
+King Recreation Center|725 Monte Diablo Ave|06r805yxk3al
+Martin Luther King Jr. Middle School|26890 Holly Hill Ave|08js06g3dq4w
+Oakland Public Library - Martin Luther King Jr. Branch|6833 International Blvd|07sc07eucs7r
+Jolly King Liquors|393 Miller Ave|054i08gtcx6m
+Martin Luther King Jr. Elementary|960 10th St|072o07rj777r
+King Pool|1700 Hopkins St|073w08crk313
+Little King Preschool|575 24th Ave|05iz07jvgga5
+King & Co Works Of Art|140 Sansome St|066207nh0ta5
+King Street Bar|1145 Lincoln Ave|0a0t03wzgmaf
+King of Thai Noodle at Fisherman wharf|2800 Leavenworth St|061107rykla5
+King Kog|327 17th St|077807ra2h7r
+Martin Luther King Middle School|1781 Rose St|074f08cedq13
+Pezzi King Vineyard|3225 W Dry Creek Rd|02400e79m54y
+Pezzi King Winery|53 Front St|02lv0dxpm54y
+Martin Luther King Jr. K-8 School|480 Little River Way|0cs90d1f779r
+Martin Luther King Jr. Technology Academy|3051 Fairfield St|0dhg0e2kdq9r
+King Park|1379 Bauer Way|0bez08ua6i1c
+Starr King Open Space|1215 Carolina St|066907cvafa5
+King Kong Comics and Games|6700 Amador Plaza Rd|09tj06z24w37
+Burger King|284 Sun Valley Mall|056o08cd3c2i~
+Burger King|840 El Camino Ave|0dip0dz03c9r~
+Gumbo King|2201 Northgate Blvd|0dat0dy0j19r
+Hotel King George|51 Federal St|068j07l7d1a5
+King Andrews Vineyards|4495 Suisun Valley Rd|08dn0bamm53y
+The Pilothouse Restaurant At The Delta King|1000 Front St|0d2f0dr70e9r
+King Laundromat|1643 McKee Rd|0ab904apclaf
+Chef King Cantonese & Mandarin|727 W Hamilton Ave|09jt03tfh61u~
+King Vietnamese Restaurant|4161 Cushing Pkwy|09na05bulk4g~
+Birrieria king tijuana style|4605 Old Redwood Hwy|03hc0d3fdobb~
+King Tsin Chinese Restaurant|121B S School St|0euy0aa14d63~
+Burger King|701 Matsumoto Ln|0cke0bp48mdl~
+Hong King Lum Restaurant|419 J St|0d410dr5h69r~
+King George Hotel|334 Madison St|0602074xh5a5
+King Kong Ny Pizza|22 N White Rd|0al204defyaf~
+King Million Arts Inc|469 Grand Ave|061x06ls92bw
+Flower King|2555 W Ave 134th|07tz06y38jai
+King Tut Festival|2500 Hansen Rd|08to06qcec4w
+Punch King Fitness|5820 Geary Blvd|05jh07kb9ta5
+King Courier|681 Harrison St|067407kz5da5
+Marketing B King|500 Terry A Francois Blvd|069r07hk29a5
+King Of The Bay Embroidery|9961 MacArthur Blvd|081v07ar797r
+King Aquarium|1221 Story Rd|0ae2044e0laf
+Tea King Newark|35201 Newark Blvd|08w605rrkg7i
+Candy King Inc|711 Main St|0a8206np3q8i
+King Kong Comics and Games|4270 Rosewood Dr|0a7j06xq4w8i
+King Of Ginseng|383 8th St|075q07pl6b7r
+Starr King School For The Ministry|2441 Le Conte Ave|078l08b67713
+King Shoe Repair|947 Empire St|08wo0b6uie3y
+King Of Thai Noodle Restaurant & Bar Inc|1679 E Monte Vista Ave|09kd0c44h6cx
+King Tussin Co|3400 Cottage Way|0e0m0dws769r
+Martin Luther King Jr Pool|5701 3rd St|06810753k3a5
+Punch King Fitness Sunset|1588 Noriega St|05jt07d32wa5
+King Child Development Center|1939 Ward St|076g086agg13
+King Liquor|30063 Industrial Pkwy|08ql069kcxcv~
+The Deli King|1143 Taraval St|05kd079yhta5
+King Dynasty|1224 Powell St|063i07oo0ja5
+King Mountain trail|King Mountain trail|04zs08soab4s
+Audio king|21715 Mission Blvd|08jm06s4764w
+Porridge King|55 Skyline Plz|05fr06w43s2t~
+Storage King USA|2868 Dutton Meadow|03ms0ceei7bb
+King Junior High School|1771 Rose St|074a08cchv13
+Delsie, Inc. (burger King)|35 Powell St|063y07lmh6a5
+Bruce King Memorial Dog Park|Ohlone Greenway|06u408nl6i3h
+D King Gallery Rock Posters|2284 Fulton St|077f088p0t13
+Smoothie King|3055 Olin Ave|09n6040kiwaf~
+Smoothie King|5978 Silver Creek Valley Rd|0ax103jaiwaf~
+Liquor King|5620 Franklin Blvd|0dc10db0cx9r~
+King Z's|13128 Occidental Rd|024y0cdmi5bj
+Jolly King Liquor & Food|730 5th St|08si0b6s553y
+Martin Luther King Memorial|750 Howard St|065l07lhdya5
+King Futon Manufacturing|1640 Remuda Ln|09yo04f5apaf
+Storage King USA|400 Devlin Road|078q0b0ki77f
+Martin Luther King Super Stop & Food Mart|5509 Martin Luther King Jr Way|0769080w947r
+King of Fashions|2583 Mission St|061307didka5~
+King Foot Submarines|258 Divisadero St|05vw07hvhta5~
+King Street Gallery|24 24 Willie Mays Plaza|068r07jq1sa5~
+King Kong Gift & Smoke|2278 International Blvd|07fr07l8iu7r~
+King Of The Bay Embroidery|375 MacArthur Blvd|084u078x7pai~
+King Exquisite|756 Jackson St|064207op9ba5~
+King Fresh Fruits and Dried Seafoods|2625 Senter Rd|0al703qj9oaf~
+King Mini Mart|3305 San Felipe Rd|0av403yk55af~
+King Amplification|2395 De La Cruz Blvd|09po04cyeab3~
+King Wah Restaurant Milpitas 瓊華酒家|1235 E Calaveras Blvd|0a5304wp4d6o~
+Christ The King Elementary School|195 Brandon Rd|08nm08ui778h~
+Pacific Nurseries At King Island|8458 W Eight Mile Rd|0dlz09pjeoc4~
+Martin Luther King Childrens Center|480 Little River Way|0csb0d1a779r~
+King Wine & Liquor #2|2346 Fruitridge Rd|0d8h0db0cx9r~
+King of Gyro|5555 Sky Pkwy|0dma0d4n8m9r~
+Auction King|180 Promenade Cir|0d4k0e65149r~
+King & Queen tobacconist|10477 Folsom Blvd|0eoa0dtq4m8v
+The King Mattress and Furniture|20812 Mission Blvd|08hy06tu924w
+The King Mattress and Furniture|515 N 13th St|0a5b049092af
+King Mountain Preserve||053208saeg5s
+Shorma King||0dve0dt4h69r~
+King Kush Inc.|1038 Taraval St|05kq07a0kra5
+Pilates Addiction SF King Street|272 King Street|068107jgfxa5
+Pineapple King Bakery - Fremont|46827 Warm Springs Blvd|09t205ba1l4g
+Norman C King South Vallejo Community Center|545 Magazine St|07f109w24ycy
+Christ the King Church|199 Brandon Rd|08nk08um4g8h
+King Corner Store|3765 Main St|0bi3098be27t~
+Mckee/King Rd|1696 McKee Rd|0abx04b51saf
+KING Fresh Fruits and Dried Seafood|2625 Senter Rd|0agz03vljaaf
+Christ the King Catholic Church|5284 Monterey Rd|0aqn03juhdaf
+Martin Luther King Field|El Dorado St & Monte Diablo|06r805yz1xal~
+Statue of King Carlos III|Harding Rd|05ee075cdya5~
+King of Funiture & Matress|305 Airport Blvd|064206lh92bw~
+King Salami Sandwich Shop|1926 Lombard St|05wz07puhta5~
+King & Wood Mallesons|Suite 111|07oe04sr586j
+Ralph King Furniture & Cabinetry|2501 Jennings St|068s074p92a5
+King-american Ambulance Company|2570 Bush St|05v807m10ca5
+Push King Trailers|10384 Dougherty Ave|0bms02ueig71
+Story & King, San Jose|1699 Story Rd|0agq04605kaf
+King Appliance|663 N King Rd|0aa104cr0kaf
+Scooter King Of Cali Helmet and Accessories|627 Tuolumne St|07f40a2me2cy
+King of Elegant|1644 E 11th St|0eyl08pic1c4
+Junk King Sacramento|180 Promenade Cir|0d4k0e64589r
+Coinless King Laundromat|883 Borregas Ave|092u04lzcmc9
+King Jewelers|2805 12th Ave|0db50dfqc19r
+Alonzo King LINES Ballet|26 7th St|062u07k95wa5
+Phone King Phone Repair|547 W Clover Rd|0dmq07f6ducm
+King Mountain||051408rqe45s~
+Martin Luther King Jr. Research and Education Institute|Stanford University|07xo04ug72c1
+King Phone Repairs|547 W Clover Rd|0dmq07f6ducm
+King Pan Buddha Light Palace|485 105th Ave|07vc076m387r
+King Solomon Baptist Church|4322 Martin Luther King Jr Way|077007yu4g7r
+King Hearing Aid Centers, Inc|1425 Fulton Rd|03bj0crka6bb
+King Krav Maga & Fitness|1824 Tribute Rd|0djy0dvxdb9r
+King Floyd's Bar Provisions|102 Hamilton Dr|053q09tpja7p~
+King Suite w/Salt water spa Napa Valley Peaceful Paradise|115 Paradise Dr|06ul0buzb47f
+Christ the King Academy|2530 Berryessa Rd|0ack04jd4gaf
+King Builders|2425 Porter St|09l201f68ubu~
+Road King Motors|1231 N 1st St|0a3k044ze2af~
+Sky King|3600 Power Inn Rd|0dtc0dft069r~
+King Clean Services|830 Sargent St|05mo072i6sa5~
+King Pizza & Gyro|2391 Pleasant Hill Rd|08mh08ur8p8h~
+King Krav Maga|940 University Ave|0dr20dm0db9r~
+King Solomon Missionary Baptist Church|1280 W 11th St|07wk09r01r12
+King,s smoke|4132 Manzanita Ave|0eg70e6zkr1z
+Starr King Unitarian Universalist Church|22577 Bayview Ave|08sj06uk4g4w
+Church of the Advent of Christ the King|261 Fell St|060407j34ga5
+Christ The King International Ministries|10910 International Blvd|07zm07894g7r
+Christ the King Lutheran Church|1301 Mowry Ave|09f205w44g4g
+King Launderland|2527 S King Rd|0am4040hcmaf~
+Kenny King Smith Entertainment|5255 Stevens Creek Blvd PMB 328|09ao041kfjb3~
+Quizno's Subs - King St|217 King St|068a07jl5ya5~
+King of quality pack and move|850 42nd Ave|07kh07hjju7r~
+Christ The King Community Church|2693 Sutter St|05tu07lg4ga5
+Martin Luther King Baptist Church|3003 School St|07mc07oa1r7r
+Castle and King Rock and Ready Mix|105 Aegean Way|09fz0bzy3acx
+King Gyro And Kabob|1524 Civic Dr|08ry08i48pd7~
+Christ the King Catholic School (Pleasant Hill, California)||076407r0hv7r
+King/Division/De Haro Corner Park|King @ Division|065p07he6ia5~

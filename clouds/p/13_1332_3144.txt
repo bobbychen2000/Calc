@@ -1,0 +1,260 @@
+West Campus High School|123 Qwerty St|0dil0debaa9r
+Artivio Guerrero Park|6000 61st St|0dmk0d91fa9r
+Chase Bank|2950 Stockton Blvd|0dgv0dhb1q9r
+ARCO|2933 65th St|0dod0dhl949r
+Bank of America|5744 Stockton Blvd|0dkb0dad1q9r
+Rainbow Park|Martin Luther King Jr Blvd|0de00d8kfa9r
+Harbor Freight Tools|5051 Fruitridge Rd|0djd0dbda09r
+Little Caesars Pizza|5029 Fruitridge Rd|0dja0db9fy9r
+ARCO|5399 Fruitridge Rd|0dk00db9949r
+Burger King|5150 Stockton Blvd|0djn0dby7y9r
+Dutch Bros Coffee|5140 Stockton Blvd|0djn0dc64r9r
+Jimboy's Tacos|5085 Stockton Blvd|0djs0dcaka9r
+Church's Texas Chicken|3801 Stockton Boulevard|0di80dfa7y9r
+Colonial Heights Library|4799 Stockton Blvd|0dje0dd8cs9r
+Wingstop|2992 65th St|0do60dhc7y9r
+McDonald's|5425 Fruitridge Rd|0dke0db97y9r
+CVS Pharmacy|5611 Stockton Blvd|0dkh0db2fq9r
+Starbucks|5607 Stockton Blvd|0dkb0db34r9r
+Taco Bell|5919 Stockton Blvd|0dkz0d9m7y9r
+KFC|6099 Stockton Boulevard|0dlf0d8q7y9r
+Wienerschnitzel|5980 Stockton Blvd|0dky0d967y9r
+Kmart|5100 Stockton Blvd|0dj20dc3629r
+Foods Co.|5330 Stockton Blvd|0djm0dbp9o9r
+Popeyes|5064 Stockton Blvd|0djh0dce7y9r
+Shell|5551 Martin Luther King Jr Blvd|0de50db9949r
+Chevron|3900 Fruitridge Road|0dei0db4949r
+Mobil|4305 Fruitridge Rd|0dgg0db7949r
+Shell|3907 Stockton Blvd|0dib0df4949r
+Milano Pizza|3900 60th St|0dmc0df5fy9r
+Mezcal Grill|5701 Broadway|0dl80dh8do9r
+River City Theatre|6879 14th Ave|0dou0dfde79r
+Colonial Playground|5315 19th Ave|0dju0ddtfa9r
+Rancho San Miguel Markets|4401 Broadway|0dgi0dhc9o9r
+Fruitridge Park|4000 Fruitridge Rd|0df90damfa9r
+Fourth Avenue Park|4040 4th Ave|0dff0dhjfa9r
+Chevron|4285 FRUITRIDGE ROAD|0dga0db8949r
+Chevron|FRUITRIDGE & FRANKLIN|0doc0db7949r
+Cvs Pharmacy|6507 4th Ave|0dom0dhlfq9r
+Jack in the Box|5420 Stockton Blvd|0djz0dbj7y9r
+Jack in the Box|4601 Broadway|0dhb0dh87y9r
+William Lee College Prep|3300 Stockton Blvd|0dh90dgg4s9r
+Starbucks|2992 65th St|0do90dhb4r9r
+Bel Air|6231 Fruitridge Road|0dn50dbb9o9r
+L&L Hawaiian Barbecue|5629 Stockton Blvd|0dki0data29r
+JJ Fish and Chicken|3916 Fruitridge Rd|0dep0db4i29r
+Rite Aid|5610 Stockton Blvd|0dk20db2fq9r
+North Fork of Mokelumne River|North Fork of Mokelumne River|0dk80ddmfa9r
+Ross Dress for Less|5118 Stockton Blvd|0dj70dc96b9r
+La Superior Mercados|4940 Stockton Blvd|0dj90dcqja9r
+ampm|2933 65th St|0doe0dhk559r
+76|2893 65th St|0do90d83949r
+Dollar Tree|5051 Fruitridge Rd|0djc0dbe6b9r
+Planet Fitness|5138 Stockton Blvd|0dja0dc29t9r
+dd's DISCOUNTS|5924 Stockton Blvd|0dkl0d9g6b9r
+Subway|5031 Fruitridge Rd|0djd0db9ht9r
+Sacramento Public Library|4799 Stockton Blvd|0djd0dd8cs9r~
+Beck's Shoes|5701 Stockton Blvd|0dkm0dakie9r
+Round Table Pizza|5140 Stockton Blvd|0djo0dc9fy9r
+China Palace|5050 Stockton Blvd|0djg0dce4d9r
+Oportun|4940 Stockton Blvd|0dj90dckfq9r
+Food Source|4401 Broadway|0dgj0dhd9o9r
+Krispy Krunchy Chicken|3907 Stockton Blvd|0di80df3479r
+76|3907 Stockton Blvd|0dic0df4949r
+King Palace|5829 Stockton Blvd|0dky0d9w4d9r
+Citi Trends|5211 Fruitridge Rd|0djd0dbm4m9r
+Tony's Market|4011 W Nichols Ave A|0dfj0dev3g9r
+Taqueria El Paisano|3900 Fruitridge Rd|0def0db2ka9r
+Ny Gyros & Philly’s|5653 Stockton Blvd|0dkl0dapdp9r
+Pizza Depot|6810 Fruitridge Rd|0dpk0db4fy9r
+Pho Saigon|5304 Stockton Blvd|0djq0dbulk9r
+Bacon & Butter|5913 Broadway|0dm00dh93i9r
+Wellness Pharmacy|5880 Stockton Blvd|0dkp0d9sfq9r
+J&J Bakery|6019 Stockton Blvd|0dlf0d93129r
+Prime Time Nutrition|5037 Fruitridge Rd|0dje0dbaja9r
+ampm|5399 Fruitridge Rd|0djy0dba559r
+ExtraMile|5597 Stockton Blvd|0dk80dba559r
+99 Cents Only Stores|5930 Stockton Blvd|0dkm0d9c6b9r
+El Rancho|4591 Fruitridge Rd|0dhe0db8do9r
+Pizza House|5623 Stockton Blvd|0dkf0db0fy9r
+Hydro Seasons|5885 Stockton Blvd|0dkx0d9seo9r
+Stockridge Plaza|5029 Fruitridge Rd|0djb0dbaih9r~
+Fairgrounds Plaza|4600 Broadway|0dhc0dh3ih9r~
+Public House Theater|5440 14th Ave|0dn60dfge79r~
+BP|Fruitridge Rd 5399|0dk00db6949r
+Stockton Blvd|5140 Stockton Blvd|0djn0dca4r9r
+VALLEJO PETROLEUM INC|4305 FRUITRIDGE ROAD|0dgh0db8949r
+Los Reyes Mexican Food|4591 Fruitridge Road|0dhd0db9do9r
+Halal Shop|3116 Stockton Blvd|0dh50dgv9x9r
+Capitol Elementary|5700 13th Ave|0dkx0dfe779r
+Thai Me Up|6070 Stockton Blvd|0dl70d8pkl9r
+Ethel I Baker|5717 Laurine Way|0dhf0daa779r
+Meetu Japanese Cuisine|4605 Broadway|0dhc0dhak19r
+Root 64 Farmstand|4971 64th St|0dnw0dcm7t9r
+Vinh Phat Market|6105 Stockton Blvd|0dlp0d8l9o9r
+Lotus Bar|6010 Stockton Blvd|0dl00d92129r
+Happy Takeout|3201 Martin Luther King Jr Blvd|0de10dgx4d9r
+Oak Ridge Elementary School|4501 Martin Luther King Jr Blvd|0deb0ddo779r
+Speed Bird|5000 Fruitridge Rd|0diu0db4949r
+La Sabrocita|5015 Stockton Blvd|0djs0dcddo9r
+Jando's Mexican Food|4591 Fruitridge Rd|0dhe0db8do9r
+UC Davis Rehabilitation Hospital|4875 Broadway|0dhs0dheb09r
+Orale Cantina|3701 Stockton Blvd|0di30dfjdo9r
+Luigi's Pizza Parlor|3800 Stockton Blvd|0di00dfffy9r
+Forgotten Bakery|4650 Stockton Blvd|0dj30ddc1l9r
+Village Drive-In|3810 60th St|0dm60dfc3c9r
+Tokyo Table|5701 Broadway|0dl80dh9k19r
+Dane's Bakery|6494 Broadway|0do60dh61l9r
+Tacos 65|6498 Broadway|0do80dh6ka9r
+Chaii|2992 65th St|0do70dha3i9r
+New Happy Garden|5731 Stockton Blvd|0dkq0daf679r
+Goldstar Supermarket|5815 Stockton Blvd|0dkv0da39o9r
+Taqueria Hecho en Mexico|6036 Stockton Blvd|0dl60d8udo9r
+Will C. Wood Middle School|6201 Lemon Hill Ave|0dno0d8rdq9r
+Welco Supermarket|7100 Fruitridge Rd|0dq30db29o9r
+Sacramento Esl Program|4625 44th St|0dgw0ddd9o9r
+Language Academy|4500 Roosevelt Ave|0dgy0ddk779r
+Pho Bolsa|5815 Stockton Blvd|0dku0da3lk9r
+Art Guerrero Park 6100 61st St.|6098 61st St|0dmm0d97fa9r
+The Electric Bike Shop|5704 Broadway|0dl40dh62h9r
+Dat Thanh Restaurant|5035 Fruitridge Rd|0djd0dbalk9r
+Pho Xe Lua|5331 Stockton Blvd|0dk10dbnlk9r
+Long Island Ice Cream|5017 Stockton Blvd|0djq0dceba9r
+Chan's Restaurant|3116 Stockton Blvd|0dh70dgu4d9r
+Anna's Vegan Cafe|3500 Stockton Blvd|0dhn0dg3le9r
+Bamboo Noodle House|6070 Stockton Blvd|0dl70d8qgx9r
+Yee Cheong Restaurant|5938 Stockton Blvd|0dkm0d994d9r
+Boon Boon Cafe|3022 Stockton Blvd|0dh00dh5kl9r
+Uc Davis Center For The Professional Practice Of Nursing|4900 Broadway|0div0dh14s9r
+The Mart|4242 Fruitridge Rd|0dfy0db2559r
+Karai Sushi Spicy Noodle Teriyaki|5691 Stockton Blvd|0dkl0daqk19r
+Maria's Taco Truck|6220 Fruitridge Rd|0dn80db3ka9r
+Prime Time Nutrition|3821 41st Ave|0dea0d8p9o9r~
+Domino's Pizza|5240 Fruitridge Rd|0dji0db6fy9r~
+Wing Wong Restaurant|5160 Fruitridge Rd|0djd0db3h69r
+Combo King Express|5160 Fruitridge Rd|0djd0db2f79r
+Tacos la tortillería|5015 Stockton Blvd|0djs0dcddo9r
+Pizza Takeout & Delivery||0djc0dbh7y00
+Kim Leader Pharmacy|5026 Fruitridge Rd|0diy0db0fq9r
+Tony's Fried Chicken|4147 23rd Ave|0dfx0dd7479r
+Nak On The Spot|4147 23rd Ave|0dfv0dd8h69r
+Cora Lorraine's|4147 23rd Ave|0dfv0dd81u9r
+Capitol Collegiate Academy|4500 Roosevelt Ave|0dgy0ddl779r
+Med-aid Pharmacy|3100 Stockton Blvd|0dh40dgxfq9r
+Mighty Kong Cafe|3701 Stockton Blvd|0di30dfj4r9r
+Capitol Tarpaulin Co.|3900 Stockton Blvd|0di50df6a09r
+Your Family Groceries|5984 14th Ave|0dm20df49o9r
+Momo's Meat Market|5776 Broadway|0dla0dh41u9r
+Temple Garden|5701 Broadway|0dl80dh9f79r
+Thai Street Bistro|6490 Broadway|0do50dh6kl9r
+El Padrino|6924 Fruitridge Rd|0dpr0db5do9r
+Watan Halal Market|6808 Fruitridge Rd|0dpg0db59o9r
+Frosty City|5645 Stockton Blvd|0dkc0daxba9r
+Gyro Genie|5653 Stockton Blvd|0dkl0dap9x9r
+Mariscos Los Caracoles|5908 Stockton Blvd|0dkr0d9li29r
+Yang’s Noodles|5860 Stockton Blvd|0dko0d9v4d9r
+Ocean King|6035 Stockton Blvd|0dlf0d8t4d9r
+Village Express Donuts|5990 14th Ave|0dm70df56l9r
+Quik Stop|3920 Fruitridge Rd|0det0db4559r
+Peter Burnett Elementary|6032 36th Ave|0dm10da2779r
+Central Nichols Park Sacramento California|Central Nichols Park Sacramento|0dg30deofa9r
+Tahoe Food Market|5440 14th Ave|0dka0df59o9r
+Pure Soul Kitchen Co.|5780 Broadway|0dla0dh5h69r
+Smash Bottle Brewery|2871 59th St|0dly0dhk329r~
+Lawrence Park, Sacramento|5399 46th St|0di20dc7fa9r
+Darbar Halal Restaurant|3022 Stockton Blvd|0dh00dh39x9r
+Mark Twain Elementary School|4914 58th St|0dl60dcm779r
+Wing Wa Seafood Supermarket|6021 Stockton Blvd|0dle0d8x9o9r
+The Spot Restaurant & Bar|6048 Stockton Blvd|0dku0d8y129r
+Big NeNes Cajun Spot|5200 Stockton Blvd|0dje0dbwh69r
+Bayside Cafe|3500 Stockton Blvd|0dhm0dg3h69r~
+Marias Restaurant|3749 Stockton Blvd|0di50dfeh69r~
+Java Express|5607 Stockton Blvd|0dkf0db2319r~
+Quan Nem Ninh Hoa|5860 Stockton Blvd|0dkn0d9vlk9r~
+Beijing Restaurant|5966 Stockton Blvd|0dks0d974d9r~
+Sacramento Pizzas & Subs|5240 Fruitridge Rd|0djh0db2fy9r
+7-Eleven|5791 Broadway|0dld0dha559r
+RadioShack|5200 Stockton Blvd|0djp0dc2769r
+Fruitridge Elementary School|4625 44th St|0dgp0ddc779r
+Kansai Ramen & Sushi House|2992 65th St|0do80dhbby9r
+Kwik Shop Market|6230 Fruitridge Rd|0dn80db1559r
+Boot Town Western Wear|5679 Stockton Blvd|0dkk0daq4m9r
+Iglesia Universal|4840 Fruitridge Rd|0dij0db24g9r
+Goodwill Sacramento Valley and Northern Nevada|5005 Stockton Blvd|0dju0dcii59r
+Pho 68 Restauarant Group|5304 Stockton Blvd|0djs0dbrh69r
+Extra Space Storage|5051 Perry Ave|0dit0dd1i79r
+Peter Burnett Preschool|6032 36th Ave|0dm10da2gg9r
+El Paisano|3890 Fruitridge Rd|0dea0db2do9r~
+Sacramento Pizza|5240 Fruitridge Rd|0dji0dapfy9r
+French Po-Boys One|6498 Broadway|0do80dh73k9r
+Eco Thrift|4220 Fruitridge Rd|0dfx0db2i59r
+Iglesia Ni Cristo|4910 Lemon Hill Ave|0dil0d8g4g9r
+Fair Grounds|4603 Broadway C|0dhc0dhb3i9r
+Islandsoulkitchen916|4217 Stockton Blvd|0din0deih69r
+Yankee Hardware|5651 Stockton Blvd|0dkh0db0a09r
+ExtraMile|3900 Fruitridge Rd|0deh0db4559r
+Gloria Dei Lutheran School|4910 Lemon Hill Ave|0dio0d8c779r
+Rent-A-Center|5322 Stockton Blvd|0djr0dbr769r
+Thrift Town|5005 Stockton Blvd|0djn0dcii59r
+Louie's Restaurant & Catering|4605 Broadway|0dha0dhah69r
+Finnegan's Public House|3751 Stockton Blvd|0di30df9319r
+Johnson's Greenbrier Motel|4331 Stockton Blvd|0diz0de4b49r
+A Bakery & Thai Food Inc|6490 Broadway|0do60dh6h69r
+Mi Querida Guatemala Market|5944 Stockton Blvd|0dkk0d989o9r
+Bigg Badd's Auto Sales|4004 Stockton Blvd|0di70dew199r
+Isabel Park Sacramento California|Isabel Park Sacramento|0dfm0ddxfa9r
+Xochitl's Flowers|3910 Fruitridge Rd|0dek0db28j9r
+Spin Cycle Laundromat|4250 Fruitridge Rd|0dfz0db2cl9r
+Nieves El Morro|3870 Fruitridge Rd|0de70db3iw9r
+University Of Ca Patient Bill|4900 Broadway|0div0dh14s9r~
+Alonzo's Coffee Shop Inc|5709 Stockton Blvd|0dkn0dakh69r
+Baker's Donuts|5027 Fruitridge Rd|0dj80db86l9r
+Tacos El Sinaloense||0dga0db7do9r
+Metro by T-Mobile|3912 Fruitridge Rd|0dem0db4du9r
+Metro by T-Mobile|5338 Fruitridge Rd|0djx0db4du9r
+Boost Mobile|5244 fruitridge Rd Sacramento|0dji0db3du9r
+Metro by T-Mobile|4151 23rd Ave|0dfx0dd8du9r
+Security Public Storage|3901 Fruitridge Rd|0dec0db7i79r
+Sanctuary|887 57th St|0dl10dgb5v9r
+Anou Resturant|3912 Fruitridge Rd|0den0db2129r~
+El Quetzal Market|5300 Fruitridge Rd|0dju0db49o9r~
+Hong Kong Station|5160 Fruitridge Rd|0djd0db3h69r~
+Smartek|5050 Fruitridge Rd|0dj20db29o9r~
+Carneceria Mexico|5200 Stockton Blvd|0djf0dbwh69r~
+Top Wing|5035 Fruitridge Rd|0djb0dba7y9r~
+Fruitridge Elementary|4625 44th St|0dh30ddm779r~
+Better Trade Market|4000 12th Ave|0df60dfm9o9r~
+Broadway Bakery Cafe|4900 Broadway|0diu0dh24r9r~
+M A Ice Cream|5440 14th Ave|0djz0df6h69r~
+Sinaloa Mexican Food|3520 Stockton Blvd|0dhm0dg0h69r~
+Mo’Betta Finger Foods|3751 Stockton Blvd|0di50dfej69r~
+A&K Barbeque|3751 Stockton Blvd|0di70dfe1u9r~
+Cafe Au Creme|4340 Stockton Blvd|0din0de2h69r~
+Fuzion Eatz|1100 Richards Blvd|0dhq0de97y9r~
+Wild Sisters Book Co|3325 Folsom Blvd|0dm90df02r9r~
+Cafe Lumiere|5701 Broadway|0dl80dh93i9r~
+Rosested Coffee|5901 Broadway|0dly0dhc4r9r~
+Mary's Café|6498 Broadway|0do90dh93i9r~
+Cocula Restaurante|6924 Fruitridge Rd|0dpr0db4do9r~
+Tacos El Alacran|6814 Fruitridge Rd|0dpg0db5h69r~
+Taco Garcia|6220 Fruitridge Rd|0dn70db4do9r~
+Tib Restaurant|5815 Stockton Blvd|0dkw0da1h69r~
+Koon Kay Bakery|5815 Stockton Blvd|0dkz0da11l9r~
+P K Noodles|5885 Stockton Blvd|0dkx0d9sh69r~
+Cambodia Restaurant|6035 Stockton Blvd|0dlf0d8t3l9r~
+Paletalandia|6036 Stockton Blvd|0dl60d8uba9r~
+Tu Hy|6035 Stockton Blvd|0dlb0d8slk9r~
+Yee Chueng|5938 Stockton Blvd|0dkl0d994d9r~
+Sacramento City Unified School District|5735 47th Ave|0dlz0dgl779r
+Top Hat Cleaners|6496 Broadway|0do70dh66s9r
+Sam's Market in Oak Park|4143 23rd Ave|0dfy0dd89o9r
+St. HOPE Academy|3033 Martin Luther King Jr Blvd|0de20dhahv9r
+Happy Laundry|3880 Fruitridge Rd|0dea0db4cl9r
+Xochitl's Flowers|4441 Fruitridge Rd|0dgs0db98h9r
+Dalias Boutique|5705 Stockton Blvd|0dkn0dak349r
+Father Keith B. Kenny Elementary School|3525 Martin Luther King Jr Blvd|0de40dg1779r
+Tallac Bottle Shop|5994 14th Ave|0dma0df5cx9r
+Uc Davis Clinical And Translational Science Center|2921 Stockton Blvd|0dhd0dhh4s9r~
+Toby's Tacos|5990 14th Ave|0dm90df2ka9r~
+Head Start|4501 Martin Luther King Jr Blvd|0de20ddrgg9r
+Hair Plus Beauty Supply|5071 Fruitridge Rd|0dje0dbh9v9r

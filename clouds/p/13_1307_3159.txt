@@ -1,0 +1,260 @@
+Macy's|1000 Northgate Mall|052d09ao62aq
+Marin Showcase Theatre|10 Avenue of the Flags|0572098lkmaq
+Civic Center Library|3501 Civic Center Dr|0561098kcsaq
+John F. McInnis County Park|3501 Civic Center Dr|055u098wfaaq
+Oliver Hartzel Park|62 Golden Hinde Blvd|052g098rfaaq
+Kaiser Foundation Hospital|99 Montecillo Rd|04z509afb0aq
+Shell|950 Del Presidio Blvd|052909b894aq
+Kohl's|5010 Northgate Dr|051q09ag62aq
+McDonald's|190 Merrydale Rd|054t098d7yaq
+A&W Restaurants|3741 Redwood Highway|054r098f7yaq
+Peet's Coffee|5800 Northgate Mall|052109al4raq
+Panda Express|5800 Northgate Mall 142 142|051z09ak4daq
+Round Table Pizza|186 Northgate Dr|051w09a7fyaq
+Chase Bank|300 Las Gallinas Ave|052t09ac1qaq
+Chipotle Mexican Grill|5800 Northgate Dr|052709afdoaq
+Bank of America|30 Smith Ranch Rd|054i09er1paq
+Gloria Jean's Coffees|1280 Northgate Dr|052709am4raq
+Round Table Pizza|186 Northgate Dr|051k09bifyaq
+Starbucks|260 Northgate One|051a09bk4raq
+Sakura Sushi|100 Smith Ranch Rd|054z09eok1aq
+Safeway|950 Las Gallinas Ave|051109bp9oaq
+Bernard Hoffman Field|111 Las Gallinas Ave|0544098tfaaq
+Sbarro|5800 Northgate Dr|052609a6fyaq
+The Habit Burger Grill|496 Las Gallinas Ave|052x09ag3caq
+Mcnears Beach Park|Mcnears Beach Park|052w09difaaq
+Marinwood Park|775 Miller Creek Rd|04zy09h6faaq
+San Pedro Mountain Preserve|98 Woodoaks Dr|058t099sfaaq
+Marin Hilltop Hotel|1010 Northgate Dr|052f09btb4aq
+Maria B Freitas Memorial Park|455 Manuel T Freitas Pkwy|04yn09b4faaq
+Century Northgate|7000 Northgate Dr|051y09a4e7aq
+Pathways Charter School|4340 Redwood Hwy e356|053f09dr77aq
+Chevron|1005 NORTHGATE DRIVE|051y09bo94aq
+Sears Auto Centers|9000 Northgate Dr|0527099w62aq
+U.S. Bank Branch|630 Las Gallinas Ave|052i09b41qaq
+Marin Organic Farmers market|Civic Center Dr|054x099o7taq
+Wells Fargo Bank|600 Las Gallinas Ave|052o09b41qaq
+Walgreens Pharmacy|155 Northgate One|051j09bhfqaq
+Terra Linda Park|670 Del Ganado Rd|04xn09djfaaq
+Stefano's Pizza|424 Las Gallinas Ave|053309anfyaq
+US Bank|5800 Northgate Mall|052b09ac1qaq
+Bank of Marin|4460 Redwood Hwy|053y09en1qaq~
+LaunchPad Marin|440 Smith Ranch Rd|058h09ea0gaq
+Sears Home Services|9000 Northgate Dr|052809ada0aq
+Redwood Cafe|175 Paul Dr|054409el3iaq
+Bank Of Marin|496 Las Gallinas Ave|053009at1paq
+HomeGoods|6000 Northgate Dr|052j09aaapaq
+Big 5 Sporting Goods|160 Northgate One|051p09bfjhaq
+Bagel Street Cafe|208 Northgate One|051e09bi1jaq
+Club Pilates|190 Northgate One|051i09bgfxaq
+Pet Food Express|280 Northgate One|051609bmfnaq
+Marin Symphony|4340 Redwood Hwy|053c09dvkmaq
+McInnis Park Gallinas Flatland|Smith Ranch Rd|058g09gbfaaq
+Black Bear Diner|490 Las Gallinas Ave|052y09at68aq
+Michaels|Northgate III Shopping Center|053609ai0yaq
+Sonora Taqueria|649 Del Ganado Rd|04xr09d6doaq
+AIM Farmers Markets|Civic Center Dr|054y099p7taq~
+Three Twins Ice Cream|641 Del Ganado Rd|04xr09d5baaq
+76|921 Del Presidio Blvd|052109b894aq
+Panera Bread|5800 Northgate Dr|051v09ag4raq
+Restoration Hardware|5010 Northgate Mall|0521099ua0aq
+Rustic Bakery|4342 Redwood HWY|053o09dc1laq
+Sonoma Taco Shop|210 Northgate One|051d09bidoaq
+Aloh-o|276 Northgate One|051709bmg3aq
+Gallinas Beach|Gallinas Bch|058609asfaaq
+John F McInnis County Park||057u09eufaaq~
+BJ's Restaurant & Brewhouse|5800 Northgate Dr|052609ai32aq
+Mc Innes Batting Cages|350 Smith Ranch Rd|058009etfaaq
+Union Bank|630 Las Gallinas Ave|052j09b41qaq
+Westamerica Bank|1 Mitchell Blvd|053e09e71qaq
+KaiserTerraLinda|99 Montecillo Rd|04z909ajb0aq
+AIM Farmers Markets|Civic Center Dr|057u09dt7taq
+Claire's|5800 Northgate Dr|052509ab7vaq
+Foot Locker|5800 Northgate Dr|052409ajieaq
+Marin Archery Shop|3815 Redwood Hwy|054c09920paq
+Jamba|266 Northgate One|051809bjiwaq
+Xfinity Store by Comcast|172 Northgate One|051l09bhkhaq
+Maria B Freitas Memorial Park|Montecillo and Trellis Dr|04zi09c1faaq~
+Northgate Mall|5800 Northgate Dr|052409acihaq~
+Northgate Plaza|Northgate One|051a09bjihaq~
+BandWorks|150 Mitchell Blvd|054t09dmebaq
+Kasbah|200 Merrydale Rd|054l098d04aq
+Orange Julius|5332 Northgate Dr|052809acbaaq
+Edo Japan|5860 Northgate Dr|052809ach6aq
+Lou's Takeaway|621A Del Ganado Rd|04xr09da4vaq
+Scotty's Market|620 Manuel T Freitas Pkwy|04xs09d19oaq
+Ikoi Sushi|601 Del Ganado Rd|04xx09czk1aq
+Panchitos Restaurant|667 Del Ganado Rd|04xn09d9doaq
+La Toscana|3751 Redwood Hwy|054p098lbuaq
+Mi Pueblo San Rafael|5800 Northgate Dr|051z09ajdoaq
+Cafe 4040|4040 Civic Center Dr Suite120|053t09b04raq
+Hillside Tavern|1010 Northgate Dr|052d09bt1taq
+Chevron Station San Rafael|949 Del Presidio Blvd|052209bc94aq
+Ping's Chinese Cuisine|248 Northgate Dr one|051a09bi4daq
+Red Whale Coffee|169 Paul Dr|054709ej4raq
+The Club Restaurant|350 Smith Ranch Rd|058709eth6aq
+Le Chalet Basque|405 N San Pedro Rd|058z09c021aq
+Venetia Valley School|177 N San Pedro Rd|057p099l77aq
+Roadside Bbq|5000 Northgate Dr|051v09ag1uaq
+La Hacienda San Rafael|3815 Redwood Hwy|054c0992doaq
+Hulu Wa Cuisine|4166 Redwood Hwy|053109c94daq
+Calgang Thai Eatery|194 Northgate One|051i09bhklaq
+Silbermann's Ice Cream|196 Northgate Dr|051h09bhbaaq
+Jump City|5800 Northgate Dr|052709aejfaq
+Ounces Outdoors|5800 Northgate Dr|052609ap2caq
+Gravity Vault Marin|440 Smith Ranch Rd|058k09ebhbaq
+Embassy Suites by Hilton San Rafael at Marin Center|101 McInnis Pkwy|055f09aob4aq
+Marin Organic Farmers market|Civic Center Dr|055h098n7taq
+Restaurants 101 Inc|490 Las Gallinas Ave|053109ash6aq
+Unique Jasmine|5800 Northgate Dr|052c09aa3daq
+P&j Food Inc|5800 Northgate Dr|052609aph6aq
+Mwp|55 Mitchell Blvd|053s09e5fqaq
+San Rafael Convalescent Hospital|234 N San Pedro Rd|058l09a4b0aq
+Marin County Jail|13 Peter Behr Dr|055j098zbvaq
+Plaza J Cafe|200 N San Pedro Rd|0585099c0eaq
+China Villa|3020 Northgate Dr|052209am4daq~
+McDonald's|5830 Northgate Dr|052i09b47yaq~
+Marin County Rop School|1111 Las Gallinas Ave|050j09d6aaaq~
+Poppy Bank|4460 Redwood Hwy|053y09ek1paq~
+MAC Cosmetics|1000 Northgate Mall|052609ab59aq
+Lids|5800 Northgate Drive SP102|050y09gu4maq
+MAC Cosmetics|1000 Northgate Mall|050y09gu59aq
+La Tarte|633 Del Ganado Rd|04xs09d61laq
+Thai Kettle|621 Del Ganado Rd|04xy09d0klaq
+Choko Mishki|649 Del Ganado Rd|04xp09d53iaq
+Biscuits & Buns|641 Del Ganado Rd|04xp09d51laq
+Dandy Market|100 El Prado Ave|054b098g9oaq
+Jhan Thong|5835 Northgate Dr|051j09a6klaq
+Peking Wok|418 Las Gallinas Ave|053309ak4daq
+Eduardo's Restaurant|4200 Redwood Hwy|053209ch3iaq
+Motorsports Market|4310 Redwood Hwy|053d09dj9oaq
+Palio Coffee|4288 Redwood Hwy|053309d34raq
+Gateway Gas & Shop|1005 Northgate Dr|051x09bp94aq
+Phoenix Academy|1111 Las Gallinas Ave|050j09d677aq
+Grille 101|101 McInnis Pkwy|055g09ap0eaq
+Pronzini Christmas Trees|3501 Civic Center Dr|055y098ueoaq
+Gallinas Elementary|251 N San Pedro Rd|058c09ao77aq
+Brandeis Marin|180 N San Pedro Rd|057z099677aq
+Sunday Marin Farmers Market|3501 Civic Center Dr|055h098j7taq
+Gaspare's Pizzeria Ristorante|200 Merrydale Rd|054k098cbuaq
+Vallecito Elementary School|50 Nova Albion Way|050809b177aq
+Cvs|442 Las Gallinas Ave|053309ap6raq
+Subway|4050 Redwood Highway|053509bkhtaq
+Mulberry Street Pizzeria|101 Smith Ranch Rd C|055409ewfyaq
+Consuelo's Kitchen|900 Las Gallinas Ave|051109bjdoaq~
+Rancho Nicasio||050q09cuecaq
+The Mall at Northgate||052109a9ihaq
+Marin Independent Journal|4000 Civic Center Dr|053t09al2raq
+Thursday Marin Farmers' Market|10 Ave of the Flags|054v099r7taq
+AIM Farmers Markets|Civic Center Dr|055f098o7taq~
+Parkway Cafe|276 Northgate One|051709bl3iaq
+Fusion Academy Marin|1600 Los Gamos Dr|053109esgjaq
+The Monk's Kettle Terra Linda|655 Del Ganado Rd|04xr09d795aq
+Verizon|5800 Northgate Mall Spc 132|051z09ahduaq
+The UPS Store|1005 NORTHGATE DR|051w09boibaq
+Applebee's Grill + Bar|5800 Northgate Mall|052609apjjaq
+Elevate Gourmet Brands Inc.|4300 Redwood Hwy|053409d8h6aq
+Chateau Basque Restaurant|405 N San Pedro Rd|058x09byh6aq
+Mighty Leaf Tea Company|136 Mitchell Blvd|054q09dm4raq
+Jazzercise San Rafael|Terra Linda Rec Center|04zq09h89taq
+Banh Mi Zon Vietnamese Gourmet|76 San Pablo Ave|056n098dlkaq
+Monte Vista Apartments|175 Nova Albion Way|050a09avafaq
+Tomatina|5800 Northgate Dr|052209ajfeaq
+GNC|5800 Northgate Mall|052109aelmaq
+Bath & Body Works|5800 Northgate Dr|051r09al59aq
+GAP|5800 Northgate Dr|052309aa4maq
+Lands' End|9000 Northgate Mall|052a09a84maq
+Spirit Halloween|5800 Northgate Mall|052509ae5baq
+H&M|5800 Northgate Dr|052809ad4maq
+Zumiez|5800 Northgate Dr|052b09acimaq
+Payless ShoeSource|5800 Northgate Dr|052b09acieaq
+Tillys|5800 Northgate Dr|052b09ac7vaq
+Wetzel's Pretzels|5800 Northgate Mall Spc 102|052b09acghaq
+Things Remembered|5800 Northgate Dr|052b09ac9baq
+The Children's Place|5800 Northgate Mall|052b09ac4aaq
+Buckle|5800 Northgate Mall|052b09ack7aq
+Finish Line|1000 Northgate Dr|052c09amieaq
+Forever 21|5800 Northgate Dr|052809ahk7aq
+Vans|5800 Northgate Dr|052609apieaq
+Sunglass Hut at Macy's|1000 Northgate Mall|052d09amjxaq
+Mi Rancho Market|4140 Redwood Hwy|052w09bxjaaq
+Green Beans Coffee Co Inc|4304 Redwood Hwy|053509ddh6aq
+ExtraMile|949 Del Presidio Blvd|052209bc55aq
+Crossfit|35 Mark Dr|054k09dh9taq
+Star Academy|4470 Redwood Hwy|054m09eljbaq
+Forrest Fire BBQ|4238 Redwood Hwy|053609ct1uaq
+Northgate Apartments|825 Las Gallinas Ave|051c09b8afaq
+ABC Driving School|35 Mitchell Blvd|053j09e36paq
+New Living Expo|10 Avenue Of The Flags|0554099y7naq
+Embassy Suites Hotels|100 McInnis Pkwy|055e09amb4aq
+Salt Tree|5800 Northgate Dr|052609apm6aq
+Safety Training Seminars|4340 Redwood Highway 154|053509ds86aq
+Y M C A|1500 Los Gamos Dr|052r09dx9taq
+San Rafael California Family History Center|220 North San Pedro Road|058f099ncsaq
+San Rafael Airport|400 Smith Ranch Rd|057u09dt07aq~
+Jelly Donuts|244 Northgate One|051909bi6laq
+Hunter Joint Venture|50 Sandalwood Ct|04x109cha0aq~
+The Club At Mcinnis Park|350 Smith Ranch Rd|058809et1taq
+Liquor Land|274 Northgate Dr|051809blcxaq
+Social Security Administration|99 Smith Ranch Rd|054w09f19laq
+Lucky Penny Bread|665 Las Colindas Rd|04xx09dv1laq~
+Espresso Express|621 Del Ganado Rd|04xy09d04raq~
+Casa Manana Restaurant|641 Del Ganado Rd|04xp09d3h6aq~
+Berry Twist Yogurt|5800 Northgate Dr|052209apbaaq~
+Big Jims BBQ|454 Las Gallinas Ave|053309ap1uaq~
+Chili's|490 Las Gallinas Ave|053309ap0eaq~
+Roma Pizza|3670 Northgate Dr|053409anfyaq~
+Pokeritto|5800 Northgate Dr|052e09a4g3aq~
+Forbidden Flavors|5800 Northgate Dr|052909ab1laq~
+Daily Recess|5800 Northgate Dr FC5|052509a4baaq~
+Skewers|5850 Northgate Dr|052809ac9maq~
+Mission Wood|27 Paul Dr|053w09dja0aq~
+Jimbo's Hot Dogs|4288 Redwood Hwy|053209d3b2aq~
+Roast Haus|Northgate One|051009bp0eaq~
+Rings Steak Seafood & Chops|101 McInnis Pkwy|055g09ao0eaq~
+Fire Swamp Provisions|Peter Behr Dr|055i098t1laq~
+From Soup to Nuts|200 N San Pedro Rd|0585099ch6aq~
+RadioShack|5800 Northgate Mall Dr Northgate M|051b09bn76aq
+Embrace Yoga|600 Manuel T Freitas Pkwy|04y009d2m9aq
+Selix Formalwear|9000 Northgate Mall|0527099tdkaq
+The Coliseum|3815 Redwood Hwy|054b0992jhaq
+See's Candies Chocolate Shops|5800 Northgate Dr|052b09ac9baq
+Marin YMCA|1500 Los Gamos Dr|052q09dw4yaq
+Marin School Of Environmental Leadership|320 Nova Albion Way|04zf099haaaq~
+Lo Coco's Authentic Italian Pizzeria|631 Del Ganado Rd|04xq09d3fyaq
+Miss Nicky's Preschool|360 Nova Albion Way|050u098pggaq
+Karma Club|5800 Northgate Dr|052209ab4yaq
+View at Marin|300 Channing Way|054609clafaq
+Floor Online|4314 Redwood Highway|053h09dm8gaq
+Terra Linda Manor|101 Nova Albion Way|050u09bgafaq
+MCCOY Auto Brokers|4460 Redwood Hwy|053v09ek1baq
+The Helix School|161 Mitchell Blvd|055109dsjbaq
+Flyte Racquet Club|440 Smith Ranch Rd|058g09eb9taq
+Santa Margarita Island|Meadow Dr|057o09bzegaq
+El Prado Market|100 El Prado Ave|054b098gjaaq
+IJ Lobby Lounge|4000 Civic Center Dr|053x09alecaq
+The Magic Flute|182 Northgate One|051j09biedaq
+TRI Studios|Hwy 101|054g09e0ecaq
+Deer Valley Apartments|2500 Deer Valley Rd|056509f8i8aq
+Skate Escape|5800 Northgate Dr|051z09aghcaq
+Marin Cheese Co|63 Paul Dr|053w09du8maq
+Flannery Beef|139 Carlos Dr|054m09e53gaq
+Kaiser San Rafael Ambulance Bay|99 Montecillo Rd|04za09apb0aq~
+Guidepost Montessori at San Rafael|11 Professional Center Pkwy|053a09c5ggaq
+Barcelo Hotel|1010 Northgate Dr|052c09brd1aq
+Marin County Probation|3501 Civic Center Dr|055q09939laq
+Mud Shed Studios|316 Corrillo Dr|053i098x0yaq
+Birkenstock|5800 Northgate Dr|052209ahieaq~
+Shiekh Shoes|5800 Northgate Dr|052209aiieaq~
+Sourdough & Co.|496 Las Gallinas Ave|052x09aghtaq~
+Shogun Fresh Japanese Grill|5800 Northgate Dr|052609a6byaq~
+Lids|5800 Northgate Dr|052509ac7vaq~
+Fuel 24:7|930 Del Presidio Blvd|052709b58zaq~
+76|Las gallinas|054p09fn8zaq~
+Sabor a Rancho Food Truck #2|440 Smith Ranch Rd|058h09eadoaq~
+Golf Driving Range|350 Smith Ranch Rd|058i09ez9iaq~
+Solstice Bike Works|600 Manuel T Freitas Pkwy|04y109d12haq
+Montessori In Motion|3 Wellbrock Heights|04z009a8ggaq
+StoneRoot Field & Sea|Peter Behr Drive|055g098g8caq
+Marin Diving Center|3765 Redwood Hwy|054o098mhzaq
+Herb’s Pool Service|3769 Redwood Hwy|054k098ojhaq

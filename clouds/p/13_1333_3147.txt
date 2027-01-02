@@ -1,0 +1,260 @@
+Kaiser Permanente|9201 Big Horn Blvd|0du00cj9b03n
+Burlington|9175 E Stockton Blvd Elk Grove|0dyi0cjs623n
+Walmart|8465 Elk Grove Blvd Elk Grove|0dye0cfo623n
+Target|7505 Laguna Blvd Elk Grove|0drs0cjr623n
+Elk Grove Creek Trail|Elk Grove Creek Trail|0dvh0cilfa3n
+Stein Mart|7707 Laguna Blvd|0ds80cjh623n
+TJ Maxx|9154 W. Stockton Blvd|0dxc0chu623n
+Miwok Park|9344 Village Tree Dr|0duw0cgtfa3n
+Macy's|7621 Laguna Blvd|0ds30cj2623n
+ARCO|8361 Sheldon Rd|0dwy0cn4943n
+Bank of Stockton|8150 Laguna Blvd|0du00cie1q3n
+Five Guys|9257 Laguna Springs Drive|0dwe0cii3c3n
+Chevron|8296 Laguna Blvd|0dvy0cio943n
+Applebee's|9105 E Stockton Blvd|0dx30cjv0e3n
+Burger King|9181 E Stockton Blvd|0dyn0cje3c3n
+In-N-Out Burger|9188 E Stockton Blvd|0dyd0cj63c3n
+IHOP|9170 E Stockton Blvd|0dyd0cjd313n
+Raising Cane's|9164 East Stockton Boulevard|0dy60cj97y3n
+Banner Bank|9340 E Stockton Blvd|0dy50chl1p3n
+Panera Bread|8519 Bond Rd|0dzf0cj91l3n
+McDonald's|8361 Sheldon Road|0dww0cn77y3n
+Starbucks|8848 E Stockton Blvd|0dwl0cmp4r3n
+Carl's Jr.|8140 Sheldon Rd|0du70cmw7y3n
+Panda Express|8180 Sheldon Rd|0due0cmx7y3n
+Cold Stone Creamery|9170 W Stockton Blvd|0dvf0cixba3n
+Peet's Coffee|8234 Laguna Blvd|0dvh0cim4r3n
+McDonald's|8282 Laguna Blvd|0dvs0cin7y3n
+McDonald's|7527 Laguna Blvd|0drx0cj47y3n
+Chase Bank|7427 Laguna Blvd|0dru0cj91q3n
+Chevys Fresh Mex|7401 Laguna Blvd|0drh0cj4do3n
+Chipotle Mexican Grill|7440 Laguna Blvd|0drn0civdo3n
+Wingstop|7440 Laguna Blvd|0drn0ciu473n
+The Habit Burger Grill|7400 Laguna Blvd|0dr60cio3c3n
+Crazy Sushi|7419 Laguna Blvd|0dr80cj9k13n
+L&L Hawaiian Barbecue|7419 Laguna Blvd|0dr80cj8a23n
+Fire Wings|8785 Center Pkwy|0dqm0cnd479r
+Shell|7401 Sheldon Rd|0dr70cn5943n
+Mimi's Cafe|9195 W Stockton Blvd|0dw20cj13i3n
+Taco Bell|8170 Sheldon Rd|0duc0cmw7y3n
+The Home Depot|9150 W Stockton Blvd|0dvc0cjea03n
+Mountain Mike's Pizza|7440 Laguna Blvd|0dro0cisfy3n
+Smashburger|7701 Laguna Blvd|0ds70cj43c3n
+Jimboy's Tacos|7300 Laguna Blvd|0dqs0ciu7y3n
+Wetzel's Pretzels|8830 E Stockton Blvd|0dwn0cmv7y3n
+WinCo Foods|8142 Sheldon Rd|0du50cmj9o3n
+Hilton Garden Inn|9241 Laguna Springs Dr|0dwm0citb43n
+Bed Bath & Beyond|9145 W Stockton Blvd|0dwc0cje623n
+Bonchon|8246 Laguna Blvd|0dvp0ciice3n
+Sprouts Farmers Market|8211 Laguna Blvd Elk Grove|0dub0ciy9o3n
+Pizza Hut Express|7505 Laguna Blvd|0drl0cjsfy3n
+Krispy Krunchy Chicken|7401 Sheldon Rd|0drb0cn57y3n
+Paesanos|8519 Bond Rd|0dze0cjdbu3n
+Chick-fil-A|8430 Bond Rd|0dxx0ciz7y3n
+Cinemark Century Laguna|9349 Big Horn Blvd|0dus0chi6n3n
+Shell|9190 E Stockton Blvd|0dyk0cj5943n
+Propel Fuels|9190 E Stockton Blvd|0dyk0cj5943n
+Tequileros Taqueria|9190 E Stockton Blvd|0dyk0cj4do3n
+Psychiatry At Kaiser Elk Grove|9201 Big Horn Blvd|0du60cjjb03n
+Starbucks Coffee Company|7505 Laguna Blvd|0drm0cjw4r3n
+Mikuni|8525 Bond Rd|0dz50cj4by3n
+Rain Garden Plaza|9385 Laguna Lake Way|0dx80cgzfa3n
+Underwood Park|8545 Bond Rd|0e1y0cj0fa3n
+BJ's Restaurant & Brewhouse|9237 Laguna Springs Drive|0dw60cis1t3n
+Dos Coyotes Border Cafe|8519 Bond Rd|0dze0cjdkj3n
+The Old Spaghetti Factory|7727 Laguna Blvd|0dsg0cj1bu3n
+Elk Grove Creek Trail|Elk Grove Creek Trail|0e0e0cfhfa3n
+MacDonald Park|8601 Spring Azure Way|0e020clxfa3n
+Taqueria Los Compadres|9117 E Stockton Blvd|0dxe0cjtdo3n
+Red Robin Gourmet Burgers|8245 Laguna Blvd|0duu0cim3c3n
+Leatherby's Family Creamery|8238 Laguna Blvd|0dvm0cihba3n
+Pinkerton Park|8916 W Stockton Blvd|0dts0clrfa3n
+Karamanos Park|8671 Magnolia Hill Way|0dyy0co8fa3n
+Logan's Roadhouse|9105 W Stockton Blvd|0dwl0cjy1t3n
+Handel's Homemade Ice Cream|7701 Laguna Blvd|0dsa0cj5ba3n
+Sprouts|8211 Laguna Blvd|0dub0ciy7t3n
+India Oven|7423 Laguna Blvd|0dr90cjcbg3n
+Green Acres Nursery & Supply|9220 E Stockton Blvd|0dya0cireo3n
+Bamboo Inn|7300 Laguna Blvd|0dqw0ciu4d3n
+Elk Grove Shopping Center|9341 Big Horn Blvd|0du80chmih3n
+Balance Me Out|8401 Laguna Palms Way|0dxe0chh4r3n
+Tasty Pot|8461 Elk Grove Blvd|0dyb0cfe4d3n
+Shell|8830 E. STOCKTON BLVD|0dwk0cmv943n
+Cvs Pharmacy|7505 Laguna Blvd|0drs0cjtfq3n
+Regal Ua Laguna Village|8755 Center Pkwy|0dqg0cnae79r
+Fish & Things Poke Bar|7423 Laguna Blvd|0dr90cjdg33n
+Panda Express|9154 East Stockton 140|0dxy0cje7y3n
+Happy Lemon|8106 Sheldon Rd|0dto0cmr373n
+Wells Fargo Bank|9170 W Stockton Blvd|0dvg0ciu1p3n
+Pizza Hut Express|9349 Big Horn Blvd|0dup0chhfy3n
+Del Taco|7519 Laguna Blvd|0dru0cj47y3n
+Chili's Grill & Bar|7410 Laguna Blvd|0drd0civh63n
+Walgreens Pharmacy|7299 Laguna Blvd|0dqu0cj6fq3n
+Starbucks|7701 Laguna Blvd|0ds60cj34r3n
+Pizza Guys|9105 Bruceville Rd|0dr90cjvfy3n
+New York Pizza|9059 Bruceville Road|0dr20ckdfy3n
+Alan Rowe College Prep|9424 Big Horn Blvd|0dtw0cgraa3n
+Sutter Medical Plaza Elk Grove|8170 Laguna Blvd|0dui0ciab03n
+Noodles and Company|7405 Laguna Blvd|0drb0cj5103n
+SNOWFOX Sushi|8142 Sheldon Road|0du90cmgk13n
+Spine & Nerve Diagnostic Center|9245 Laguna Springs Dr|0dwz0ciqb03n
+Krispy Krunchy Chicken|8830 E Stockton Blvd|0dwq0cmu473n
+I Love Teriyaki|8234 Laguna Blvd|0dvi0cilby3n
+ampm|8361 Sheldon Rd|0dwy0cn7553n
+PetSmart|8215 Laguna Blvd|0dug0cizfn3n
+Club Pilates|9160 W Stockton Blvd|0dvg0cj1fx3n
+Sleep Number|9158 W Stockton Blvd|0dvs0cj5de3n
+Mattress Firm|7440 Laguna Blvd|0drc0cipde3n
+GameStop|7717 LAGUNA BLVD|0dsh0cj9lj3n
+My Gym|8765 Center Pkwy|0dqn0cn59u9r
+Sit Lo Saigon|7405 Laguna Blvd|0drb0cj6lk3n
+Glen E. Underwood Park|8699 Bond Rd|0e1y0cj3fa3n~
+Kung Fu Tea|9135 W Stockton Blvd|0dw80cjk373n
+Steve's Pizza|9135 W Stockton Blvd|0dwh0cjjfy3n
+Firehouse Crawfish|8148 Delta Shores Cir S|0dts0ch2i29r
+Old Navy|9155 W Stockton Blvd|0dwf0cjc4m3n
+Best Buy|9131 W Stockton Blvd|0dwk0cjn763n
+Ross Dress for Less|9135 E Stockton Blvd|0dxh0cjt6b3n
+Chuck E. Cheese|9161 E Stockton Blvd Pad B|0dy60cjk0n3n
+Subway|8465 Elk Grove Blvd|0dyd0cfnht3n
+Subway|8361 Sheldon Road|0dx10cn6ht3n
+The Vitamin Shoppe|8255 Laguna Blvd|0dv10ciplm3n
+T-Mobile|8259 Laguna Blvd|0duz0citkh3n
+Carter's|7617 Laguna Blvd|0ds20cjm4a3n
+Michaels|7611 Laguna Blvd Laguna Crossing|0ds20cjo0y3n
+Men's Wearhouse|7427 Laguna Blvd|0dru0cjadk3n
+Dollar Tree|7440 Laguna Blvd|0drg0cip6b3n
+See's Candies|7440 Laguna Blvd|0drn0civ3q3n
+Jack's Urban Eats|7701 Laguna Blvd|0dsa0cj3ht3n
+Total Wine & More|7707 Laguna Blvd|0dsc0cjgcx3n
+Eyeglass World|7721 Laguna Blvd|0dsm0cj67o3n
+Five Below|7431 Laguna Blvd|0dr80cji6b3n
+Ross Dress for Less|7431 Laguna Blvd|0dra0cjj6b3n
+Hobby Lobby|9149 E Stockton Blvd|0dxu0cjr0y3n
+Black Bear Diner|8531 Bond Rd|0dzi0cj3683n
+Jamba|9160 W Stockton Blvd|0dvi0cj2iw3n
+Pinkberry|7405 Laguna Blvd|0drb0cj68y3n
+Petco|7715 Laguna Blvd|0dsh0cjbfn3n
+Sizzler|8531 Bond Rd|0dzi0cizi23n
+Leonardi's Pizza|8142 Sheldon Rd|0du40cmmfy3n
+Delish Pizza|8180 Sheldon Rd|0dug0cmxfy3n
+Chando's Tacos|8235 Laguna Blvd|0duk0cinka3n
+Arnie & Iris Zimbelman Park|9191 Big Horn Blvd|0dtl0cjrfa3n
+Sourdough & Co.|7440 Laguna Blvd|0dro0ciqh63n
+The Alley|7440 Laguna Blvd|0dro0ciq373n
+It's Just Wings|7410 Laguna Blvd|0drd0civ483n
+Marble Slab Creamery|7419 Laguna Blvd|0dr70cj9ba3n
+Shabu Shack|7419 Laguna Blvd|0dr80cja4d3n
+HomeTown Buffet|9089 Bruceville Rd|0dr60ck1393n
+Grocery Outlet|8517 Bond Rd|0dze0cji6b3n
+Jersey Mike's|7701 Laguna Blvd|0ds60cj4ht3n
+Subway|8775 Center Pkwy|0dqw0cn5ht9r
+TJ Maxx|9154 W. Stockton Blvd|0dvi0cj56b3n
+Victoria's Secret|7707 Laguna Blvd Space 120|0ds90cjh4m3n
+Teriyaki Time|9141 E Stockton Blvd|0dxo0cjrby3n
+Rose Tea Lounge|9160 E Stockton Blvd|0dy30cjd373n
+Romano's Macaroni Grill|8295 Laguna Blvd|0dvr0cixbu3n
+DQ Hawaiian BBQ|9160 E Stockton Blvd|0dy40cjd1u3n
+Nation's|8848 E Stockton Blvd|0dwl0cmp3c3n
+Obee's Soup-Salad-Subs|8234 Laguna Blvd|0dvh0cikj23n
+Chicago Fire|7101 Laguna Blvd|0dqc0cj5fy3n
+Camden Park Small Island|9133 Camden Lake Way|0e240cjifa3n
+West Coast Sourdough|9257 Laguna Springs Dr|0dwk0cight3n
+Famous Footwear|MARKETPLACE 99|0dyc0cjtie3n
+EXTRAMILE|8501 Bond Rd|0dyv0cj3553n
+Dollar Tree|8126 Sheldon Road|0dty0cmk6b3n
+Sportsman's Warehouse|8217 Laguna Blvd|0duk0cj3jh3n
+Batteries Plus Bulbs|8239 Laguna Blvd|0duk0cis763n
+BevMo|9160 W Stockton Blvd|0dvd0cj1cx3n
+Red Wing|8246 Laguna Blvd|0dvo0cikie3n
+La-Z-Boy Furniture Galleries|8265 Laguna Blvd|0dut0ciz923n
+Simply Asian|8246 Laguna Blvd|0dvp0cik9o3n
+Music Go Round|9163 E Stockton Blvd|0dy10cjsed3n
+United States Postal Service|9105 Bruceville Rd|0drb0cjuge3n
+DSW Designer Shoe Warehouse|7415 Laguna Blvd|0dr80cj6ie3n
+Laguna Pointe|Laguna Springs Dr|0dwm0cipih3n~
+Bruceville Plaza|9015 Bruceville Rd|0dra0cksih3n~
+Onit Coffee|9250 Big Horn Blvd|0du30ci64r3n
+Heavenly Dog|9160 E Stockton Blvd|0dy30cjdb23n
+Simply Thai Restaurant|8465 Elk Grove Blvd|0dye0cfmh63n
+Blast 825 Pizza|7701 Laguna Blvd|0ds90cj3fy3n
+Laguna Pizza|7701 Laguna Blvd|0ds90cj3fy3n
+Laguna Pizza|8785 Center Pkwy|0dqw0cndfy9r
+Rafa's Mexican Food|7401 Sheldon Rd|0dr70cn5do3n
+Wells Fargo Home Mortgage|9401 E Stockton Blvd|0dym0cgu1q3n
+United States Postal Service|8215 Longleaf Dr|0duz0ch9ge3n
+Pho Ivy|9261 Laguna Springs Dr|0dwn0ciilk3n
+Kobe Steak & Sushi|9134 E Stockton Blvd|0dxf0cjfby3n
+Harriet G. Eddy|9329 Soaring Oaks Dr|0drk0chqdq3n
+Toledo's Mexican Market|9059 Bruceville Rd|0dr60ckado3n
+T & 5 Bakery Cafe|8765 Center Pkwy|0dqo0cn41l9r
+Baja Fresh|7419 Laguna Blvd|0dr70cj9kj3n
+Creasian Fusion|9163 E Stockton Blvd|0dxz0cjtlk3n
+Ember Korean BBQ|9163 E Stockton Blvd|0dy70cjuce3n
+Laguna Pharmacy Inc|8112 Sheldon Rd|0dtq0cmifq3n
+Madina Market|8106 Sheldon Rd|0dtq0cmr9o3n
+Hà Nôi Phở|9341 Big Horn Blvd|0dud0chllk3n
+Journey To The Dumpling|7419 Laguna Blvd|0dr70cj94d3n
+Well Season|9089 Bruceville Rd|0dr70ck3i23n
+Ginelle's Bakery|9015 Bruceville Rd|0dr90ckp1l3n
+Kotteri Ramen Bar|9015 Bruceville Rd|0dr80ckpby3n
+Cafe La Vies|8775 Center Pkwy|0dqx0cn54r9r
+Chopan Kabob House|9105 Bruceville Rd|0dra0cjx033n
+Mel & Lena Oneta Park|9477 Hidden Hollow Ct|0dw10cg4fa3n~
+Little Flowers Montessori|7218 Laguna Blvd|0dqq0cipgg3n
+Healthy Blendz Cafe|8569 Bond Rd|0dzx0cjah63n
+Sizzling Fresh Mongolian BBQ|8259 Laguna Blvd|0duw0ciw1u3n
+Chicken N Waffles|8235 Laguna Blvd|0duk0cinlq3n
+New Osaka Sushi|8785 Center Pkwy B140|0dql0cnck19r
+Pet Club Elk Grove|8515 Bond Rd|0dzd0cjnfn3n
+The Sheldon Centre|8361 Sheldon Rd|0dwy0cn5553n
+Mr. Greek Donair & Kebab|8128 Delta Shores Cir S|0dts0ch29x9r
+Shrine Properties Inc|7419 Laguna Blvd|0dr70cj9h63n
+Bob's Discount Furniture|7707 Laguna Blvd|0ds90cji923n
+Royal Kabob & Gyro|9160 E Stockton Blvd|0dy40cjeh63n
+Uga Jungle Beach|9015 Bruceville Rd|0dr90ckrb43n
+California Express Pizza|8785 Center Pkwy B320|0dqp0cngfy9r
+Sanaa Cafe|9135 W Stockton Blvd|0dwk0cjg3i3n~
+Bank of America|9280 W Stockton Blvd|0dxf0chz1p3n~
+Round Table Pizza|9117 E Stockton Blvd|0dxe0cjufy3n~
+McDonald's|8465 Elk Grove Blvd|0dyh0cfn7y3n~
+Juice It Up|8519 Bond Rd|0dzg0cjch63n~
+Blaze Pizza|8235 Laguna Blvd|0duk0cinfy3n~
+Laguna Gateway Shopping Center|Laguna Blvd|0dvl0cihih3n~
+Papa Johns Pizza|7216 Laguna Blvd|0dqs0ciwfy3n~
+Blimpie|9105 Bruceville Rd|0dr10cjv7y3n~
+Laguna Village Shopping Center|8755-8785 Bruceville Rd|0dqg0cn5ih9r~
+Tapioca and Tea|9105 Bruceville Rd|0drb0cjw373n
+Party City|9146 East Stockton Blvd|0dxo0cjafd3n
+Goodwill|9699 E Stockton Blvd|0dyj0cggi53n
+Spirit Halloween|7440 Laguna Blvd|0drg0ci1fd3n
+Chef Bo Elk Grove|9135 W Stockton Blvd|0dwf0cjk4d3n
+Rita's of Elk Grove|8519 Bond Rd|0dzg0cjcba3n
+Chevron Station Elk Grove|8100 Sheldon Rd|0dtr0cmw943n
+Huadu Kitchen|8112 Sheldon Rd|0dtq0cmm4d3n
+Corner Bakery Cafe EG|8235 Laguna Blvd|0duk0cin3i3n
+It's A Grind|9201 Big Horn Blvd|0du60cjg4r3n
+Seasons Asian Market|7440 Laguna Blvd|0dre0cir113n
+JinYang Market|8765 Center Pkwy D100|0dqn0cn59o9r
+Superb Pizza & Pasta|8785 Center Pkwy|0dqu0cnefy9r
+Circle K|8830 E Stockton Blvd|0dwn0cmv553n
+7-Eleven|8100 Sheldon Rd|0dtp0cmw553n
+Steve's Hallmark Shop|Laguna Crossroads Center|0drw0cjq8j3n
+A Seat at the Table Books|9257 Laguna Springs Dr|0dwh0cii2r3n
+REI|9145 W Stockton Blvd|0dwc0cjfey3n
+Circle K|9190 E Stockton Blvd|0dyk0cj5553n
+In-Shape Fitness|8569 Bond Rd|0dzv0cjb9t3n
+Raymond Case Elementary School|8565 Shasta Lily Dr|0e010cok773n
+Icandi Coffee Boba Bar & Eats|8259 Laguna Blvd|0duw0ciu4r3n
+Nathan's Chinese Cuisine|9105 Bruceville Rd|0drb0cjv4d3n
+Spencer's|7601 Laguna Blvd|0drx0cjrk73n
+Leslie's Pool Supplies|7717 Laguna Blvd|0dsk0cjbb33n
+Blue Agave Taqueria & Bar|8785 Center Pkwy|0dqj0cnddo9r
+24 Hour Fitness|8785 Center Parkway|0dqp0cng9t9r
+James Mc Kee Elementary School|8701 Halverson Dr|0e290ci0773n
+Interlude Kitchen & Bar|8295 Laguna Blvd|0dvu0ciw0e3n
+Hidden Sichuan Restaurant|9160 E Stockton Blvd|0dy50cjff73n
+Famous Footwear|9163 E Stockton Blvd|0dz40chs7v3n
+Toys"R"Us|8507 Bond Rd|0dyy0cjskt3n
+King's Chinese Restaurant|8112 Sheldon Rd|0dtq0cml4d3n
+DICK'S Sporting Goods|8217 Laguna Blvd|0dum0cj4ey3n

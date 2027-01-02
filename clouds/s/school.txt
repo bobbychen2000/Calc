@@ -1,0 +1,900 @@
+Aptos High School|100 Mariner Way|0abo01d9aa0l
+Foothill High School|4375 Foothill Rd|09vk06qcaa8i
+John F. Kennedy High School|39999 Blacow Rd|09d205mfaa4g
+Jefferson High School|6996 Mission St|05ni06wvaa2t
+St. Francis High School|2400 E Lake Ave|0b9h012xaada
+Tamalpais High School|700 Miller Ave|056808f8aa6m
+Vista High School|2625 Barnard St|06r4090laa96
+Vallejo High School|840 Nebraska St|07d50a5eaacy
+Alameda High School|2200 Central Ave|07cn07ftaa07
+Santa Rosa High School|1235 Mendocino Ave|03pt0cqxaabb
+Jefferson School Park|1990 Roma Ct|0d2e0e2dfa9r
+Pittsburg High School|1750 Harbor St|0a6409eoaa8g
+Woodside High School|199 Churchill Ave|07h204z1aa90
+Mt Eden High School|2300 Panama St|08kf06d7aa4w
+Tennyson High School|27035 Whitman St|08qq06hnaa4w
+Newark Memorial High School|39375 Cedar Blvd|098t05k9aa7i
+Albany High School|603 Key Route Blvd|070508geaa0a
+Benicia High School|1101 Military W|07wk09rcaa12
+Piner High School|1700 Fulton Rd|03bm0ctfaabb
+Antioch High School|700 W 18th St|0aod09b6aa0j
+Natomas High School|3301 Fong Ranch Rd|0d5d0e49aa9r
+Manteca High School|450 E Yosemite Ave|0fcg07o9aa6a
+West Campus High School|123 Qwerty St|0dil0debaa9r
+Liberty High School|660 W Walnut St|0esz0a9saa63
+Liberty High School|850 2nd St|0bly08rfaa1c
+Redwood High School|1968 Old County Rd|07dg05d3aa90
+North Campus School|2465 Dolan Way|06s8097naaao
+Del Amigo School|189 Del Amigo Rd|096l07xeaa2v
+Stratford School|820 W McKinley Ave|08y804fy77c9
+Stratford School|890 Pomeroy Ave|09ch046977b3
+Oakland Technical High School|4351 Broadway|07am07ysaa7r
+Redwood High School|18400 Clifton Way|08jn071paa22
+Credo High School|1300 Valley House Dr|04090brdaa9g
+School of Nursing Cowell Hall|University Center|05s207j44sa5
+Delta Alternative High School|6500 Soquel Dr|09tz01feaa0l
+Stratford School|220 Kensington Way|09tl03ea7768
+Stratford School|1718 Andover Ln|09y603ihdqaf
+DCP El Primero High School|1402 Monterey Hwy|0a8n03ziaaaf
+Stratford School|6670 San Anselmo Way|0avv03bh77af
+Apostles Lutheran High School|479 Blossom Hill Rd|0ajc03hqaaaf
+ACE Charter High School|1776 Educational Park Dr|0acz04d9aaaf
+Stratford School|341 Great Mall Pkwy|0a2s04pr776o
+Terra Linda High School|320 Nova Albion Way|04zi0994aaaq
+Berean Christian High School|245 El Divisadero Ave|090808lfaad7
+Health Professions High School|451 McClatchy Way|0d140dliaa9r
+The Harker School|500 Saratoga Ave|09h303ztaaaf
+Redwood High School|395 Doherty Dr|057o08s7aa5s
+Analy High School|6950 Analy Ave|02vu0cegaabj
+Summit Public School Tahoma|5520 Eagles Ln|0an003hvaaaf
+College Park High School|201 Viking Dr|08pu08zmaa8h
+Will C Wood High School|998 Marshall Rd|09fh0bxjaacx
+Liberty High School|351 E J St|083709ndaa12
+Independence High School|1350 7th Ave|05oh07flaaa5
+Gateway High School|1430 Scott St|05vu07l4aaa5
+Del Mar High School|1224 Del Mar Ave|09su03w0aaaf
+Live Oak High School|1505 E Main Ave|0c2w02ocaa71
+Central High School|85 Tilton Ave|0bqh02qaaa71
+Independence High School|617 N Jackson Ave|0ad504dxaaaf
+Foothill High School|230 Pala Ave|0ai104dzaaaf
+La Paloma High School|400 Ghiggeri Dr|0bq208n9aa1c
+Mercy High School|2750 Adeline Dr|06az061daa1l
+Notre Dame High School|1540 Ralston Ave|071p05iqaa0x
+Pegasus High School|1776 Educational Park Dr|0acr04d9aaaf
+San Domenico School|1500 Butterfield Rd|04qu09duaaa0
+Technology High School|1801 E Cotati Ave|04280bvpaa9g
+Technology High School|550 Bonnie Ave|03ux0bu2aa9g
+Live Oak High School|1708 F St|0ap909awaa0j
+Independence High School|929 2nd St|0blg08riaa1c
+Edison High School|100 W Dr Martin Luther King Jr Blv|0equ08s2aac4
+Franklin High School|4600 E Fremont St|0f56090jaac4
+Analy High School||02re0cceaabj
+El Camino High School|1320 Mission Rd|05ui06okaabw
+Notre Dame High School|596 S Second St|0a5y042qaaaf
+Vintage High School|1375 Trower Ave|06wq0btwaa7f
+Lathrop High School|647 Spartan Way|0emj07wzaa5t
+Valley High School|6300 Ehrhardt Ave|0dnw0crgaa9r
+Franklin High School|6400 Whitelock Pkwy|0dnn0cagaa3n
+Credo High School|1290 Southwest Blvd|03xi0bvwaa9g
+John F. Kennedy High School|6715 Gloria Dr|0cum0d53aa9r
+King School Park|1700 Hopkins St|074008csfa13
+Serendipity School|2820 Ponce Avenue|06wg05ik770x
+St. Anne School|1320 14th Ave|05md07fl77a5
+West Campus High School|5022 58th St|0dku0dc8aa9r
+Pegasus High School|617 N Jackson Ave|0adx04dnaaaf
+Valley High School|6901 York Dr|09va070paa37
+Serendipity School|3172 Clearview Way|06op05ne77al
+Garfield Elementary School|420 Filbert St|064d07qb77a5
+John F. Kennedy High School|4300 Cutting Blvd|06q208ohaa96
+Summit Shasta High School||05nh06wraa2t
+Delight Montessori School|6191 Bollinger Rd|095u03xx772s
+The Nueva School|131 E 28th Ave|06y105qqaaal
+Mercy High School|3250 19th Ave|05lq0767aaa5
+Make School|555 Post St|063607md4sa5
+Gateway High School|235 Pacifica Ave|09ih09ipaa8g
+Discovery High School|3401 Fong Ranch Rd|0d5x0e57aa9r
+Hillsdale High School|3115 Del Monte St|06u105n8aaal
+Oceana High School|401 Paloma Ave|05i006gzaa81
+Los Altos High School|201 Almond Ave|08f004j1aa66
+Open Mind School|1215 O'Brien Dr|084f057qaa6j
+Hayward High School|1633 East Ave|08q406pyaa4w
+Harbor High School|300 La Fonda Ave|09bd01fpaab5
+Broadway High School|4825 Speak Ln|0a6703jxaaaf
+Sobrato High School|401 Burnett Ave|0bt902rqaa71
+San Jose High School|275 N 24th St|0a8w048saaaf
+Maybeck High School|2727 College Ave|07b7086oaa13
+Holden High School|10 Irwin Way|07sl08deaa7z
+Creekside High School|950 Brd.way|05pr0bfjaabs
+Las Lomas High School|1460 S Main St|08tn08ezaad7
+Olympic High School|2730 Salvio St|091k093yaa2i
+Armijo High School|824 Washington St|08yw0b72aa3y
+McGeorge School of Law|3200 5th Ave|0dc20dhv4s9r
+Elk Grove High School|9800 Elk Grove Florin Rd|0e390ccqaa3n
+Encina High School|1400 Bell St|0dt40du1aa9r
+Jesuit High School|1200 Jacob Ln|0e9b0ds2aa1z
+Summit Public School: Rainier|1750 S White Rd|0ar6047oaaaf
+Pilarcitos High School|498 Kelly Ave|05w7054faa4v
+Peninsula High School|860 Hinckley Rd|06eq065oaa1l
+Aragon High School|900 Alameda de las Pulgas|06pv05sfaaal
+Pescadero High School|360 Butano Cutoff|06g503gbaa8c
+Hoover School|749 Charter St|07m1059rfa90
+Thornton High School|115 1st Ave|05oe06vlaa2t
+Palo Alto High School|50 Embarcadero Rd|081p04wyaa84
+Abraham Lincoln High School|2162 24th Ave|05jq07b5aaa5
+Drew School|2901 California St|05ug07mdaaa5
+USF School of Law|2130 Fulton St|05rn07is4sa5
+Downtown High School|693 Vermont St|065407f3aaa5
+Proof School|973 Mission St|064107kjaaa5
+Castlemont High School|8601 MacArthur Blvd|080207ehaa7r
+MetWest High School|314 E 10th St|079o07ogaa7r
+Costanoa High School|840 N Branciforte Ave|095i01e8aab5
+Cypress High School|2039 Merrill St|09e0019taab5
+Abraham Lincoln High School|555 Dana Ave|09u7042naaaf
+Anzar High School|2000 San Juan Hwy|0col00myaaah
+Lincoln Law School of San Jose|384 S Second St|0a59043h4saf
+Phoenix High School|6150 Snell Ave|0akx03ckaaaf
+Calero High School|420 Calero Ave|0ale03epaaaf
+Daniel Lairon School|3975 Mira Loma Way|0akp03pvaaaf
+Robertson High School|4455 Seneca Park Ave|09j405jyaa4g
+Wilson High School|1840 Benton St|09ly047kaab3
+Averroes High School|43433 Mission Blvd|09vj05n5aa4g
+Emerald High School|3600 Central Pkwy|0ab7070faa37
+Granada High School|400 Wall St|0avs06r0aa60
+Mountain House High School|1090 S Central Pkwy|0crb07g0aacm
+Tracy High School|315 E 11th St|0dqd0799aacm
+Tamiscal High School|305 Doherty Dr|056508s2aa5s
+Petaluma High School|201 Fair St|049u0b0laa8d
+Middle College High School|2600 Mission Bell Dr|06mi090jaaao
+McClymonds High School|2607 Myrtle St|074007v3aa7r
+Oakland High School|1023 MacArthur Blvd|07fr07qyaa7r
+Millennium High School|760 Magnolia Ave|07ge07w4aa8e
+Holy Names High School|4660 Harbord Dr|07h5080raa7r
+John Swett High School|1098 Pomona St|07js09nzaa2r
+Vicente Martinez High School|614 F St|0891099jaa6d
+Vicente Martinez High School|925 Susana St|088s09djaa6d
+El Molino High School|7050 Covey Rd|02e80cz5aa47
+Valley Oak High School|1600 Myrtle Ave|06xe0bosaa7f
+Crossroads High School|2701 Willow Pass Rd|091l093naa2i
+Monte Vista High School|3131 Stone Valley Rd|09ee081yaa2v
+Dixon High School|555 College Way|0anv0cmiaa35
+Prospects High School|820 W 2nd St|0ao609e3aa0j
+Freedom High School|1050 Neroly Rd|0bf4090uaa7t
+Village Oaks School|1900 W Swain Rd|0eeo099jaac4
+Middle College High School|5151 Pacific Ave|0eiy097xaac4
+Stagg High School|1621 Brookside Rd|0egq094raac4
+New Vision High School|4726 McCuen Ave|0els08gxaac4
+River City High School|2801 Jefferson Blvd|0ct00dgzaadf
+Las Flores High School|5900 Bamford Dr|0dn00cw6aa9r
+Calvine High School|8333 Vintage Park Dr|0e1w0craaa9r
+Estrellita High School|12945 Marengo Rd|0eum0bh3aa4l
+Yolo High School|919 Westacre Rd|0cw10dpvaadf
+St. Francis High School|5900 Elvas Ave|0dns0dkmaa9r
+El Sereno High School|10700 Fair Oaks Blvd|0ey00e8raa3v
+Walnutwood High School|10850 Gadsten Way|0etg0dxzaa8v
+Sierra High School|1700 Thomas St|0f3e07nraa6a
+California High School|9870 Broadmoor Dr|09og07azaaar
+Design Tech High School|275 Oracle Pkwy|077y05nkaa90
+Sequoia High School|1201 Brewster Ave|07fh05a8aa90
+Bridgemont High School|444 E Market St|05pv06v6aa2t
+Baden High School|825 Southwood Dr|05w706k8aabw
+Alta Vista High School|1325 Bryant Ave|08rm04bmaa77
+Mission High School|3750 18th St|05yo07f3aaa5
+Five Keys Charter School|70 Oak Grove St|065n07jhaaa5
+Island High School|500 Pacific Ave|073507j6aa07
+Saratoga High School|20300 Herriman Ave|091403llaabf
+Boynton High School|901 Boynton Ave|09iq03xvaaaf
+Dublin High School|8151 Village Pkwy|09uf073oaa37
+Presidio Graduate School|1202 Ralston Ave|05lb07pv4sa5
+Richmond High School|1250 23rd St|06kx08w1aa96
+Casa Grande High School|333 Casa Grande Rd|04n80b4paa8d
+San Rafael High School|150 3rd St|05an090zaaaq
+Berkeley High School|2223 Martin Luther King Jr Way|0763088daa13
+Lodi High School|3 S Pacific Ave|0eq70aajaa63
+Burlingame High School|1 Mangini Way|06kt061haa1l
+San Mateo High School|506 N Delaware St|06pu0607aaal
+Carlmont High School|1400 Alameda de las Pulgas|070y05g2aa0x
+Lowell High School|1101 Eucalyptus Dr|05ja076gaaa5
+Westmoor High School|131 Westmoor Ave|05j606tiaa2t
+Balboa High School|1000 Cayuga Ave|05uy073zaaa5
+Gunn High School|Gunn High School Bike Path|088j04niaa84
+The Kehillah School|3900 Fabian Way|08g904tkaa84
+Saint Francis High School|1885 Miramonte Ave|08lc04e8aa77
+Mountain View High School|3535 Truman Ave|08qf04bkaa77
+Arise High School|3301 E 12th St|07j207j4aa7r
+Fremont High School|4610 Foothill Blvd|07n307ioaa7r
+Santa Cruz High School|415 Walnut Ave|090001boaab5
+Westmont High School|4805 Westmont Ave|09dc03mraa1u
+Los Gatos High School|20 High School Ct|09fu039caa68
+Soquel High School|401 Soquel San Jose Rd|09kj01h8aabu
+Leigh High School|5210 Leigh Ave|09v503esaaaf
+Lynbrook High School|1280 Johnson Ave|097x03v2aaaf
+Homestead High School|21370 Homestead Rd|08vz044vaa2s
+Cupertino High School|10100 Finch Ave|096t040aaa2s
+Prospect High School|18900 Prospect Rd|098x03staabf
+Gilroy High School|750 W 10th St|0cj001i6aa4m
+Branham High School|1570 Branham Ln|0a1803i8aaaf
+Pioneer High School|1290 Blossom Hill Rd|0a5v03gaaaaf
+Oak Grove High School|285 Blossom Hill Rd|0and03hnaaaf
+Gunderson High School|622 Gaundabert Ln|0ado03jkaaaf
+Irvington High School|41800 Blacow Rd|09ii05l2aa4g
+American High School|36300 Fremont Blvd|094s05wmaa4g
+Washington High School|38442 Fremont Blvd|09as05t4aa4g
+Milpitas High School|1285 Escuela Pkwy|0a0z050uaa6o
+James Lick High School|57 N White Rd|0aki04dnaaaf
+Mt. Pleasant High School|1750 S White Rd|0aqn047taaaf
+Village High School|4645 Bernal Ave|0a8206lqaa8i
+Livermore High School|600 Maple St|0b3k06snaa60
+John Henry High School|1402 Marina Way S|06ip08l8aa96
+El Cerrito High School|540 Ashbury Ave|06zc08jtaa3h
+San Marin High School|15 San Marin Dr|04jq0a6saa7p
+Novato High School|625 Arthur St|04u409y4aa7p
+Marin Oaks High School|720 Diablo Ave|04tc0a0jaa7p
+De Anza High School|5000 Valley View Rd|071b0911aa96
+Emery High School|1100 47th St|072t07zqaa3t
+Piedmont High School|800 Magnolia Ave|07gn07wbaa8e
+Miramonte High School|750 Moraga Way|08510812aa7z
+Campolindo High School|300 Moraga Rd|08aa088jaa70
+Skyline High School|12250 Skyline Blvd|080c07p8aa7r
+Alhambra High School|150 E St|088f09a5aa6d
+Rodriguez High School|5000 Red Top Rd|084o0asraa3y
+Acalanes High School|1200 Pleasant Hill Rd|08i308ilaa5m
+Healdsburg High School|1024 Prince Ave|02kc0e29aa4y
+Windsor High School|8695 Windsor Rd|02yc0dg0aadk
+Ridgway High School|325 Ridgway Ave|03oq0cq8aabb
+Napa High School|2475 Jefferson St|06yv0bntaa7f
+Carondelet High School|1133 Winton Dr|090108qtaa2i
+Northgate High School|425 Castle Rock Rd|096o08juaad7
+Concord High School|4200 Concord Blvd|09cp0931aa2i
+Heritage High School|101 American Ave|0b5e08nqaa1c
+Fairfield High School|205 E Atlantic Ave|090s0be0aa3y
+Vacaville High School|100 W Monte Vista Ave|099z0c1faacx
+Vanden High School|2951 Markeley Ln|09jr0bfuaa3y
+Wolfskill High School|200 Baker St|09gp0daeaadl
+Bear Creek High School|10555 Thornton Rd|0e9109ngaac4
+Lincoln High School|6844 Alexandria Pl|0ed809caaac4
+River Islands High School|16601 Riptide Wy|0e9107siaa5t
+Tokay High School|1111 W Century Blvd|0erx0a3waa63
+Sacramento High School|2315 34th St|0ddh0djsaa9r
+Florin High School|7956 Cottonwood Ln|0dyj0cv8aa9r
+Rosemont High School|9594 Kiefer Blvd|0ec60dgpaa9r
+Sheldon High School|8333 Kingsbridge Dr|0eax0cruaa9r
+Galt High School|145 N Lincoln Way|0ens0b8gaa4l
+Mira Loma High School|4000 Edison Ave|0e450e5gaa9r
+Cordova High School|2239 Chase Dr|0eln0dw0aa8v
+East Union High School|1700 N Union Rd|0f6d07vsaa6a
+West Campus High School|123 Qwerty St|0e5x0dudaa9r
+Jefferson School|7500 W Linne Rd|0dwx06wodqcm
+Shalom School|2320 Sierra Blvd|0dtb0dpi779r
+St Helena High School|1401 Grayson Ave|05op0d3faa9x
+Ohara School Park|1100 Ohara Ave|0bgu096lfa7t
+Burbank School Park|7300 Luther Dr|0dde0d26fa9r
+Kinney High School|2710 Kilgore Rd|0eum0dweaa8v
+College Park Elementary School|715 Indian Ave|06qi05zu77al
+Summit Preparatory Charter High School|890 Broadway|07my05aqaa90
+Holy Family School|4850 Pearl Ave|0abj03ke77af
+Winters Joint Union High School|909 Grant Ave|09gx0db8aadl
+Chavez High School|20 E Fulton St|0enu095baac4~
+Del Oro High School|1963 Tice Valley Blvd|08o808b5aad7
+Elk Horn School|10447 Davis Rd|0eee09n94sc4
+St Catherine of Siena School|1300 Bayswater Ave|06lg05zg771l
+Woodside Elementary School|3195 Woodside Rd|079a04ue77dp
+West Portal Lutheran School|200 Sloat Blvd|05lp077qdqa5
+Chabot Elementary School|19104 Lake Chabot Rd|08km06zv7722
+Otis Elementary School|3010 Fillmore St|07f207d17707
+Union Middle School|2130 Los Gatos Almaden Rd|09rk03f077af
+Moreland Middle School|4600 Student Ln|09du03rudqaf
+Starbright School|1806 W Campbell Ave|09ee03qv771u
+Cedar Grove Elementary School|New Building|0auh043x77af
+Crestmont School|6226 Arlington Blvd A|06ti08tv7796
+St Theresa School|4850 Clarewood Dr|07gu0805777r
+Aurora School|40 Dulwich Rd|07h1080w777r
+UC Berkeley School of Information|102 South Hall Rd|079j089l4s13
+Goldman School of Public Policy|2607 Hearst Ave|079o08at4s13
+Benicia Middle School|1100 Southampton Rd|07xc09sidq12
+Cooper Elementary School|750 Christine Dr|09ov0c0d77cx
+Serra Adult School|6028 Ralston Ave|06s308uv4s96
+Guadalupe Elementary School|859 Prague St|05ws070u77a5
+Liberty High School|809 Prarie Rose Way|0bnj08roaa1c~
+Jefferson Union High School District|699 Serramonte Blvd|05kv06p6aa2t
+Cottonwood Creek School|2400 Central Pkwy|0aee070vdq37
+DeJean Middle School|3400 Macdonald Ave|06nq08qsdq96
+Albany Middle School|1259 Brighton Ave|06zf08gzdq0a
+Antioch Middle School|1500 D St|0apz09b2dq0j
+Pathways Charter School|4340 Redwood Hwy e356|053f09dr77aq
+Del Mar High School|5256 Westmont Ave|09bd03mzaaaf
+Compass High School|1500 Ralston Ave|071l05jgaa0x
+Stanford Online High School|415 Broadway Academy Hall|07p805a5aa90
+Stanford Online High School|220 Panama St|07vo04v3aac1
+Beach High School|3635 Sevilla Dr|09m401i3aabu
+Vineyard High School|1401 Almond Ave|0b9b06rnaa60
+Tomales High School|3850 Irvin Rd|02cn0b64aack
+Carpe Diem High School|199 Fair St|049z0b0aaa8d
+Laguna High School|7050 Covey Rd|02eb0cyyaa47
+Riverside High School|1025 Black Diamond St|0a4v09h2aa8g
+Country High School|100 McClellan St|09du0c0taacx
+Rio Vista High School|410 S 4th St|0blk0ag7aa9a
+Delta High School|52810 Netherlands Ave|0cvy0cgvaa2c
+Meraki High School|10700 Fair Oaks Blvd|0exs0e8kaa3v
+June Jordan High School|325 La Grande Ave|05zb073daaa5
+San Leandro High School|2200 Bancroft Ave|08680736aaai
+San Lorenzo High School|50 E Lewelling Blvd|08bh06ueaaaj
+Castro Valley High School|19400 Santa Maria Ave|08nn06z4aa22
+Bishop O'Dowd High School|9500 Stearns Ave|082a07cuaa7r
+Christopher High School|850 Day Rd|0cbz01twaa4m
+Santa Teresa High School|6150 Snell Ave|0al303ctaaaf
+Yerba Buena High School|1855 Lucretia Ave|0af0040raaaf
+Mission San José High School|41717 Palm Ave|09ra05qvaa4g
+Calaveras Hills High School|1331 E Calaveras Blvd|0a5w04wxaa6o
+San Andreas High School|599 William Ave|057608rdaa5s
+Jesse Bethel High School|1800 Ascot Pkwy|07om0a6yaacy
+Kenilworth Junior High School|800 Riesling Rd|04bf0bd8aa8d
+Ygnacio Valley High School|755 Oak Grove Rd|092q08rsaa2i
+De La Salle High School|1130 Winton Dr|090i08r2aa2i
+Black Diamond High School|1131 Stoneman Ave|0a8409apaa8g
+C.K. McClatchy High School|3066 Freeport Blvd|0d6y0dhqaa9r
+William Daylor High School|6131 Orange Ave|0dmp0d16aa9r
+Hilltop High School|1325 Florida St|063j07c0aaa5
+Half Moon Bay High School|1 Lewis Foster Dr|05yc0570aa4v
+KIPP Esperanza High School|1039 Garden St|088o055daa3d
+Royal Sunset High School|20450 Royal Ave|08dj06pkaa4w
+Moreau Catholic High School|27170 Mission Blvd|08sr06ifaa4w
+Ida B Wells High School|1099 Hayes St|05wq07iwaaa5
+Usf School Of Education|2350 Turk Blvd|05sr07jv4sa5
+Stratford School|645 14th Ave|05m307j577a5
+Rudsdale Continuation School|8251 Fontaine St|082r07gbaa7r
+Oakland Unity High School|6038 Brann St|07u007ifaa7r
+Chinese Central High School|829 Stockton St|064007nzaaa5
+San Francisco Film School|155 Sansome St 2nd Floor|065t07nh4sa5
+Natural Bridges High School|313 Swift St|08vu016zaab5
+Scotts Valley High School|555 Glenwood Dr|097n023faabh
+Pajaro Valley High School|500 Harkins Slough Rd|0av400vmaada
+New School Senior High School|165 Harkins Slough Rd|0az500vpaada
+Watsonville High School|250 E Beach St|0b6400viaada
+Conley Caraballo High School|541 Blanche St|091k06abaa4w
+Stratford School|25 Corning Ave|09zc04tm776o
+John C. Kimball High School|3200 Jaguar Run|0db90775aacm
+Stein Continuation High School|650 W 10th St|0dm6078oaacm
+Merrill F. West High School|1775 W Lowell Ave|0dit07bdaacm
+San Antonio High School|500 Vallejo St|04et0b3faa8d
+Marin's Community School|1111 Las Gallinas Ave|050i09d5aaaq
+Richard & Rhoda Goldman School|2607 Hearst Ave|079o08at4s13
+American Canyon High School|3000 Newell Dr|07ez0ajuaa0e
+Northwest Prep Charter School|2590 Piner Rd|03an0cuvaabb
+Elsie Allen High School|599 Bellevue Ave|03l60cdnaabb
+Maria Carrillo High School|6975 Montecito Blvd|04650cyoaabb
+New Technology High School|920 Yount St|07130bm5aa7f
+Martin Luther King High School|635 B St|0b7s0dhuaa2x
+Plaza Robles High School|9434 Thornton Rd|0ecw09jgaac4
+Saint Mary's High School|5648 N El Dorado St|0ely09aeaac4
+Rio Cazadero High School|7825 Grandstaff Dr|0dmp0cvxaa9r
+Bradshaw Christian High School|9555 Calvine Rd|0ec70crbaa9r
+Pleasant Grove High School|9531 Bond Rd|0ecb0cjpaa3n
+Mills High School|400 Murchison Dr|0691064gaa6n
+Willowside School|3535 Guerneville Rd|031q0cr477bb
+SF State School of Music|1600 Holloway Ave|05ka07404sa5
+Stuart Hall High School|1715 Octavia St|05yn07mmaaa5
+Bridgepoint High School|35753 Cedar Blvd|08yz05saaa7i
+Pinole Valley High School|2900 Pinole Valley Rd|071q0970aa8f
+John W. Finney High School|1347 Amador St|07dg0a4raacy
+Centerville Jr. High School||098q05tkaa4g
+Junipero Serra High School|451 W 20th Ave|06t705r9aaal
+Archbishop Riordan High School|175 Frida Kahlo Way|05rh075raaa5
+Lick Wilmerding High School|755 Ocean Ave|05sk074baaa5
+Sunnyvale Middle School Park|1098 Mango Ave|08ub04bgfac9
+Monta Vista High School|21840 McClellan Rd|08tp03z0aa2s
+San Lorenzo Valley High School|7105 Hwy 9|08mn020qaa40
+Menlo-Atherton High School|555 Middlefield Rd|07wp053kaa0r
+George Washington High School|600 32nd Ave|05gy07jnaaa5
+Presentation High School|2281 Plummer Ave|0a0r03q5aaaf
+Willow Glen High School|2001 Cottle Ave|0a2603scaaaf
+Andrew P. Hill High School|3200 Senter Rd|0ak803sqaaaf
+Alpha Cindy Avitia High School|1881 Cunningham Ave|0alc043zaaaf
+Silver Creek High School|3434 Silver Creek Rd|0arh03w1aaaf
+Evergreen Valley High School|3300 Quimby Rd|0ays041naaaf
+Santa Clara High School|3000 Benton St|09em047laab3
+Adrian C. Wilcox High School|3250 Monroe St|09d604ddaab3
+Kathleen MacDonald High School|3588 Zanker Rd|09rk04osaaaf
+School of Arts & Culture|1700 Alum Rock Ave|0adq049je9af
+Piedmont Hills High School|1377 Piedmont Rd|0af004o5aaaf
+Amador Valley High School|1155 Santa Rita Rd|0a8106p3aa8i
+Dougherty Valley High School|10550 Albion Rd|0a0h07h8aaar
+Archie Williams High School|1327 Sir Francis Drake Blvd|04u6094oaaa0
+The College Preparatory School|6100 Broadway|07es0837aa7r
+Alhambra High School Pool|101 F St|087v099uaa6d
+Rancho Cotate High School|5450 Snyder Ln|03zb0bw9aa9g
+Sonoma Valley High School|20000 Broadway|05q40bfvaabs
+Justin-Siena High School|4026 Maher St|06ry0bt8aa7f
+Mount Diablo High School|2450 Grant St|08ys094eaa2i
+San Ramon Valley High School|501 Danville Blvd|097w07wwaa2v
+Deer Valley High School|4700 Lone Tree Wy|0azs08zaaa0j
+Hillview Junior High School|333 Yosemite Dr|0a4309abaa8g
+KIPP Stockton High School|2710 Colorado Ave|0eoh08n8aac4
+Weston Ranch High School|4606 McCuen Ave|0em108hlaac4
+Ronald E. McNair High School|9550 Ronald E. McNair Way|0env09k6aac4
+Cesar Chavez High School|2929 Windflower Ln|0evz09cgaac4
+Luther Burbank High School|3500 Florin Rd|0ddk0d2saa9r
+Christian Brothers High School|4315 Martin Luther King Jr Blvd|0de40de3aa9r
+Hiram W. Johnson High School|6879 14th Ave|0dp20dfaaa9r
+Laguna Creek High School|9050 Vicino Dr|0dod0ckhaa3n
+Cosumnes Oaks High School|8350 Lotz Pkwy|0dwn0cclaa3n
+Monterey Trail High School|8661 Power Inn Rd|0dwh0cq6aa3n
+Liberty Ranch High School|12945 Marengo Rd|0et90bgjaa4l
+Rio Tierra Junior High School|3201 Northstead Dr|0d9j0e33aa9r
+Grant Union High School|1400 Grand Ave|0dmc0e5oaa9r
+Rio Americano High School|4540 American River Dr|0e800dpwaa9r
+The Harker School|4300 Bucknall Rd|09fg03q477af
+St. Patrick School|120 King St|054d08r9h65s
+Emerson Junior High School||0b0v0djcaa2x
+Alporz Flight School|2781 East Ave|08v906pm074w
+Laurelwood Elementary School|4280 Partridge Dr|0ays03vi77af
+Glenwood Elementary School|25 W Castlewood Dr|05kc094s77aq
+Winters Middle School|425 Anderson Ave|09ex0dbxdqdl
+Tyrrell Elementary School|27000 Tyrrell Ave|08oh06gr774w
+SafeSplash Swim School|Inside 24 Hour Fitness|08rg067qk24w
+Fruitvale Elementary School|3200 Boston Ave|07lx07or777r
+Challenger School|4949 Harwood Rd|09x303gfgjaf
+Stratford School|57 Cronin Dr|09d2041mggb3
+Hayes Elementary School|5035 Poston Dr|0alc03kd77af
+Challenger School|1185 Hollenbeck Ave|08xp04aagjc9
+St. Helena Elementary School|1325 Adams St|05md0d5977bz
+Laurel Creek Elementary School|2900 Gulf Dr|094y0bfs773y
+Stonegate Elementary School|2500 La Jolla St|0cxd0diu77df
+River Oaks Elementary School|905 Vintage Oak Ave|0eoy0bdu774l
+Valley Oaks Elementary School|21 C St|0ekv0b7a774l
+St. Anthony's Catholic School|323 N Fremont St|0fcn07qb776a
+UC Davis Graduate School of Management|540 Alumni Ln|0b7g0ddw4s2x
+Arroyo High School|15701 Lorenzo Ave|086x06saaaaj
+Hillsdale High School Football Field|Hillsdale High School|06v205nefaal
+Youth Chance High School|169 Steuart St|068g07nraaa5
+Thousand Oaks School Park|1780 Tacoma Ave|073108fffa13
+Burlingame Intermediate School|1715 Quesada Way|06a1062wdq1l
+Hoover Community School|701 Charter St|07lu059pdq90
+Fernando Rivera Middle School|1255 Southgate Ave|05i906rldq2t
+Stratford School|2322 Crestmoor Dr|05wi06cwgja2
+School of Rock|2645 Middlefield Rd|089904w4eb84
+Eden Gardens Elementary School|2184 Thayer Ave|08fi06gs774w
+Creekside Middle School|19722 Center St|08sh06xvdq22
+East Avenue Elementary School|2424 East Ave|08u206q2774w
+Mission Hill Middle School|425 King St|08z801cgdqb5
+Gault Elementary School|1320 Seabright Ave|096x01cx77b5
+Challenger School|18811 Cox Ave|099803pjgjbf
+Fammatre Elementary School|2800 New Jersey Ave|09tz03mu77af
+Stratford School|220 Belgatos Rd|09vt03cdhv68
+Moreland School District|4711 Campbell Ave|09d303rmdqaf
+Stratford School|5200 Dent Ave|0a1t03gpgjaf
+School of Rock|5035 Almaden Expy|0a7f03j1ebaf
+DCP El Camino Middle School|1402 Monterey Rd|0a8i03zgdqaf
+Challenger School|19950 McKean Rd|0alp0336gjaf
+Sakamoto Elementary School|6280 Shadelands Dr|0ai103bk77af
+Challenger School|500 Shawnee Ln|0ajm03ejgjaf
+ACE Esperanza Middle School|1665 Santee Dr|0ag8042gdqaf
+Silver Oak Elementary School|5000 Farnsworth Dr|0b3y03pc77af
+Stratford School|43077 Osgood Rd|09nx05kagj4g
+Challenger School|35487 Dumbarton Ct|08un05rlgj7i
+Palomares Elementary School|6395 Palo Verde Rd|092b06wf7722
+Stratford School|38495 Fremont Blvd|09ay05slgj4g
+School of Rock|165 Market Pl|09mm07fkebar
+Stratford School|125 N Milpitas Blvd|0a0m04wkgg6o
+SafeSplash Swim School|1610 Crane Ct|09xy04enk2af
+Challenger School|711 E Gish Rd|0a2e04epgjaf
+Stratford School of Dublin|6665 Amador Plaza Rd|09u106yi7737
+School of Rock|1313 Gilman St|070y08ceeb13
+Mc Near Elementary School|605 Sunnyslope Ave|04ci0aza778d
+Santa Rosa Middle School|500 E St|03s90coudqbb
+School of Rock|1345 Newell Ave|08tt08fmebd7
+School of Rock|322-B Parker St|09c30c03ebcx
+School of Rock|6350 Fair Oaks Blvd|0efw0e0neb1z
+The Goddard School|3370 Zinfandel Dr|0ese0dqbgg8v
+MacGregor High School|1000 Jackson St|06xo08dzaa0a~
+Walnut Creek School District|2355 San Juan Ave|08q308l477d7
+Diablo Community Day School|1026 Mohr Ln|08x908tvaa2i
+Lathrop High School||0etu0898aa4h
+Schafer Park Elementary School|26268 Flamingo Ave|08l706i4774w
+Newark Junior High School|6201 Lafayette Ave|08y605q0dq7i
+Russian School Of Mathematics|5205 Prospect Rd|09bd03sx4saf~
+California High School|9870 Broadmoor Dr|09md07b8aaar~
+Macgregor High School|603 Key Route Blvd|070708gjaa0a~
+Discovery High School|3401 Fong Ranch Rd|0d6e0e3xaa9r~
+Burlingame School District|1801 Devereux Dr|06c4062z771l
+Heritage Peak Charter School|8065 Elk Grove Florin Rd|0e460cug779r
+St. Simon Parish School|1840 Grant Rd|08nf04837766
+Charquin Elementary School|1570 Ward St|08pc06rm774w
+School of Rock|20444 Redwood Rd|08oy06x5eb22
+The Goddard School|1700 Montgomery St|064w07r9gga5
+ATP Flight School|6133 Freeport Blvd|0d4j0d848f9r
+Tri-School Productions|451 W 20th Ave|06t905r5kmal
+West Bay High School|1561 Laurel St|07cj05d8aaa3
+The Forest High School Center|1109 Hilton St|07l4059qaa90
+Living Wisdom High School|4000 Middlefield Rd Rm K5|08f204rfaa84
+Coast Redwood High School|US 325 Marion Ave|08ok0273aa11
+East Bay Arts High School|20450 Royal Ave|08df06piaa4w
+Santa Cruz County Rop School|400 Encinal St|08yh01g9aab5
+Vista Alternative High School|4455 Seneca Park Ave|09j605k0aa4g
+Sonoma Mountain High School|299 Casa Grande Rd|04mz0b4aaa8d
+Chamberlain High School|74 Wintun Ct|079c0bf8aa7f
+Delta Vista High School|4491 Bixler Rd|0c7a08asaa1p
+Eberhardt School of Business|3601 Pacific Ave|0el809434sc4
+Analy High School||02sq0cd1aabj
+Freeport Elementary School|2118 Meadowview Rd|0d6a0cyw779r
+Lincoln Elementary School|Lincoln Elementary School|06c0062x771l
+Roosevelt Elementary School|2223 Vera Ave|07dl055d7790
+Washington Elementary School|250 Dutton Ave|081q077377ai
+Grant Elementary School|879 Grant Ave|087p06sq77aj
+Bret Harte Middle School|1047 E St|08nr06pjdq4w
+Jefferson Elementary School|1725 Irving St|05ky07fj77a5
+St. James School|321 Fair Oaks St|05zl07c877a5
+Franklin Elementary School|915 Foothill Blvd|07c907nx777r
+Washington Elementary School|100 Oak St Room F-3|0a6b040r77af
+McKinley Elementary School|651 Macredes Ave|0abs045c77af
+Bret Harte Middle School|7050 Bret Harte Dr|0ag7036jdqaf
+Lincoln Elementary School|36111 Bettencourt St|08us05of777i
+Washington Elementary School|270 Washington St|09pt046o77b3
+Grant Elementary School|470 Jackson St|0a49049777af
+McKinley Elementary School|800 W Carlton Wy|0dls07av77cm
+Tam High School||057608ecaa6m
+Hult International Business School|1355 Sansome St|065c07qi4sa5
+Washington Elementary School|2300 Martin Luther King Jr Way|075e088a7713
+Lincoln Elementary School|225 11th St|077507ps777r
+Bret Harte Middle School|3700 Coolidge Ave|07nz07pmdq7r
+John Muir Elementary School|2955 Claremont Ave|07d7085s7713
+Sequoia Elementary School|5305 Dupont Dr|047z0cvu77bb
+Sequoia Elementary School|277 Boyd Rd|08q808tp778h
+Franklin Elementary School|5401 Dorcey Dr|0dk80c86773n
+Sequoia Elementary School|3333 Rosemont Dr|0e670div779r
+Jefferson School|2001 Pebblewood Dr|0d250e1u779r
+School|140 Birch St|0bnd08q2dq1c
+School|2929 Belmar St|0dzw0dj1779r
+Little Tree Montessori International School|39550 Paseo Padre Pkwy|09gt05s9774g
+Growing Light Montessori School|4700 Lincoln Ave|07pm07sj777r
+Art School of SF Bay|1603 Irving St|05ld07fn0va5
+Building Kidz School|4115 Jacksol Dr|09pi03j2ggaf
+Art School of SF Bay|700 S Winchester Blvd|09nb03yz0vaf
+Sunshine School|3412 Sierra Rd|0ahb04n5ggaf
+ATP Flight School|708 Terminal Cir|0an906x38f60
+Old Firehouse School|984 Moraga Rd|08cf08f0gg5m
+Holy Spirit School|1050 N Texas St|09050b7sh23y
+Strauch School Park|Strauch School Park|0d960e2ofa9r
+Mission Early College High School|3000 Mission College Blvd|09dw04kmaab3
+COOL School Wright Elementary|4389 Price Ave|03af0chy77bb
+Franklin Elementary School|Franklin Elementary School|069b062z771l
+Roosevelt Elementary School|1151 Vancouver Ave|06en060l771l
+Washington Elementary School|801 Howard Ave|06mr060u771l
+Laurel Elementary School|316 36th Ave|06wu05nb77al
+Taft Elementary School|903 Tenth Ave|07rl05967790
+John Muir Elementary School|130 Cambridge Ln|05w706a277a2
+Keys School|3981 El Camino Real|089s04r7dq84
+Bullis Charter School|102 W Portola Ave|08dc04ln7766
+Garfield Elementary School|13050 Aurora Dr|07ts06z377ai
+Woodroe Woods School|750 Fargo Ave|085q06ul77ai
+McKinley Elementary School|2150 E 14th St|084h073c77ai
+Roosevelt Elementary School|951 Dowling Blvd|084i078177ai
+Jefferson Elementary School|14300 Bancroft Ave|087q071l77ai
+Park Elementary School|411 Larchmont St|08jh06l5774w
+McKinley Elementary School|1025 14th St|05w407go77a5
+John Muir Elementary School|380 Webster St|05y607ij77a5
+Garfield Elementary School|1640 22nd Ave|07fv07m2777r
+Franklin Elementary School|1433 San Antonio Ave|078x07h47707
+Sterne School|838 Kearny St|064u07on77a5
+Redwood Middle School|13925 Fruitvale Ave|095d03ladqbf
+John Muir Elementary School|6560 Hanover Dr|093u03uw77af
+Reed Elementary School|1524 Jacob Ave|0a2l03ky77af
+Franklin Elementary School|420 Tully Rd|0aew03w577af
+Piedmont Middle School|955 Piedmont Rd|0agi04ksdqaf
+Park Elementary School|360 E Blithedale Ave|054408ik776m
+Reed Elementary School|1199 Tiburon Blvd|05o808cg77cj
+Washington Elementary School|565 Wine St|06bi08of7796
+Lincoln Elementary School|29 6th St|06ft08qg7796
+Ford Elementary School|2711 Maricopa Ave|06mc08vs7796
+Grant Elementary School|2400 Downer Ave|06li08th7796
+King Elementary School|4022 Florida Ave|06p708po7796
+Grant Elementary School|200 Grant Ave|04eb0ayn778d
+Lincoln Elementary School|620 Carolina St|07as0a2977cy
+Redwood Middle School|3600 Oxford St|06ts0br1dq7f
+John Muir Elementary School|615 Greystone Dr|0auc092z770j
+Adams Middle School|401 American Ave|0b4f08msdq1c
+St James School|1215 B St|0b7k0djc772x
+Laurel Elementary School|1141 Laurel Rd|0bfy094m777t
+John Muir Elementary School|2303 Whistler Way|0ebu09mv77c4
+King Elementary School|2640 E Lafayette St|0f1k08xs77c4
+Roosevelt Elementary School|776 S Broadway Ave|0f4608wq77c4
+Mt. Pleasant High School||0arq048baaaf~
+Fairmont School|290 Edgewood Dr|05jq06mrdq81
+CIIS School of Undergraduate Studies|1453 Mission St|061q07iq4sa5
+Aromas School|365 Vega St|0c0400p6770p
+Bret Harte Middle School|7050 Bret Harte Dr|0adr03j4dqaf
+Dozier-Libbey Medical High School|4900 Sand Creek Rd|0b1n08uvaa0j
+Dozier-Libbey Medical High School|4900 Sand Creek Rd|0az108uzaa0j
+Folsom Cordova Unified School District|11458 Elks Cir|0ezu0dml778v
+Professional School of Psychology|3550 Watt Ave|0e0z0e4e4s9r
+UC Berkeley School of Law|University of|07cx08ao4s13
+Irine M Hunt School Of Marin|300 Sunnyhills Dr|04x7094l77a0
+Bancroft Middle School|1150 Bancroft Ave|0849075qdqai
+Laurel Elementary School|3750 Brown Ave|07qr07nu777r
+Sacred Heart School|13718 Saratoga Ave|094h03m077bf
+Mountain House High School||0das077zaacm
+Casa Grande High School||04m70b5baa8d
+Sequoia Elementary School|3730 Lincoln Ave|07mr07qh777r
+Piedmont Middle School|740 Magnolia Ave|07g707w2dq8e
+McNair High School||0eyl09knaac4
+Sequoia Elementary School|745 Wawona St|0f8o07mx776a
+The Harker School|3800 Blackford Ave|09hw03yidqaf
+UC Davis Graduate School of Management|4610 X St|0dhd0diz4s9r
+Highlands Community Charter School|8180 Industrial Pkwy|0du50d8saa9r
+Kennedy School Park|6715 Gloria Dr|0cun0d4sfa9r
+Live Oak Elementary School|1916 Capitola Rd|09ek01cq77b5
+Fairview Elementary School|23515 Maud Ave|08uq06sk774w
+Northwood Elementary School|2760 E Trimble Rd|0a6b04p777af
+Loma Vista Elementary School|146 Rainier Ave|07dq0af777cy
+Highlands Elementary School|1326 Pennsylvania Blvd|09l208t9772i
+Westwood Elementary School|1748 West St|09bv092k772i
+Northwood Elementary School|2630 Taft St|0dli0dzt779r
+SafeSplash Swim School|1825 Hillsdale Ave|09vr03kwk2af
+SafeSplash Swim School|Located Inside City Sports Club|099b05n5k24g
+Challenger School|39600 Cedar Blvd|099x05khgj7i
+Joseph George Middle School|277 Mahoney Dr|0aou04eidqaf
+Good Shepherd Middle School|710 Wilson Ave|04of0a2pdq7p
+Liberty Elementary School|170 Liberty School Rd|03t80bes778d
+St. Helena Primary School|1701 Grayson Ave|05nl0d2g77bz
+The Quarry Lane School|6363 Tassajara Rd|0a9f075ngj37
+Wilcox High School|3250 Monroe St|09gc046qaab3~
+Highlands Elementary School|2320 Newport St|06jw05l677al
+Monroe Elementary School|260 Madrid St|05xq075477a5
+Cleveland Elementary School|455 Athens St|05y7073m77a5
+Hillside Elementary School|15980 Marcella St|08cz06yg77ai
+Marshall Elementary School|20111 Marshall St|08r006xk7722
+Pioneer Elementary School|32737 Bel Aire St|08pq05yl77cv
+Alamo Elementary School|250 23rd Ave|05j907l377a5
+Marshall Elementary School|1575 15th St|061007gg77a5
+Live Oak Elementary School|5151 Sherwood Way|0a2r07d477ar
+Cleveland Elementary School|745 Cleveland St|07dm07qy777r
+Northwood Elementary School|2214 Berks St|06s20bru777f
+Alamo Elementary School|100 Wilson Rd|090v088g7709
+Fairview Elementary School|830 1st St|08us0b75773y
+Alamo Elementary School|500 S Orchard Ave|098u0bz877cx
+Loma Vista Elementary School|1872 San Jose Ave|0bcg08sp771c
+Loma Vista Elementary School|2110 San Jose Ave|0bas08st771c
+Pioneer Elementary School|2010 Shady Willow Ln|0bao08wy771c
+Marshall Elementary School|1141 Lever Blvd|0emk08om77c4
+Cleveland Elementary School|20 E Fulton St|0ene094j77c4
+Live Oak Elementary School|5099 Bear Creek Rd|0f0q09wv7763
+Pioneer Elementary School|5215 Hamel St|0bos0did772x
+Bancroft Middle School|835 E 14th St|081o075lh6ai
+Aromas School|365 Vega Rd|0bil00q4770p
+Oasis High School|6500 Soquel Dr|09u801fjaa0l~
+Oasis High School|318 Union St|0b5b00uqaada~
+Union School District|5175 Union Ave|09sd03fbgpaf
+Happy Fish Swim School|4831 Davenport Pl|09j905gjk24g
+Happy Fish Swim School|2780 Constitution Dr|0aof06ylk260
+Westwood Elementary School|435 Saratoga Ave|09k5044377b3
+Manteca Day School|680 Mikesell Ave|0fd907oh776a
+Credo High School|909 W School St|03np0bs4aa2m~
+Manteca Unified School District|721 Thomsen Rd|0esl07v5775t
+Central Christian School|112 E Beach St|0b5h00uzaada~
+Presidio Graduate School|649 Mission St|05qo07q44sa5~
+Everest High School|455 5th Ave|07on0574aa90~
+Sunset High School|21000 Princeton St|08hz06q8aa4w~
+Gateway School|126 Eucalyptus Ave|091w01774sb5~
+Apollo High School|1835 Cunningham Ave|0ak1043kaaaf~
+Hillbrook Upper School|227 N First St|0a2y045vaaaf~
+Rosa Parks School Park|920 Allston Way|06zn087zfa13~
+Emery Secondary School|1100 47th St|073207zpaa3t~
+Washington School Park|2300 Martin Luther King Jr Way|075h088afa13~
+Palisades High School|1507 Grant St|04sq0drcaa1s~
+Montair School Park|300 Quinterra Ln|097y07v3fa2v~
+Hemlock School Park|498 Hemlock St|098s0c2sfacx~
+Highlands Elementary School|4141 Harbor St|0a4w0992778g
+Challenger School|730 Camina Escuela|099103wh77af
+Summit Shasta High School||05oh06weaa2t
+James Logan High School||0das077zaacm
+Live Oak High School Football Field||0c1q02p18r71
+San Domenico School|1500 Butterfield Rd|04pe09engja0
+Waterworks Swim School|3201 20th Ave|05l10769k2a5
+Waterworks Swim School|2401 Whipple Rd|08st0682k24w
+Building Kidz School|16560 Monterey Rd|0bzj02guhv71
+Waterworks Swim School|1165 E Arques Ave|099y04hek2c9
+Old Firehouse School|10 Olive St|050708j4gg6m
+Old Firehouse School|1510 Fifth Ave|0553092cggaq
+Art School of SF Bay|1510 4th St|055309220vaq
+North Del Rio School Park|3051 Fairfield St|0dh20e1zfa9r
+San Leandro Unified School District|250 Dutton Ave|081r077377ai
+Woodroe Woods School|22502 Woodroe Ave|08ub06uu774w
+Sterne School|2690 Jackson St|05va07nldqa5
+Tara Redwood School|4746 Soquel Dr|09m801gl77bu
+St Mary School|7900 Church St|0cjg01nk774m
+Union School District|5200 Dent Ave|0a1v03gr77af
+New Horizons School|2550 Peralta Blvd|09bd05vf774g
+Sonoma Earth School|7465 Steve Olson Ln|02ii0d587747
+John Muir Elementary School|24823 Soto Rd|08m706ly774w
+Jefferson Elementary School|2035 40th Ave|07m407k2777r
+Roundhill Studios Ballet School|3428 El Camino Real|09c504974sb3
+Lincoln Elementary School|6910 Gettysburg Pl|0ehj09d177c4
+Washington Elementary School|1735 W Sonora St|0ejz08tz77c4
+Franklin Elementary School|4011 Hood Franklin Rd|0dg60c5y773n
+Mokelumne High School||0cl20bt3aa2o
+Garfield Elementary School|3700 Garfield Ave|0edj0e57771z
+Cabrillo School|601 Crespi Dr|05f9065j7781
+The Carey School|1 Carey School Lane|06sq05qt77al
+Fox Elementary School|3100 St James Rd|06ro05h5770x
+College Park Elementary School|1001 Bermuda Dr|06xz05sv77al
+St Charles School|850 Tamarack Ave|077405df77a3
+Heather School|2757 Melendy Dr|075305c677a3
+Central Middle School|757 Cedar St|078n05eqdqa3
+Kennedy Middle School|2521 Goodwin Ave|07f1053bdq90
+Las Lomitas School|299 Alameda de las Pulgas|07mo04xb770r
+San Francisco Waldorf High School|470 W Portal Ave|05md077waaa5
+Ponderosa Elementary School|295 Ponderosa Rd|05wy06j377bw
+Martin Elementary School|35 School St|063i06nt77bw
+Lipman Middle School|1 Solano St|064006u6dq1f
+Thurgood Marshall Academic High School|45 Conkling St|065t077yaaa5
+Bret Harte Elementary School|1035 Gilman Ave|069a073577a5
+Stanford Graduate School of Education|485 Lasuen Mall|07yk04u04sc1
+Bowman School|4000 Terman Dr|089t04nf7784
+Ohlone Elementary School|950 Amarillo Ave|08b304xk7784
+Brenkwitz Continuation High School|22100A Princeton St A|08i406qmaa4w
+Roosevelt Middle School|460 Arguello Blvd|05px07kwdqa5
+Gateway Middle School|1512 Golden Gate Ave|05w907k077a5
+University of San Francisco School of Law|2199 Fulton St|05rn07iy4sa5
+Will C. Wood Middle School|420 Grand St|078f07f1dq07
+Cristo Rey De La Salle East Bay High School|1530 34th Ave|07ji07jwaa7r
+Golden Gate University School of Law|536 Mission St|066i07mt4sa5
+Roosevelt Middle School|1926 E 19th St|07fh07n0dq7r
+St. Anthony School|1500 E 15th St|07do07mz777r
+Rolling Hills Middle School|1585 More Ave|09d303lhdq1u
+Happy Valley Elementary School|3125 Branciforte Dr|09c101qc77b5
+Latimer School|4250 Latimer Ave|09fi03sj77af
+River Glen School|1088 Broadway Ave|0a0m03xy77af
+John Muir Middle School|1260 Branham Ln|0a6903k2dqaf
+Britton Middle School|80 W Central Ave|0bwo02k7dq71
+Nordstrom Elementary School|1425 E Dunne Ave|0c5302kz7771
+Fremont Union High School District Office|589 W Fremont Ave|08yx049iaac9
+Ponderosa Elementary School|804 Ponderosa Ave|096u04cd77c9
+Columbia Middle School|739 Morse Ave|094104kydqc9
+San Miguel Elementary School|777 San Miguel Ave|097304k077c9
+Lakewood Elementary School|750 Lakechime Dr|098h04m677c9
+Peterson Middle School|1380 Rosalia Ave|097a048ndqc9
+Patterson Elementary School|35521 Cabrillo Dr|090q05vl774g
+Canyon Middle School|19600 Cull Canyon Rd|08us06zddq22
+Iron Horse Middle School|12601 Alcosta Blvd|09l407hodqar
+Cristo Rey San Jose Jesuit High School|1390 Five Wounds Ln|0ab4048vaaaf
+Creekside Elementary School|6011 Massara St|0a6907no772v
+Mohr Elementary School|3300 Dennis Dr|0ac606vp778i
+George Kelly School|535 Mabel Josephine Dr|0deg074q77cm
+Del Mar Middle School|105 Avenida Miraflores|05jk08fpdqcj
+Peres K-8 School|719 5th St|06g408tn7796
+Saint Vincent De Paul High School|849 Keokuk St|048s0b4yaa8d
+McKinley School PTA|110 Ellis St|04dd0b58dq8d
+Helms Middle School|2500 Rd 20|06n108z1dqao
+Bella Vista Elementary School|1025 E 28th St|07ff07pv777r
+Hercules Middle & High School|1900 Refugio Valley Rd|07ao0997dq50
+Highland Elementary School|1309 Ensign Ave|07gf0a5577cy
+Healdsburg Junior High School|315 Grant St|02ki0e0gdq4y
+Brook Haven School|7905 Valentine Ave|02sn0ccxdqbj
+Manzanita Elementary School|1687 Yulupa Ave|042t0cmx77bb
+Altimira Middle School|17805 Arnold Dr|05f70bnzdqbs
+Sequoia Middle School|265 Boyd Rd|08qw08txdq8h
+Valley View Middle School|181 Viking Dr|08qg08zpdq8h
+Foothill Elementary School|1200 Jensen Dr|0a7u097z778g
+Crystal Middle School|400 Whispering Bay Ln|090a0b3zdqc8
+Parkside Elementary School|985 W 17th St|0a1609f7778g
+Bristow Middle School|855 Minnesota Ave|0bgh08s4dq1c
+Don Riggio School|3110 Brookside Rd|0e9a093i77c4
+Sierra Middle School|6768 Alexandria Pl|0edc09brdqc4
+Kohl Elementary School|4115 Crown Ave|0ei9094f77c4
+Pacific Law Academy High School|1621 Brookside Rd|0ehn094laac4
+Mc Kinley Elementary School|30 W 9th St|0esl08oz77c4
+Xavier College School of Nursing|1340 N El Dorado St|0epm08zz4sc4
+Wilson Elementary School|150 E Mendocino Ave|0eoh093h77c4
+French Camp School|241 E 4th St|0ew808do774h
+Sutterville Elementary School|4967 Monterey Wy|0d3u0dc9779r
+PS7 Middle School|2315 34th St|0dd90djvdq9r
+Pacific Elementary School|6201 41st St|0dfg0d7v779r
+Nicholas Elementary School|6601 Steiner Dr|0djn0d6f779r
+Charles E Mack School|4701 Brookfield Dr|0dje0cyz779r
+Jessie Baker School|8850 Southside Ave|0e370ce7773n
+Washington Middle College High School|637 Todhunter Ave|0cuo0dvcaadf
+St. Mary Parish School|1351 58th St|0dmb0dkqdq9r
+Leo A. Palmiter Junior and Senior High School|2040 Ethan Way|0dqo0dwwaa9r
+Walter Woodward School|575 Tannehill Dr|0fd807ho776a
+Design Tech High School|1800 Rollins Rd|06by065paa1l~
+San Francisco Law School|20 Haight St|05zu07i84sa5~
+The Marvegos Fine Art School|1212C W Hillsdale Blvd|06qv05np0val
+Music Land School Of Music|34157 Fremont Blvd|08x405zfeb4g
+Pathways Charter School|150 Professional Center Dr|03s50bzrgp9g
+The Goddard School|821 The Alameda|09z7043sggaf
+Central High School|17960 Monterey Rd|0bw702lg7771
+Spindrift School of Performing Arts|1053 Crespi Dr|05hu063ukm81
+Ortega School|1283 Terra Nova Blvd|05kf062w7781
+Taylor Middle School|850 Taylor Blvd|065x065mdq6n
+Borel Middle School|425 Barneson Ave|06s105scdqal
+Abbott Middle School|600 36th Ave|06vb05mudqal
+Ralston Middle School|2675 Ralston Ave|06up05hldq0x
+The Burkard School|2333 Palm Ave|06wj05r377al
+Lead Elementary School|949 Ocean View Ave|06xg05xo77al
+Central Elementary School|525 Middle Rd|072w05l5770x
+Brittan Acres School|2000 Belle Ave|077o05da77a3
+Arroyo School|1710 Arroyo Ave|079205ei77a3
+Harper School|3150 Granger Way|07di051q7790
+Bowditch Middle School|1450 Tarpon St|07c905uzdq48
+Synapse School|3375 Edison Way|07ps057y776j
+Hillview Middle School|1100 Elder Ave|07r104xsdq6j
+Phillips Brooks School|2245 Avy Ave|07oj04us776j
+Sunset Ridge School|340 Inverness Dr|05k406kz7781
+FDR TK-8 School|1200 Skyline Dr|05hy06ni772t
+KZV Armenian School|825 Brotherhood Way|05kg071v77a5
+Westmoor High School Football Field|104 Del Prado Dr|05k006sqaa2t
+Aptos Middle School|105 Aptos Ave|05nx0769dqa5
+Serra Vista School|257 Longford Dr|05qt06ly77bw
+Phillip and Sala Burton Academic School|400 Mansell St|064o073saaa5
+Stanford Doerr School of Sustainability|397 Panama Mall|07xd04ty4sc1
+Greene Middle School|750 N California Ave|088104xcdq84
+School for Independent Learners|909 N San Antonio Rd|08dm04mjaa66
+Imagination Lab School|4050 Middlefield Rd|08fm04rk7784
+Encinal Elementary School|195 Encinal Ave|07tq054n770r
+Madison Middle School|400 Capistrano Dr|07vt075gdq7r
+St Leander School|451 Davis St|0812074s77ai
+Bay Elementary School|2001 Bockman Rd|084g06q977aj
+San Leandro High School Arts Education Center|2250 Bancroft Ave|085v072skmai
+Belle Haven School|415 Ivy Dr|080l0580776j
+Tru School|625 Hamilton Ave|081r050b7784
+Bohannon Middle School|800 Bockman Rd|08ad06psdqaj
+Edendale Middle School|16160 Ashland Ave|08cf06wvdqaj
+Alvarado Elementary School|31100 Fredi St|08o1064z77cv
+Ruus Elementary School|28027 Dickens Ave|08ot06dq774w
+West Portal Lutheran School|3101 Moraga St|05fi07da77a5
+Alvarado Elementary School|625 Douglass St|05vh07cx77a5
+Herbert Hoover Middle School|2290 14th Ave|05n107aldqa5
+John O'Connell Technical High School|2355 Folsom St|062a07ejaaa5
+Lafayette Elementary School|4545 Anza St|05fb07ji77a5
+Kittredge School|2355 Lake St|05im07ls77a5
+San Francisco University High School|3065 Jackson St|05tm07n9aaa5
+Pacific Primary School|1500 Grove St|05un07j077a5
+Bay Farm School|200 Aughinbaugh Way|07bi07a97707
+Lincoln Middle School|1250 Fernside Blvd|07h407cndq07
+St Philip Neri School|1335 High St|07gj07dz7707
+Maya Lin School|825 Taylor Ave|075s07i67707
+St Jarlath Elementary School|2620 Pleasant St|07n607k9777r
+Lorry I. Lokey Graduate School of Business and Public Policy|Richards Rd|07ui07kq4s7r
+University of San Francisco School of Management|101 Howard St|068b07n94sa5
+Village Elementary School|825 W Parr Ave|09iz03kz771u
+Yavneh Day School|14855 Oka Rd|09k303hu7768
+Discovery Charter School|4021 Teale Ave|09gx03vo77af
+Monroe Middle School|1055 S Monroe St|09p203xadqaf
+Herbert Hoover Middle School|1635 Park Ave|09ty043udqaf
+Hester School|1460 The Alameda|09x7044e77af
+Rolling Hills Middle School|130 Herman Ave|0awv00ykdqda
+Alianza Charter School|115 Casserly Rd|0bby018p77da
+Hollister SDA Christian School|400 Isabel Ln|0e2h00iq7753
+Guadalupe Elementary School|6044 Vera Cruz Dr|0a1w03b077af
+Lucas College and Graduate School of Business|1 Washington Sq|0a7104584saf
+Liberty Alternative High School|4849 Pearl Ave|0aar03k8aaaf
+Charter School of Morgan Hill|9530 Monterey Rd|0bdc034cdqaf
+Oak Ridge Elementary School|5920 Bufkin Dr|0an803ei77af
+Katherine Smith School|2025 Clarice Dr Room B6|0amq042d77af
+LeyVa Middle School|1865 Monrovia Dr|0apg03yzdqaf
+Chaboya Middle School|3276 Cortona Dr|0b3f03ybdqaf
+Evergreen Elementary School|3010 Fowler Rd|0ayn03xp77af
+Don Callejon School|4176 Lick Mill Blvd|09o804madqb3
+Saint Clare School|750 Washington St|09p2048277b3
+Hopkins Middle School|600 Driscoll Rd|09pc05radq4g
+Milpitas Unified School Distri|1505 Escuela Pkwy|0a120522776o
+Cesar Chavez Elementary School|2000 Kammerer Ave|0aga048n77af
+Morrill Middle School|1970 Morrill Ave|0a9e04pudqaf
+Milpitas Unified School Distri|1505 Escuela Pkwy|0a28051m776o
+Valley View Elementary School|480 Adams Way|0abk06n0778i
+Sunset Elementary School|1671 Frankfurt Way|0b0606np7760
+Wells Middle School|6800 Penn Dr|09vp071fdq37
+Bella Vista Elementary School|1050 Trumpet Vine Ln|09w007ch77ar
+Kolb Elementary School|3150 Palermo Way|0aci071g7737
+Cottonwood Creek School|2400 Central Pkwy|0aft070ldq37
+Del Valle Continuation High School|2253 5th St|0b2506s4aa60
+Livermore High School Stadium Parking|392 Church St|0b3506t9aa60
+St. Michael School|345 Church St|0b3006t97760
+Central Elementary School|200 W Eaton Ave|0doa079x77cm
+Tom Hawkins School|475 Darlene Ln|0dqs06zb77cm
+Marin Horizon School|305 Montford Ave|052f08gl776m
+Terra Marin School|70 Lomita Dr|057u08jvdq6m
+Ross School|9 Lagunitas Rd|04yg08yi779j
+Hall Middle School|230 Doherty Dr|055n08scdq5s
+Neil Cummins School|58 Mohawk Ave|057y08pj772l
+The Cove School|330 Golden Hind Psge|05ev08nh772l
+The Bay School of San Francisco|35 Keyes Ave|05qr07q0aaa5

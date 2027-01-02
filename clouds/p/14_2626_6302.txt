@@ -1,0 +1,260 @@
+Winston's Cafe and Bakery|1517 3rd St|07140bjf3i7f
+Free People|1214 1st St|071j0bk8m67f
+Makers Market|1300 1st St|071c0bk68j7f
+Petit Soleil Cafe on Clay|1408 Clay St|070r0bk63i7f
+Croccante Artisan Pizza|976 Pearl St|071s0bkyfy7f
+Kara's Cupcakes|610 1st St|07370bl35l7f
+Fatted Calf|644 1st St|072z0bl23g7f
+The Waterfront Seafood Grill|720 Main St|072j0bjxi27f
+Blackbird Vineyards|604 Main St|072p0bjscx7f
+Stateline Road Smokehouse|872 Vallejo St|071o0bly1u7f
+Amami Sushi|1300 Main St|071k0bl3k17f~
+Napa Bookmine|First Street|07340bl42r7f~
+Flavor! Napa Valley|1001 2nd St|07240bk6h67f
+Napa Square|955 Franklin St|07140bjxih7f~
+Rotation by Feast it Forward|610 First St|07330bl6kn7f
+lululemon|575 3rd St|073w0bkfjm7f
+Jefferson Park Napa Ca||06zw0bivfa7f
+Angele Restaurant & Bar|540 Main St|072u0bjk8w7f
+Napa Fire Department|1600 1st St|070e0bjy837f
+Napa Fire Department Station 1|930 Seminary St|070j0bjt837f
+The UPS Store|952 SCHOOL ST|07120bjtib7f
+The Arbaretum Napa Valley|1149 1st St|071o0bk84o7f
+Armistice Brewing Company|1040 Clinton St|071c0bky327f
+Platanito Latin Cuisine Inc|1500 Soscol Ave|072c0bm0ck7f
+Flora Springs Wine Lounge|1142 1st St|071p0bkbm37f
+Gillwoods Cafe|1199 Napa St|07190bka317f~
+Sweet Pea Bake Shop|828 Brown St|07270bk41l7f~
+Peking palace|1001 2nd St|07250bk74d7f~
+Roman Holiday Gelato|610 First St|07350bl7ba7f~
+Cuvée|1650 Soscol Ave|07290bm50e7f~
+GA McDonald & Sons|1139 Vallejo St|070o0blc7y7f
+Napa Long-Term Care Ombudsman Program|1443 Main St|071b0blcb07f
+Napa Noodle Co.|728 1st St|072s0bkz4d7f
+Dim Sum Charlies and The Rolling Noodle Bar|728 1st St|072r0bkz677f
+US Post Office|1436 2nd St|07140bjsge7f
+Elements Restaurant & Enoteca|1400 2nd St|07190bjskn7f
+Napa Valley Hotel and Suites|853 Coombs St|071s0bk0b47f
+Stretchlab|1300 1st St|07190bk69t7f
+LUSH|1300 1st St|071b0bk5597f
+The Thomas and Fagiani's|813 Main St|07290bk40e7f
+Mckinstry Street Station|1275 McKinstry St|072j0bld7y7f
+C Casa Restaurant & Bar- Napa|610 1st St|07320bl7do7f
+Boho Lifestyle|1012 1st St|071y0bkgm67f
+Encanto Vineyards|1021 McKinstry St|072y0bkym57f
+Folklore|1226 3rd St|071t0bju1s7f
+Miyamo|1128 1st St|071r0bkd7x7f
+Back Room Wines|1000 Main St|07200bkim37f
+Blue Oak School|1436 Polk St|070p0bkdgj7f
+Miyamo|710 1st St|072x0bkym67f
+The Olive Press|610 1st St|07360bl5ja7f
+Winging It|1000 Main St|071l0bl2477f
+The Dailey Method|811 Coombs St|071v0bjw1v7f
+Back Room Wines|1546 1st St|070p0bjxm37f
+Napastak|1240 1st St|071f0bk68j7f
+Rancho Gordo|1350 Main St|071g0bl8ja7f
+Don Perico Mexican Restaurant|1025 1st St|071r0bkgdo7f
+Blue Oak School|1272 Hayes St|06zr0bm0hv7f
+Cupcake|1300 1st St|07190bk64a7f
+Costa Alegre Market|1514 Pine St|070q0bib9o7f
+Martin Ray Vineyards & Winery Napa|1500 1st St|070q0bjxh67f
+Intoxalock Ignition Interlock|645 Soscol Avenue|073g0bjdhm7f
+Robert Craig Winery|1553 2nd St|070u0bjkm57f
+City Hall|955 School St|070y0bjrks7f
+Camino|1300 1st St|07190bk68h7f
+Vermeil Wines|1018 1st St|071y0bkfm57f
+Del Dotto Winery|1445 St Helena Hwy|073i0bkdm57f
+Steltzner Vineyards|1700 Soscol Ave|072t0bmfm57f
+Right On Napa|1500 1st St|070t0bjxea7f
+La Mariposa Market|1514 Pine St|070r0bib9o7f~
+Soscol Cafe|632 Soscol Ave|073n0bjb0e7f~
+Gold Ice Cream|662 Soscol Ave|073l0bjiba7f~
+Clean Power Research|1541 3rd St|070z0bjaa07f~
+Kingpin Cinnamon Rolls|1054 Washington St|07060bk11l7f~
+Canary Coffee|1625 2nd St|070l0bjl4r7f~
+Restaurants to You|1420 Third St|071c0bjkh67f~
+How You Mac’N|1234 3rd Ave|071r0bjth67f~
+Misto Restaurant|916 Franklin St|071c0bjwh67f~
+Caffe Cicero|1245 1st St|071j0bk6h67f~
+La Gondola|1001 2nd St|07260bk6bu7f~
+3 Hermanos Taqueria|1122 1st St|071q0bkddo7f~
+Rocabella|1106 1st St|071r0bkgbu7f~
+Zinsvalley|1106 1st St|071u0bke0e7f~
+Tuscany|1005 1st St|07200bkfbu7f~
+China Light Restaurant|1012 1st St|071y0bkg4d7f~
+Eight Noodle Shop|1408 Clay St|070q0bk5gx7f~
+Biscuits BBQ|966 Pearl St|071u0bkw1u7f~
+Butter’s Burgers|1040 Clinton St|071b0bkz3c7f~
+Ubuntu|1140 Main St|071t0bksld7f~
+Chanterelle|804 1st St|072o0bkv0e7f~
+Five Dot Ranch|610 1st St|07340bl50e7f~
+Cate & Co.|610 1st St|07320bl59c7f~
+Moro Napa|644 1st St|07330bl6dz7f~
+El Potrillo Restaurant|640 3rd St|073m0bkgh67f~
+Rotisserie & Wine|720 Main St|072l0bjy0e7f~
+Mucho mochi|1500 Soscol Ave|072b0blyh67f~
+Tacos el may|1615 Soscol Ave|071y0bm5do7f~
+Mocha Moes|1730 Jefferson St|06zn0bln4r7f~
+Bella Cucina Catering|2245 Third St|06yh0bjlbu7f~
+Low Cost Ignition Interlock|645 Soscol Ave|073j0bjf4m7f
+Roots Run Deep Winery|1607 1st St|070f0bjvm57f
+United States Postal Service|1436 2nd St|07140bjrge7f
+The Braydon Apartments|791 Vista Tulocay Ln|073s0bi5af7f
+Val's Liquor|1531 3rd St|07130bjecx7f
+Cedar Gables Inn|486 Coombs St|07270bis297f
+Napa Sonoma Supply|1580 1st St|070j0bjy8j7f
+Norman Rose Tavern|1401 1st St|07140bjz957f
+Bombshell Vintage Napa|933 Coombs St|071n0bk54m7f
+The Garage At Action By Tannery Bend Beerworks|1721 Action Ave|071k0bm7327f
+The Napa Inn|1137 Warren St|06zl0bkc297f
+Flagstar Bank Home Loan Center|1300 1st St|07190bk61p7f~
+Jeffersonian Executive Suites|2180 Jefferson St|06zd0bmlb47f
+Register Square Napa|1500 3rd St|07140bjiaf7f
+Register Square Napa|1500 3rd St|072n0bjqaf7f
+Gamble Estates|7498 St Helena Hwy|06ya0bm2m57f
+Churchill Manor|485 Brown St|072c0biq7m7f
+Audio House|645 Soscol Ave|073h0bje3u7f
+The McClelland House|569 Randolph St|071w0bj8297f
+1801 First Luxury Inn|1801 1st St|06zq0bjy297f
+Tarla Mediterranean Bar + Grill|1480 1st St|070x0bjxdj7f
+Chispa Napa|1500 1st St|070t0bjxke7f
+The Garden by Tannery Bend Beerworks|1500 1st St|070p0bjw2c7f
+Uptown Theatre|1350 3rd St|071i0bjoec7f
+Contimo Provisions|950 Randolph St|071g0bk2ht7f
+Nostalgia of Napa|1320 2nd St|071e0bjv0j7f
+Outer Space Wines|974 Franklin St|07180bjz2d7f
+Ox And The Fox|First St|07180bjz1s7f
+The Dutch Door|1245 1st St|071g0bk4ht7f
+Le Paris Artisan and Gourmet Cafe|828 Brown St|07250bk33i7f
+Downtown Joe's|902 Main St|07270bkb957f
+Rebel Vintners|1201 1st St|071n0bk8m37f
+Bounty Hunter Wine Bar & Smokin' BBQ|975 1st St|07250bkh1u7f
+Napa Running Company|942 Main St|07230bkfjh7f
+Napa Palisades Saloon|1000 Main St|07200bkijj7f
+Blue Note Napa|1030 Main St|07210bkkec7f
+Tonewood & Courage|1300 1st St|071f0bkged7f
+Havens Winery|1004 Clinton St|071g0bl17s7f
+Cole's Chop House|1122 Main St|071v0bkqjt7f
+Williamson & Co|1144 Main St|071u0bks4m7f
+Napa Valley Car Club|943 Water St|07320bksgi7f
+Bar Lucia|610 1st St|07350bl3m37f
+Oxbow Riverstage|1268 McKinstry St|072k0blkec7f
+Shoppe Twelve|750 Main St|072i0bjxm67f
+Helen Lyall|650 Main St|072l0bjum67f
+Vintage Sweet Shoppe|530 Main St|072r0bjl657f
+The Fink|530 Main St|072s0bjk4o7f
+Napa Cosmo Collective|1701 Soscol Ave|07210bm9hv7f
+Wilson's Feed & Supply|1700 Yajome St|071f0bm5cz7f
+Jefferson Food Mart|1704 Jefferson St|06zn0blj557f
+The Inn On First|1938 1st St|06zd0bk1297f
+Historic Napa Mill|500 Main St|072q0bjgaf7f
+Blackbird Inn|1755 1st St|06zv0bjx297f
+Be Bubbly Napa Valley|1407 2nd St|071a0bjrm37f
+Marquee Pinball Lounge|1311 1st St|071b0bjz0n7f
+Gallery 1870|1270 1st St|071c0bk90t7f
+Sky & Vine Rooftop Bar|1260 1st St|071f0bk74o7f
+Quilt&Co|813 Main St|07290bk3m37f
+ArBARetum|1149 1st St|071o0bk84o7f
+Napa Valley Bike Shop|950 Pearl St|071t0bky2h7f
+Loveski Deli|610 1st St|07370bl35y7f
+Feast it Forward|1031 McKinstry St|072w0bl1ec7f
+Kustom Kar Audio-Napa|1721 Action Ave|071m0bm51b7f
+Taylor's Automatic Refresher|644 1st St|07320bl10e7f
+Neiman Cellars|375 Randolph St|071m0bifcx7f
+Inn on Randolph|411 Randolph St|071m0bim297f
+Jam Cellars|1460 1st St|070x0bjym57f
+PureCru|1463 1st St|07140bjxm37f
+John Anthony Vineyards|1440 1st St|07110bjzm57f
+Wine Girl Napa Valley|1321 1st St|071a0bjzm37f
+Zuzu|829 Main St|07280bk6ke7f
+Cadet Wine & Beer Bar|930 Franklin St|071d0bjy1s7f
+Mayacamas Downtown|1256 1st St|071d0bk7m57f
+Chateau Buena Vista|1142 1st St|071n0bkbm57f
+Bazán Cellars|1000 Main St|07250bkjm57f
+Vin En Noir|1001 Caymus St|071c0bl6m37f
+Vintner's Collective|1245 Main St|071j0bkzm57f
+Anette's Chocolates|610 1st St|07330bl53q7f
+Food Business School|500 1st St|073g0blhjb7f
+Big A's Sandwiches|Soscol Ave|07260bmhht7f
+Loose Caboose Hobbies|820A Third St|072z0bkdah7f
+The Gordon Gallery|1346 Oak St|071m0bj20t7f
+Old Bridge Cellars|703 Jefferson St|06zo0bjbm57f
+Napa Noodles, Inc|1778 2nd St|06zx0bjrh67f
+Keplinger Wines|926 Franklin St|071b0bjym57f
+I-elle|1300 1st St|07190bk6m67f
+Shadowbox Cellars|1201 1st St|071o0bk78m7f
+Saxon Leonard Law Firm|1001 2nd St|07240bk6d17f
+Wilfred's Lounge|967 1st St|07270bkgkp7f
+Angle Vineyards|1040 Main St|071y0bklm57f
+Owi Napa Hotel Lp|1301 Jefferson St|06zu0bkmd17f
+Lil Sista’s Goody’s|1300 Main St|071j0bl4j17f
+Whole Spice|610 1st St|07320bl6ja7f
+Acre Napa Valley|1031 McKinstry St|072w0bl1m57f
+Bottlerock Napa Valley|575 Third St|073y0bk8ec7f
+Napa Velo|1630 Action Ave|071r0bm62h7f
+Tni Hospitality Inc|1137 Warren St|06zk0bkcd17f
+Yellow Brick Road Preschool|2211 1st St|06yq0bk1gg7f
+Lip Lab Napa|1300 1st St|07150bk2287f
+Napa Midtown Storage|895 Jackson St|07110bmji77f
+Jean Edwards Cellars|1463 1st St|07130bjym37f
+Mercantile Social|1450 1st St|070z0bjy4o7f
+Smith Devereux Wines|1460 1st St|070z0bjym57f
+JaM Cellars Ballroom|1030 Main St|07200bkjec7f
+Amuse Bouche|1130 Main St|071u0bkrm57f
+The Wine Thief|708 1st St|072y0bkym37f
+Vineyard|1046 McKinstry St|072y0bl4cx7f
+Olet'te Wines|1031 McKinstry St|072w0bl1cx7f
+Normandie Restaurant & Martini Bar|670 Main St|072m0bjxh67f
+Wine Access|1700 Soscol Ave|072t0bmf2d7f
+Wine Train Culinary Center|1025 Napa Valley Vine Trail|073g0bit0e7f~
+Subway|First St|071a0bk1ht7f~
+N.V. Restaurant & Lounge|1106 1st St|071s0bkgh67f~
+Piccolino's Italian Cafe|1199 Napa St|070n0bl4bu7f~
+Oxbow Produce & Grocery|610 1st St|07350bl39o7f~
+Pica Pica Maize Kitchen|610 1st St|07340bl3ck7f~
+Napa Valley Lobster Shack|806 4th St|07360bk4i27f~
+Asian Flavors by TJ Dim Sum|1500 Soscol Ave|072c0bm0127f~
+La Casita Vacation Rental|1344 B St|06zf0blab47f~
+Napa County Municipal Court|1125 3rd St|072d0bjr5e7f
+The Hide House|Associated Services Appraisal Part|06zv0bjx4m7f
+Outland|920 Franklin St|07180bjxm37f
+Prime Cellars|974 Franklin St|07180bjzm57f
+Bare Wellness|1343 Main St|071d0bl69t7f
+Rockzilla|849 Jackson St|071g0bmghb7f
+Silverado Country Club & Resort|1700 Soscol Ave|07280bm6b47f
+Hanlees Chrysler Dodge Jeep Ram|473 Soscol Ave|07450bi61b7f
+Bali Hai Apartments|1705 Pine St|07070bi6af7f
+Blue Violet Mansion|443 Brown St|072a0bim297f
+Car Daze|660 Soscol Ave|073k0bjj1b7f
+H&d Custom Trailers|611 Soscol Ave|073k0bj9ky7f
+Ackerman Family Vineyards|608 Randolph St|07210bjfm57f
+CP Thrift Shop|715 Franklin St|071i0bjhi57f
+The Sorting Table|1700 2nd St|070a0bjpm57f
+Napa Valley Register|1615 2nd St|070n0bjmei7f
+Muguette Renee|1409 2nd St|071a0bjr7x7f
+The Roost Napa|1407 2nd St|07190bjq927f
+Framery|1324 Third St|071k0bjp8u7f
+Miminashi|821 Coombs St|071x0bjw1s7f
+MIAH|1305 1st St|071d0bk2m67f
+Acumen Wine Gallery|1315 1st St|071c0bk1m37f
+Family Wineries Direct|1310 2nd St|071h0bjxcx7f
+Antiques On Second|1370 2nd St|071b0bjv0j7f
+Antique Shoppe|1408 2nd St|071e0bjw0j7f
+Ultraviolet Wines|920 Franklin St|07190bjxm37f
+Donate For Charity|952 School St|07120bjt4y7f
+Trahan Winery|974 Franklin St|07170bjym57f
+Mecox Napa|1300 1st St|07190bk6ap7f
+Honey Whiskey Boutique|1300 1st St|07190bk6m67f
+C'est La Paire|1300 1st St|07190bk6ie7f
+Tay and Grace|1300 1st St|071b0bk8m67f
+The Playful Garden|1201 1st St|071m0bk69b7f
+MW Wines Napa Valley|1040 Main St|071y0bklm57f
+Michael Pozzan Winery|1207 Randolph St|070z0bklm57f
+Pearls Farm Labor Inc.|1827 Clay St|06zo0bk5m57f
+Napa Creek Manor|1300 Jefferson St|06zx0bkraf7f
+Pulido Walker|1443 Main St|07180blcm57f
+Yoga West|1215 West St|071w0bl0m97f
+Melted|966 Pearl St|071t0bkyht7f
+Farmhouse|1034 Clinton St|071d0bkz927f
+Calwine|1014 Clinton St|071g0bl0cx7f
+Music in the Vineyards|1020 Clinton St|071e0bkzec7f

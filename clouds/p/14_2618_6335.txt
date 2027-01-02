@@ -1,0 +1,223 @@
+Go Chicken|2608 Ocean Ave|05lw076w4da5
+21 Taste House|1109 Ocean Ave|05r4074g12a5
+Tech Rocks|2339 Ocean Ave|05n4076851a5
+Villa D' Este|2623 Ocean Ave|05lq076tbua5
+Jo Jo's Cafe|1537 Ocean Ave|05pv074s10a5
+Emmy's Restaurant|1923 Ocean Ave|05or07514da5
+Joyful Kitchen|1919 Ocean Ave|05os07524da5
+Lyc Restaurant Inc|1540 Ocean Ave|05pv074vh6a5
+Suilan's Kitchen Inc|1031 Ocean Ave|05rb074fh6a5
+Wong Samantha Yen|1051 Ocean Ave|05r9074gh6a5
+Megan's Table|1422 Ocean Ave|05q7074skla5
+Avalon Ocean Avenue|1200 Ocean Ave|05qu074mafa5
+BMO|2606 Ocean Ave|05lv076u1pa5~
+Walgreens|2550 Ocean Ave|05m0076tfqa5~
+Walgreens|1630 Ocean Ave|05po074xfqa5~
+Wang Dae Bak|2642 Ocean Ave|05lp076wcea5
+Great Pumpkin Patch SF|317 Sloat Blvd|05l9077jeoa5
+Taipei|2666 Ocean Ave|05lb076y4da5
+Chef Gao Restaurant|2666 Ocean Ave|05lk07704da5
+Wow!! Burgers & Grill|2040 Ocean Ave|05o6075e3ca5
+Lucky Ocean Cafe|1501 Ocean Ave|05q1074q4ra5
+The Plant Lady SF|1637 Ocean Ave|05pk074teoa5
+The Fog Lifter Café|1901 Ocean Ave|05ov074z3ia5
+Miya's Place|850 Holloway Ave|05p10744h6a5
+Quan Pho Viet|1031 Ocean Ave|05rb074ilka5
+Mama Mia Pizzeria|1125 Ocean Ave|05r2074hfya5
+Sno-Crave Tea House SF|1181 Ocean Ave|05qz074l37a5
+The Institute for Holistic Health Studies|San Francisco State University|05ld07414sa5
+Win Long Ocean Hardware|1556 Ocean Ave|05ps074ua0a5
+All Fresh Market 新興超級市場|1532 Ocean Ave|05pw074v9oa5
+Champa Garden Restaurant|613 Faxon Ave|05pk074ykla5
+Pizza Joint|1125 Ocean Ave|05r3074lfya5~
+Super Cue Cafe|1330 Ocean Ave|05qe074q37a5~
+7-Eleven|2000 Ocean Ave|05oa075d55a5
+Golden Coast Restaurant|1540 Ocean Ave|05pv074u4da5
+Launderland|2020 Ocean Ave|05o7075dcla5
+24 Hour Fitness|1850 Ocean Avenue|05oz07529ta5
+The UPS Store|1728 OCEAN AVE|05pg074yiba5
+San Francisco Federal Credit Union|2645 Ocean Ave|05lp076v5ha5
+Studio of Good Living|311 San Benito Way|05nl076o0ea5
+Aptos Park|147 Aptos Ave|05nq0763g1a5
+Silk Road|3251 20th Ave|05lg076ihia5~
+Lakeside Cafe|2529 Ocean Ave|05m2076r0ea5~
+Fogo de Chao|201 Saint Francis Blvd|05n6077r30a5~
+Ocean Taqueria|1941 Ocean Ave|05op0752doa5~
+Diamond Coffee N’ Pastry|1181 Ocean Ave|05r0074i4ra5~
+Taishan Cuisine|1155 Ocean Ave|05r2074j4da5~
+Tavos|1338 Ocean Ave|05qe074rh6a5~
+Paku|1250 Ocean Ave|05qx074og3a5
+Benjamin Moore - Creative Paint|1929 Ocean Ave|05oq0751a0a5
+Chico's|3251 20th Ave|05lb075w4ma5
+Pottery Barn|3251 20th Ave|05lb075wapa5
+YMCA|399 San Fernando Way|05mu076h9ta5
+Israel's Strictly Kosher|675 Victoria St|05o3074bbua5
+9Round Fitness|1850 Ocean Ave|05oy07532xa5
+Rite Aid|1830 Ocean Ave|05p807546ra5
+Mayflower Restaurant|1422 Ocean Ave|05q8074s68a5
+Expert Pet|1649 Ocean Ave|05pk074sfna5
+Acai R|1130 Ocean Ave|05r9074jiwa5
+Sherwin-williams Paint Store|1415 Ocean Ave|05q8074nf3a5
+Pokihub|1130 Ocean Ave|05ra074ii2a5
+Epic Identity Studio|613 Faxon Ave|05pj074yh6a5~
+Ray Florets|40 Grant Ave|05p1076i8ha5
+Aptos Ball Field||05ns075wg1a5
+Science And Engineering Innovation Center|3655 19th Ave|05lg07484sa5~
+Yang Rou Chuan|3251 20th Ave|05lb075wh6a5~
+Kamakura|2642 Ocean Ave|05lp076yk1a5~
+Jitra Thai Cuisine|2545 Ocean Ave|05ly076rkla5~
+Yasumi|2608 Ocean Ave|05lv076vbya5~
+SimpleTeaHouse|2620 Ocean Ave|05lu076v37a5~
+Wok Up|2608 Ocean Ave|05lu076v4da5~
+Yy Coffee & Tea|2620 Ocean Ave|05lt076v3ia5~
+Sloat and Junipero Serra Open Space|Sloat Bl|05mc077jfaa5~
+Charm Coffee|1939 Ocean Ave|05oo07524ra5~
+Sophia's Pizzeria|1934 Ocean Ave|05oo0757fya5~
+Indulgence Tea Bar|1490 Ocean Ave|05q2074s37a5~
+King's Cafe 皇朝快餐咖啡|1552 Ocean Ave|05pt074u4da5~
+Wang Wah|1612 Ocean Ave|05pu074v4da5~
+San Marcos Food Center|1712 Ocean Ave|05pi074y9oa5~
+Dim The Way|1109 Ocean Ave|05r4074h67a5~
+Tea Me|1125 Ocean Ave|05r2074g3ia5~
+Fate Tea House|1181 Ocean Ave|05r0074j37a5~
+Atabey’s Roots|1100 Ocean Ave|05rb074lgra5~
+Caffe D' Melanio|1314 Ocean Ave|05qi074q3ia5~
+Purtea|1422 Ocean Ave|05q8074s37a5~
+Mealtime Cafe|1422 Ocean Ave|05q8074s47a5~
+Mystic Garden Florist|2626 Ocean Ave|05lt076x8ha5
+Ramallah Club|1951 Ocean Ave|05om075416a5
+Ocean Seafood Market|1500 Ocean Ave|05pz074udaa5
+A & N Liquor|1521 Ocean Ave|05py074q55a5
+The Ave Bar|1607 Ocean Ave|05po074t1sa5
+Little Oceanauts|1917 Ocean Ave|05ou0751g1a5
+St. Emydius CYO Gym|255 Jules Ave|05p4074d9ta5
+Little Panda Preschool|205 Granada Ave|05qa0744gga5
+Holloway Market|150 Holloway Ave|05qy074455a5
+Ocean Ale House|1314 Ocean Ave|05qg074p95a5
+Lakeside Optical|2645 Ocean Ave|05lo076w7oa5
+Commodore Sloat Elementary School|50 Darien Wy|05mj076t77a5
+Stonestown Preschool|399 San Fernando Way|05mu076ghva5
+BAMT SF Range|Lower Reservoir|05qv07506pa5
+SK8 GYM|147 Aptos Ave|05no07629ta5
+Randy's Place|1101 Ocean Ave|05r5074h1sa5
+Ocean Wine Bar|1150 Ocean Ave|05r1074km3a5
+Stratford School - San Francisco|301 De Montfort Ave|05p5074j77a5
+Yoga Flow SF|385 Ashton Ave|05ox074y9ta5
+Joe's Excellent Chinese|1919 Ocean Ave|05or07514da5~
+Marathon|1799 Ocean Ave|05p9074v8za5~
+Eat First Restaurant 食為先海鮮坊|1540 Ocean Ave|05pu073q4da5~
+Ocean Cafe Restaurant 好順餐館|1031 Ocean Ave|05rb074i12a5~
+Harmony Audio Video|333 W Portal Ave|05q4076w76a5
+A Plus Piano Studio|187 Denslowe Dr|05ll073zeba5
+Fitness2Function|2636 Ocean Ave|05lq076wfxa5
+JT Custom Golf Clubs|45 El Plazuela Wy|05mi075sjha5
+Breathe Salt Yoga|2528 Ocean Ave|05m2076sm9a5
+Urbano Sundial|51 Entrada Ct|05n4074vafa5
+Park Merced Florist|172 Lunado Ct|05mn07578ha5
+Ocean Cyclery|1935 Ocean Ave|05op07532ha5
+Rie Langdon Pilates|509 Miramar Ave|05q00758fxa5
+Kolas San Francisco|1545 Ocean Ave|05pt074r3ra5
+Shadowman Sports|1903 Ocean Ave|05ov0751jha5
+Midas|1725 Ocean Ave|05pc074ukta5
+A Flower Shop|846 Holloway Ave|05oz07438ha5
+Ocean iPhone Repair|239 Brighton Ave|05qu074a76a5
+Viking's Giant Submarines|1300 Ocean Ave|05qi074qhta5
+Cat Faeries|260 Hazelwood Ave|05r00771fna5
+Mathnasium|2621 Ocean Ave|05ls076siga5
+Ingleside Community Center|1345 Ocean Ave|05qe074o4ya5
+Jean Henry School of Art|2640 Ocean Ave|05lq076w0va5
+Aptos Middle School Auditorium|150 Aptos Ave|05nl076416a5
+Ocean Wash & Dry Coin Laundry|1306 Ocean Ave|05qh074pcla5
+San Francisco Driving School|2409 19th Ave|05li075m6pa5
+Young W/chong T/zhen X/zhang S|2407 Ocean Ave|05mu076bh6a5
+Jamaica Africa Yay Area|1608 Ocean Ave|05pr074wlma5
+Corona Court|19 V|05np0758afa5
+Yomie’s Rice X Yogurt|2620 Ocean Ave|05lv076v8ma5~
+ROAR|2301 Ocean Ave|05n607659ta5~
+Student Resource Center|1600 Holloway Ave|05l9074272a5
+Junipero Serra Playground Park|300 Stonecrest Dr|05lo074zg1a5
+Temple Baptist Church|3355 19th Ave|05lb075w4ga5
+C.C. Arts and Crafts Studio|2381 Ocean Ave|05my076b0va5
+Golden Gate Wine Cellars|2337 Ocean Ave|05n307672da5
+CVS Pharmacy|1760 Ocean Ave|05pa074ziga5
+Osvaldo de Leon Music Studio|815 Grafton Ave|05p4073jeba5
+AvalonBay Communities Inc|1150 Ocean Ave|05qz074lafa5
+EVgo|1150 Ocean Ave|05r3074k7la5
+Jim Misner Light Designs|124 Eastwood Dr|05qd075uaqa5
+Westside Pump Station|3000 19th Ave|05lg0770dya5~
+Blessing Clothes|19th Avenue|05la077kezas~
+Little Wok|2675 Ocean Ave|05lk076w68a5~
+2645 Ocean Avenue Lab|2645 Ocean Ave|05lq077fdia5~
+Miriam's Art Supplies|17 San Fernando Way|05mu077c0ya5~
+Zanze's Cheesecake|2405 Ocean Ave|05mu076d65a5~
+Ingleside Racetrack|Urbano Dr|05n4074fgta5~
+Rainbow Desert|1939 Ocean Ave|05oo075265a5~
+Aquatic Central|1963 Ocean Ave|05oj0755fna5~
+1944 Ocean Cooperative|1944 Ocean Ave|05ol07583ra5~
+Franciscan Hobbies|1920 Ocean Ave|05op0756aha5~
+Suspicious Activities|El Verano Way|05p9076pdya5~
+Elegant Chinese Seafood Restaurant|1919 Ocean Ave|05or0750h6a5~
+In Style|1915 Ocean Ave|05or07507xa5~
+5 Sweets|1125 Ocean Ave|05r3074j65a5~
+Hawaiian Sandwich Shop|1330 Ocean Ave|05qe074phta5~
+Hang Fook Bakery and Restaurant|1325 Ocean Ave|05qg074m67a5~
+St Francis Episcopal Church|399 San Fernando Wy|05mu076f4ga5
+Home of Christ|465 W Portal Ave|05mj077x4ga5
+Ocean Dry Cleaning|2030 Ocean Ave|05o6075dcma5
+St. Emydius Church|286 Ashton Ave|05p0074j4ga5
+Elmansoura Egypt Int'l Market|1936 Ocean Ave|05oo07579oa5~
+Temple United Methodist Church|19 Junipero Serra Blvd|05mh077l4ga5
+X-Core San Francisco - Ocean Ave|2528 Ocean Ave|05m2076sfxa5
+West Portal Lutheran Gym|200 Sloat Blvd|05lr077t9ta5~
+World Muay Thai Team USA|2575 Ocean Ave|05lv076t9ta5~
+Winson Supermarket 盛記超市|1532 Ocean Ave|05pw074w8ma5~
+SF Meats & Delicatessen|1330 Ocean Ave|05q9074t5ya5~
+Bay Area Christian Church|2850 19th Ave|05le077s4ga5
+Building By Design|115 San Leandro Way|05n6077k3aa5
+The Good Church|1011 Garfield St|05m8073g4ga5
+A Place To Meet Jesus|1970 Ocean Ave|05of075a4ga5
+Miracle Cleaners|1708 Ocean Ave|05pi074ycma5
+Loi Electric|67 Dorado Ter|05pa075e3aa5
+Tse Chen Ling Center|302 Jules Ave|05pa074m38a5
+Growing Minds Montessori Preschool|139 Miramar Ave|05q0073sgga5
+Ingleside United Presbyterian|1345 Ocean Ave|05qf074n4ga5
+Korean Martial Arts Center|1414 Ocean Ave|05q8074sdba5
+Assembly of Living God|20 Legion Ct|05ot074x4ga5
+Lakeside Presbyterian Church|201 Eucalyptus Dr|05ld076j4ga5
+Dri-Clean Express|1973 Ocean Ave|05oh07546sa5~
+Elevate Group Fitness|1720 Ocean Ave|05pf074w9ta5~
+Admiral Green Landscaping|172 Denslowe Dr|05lh07433aa5
+Lakeside French Cleaners|2660 Ocean Ave|05ll07706sa5
+Lynn Douthit School of Dance|399 San Fernando Way|05mt076g5wa5
+St. George Orthodox Church SF|399 San Fernando Way|05mv076h4ga5
+Iglesia Evangelica Bethesda|1633 Ocean Ave|05pm074s4ga5
+Vista Inspection Services|1831 Ocean Ave|05p0074w58a5
+New Providence Baptist Church|218 Granada Ave|05qd07481ra5
+Brave Church San Francisco|3355 19th Ave|05lc075x4ga5
+Fruit Barn Shop|1616 Ocean Ave|05pr074w8ha5~
+San Francisco INTO Church|399 San Fernando way|05mw076i4ga5
+Greco Enterprise|312 Stratford Dr|05lr073fc1a5~
+Artist-Portrait Painter Jean Henry|2636 Ocean Ave|05lr076y1sa5~
+Ocean Avenue Cleaners|2030 Ocean Ave|05o6075dcma5~
+The Lutheran Church of Our Savior|1011 Garfield St|05m6073f4ga5
+The Father's House San Francisco|2850 19th Ave|05lj077s4ga5
+ViBO Music School - San Francisco|1490 Ocean Ave|05q5074reba5
+Premium Pearl|1728 Ocean Ave PMB 218|05pd0752c1a5~
+Motrami Contractors Builders|2 Winston Dr|05m2075i3aa5~
+The Father's House at El Rey|1970 Ocean Ave|05og075b4ga5~
+LaunderLand Ocean Avenue|2010 Ocean Ave|05o6075dcma5~
+Bob's Appliance Service|2049 Ocean Ave|05o5075a0ka5~
+The Dailey Method - SF Ingleside Terraces|2301 Ocean Ave|05n607659ta5
+Bay Area Gold and Silver Buyers|1967 Ocean Ave|05oj0754c1a5
+Renaissance Furniture Restoration|1600 Ocean Ave|05pr074wiga5
+Aaron iPhone Repair & Unlock Service|176 Lee Ave|05ra073ydu57
+Financial Advisors   U.S. Bancorp Investments|2656 Ocean Ave|05lo076x58a5
+Let's Dance|399 San Fernando Way|05mx076i5wa5~
+Frolic Creative Dance|1917 Ocean Ave|05ot07505wa5~
+Neo Station|1437 Ocean Ave|05q5074odua5~
+The Father's House Ministry Center|2550 Ocean Avenue|05m0076tfza5~
+Phantom SF - eBay Drop Off Store|2383 Ocean Ave|05mz076b14a5~
+San Francisco Neighborhood Church|302 Jules Ave|05pa074m4ga5~
+Hammerhouse Construction, Inc.|19 Cerritos Ave|05nl075f3aa5~
+Glorious Light Christian Church|201 Eucalyptus Dr|05lc076j4ga5~
+Ninth Church of Christ, Science||05mi076z4ga5~

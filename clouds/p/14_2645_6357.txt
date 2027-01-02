@@ -1,0 +1,262 @@
+Treat Ice Cream|11 S 19th St|0a8s0478baaf
+La Raza Super Market|960 E Santa Clara St|0a95047fdnaf
+Chaparral Supermarket|1001 E Santa Clara St|0a9c047n9oaf
+Acopio|399 S 24th St|0abj046fdoaf
+Mexicana Bakery|1170 E William St|0abm046b1laf
+JapaCurry Naglee Park|505 E San Carlos St|0a7p0455byaf
+Tacos barba roja|San Jose|0a9m047p3caf
+Hamberguesas El Gordo|1062 E Santa Clara St|0a9m047o3caf
+DTSJ Brewing Co|370 S 22nd St|0aay046c32af
+Tequila's Time|792 E Julian St|0a7a0487doaf
+Loto-Ja Ice Cream|74 S 24th St|0aaf047nbaaf
+Pasteleria Martinez|962 S 1st St|0a9v047y1laf
+KV Noodle|1162 E William Ct|0abr046elkaf
+Guru Brothers Inc|501 N 17th St|0a6b049i9oaf
+Demaiz Inc|77 S 28th St|0aba0483h6af
+Industrial Studies||0a6h045d4saf
+Vizag Vantillu|1201 East Julian Street|0a96049bj4af
+Tapioca Express|457 E San Carlos St|0a7h04504raf~
+Rebel|1598 Alum Rock Ave|0ac3048vh6af~
+Mi Pueblo|515 McLaughlin Ave|0abm0465doaf~
+Department of Management Information Systems|1 Washington Sq|0a7104584saf
+Milk Tea Lab 奶茶實驗室|1175 E Julian St|0a8z049437af
+Five Wounds School|1390 Five Wounds Ln|0ab7048r77af
+7-Eleven|1256 E Julian St|0a9k049c55af
+Japanese Kitchen|211 S 9th St|0a6a0450byaf
+Legacy Academy|484 E San Fernando St|0a6x045pdqaf
+Aina’s Vegan Banh Mi|449 E Santa Clara St|0a6a0469lkaf
+Cosina Teresitas|1250 E Julian St|0a9h0499doaf
+Tasca Portuguesa|1401 E Santa Clara St|0abg048ph6af
+Guanatos|77 S 28th St|0abb0480doaf
+Better Health Pharmacy|725 E Santa Clara St|0a7w046zfqaf
+Healthy Forever|1001 E Santa Clara St|0a9c047nfqaf
+Binh Minh Restaurant|1006 E Santa Clara St|0a9e047mlkaf
+Tacos Los Peluches|515 McLaughlin Ave|0abm0467kaaf
+Burrito Meet Churro|1162 William Ct|0abt046edoaf
+Department of Computer and Software Engineering|ENG|0a6204544saf
+Department of Mechanical Engineering|1 Washington Sq|0a6b04594saf
+Chicanx and Latinx Student Success Center|San Jose State University San Jose|0a6g04534saf
+7-Eleven|284 S Eleventh St|0a7n045555af
+Olinder Elementary School|890 E William St|0aal045b77af
+Taco Bar on Wheels|1300 E San Antonio St|0abm0479kjaf
+International Halal Market|960 E Santa Clara St|0a95047fdjaf
+La Michoacana Las Delicias|1162 William Ct|0abt046ebaaf
+El Patio|1201 E Julian St|0a97049bdoaf~
+7-Eleven|452 E. Santa Clara St|0a6k046555af
+Stanford University School Of Medicine|25 N 14th St|0a79046u4saf
+Tofoo Com Chay|388 E Santa Clara St|0a61045zlkaf
+Mex-Tamale Foods|77 S 28th St|0abb0480doaf
+Student Union, Inc. of SJSU|1 Washington Sq|0a6j04514saf
+7-Eleven|1255 E Santa Clara St|0aam048755af
+Mazza Pizza n Grill|484 E San Carlos St|0a7j044xfyaf
+Flowers Design CA|1412 E Santa Clara St|0abd048h8jaf
+Subway|Union Square|0a6b0450htaf
+Metro by T-Mobile|412A E Santa Clara St|0a660461duaf
+Rintaro|82 N 14th St|0a780473byaf~
+Alum Rock|Alum Rock|0abm048r3jaf~
+Linda's Restaurant|1179 E Santa Clara St|0aa60482doaf~
+San Miguel Taqueria|960 E Santa Clara St|0a95047gdoe9~
+Los Jarritos Restaurant|1527 Alum Rock Ave|0ac3048zh6af
+Mi Tierra Mercado Y Carniceria|1130 E Santa Clara St|0aa1047v9oaf
+Launderland|523 McLaughlin Ave|0abp0465claf
+Restaurante y Pupusería El Aguila|1143 E Santa Clara St|0aa0047ydoaf
+Rose Market|1250 E Santa Clara St|0aal048555af
+Cdaap West Valley College|25 N 14th St|0a79046u4saf~
+Cricket Wireless|400 E Santa Clara St|0a660461duaf
+San Jose CA Podiatrist Foot Ankle Doctor|660 E Santa Clara St|0a7k046pb0af~
+Botanero La Sirena Gorda|1170 E Santa Clara St|0aaa047ydoaf
+San Jose State University Engineering Building|Charles W Davidson College of Engi|0a68045d4saf~
+Paseo Fresh|1 Washington Sq|0a6d044y1ldy~
+Chennai Kings Express|456 E San Carlos Street|0a7h0450j4af~
+Yerba Buena Collective|432 E Santa Clara St|0a6b0465fqaf~
+Miss Luise's BBQ|438 E Santa Clara St|0a6d04641uaf~
+The Noodle Dude|505 E Santa Clara St|0a6p046fgxaf~
+Pepper Tales|498 N 13th St|0a76046nbgaf~
+El Jardín De La Tia|198 N 14th St|0a6x047h4taf~
+Reyes Café & Grill|792 E Julian St|0a7a048731af~
+lo si ding noodle 螺蛳粉|1175 E Julian St|0a8z04954daf~
+Bangalore Cafe Express|1201 E Julian St|0a97049bbgaf~
+Mariscos El Kora|1527 Alum Rock Ave|0ac3048zdoaf~
+Tacos Express|1300 E San Antonio St|0abn0471doaf~
+lo banh cuon|1281 E Santa Clara St|0aao048clkaf~
+Skewerzz Pinoy BBQ|1225 E Santa Clara St|0aac048582af~
+Hamburgers El Gordo|1062 E Santa Clara St|0a9m047o3caf~
+AC Grocery|702 E Santa Clara St|0a7t046t9oaf~
+Tacos Mi Lench|372 S 18th St|0aa5045lckaf~
+Tijuana Taqueria|523 McLaughlin Ave|0abn0466h6af~
+San Antonio Market|202 S 22nd St|0aai046u9oaf~
+Tamales la Jefa|1162 William Ct|0abn046edoaf~
+Contempo Furniture|405 E Santa Clara St|0a64046692af
+Idol Karaoke|509 E Santa Clara St|0a6p046fc6af
+San Jose State University Spartan Bookstore|211 S 9th St|0a6l045200af
+Quickwash Laundry Inc|485 E San Carlos St|0a7k0450claf
+Neu2u Thrift Boutique|436 E Santa Clara St|0a6a0464i5af
+Lucky Pure Water|302 N 13th St|0a6b047v2uaf
+Shan Market and Liquor|1250 E Julian St|0a9i049955af
+Skye Industries|65 N 27th St|0aak048icuaf
+Valley Saw Inc|1269 E Santa Clara St|0aan048bcpaf
+Roosevelt Skatepark|901 E Santa Clara St|0a8n047oilaf
+San Jose High Bulldogs Football|275 S 24th St|0ab7046qaaaf~
+Sparta505 Apartments|505 E Santa Clara St|0a6n0469afaf
+Casa Vicky|792 E Julian St|0a7a04887maf
+San Carlos Italian Pizza|484 E San Carlos St|0a7l044zfyaf
+Usa Gasoline|1256 E Julian St|0a9n049b94af~
+Intoxalock Ignition Interlock|85 N 27th St|0aah048lhmaf
+Guru's Market|300 N 13th St|0a6a047u55af
+Love Fashion|449 E Santa Clara St|0a690469m6af
+Johnie's Pizza Delivery|484 E San Carlos St|0a7l044zfyaf~
+ampm|510 E Santa Clara St|0a6t046b55af~
+Cristo Rey Sj High School|1389 E Santa Clara St|0ab6048t77af~
+Restaurant Rincon De Uruapan|1143 E Santa Clara St|0a9z047zh6af~
+Valley Health Center Pharmacy|777 E Santa Clara St|0a810474fqaf~
+San Jose State University Office of Sustainability|157 S 9th St|0a6p04554saf~
+Mariscos Costa Alegre - Alum Rock|1527 Alum Rock Ave|0ac2048zdoaf
+SJSU Art Galleries|1 Washington Sq|0a6s044y0taf
+McKinley Head Start|651 Macredes Ave|0abo045iggaf
+Auto Emporium|478 E Santa Clara St|0a6n0468lfaf
+The Mantra Room|410 E Santa Clara St|0a660463m9af
+St. James Market|198 N 14th St|0a6v047h55af
+Noah's Market|902 E Julian St|0a7w048i55af
+A Touch Of Love|915 E Julian St|0a7x048m8haf
+Anderson's Tree Care|121 N 27th St|0aa5048x4haf
+Philision|203 N 27th St|0aa00493bmaf
+Genesis Tuxedo|224 N 27th St|0aa204994maf
+S F Nova Alianca|37 N 27th St|0aam048ffjaf
+L & F Fish Market|1448 E Santa Clara St|0abk048ki1af
+Kumar's Island Market|1440 E Santa Clara St|0abh048kjaaf
+Muebleria Uruapan|896 E Santa Clara St|0a8s047892af
+Los Rodriguez Taqueria and Carniceria|960 E Santa Clara St|0a95047fdoaf
+Van Florist|696 E Santa Clara St|0a7n046r8jaf
+Grewal Food & Liquors|517 McLaughlin Ave|0abo046655af
+White Flowers|299 S 24th St|0ab9046m8jaf
+Grace Baptist Church|484 E San Fernando St|0a6x045p1raf
+Rainbow Laundry & Water|1175 E Julian St|0a8z0496claf
+San Jose State University Student Union Food Court|1 Washington Sq|0a6d044z3jaf
+SJSU International House|360 S 11th St|0a7v044sd1af
+Vegan Bistro Donuts & Cafe|449 E Santa Clara St|0a6a04696laf
+Fast Pizza Julian Delivery Inc|797 E Julian St|0a79048ad1af
+Lamas Western Wear|2254 Alum Rock Ave|0abi04644maf~
+Blanca's Bridal|1504 Alum Rock Ave|0ac3048v34af
+Downtown Pharmacy Inc|60 N 13th St|0a73046vfqaf~
+Roosevelt Community Center|901 E Santa Clara St|0a8z047h4yaf
+Jamba San Jose State University|211 S 9th St Student Union|0a6d044yiwaf
+Dulceria Mi Carnaval Party|1161 E Santa Clara St|0aa3047zfdaf
+Regen Yoga And Wellness Center|448 Santa Clara St|0a6d0464m941
+Guilles Flower Shop & Catering|1215 E Santa Clara St|0aae04848jaf
+Navy Federal Credit Union|1 Washington Sq|0a6e044p5haf~
+Navy Federal Credit Union|284 S 11th St|0a7n04555haf~
+Cloudz Hookah Lounge|398 E Santa Clara St|0a62045zavaf~
+Celia's Boutique|1201 E Julian St|0a97049b34af~
+Navy Federal Credit Union|1255 E Santa|0aal048a5haf~
+Plaza Garibaldi||0aa9047ydoaf~
+Stratton Oakworks|142 N 15th St|0a7d047heyaf
+Naglee Park Garage|505 E San Carlos St|0a7t04551saf
+Olinder Community Center|848 E William St|0aaa045d4yaf
+Boost Mobile|422 E Santa Clara St|0a690462duaf
+Julie furniture bargains|555 E Santa Clara St|0a6w046l92af
+San Jose Multicultural Artists|25 N 14th St|0a79046ufjaf
+Bragg's Tennis and Fitness|254 1/2 N 16th St|0a760481kiaf
+Boost Mobile|1175 E Julian St|0a8z0497duaf
+Cj's Kickboxing and Fitness|1277 E Saint John St|0aac048p9taf
+Blush Boutique San Jose|1412 E Santa Clara St|0abd048hm6af
+Olympic Recognition Products|1358 E San Fernando St|0abi047xl2af
+Bay Area College Of Nursing|702 E Santa Clara St|0a7s046tjbaf
+Metro by T-Mobile|517B Mclaughlin Ave|0abn0465dtaf
+420 Smoke Shop|428 E Santa Clara St|0a6b0463kraf
+Vinted Go Parcel Shop|405 E. Santa Clara St|0a640464idaf
+Aays Rents & Sells Inc.|598 E Santa Clara St|0a76046idiaf
+Mobilehome Manor & R V Park|1300 E San Antonio St|0abk047b3naf
+Plaza Jewelers|1130 E Santa Clara St|0aa2047vc1af
+Zumba Fun and Fitness|80 N 27th St|0aal048n9taf
+Cal Foods|195 S 28th St|0abn047l9oaf~
+Silicon Valley Portuguese Education & Culture Foundation|1115 E Santa Clara St|0a9s047x4saf~
+Kings Gelato & Fruits|481 E San Carlos St|0a7i045097af~
+The Garage neighbirhood kitchen cuisine|505 E San Carlos St|0a7o04560eaf~
+Candyland|353 S 11th St|0a7r044p5laf~
+Underground Dining At Naglee Park|505 E San Carlos St|0a7r045h8waf~
+Franklin Mckinley Elementary School|651 Macredes Ave|0abp045677af~
+Writers Bench|432 E Santa Clara St|0a6b04640yaf~
+Santa Clara Smoke Shop|565 E Santa Clara St|0a6y046liuaf~
+Chevere latin market|198 N 14th St|0a6w047i55af~
+Guru's Food & Liquor|501 N 17th St|0a6c049icxaf~
+Julian Mercado|1201 E Julian St|0a97049bdaaf~
+Viva Mexico Paleteria y Antojitos Mexicanos|1201 E Julian St|0a97049bbaaf~
+V Mart II|1239 E Julian St|0a9c049b55af~
+Golden Gloves Boxing|70 N 27th St|0aam048o2xaf~
+Ayvar Beauty Bar|1130 E Santa Clara St|0aa0047v59af~
+San Jose Fire Department|802 E Santa Clara St|0a8c047283af~
+Diana's Mini Market|1062 E Santa Clara St|0a9m047o55af~
+Naglee Park, Downtown San Jose||0a8d045mfaaf~
+Perseverance Preparatory School|484 E San Fernando St|0a6x045pdqaf~
+SJSU Student Union Bowling Center|211 S 9th St|0a6m04512vaf
+The Valley Foundation School of Nursing|One Washington Square|0a6w044sepaf
+The Church in San Jose|124 S 11th St|0a78045q4gaf
+Alberto's Auto Sales|1260 E Santa Clara St|0aat048albaf
+ALL USA Motors|1260 E Santa Clara St|0aas0487lbaf
+Sociedade Filarmónica União Popular|1220 E Santa Clara St|0aaf0483ecaf
+POSSO: Portuguese Community Center|1115 E Santa Clara St|0a9t047w4yaf
+Shark City Smoke and Skate Shop|962 E Santa Clara St|0a95047himaf
+Chua Quang Duc|380 S 22nd St|0ab2046938af
+SJSU MOSAIC Cross Cultural Center|1 Washington Sq|0a6m04515kaf
+Affordableweb.co Usa|410 E Santa Clara St|0a680461bnaf
+Metropolitan Community Church|484 E San Fernando St|0a6x045p4gaf
+Santa Clara Pure Water|565 E Santa Clara St|0a6y046kkraf
+Matrix Casino||0a8f047h40af~
+Diaz Compean Student Union|1 Washington Sq|0a6h0452jwaf~
+SJSU Student Services Center|1 Washington Sq|0a6e045rjwaf~
+Artist's Reliable Tool Co.|348 N 15th St|0a6n048c0yaf~
+Phuong Trinh Bridal & Tuxedo|1207 E Santa Clara St|0aac048534af~
+Central U Storage|1760 Junction Ave|0a6k046ei7ay
+Eden's Garden|299 S 24th St|0ab9046m8haf~
+Doaba Motors|478 E Santa Clara St|0a6m046albaf
+Rovcanin Motors|478 E Santa Clara St|0a6n0469lbaf
+Dcharly Auto Sell|478 E Santa Clara St|0a6n0468lbaf
+Fanssio Store|410 E Santa Clara St|0a670461igaf
+San Jose Fire Department Station 8|802 E Santa Clara St|0a78046o83af
+Silicon Valley Black Chamber-cmm|25 N 14th St|0a79046u42af
+Qco Auto|56 N 13th St|0a74046ulbaf
+Goulart Portuguese Sausage Company|1277 E St John St|0aae048q3gaf
+CStudio|1187 E Santa Clara St|0aa504845waf
+Torres Motors|1160 E Santa Clara St|0aa8047xlbaf
+Learning Partnership|1075 E Santa Clara St|0a9m047u9laf
+Roosevelt Park Roller Hockey Rink|901 E Santa Clara St|0a8v047hbbaf
+Natural Stone Care & Restoration|960 E San Antonio St|0aa1046kaqaf
+First AME Zion Church|95 S 20th St|0a9e046w0haf
+Roman Dance Fitness|1187 E Santa Clara St|0aa604845waf
+San Jose Pharmacy|567 E Santa Clara St|0a6x046l6raf~
+Art Building|Washington Sq|0a6u044z3oaf~
+Club de nutricion Curvaz Fitness|948 E Santa Clara St|0a91047d9taf
+Allbritton Floor Covering|918 E Julian St|0a80048j3aaf
+The Church of Faith and Hope|1180 E Julian St|0a9704924gaf
+The Dancing Angel’z Blvd|80 N 27th St|0aal048o5waf
+Kattengell's Karate Studio|72 N 27th St|0aan048mdbaf
+Pilgrim Church of God-Christ|1452 Whitton Ave|0ac404804gaf
+Calvary Pentecostal Church|1230 E San Antonio St|0abb0479fiaf
+Greater St John Baptist Church|1230 E San Antonio St|0abb047b1raf
+Siempre Flores / Always Flores|1160 E William St|0abk046a8jaf
+Page Deleted||0a9f046w0haf
+Twin Lake State Beach Santa Cruz||0a6k046225af~
+Custom Creditcard|25 N 14th St|0a79046u5paf~
+Levels Lounge|1246 E Santa Clara St|0aal0483d3af~
+C & C By Zumba Fitness|948 E Santa Clara St|0a90047d5waf~
+Birrieria Neza||0aau04898paf
+IEEE Room (Room E376)|1 Washington Sq|0a640454jwaf~
+SJSU - Health Center|125 N 7th St|0a6z044tjwaf~
+SJSU Business Tower|1 Washington Sq|0a7004553oaf~
+Las Brasas|763 E Julian St|0a7404888paf~
+jls tile and granite|1403 Shortridge Ave|0abh048e3aaf~
+Newman Center Catholic Campus Ministry|300 S 10th St|0a7h044xhdaf
+Charles W. Davidson College of Engineering|1 Washington Sq|0a6604543oaf
+Five Wounds Portuguese National Parish|1375 E Santa Clara St|0ab6048nhdaf
+Latin Fitness Dance Studio|72 N 27th St|0aam048p5waf~
+College of Professional and Global Education (CPGE)|1 Washington Square|0a67044y6zaf
+Iglesia Evangelica Profetica Peniel|270 N 27th St|0a9v049dglaf
+Summer Sunset Skate   Roosevelt Park|901 E Santa Clara St|0a90047ginaf
+Shark City Motorsports Inc|1160 E Santa Clara St|0aa8047xlbaf~
+Santa Clara County Democratic Party|25 N 14th St|0a7c046p9laf
+Monterey Financial|478 E Santa Clara St|0a6n0468lbaf~
+Godly Girls Network|270 N 27th St|0a9w049d4gaf~
+Santa Clara Behavorial Health Network|1075 E Santa Clara St|0a9j047w9laf~
+First Vietnamese Alliance Church|102 South 21st Street|0a9v04734gaf~
+10th Street (North) Garage|425 E San Fernando St|0a6e045rfbaf~
+The River Church Community||0a6j04514gaf~

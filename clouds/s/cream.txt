@@ -1,0 +1,625 @@
+Smitten Ice Cream|904 Valencia St|060a07e7baa5
+Cold Stone Creamery|39085 Fremont Hub|09cs05r4ba4g
+Cold Stone Creamery|2091 Harbison Dr|09j50c1vbacx
+Cold Stone Creamery|611 Santa Cruz Ave|07uh051fba6j
+Cold Stone Creamery|30985 Courthouse Drive|08qh0671bacv
+Cold Stone Creamery|1129 Pacific Avenue|092501bxbab5
+Smitten Ice Cream|3055 Olin Ave|09nh040mbaaf
+Cold Stone Creamery|1 Curtner Ave|0abo03vubaaf
+Cold Stone Creamery|757 E El Camino Real|093y04b1bac9
+Cold Stone Creamery|43562 Christy Street|09i405fwba4g
+Cold Stone Creamery|3934 Rivermark Plz|09oc04l6bab3
+Cold Stone Creamery|600 Market Pl|09mo07fqbaar
+Cold Stone Creamery|2686 Dublin Blvd|0aem06zrba37
+Cold Stone Creamery|3040 Bernal Avenue|0acy06pfba8i
+Cold Stone Creamery|2252 Las Positas Rd|0b0b06xmba60
+Cold Stone Creamery|1010 Court Street|056z091wbaaq
+Cold Stone Creamery|173 Plaza Dr|07kp0aadbacy
+Cold Stone Creamery|1001 Fairgrounds Dr|07gj0abtbacy
+Cold Stone Creamery|2280 Mendocino Ave|03q70ctqbabb
+Cold Stone Creamery|441 Rohnert Park Expy W|03pa0by5ba9g
+Cold Stone Creamery|60 Crescent Dr|08s608ucba8h
+Cold Stone Creamery|5779 Lone Tree Way|0b9z08ytba0j
+Cold Stone Creamery|1586 Gateway Blvd|08t50ba1ba3y
+Cold Stone Creamery|874 W Benjamin Holt Dr|0ehm09c7bac4
+Cold Stone Creamery|4700 Freeport Blvd|0d590ddaba9r
+Cold Stone Creamery|9170 W Stockton Blvd|0dvf0cixba3n
+Cold Stone Creamery|2070 Fair Oaks Blvd|0drf0dofba9r
+Cold Stone Creamery|1319 Linda Mar Shopping Center|05d6064nba81
+Cold Stone Creamery|375 2nd Ave|06ro05wzbaal
+Cold Stone Creamery|1901 Junipero Serra Blvd|05mm06ylba2t
+Cold Stone Creamery|2229 S Shore Center|07bm07dtba07
+Cold Stone Creamery|426 Great Mall Drive|0a1j04rhba6o
+Cold Stone Creamery|1473 Fitzgerald Dr|06w7096xba8f
+Cold Stone Creamery|1951 Shattuck Ave|076u08a1ba13
+Cold Stone Creamery|5055 Main St|07at0anjba0e
+Cold Stone Creamery|412 Sycamore Valley Rd W|09a707t9ba2v
+Cold Stone Creamery|5442 Ygnacio Valley Rd|09l008voba2i
+Cold Stone Creamery|2271 W Leland Rd|09j909emba8g
+Cold Stone Creamery|835 Russell Blvd|0b3u0dhdba2x
+Cold Stone Creamery|16722 Golden Valley Parkway|0ens07snba5t
+Cold Stone Creamery|9385 Elk Grove Blvd|0e970cf2ba3n
+Cold Stone Creamery|681 Leavesley Road|0cmk01qmba4m
+Cold Stone Creamery|102 Dixon Rd|09y8052oba6o
+Cold Stone Creamery|301 S McDowell Blvd|04g10b6dba8d
+Cold Stone Creamery|115 W Elm St|0ev20ab0ba63
+Cold Stone Creamery|2055 Town Center Plaza|0ctw0di2badf
+Cold Stone Creamery|8166 Delta Shores Cir|0d6a0cu0ba9r
+Cold Stone Creamery|4041 Sunrise Blvd|0f410dkdba8v
+Cold Stone Creamery|1859 W 11th St|0dhr0791bacm
+Cold Stone Creamery|2737 Taylor St|061t07rxbaa5
+The Penny Ice Creamery|855 El Camino Real|081604xeba84
+The Penny Ice Creamery|913 Cedar St|091m01ckbab5
+Marianne's Ice Cream|1020 Ocean St|093901ekbab5
+The Penny Ice Creamery|820 41st Ave|09j5019nbab5
+Marianne's Ice Cream|218 State Park Dr|09xs01chba0l
+Guanatos Ice Cream|2474 Willow Pass Rd|09ql09gtba8g
+Guanatos Ice Cream|3330 Main St|0bfz098sba7t
+Cold Stone Creamery|2855 Stevens Creek Blvd|09nz041tbab3
+Cold Stone Creamery|925 Blossom Hill Road|0abm03hfbaaf
+Ellis Creamery|2229 N. Tracy Blvd|0dfh07b21lcm
+Cold Stone Creamery|1689 Arden Way|0dor0dwcba9r
+Cold Stone Creamery|4920 Dublin Blvd|0a5e06yzba37
+Smitten Ice Cream|2268 Chestnut St|05ux07pvbaa5
+Three Twins Ice Cream|1809 4th St|06xv0896ba13
+Lappert's Ice Cream|689 Bridgeway|05k40858babg
+Lottie's Creamery|1414 N Main St|08sg08hfbad7
+Handel's Homemade Ice Cream|1273 Locust St|08s708gqbad7
+Tram Cream Coffee|999 Story Rd|0ad5043o4raf
+Cauldron Ice Cream|1088 E Brokaw Rd|0a2704hnbaaf
+Cold Stone Creamery|2204 Shattuck Ave|076t088zba13
+Bi-Rite Creamery|3692 18th St|05z207f3baa5
+Leatherby's Family Creamery|8238 Laguna Blvd|0dvm0cihba3n
+Leatherbys Family Creamery|2333 Arden Wy|0dtl0dv1ba9r
+Cold Stone Creamery|1975 Diamond Blvd|08ts090vba2i
+Handel's Homemade Ice Cream|1912 First Street|0b0o06sqba60
+Handel's Homemade Ice Cream|2455 Sand Creek Road|0b9m08u5ba1c
+Handel's Homemade Ice Cream|7701 Laguna Blvd|0dsa0cj5ba3n
+Tin Pot Creamery|201 1st St|08d404h4ba66
+Bruster's Real Ice Cream|150 Rancho Del Mar|09zd01d8ba0l
+Bruster's Real Ice Cream|40524 Albrae St|09cq05jxba4g
+CREAM Berkeley|2399 Telegraph Ave|079h088eba13
+Tram Cream Coffee 1|3005 Silver Creek Rd|0ap003xb4raf
+Cookiebar Creamery|517 8th St|074t07q0ba7r
+Cold Stone Creamery|600 Market Pl|09mo07hybaar
+Cold Stone Creamery|2271 W Leland Rd|09hr09exba8g
+Cold Stone Creamery|1689 Arden Way|0da50dp1ba9r
+Cold Stone Creamery|6580 Hembree Ln|03600dbpbadk~
+Cold Stone Creamery|222 N El Dorado St|0eql08wqbac4~
+Cold Stone Creamery|2445 Fair Oaks Blvd|0dux0doyba9r~
+Loards Ice Cream|2000 Wayne Ave|0800071rbaai
+Loard's Ice Cream|3389 Village Dr|08nt06x0ba22
+Cream|3106 16th St|060207g3baa5
+Loard's Ice Cream|2265 S Shore Center|07bd07e3ba07
+CREAM|49 S 1st St|0a3v044pbaaf
+Loard's Ice Cream|2825 MacArthur Blvd|07nk07pdba7r
+Loard's Ice Cream|1480 Moraga Rd|089z07zsba70
+Loard’s Ice Cream|699 Lewelling Blvd|087a06v0baai
+Marble Slab Creamery|5095 Telegraph Ave|078g0800ba7r
+Loard's Ice Cream|401 Bancroft Ave|082s0783baai
+Fruta Ice Cream|3080 Marlow Rd|03gv0cusbabb
+Fruta Ice Cream|52 Mission Cir|04240cshbabb
+Cruz Creamery|815 Ocean St|093a01e2bab5
+Coldstone Creamery|349 Main St|0a7m06mpba8i
+Ellis Creamery|2229 N Tracy Blvd|0dm707clbacm
+Ellis Creamery|2420 W Grant Line Rd|0dei07cobacm
+O'Brien's Ice Cream|704 Bancroft Rd|08y708p6bad7
+Butter Cream Bakery and Diner|2297 Jefferson St|06z70bmt1l7f
+Devil & Angel Ice Cream|2025 Diamond Blvd|08ta091aba2i
+Fruta Ice Cream|279 N McDowell Blvd|04du0b6xba8d
+Tin Pot Creamery|967 Center St|07d405e4baa3
+Smitten Ice Cream|432 Octavia St|05zi07j8baa5
+Marianne's Ice Cream Plant|2100 Delaware Ave|08vp017bbab5
+Marble Slab Creamery|851 Middlefield Rd|07ho05ajba90
+CREAM|3251 20th Ave|05ku075rbaa5
+Smitten Ice Cream|4800 El Camino Real|08ep04mhba66
+Smitten Ice Cream|2404 California St|05wq07mrbaa5
+Cold Stone Creamery|119 Ellis St|063v07lqbaa5
+Loard's Ice Cream|307 Beach St|093k019kbab5
+Cold Stone Creamery|20 S Santa Cruz Ave|09dn039bba68
+Cold Stone Creamery|2031 Camden Ave|09rv03kdbaaf
+Cold Stone Creamery|890 Renz Ln|0cps01l3ba4m
+Cold Stone Creamery|125 Bernal Rd|0azp03bybaaf
+Cold Stone Creamery|2036 Newpark Mall|099105lqba7i
+Loard's Ice Cream|1312 N Vasco Rd|0bds072tba60
+Three Twins Ice Cream|2231 Larkspur Landing Cir|05bw08usba5s
+Three Twins Ice Cream|419 1st St|04dl0b21ba8d
+Cold Stone Creamery|2031 Novato Blvd|04ol0a4aba7p
+Three Twins Ice Cream|641 Del Ganado Rd|04xr09d5baaq
+Smitten Ice Cream|5800 College Ave|07bf082nba7r
+Cold Stone Creamery|1712 E Cotati Ave|04130bueba9g
+Cream|145 Gasser Dr|073q0bfiba7f
+Cold Stone Creamery|14870 Highway 4|0c6s08etba34
+Marble Slab Creamery|2191 Cowell Blvd|0bdr0dfoba2x
+Marble Slab Creamery|7419 Laguna Blvd|0dr70cj9ba3n
+Cream|1600 Ethan Way|0dqn0dukba9r
+Apapacho Ice Cream Shop|1862 Main St|0ayi00x0bada
+Lobos Ice Cream|735 Sunset Pkwy|04vu09vhba7p
+Cowgirl Creamery|80 4th St|031309sa9o8l
+Polly Ann Ice Cream|3138 Noriega St|05f307cvbaa5
+Polar Bear Ice Cream|104 Stockton Ave|09ml01bzba1y
+Cauldron Ice Cream|46509 Mission Blvd|09t505c7ba4g
+Mr. Dewie's Cashew Creamery|5959 Shellmound St|06zr081cba3t
+Miharu Ice Cream|1951 Telegraph Ave|076d07sbba7r
+Mr. Dewie's Cashew Creamery|4184 Piedmont Ave|07bk07xaba7r
+Lottie's Creamery|145 E Prospect Ave|099j07vwba2v
+Gunther's Ice Cream|2801 Franklin Blvd|0db00dj2ba9r
+Conscious Creamery|3400 Broadway|0dco0dirba9r
+Wonder Ice cream|33400 Dowe Ave|08xk064lbacv
+Cowgirl Creamery|107 H St|04dp0b1zba8d
+Magnolia Ice Cream & Treats|3573 Callan Blvd|05ol06iababw
+Loards Ice Cream Candy|2187 1st St|0b1h06suba60
+Creamistry|164 University Ave|080304yyba84
+Steep Creamery & Tea|270 Brannan St|068o07kxbaa5
+O’Brien’s Ice Cream|6710 Alhambra Ave|08jm08xjba6d
+Nature's Organic Ice Cream|37597 Niles Blvd|09fe05zqba4g
+John's Ice Cream|6660 Lone Tree Wy|0bcf08yuba1c
+Nature's Organic Ice Cream|279 W Washington Ave|090e04g6bac9
+Conscious Creamery|2150 Bell Ave|0dra0e8xba9r
+Marco Polo Italian Ice Cream|1447 Taraval St|05jh079vbaa5
+Tara's Organic Ice Cream|3173 College Ave|07b90844ba13
+Loard's Ice Cream|15844 Hesperian Blvd|08a306t2baaj
+Kwality Ice Cream|6601 Dublin Blvd|09xx06z7ba37
+Angela's Organic Ice Cream|134 Petaluma Blvd N|04be0b2lba8d
+Gilt Edge Creamery|1908 Innes Ave|067p07a09oa5
+Two Dog Night Creamery|6760 McKinley St|02xj0cdnbabj
+Angela’s Ice Cream|1390 N McDowell Blvd|043w0be2ba8d
+Two Dog Night Creamery|9240 Old Redwood Hwy|02zp0di5badk
+The Creamery|5756 Pacific Ave|0eja099nbac4
+House Of Ice Cream|947 N El Dorado St|0epq08yubac4
+Campbell Creamery|267 E Campbell Ave|09ol03rdba1u
+Leatherby's Family Creamery|2333 Arden Way|0e460duqba9r
+It's-It Ice Cream|865 Burlway Rd|06fd064pba1l
+Balboa Ice Cream|1844 San Jose Ave|05uw075tbaa5
+Lavender 'n Cream|3716 Florence St|07tc058g1l90
+Mitchell's Ice Cream|688 San Jose Ave|05zw07aabaa5
+Garden Creamery|3566 20th St|060j07ebbaa5
+Joe's Ice Cream|5420 Geary Blvd|05km07kd3ca5
+Milkbomb Ice Cream|1717 17th St|065v07g0baa5
+Tucker's Ice Cream|1349 Park St|07dq07fqba07
+Magical Ice Cream|900 Grant Ave|064g07ogbaa5
+Nirvanaah ice cream|5363 Mowry Ave|098s05niba4g
+iSee Cream|2117 Stoneridge Mall Rd|09s406wuba8i
+Treat Ice Cream|11 S 19th St|0a8s0478baaf
+Over The Moon Creamery|2144 Chestnut St|05vh07pybaa5
+Fentons Creamery|4226 Piedmont Ave|07bv07xkba7r
+Curbside Creamery|482 49th St|078k07zsba7r
+San Francisco Creamery|1370 Locust St|08s708h6bad7
+Davis Creamery|113 E St|0b9a0dg1ba2x
+Dream Ice Cream Parlor|5052 West Ln h|0eqx099gbac4
+Lappert’s Ice Cream|610 1st St|07330bl6ba7f
+Willow Glen Creamery|1100 Lincoln Ave|0a0x03x7baaf
+Real Ice Cream|3077 El Camino Real|09e7049ibab3
+Tram Cream Coffee 5|35284 Newark Blvd|08wv05s04r7i
+Sweet Fix Creamery|2715 McKee Rd|0ah604eqbaaf
+Valley Ford Creamery|14390 Valley Ford Rd|024o0bpoh6d0
+Theda's Ice Creamery|3214 Jefferson St|06yi0bq2ba7f
+Calistoga Creamery|1473 Lincoln Ave|04sn0dqfba1s
+Tram Cream Coffee 7|6829 Stockton Blvd|0do00d4u4r9r
+Nobibi Ice Cream & Tea|26201 Mission Blvd|08qr06jz374w
+The Ice Cream Bar|815 Cole St|05s907ghbaa5
+J'S Ice Cream|1408 67th Ave|07s407f3ba7r
+Celsius Ice Cream|1350 S Park Victoria Dr|0a8c04rm376o
+Loard's Ice Cream and Candy|1875 Second St|0b0k06scba60
+Bliss Ice Cream Novato|109 San Marin Dr|04lk0a7dba7p
+Silbermann's Ice Cream|196 Northgate Dr|051h09bhbaaq
+Peke's Best Ice Cream|7760 Brentwood Blvd|0blu08ttba1c
+Tara's Organic Ice Cream|349 Main St|0a7k06mpba8i
+Tara's Organic Ice Cream|4731 Telegraph Ave|078907zhba7r
+The Creamery|685 4th St|067k07ji3ia5
+Rick's Ice Cream|3946 Middlefield Rd|08f004rvba84
+Cibele's Ice Cream|1199 Willow Rd|082b056wba6j
+Loard's Ice Cream and Candy|5942 MacArthur Blvd|07ug07j6ba7r
+CREAM Cupertino|19501 Stevens Creek Blvd|095z041cba2s
+Wonder Ice Cream Co|1065 Martin Ave|09m404dibab3
+Loto-Ja Ice Cream|74 S 24th St|0aaf047nbaaf
+Los Barriles Ice Cream|1650 Mabury Rd|0a9904d5baaf
+Destenny's Ice Cream|717 23rd St|06ks08tcba96
+Frutas Ice Cream|2770 Stony Point Rd|03jj0celbabb
+Long Island Ice Cream|5017 Stockton Blvd|0djq0dceba9r
+The Meltdown Ice Cream Truck|Folsom Blvd|0dkd0dkxba9r
+Icu Deli &ice Cream|496 Eddy St|061v07labaa5
+Frosty Bites Ice Cream|925 Blossom Hill Rd|0abd03hnh6af
+Colores Ice Cream & Cake|1542 Sebastopol Rd|03kp0ck3babb
+Stockton’s Wonderful Ice Cream|2626 West Ln|0et2093qh6c4
+Creamy's by Cayla Jordan|1119 R St|0d5k0do01l9r
+Petaluma Creamery|621 Western Ave|049o0b1oba8d
+Bad Walter's Bootleg Ice Cream|5800 College Ave|07bf082nba7r
+Cream Vallejo|746 Admiral Callaghan Ln|07ib0a86bacy
+Yummy Creamery|5005 Lone Tree Way|0b4808z4ba0j
+Tin Pot Creamery|3081 S Delaware St|06yk05pqbaal~
+Cold Stone Creamery|977 E Hillsdale Blvd|074y05ubba48~
+Tin Pot Creamery|855 El Camino Real|081504xeba84~
+Cold Stone Creamery|636 San Antonio Road|08dn04nfba77~
+The Ice Cream Shop|2398 University Ave|086i0569h63d~
+Cold Stone Creamery|24381 Southland Dr|08gb06kuba4w~
+Three Twins Ice Cream|254 Fillmore St|05xu07hybaa5~
+Marble Slab Creamery|219 King St|062d07m4baa5~
+Tin Pot Creamery|1 Warriors Way|069k07gxbaa5~
+Three Twins Ice Cream|555 Pine St|064u07nfbaa5~
+Cold Stone Creamery|10123 N Wolfe Rd|09540422ba2s~
+Marble Slab Creamery|5205 Prospect Rd|09b303slbaaf~
+Cold Stone Creamery|1487 Main St|0azd00wobada~
+Marble Slab Creamery|1280 1st St|0cds01ndba4m~
+The Ice Cream Shop|4658 Pearl Ave|0aar03kzh6af~
+The Ice Cream Shop|6059 Cahalan Ave|0aes03e8baaf~
+Cold Stone Creamery|4848 San Felipe Rd|0b0q03uybaaf~
+Marble Slab Creamery|330 W El Camino Real|08zc04drbac9~
+Cream|43982 Pacific Commons Blvd|09px05a9ba4g~
+Loard's Ice Cream|8951 San Ramon Rd|09po074bba37~
+Cold Stone Creamery|1110 S King Rd|0ah5045zbaaf~
+Loard's Ice Cream|3080 El Cerrito Plz|06y408hwba3h~
+Cold Stone Creamery|5609 Bay St|070307z5ba3t~
+Loard's Ice Cream|1223 Hilltop Mall Rd|06px093wba96~
+Cold Stone Creamery|3545 MT Diablo Blvd|08c208faba5m~
+Marble Slab Creamery|2160 Santa Rosa Ave|03r60ci5babb~
+Cold Stone Creamery|651 Trancas St|071n0brdba7f~
+The Ice Cream Shop|1630 Contra Costa Blvd|08sw08wnh68h~
+Loard's Ice Cream|220 Alamo Plz|08zg083zba09~
+Loards Ice Cream|Hillcrest Ave|0b3e08z2ba0j~
+Loard’s Ice Cream|173 Sunset Ave|093t0b5jbac7~
+Cold Stone Creamery|3140 Balfour Rd|0bea08oiba1c~
+Loards Ice Cream|7760 Brentwood Blvd|0blt08trba1c~
+Marble Slab Creamery|2155 Town Center Plz|0ctt0dibbadf~
+Cold Stone Creamery|3620 N Freeway Blvd|0cw40e96ba9r~
+Cold Stone Creamery|1411 W Covell Blvd|0b2a0dlkba2x~
+Cold Stone Creamery|5150 Arden Way|0ebd0dulba1z~
+Monarca Ice Cream|3196 Middlefield Rd|07og056qba90
+Polar Bear Rolled Ice Cream|2581 Main St|0bcb098iba7t
+La Michoacana Auténtica Ice Cream Parlor & Fruits|1862 Main St|0ayj00wtbada
+La Michoacana Fruits and Ice Cream|35214 Newark Blvd|08wm05s4ba7i
+Post Street Creamery|100 Post St|065507mqbaa5
+CREAM San Mateo|134 S B St|06rc05wy1lal
+Cowabunga Creamery|784 Laurel St|079k05fk7ya3
+Pepito's Ice Cream|161 Cleo Rand Ln|06e50763baa5
+Morsey's Creamery|125 University Ave|07zu04ywba84
+CREAM of Palo Alto|440 University Ave|080z04zvba84
+Let's Roll Ice Cream|1152 Irving St|05mo07ftbaa5
+Aube Creamery|1581 Webster St|05xe07llbaa5
+Moovin Ice Cream|2530 E 11th St|07g007k5ba7r
+D&H Vegan Ice Cream|77 8th St|077q07ovba7r
+Golden State Ice Cream|330 Race St|09y60415baaf
+Tuti Fruti Ice Cream|5 E Beach St|0b4w00up3ida
+Ice Cream & More|531 Main St|0b4800uybada
+Morgan Hill Creamery|97 E 3rd St|0by802jdba71
+Happy Scoops Ice Cream|6059 Cahalan Ave|0aeq03e8baaf
+Polar Bear Rolled Ice Cream|34608 Alvarado-Niles Rd|0943062nbacv
+Snowflake Ice Cream|201 W Calaveras Blvd|09xx04unba6o
+the shack ice cream|236 Magnolia Ave|054i08qoba5s
+Susy’s Ice Cream|127 Healdsburg Ave|02jt0dxmba4y
+Michoacan Ice Cream|3095 Jefferson St|06ye0bpfba7f
+Crafts Creamery|100 Railroad Ave|098s07w3ba2v
+Thrifty's Ice Cream|4774 West Ln|0er4098mbac4
+Stockton's Wonderful Ice Cream|1430 E Weber Ave|0evh08x7bac4
+Coldstone Ice Creamery|1028 Florin Rd|0cy80d2yba9r
+Haagen Dazs Ice Cream|9529 Misty River Way|0ec20chcba3n
+Naidu's Ice Cream|1453 Sacramento Ave|0cu20dtabadf
+Home at the Creamery|1013 D St|0d710dseba9r
+Angel’s Ice Cream|10351 Folsom Blvd|0em60dsxba8v
+Pick N Go ice cream|3412 E Miner Ave|0f2s08znbac4
+Yummy Ice Cream & Burger Shiryakh|INSIDE THE COUNTRY CLUB PALAZA MAL|0e1b0dyc3c9r
+Koolfi Creamery And Cafe|599 MacArthur Blvd|085b078pbaai
+Cielito Coffee & Ice Cream|205 Nino Marco Sq|05i60bqa3ibs
+Sweets & Sugars ice cream|3051 Freeport Blvd|0d780dhvba9r
+Vic's Ice Cream|3199 Riverside Blvd|0d2m0di5ba9r
+Miyako Old Fashion Ice Cream|1470 Fillmore St|05x607l3baa5
+Happy Cow Creamery & Tea|2291 3rd St|069g07ev37a5
+Mission Hill Coffee & Creamery|1101 Pacific Ave|092701brbab5
+Rocko's Ice Cream Tacos|2905 Park Ave|09qo047kbab3
+Golnazar Gourmet Ice Cream Inc|12893 Alcosta Blvd|09jr07jnbaar
+Norman's Ice Cream & Freezes|2801 Leavenworth St|060r07rvbaa5
+Downtown Bakery & Creamery|308 Center St|02ju0dz21l4y
+Noble Folk Ice Cream & Pie Bar|116 Matheson St|02jr0dywba4y
+La Michoacana Ice Cream|18495 CA-12|05k90bnebabs
+Baja Ice Cream and Bionicos|948 Texas St|08wn0b6mba3y
+Crazy Fruit and Ice Cream|6427 Mack Rd|0doc0cxgba9r
+Buffalo Pizza & Ice Cream Co.|2600 21st Street|0d7z0dkefy9r
+Two Spoons Creamery|90 Charter Oak Ave|064u0788baa5~
+Two Spoons Creamery|60 Morris St|065k07jbh6a5~
+Steep Creamery & Tea|303 2nd St|067i07ll37a5~
+Steep Creamery & Tea|24 Willie Mays Plz|068u07jt37a5~
+Marianne's Ice Cream|1201 Fair Ave|08wh018fbab5~
+Creamistry|10815 N Wolfe Rd|095a044qba2s~
+Two Spoons Creamery|949 Ruff Dr|09xq048obaaf~
+Creamistry|3435 Blackhawk Plaza Cir|09vz07pxba2v~
+Conchita's Ice Cream & Bakery|15 E Beach St|0b5000urbada
+Creamy Scoop|746 Admiral Callaghan Ln|07i80a7wbacy
+Cowgirl Creamery|2080 Lakeville Hwy|04k20b20458d
+Dave's Gourmet Ice Cream|320 W 3rd St|03ng0clsbabb
+Fentons Creamery & Restaurant|1669 E Monte Vista Ave|09k30c49bacx
+Halal Food and Ice Cream|1233 J St|0d740dqa9x9r
+Handels Homemade Ice Cream Rancho Cordova|10842 Bear Hollow Dr|0esn0dpuba8v
+Modena Pizza & Ice Cream|32 6th St|063i07kobaa5
+Cheri's Ice Cream and Deli|3206 International Blvd|07ip07jlba7r
+Eben-ezer Ice-cream and deli|521 Main St|0b4b00v3bada
+Tropic-Cal Ice Cream Deli|1716 Ocala Ave|0ajg043jbaaf
+Unique Artisan Ice Cream|26775 Hayward Blvd|08vs06llba4w
+Solano Yogurt & Ice Cream|1415 Solano Ave|070v08f1ba0a
+Straus Family Creamery Inc.|5600 Marshall-Petaluma Rd|02x70aeaba8d
+Frozen Art Gourmet Ice Cream|500 Sebastopol Rd|03nj0ckrbabb
+The Parlor Ice Cream Puffs|2620 Fair Oaks Blvd|0dvu0dorba9r
+Ice Cream Shop|185 Berry St|068807j2h6a5
+Cal-fenton's Ice Cream Corp|4226 Piedmont Ave|07bw07xjh67r
+Colores Artisan Ice Cream|423 Center St|02jj0dzkba4y
+Blewetts Ice Cream Fountain|223 S Sacramento St|0evd0a9oba63
+Humphry Slocombe Ice Cream|169 Eddy St|063c07ldbaa5
+The Mix Creamery|6601 Dublin Blvd|09xy06z8ba37
+Angela's Ice Cream|3998 18th St|05x407ezbaa5~
+Bi-Rite Creamery|550 Divisadero St|05vr07irbaa5~
+Koolfi Creamery|50 Fremont St|066u07n8baa5~
+Polly Ann Ice Cream|120 Pine St|066807onbaa5~
+Koolfi Creamery|685 E El Camino Real|093304bobac9~
+Kwality Ice Cream|1599 Berryessa Rd|0a7d04elbaaf~
+John's Ice Cream|2204 Shattuck Ave|076v0890ba13~
+Miharu Ice Cream|2965 College Ave|07b3085kba13~
+Thrifty Ice Cream|60 Solano Sq|082709ohba12~
+Mr Dewie’s Cashew Creamery|1521 Cypress St|08sb08habad7~
+Tram Cream Coffee|1311 E Hammer Ln|0eos09f94rc4~
+House of Ice Cream|401 S Cherokee Ln|0eyl0a9cba63~
+Thrifty Ice Cream|1125 Alhambra Blvd|0ddu0dnvba9r~
+Handel's Homemade Ice Cream|10842 Bear Hollow Dr|0esm0dpuba8v~
+Van Leeuwen Ice Cream|3055 Olin Ave 1055|09nh040nbaaf
+Dumont Creamery & Café Sunnyvale|1167 W El Camino Real|08u804fdbac9
+Gunther's Ice Cream||0dnw0djeba9r
+Doc Burnstein's Ice Cream Lab|4920 Folsom Blvd|0djg0dl5ba9r
+Randy's Best Ice Cream|1115 Solano Ave|06yq08evba0a
+Joanne's Ice Cream Cafe|9 Johnson Pier|05jd05ffba4v
+Cold Stone Creamery|1150 El Camino Real|061d06gh5ma2
+Clancy's Ice Cream Parlour|1234 Manor Blvd|082w06vibaai
+Hayward Wholesale Ice Cream|22359 Meekland Ave|08h806p7ba4w
+Charlotte's Ice Cream And Cafe|1049 B St|08mm06qlba4w
+Neveria Alaska Ice Cream|7291 Monterey Rd|0clc01kxba4m
+Ice3 "ice cube" Creamery|39957 Mission Blvd|09mi05u7ba4g
+La Mexicana Ice Cream Shop|1425 Fulton Rd|03b90crpbabb
+It's-It Ice Cream Outlet|304 Spring St|08xx0b4rbac7
+Mel's Mocha & Ice Cream|14131 River Rd|0d0k0b4u3id8
+Crystal Cream & Butter Co.|8340 Belvedere Ave|0dx40ddhba9r
+Choices Ice Cream & Smoothie|900 2nd St|0d340drkba9r
+Buffalo Bob's Ice Cream Saloon|110 K St|0d2p0dr3ba9r
+Pearl House Deli & Ice Cream|6105 N El Dorado St|0el109bp5yc4
+california ice cream|1201 W 10th St|0amw09blba0j
+Dumont Creamery & Café Livermore|2375 Railroad Ave|0b1u06thba60
+San Francisco's Hometown Creamery|1290 9th Ave|05nt07fwbaa5
+Mr. Dewie's Cashew Creamery|1116 Solano Ave|06yj08eu650a
+Straus Family Creamery|1105 Industrial Ave|04500bal5t8d
+Nature’s Organic Ice Cream|191 E Campbell Ave|09o303rcba1u~
+Angela's Organic Ice Cream|3108 Fillmore St|05wb07pcbaa5~
+Angela's Organic Ice Cream|6671 Front St|02d90cwyba47~
+Thrifty Ice Cream Counter|2150 Roosevelt Ave|07e0054zba90
+Rainbow Ice Cream Truck|2271 Euclid Ave|085j055i7y3d
+Perry's Ice Cream & Treats|1132 Beach Ct|0ccr08k2ba34
+Marco Polo Italian Ice Cream|3886 Noriega St|05d107cr97a5
+Shuffle's Magical Ice Cream Shoppe|123 4th St|03pb0cmzbabb
+Cookies N Cream SJ|1701 Rogers Ave|09za04exbaaf~
+Marco Polo Italian Ice Cream|999 Story Rd|0ad6043q97af
+Jolly's Old-Fashioned Teas Cream|1110 Old County Rd|075305k1ba0x
+San Francisco's Hometown Creamery|432 Octavia St|05zi07j7baa5
+Gleason's Ice Cream On Weber|447 E Weber Ave|0ert08wqbac4
+Rolled Up Creamery|2621 Broadway St|07gf05akba90~
+Churn Urban Creamery|2646 San Bruno Ave|0653075ubaa5~
+Loard's Ice Cream & Candy|Loard’s Ice Cream 2000 Wayne Ave|086v06uwbaai~
+Acatlan Ice Cream|21724 Meekland Ave|08g206qgh64w~
+Tram Cream Coffee 6|1075 B St|08ms06qo4r4w~
+Tokyo Cream|1830 Irving St|05km07fo3ia5~
+JJ Ice Cream|1152 Irving St|05mo07ftbaa5~
+Xanath Ice Cream|949 Valencia St|060e07e1baa5~
+Everyday Ice Cream|3400 Geary Blvd|05qo07kqbaa5~
+Honey Bee Ice Cream|984 Market St|063g07l1baa5~
+Cako Creamery|135 4th St|065907lfbaa5~
+Bad Walter's Bootleg Ice Cream|5800 College Ave|07id07izba7r~
+Ice Cream on Fair|1201 Fair Ave|08wg018fbab5~
+Ice3 Creamery|4750 Almaden Expy|0a7v03k6baaf~
+K L Ice Cream & Yogurt|6029 Snell Ave|0ak303dqbaaf~
+Tram Cream Coffee 8|568 East El Camino Real|091r04c83ic9~
+Niles Ice Cream Shoppe|37699 Niles Blvd|09fp05znba4g~
+Wood's End Creamery|2500 Daniels St|0exw07loba6a~
+Honeymoon Ice Cream|34 Miller Ave|051408j2ba6m~
+Fat Scoop Ice Cream|1287 Gilman St|070q08cgba13~
+Noble Cow Creamery|1809 4th St|06xw0896ba13~
+Shugahill Ice Creamery|2635 San Pablo Ave|074p07upba7r~
+Marble 21 Ice Cream|2270 Shattuck Ave|076u088o1l13~
+Sunny Day Creamery|536 Lake Park Ave|07cw07snba7r~
+De La Creamery Pop-Up|420 40th St|078z07xrba7r~
+Country Creamery|101 W American Canyon Rd|07ak0aj8ba0e~
+Dippin' Dots Ice Cream|1001 Fairgrounds Dr|07gl0ac7bacy~
+Crepes N Cream|716 Main St|087j09e58w6d~
+Ice Cream Vendor|901 Buckingham Dr|02vt0dhwbadk~
+Fruta Ice Cream Truck|2970 Santa Rosa Ave|03ra0cdqh6bb~
+Pink Sugar Creamery|1224 Mendocino Ave|03q50cqwbabb~
+Letty's Ice Cream|1071 Santa Rosa Plz Lower Level|03q50cncbabb~
+Gold Ice Cream|662 Soscol Ave|073l0bjiba7f~
+P's And Q's Ice Cream|2754 Old Sonoma Rd|06ve0bhfba7f~
+Mayas Ice Cream|4609 Golf Course Rd|0as9092rba0j~
+CREAM of Vacaville|1670 E Monte Vista Ave|09kh0c3sbacx~
+Scoop Ice Cream|7912 N El Dorado St|0ejx09f9bac4~
+Looney Tunes Ice Cream|2130 Florin Rd|0d710d2yba9r~
+M A Ice Cream|5440 14th Ave|0djz0df6h69r~
+USA Ice Cream|7674 Lakewood Park Dr|0dzi0cyfh69r~
+S K Ice Cream|8600 Marmon Way|0e1a0ctfba9r~
+Lucky Ice Cream|7947 Eskdale Ct|0e7d0cvlba9r~
+Cornflower Creamery|1013 L St|0d5z0dpyba9r~
+Top Jala Ice Cream|1233 J St|0d740dqbba9r~
+PG’s Handcrafted Ice Cream|BART-Union City|093w063abacv
+Cold Stone Creamery|2271 W Leland Rd|0a3409cu5m8g
+Gilt Edge Creamery|1636 Gilbreth Rd|06e7065j5u1l
+Jolly’s Old-Fashioned Teas Cream|216 Park Rd|06lb0601ba1l
+Crystal Creamery|3440 Enterprise Ave|08ao06fe5t4w
+Straus Family Creamery|5600 Petaluma Marshall Rd|030i0ajg5u6c
+Shuffle's Magical Ice Cream Shoppe|528 7th St|03q80co6babb
+Michoacana Natural Ice Cream and Treats|1219 Grant Ave|04u20a3dba7p
+King's Ice Cream|5503 Lone Tree Way|0b8608yzba0j~
+Peninsula Creamery|900 High St|081d04y06884
+Guadalajara Bakery and Ice Cream|14341 E 14th St|087607121lai
+Petals Creamery|5 N Santa Cruz Ave|09ds039f6568
+Circus Ice Cream|345 N Montgomery St|09zu044w65af
+Los Gonzales Ice Cream Neveria y Cafeteria|5278 Monterey Rd|0aqk03jybaaf
+Johnny's Diner & Creamery|22 E 9th St|0doz078c68cm
+Alec's Ice Cream|419 1st St|04dl0b228x8d
+Loard's Ice Cream and Candies Orinda|230 Brookwood Rd|07uv08bjba7z
+Sweet Scoops Homemade Ice Cream|408 1st St E|05ql0biubabs
+Amazing Ice Cream|2751 Boeing Way|0f6o08l865c4
+Philmore Creamery|1840 Fillmore St|05wz07m197a5
+La Chupaleta Ice Cream And More|5701 Franklin Blvd|0dcc0damba9r
+Palo Alto Creamery|566 Emerson St|080f04yv6884
+Cream + Sugar|7701 E Zayante Rd|08tc022d6540
+420 Munchies Snack and Ice Cream|606 Geary St|062i07ltbaa5
+Cream - Great Mall|296 Great Mall Dr|0a1v04r3ba6o
+Gleason's Premier Ice Cream Company|501 N Sierra Nevada St|0euw08yfbac4
+Loard's Ice Cream San Francisco|1601 20th St|066y07embaa5
+Milk & Sugar Creamery|2805 Naglee Rd|0de607dr65cm
+Waffles & Cream|12513 San Pablo Ave|06q908sw6596
+Colores Ice Cream & Cake|443 Dutton Ave|03nk0cl065bb
+Sonoma Creamery|21750 8th St E A|05v30b9b45bs
+Pistachio and Cream|1801 L St|0d910dp4659r
+J B Ice Cream|2330 Northgate Blvd|0db50dyh659r
+JB Ice Cream Neveria & Paleteria de Michoacan|2330 Northgate Blvd|0db40dyfba9r
+The Penny Ice Creamery   Scotts Valley|262 Mt Hermon Rd|090w01wwbabh
+Niles Ice Cream Sweets and Eats|37699 Niles Blvd|09fp05zoba4g
+The Grass Shack Organic Ice Cream|1694 Tiburon Blvd|05qi08aabacj
+Miyoko's Creamery|1622 Corporate Cir|04ml0b1o458d
+Squatch's Gourmet Ice Cream Sandwiches and Coffee Shop|1451 Southwest Blvd|03yi0bvgba9g
+La Michoacana Ice Cream Of Orange Iii|1914 N Texas St|08zm0b9xh63y
+The Penny Ice Creamery   State Street Market|170 State St|08d304h5ba66
+Ghirardelli Ice Cream and Chocolate Shop|2 New Montgomery St|065n07ml4ea5
+The Penny Ice Creamery   Aptos Village|141 Aptos Vlg Wy|0a0t01diba0l
+Ghirardelli Ice Cream & Chocolate Factory Outlet|1015 Promontory Pkwy|0cum078x4ecm
+Glazier Rolled Ice Cream & Boba Tea|414 Sutter St|064507mwbaa5
+Las Delicias Ice Cream Y Botanitas|16999 Monterey St|0bya02i5ba71
+Young's Ice Cream & Candy Bar|2020 Broadway St|07id05arba90~
+5 Stars Ice Cream Frozen|834 5th Ave|07q105927y90~
+Alexandre Family Creamery|14710 Wicks Blvd|080006wrbaai~
+Castro Ice Cream & Dessert|451 Castro St|05wj07f5baa5~
+Roll Up Creamery & Cafe|3092 16th St|060607g2baa5~
+Goody Goodie Cream & Sugar|1830 Harrison St|062f07gw3ia5~
+Cowgirl Creamery|1 Ferry Building|066x07ko45a5~
+Nico’s Real Fruit Ice Cream|111 Locust St|091t01cnbab5~
+Chocolate Dipped Ice Cream|800-898 Beach St|0953019qbab5~
+Swensons Ice Cream Los Gatos|20 S Santa Cruz Ave|09dq039cba68~
+Miel Creamery And Gelato|453 Saratoga Ave|09gc040ebaaf~
+Olalá Colombian ice cream|475 E Campbell Ave|09pk03reba1u~
+Conchita's Ice Cream Shop|15 E Beach St|0b5000utbada~
+La Playa Ice Cream Shop|17415 Monterey St|0bxl02jcba71~
+Dreyer's Grand Ice Cream|3200 Naglee Rd|0det07g2bacm~
+Legends Cafe & Creamery|620 Broadway|064607p83ia5~
+Double Rainbow Ice Cream|4225 Horton St|071a07ydh63t~
+Parkers Creamery and Dogs|360 Parker Ave|077109ioba9f~
+Sub Zero Nitrogen Ice Cream|6760 McKinley St|02xh0cdmbabj~
+Fun Day Ice Cream Truck|1038 Shary Cir|090k08weba2i~
+Richard's Ice Cream Shop|210 Main Street|0bn00agwba9a~
+Bill's Yogurt & Ice Cream|1323 Florin Rd|0d1r0d39ba9r~
+Autar Quick Stop Ice Cream|4460 Forest Pkwy|0dhg0d0wh69r~
+Halalz Fast Food & Ice Cream|906 2nd St|0d320drjh69r~
+The Ice Cream Shop|729 L St|0d4y0dq8659r~
+Crystal Cream and Butter Co|1013 D St|0d700dsdh69r~
+La Bombe Ice Cream & More|3020 H St|0ddz0dp1ba9r~
+Afghan Ice Cream & Grill Halal|3045 Arden Way|0dy10duz9x9r~
+Las Michoacanas Ice Cream|10491 Folsom Blvd|0eof0dttba8v~
+O’brien’s Ice Cream|2075 E Leland Rd|0ab809buba8g~
+Rabbit Rabbit Cream|78 Stanford Shopping Center|07xk04ys6584
+La Michoacana Palmera Ice Cream Store|575 1st St|0ci301nd9o4m
+Tram Cream Coffee 4 - North Valley|1621 N Capitol Ave|0a8h04ll4raf
+Polar Bear Ice Cream|1224 Soquel Ave|096o01e17yb5~
+Cream Co. Meats|700 Julie Ann Way|07nc07ei3g7r
+Humphry Slocombe Ice Cream Truck|20955 Stevens Creek Blvd|08y8041fba2s
+Goodies Homemade Ice Cream & Fudge|1401 W San Carlos St|09x7041hbaaf
+La Michoacana Plus Ice Cream & Pizza|1437 Main St|0azt00w1bada
+Ms. Donuts & Ice Cream|301 E Lake Ave|0b5q00w16lda
+Mission City Creamery|2905 Park Ave|09qq047l65b3
+Lappert's Ice Cream in Livermore|2130 First St|0b1a06svba60
+KD's Big Bites Sandwiches and Ice Cream|3101 Cutting Blvd|06n008om1u96
+Dreyer's Grand Ice Cream Parlor|5925 College Ave|07b9082yba7r
+Kuki's Ice Cream Cakes and Yogurt|1510 Palos Verdes Mall|08l608okbad7
+Bella Sweet Shoppe Ice cream & Italian Ice|3860 Balfour Rd|0bj608ojba1c
+8 Fahrenheit Ice Cream Sacramento|4400 Freeport Blvd|0d5u0ddyba9r
+Julz Ice Cream|1453 Sacramento Ave|0cu20dta3qdf
+Farrell's Ice Cream Parlour Restaurant|1625 Watt Ave|0e0h0dujba9r
+The Brentwood Ice Cream Company|5421 Lone Tree Wy|0b6s08yiba1c
+Ghirardelli Ice Cream and Chocolate Factory Outlet|1111 139th Ave|085g07144eai
+World Donuts N Ice Cream|459 S Capitol Ave|0ak204af6laf
+Smoove Ice Cream (Milpitas)|1285 E Calaveras Blvd|0a5904wqba6o
+Anette's Chocolate & Ice Cream|1321 1st St|07190bk14e7f
+Mom's Donuts and Ice Cream|636 Bailey Rd|09p309dz6l8g
+Crazy For Yogurt and Ice Cream|5150 Arden Wy|0ebd0dul651z
+Creamy's By Cayla Jordan|1610 R St|0d7f0dnc659r
+Double Rainbow Gourmet Ice Creams|275 S Van Ness Ave|061b07h6baa5
+El Mango Loco Ice Cream|3069 W Capitol Ave|0cqd0dq5iwdf
+Darling, an Ice Cream Shop|201 W Napa St|05oy0biebabs
+Coco Cane Juice and Ice Cream|5591 Sky Pkwy|0dme0d4eiw9r
+Best Donuts and Ice Cream|2501 Del Paso Blvd|0dit0dzg6l9r
+Loards Ice Cream & Candies of Moraga|560 Center St|08ac085vba70
+Tristan's Cookies & Cream|353 E 10th St|0cn301kd654m
+Milano Gelato Ice Cream|2095 Salvio St|08zl0932972i
+Fancy Donuts & Ice Cream|3291 Truxel Rd|0d4i0e346l9r
+Crystal Creamery|3960 Channel Dr|0cke0dle5udf~
+Kabul Barfi Ice Cream شیریخ و ژاله|40021 Mission Blvd|09mr05u9ba4g
+Velvet Grill & Creamery|1421 S Ham Ln|0er10a556863
+Nina's Donut & Ice Cream|2394 Fruitridge Rd|0d8r0db06l9r
+Preston's Candy & Ice Cream|1170 Broadway|06g4062i3q1l
+JJ's Yogurt & Ice Cream|1226 W Hillsdale Blvd|06qo05nw8yal
+Christy's Donuts & Ice Cream|138 Old County Rd|066b06u06l1f
+Daybreak Donuts and Ice Cream|3263 Sierra Rd|0afh04ml6laf
+Ice Cream and Shoe Preschool|1055 Las Ovejas Ave|04vk09eeggaq
+Redwood Hill Farm & Creamery|2064 Gravenstein Hwy N|02p90cj55tbj
+Loards Ice Cream and Coffee|4115 Concord Blvd|09bg093j652i
+Babes Ice Cream & Donuts|2417 J St|0dbj0dp3659r
+Museum of Ice Cream Cafe|1 Grant Ave|064u07m3baa5~
+Afters Ice Cream|2353 E 12th St|07fp07kqba7r~
+Humboldt Creamery Distribution|1270 N Shaw Rd|0f2s092mjuc4
+Guanatos Ice Cream|704 Bancroft Rd|08y608p765d7~
+Beard Papa's Fresh 'n Natural Cream Puffs|835 Middlefield Rd|07hq05aj1l90~
+America´s Ice Cream|2850 Middlefield Rd|07n2057l6590~
+Cindy's Soft Serve Ice Cream Truck|2430 Whipple Rd|08sc067vba4w~
+San Francisco Organic Creamery Truck|701 Valencia St|060d07f4baa5~
+Chocolate Chair Organic Ice Cream|1737 Post St|05xn07lnbaa5~
+Locksley Creamery|SparkSf|068l07ho65a5~
+Mavens Creamery|1701 S 7th St|0aaw03yg65af~
+Art, Batter & Cream|3585 Monroe St|09an04dt1lb3~
+Thornton Pure Water & Ice Cream|4890 Thornton Ave|093r05s7ba4g~
+Loards Ice Cream and Candies of Pleasaton|5424 Sunol Blvd|0a7206kih68i~
+Johnny’s Diner & Creamery|2213 N Tracy Blvd|0dm607cl68cm~
+Entropy Creamy|576 Union St|063r07py97a5~
+Schwan's Ice Cream and Frozen Foods|440 E Todd Rd|03sa0c8sbabb~
+Hailey’s Sweets Bubble Tea & Ice Cream|626 1st St|0bmc08qi3i1c~
+Peke's Ice Cream Paleteria & Neveria|445 W Weber Ave|0eok08w8bac4~
+Swirl'd Ice Cream And Shave Ice|2414 W Kettleman Ln|0emj0a4yba63~
+Rock N Roll Handrolled Premium Ice Cream|1101 E March Ln|0eph09a8bac4~
+Hele on to Hawaii Shave Ice & Ice Cream|9583 Elk Grove Florin Rd|0e400cf6ba3n~
+Solomons Coffee and Ice Cream Shop|1350 Harbor Blvd|0cqq0dou4rdf~
+Crazy Fruit & Ice Cream Trujillo|1689 Arden Way|0dod0dwjba9r~
+Arctic Freeze Ice Cream Company|384 S 2nd St|0a5b043i7yaf~
+Twirl & Dip Soft Serve Ice Cream Truck||05n507hdbaa5
+Wonder Ice Cream|2338 Walsh Ave|09ik04ds58b3
+Yummy Ice Cream & Burger|3328 Watt Ave|0e0s0e3aiw9r
+Gelato Classico Italian Ice Cream|241 Castro St|08nc04ks9777
+Knudsen's Restaurant-Ice Creamery|3323 Castro Valley Blvd|08nm06wq6522
+Noble Folk Ice Cream and Pie Bar|Hall-Maugg Building|03qu0cnn65bb
+Guadalajara Ice Cream Parlor - Neveria Y Paleteria|499 W Tennyson Rd|08qp06fcba4w
+Flakey Cream Do-Nuts & Coffee Shop|441 Center St|02jh0dzr6l4y
+Ghiradelli's Ice Cream & Chocolate Shop|900 N Point St|062307s53qa5
+Cream|1186 San Andreas Rd|0agx00yr8mda~
+Bobalicious Cafe & Ice Cream Parlor|7610 Pacific Ave|0ei109enkgc4
+Latest Scoop-italian Ice Cream - Headquarters|1017 Ashby Ave|070x084gba13
+Dumont Creamery & Cafe - San Pedro Square|28 N Almaden Ave|0a2w044q65af
+Lapperts Ice Cream and Candy|656 Fremont Ave|08i504by6566~
+Frosty's Yogurt and Ice Cream|150 S 1st St|0a4g04488yaf~
+Petaluma Co-op Creamery|711 Western Ave|049d0b1l458d~
+I Love Donuts & Ice Cream|16368 San Pablo Ave|06rm098v1jao~
+American Deli & Creamery|4127 West Ln|0erh096t5yc4~
+Double Rainbow Gourmet Ice Cream & Dessert Cafe|135 Castro St|08nm04l46577
+Ghirardelli Ice Cream & Chocolate Shop|24 Willie Mays Plz|069007ju4ea5
+Las Palma Ice Cream - Fro Yo - Deli|233 W Main Ave|0bvv02jaba71
+Smallcakes Cupcakery and Creamery Danville|95 Railroad Ave|098807w75l2v
+Ghirardelli   Chocolate Outlet & Ice Cream Shop|11980 S Harlan Rd|0esk082z4e5t
+Jolly Ice Cream|40 California St|07as0a6u65cy~
+Post Street Creamery|428 11th St|062w07he8pa5~
+Humphry Slocombe Ice Cream|483 Sacramento St|065y07o365a5~
+The Penny Ice Creamery   Downtown Santa Cruz|125 Beach St|092y019ch6b5~
+Captains Daveys Ice Cream & Espresso|537 S Hwy 1|018s0brg6518~
+Annie's Ice Cream Italian Gelato|1320 Locust St|08sb08gz97d7~
+Rich's Ice Cream|** Moving Target **|0cu60df78p9r~
+Supplement Creams|6575 Oakmont Dr|04lg0co428bb~
+Star Light Donuts/Deli & Ice Cream|900 Market St|073407qm6l7r
+Dreyer's Grand Ice Cream Corporate Office|590 Ygnacio Valley Rd|08rz08jh58d7
+Annie's Hot Pretzel N Cream|301 John F Kennedy Drive|05p207hz8pa5~
+Pasqua'l Creamery And Juice Bar|1909 Mission St|060r07ghiwa5~
+Frozen Pleasures Ice Cream And Treats|3008 E Hammer Ln|0ety09f1iac4~

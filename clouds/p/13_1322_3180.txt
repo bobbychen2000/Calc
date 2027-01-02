@@ -1,0 +1,362 @@
+Dairy Hill Open Space|North East Side Of Communications|0abd03tafaaf
+U.S. Bank|1399 Foxworthy Ave|0a3s03o51paf
+Ace Hardware|2253 Lincoln Ave|0a4j03rza0af
+iJava Cafe|2306 Almaden Rd|0a6q03sc9xaf
+Pearl Avenue Branch Library|4270 Pearl Ave|0aaf03lzcsaf
+Chevron|735 Capital Expressway Auto Mall|0aam03o194af
+Chevron|2252 Lincoln Ave|0a4p03s294af
+Dunkin'|1110 Foxworthy Ave|0a6k03op4raf
+Starbucks|2306 Almaden Rd Willow Glen Plaza|0a6y03sn4raf
+McDonald's|2434 Almaden Rd|0a6i03s47yaf
+Burger King|2390 Almaden Road|0a6j03sa7yaf
+Super Taqueria|2438 Almaden Rd|0a6j03rudoaf
+Wienerschnitzel|845 Branham Ln|0aal03lhb2af
+McDonald's|715 W Capital Auto Mall Expy|0aaq03o17yaf
+Popeyes|705 Capitol Expy|0aax03o07yaf
+Mountain Mike's Pizza|2306 Almaden Rd|0a6o03s9fyaf
+CineLux Almaden Café & Lounge|2306 Almaden Rd|0a6l03s8e7af
+Mojo Burger|1401 Foxworthy Ave|0a3k03o23caf
+Starbucks Coffee Company|1455 Foxworthy Ave|0a2z03nv4raf
+Banda Burrito|1140 Hillsdale Ave|0a6u03nudoaf
+Cvs Pharmacy|1405 Foxworthy Ave|0a3a03o2fqaf
+Denny's Restaurant|1140 Hillsdale Ave|0a6t03nuh6af
+Jack in the Box|697 Curtner Ave|0a7t03sv7yaf
+Walgreens|1130 Foxworthy Ave|0a6l03omfqaf
+Artisan Candies|4432 Pearl Ave|0aal03lq1laf
+Pearson Fuels|735 W Capitol Expy|0aam03o294af
+Dollar Tree|2585 Almaden Rd|0a5r03q66baf
+American football field||0a1c03rz8raf~
+Ming's Garden|1431 Foxworthy Ave|0a3a03o24daf
+Taqueria La Mordida|1190 Hillsdale Ave|0a6k03nrdoaf
+New York Pizza|1190 Hillsdale Ave|0a6j03nqfyaf
+76|3010 Almaden Expy|0a6t03oq94af
+Chase Bank|2436 Almaden Rd|0a6f03s01paf
+Dippin' Dots|2390 Almaden Rd|0a6h03sabaaf
+Kurte Park|Communications Hill Blvd|0aao03t8faaf
+iJava Cafe|3315 Almaden Expy|0a6v03nl4raf
+Subway|699 Curtner Avenue|0a8703t2htaf
+Mexico Lindo Restaurant|1415 Foxworthy Ave|0a3d03o4doaf
+KinderCare|1081 Foxworthy Ave|0a7103oxggaf
+Action Day Schools Lincoln|2148 Lincoln Ave|0a4803sl77af
+Mountain Shadows San Jose|633 Shadow Creek Dr|0abg03p7faaf~
+Goodwill of Silicon Valley|3060 Almaden Expy|0a7003oni5af
+Play-N-Learn Preschool|3800 Narvaez Ave|0ac403o1ggaf
+Capitol INFINITI|1120 Capitol Expressway Auto Mall|0a7c03nt1baf
+Xpressway Laundromat|2442 Almaden Rd|0a6d03rrclaf
+Hope Thrift|2306 Almaden Rd|0a6x03ski5af
+The Original Pancake House|2306 Almaden Rd|0a6v03sk31af
+Taqueria Milagro|2222 Lincoln Ave|0a4h03s8doaf
+Real Kabob|2982 Almaden Expy|0a6p03ozfkaf
+Sushi Koya|2424 Almaden Rd|0a6g03s9k1af
+L'roco Grill|699 Curtner Ave|0a8603t3hsaf
+Sri Surya Supermarket|4436 Pearl Ave|0aan03lp9oaf
+Dawaat Indian Cuisine|4472 Pearl Ave|0aaq03lkbgaf
+Okridge Mall|215 Blossom Hill Rd|0a9e03pdihaf~
+International Bread|2918 Almaden Expy|0a6r03p11laf
+Capitol Nissan|1120 Capitol Expressway Auto Mall|0a7c03nw1baf
+Capitol Ford|919 Capitol Expressway Auto Mall|0a7x03oa1baf
+Capitol Chevrolet|905 Capitol Expressway Auto Mall|0a9303o81baf
+Capitol Kia|755 Capitol Expressway Auto Mall|0aa003o81baf
+Capitol Acura|740 Capitol Expressway Auto Mall|0aa403nu1baf
+Capitol Volkswagen|911 Capitol Expressway Auto Mall|0a8703oa1baf
+Capitol Hyundai|1050 Capitol Expressway Auto Mall|0a7y03o11baf
+Capitol Mazda|980 W Capitol Expy|0a8d03nu1baf
+Avalon Willow Glen|3200 Rubino Dr|0a8f03p2afaf
+Capitol Subaru|920 Capitol Expressway Auto Mall|0a8r03nx1baf
+Tacos El Chore|1426 Hillsdale Ave|0a3o03n4doaf
+Willow Glen High School Track|2001 Cottle Ave|0a1z03sekvaf~
+Willow Glen Plus Alternative|2001 Cottle Ave|0a1z03seaaaf~
+good samaritan room 286|samaritan dr|0a8503p7b0af~
+Aji Sushi|1431 Foxworthy Ave|0a3503o0byaf
+Asian Bistro|1431 Foxworthy Ave|0a3903nvlkaf
+Coffee Stop|2206 Lincoln Ave|0a4h03sb4raf
+Mamma Mia Pizza|1190 Hillsdale Ave|0a6m03nrfyaf
+Depot Pizza|1190 Hillsdale Ave|0a6k03nqfyaf
+TherapyBaking|944 McBride Loop|0a7c03pl1laf
+Rinconcito Colombiano|2306 Almaden Rd|0a7403snckaf
+S27 Alehouse & Brewery|461 Perrymont Ave|0a8u03um32af
+Layla's Bistro|4472 Pearl Ave|0aaj03lr0eaf
+Amato's Cheese Steaks|2306 Almaden Rd|0a7203sohtaf
+Subway|1455 Foxworthy Ave|0a3003nwhtaf
+Pearl River Chinese Restaurant|2281 Lincoln Ave|0a4l03rr4daf
+Canoas Elementary School|880 Wren Dr|0a7k03qi77af
+Quik Stop|3695 Pearl Ave|0a9i03ne55af
+Terrell Elementary School|3925 Pearl Ave|0a9t03mo77af
+Excite Credit Union|265 Curtner Ave|0aaa03uu5haf
+7-Eleven|2440 Almaden Expy|0a6f03rq55af
+24 Hour Fitness|2306 Almaden Rd|0a6x03sj9taf
+Fresh Donuts|4478 Pearl Ave|0aar03lj6laf
+Smarty Pants Preschool|2170 Almaden Rd|0a6k03thggaf
+Archstone Willow Glen|3200 Rubino Dr|0a8f03p4d1af
+Restuarant Casa Valencia Inc|1415 Foxworthy Ave|0a3d03o4h6af
+Zanotto's Willow Glen Market|1421 Foxworthy Ave|0a3903o2jaaf
+Hagale Pues|2988 Almaden Expy|0a6r03p6ckaf
+Premier Nissan of San Jose|1120 Capitol Expressway Auto Mall|0a7903nr1baf
+CarMax|750 Capitol Expressway Auto Mall|0a9u03nrlbaf
+Hassett Ace Hardware|2253 Lincoln Ave|0a4i03rya0af~
+Loncheria Las Marias|4674 Meridian Ave|0a6r03oskaaf~
+The Creekside School|540 Sands Dr|0a7z03rg77af~
+Coffee Net|4660 Pearl Ave|0aap03lp3iaf~
+Toro Mambo|2988 Almaden Expy|0a6o03ozdoaf
+Queen of Thai Noodle|699 Curtner Ave|0a8503t5klaf
+F45 Training Willow Glen East|1150 Foxworthy Ave|0a6e03on2saf
+Cathedral of Faith|2315 Canoas Garden Ave|0a8203sn4gaf
+ExtraMile|2252 Lincoln Ave|0a4q03s055af
+Excite Credit Union|3315 Almaden Expy|0a6u03nh5haf
+Taqueria Tlaquepaque #3|699 Curtner Ave|0a8503t3doaf
+Achiever Christian School|540 Sands Dr|0a8703rb77af
+Subway|705 Capitol Expressway Auto Ma|0ab003o0htaf
+Brannons Medical|2052 Lincoln Ave|0a3x03t2diaf
+Stay Vaped|4470 Pearl Ave|0aam03lniuaf
+Jerk and Java|2306 Almaden Rd|0a6q03sb3xaf
+Corner Pho|1190 Hillsdale Ave|0a6i03nrlkaf
+Public Storage|725 Capitol Expressway Auto Mall|0aao03o5i7af
+Bay Area Self Storage|2185 Stone Ave|0a9k03uki7af
+Capitol (VTA)||0abe03nukzaf
+One World Montessori School|1170 Foxworthy Ave|0a6503okgjaf
+Giorgio's Italian Food, San Jose CA.|One Stop Services|0a3303nzbuaf
+Ford Motor Company|919 Capitol Expressway Auto Mall|0a7x03o81baf~
+Willow Glen Football Field||0a1803rx8raf~
+Zulianos Restaurant|2281 Lincoln Ave|0a4k03rrh6af~
+Casa Hole|1212 Willo Mar Dr|0a5z03oc9oaf~
+Lavita Pizza|2918 Almaden Expy|0a6r03p6h6af~
+La Chosita Restaurant|2424 Almaden Rd|0a6h03s9doaf~
+Way Better Cafe|2143 Coastland Ave|0a5v03tdh6af~
+Tacos De Los Altos|2310 Canoas Garden Ave|0a8s03t0doaf~
+Whiskey Oak Seasonings|2500 Masonic Dr|0a8903rp7taf~
+The Rolling Pin|Darya Ln|0a9i03ot1laf~
+Al's #1 Italian Beef|71 Curtner Ave|0abs03uah6af~
+Facchino Cappucino|544 Mountain Home Dr|0ab603p94raf~
+Church on the Hill|500 Sands Dr|0a8803rb4gaf
+M Rosenthal Art|1531 Cherry Ave|0a0003ua0taf
+Kool Kids Couture|2145 Lincoln Ave|0a4303sm4aaf
+HearBright|3150 Almaden Expy|0a7403oca6af
+Golden State Moto|2500 Masonic Dr|0a8903rp6paf
+Hilltop Manor Inc|790 Ironwood Dr|0a9203qtafaf
+Capitol Toyota|775 Capitol Expressway Auto Mall|0a9f03od1baf
+St. Christopher School|2278 Booksin Ave|0a0603qch2af
+Red Room Hookah Lounge|2902 Almaden Expy D|0a6m03p4avaf
+Elite Spartans Gym|3278 Almaden Expy|0a7803nl9taf
+Encanto restaurant bar|2988 Almaden Expy|0a6p03oz4oaf
+Juice Alize|2390 Almaden Rd|0a6i03saiwaf
+Latitude 37|1255 Babb Ct|0a7q03s7afaf
+Spectrum Schools|520 Sands Dr|0a8a03rfhvaf
+Vip Embroidery|2149 Stone Ave|0a9903uq79af
+One World Montessori School|3635 Pearl Ave|0a9c03nddxaf
+Willows Senior Ctr San Jose Cy|2175 Lincoln Ave|0a4403shh6af
+Regard Preschool|2021 Lincoln Ave|0a3q03t6ggaf
+Hacienda Involved Parents and Staff|1290 Kimberly Dr|0a5r03mf77af
+Almaden Terrace|2118 Canoas Garden Ave|0a7003u9afaf
+Hella Strength|824 Malone Rd|0a5y03tx9taf
+Curtner Studios|701 Curtner Ave|0a7z03szd1af
+The Celtic Tea Shoppe|4432 Pearl Ave|0aaj03lq3qaf
+Capitol Honda|745 Capitol Expressway Auto Mall|0aab03o41baf
+Bodied|2293 Lincoln Ave|0a4o03rq9taf
+Churchill Club|3150 Almaden Expy|0a7403ob71af
+Doob Style|460 Perrymont Ave|0a8t03ugieaf
+Fumee Cafe|4464 Pearl Ave|0aam03lnavaf
+Sol Y Luna Daycare|2115 Marques Ave|0a0303r3ggaf
+Supreme Doughnut|1093 Foxworthy Ave|0a6v03ox6laf
+Grand Gasoline|1103 Curtner Ave|0a4d03s28zaf~
+Hacienda Elementary School|1290 Kimberly Dr|0a6303m577af~
+Quiznos Sub|5353 Almaden Expy|0a8h03o8htaf~
+Curves|705 Capital Epwy|0ab103o09taf~
+Capitol Nissan Service Department|1120 Capitol Expressway Auto Mall|0a7c03nu1baf
+Four Directions Tennis|2001 Cottle Ave|0a1k03sekiaf
+Valley Pure Water|1435 Foxworthy Ave|0a2z03nx8maf
+Gallery Framing|2053 Lincoln Ave|0a3u03t00yaf
+Len Weise Phototrek|2038 Lincoln Ave|0a3v03t83maf
+M&M Flowers|1126 Lincoln Ct|0a3x03sg8jaf
+Superior Color Lab|2092 Lincoln Ave|0a4303sx3maf
+San Jose Chamber Orchestra|1034 Bennett Way|0a4503tjecaf
+Amistad Preschool|949 Franquette Ave|0a5e03spggaf
+Castello's Emporium|2279 Lincoln Ave|0a4k03rt9raf
+Cherryland Play School|3523 Cherry Ave|0a4d03mcggaf
+Amy's Florist|3159 Vistamont Dr|0a5103ni8haf
+Madel Beauty Academy|1190 Hillsdale Ave|0a6g03nq5aaf
+Next Level Fitness|1110 Foxworthy Ave|0a6j03or9taf
+Gun Exchange|2902 Almaden Expy|0a6n03p49raf
+Adorable Flowers|1083 Foxworthy Ave|0a6w03ox8haf
+CrossFit Reaper|1087 Foxworthy Ave|0a6w03ox9taf
+Abc Learning Montessori|1115 Kimberly Dr|0a6u03mvggaf
+Hooz Donuts|2306 Almaden Rd|0a7403sp6laf
+Almaden House|2415 Rinconada Dr|0a6z03s2afaf
+Main Sav Fitness|403 Perrymont Ave|0a9403ut9taf
+Kendon Candies|460 Perrymont Ave|0a8t03ug3qaf
+Catalonia Apartments|2036 Evans Ln|0a7o03u6afaf
+Sell to DGDG|911 Capitol Expressway Auto Mall|0a8403ob1baf
+Pinehurst Cabana Club|886 Lewiston Dr|0a9t03nck3af
+Pearl Beauty Salon|4442 Pearl Ave|0aam03lp59af
+FIIT60|4424 Pearl Ave|0aak03lq2saf
+MetroED|760 Hillsdale Ave|0aag03p46zaf
+Alliance Credit Union|265 Curtner Ave|0aa903uv5haf
+Love Your Floors|821 Seabury Dr|0abd03m18gaf
+Brighter Tomorrow Montessori|2466 Almaden Rd|0a6903rhdxaf
+Parkside Glen Apartment Homes|810 Hillsdale Ave|0a9w03oxafaf
+Silicon Valley Adult Education|760 Hillsdale Ave|0aaj03oc6zaf
+Heroes & Champions Willow Glen|2050 Lincoln Ave|0a3x03t54waf
+The Office Bar and Lounge|2306 Almaden Rd|0a7203snd3af
+Las Ventanas Apartments|1800 Evans Ln|0a7n03utafaf
+Hillview Glen Apartments|3220 Pearl Ave|0a9403onafaf
+Almaden Garden Apartments|947 Branham Ln C|0a9r03leafaf
+Quick & Pick Market|1190 Hillsdale Ave|0a6i03nr55af
+Canoas Terrace|420 Sands Dr|0a8n03rnd1af
+Sherwood Inn Restaurant|2988 Almaden Expy|0a6o03ozjiaf
+Villa Almaden Apartments|2905 Old Almaden Rd|0a6v03p9afaf
+University Preparatory Academy|2315 Canoas Garden Ave|0a8303so44af
+The North Pole|1851 Cherry Ave|0a0l03slafaf
+Blue Martini|2988 Almaden Expy|0a6r03p65vaf
+Stone Church Office|1937 Lincoln Ave|0a3g03ti4gaf
+Recess Italian Ice Desserts|2390 Almaden Rd|0a6i03sa65af
+Giorgio's Italian Food And Pizzeria|1445 Foxworthy Ave|0a3203o0buaf
+Back In Form|828 Romani Ct|0a8803pw9taf
+The Terrace At Willow Glen|2125 Canoas Garden Ave|0a7503tq7maf
+800floors Hardwood Floors|2306 Almaden Rd|0a6s03si8gaf
+Wallenberg Community Garden|Cottle Ave|0a2j03rk0xaf
+Navy Federal Credit Union|3315 Almaden Expy|0a6t03nm5haf~
+Mini Mart|2970 Almaden Expy|0a6t03p155af~
+Navy Federal Credit Union|265 Curtner Ave|0aa803uw5haf~
+Peninsula Microscope Service|3357 Corning Dr|0a0v03lxdiaf
+Filoli Gardens Woodside|1500 Edgewood Way|0a0l03rrilaf
+Good News San Jose Church|1548 Curtner Ave|0a0z03qq4yaf
+Adira Dance and Costume|2038 Lincoln Ave|0a3u03t74maf
+Dance Equipment International|2103 Lincoln Ave|0a3y03sq5xaf
+Lincoln Avenue Liquor and Deli|2049 Lincoln Ave|0a3s03t35yaf
+D'railed Beauty Trolley|1912 Lincoln Ave|0a3g03tp59af
+Overseas Theological Seminary|2116 Newport Ave|0a3c03sdh2af
+Bob La Beau Hardwood Floors|971 Pine Ave|0a3q03uv8gaf
+Michael Eldridge Piano Lessons|3265 Woodmont Dr|0a4w03n3ebaf
+Paradise Valley Spas San Jose|3278 Almaden Expy|0a7803nlb3af
+Almaden Plaza Apartments|2445 Rinconada Dr|0a6s03rvafaf
+River Glen Mobile Home Park|2150 Almaden Rd|0a7403tfhjaf
+South Bay Labor Council|2102 Almaden Rd|0a6p03tw7maf
+Metro by T-Mobile|699 Curtner Ave|0a8603t2duaf
+Del Grande Dealer Group|911 Capitol Expressway Auto Mall|0a8603of1baf
+Knoxx Martial Arts and Fitness|4424 Pearl Ave|0aar03lljiaf
+San Jose Firestation 13|4380 Pearl Ave|0aag03lt83af
+Helzer Courts Apartments|2960 MacIntyre Dr|0aau03qgafaf
+Down To Earth Nutrition|705 Capitol Expressway Auto Mall|0ab003o0lmaf
+Willow Glen Storage|2220 Canoas Garden Ave|0a7t03tci7af
+Star Cleaners|2910 Almaden Expy|0a6r03p1cmaf
+Dry Clean A Plus|2214 Lincoln Ave|0a4h03sa6saf
+Century Oakridge movie Theaters||0a6l03s8e7af~
+Conklin Bros.|2250 Almaden Expy|0a7p03t83yaf
+Almaden St|3060 Almaden Expy|0a7103ooi5af
+Silicon Valley Gas Geeks at Almaden|3010 Almaden Expy|0a6t03oq94af
+Ballet San Jose School|2452 Almaden Rd|0a6b03rm5waf
+Steven Dang|1120 Capitol Expressway Auto Mall|0a7d03nw1baf~
+Healy Hall|2260–2284 Booksin Ave|0a0403qdlpaf~
+Foxworthy Liquors|1417 Foxworthy Ave|0a3a03o4cxaf~
+Hijinx Comics|2050 Lincoln Ave|0a3x03t64waf~
+818 Hookah Lounge|2229 Lincoln Ave|0a4d03s61saf~
+Village Liquors|Lincoln Ave|0a4l03rq55af~
+TalkingThyme|3925 Wellington Sq|0a7a03mc9baf~
+Alvinas Draperies|1083 Foxworthy Ave|0a6w03ox92af~
+Uncle Ray's Catering & Restaurant|2982 Almaden Expy|0a6q03ozh6af~
+Marmist|2306 Almaden Rd|0a7403so6daf~
+Greenwise Dispensary|2436 Almaden Rd|0a6f03s13raf~
+Malone Food & Liquor|830 Malone Rd|0a5z03tw2daf~
+KST Handyman|3120 Rubino dr|0a8c03pcaqaf~
+Capitol Genesis|1050A Capitol Expressway Auto Mall|0a7y03ny1baf~
+Central Church of Christ|1170 Foxworthy Ave|0a6103ol4gaf
+Whitewater University of California|3150 Almaden Expy|0a7803oajbaf
+Uber Greenlight|1084 Foxworthy Avenue|0a7103oubnaf
+Neighborhood Christian Preschool|2315 Canoas Garden Ave|0a8403skggaf
+Team Reys|411 Perrymont Ave|0a9403usdbaf
+Shu Ren International School Of San Jose|540 Sands Dr|0a7z03rgggaf
+West Hills San Jose|2700 Booksin Ave|0a1x03o14gaf
+Church Of The Chimes|1447 Bryan Ave|0a3w03lh4gaf
+Willow Glen Community & Senior Center|2175 Lincoln Ave|0a4703se4yaf
+Iglesia Catedral de Fe|2315 Canoas Garden Ave|0a8603so4gaf
+Reaching Out Center|2315 Canoas Garden Ave|0a8203sfi7af
+Iglesia Sobre La Roca|500 Sands Dr|0a8703rc4gaf
+The Crows Nest|2218 W Cliff Dr|0a5r03u81sb5~
+Center Stage Dance Co|1095 Malone Rd|0a3y03t65waf
+Sierra Azul Open Space Preserve||0a1x03n4jiaf
+DGDG Buy Center|911-C Capitol Expressway Auto Mall|0a8703odlbaf
+Taste Buds Kitchen - San Jose - Willow Glen|1150 Foxworthy Ave|0a6e03oo57af
+givhans ferry state park|746 Givhans Ferry Road|0a2t03lvjs97~
+IMC Women's Fitness Center|2229 Lincoln Ave|0a4d03s69taf~
+Dunne's Finishing Service|2179 Stone Ave|0a9003ud92af~
+Willow Glen Storage|2220 Canoas Garden Ave|0a2p03tci7af
+Almaden Park Apartments|2820 Almaden Expy|0a6h03pfafaf~
+St Francis Episcopal Church|1205 Pine Ave|0a1q03u04gaf
+Bayside Community Church|1901 Cottle Ave|0a1o03sy4gaf
+Lincoln Glen Church|2700 Booksin Ave|0a1v03o44gaf
+Explorer Parent Participation Preschool|2700 Booksin Ave|0a2303o2ggaf
+Petrorica|2865 Cherry Ave|0a3e03oe3aaf
+San Jose Parents Participating Nursery School|2180 Radio Ave|0a3u03s8ggaf
+Tekoa Church|2175 Lincoln Ave|0a4603sd4gaf
+First Discoveries Christian Preschool|2177 Cottle Ave|0a2k03rrggaf
+SeniorNet Willows Computer Classes|2175 Lincoln Ave|0a4a03sf51af
+Zone24x7|3150 Almaden Expy|0a7403ob58af
+Vbo Tickets|1084 Foxworthy Ave|0a7103otbnaf
+CK Flooring Distributors|2250 Almaden Expy|0a7o03ta3yaf
+Green Ivy International Schools|540 Sands Dr|0a8003rlhvaf
+A California Home|813 Seabury Dr|0abf03m43aaf
+Saint Christopher Church|2278 Booksin Ave|0a0703qehdaf
+Calvary Chapel San Jose|1175 Hillsdale Ave|0a6c03o14gaf
+T & J Floors|2179 Stone Ave|0a8z03ud8gaf~
+Joey Chestnut Dog Bar||0a1b03tib2af~
+Nueva Vida Network|1901 Cottle Ave|0a1p03sy4gaf
+Lighthouse Gospel Church|2500 Masonic Dr|0a8803rq4gaf
+Comstock's Of California|2180 Stone Ave|0a9h03usm2af
+Santa Clara Sheriff's Department|2700 Carol Dr|0aas03rpg4af
+Victory Martial Arts|2306 Almaden Rd|0a6q03sadbaf~
+Bet-Eil Assyrian Church|1529 Newport Ave|0a1603ur4gaf
+Bay Area Mobile Ghost Armor|1545 Willowmont Ave|0a1r03lpduaf
+Silicon Valley Kung Fu Academy|2090 Lincoln Ave|0a4303sxdbaf
+Jiffy Dry Clean & Alterations|1105 Malone Rd|0a3r03t36saf
+Rubens Appliance Repair|3103 Woodcrest Dr|0a4g03nj3aaf
+Anixa Biosciences, Inc.|3150 Almaden Expy|0a7403ob2jaf
+CEMEX San Jose Concrete Plant|2005 Stone Avenue|0a8i03uw3aaf
+Arise Generation Church|500 Sands Dr|0a8903rb4gaf
+Iglesia Los Hechos LG|2700 Booksin Ave|0a2403nz4gaf
+Foxworthy Shopping Center|1445 Foxworthy Ave|0a3903nz6saf
+Performax Training Center|2315 Canoas Garden Ave|0a8303so9taf~
+Ripni Kalinke|1205 Pine Ave|0a1o03u25kaf~
+Sports Bracing Usa Inc|3162 Newberry Dr|0a6k03nndiaf~
+A B S Auto Auctions|3215 Pearl Ave|0a8w03og3taf~
+MUSK Construction Kitchen Remodeling San Jose|1537a Meridian Ave|0a3603tucaaf~
+Brink's Cleaners|2593 Almaden Rd|0a5r03q5cmaf~
+Hacienda Science/Environmental Magnet|1290 Kimberly Dr|0a5q03mb77af~
+Linda's Loving Pet & House Sitting|790 Ironwood Drive|0a9303qu6iaf~
+Open Bible Faith Community Church|2180 Canoas Garden Ave|0a7i03tq4gaf
+KBR Kajukenbo Silicon Valley||0a0m03uydbaf
+Kings Academy High School||0a6t03nq3o68
+Resounding Achord Productions|1205 Pine Ave|0a1o03u2fjaf~
+Puff Puff Pazz Hookah Lounge|2229 Lincoln Ave|0a4c03s5avaf~
+Penske Automotive Group|740 Capitol Expressway Auto Mall|0aa603ns1baf~
+OE Federal Credit Union - San Jose Branch|2102 Almaden Road|0a6p03tv5haf
+Kss Immersion Preschool Of San Jose (willow Glen)|540 Sands Dr|0a7z03rgggaf
+Japan Martial Arts Dojo Yusei Kai Karate|705 Capitol Expressway Auto Mall|0ab003o0dbaf
+Ernie Reyes West Coast Martial Arts|668 Lincoln Ave|0a4m03rndbaf~
+Gordon's Floor Covering|2949 Aulin Dr|0a4x03op3yaf~
+Moveable Feast: Willow Glen|2310 Canoas Garden Ave|0a8b03t38paf~
+Santa Clara Vietnamese Alliance Church|1901 Cottle Ave|0a1m03sx4gaf
+New Life Mission Church of Northern California|1325 Dry Creek Rd|0a1h03su4gaf
+Flex Carpet and Cleaning Service|1522 Altamont Ave|0a1q03nj3yaf
+Appliance Repair and Maintenance|1463 Willowmont Ave|0a3j03m60kaf
+Barco Air Conditioning and Refrigeration|1408 Sieta Ct|0a3r03nq3aaf
+Noah's Dry Cleaners & Alterations|1105 Malone Rd|0a3r03t26saf
+Central Chinese Christian Church|2116 Newport Ave|0a3d03sd4gaf
+Action Day Primary Plus - Lincoln|2148 Lincoln Ave|0a4903smggaf
+Warrior Code Taekwon-Do Academy|832 Malone Rd|0a5x03twdbaf
+Santa Clara County Communications|2700 Carol Dr|0aas03rp9laf
+Italian Renaissance Swordsmanship Academy|705 W Capitol Expy|0aay03o1dbaf
+Little Orchard Self Storage|2270 Canoas Garden Ave|0a8503t6juaf~
+Chimes - A Neighborhood Church|1447 Bryan Ave|0a3t03lf4gaf
+West Valley Dance Company - Willow Glen|2184 Lincoln Ave|0a4c03se5waf
+Financial Advisors   U.S. Bancorp Investments|1399 Foxworthy Ave|0a3u03o158af
+Soaring Spirit Dance Studio|1121 Koch Ln|0a5p03q35waf~
+German Church Of God|1529 Newport Ave|0a1003up4gaf~
+New Life Covenant Church|2175 Lincoln Ave|0a4303s84gaf~
+Schallenberger Ymca Kinder Readiness Preschool|1280 Koch Ln|0a4i03peggaf~
+Bob Lewis Lincoln Mercury Isuzu|909 Capitol Expressway Auto Mall|0a8o03o91baf~
+Silicon Valley Open Door Church|1325 Dry Creek Rd|0a1h03sv4gaf~
+St Christopher Catholic Church, Ayetoro-Ota|1576 Curtner Ave|0a0a03qghdaf
+Sisi's Cleaners & Alterations|1105 Malone Rd|0a3q03t26saf~
+Steve & Kate's Camp - San Jose|540 Sands Dr|0a7z03rg70af~
+Martial Arts for Kids - San Jose|832 Malone Rd|0a5x03tvdbaf
+Stone Church - Willow Glen|Lincoln Ave|0a2t03uc4gaf~
+Vertical Church - San Jose|1901 Cottle Ave|0a1o03sx4gaf~

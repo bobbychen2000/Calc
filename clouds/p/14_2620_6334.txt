@@ -1,0 +1,260 @@
+Universal Bakery|3458 Mission St|05zx079i9pa5
+Cafe Seventy8|78 29th St|060607a94ra5
+Cafe La Boheme|3318 24th St|060y07cj3ia5
+San Francisco Public Library Mission Branch|1234 Valencia St|060p07chcsa5
+Adobe Books|3130 24th St|062407cm2ra5
+PizzaHacker|3299 Mission St|060h07aafya5
+Alice's|1599 Sanchez St|05ya07a54da5
+Lelenita's Cakes|3743 Mission St|05zi07861la5
+Tilak|3501 Mission St|05zw079dbga5
+Cocina Mamá Cholita|3471 Mission St|05zz079gdoa5
+World Beers|3499 Mission St|05zx079e9oa5
+Oye Managua|3385 Mission St|0606079seja5
+Regent Thai|1700 Church St|05ys07a4kla5
+Oki Sushi|1740 Church St|05yt079zk1a5
+Cafe XO|1799 Church St|05yw079q3ia5
+Taffi's Cafe|1748 Church St|05yr079y31a5
+Porcellino|1550 Church St|05yo07arh6a5
+Uma Casa|1550 Church St|05yo07argda5
+Mitchell's Ice Cream|688 San Jose Ave|05zw07aabaa5
+Cafe Gonzalez|1600 Guerrero St|05zz07am3ia5
+26th & Guerrero Market|1400 Guerrero St|05zx07bj9oa5
+Omnivore Books|3885 Cesar Chavez St|05ys07b82ra5
+Chloe's Cafe|1399 Church St|05yq07bi3ia5
+Ingredients|1298 Church St|05yl07by0ea5
+Noe Cafe|1299 Sanchez St|05y307bh3ia5
+Bernie's Cafe|3966 24th St|05xl07cc4ra5
+Mesopotamia Kitchen|3915 24th St|05xv07cbdja5
+Haystack pizza|3881 24th St|05y407cbbua5
+Hi-way Burger & Fry|3853 24th St|05y807ca3ca5
+Urban Scout|3848 24th St|05yc07ceeoa5
+Jump Start Coffee|1192 Guerrero St|05zt07ci3ia5
+Paprika restaurant|3324 24th St|060x07cjb7a5
+La Traviata|2854 Mission St|061307c9bua5
+Chava's|2839 Mission St|061707cbdoa5
+Ariel's Breakfast|2845 Mission St|061707cb31a5
+Mr. Pollo|2823 Mission St|061407cf0ea5
+Silverstone Cafe|3278 24th St|061807ck4ra5
+Itria|3266 24th St|061a07ckbua5
+La Victoria Panaderia|3249 24th St|061f07ci1la5
+Chili Cha Cha 2|3166 24th St|061v07clkla5
+Haus Coffee|3086 24th St|062f07cm4ra5
+EL NUEVO FRUTILANDIA|3077 24th St|062h07ckgra5
+The Pizza Shop|3104 24th St|062907clfya5
+Antojitos Salvadoreños Aminta|3109 24th St|062807ckhsa5
+Maurice Corner Liquor|3046 24th St|062n07cm9oa5
+El Tomate|2904 24th St|063d07codoa5
+La Espiga De Oro|2916 24th St|063c07codoa5
+Tortas Los Picudos|2969 24th St|063207cmdoa5
+La Vaca Birria|2962 24th St|063207codoa5
+La Palma Mexicatessen|2884 24th St|063g07cpdoa5
+Tio Chilo's Grill|2872 24th St|063i07codoa5
+Doma Sushi|433 Precita Ave|063907b6bya5
+Harvest Hills Market|3216 Folsom St|062f07b09oa5
+Charlie's Cafe|3202 Folsom St|062e07b34ra5
+Marlena|300 Precita Ave|062i07b50ea5
+El Paraiso Cafe|1198 Treat Ave|062m07c7hsa5
+Nusa|2948 Folsom St|062b07bxbja5
+Vic's Grocery|3300 26th St|061r07bp9oa5
+Samiramis Imports|2990 Mission St|061507bo9oa5
+La Taqueria|2889 Mission St|061607c5doa5
+Elsy's Restaurant|2893 Mission St|061507c4hsa5
+Red Cafe|2894 Mission St|061407c331a5
+Suriya Thai Restaurant|1432 Valencia St|060h07bvh6a5
+Sweet Chinito Cafe's|3100 Mission St|061207bb3ia5
+Las Brisas de Acapulco|3137 Mission St|061207b3doa5
+Bac Lieu Restaurant|3216 Mission St|060l07aklka5
+Blue Plate|3218 Mission St|060l07aj0ea5
+Emmy's Spaghetti Shack|3230 Mission St|060j07ajbua5
+Coco's Ramen|3319 Mission St|060e07a6bya5
+Fumi Curry & Ramen|3303 Mission St|060g07a9bya5
+Four Chairs|3282 Mission St|060f07ac31a5
+Outer Orbit|3215 Mission St|060r07akh6a5
+Chisai Sushi Club|3369 Mission St|0608079vk1a5
+Pinhole Coffee|231 Cortland Ave|060y07904ra5
+Progressive Grounds|400 Cortland Ave|061b078u4ra5
+Vega|419 Cortland Ave|061d078wbua5
+Moonlight Cafe|634 Cortland Ave|061z078t31a5
+VinoRosso|629 Cortland Ave|061y078ubua5
+Shokudou|1000 Cortland Ave|062j078tk1a5
+3rd Cousin|919 Cortland Ave|062f078v0ea5
+Piqueo's|830 Cortland Ave|062b078sfma5
+Nute's|903 Cortland Ave|062d078ugxa5
+Black Jet Baking Co.|833 Cortland Ave|062b078v1la5
+El Jacal Mexican Grill|800 Cortland Ave|0627078sdoa5
+Taco Los Altos|737 Cortland Ave|0622078udoa5
+Mi Comedor|2948 Folsom St|062c07bydoa5
+Cafeto Coffee Shop|111 Richland Ave|05zj07814ra5
+Cuisine Of Nepal|3486 Mission St|05zu079eeha5
+Mandarin House SF|3452 Mission St|05zx079j4da5
+Fiore Caffe|3599 24th St|05zx07cfbua5
+Big Bite Burgers|3392 24th St|060k07ci3ca5
+Frisco Flavor|3331 24th St|060w07cgh6a5
+Kings Bakery Cafe|2846 Mission St|061207ca1la5
+Sun Rise Restaurant|3126 24th St|062507clcka5
+temos coffee|3000 24th St|062u07cn4ra5
+Precita Social|300 Precita Ave|062i07az0ea5
+Chavitas|3006 Mission St|061607bkdoa5
+Bernal Star|410 Cortland Ave|061e078v3ca5
+Cafe St Jorge|3438 Mission St|05zx079l4ra5
+Eric's Restaurant|1500 Church St|05yp07b04da5
+The Front Porch|65 29th St|060307a74va5
+Indian Market & Liquor|1546 Guerrero St|05zz07ax9oa5
+Noe Valley Books|3957 24th St|05xn07ca2ra5
+Muddy's Coffee House|1304 Valencia St|060h07cg4ra5
+Mercado Brasil|1252 Valencia St|060g07co9oa5
+China Express Deli|2732 Mission St|061107ct4da5
+Wild Pepper|3601 26th St|060907bjf7a5
+Finjan Qahwa Cafe|3188 Mission St|060p07as3ia5
+St Luke's Hospital Radiology Services|3555 Cesar Chavez|060h07b5b0a5
+Go Duck Yourself 去你鸭的|439 Cortland Ave|061h078x4da5
+Kiwa Kitchen|615 Cortland Ave|061w078v12a5
+Framebridge|3822 24th St|05yf07cf0ya5
+Delights by Lisa|1767 Church St|05yv079u1la5
+Sun Valley Grocery|1601 Church St|05ys07ak9oa5
+Wapama Falls Hetch Hetchy Reservoir|Wapama Falls Hetch Hetchy Reservoi|05zk07brfaa5
+Bernal Heights Pizzeria|1361 Church St|05yp07bnfya5
+Saru Sushi Bar|3856 24th St|05y807cdk1a5
+Papalote|3409 24th St|060e07cfdoa5
+Valencia Grocery|1300 Valencia St|060g07cg9oa5
+DUM Indian Soul Food|3111 24th St|062707ckj4a5
+Healthyish Republic|2990 24th St|062y07coa3a5
+Buko Bakes|2948 Folsom St|062b07bx1la5
+Little Bee Baking|521 Cortland Ave|061q078u1la5
+Hunan Chef|525 Cortland Ave|061q078wb6a5
+La Flor De Izote|3781 Mission St|05zi0782hsa5
+Appam Sf Corp|1689 Church St|05yu07a7h6a5
+Long Island Restaurant|1689 Church St|05yu07a7h6a5
+Barzotto|1270 Valencia St|060g07clbua5
+Rece River Corp|3388 24th St|060k07cih6a5
+Left Coast Sausage Worx|107 San Jose Ave|060b07ctb21y
+Mi Yucatan|2845 Mission St|061507cbdoa5
+Gyros and Tzatziki|3111 24th St|062707ci9ma5
+La Palma Foods Inc|2884 24th St|063h07cq9oa5
+Park Cafe Group Inc|500 Precita Ave|063c07b2h6a5
+Origen|2948 Folsom St|062b07bxh6a5
+Francisca’s|3047 Mission St|061907bglha5
+Shaska Deli Cafe|3406 26th St|061407bofma5
+Miguel Inc|2889 Mission St|061707c5h6a5
+Roma Investments Inc|410 Cortland Ave|061e078th6a5
+Andi's Market|820 Cortland Ave|062a078r9oa5
+CORE40 Noe-Mission|3726 Cesar Chavez St|05zs07bc9ta5
+The City Taqueria 2|3401 Mission St|0605079odoa5
+Identitea|3109 24th St|062807ci37a5
+The Bernal Basket|521 Cortland Ave|061s078w1la5
+Columbia Bank|3938 24th Street|05xr07cd1pa5~
+Genji|3950 24th St|05xm07cfk1a5~
+Tacos Al Pastor|2770 Mission St|061007coh6a5~
+Quickly 快可立|2845 Mission St|061507cb37a5~
+La Parrilla Grill|2801 Folsom St|062e07ckcka5~
+Mr Pizza Man|3146 24th St|062207cmfya5~
+Eggers Memorial Open Space|169 Ripley St|063407adfaa5~
+MrBeast Burger|3115 Mission St|061507b7h6a5~
+Peaches Patties|331 Cortland Ave|0615078z3xa5~
+Great Gold|3161 24th St|061y07cjbua5
+Komaaj|10 29th St|060e07aafka5
+Martha and Brothers Coffee Company|3850 24th St|05y907cd4ra5
+7-Eleven|3300 Cesar Chavez St|061r07bf55a5
+Cecilia's Pizza|3515 Mission St|05zw079bfya5
+Garnacheria El Quetzal|3515 Mission St|05zw079bcka5
+Nervous Dog Coffee|3438 Mission St|05zx079l4ra5
+Angkor Borei|3471 Mission St|05zy079h3la5
+Chans Cuisine|3486 Mission St|05zs079e4da5
+La Nebbia|1781 Church St|05yw079sbua5
+Ardiana|1781 Church St|05yv079tbua5
+Pomelo|1793 Church St|05yu079r31a5
+Damansara Co.|1781 Church St|05yw079sd8a5
+Fusion SF|1600 Guerrero St|05zz07alcka5
+New Alternatives Cafe|1600 Guerrero St|060007an4ra5
+Luv A Java|1300 Dolores St|05z907bh4ra5
+Fattoush|1361 Church St|05yo07bndja5
+Good News|3920 24th St|05xu07cc2ra5
+Savor Restaurant|3913 24th St|05xv07ca31a5
+Hamlet|1199 Church St|05yn07ce0ea5
+Cafe Venice|3325 24th St|060w07cg3ia5
+Rustic|3331 24th St|060w07chfya5
+Coffee Mission|3325 24th st|060x07ch3ia5
+Beer Nerds|3331 24th St|060x07cgfya5
+Tahini|2859 Mission St|061707c9dpa5
+Mi Pueblito|2765Mission Street|061407cp9oa5
+Red Balloon|2763 Mission St|061607cqcka5
+Foxsister|3161 24th St|061x07ckcea5
+Tonayense Taqueria|3150 24th St|061z07cldoa5
+Alma Cocina|2801 Folsom St|062c07ckfma5
+Press Works On Paper|3108 24th St|062707cm2ra5
+Ritu|3111 24th St|062507cjbga5
+Poke Stop|3109 24th St|062707cjg3a5
+Local Mission Eatery|3111 24th St|062807ck0ea5
+Alley Cat Books|3034 24th St|062o07cm2ra5
+Son's Addition|2990 24th St|062x07cnh6a5
+Hillside Supper Club|300 Precita Ave|062j07ay0ea5
+Caffe Cozzolino|300 Precita Ave|062i07b0bua5
+Pepito's Paletas|2948 Folsom St|062b07bwh6a5
+Ron's Pit Stop|1401 Valencia St|060l07c01ua5
+Old Bus Tavern|3193 Mission St|060r07aq0ea5
+Caffeinated Comics|3188 Mission St|060q07au3ia5
+Goood Frikin' Chicken|10 29th St|060d07a9dja5
+Pad Thai|3259 Mission St|060k07afkla5
+Siam Saigon|3221 Mission St|060o07ajkla5
+Locavore|3215 Mission St|060o07al0ea5
+Precita Food Mart|35 Precita Ave|061407b09oa5
+Ichi Kakiya|3369 Mission St|0608079wbya5
+Mae Krua|331 Cortland Ave|0618078ykla5
+Liberty Cafe|410 Cortland Ave|061g078u0ea5
+Chez Maman|803 Cortland Ave|0627078v8wa5
+Red Hill Station|803 Cortland Ave|0627078ti2a5
+Mix Traditions|800 Cortland Ave|0628078r31a5
+Noeteca Cafe & Wine Bar|1551 Dolores St|05zi07ae3ia5
+Noe Valley Farmers Market|3861 24th St|05y607ca7ta5
+Montecristo Restaurant 2|3723 Mission St|05zj0789hsa5
+Tea Rex Cafe & Specialty Teas|3438 Mission St|05zx079l3ia5
+El Ahorro Market and Deli|3456 Mission St|05zw079j9oa5
+La Terraza Bar Restaurant|3472 Mission St|05zu079gh6a5
+Walgreens|3398 Mission St|0603079t6ra5
+Incanto Restaurant & Wine Bar|1550 Church St|05yo07arh6a5
+Lehr's German Specialties|1581 Church St|05yu07an9oa5
+Twin Peaks Pizza and Pasta|1681 Church St|05yu07a8bua5
+Pressed Juicery|3901 24th St|05xy07cbiwa5
+24 Hour Fitness|3800 24th St|05yj07ce9ta5
+Mr. Digby's Bar & Restaurant|1199 Church St|05yo07ce0ea5
+Arizmendi Valencia Bakery|1268 Valencia St|060f07cm1la5
+Casa De La Condesa Restaurant|2763 Mission St|061407cpdoa5
+Beloved Cafe & Organic Juicery|3338 24th St|060v07cjh6a5
+Roosters Peruvian Rotisserie|2859 Mission St|061607c9fma5
+La Santaneca De La Mission|2815 Mission St|061507cfhsa5
+Tadka Indian Restaurant|3066 24th St|062i07clh6a5
+Medicine for Nightmares|3036 24th St|062p07cn2ra5
+Eterna Primavera Bakery|2951 24th St|063507cl1la5
+El Chico Produce Market|2965 24th St|063307cm9oa5
+Los Yaquis Méx Restaurant.|3214 Folsom St|062f07b1doa5
+El Aji Peruvian Restaurant|3015 Mission St|061707bkfma5
+Rinconcito Nicaragüense|2943 Mission St|061807bveja5
+Reem's California Mission|2901 Mission St|061707c2dpa5
+Old Jerusalem Restaurant|2966 Mission St|061407brdpa5
+Dosa Corner Indian Cuisine|1499 Valencia St|060n07bnbga5
+Golden State Pizza & Grill|3349 Mission St|060d07a0fya5
+Healthy Spirits|249 Cortland Ave|0611078ycxa5
+The Epicurean Trader|401 Cortland Ave|061b078w2da5
+Paul Revere Elementary School|555 Tompkins Ave|062m078c77a5
+Sun Valley Dairy|1601 Church St|05yu07ak9oa5~
+Le Dix-Sept Pâtisserie|3861 24th Street|05y807ca1la5~
+Bella Cucina|1272 Valencia St|060f07clbua5~
+Mission National Bank|3060 16th Street|061607cn1pa5~
+Pizza Joint|2943 Mission St|061907bwfya5~
+Chicáno Nuevo|18 Virginia Ave|060s07b0doa5~
+Food Villa|3347 24th St|060u07cf9oa5
+Latino's Grocery|3249 24th St|061h07ch9oa5
+Vallarta's Taco Bar|3033 24th St|062p07cmdoa5
+Royal Kitchen|3253 Mission St|060k07ae4da5
+Rico Pan Bakery Salvadoreno|3717 Mission St|05zj078a1la5
+Zante Pizza & Indian Cuisine|3489 Mission St|05zy079gbga5
+7-Eleven|3400 Mission St|05zx079q55a5
+SF Fire Credit Union|3908 24th St|05xv07cb5ha5
+Precita Park Cafe and Grill|500 Precita Ave|063b07b33ia5
+Boba Bao Bei|2761 Mission St|061407cp3ia5
+Troje Restaurant|1500 S Van Ness Ave|061r07bpdja5
+Ray's Deli|2898 Folsom St|062907c65ya5
+Monteagle Medical Center Pharmacy|1580 Valencia St|060k07b0fqa5
+Walgreens Pharmacy at CPMC-St Lukes|1580 Valencia St|060i07azfqa5
+Cafe Valencia San Francisco|1252 Valencia St|060f07co4ra5
+Chinese Food and Donuts|2798 Mission St|061207cj4da5

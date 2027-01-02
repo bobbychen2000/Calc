@@ -1,0 +1,307 @@
+ABC Supply Co. Inc.|4754 Bennett Dr|0ba106xmls60
+Walmart|2700 Las Positas Rd|0b1u06xu6260
+Kohl's|2900 Las Positas Rd|0b2i06y46260
+National Pool Tile|4671 Las Positas Rd F|0bbg06x5ls60
+Starbucks|4495 1st St|0b8n06wr4r60
+Sands Motel|3787 First St|0b5o06v7b460
+Panda Express|4223 First Street|0b7t06wh4d60
+CVS Pharmacy|4405 1st St|0b8u06x2fq60
+Shell|4530 Las Positas Rd|0b8r06xq9460
+Panera Bread|4685 1st St|0b9606xr1l60
+McDonald's|4528 Las Positas Rd|0b8u06xx7y60
+Wingstop|4436 Las Positas Rd|0b8506y17y60
+Popeyes|2301 Las Positas Rd|0b0k06xa7y60
+Domino's|2566 Old First Steet|0b2d06tqfy60
+The Home Depot|2500 Las Positas Rd|0b1506xqa060
+Baskin-Robbins|4323 1st St|0b8n06x5ba60
+Chipotle Mexican Grill|4691 1st St|0b9306xqdo60
+Las Positas College|3400 Las Positas Rd|0b4906yf4s60
+Livermore Public Library|998 Bluebell Dr|0baa06zwcs60
+Lowe's Home Improvement|4255 First St|0b8i06wc9z60
+Safeway|4495 First St|0b8q06wr9o60
+Plaza 580 S.C.|4514 Las Positas Rd|0b8i06y2ih60
+ZENSHI Handcrafted Sushi|4495 First St|0b8r06wsk160
+Starbucks Coffee Company|4300 Las Positas Rd|0b7s06yd4r60
+Melo's Pizza and Pasta|4433 First St|0b8v06wybu60
+Lester J Knott Park|655 N Mines Rd|0b6206x1fa60
+El Chaparrito Taqueria|939 Larkspur Dr|0b9g06zrdo60
+Gong Cha|1501 Park Street|0b0y06u73700
+Dave's Hot Chicken|4213 First St|0b7t06wf4760
+Cvs Pharmacy|4300 Las Positas Rd|0b7r06ycfq60
+Exxon|4700 First St|0b9406y69460
+Tous Les Jours|4437 1st St|0b8x06ww3i60
+Safeway Fuel Station|4273 First St|0b8b06wr9460
+IHOP|4567 1st St|0b8x06xl3160
+Arroyo Plaza|2400 Las Positas Rd|0b0l06xlih60
+Wells Fargo Bank|4495 1st St|0b8r06ws1q60
+Peking Restaurant|4510 Las Positas Rd|0b8b06y71060
+Rancho Grande Taqueria|905 Bluebell Dr|0b9l06zddo60
+DoubleTree by Hilton Livermore|720 Las Flores Rd|0ba106z7b460
+KinderCare|4655 Lassen Rd|0b9606z6gg60
+Ross Dress for Less|4408 Las Positas Rd|0b8b06yb6b60
+Togo's Sandwiches|4325 First St|0b8o06x5ht60
+Big 5 Sporting Goods|4514 Las Positas Rd|0b8d06xzjh60
+TJ Maxx|4490 Las Positas Road|0b8m06y96b60
+Mattress Firm|2498 Las Positas Rd|0b0p06xyde60
+Man vs Fries|4526 Las Positas Rd|0b8l06xv7y60
+Wells Fargo Bank|4495 1st St|0b5606v21p60
+Safeway|4495 1st St|0b5606v29o60
+Marlin Pound Neighborhood Park|2010 Bluebell Dr|0b810733fa60
+Subway|4229 First St|0b7w06wiht60
+BevMo|4301 1st St|0b8h06wycx60
+American Swim Academy|2821 Old First St|0b3606u1k260
+Jamba|4327 First St|0b8p06x7iw60
+Dollar Tree|4502 Las Positas Rd|0b8r06y46b60
+Petco|4500 Las Positas Rd|0b8o06y7fn60
+Boot Barn|4454 Las Positas Rd|0b8f06ya4m60
+Las Positas College|5053 Pavo Ct|0ban072j4s60~
+Chili's Grill & Bar|4261 1st Street|0b8506wph660
+Cayetano Park|Portola Ave|0b1j06vffa60~
+Coco's Bakery|4193 1st St|0b7l06wch660
+It's Just Wings|4261 1st Street|0b8506wp4860
+Pick Up Stix|4353 1st St|0b8x06xch660
+76|4904 Southfront Rd|0b9906y09460
+Arby's|4524 Las Positas Rd|0b8l06xu7y60
+Blimpie|4432 Las Positas Rd|0b8606y27y60
+Starbucks|2550 Las Positas Rd|0b1206y24r60
+Livermore Bike Park|Livermore Bike Park|0b840722fa60
+Cinco TacoBar|4526 Las Positas Rd|0b8j06xtdo60
+Don Polvoron Bakery|4524 LAS POSITAS Rd|0b8l06xt3i60
+Popeyes Louisiana Kitchen|2301 Las Positas Rd|0b0l06xa4760
+Wasabi Bistro|922 Larkspur Dr|0b9d06zlby60
+Del Cielo Brewing Co.|4771 Arroyo Vista|0b9q06xq3260
+MOOYAH Burgers, Fries & Shakes|4510 Las Positas Rd|0b8u06y23c60
+Foxxy Gasoline|2620 Old 1st St|0b2g06tu9460
+John's Char-Burger|2617 Old First St|0b2l06tr3c60
+Korean BBQ and Tofu|2570 Old First St|0b2c06tqce60
+Pijja Paradise|922 Larkspur Dr|0b9d06zmfy60
+Besties Boba & Bites|4520 Las Positas Rd|0b8l06xv3760
+Sai's T Restaurant|961 Bluebell Dr|0b9r06zglk60
+Chevron Station Livermore|4707 1st St|0b9506y19460
+Land Rover Livermore|3500 Las Positas Rd|0b4f06yi1b60
+ACE - Livermore/LAVTA|2418 Railroad Ave|0b1s06tskz60
+Molly & Sunny’s Café|922 Larkspur Dr|0b9d06zlh660
+Damabelichi Plus Inc|922 Larkspur Dr|0b9d06zlh660
+Page Foods|356 Preston Ct|0baj06y1h660
+Twm Industries|4749 Bennett Dr|0bak06xph660
+Trek Bicycle Livermore|2752 First St|0b2v06tv2h60
+Livermore Honda|3200 Las Positas Rd|0b3w06y91b60
+Porsche Livermore|3100 Las Positas Rd|0b3d06y21b60
+Livermore Subaru|3600 Las Positas Rd|0b4m06yg1b60
+Boba Club|909 Bluebell Dr|0b9j06zg3760
+Pho Hoa Noodle Soup|4567 Livermore Outlets Dr|0b31071rlk60~
+zpizza|922 Larkspur Dr|0b9c06zmfy60~
+McDonald's|2700 Las Positas Rd|0b1v06xx7y60~
+Bank of America Mortgage|4213 1st St|0b7u06we1q60
+Big 5 Sporting Goods|4514 Las Positas Rd|0b9a06wojh60
+SPRINGTOWN GRAB & GO FOOD MART|4700 FIRST ST|0b9306y69460
+Melyna’s Mexican Food|527 N Livermore Ave|0b0o06ulka60
+Sumo Sushi House|4193 1st St|0b7l06wck160
+Garlex Pizza|2566 Old 1st St|0b2c06tqfy60
+A-Town Pizza and Kabob House|2566 Old 1st St|0b2a06tp9x60
+Taco Romo's|905 Bluebell Dr|0b9i06zgka60
+Diamond Gas 11 & Mart|4904 Southfront Rd|0b9h06y89460
+Manpuku Sushi|4363 1st St|0b8x06x6by60
+360 degrees Gourmet Burritos|4327 1st St|0b8o06x7h660
+Valley Montessori School|1273 N Livermore Ave|0b0o06wp7760
+Teriyaki Grill Usa|4520 Las Positas Rd|0b8l06xuby60
+Pennyweight Craft Brewing|2455 Railroad Ave|0b2406tk3260
+Springtown Gas and Liquor|909 Bluebell Dr|0b9j06zg9460
+Gnc|4342 Las Positas Rd|0b8606yelm60
+Livermore station||0b1w06tvkz60
+DoubleTree Fitness Center|DoubleTree|0ba406z6b460
+Tommy Katsu Sushi & Grill|2476 Las Positas Rd|0b0n06xyby60
+BrazMotors Auto Sales|3597 First St|0b4x06uq1b60
+7-Eleven|930 Springtown Blvd|0b9706zd5560
+The UPS Store|4435 1ST ST|0b8w06wyib60
+Target|4300 Las Positas Rd Livermore|0b7p06ybdu60
+AT&T|2452 Las Positas Rd|0b0m06xydu60
+Togo's Sandwiches|1414 1st St|0b5606v2ht60
+Pet Food Express|1436 1st St|0b5606v2fn60
+Melo's Pizza & Pasta Livermore|4433 1st St|0b5606v2bu60
+Gk Unlimitedinternational Inc|4510 Las Positas Rd|0b8u06y3h660
+Big Lots|4484 Las Positas Rd|0b8j06y96b60
+Subway|2700 Las Positas Rd|0b1r06xtht60
+Iglesia Ni Cristo|3187 Gardella Plaza|0b3u06ub4g60
+Primrose School of Livermore|2901 Las Positas Rd|0b2z06xqgg60
+Crazy Empanada|6000 Bollinger Canyon Rd|0b1z06tph6ar~
+Crazy Buffet|4193 1st St|0b7l06wch660~
+The South Smokin BBQ|4771 Arroyo Vis|0b9u06xp1u60~
+Shadow Puppet Brewing Company|4771 Arroyo Vis|0b9x06xq3260
+Kidango|714 Junction Ave|0b0t06v4gg60
+Kelly-Moore Paints|3981 1st St|0b6m06vkf360
+Dunn-Edwards Paints|3981 1st St|0b6m06vkf360
+GNC|4225 1st St|0b7s06wklm60
+Tool Tech Construction Supply|4647 Las Positas Rd|0bao06wxa060
+Chevron|909 Bluebell Dr|0b9l06ze8z60
+Payless ShoeSource|4304 Las Positas Rd|0b7z06ygie60
+Spirit Halloween|4454 Las Positas Rd|0b8506xz5b60
+Petra Middle Eastern Cuisine|4524 Las Positas Rd|0b8k06xtdp60
+Tri-Valley Haven Food Pantry|418 Junction Ave|0b1s06ulgk60
+Noah's Ny Bagels|1412 1st St|0b5606v21j60
+Payless cigarettes|4428 Las Positas Rd|0b8606y1iu60
+Pet Supplies Plus|4500 Arroyo Vis|0b9606xefn60
+1st United Credit Union|4518 Las Positas Rd|0b8l06xv5h60
+Verizon|2428 Las Positas Rd|0b0o06xndu60
+Verizon Business Services|2428 Las Positas Rd|0b0p06xmdu60
+Cash For Cars|2609 Old 1st St|0b2j06to1b60
+T-Mobile Authorized Retailer|4516 Las Positas Rd|0b8n06xvdu60
+The Fusion Food Club|809 E Stanley Blvd|0b0k06to1u60~
+Taqueria San juditas|2456 Railroad Ave|0b1z06todo60~
+Roger's Vacuum|3927 1st St|0b6506vga060~
+El Gordito Taqueria|493 Windermere Cir|0b4106vmdo60~
+Milano's|4433 1st St|0b8w06wyfy60~
+A-Taylor Made Window|5359 Azalea Ct|0bas071ka060~
+Green Leaf|3418 Livermore Outlets Dr|0bbk071fh660~
+Piccola Casa|945 Bluebell Dr|0b9p06zkdj60~
+Korner's Roll & Bowl|4363 1st St|0b8x06x7h660~
+Enchila Taqueria|4327 1st St|0b8q06x6do60~
+Baskin-Robbins|4323 1st St|0b8x06vt5m60
+RadioShack|4326 Las Positas Ct B6 580|0b7p06y47660
+ARMADA|2400 LAS POSITAS ROAD|0b0p06xk3w60
+Smart Start Ignition Interlock|3989 1st St|0b6w06vahm60
+Go Pet Club|4647 Las Positas Rd|0bap06wyfn60
+The Camp Transformation Center|3521 1st St|0b4n06uk9t60
+Livermore Valley Joint Unified School District|2801 Ladd Ave|0b2q06u67760
+J&R Sports Supply|2558 Old 1st St|0b2906to9r60
+CrossFit 580 Livermore|3987 First St|0b6q06v82s60
+Arena Training Center|4555 Las Positas Rd|0b8u06wh9t60
+Audi Livermore|3400 Las Positas Rd Livermore|0b4706yf1b60
+Premiere Suites|720 Las Flores Rd|0ba106z7b460~
+In Between Stitches|167 N Livermore Ave|0b1506tk7p60
+Lewis Grocery|242 N L St|0b0m06tn5560
+Alvarez Motor Sports|205 N I St B|0b1i06tu1b60
+Del Valle Lodge|3979 First St|0b6e06vle060
+US Badminton Academy|4569 Las Positas Rd|0b9506wh1i60
+Jackson Avenue Elementary School|554 Jackson Ave|0b9506tv7760
+Livermore KinderCare|4655 Lassen Rd|0b9606z6gg60
+Airborne Models|4749 Bennett Dr|0bak06xpah60
+Rodeway Inn Livermore|933 Bluebell Dr|0b9q06zeh560
+East Bay Trailers|5281 Southfront Rd|0bbl06ylky60
+Westamerica Bank|1480 1st St|0b5606v21q60~
+Starbucks|4495 1st St|0b5606v24r60~
+Backstage livermore|2562 Old First St|0b2a06tp1s60
+Paleteria y Neveria Mi Lindo Michoacán|4424 Las Positas Rd|0b8706y3ba60
+Sensible Spas|5715 Southfront Rd|0bat06yvb360
+Amos Productions|5715 Southfront Rd|0bat06yv1560
+Jaguar Livermore|3500 Las Positas Rd|0b4e06yi1b60
+Tacos Revolución|905 Bluebell Dr|0b9l06zfdo60~
+Puppernickel|123 Nunya|0bc506v0fn60
+Ca Lease Returns|208 N I St|0b1m06tv4x60
+ASAP Hauling|752 N Livermore Ave|0b0l06v6c460
+Room To Grow|678 Enos Way|0b1k06v5gg60
+Safari Kid Livermore|542 Junction Ave|0b1b06uxgg60
+Bart's Blazin Q|3989 1st St|0b6w06va8m60
+Performance Motors|3829 First St|0b5v06vb4x60
+Bazz Motors|4047 First St|0b7c06w61b60
+EastBay Firearms|4173 First St|0b7e06wa9r60
+Elite Pool Service|4435 First St|0b8x06x2b360
+Driven Innovation|197 Contractors Ave|0ba706wxh460
+BNJA Insurance and Financial Services|183 Contractors St|0ba806wv1q60
+Mrs B's Auto Wholesale|2609 Old First St|0b2i06tq1b60
+Purl Computers|2589 Old 1st St|0b2i06tn5360
+Springtown Golf Course|939 Larkspur Dr|0b9i06zu9i60
+Springtown Inn|933 Bluebell Dr|0b9n06z9e060
+Bell Liquor Market|963 Bluebell Dr|0b9t06zfcx60
+CrossFit Livermore|4771 Arroyo Vista|0b9y06xu9t60
+Olive Oil Pantry|4518 Las Positas Rd|0b8k06xs8m60
+Livermore Auto Mall|3500 Las Positas Rd|0b4106ya1b60
+Livermore Temple|1232 Arrowhead Ave|0bbp071oad60
+Royal Gardens Apartments|434 Junction Ave|0b1n06unaf60
+Public Storage|4350 Technology Dr|0b8m06w4i760
+SEPHORA|4342 Las Positas Rd|0b8506yfig60
+Sally Beauty|4310 Las Positas Rd|0b7x06y3c160
+The Iron Lion Dojo|3581 1st St|0b4w06uh9t60
+Home Services at The Home Depot|2500 Las Positas Rd|0b1806xpaq60
+Tenderfix By Noah Schnapp|4567 1st St|0b9a06xj7y60~
+Concord Feed Pet & Livestock Supplies|3170 Fourth St|0b3p06tsfn60
+Custom Trucks Unlimited|3829 1st St|0b5w06v8d160
+925golfcarts.com|5281 Southfront Rd|0bb206z29g60
+Alderwood Park Apartments|277 Junction Ave|0b2506u7af60
+Livermore Coin and Bullion|4171 First St|0b7f06w89b60
+G&H EVENTS AND PRODUCTIONS|4435 1st St|0b8w06x20x60
+Metro by T-Mobile|4437 1st St|0b8w06wydu60
+2 the Point Needlepoint Studio|4361A Technology Dr|0b8h06vs0y60
+Livermore Gymnastics Center|4039 1st St|0b7206vg9u60
+Deacon Dave's Christmas Lights|352 Hillcrest Ave|0b7b06to0x60
+My Space Early Learning|3868 Dartmouth Way|0b5z06tvgg60
+AT&T|4300 Las Positas Rd|0b7o06yddt60
+Xfinity Store by Comcast Branded Partner|4354 Las Positas Road|0b8806yekh60
+Public Storage|5055 Southfront Rd|0bag06ymi760
+Celebration Church|1135 Bluebell Dr|0bb4070r4g60
+Big D Floor Covering Supplies|4647 Las Positas Rd|0bbh06wx8g60~
+FedEx Office Print & Ship Center|4512 Las Positas Rd|0b8w06y1ib60
+Valley Self Storage|3006 Gardella Plaza|0b3606u8i760
+Pizza Twist - Livermore|922 Larkspur Dr|0b9d06zlfy60
+Livermore Transit Center|2500 Railroad Ave|0b2506tu3e60
+Chase Financial Group|4749 Bennett Dr|0bak06xp1q60~
+Shiva-Vishnu Temple|1232 Arrowhead Ave|0bbq071nad60
+Thunder Fitness Livermore|3581 First St|0b4w06un9t60
+Savings Cleaners|4439 1st St|0b8w06wx6s60
+D1 Training|4671-C Las Positas Rd|0bb606x29t60~
+R Place Livermore|2562 Old 1st St|0b2906tq1s60~
+Xyzzx Creations|5222 Roxanne Ct|0bcc06tvkt60~
+M Fitness Gym|900 Bluebell Dr|0b9d06zj9t60~
+Bell's Liquor Mart|963 Bluebell Dr|0ba806z3cx60~
+Grille Cafe Restaurant & Lobby Lounge|720 Las Flores Rd|0ba406z63i60~
+Wine Country Pet Spa|1365 Hilliker Pl|0b1x06x9fn60~
+Tin Roof Cycleworks|374 Preston Ct|0bai06y1e260~
+Arbm|3400 Las Positas Rd|0b3z06ya1b60~
+Motel 6 Livermore, CA|4673 Lassen Rd|0b9a06zbe060
+USSD Livermore|4485 1st St|0b8u06x1db60
+Xtreme Force Dance Company|4555 Las Positas Rd|0b9006wl5w60
+Crumbl - Livermore|4304 Las Positas Rd|0b7z06yg6560
+Circle K|4904 Southfront Rd|0b9906y05560~
+Chicago's Pizza With A Twist - Livermore, CA|922 Larkspur Dr|0b9d06zmfy60
+Kobe Japan Restaurant - Livermore|4193 First St|0b7n06wdby60
+Vineyard Christian Fellowship|2346 Walnut St|0b1906un4g60
+Aikido of Livermore|3985 First St|0b6i06vgdb60
+Jillamy|4047 1st St|0b7b06w2lg60
+JG Direct Auto Sales|4047 First St|0b7a06w3lb60
+Cyclone Martial Arts and Fitness|4555 Las Positas Rd|0b8z06wjji60
+Top Grade Construction|50 Contractors St|0ba706wj5860
+California Diversified|3597 1st St|0b4x06uplb60
+Tri-Valley Cobbler|2558 Old 1st St|0b2906tpig60
+Pierson's Livermore Auto Stereo|2558 Old 1st St|0b2906tp3u60
+Vapor Laze|922 Larkspur Dr|0b9e06zokr60
+COMPLETE BUSINESS SYSTEMS|4777 Bennett Dr|0ba606y2ig60
+W.i.t. Fitness And Barbell|5061 Preston Ave|0bb406y59t60~
+Maranatha Vision Church|1239 N Livermore Ave|0b0l06wk4g60
+First Street Mini Storage|4185 First St|0b7k06w3i760
+Sherpa Storage Mines Road|250 N Mines Rd|0b7r06vwi760
+Livermore Valley Charter Preparatory High|2451 Portola Ave|0b1206v9hv60
+Jackson Center|560 Jackson Ave|0b9506tpgg60~
+Cot Enterprises|3597 1st St|0b4x06up1b60~
+Brisa St. Storage|5340 Brisa St|0bcp06x7i760
+Casa del Pomba - Deacon Dave's Christmas Display|352 Hillcrest Ave|0b7b06tpaf60
+Trend Event Collections|4577 Las Positas Rd|0b9c06whfd60~
+Real McCoy Pilates and Body Contouring|4562 Contractors Pl|0b9n06wbfx60
+Amador Judo & Jujitsu Studio|4555 Las Positas Rd|0b9006wldb60
+St. Francis Anglican Church|193 Contractors Ave|0ba806ww0h60
+Happy Daze Rv - Livermore|5605 Southfront Rd|0bc806z6gz60
+Will Store Super Storage|4959 Southfront Rd|0b9z06yfi760
+Walmart Wireless Services|2700 Las Positas Rd|0b1r06xtdu60~
+Enray|4569 Las Positas Rd|0b9606wg8m60~
+Consignment Motors|5187 Southfront Rd|0bau06yv1b60~
+Benjamin Moore - Creative Paint|900 Bluebell Dr|0b9d06zi3a60
+Resunga Momo & Curry|3787 First St|0b5q06v98p60~
+Smoke Shop Smokezilla|173 Contractors Ave|0ba606wwkr60~
+Hidalgo's Market, Taqueria, & Cantina|945 Bluebell Dr|0b9o06zk9o60~
+St Matthews Missionary Baptist Church|678 Enos Way|0b1g06v74g60
+St Matthews Missionary Baptist Church|1239 N Livermore Ave|0b0k06wk4g60
+California All Stars - Livermore|4935 Southfront Rd|0b9p06y2jf60
+Digitaltest, Inc.|187 Contractors Ave|0ba806wv7660~
+Ca Motors|3573 1st St|0b4u06unlb60~
+Gurdwara Sahib Of Livermore Tri-Valley Sikh Center|2089 Gurdwara Street|0b1306ysij60
+Mar Thoma Church of San Francisco|418 Junction Ave|0b1s06ul4g60
+Metro Pcs|4437 1st St|0b5606v2du60~
+Livermore Parking Garage|2350 Railroad Ave|0b1r06tofb60~
+St Bartholomew's Episcopal Church|678 Enos Way|0b1j06v44g60
+St Teresa Syro Malabar Catholic Mission Church Livermore CA|678 Enos Way|0b1j06v5hd60
+Marquis Hot Tubs - Livermore|2299 Las Positas Rd|0b0r06xeig60
+Goldengate Bridge, San Francisco.||0b9c06z63560
+Arroyo Seco (Alameda County)||0b5006zkh960~
+United Studios of Self Defense - Livermore|4429 1st St|0b8u06x1db60
+S&s Auto Wholesale, Inc.|3597 1st St|0b4x06up1b60~
+The Goddess Hair Lounge|4326 Las Positas Rd|0b8306yf2860~
+Daltile Sales Service Center - Livermore||0b9w06y33y60

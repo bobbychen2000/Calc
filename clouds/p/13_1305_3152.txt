@@ -1,0 +1,260 @@
+Target|401 Kenilworth Drive Petaluma|04fb0b5b628d
+Platt Electric Supply|850 Lindberg Ln|04gc0b3kls8d
+Shell|801 E Washington St|04dn0b4o948d
+The Habit Burger Grill|447 North McDowell Blvd|04cm0b7x3c8d
+Smart & Final|465 N McDowell Blvd|04c00b8i9o8d
+Bank of America|181 N McDowell Blvd|04eu0b6s1q8d
+Panda Express|301 S. Mcdowell Blvd Space|04g10b6e4d8d
+U.S. Bank|389 S McDowell Blvd|04go0b6i1p8d
+Lucky Supermarkets|1000 Petaluma Blvd N|04ai0b5h9o8d
+Starbucks|440 East Washington|04ct0b3m4r8d
+Wendy's|500 E Washington St|04cz0b3r7y8d
+Chase|401 Kenilworth Dr|04er0b5b1p8d
+CVS Pharmacy|401 Kenilworth Dr|04f90b5gfq8d
+Chipotle Mexican Grill|401 Kenilworth Dr|04fb0b50do8d
+Mary's Pizza Shack|423 N McDowell Blvd|04cr0b7tfy8d
+Exchange Bank|453 N McDowell Blvd|04ch0b851q8d
+CVS Pharmacy|291 N McDowell Blvd|04e00b72fq8d
+Lola's Market|241 N McDowell Blvd|04ee0b6jdo8d
+Little Caesars Pizza|173 N McDowell Blvd|04er0b6pfy8d
+McDonald's|103 Mcdowell Blvd|04f40b6n7y8d
+Starbucks|389 S Mc Dowell Blvd|04gm0b6h4r8d
+Harbor Freight|373 S McDowell Blvd|04ga0b6sa08d
+Round Table Pizza|227 S McDowell Blvd|04fy0b6pfy8d
+El Pollo Loco|211 N Mcdowell Blvd|04eg0b6z478d
+Five Guys|401 Kenilworth Dr|04fd0b527y8d
+Bonchon Chicken|447 N. McDowell Blvd|04ck0b7wce8d
+Dunkin'|435 N McDowell Blvd|04cm0b824r8d
+Cold Stone Creamery|301 S McDowell Blvd|04g10b6dba8d
+Starbucks|205 N McDowell Blvd|04eo0b6w4r8d
+Starbucks|701 Sonoma Mountain Pkwy Parkway P|04bq0bbx4r8d
+Saks Off 5th|2200 Petaluma Blvd N|048t0b8n628d
+Kmart|261 N Mcdowell Blvd|04e00b6s628d
+Peet's Coffee|351 S McDowell Blvd|04g00b6t4r8d
+Safeway Pharmacy|389 S Mcdowell Blvd|04gk0b6hfq8d
+Safeway|701 Sonoma Mountain Pkwy|04bv0bc89o8d
+Cafe Mimosa|417 N McDowell Blvd|04cu0b7y318d
+Shell|900 Petaluma Blvd N|04aa0b5h948d
+Chevron|483 E. Washington Street|04cr0b3r948d
+Sherwin-Williams|905 E Washington St|04e40b5d9z8d
+76|101 N McDowell Blvd|04fa0b6l948d
+Westamerica Bank|203 S McDowell Blvd|04fs0b6i1q8d
+Gateway to College Academy|680 Sonoma Mountain Pkwy|04cw0bboaa8d
+Wiseman Park|320 N McDowell Blvd|04en0b7tfa8d
+Grocery Outlet|263 N. McDowell Blvd|04e10b6r9o8d
+Friedman's Home Improvement|429 N McDowell Blvd|04cp0b7ma08d
+SRJC Petaluma|680 Sonoma Mountain Pkwy|04co0bbk4s8d
+Burger King|211 N McDowell Blvd|04eh0b707y8d
+Starbucks Coffee Company|401 Kenilworth Dr|04fa0b5d4r8d
+ZENSHI Handcrafted Sushi|389 S McDowell Blvd|04gl0b6jk18d
+Ohana Hawaiian Barbecue|205 S McDowell Blvd|04ft0b6j1u8d
+Texaco with Techron|421 Petaluma Blvd N|04aj0b3x948d
+NorCal Fear|471 Kenilworth Dr|04ga0b4ffa8d
+Herold Mahoney Library|680 Sonoma Mountain Pkwy|04cw0bbucs8d
+Petaluma Regional Library|100 Fairgrounds Dr|04dv0b4ncs8d
+Mi Pueblo|800 Petaluma Blvd N|04ag0b4vdo8d
+Pink Owl Coffee|617 E Washington St|04d30b484r8d
+Raley's Pharmacy|157 North McDowell Boulevard|04eq0b6cfq8d
+Jack in the Box|837 E Washington St|04dy0b4x7y8d
+Wells Fargo Bank|333 S McDowell Blvd|04gb0b6b1q8d
+Wingstop|229 N Mcdowell Blvd|04em0b6t488d
+Cafe Bellini|100 S McDowell Blvd|04fl0b6f318d
+ExtraMile|1440 E Washington St|04fz0b6x948d
+Pizza Guys|701 Sonoma Mountain Pkwy|04bs0bc4fy8d
+Prince Park|Price Park|04gn0b4afa8d~
+Meadowview Park|1531 Yarberry Dr|049d0baufa8d~
+Plaza South|105 N McDowell Blvd|04f60b6hih8d
+Oyama Sushi|175 N McDowell Blvd|04es0b6qk18d
+Homegoods|401 Kenilworth Dr|04eq0b5c9z8d
+Miracle League North Bay|320 N McDowell Blvd|04ee0b7vfa8d
+Fuji Sushi|253 N McDowell Blvd|04eb0b6kk18d
+Lumberjacks Petaluma|732 E Washington St|04dn0b4i0e8d
+Teaspoon Petaluma|441 N McDowell Blvd|04ci0b7z378d
+Genji Sushi|621 E Washington St|04d40b4c118d
+Red Boy Pizza|401 Kenilworth Dr|04fi0b4sfy8d
+Rubio's Coastal Grill|441 N. McDowell Blvd|04ch0b7zi28d
+Orangetheory Fitness|401 Kenilworth Dr|04eq0b5a9t8d
+BevMo|401 Kenilworth Dr|04g60b4jcx8d
+GameStop|365 S McDowell Blvd|04g90b65lj8d
+Carter's|2200 Petaluma Blvd N Space 1100 Sp|048s0b8s4a8d
+adidas|2200 Petaluma Boulevard North|048r0b8qez8d
+Coach Outlet|2200 Petaluma Blvd N Spc 935|048i0b8qd48d
+Gap Factory|2200 Petaluma Blvd N Spc 300|04960b8l4m8d
+Vans Outlet|2200 Petaluma Blvd N|04900b8rez8d
+Staples|207 South McDowell Blvd|04fx0b6neq8d
+Fresh Catch|441 N McDowell Blvd|04cn0b83i28d
+Mendocino National Forest|Mendocino National Forest|04an0b5nfa8d
+A&W Restaurant|701 E Washington St|04dd0b4d3c8d
+Redwood Credit Union|1060 Petaluma Blvd N|04ab0b5m5h8d
+SalonCentric|901 E Washington St|04e30b579v8d
+Ross Dress for Less|151 N McDowell Blvd|04ex0b676b8d
+Goodwill|141 N McDowell Blvd|04ez0b6bi58d
+Sally Beauty|125 N Mcdowell Blvd|04f20b6d9v8d
+Buffalo Wild Wings|401 Kenilworth Drive|04fg0b4zjj8d
+Kate Spade Outlet|2200 Petaluma Blvd N Spc 1105|048n0b8sez8d
+Aéropostale|2200 Petaluma Blvd N|048w0b8l4m8d
+Batteries Plus Bulbs|313 N McDowell Blvd|04dq0b7icu8d
+Jamba|447 N McDowell Blvd|04cm0b7wiw8d
+Petco|165 N McDowell Blvd|04em0b6ffn8d
+Trader Joe's|169 N McDowell Blvd|04ek0b6hja8d
+F45 Training|105 N McDowell Blvd|04f40b6h9t8d
+Big 5 Sporting Goods|105 N McDowell Blvd|04f50b6hjh8d
+Best Western Petaluma Inn|200 S McDowell Blvd|04fo0b6fb48d
+Pet Food Express|383 S McDowell Blvd|04gg0b6mfn8d
+Planet Fitness|373 S McDowell Blvd|04g90b6p9t8d
+Xfinity Store|369 S McDowell Blvd|04g40b6tkh8d
+Redwood Credit Union|301 N McDowell Blvd|04ea0b745h8d
+Chunky's Taqueria and Grill|701 Sonoma Mountain Pkwy|04bv0bbzdo8d
+Fruta Ice Cream|279 N McDowell Blvd|04du0b6xba8d
+Stafford Lake Park|3549 Novato Blvd|04ck0b5yfa7p~
+Washington Creek|Washington Creek|04bu0b5hfa8d
+Wells Fargo Bank|800 N McDowell Blvd|049f0ba41q8d
+Umpqua Bank|701-B Sonoma Mountain Pkwy|04br0bbs1q8d
+Dick's Sporting Goods|401 Kenilworth Drive|04fy0b4xjh8d
+City Sports Club|477 N McDowell Blvd|04c30b7t9t8d
+Noah's New York Bagels|375 S. Mc Dowell Blvd|04gd0b6o1j8d
+Acre Pizza|1080 Petaluma Blvd N|04a80b5ofy8d
+John's Dairy and Pool Supply|1305 Petaluma Blvd N|049u0b6cls8d
+Market Cocina|621 E Washington St|04d40b4cdo8d
+Wfm Coffee Bar|621 E Washington St|04d40b4c4r8d
+Panera Bread|401 Kenilworth Dr|04fc0b4z4r8d
+Carrows|100 S McDowell Blvd|04fj0b6dh68d
+Domino's Pizza|339 S McDowell Blvd|04ge0b66fy8d
+Rock Island Refrigerated|951 Transport Way|04bc0b83ls8d
+Togo's|201 N McDowell Blvd|04ep0b70h68d
+Old Navy Outlet|2200 Petaluma Blvd N|04990b8i4m8d
+Whole Foods Market|621 E Washington St|04d30b4cja8d
+Sprouts Farmers Market|401 Kenilworth Dr|04g10b4sja8d
+T.J. Maxx|401 Kenilworth Dr|04ft0b536b8d
+Sourdough and Co|441 N McDowell Blvd|04cj0b7zht8d
+Hobby Lobby|265 N McDowell Blvd|04dv0b6t5g8d
+Plaza Tequila|600 E Washington St|04d90b40do8d
+City Chopsticks|127 N McDowell Blvd|04f20b6c4d8d
+The Cheese Steak Shop|401 Kenilworth Dr|04eq0b5c468d
+Superburger|229 N McDowell Blvd|04e90b6l3c8d
+See's Candies|333 S McDowell Blvd|04g90b6a3q8d
+Java Hut|100 Fairgrounds Dr|04e40b4y4r8d
+Acre Coffee|173 N McDowell Blvd|04ep0b6o4r8d
+ExtraMile|483 E Washington St|04cr0b3r558d
+Mattress Firm|401 Kenilworth Dr|04es0b5dde8d
+Edible Arrangements|401 Kenilworth Dr|04fk0b528j8d
+Nike Factory Store|2200 Petaluma Blvd N|048s0b8wez8d
+Michael Kors Outlet|2200 Petaluma Blvd N|048m0b8rez8d
+Levi's Outlet Store|2200 Petaluma Blvd N|048o0b8r4m8d
+Brooks Brothers|2200 Petaluma Blvd N|048l0b8o4m8d
+PUMA|2200 Petaluma Blvd N|048s0b8oie8d
+Express Factory Outlet|2200 Petaluma Blvd|048s0b8n4m8d
+Zumiez|2200 Petaluma Blvd N|04900b8l4m8d
+Sunglass Hut|2200 Petaluma Blvd N|048z0b8q7o8d
+TrailersPlus|1900 Petaluma Blvd N|048x0b7sky8d
+GNC|277 N McDowell Blvd|04du0b6wlm8d
+Mancini's Sleepworld|201 S McDowell Blvd|04fm0b6k928d
+Jersey Mike's|201 S McDowell Blvd|04fn0b6lht8d
+Five Below|373 S McDowell Blvd|04g50b6s6b8d
+Club Pilates|289 N McDowell Blvd|04e20b74fx8d
+Fregene's Pizza|356 Petaluma Blvd N|04as0b3nfy8d
+Rose Garden Nursery|2040 Petaluma Blvd N|048y0b82eo8d
+Chevron Extra Mile|1440 E Washington St|04fv0b6v948d
+Clarks Bostonian Outlet|2200 Petaluma Blvd N|048p0b8qie8d
+Eagle Park||04e40bbcfa8d
+Playland|471 Kenilworth Dr|04fv0b4kf48d
+American Eagle Outfitters|2200 Petaluma Blvd N|04900b8k4m8d
+Wishbone|841 Petaluma Blvd N|04a70b5a0e8d
+Grand|532 E Washington St|04d50b3x948d
+Palms Grill|100 S McDowell Blvd|04fk0b6ch68d
+McKinley School PTA|110 Ellis St|04dd0b58dq8d
+Viva Oaxaca|827 Petaluma Blvd N|04a90b53do8d
+Lemongrass Thai Cuisine|109 N McDowell Blvd|04f30b6dkl8d
+True Delicious|431 Payran St|04fs0b3p1l8d
+Petaluma Village Cafe|2200 Petaluma Blvd N|048t0b8l3i8d
+Soban Korean Cuisine|255 N McDowell Blvd|04ea0b6lce8d
+Eggspresso cafe|173 N McDowell Blvd|04eq0b6o318d
+Meadow School|880 Maria Dr|04a20bb8778d
+KFC|701 E Washington St|04dg0b4d478d
+Prince Park||04gz0b7cfa8d~
+Pokemoto Petaluma|401 Kenilworth Dr|04fh0b52g38d
+Spirit Halloween|401 Kenilworth Drive|04fl0b53fd8d
+El Roy's Mexican Grill|210 Edith St|04d80b3xdo8d
+Leolo Pizza|203 N McDowell Blvd|04eo0b6vfy8d
+Fru-ta|279 N McDowell Blvd|04e30b78ba8d
+Vintage Chateau|333 N McDowell Blvd|04dh0b71af8d
+Petaluma Parks Maintenance|320 N McDowell Blvd|04ec0b7kfa8d~
+Nariel Investments|1096 Petaluma Blvd N|04a70b5sh68d
+Aloha Coffee|415 Petaluma Blvd N|04am0b3rh68d
+Exit Strategies Group|531 E Washington St|04d10b401p8d
+Mama Mel's Bread|431 Payran St|04fo0b3k1l8d
+Don Pancho's|285 N McDowell Blvd|04dx0b6zdo8d
+Fantasy Restaurant|1520 E Washington St|04g20b724d8d
+Simmer Inc|299 N McDowell Blvd|04e30b75h68d
+Yogurtland Petaluma|401 Kenilworth Dr|04fk0b598y8d
+Table Culture Provisions|312 Petaluma Blvd S|04a60b598w8d
+What A Chicken|706 E Washington St|04di0b4cdo8d
+The Mad Sicilian|203 N Mcdowell Blvd|04eo0b6vfy8d
+zpizza|615 E Washington St|04d50b47fy8d~
+Bmo|401 Kenilworth Dr|04es0b5b1p8d~
+Teriyaki House|706 E Washington St|04dh0b4bce8d~
+Starbread|930 Kenilworth|04go0b401l8d~
+Nick The greek|441 N McDowell Blvd|04ci0b7z9m8d~
+Daphne's Greek Cafe|173 Nh McDowell Blvd|04et0b6t9m8d~
+Petaluma-petaluma Plaza|117 N McDowell Blvd|04f40b6eih8d~
+Pizza Hut|173 N McDowell Blvd|04ff0b6qfy8d~
+Petaluma Dog Park||04bu0b83fa8d
+MAC Cosmetics|401 Kenilworth Dr|04g00b4s598d
+Goodwill|141 N. McDowell Boulevard|04bg0b8ui58d
+Thai Cuisine|610 Petaluma Blvd N|04an0b4ckl8d
+Stonework Pizza & Tap|615 E Washington St|04d30b47fy8d
+Bistro 201|613 E Washington St|04d20b46fm8d
+Doctor Bean's Coffee|400 N McDowell Blvd|04dv0b824r8d
+American Canvas & Awning|921 Transport Way|04bo0b8ea08d
+Bangkok Express|109 N McDowell Blvd|04f40b6fkl8d
+Balance Petaluma|701 Sonoma Mountain Pkwy|04bx0bc8h68d
+Pongo's Kitchen & Tap|701 Sonoma Mountain Pkwy|04bq0bbykl8d
+Yogurt World Usa|701 Sonoma Mountain Pkwy|04bq0bbyba8d
+Petaluma Sunshine Cafe|701 Sonoma Mountain Pkwy|04br0bby3i8d
+The Plaza North Shopping Center|259B N McDowell Blvd|04ec0b6wih8d
+Aquarium Food & Spirits|1030 Petaluma Blvd N|04an0b5m1t8d
+McDowell Elementary School|421 S McDowell Blvd|04h10b5z778d
+Coach|2200 Petaluma Blvd N|048t0b8nez8d
+Lemon Grass Thai Cuisine|109 N McDowell Blvd|04du0b7gkl8d
+Boot Barn|261 North McDowell Boulevard|04dx0b6pie8d
+Quik Stop|1510 E Washington St|04g10b71558d
+Simmer Vietnamese Kitchen|299 N McDowell Blvd|04e30b76lk8d
+El Roy's Express Mex|401 E Washington St|04cm0b3mdo8d~
+Acme Burger|701 Sonoma Mountain Pkwy|04bk0bc03c8d~
+OBW Petaluma|707 E Washington St|04de0b4eh68d
+Central Milling Co.|755 Southpoint Blvd|048o0b9k1l8d
+Sunrun|755 Southpoint Boulevard|048r0b9g7d8d
+CVS Beauty|365 E Washington St|04c70b3mig8d
+AT&T|301 S Mcdowell Blvd|04g30b6cdu8d
+Claire's|2200 Petaluma Blvd N|048v0b8kc18d
+Park Lane Apartments|109 Magnolia Ave|049u0b57af8d
+Harsahaj Enterprises Corp|905 E Washington St|04e30b579o8d
+Ulta Beauty|401 Kenilworth Drive|04fg0b5a288d
+Banana Republic Factory|2200 Petaluma Blvd N|048k0b8u4m8d
+T-Mobile|201 N McDowell Blvd|04eo0b6vdu8d
+Lonchera la cruz|Murphy Park|04hx0b5z9o8d
+Deaf Dog Coffee|351 S McDowell Blvd|04fz0b6th68d~
+Sift Dessert Bar|401 Kenilworth Dr|04fi0b4z5l8d
+Eddie Bauer Outlet|2200 Petaluma Blvd North|04930b8t4m8d
+Boulevard Cafe and Grill|1096 Petaluma Blvd N|04a70b5r318d
+Ambrosia Indian Cuisine|840 Petaluma Blvd N|04ad0b58bg8d
+Karina's Mexican Bakery|827 Petaluma Blvd N|04a90b531l8d
+Petaluma Accelerated Charter|110 Ellis St|04da0b55dq8d
+Payless ShoeSource|131 N Mcdowell Blvd|04f20b6c7v8d
+Kirkland’s|401 Kenilworth Dr|04f90b5h928d
+Kirkland's|401 Kenilworth Dr|04e30b52ao8d
+Amy's Hallmark Shop|377 S McDowell Blvd|04gc0b639b8d
+Motherhood Maternity|2200 Petaluma Blvd N|048s0b8odd8d
+Gymboree Outlet|2200 Petaluma Blvd N|04900b8oez8d
+Tommy Hilfiger|2200 Petaluma Blvd N|04930b8tk78d
+Talbots|2200 Petaluma Blvd N|04930b8tm68d
+Stride Rite|2200 Petaluma Blvd N|04930b8tie8d
+Vitamin World|2200 Petaluma Blvd N|04930b8tlm8d
+Old Chicago Pizza Delivery|203 N McDowell Blvd|04ep0b6vh68d
+Farmacias Hermanas|610 E Washington St|04db0b43fq8d
+Smoke Depot|231 N McDowell Blvd|04el0b6riu8d
+The Artisan|55 Maria Dr|04gv0b6uaf8d
+RMCF Petaluma|2200 Petaluma Blvd N|048x0b8j4e8d
+Happy Hearts Preschool|100 Gnoss Concourse|04f00b3tgg8d
+Trudy's Hallmark Shop|377 S McDowell Blvd|04gc0b639b8d
+Pro Audio World|1340 Commerce St|04ax0b8h768d

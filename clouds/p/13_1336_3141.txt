@@ -1,0 +1,352 @@
+Chase Bank|11200 Gold Express Dr|0exb0e2a1q8v
+ARCO|4400 Sunrise Blvd|0evm0e8i943v
+Blaze Pizza|2137 Golden Centre Ln|0exo0e36fy8v
+Round Table Pizza|2234 Sunrise Blvd|0ewj0e1tfy8v
+Baskin-Robbins|2246 Sunrise Blvd|0ewq0e1sba8v
+El Pollo Loco|2281 Sunrise Blvd|0ewu0e1e7y8v
+Five Guys|2310 Sunrise Boulevard|0ewg0e0u3c8v
+Wienerschnitzel|11076 Coloma Rd|0ev70e0ub28v
+Taco Bell|4343 Sunrise Blvd|0eve0e8c7y3v
+American River Parkway|2300 Gold River Rd|0eya0e1ffa8v
+Delish Pizza|2246 Sunrise Blvd|0ewo0e1rfy8v
+Carl's Jr.|2300 Sunrise Blvd|0ewg0e0y7y8v
+Chipotle Mexican Grill|2350 Sunrise Blvd|0ewe0e0rdo8v
+Sacramento Bar Park|3936 Pennsylvania Ave|0evc0e5bfa3v
+Arigato Sushi|Town Center|0ext0e36k18v
+Upper Sunrise Recreation Area|11120 Moose River Ct|0evf0e2xfa8v
+Mountain Mike's Pizza|2220 Gold Springs Ct|0ex60e24fy8v
+Fatburger|2234 Sunrise Blvd|0ewi0e1t3c8v
+ARCO|2295 Sunrise Blvd|0ews0e19948v
+Zinfandel Grille|2220 Gold Springs Ct|0exa0e251t8v
+Sunriver Park|11120 Moose River Ct|0evg0e2yfa8v
+Platinum Palace|11082 Coloma Rd|0evb0e0pe78v
+Prospect Hill Park|11840 Prospect Hill Dr|0f2q0e1kfa8v
+Il Forno Classico|2121 Golden Centre Ln|0exv0e39bu8v
+Miller Park|8480 Sunset Ave|0ewo0e7kfa3v~
+Adalberto's Mexican Food|2202 Sunrise Blvd|0ewv0e297y8v
+Fair Oaks Theatre Festival|7991 California Ave|0ewb0e7skm3v
+Old Fair Oaks Library|4200 Temescal St|0ewt0e7qcs3v
+Meraki High School|10700 Fair Oaks Blvd|0exs0e8kaa3v
+Bryan College|2317 Gold Meadow Way|0ey40e2l4s4q
+Gold River Town Centre|2010 Golden Centre Ln|0exm0e2zih8v
+Bel Air|2155 Golden Centre Lane|0exx0e319o4q
+Wells Fargo|2010 Gold Field Dr|0exn0e3q1p8v
+Starbucks|2095 Golden Centre Ln|0exw0e3h4r4q
+ampm|2295 Sunrise Blvd|0ewt0e19558v
+Carmelita's Mexican Restaurant|4071 Howard St|0evz0e70do3v
+Mimosa House Gold River|2180 Golden Centre Ln|0exo0e2p318v
+Jack's Urban Eats|2137 Golden Centre Ln|0exn0e36ht8v
+Beach Hut Deli|2095 Golden Centre Ln|0exv0e3ght8v
+Grocery Outlet|2280 Sunrise Blvd|0ewc0e1f6b8v
+Dollar Tree|2342 Sunrise Blvd|0evw0e0u6b8v
+Sportsman's Warehouse|2344 Sunrise Blvd|0evx0e0pjh8v
+Goodwill|11092 Coloma Rd|0evi0e0ui58v
+Milan Pizza|2340 Sunrise Blvd|0evy0e0xfy8v
+Village market|4140 Sunrise Blvd|0evo0e7d9o3v
+Outback Steakhouse|2100 Golden Centre Ln|0exm0e3i1u4q
+Rite Aid|2111 Golden Centre Ln|0eyc0e3afq8v
+Chevys Fresh Mex|2220 Gold Springs Ct|0ex60e23do4q
+Domino's Pizza|2246 Sunrise Blvd|0ews0e1pfy8v
+I Love Teriyaki|2310 Sunrise Blvd|0ewe0e0sby8v
+Raley's Supermarkets|11125 Texas River Ct|0evq0e1h9o8v
+Old Fair Oaks||0ew30e7yfa3v
+Poke & Tea|2310 Sunrise Blvd|0ewe0e0tg38v
+Scooter's Coffee|7904 Winding Way|0ev90e8a4r3v
+ampm|4400 Sunrise Blvd|0evo0e8i553v
+Brass Ring Amusements|9700 Fair Oaks Blvd|0eu00e6x0g3v~
+Movies 4 u|2623 Park Avenue|0ezj0e82e73v~
+Winding Way|7904 Winding Way|0ev90e8a4r3v
+Ambassador Park||0esh0e1ifa8v
+Rubio's|2180 Golden Centre Ln|0eya0e1t7y4q
+Lower Sunrise Recreational Area||0eu90e2vfa8v
+Smokey Oaks Tavern|9634 Fair Oaks Blvd|0etr0e6u0e3v
+O Cafe Bakery Bistro|10131 Fair Oaks Blvd|0ew10e7kh63v
+Shangri-la Fair Oaks|7960 Winding Way|0evv0e870e3v
+Brahma Bar and Grill|10239 Fair Oaks Blvd|0evw0e831t3v
+Crazee For Pasta|2204 Sunrise Blvd|0ewu0e24h68v
+Extreme Hummus|2320 Sunrise Blvd|0ew90e0ydj4q
+Fair Oaks Brew Pub|7988 California Ave|0ew80e7q323v
+Sunflower Drive-In|10344 Fair Oaks Blvd|0ewm0e7zle3v
+Vita Rams Health and Wellness|711 E Bidwell St|0exh0e8cls44
+4estea|2256 Sunrise Blvd B|0ewf0e1m378v
+New Star Children's Theatre|Sunrise Community Church|0evr0e76km3v
+BareBones WorkWear|2340 Sunrise Blvd|0ew20e0w4m8v
+Badfish Coffee & Tea|10239 Fair Oaks Blvd|0evy0e824r3v
+Wild Rooster Bistro|7984 California Ave|0ew70e7pdo3v
+IHOP||0ewq0e1x318v
+Bon Jour Cafe|2377 Gold Meadow Way|0eyr0e213i4q
+Wt & Associates|4060 Sunrise Blvd|0evv0e6yh63v
+Mere It Solutions|2377 Gold Meadow Way|0eyr0e21h64q
+Players Pub|9729 Fair Oaks Blvd|0euc0e72gm3v
+Dutch Bros Coffee|7904 Winding Way|0ev90e8a3i3v~
+Associated Bank|11220 Gold Express Dr|0exl0e2a1p4q~
+Applebee's Grill + Bar|2170 Golden Centre Lane|0exg0e2s0e4q~
+Raley's Supermarkets|2155 Golden Centre Ln|0exv0e329o8v~
+Togo's|2095 Golden Centre Ln|0exm0e34h68v~
+KFC|2202 Sunrise Blvd|0ewv0e29474q~
+Gluten OFF Bakery|9729 Fair Oaks Blvd|0eua0e701l3v
+Slocum House|7992 California Ave|0ewb0e7mh63v
+Oaks Hardware|10136 Fair Oaks Blvd|0ew50e7ma03v
+Bibis Enchiladas & Grill|2220 Gold Springs Ct|0exc0e26do8v
+Aiko Sushi|2252 Sunrise Blvd|0ewg0e1ok18v
+Chiptole|2350 Sunrise Blvd|0ewe0e0pdo4q
+Baguette Up|2320 Sunrise Blvd|0ew90e0y7y8v
+Ole Mexico|2320 Sunrise Blvd|0ewf0e0vdo4q
+Thai Smile Noodle Bar|11110 Coloma Rd|0evs0e0xkl8v
+Aun Brew & Co. Rancho|2340 Sunrise Blvd|0evz0e0w3i8v
+Sunrise Area American River Parkway|11351 S Bridge St|0ey00e53fa8v
+Pavel's Deli & Bakery|11076 Coloma Rd|0ev60e0s9o8v
+Siam Patio Thai Cuisine|9830 Fair Oaks Blvd|0euw0e6ukl3v
+Fair Oaks Coffee House & Deli|10223 Fair Oaks Blvd|0ew10e7x3i3v
+Gold River Elementary School|2200 Roaring Camp Dr|0f200e3j778v
+Falling Prices|2210 Sunrise Blvd|0ewj0e206b4q
+24 Hour Fitness|2280 Sunrise Blvd|0ewi0e1f9t4q
+Jasper's Giant Hamburgers|2342 Sunrise Blvd|0evw0e0w3c8v
+Martin’s Famous Street Tacos|11344 Coloma Rd|0eyt0e1mka4q
+Gold River Discovery Center|2200 Roaring Camp Dr|0f270e3j778v
+Subway|2262 Sunrise Blvd|0ewf0e1kht4q
+Zinfandel California Cuisine|2220 Gold Springs Ct|0exe0e26dj8v
+Supreme Auto|10111 Fair Oaks Blvd|0ew00e7d1b3v
+Suzuki Piano Academy|10030 Fair Oaks Blvd|0ew00e75eb3v
+The UPS Store|11230 GOLD EXPRESS DR|0exq0e2cib8v
+Players Sports Pub & Grill|4060 Sunrise Blvd|0evv0e6zjj3v
+Extra Space Storage|4245 Sunrise Blvd|0eva0e7yi73v
+Metro by T-Mobile|2340 Sunrise Blvd|0ew00e0wdu8v
+Palm Tree Brewing Company|10148 Fair Oaks Blvd|0ew40e7p323v
+Old Soul Co.|10239 Fair Oaks Blvd|0ew00e824r3v~
+China Star|2204 Sunrise Blvd|0ewu0e244d4q~
+Pet Supplies Plus Gold River|2191 Golden Centre Ln|0exx0e2wfn8v
+Meristem Cafe|9200 Fair Oaks Blvd|0eqx0e5x3i3v
+Dianda's Italian Bakery & Cafe|10131 Fair Oaks Blvd|0evz0e7k1l3v
+Thai Jasmine & Sushi Bar|2252 Sunrise Blvd|0ewp0e1nk14q
+9Round Fitness|2340 Sunrise Blvd|0ew20e0x9t8v
+Papa Murphy's Take 'N' Bake Pizza|2095 Golden Centre Ln|0ey20e38fy4q
+Impakt Medical|9722 Fair Oaks Blvd|0eu40e6xdi3v
+Little Methodist School|9849 Fair Oaks Blvd|0euz0e74gg3v
+Superior Self Storage|11260 Coloma Rd|0exs0e10i78v
+Bier Street Brewing|4326 Bannister Rd|0erf0e82323v~
+Raag Indian Fusion Cuisine|2228 Sunrise Blvd|0ewh0e1ubg8v
+Clara's Counter|9200 Fair Oaks Blvd|0er00e5o3i3v~
+Flambard's Seafood|9634 Fair Oaks Blvd|0etr0e6th63v~
+Fair Oaks Pizzeria|9830 Fair Oaks Blvd|0eux0e6tfy3v~
+The BBQ Pro|10140 Fair Oaks Blvd|0ew40e7m9o3v~
+Fair Oaks Villas|7959 Orange Ave|0evs0e9eb43v~
+Hard Court Cafe|2201 Gold Rush Dr|0eyx0e2fh64q~
+Salt Sushi|2121 Golden Centre Ln|0exu0e36by4q~
+Amore Cafe & Bakery|2220 Gold Springs Ct|0exb0e253i4q~
+Dinner My Way|2220 Gold Springs Ct|0exb0e24h64q~
+Udupi Café|2226 Sunrise Blvd|0ewh0e1wbg4q~
+Namaste Nepal|2228 Sunrise Blvd|0ewp0e1sbg4q~
+Benji’s Woodfire Pizza|2350 Sunrise Blvd|0ewd0e0pfy8v~
+Superb Sandwiches|2310 Sunrise Blvd|0ewe0e0uh64q~
+Warehouse Paint|2318 Gold River Rd|0eyb0e1aa04q~
+Aroma of Europe Bakery|11344 Coloma Rd|0eys0e1k1l4q~
+Toffee Boutique|113553 Pyrites Way|0eyr0e0t1l4q~
+Hot Yoga At Sunrise|4009 Bridge St|0ewu0e6om93v
+Bungalow|10139 Fair Oaks Blvd|0ew10e7mi43v
+Scandinavian Designs Furniture|4301 Sunrise Blvd|0ev50e88923v
+Excelsior Preschool|2317 Gold Meadow Way|0ey60e2kgg8v
+Howard's Donuts|2340 Sunrise Blvd|0ew50e0w6l8v
+Intoxalock Ignition Interlock|2216 Cemo Circle|0exo0e1lhm4q
+Terrestra|10127 Fair Oaks Blvd|0ew10e7kap3v
+Direct Auto Outlet|4145 Sunrise Blvd|0evd0e7f1b3v
+Stardust Vintage Emporium|4301 Sunrise Blvd|0ev30e84i43v
+Village At Fair Oaks|10741 Fair Oaks Blvd|0exd0e8uaf3v
+Fair Oaks Performing Arts Center|7991 California Ave|0ewa0e7tkm3v~
+Central Valley Community Bank|10123 Fair Oaks Blvd|0evz0e7j1q3v~
+The Crest at Fair Oaks|10523 Fair Oaks Blvd|0ex10e8iaf3v
+Fair Oaks Preschool|8090 Grand Ave|0exr0e7ggg3v
+First U.S. Community CU|11220 Gold Express Dr|0exk0e2b5h4q
+Urban Desserts|2095 Golden Centre Ln|0exx0e2r654q
+Coloma Food and Liquor|11082 Coloma Rd|0evc0e0v558v
+Stockman Club|10219 Fair Oaks Blvd|0ew20e7v6d3v
+French In The Village|10351 B|0ewi0e847x3v
+Fair Oaks Bridge|Old Fair Oaks Brg|0exh0e63353v
+American River Bike/Walk Trail||0eum0e3lfa8v
+Ladybird Tea House|10120 Fair Oaks Blvd|0ew80e7hkg3v
+Biker Bar|10136 Fair Oaks Blvd|0ew40e7m2h3v
+Bryans Auto Sales|4250 Sunrise Blvd|0evi0e851b3v
+La Petite Academy of Gold River|11378 Coloma Rd|0ez90e1xgg8v
+La Vista|4501 Bannister Rd|0eqz0e8xjb3v
+Pension Services Inc|9821 Fair Oaks Blvd|0euo0e79fh3v
+Western Properties Inc|4070 Bridge St|0ewg0e78d13v
+Studio Tupos|10149B Fair Oaks Blvd|0ew10e7o0t3v
+Sacramento Union|7956 California Ave|0evx0e7nji3v
+Bodega Biondi|7984 California Ave|0ew70e7pke3v
+Organic Delights Cafe|2256 Sunrise Blvd|0ewf0e1nht4q
+Woodys Ccp, Inc.|11300 Coloma Rd|0eyi0e1kh64q
+HELLRZZR Clothing|11292 Coloma Rd E|0ey50e1b4m4q
+The Pasta Queen|2220 Gold Springs Ct|0exi0e26fe4q
+Jamba Juice|2137 Golden Centre Ln|0exp0e36iw8v~
+Quiznos Sub|2246 Sunrise Blvd|0ewx0e21ht4q~
+Lotus Child Montessori|4305 Bannister Rd|0er40e7wgg3v
+Fair Oaks EcoHousing|4025 New York Ave|0etj0e6iaf3v
+G & G Food & Liquor|9634 Fair Oaks Blvd|0ets0e6ucx3v
+River Rat Raft & Bike|4053 Pennsylvania Ave|0ev30e6r2h3v
+Sacramento Children's Chorus|4025 Bridge St|0ewr0e6qfj3v
+Bella Fiore|10135 Fair Oaks Blvd|0ew10e7m8j3v
+Bob's Cycle Center|9920 Fair Oaks Blvd|0evg0e6v2h3v
+Kiss-n-tell|4201 Sunrise Blvd|0eva0e7vcw3v
+Lifestyle Gym|4345 Sunrise Blvd|0ev40e8b9t3v
+GTI Fitness|7962 Winding Way|0evy0e875r3v
+Citrus Heights Florist|10239 Fair Oaks Blvd|0ew20e818h3v
+Sherwood Florist|10239 Fair Oaks Blvd|0evy0e828h3v
+Leera Boutique|10211 Fair Oaks Blvd|0ew00e7u7x3v
+J.Hilburn Stylist Studio|10207 Fair Oaks Blvd|0ew10e7tdk3v
+The Village Boutique|10205 Fair Oaks Blvd|0ew20e7s7x3v
+Wild Runners|10149 Fair Oaks Blvd|0ew20e7ojh3v
+Marine's MC clubhouse|8030 Sacramento St|0ex00e814o3v
+Pantheon Research|8005 Sacramento St|0ews0e85df3v
+Super Quick Food Store|10542 Fair Oaks Blvd|0ex20e8e553v
+Arlington|10930 Fair Oaks Blvd|0exx0e9taf3v
+Oaks Apartments|10800 Fair Oaks Blvd|0exs0e91af3v
+Fair Oaks Towers|10624 Fair Oaks Blvd|0exh0e89d13v
+Fair Oaks Bluff|3956 Bridge St|0exi0e6bab3v
+Art Docent Program|1905 Studebaker Pl|0f060e5hhv8v
+Hallmark Creations|2191 Golden Centre Ln|0exv0e2t9b4q
+Western Feed & Pet Supply|2137 Golden Centre Ln|0exo0e35fn4q
+Rover Roamer|11305 Sutters Mill Cir|0ez50e4qfn4q
+Sundance Car Audio|2271 Sunrise Blvd|0ewx0e1h764q
+Metro Fire Station 65|11201 Coloma Rd|0exb0e1a838v
+Edc Specialties|11292 Coloma Rd|0ey70e19jh4q
+Pro Floors Inc|2285 Cemo Cir|0exv0e208g4q
+Block Academy Music|11292 Coloma Rd|0ey50e1deb8v
+Vital Vapes|11294 Coloma Rd|0ey90e1fiu4q
+CCHAT Center Sacramento|11100 Coloma Rd|0evk0e0vhv8v
+Right Way Receiving & Delivery|11220 Pyrites Way|0ey10e0q5d4q
+Village Liqour Market||0exh0e8ccx3v~
+Steve's Pizza East Sacramento||0exh0e8cfy3v
+Fair Oaks Chamber Of Commerce|10014 Fair Oaks Blvd|0evv0e77423v
+Gangnam Ave Korean BBQ - AYCE|2216 Sunrise Blvd|0ewq0e1vce8v
+Furniture Gallery|11541 Folsom Blvd|0f270e0q928v~
+Finegold's Coins|10148 Fair Oaks Blvd|0ew40e7p0j3v
+Arthur's Upholstery|10424 Fair Oaks Blvd|0ewv0e870j3v
+SimpleCPR.com|11344 Coloma Rd|0eyz0e1n5f8v
+Fair Oaks Village Decor|10224 Fair Oaks Blvd|0ew40e7x0j3v
+Heavenly Coffee||0ew70e7a4r3v
+The Crafted Canvas|9906 Fair Oaks Blvd|0eva0e6t0y3v
+Creative Spirit Learning Center|10729 Fair Oaks Blvd|0exp0e8pgg3v
+Trinity Woods Condominiums|11150 Trinity River Dr|0ewe0e21d18v
+Sunrise Auto Center Inc|4250 Sunrise Blvd|0evi0e851b3v
+Sunrise Food And Liquor|2271 Sunrise Blvd|0ewx0e1hcx4q
+Navy Federal Credit Union|2155 Golden Centre Ln|0exy0e335h8v~
+Yogurt Monkey|2095 Golden Centre Ln|0exx0e3i8y4q~
+Mr. Pickle's Sandwich Shop|2310 Sunrise Blvd|0ewe0e0uht4q~
+Better than New|10723 Fair Oaks Blvd|0exo0e8ni53v
+Lotus Garden Yoga Studio|9739-B Fair Oaks Blvd|0eud0e73m93v
+Fair Oaks Crest Apartments|4110 New York Ave|0eu10e73af3v
+Sacramento Choral Society|4025 Bridge St|0ewr0e6q1n3v
+Shocking Rides Electric Bikes|10136 Fair Oaks Blvd|0ew50e7m2h3v
+Music Bloom School of Music|9912 Fair Oaks Blvd|0evc0e6teb3v
+Feathered Nest Fair Oaks|10201 Fair Oaks Blvd|0ew10e7t0v3v
+Fair Oaks Village Mercantile|10211 Fair Oaks Blvd|0ew20e7u9b3v
+Veterans Memorial Amphitheatre|7991 California Ave|0ewb0e7sfj3v
+Fair Oaks Community Clubhouse|7997 California Ave|0ewk0e7q4y3v
+West Coast Fueling Systems|4645 Chicago Ave|0f050e9t8z3v
+Fair Oaks Massage Institute|10723 Fair Oaks Blvd|0exo0e8ndc3v
+Sparkles Make It Special|11230 Gold Express Dr|0exq0e29fd8v
+Swansons Cleaners|2121 Golden Centre Ln|0exw0e366s4q
+T-mobile|2246 Sunrise Blvd|0ewq0e1rdu4q
+Sunrise Consignment Center|2265 Sunrise Blvd|0ewy0e1m928v
+The Bee Medical Supplies|11082 Coloma Rd|0evb0e0pdi8v
+Professional Lock & Safe|2316 Sunrise Blvd|0exv0e1chl8v
+Courtside Tennis & Pickleball|11226 Gold Express Dr|0exp0e26jh8v
+Professional CPR Sacramento|11344 Coloma Rd|0ez20e1n5f4q
+Catarella's Quality Woodcrafts|2216 Newcastle Gap Dr|0ezu0e1w924q
+Vinted Go Parcel Shop|Fair Oaks Boulevard 10112|0ew40e7cid3v
+Vinted Go Parcel Shop|11251 Coloma Road|0exn0e1eid4q
+Arezo Boutique|11082 Coloma Rd|0evd0e0r348v
+United States Postal Service|7862 Winding Way|0euq0e8bib3v
+Manpower|11226 Gold Express Dr|0exk0e2e584q
+bp pulse Charging Station|2295 Sunrise Boulevard|0ews0e187l8v
+Nautilus Tea Company|11771 Fair Oaks Blvd|0etg0e6w9t3v~
+La Boheme (Fair Oaks)|9634 Fair Oaks Blvd|0eto0e6u8w3v~
+Sipley Soulful|Magnolia Ave|0etw0e660y3v~
+Tayo Quilt Shop|10127 Fair Oaks Blvd|0evz0e7kah3v~
+Wink|10147 Fair Oaks Blvd|0ew00e7n0j3v~
+GRRC Tennis Courts|2201 Gold Rush Dr|0eyx0e2gki4q~
+Smart Pet Info|11230 Gold Express Dr|0exr0e29fn4q~
+American River Bridge|Sunrise Blvd|0ewb0e4t354q~
+Sunrise Rancho Gas|2295 Sunrise Blvd|0ewt0e188z4q~
+Tsunami Jet Ski|2340 Gold River Rd|0eyf0e12e24q~
+Urgent Care Now Fair Oaks CA|12417 Fair Oaks Blvd|0ew20e7tla3v
+Gold River Walking Trail|11400 Willow Water Pl|0f0n0e3fab8v
+Hemp Healthy Naturals CBD|11230 Gold Express Dr|0exn0e2flm4q
+Gold River, CA - Golden Center Ln.|2137 Golden Centre Lane|0exp0e35fy4q
+Little Blossom Montessori School|2317 Gold Meadow Way|0ey50e2khv8v
+Heritage Community Credit Union|2155 Golden Centre Ln|0exx0e325h4q
+Pieology Pizzeria Rancho Cordova, CA|2350 Sunrise Blvd|0ewe0e0p7y4q
+Gaga Smoke Shop|11110 Coloma Rd|0evp0e0xkr8v
+Village Liqour Market||0ewt0e6wcx3v
+Bookstore at Rudolf Steiner College|9200 Fair Oaks Blvd|0eqw0e5z2r3v~
+Fair Oaks Post Office|7862 Winding Way|0eur0e89ib3v
+Driving Specialties of Sacramento|2216 Cemo Cir|0exg0e1j6p8v
+Sanra Solutions Inc.|2377 Gold Meadow Way|0eyr0e21bn4q
+Rodarte Floral Design Studio|10100 Fair Oaks Blvd|0ew40e7a8h3v~
+Plume Retro & Vintage Boutique|10723 Fair Oaks Blvd|0exn0e8mi53v~
+Gold River Racquet Club|2201 Gold Rush Dr|0eyx0e2g9t4q~
+Sacramento Valley Cabinets|2401 Gold River Rd|0eyo0e0z928v~
+2SS.Com|3901 Oak Hurst Cir|0eut0e64bn3v
+Fair Oaks Recreation & Park District Office|4150 Temescal St|0ewn0e7kjf3v
+Sacramento Metro Fire District Fire Station 31|7950 California Ave|0evt0e7m833v
+Sunrise Wireless|4140 Sunrise Blvd|0evo0e7fdu3v
+Hamer's Auto World|4250 Sunrise Blvd|0evj0e82lb3v
+Evan's Drum Box Drum and Conga Lessons|7973 Park Dr|0ew90e7zeb3v
+Kawaakari Dojo|8030 Sacramento St|0ewz0e80db3v
+ATC Telecommunications Services|10422 Fair Oaks Blvd B|0ewo0e88kh3v
+Lawn Nation|7862 Winding Way|0eus0e88ig3v
+Sacramento Traditional Shotokan Karate|2201 Gold Rush Dr|0eyx0e2gji4q
+Sun River Church|11223 Trinity River Dr|0ewu0e2n4g8v
+V Cleaners|2286 Sunrise Blvd|0ewh0e186s8v
+The Learning Years Academy Preschool and Childcare Center|11052 New River Cir|0euo0e10gg8v
+The Shade Care Company|2225 Cemo Cir|0exs0e1m3a4q
+Levac Specialties Inc|2305 Cemo Cir|0exz0e21584q
+Always Green Clean|11292 Coloma Rd|0ey20e1f3y4q
+Ravacons|2377 Gold Meadow Way|0eyr0e21584q
+Three Bridges Auto Sales|10021 Fair Oaks Blvd|0evw0e7dlb3v
+Sunrise American River||0ew10e4vh98v
+Gold River Self Storage|11280 Coloma Rd|0ey10e16i74q
+Golden State Equipment Repair|11358 Amalgan Way|0f010e0u0k8x
+We Floor You Inc|9706 Fair Oaks Blvd|0eu00e6m8g3v~
+Evolved Body Studio|11300 Coloma Rd|0eyi0e1kfx4q~
+Sacramento Agave Club|2271 Sunrise Blvd|0ewx0e1hcx8v~
+Carol Leong Electrolysis|11201 Gold Express Dr|0exb0e2i584q
+Karapetyan Dance Studio|11251 Coloma Rd|0exo0e1e5w4q
+Creative Glass & Mirror|11382 Amalgam Way|0f0k0e0t3a8v
+Redsky Emergency Vehicles|11366 Amalgam Way|0f050e0q0c8v~
+Rudolf Steiner College Bookstore|9200 Fair Oaks Blvd|0eqy0e5o2r3v~
+E&m Medicals|9706 Fair Oaks Blvd|0eu00e6mlm3v~
+Evolving Times|10207 Fair Oaks Blvd|0ew10e7s0j3v~
+Waterford Group|2377 Gold Meadow Way|0eyr0e21764q~
+Fair Oaks Jewelers|10235 Fair Oaks Blvd|0ew00e7zc13v~
+Moonyx Jewelry|8005 Sacramento St|0ewt0e85c13v~
+Chris McKoy Landscape|7946 Amalfi Way|0ew00e9u3a3v~
+Fair Oaks Food Truck|Winding Way|0exh0e8c8p3v~
+Lower Sunrise Recreation Area Pedestrian Bridge|3690 Sunrise Blvd|0ew10e4w359r~
+Side Burn BBQ and Brew - Rancho|2320 Sunrise Blvd|0ewa0e0y1u4q~
+HELLRZZR-shop/store|11292 Coloma Rd|0ey60e19dk4q~
+Dance 10 Dance Center|11251 Coloma Rd|0exu0e1e5w4q~
+Bochi's Super Storage|11277 Coloma Rd|0eyd0e1sju8v~
+Amcabinetdesigns|2323 Gold River Rd|0eym0e1f3a8v~
+Church of Scientology Mission of Capitol|9915 Fair Oaks Blvd|0eve0e714g3v
+Salvo's Precision Martial Arts Academy|2244 Sunrise Blvd|0ewh0e1qdb8v
+Aurora Apartments - Gold River, CA|2220 Cemo Cir|0exe0e1vaf8v
+Fair Oaks Chicken Festival|10219 Fair Oaks Blvd|0evz0e7v813v~
+Il Forno Classico Wine Shop|2121 Golden Centre Ln|0exs0e3e2d8v~
+Precision Repair Network|11362 Amalgam Way|0f010e0pdi8v~
+Fair Oaks Presbyterian|4201 Sunrise Blvd|0eva0e7u4g3v~
+Elite Polished Concrete Inc|11230 Gold Express Dr|0exr0e293a4q~
+Mi Bo's Elegant Jewelry|2121 Golden Centre Ln|0exm0e3hc18v~
+Fair Oaks United Methodist Church|9849 Fair Oaks Blvd|0euz0e744g3v
+The Christian Community Sacramento|10030 Fair Oaks Blvd|0ew00e754g3v
+Synergex International Corporation|2355 Gold Meadow Way|0eyo0e27bn4q
+Business Computer Services of Sacramento|11344 Coloma Rd|0ez40e1lbn4q
+Essco Exterior Products, Inc.|11386 Amalgam Way|0f0o0e0vaq8v~
+Son Distributors Merchandise Liquidators|11220 Pyrites Way|0ey00e0r3a8v
+Alliant Insurance Services, Inc.|2355 Gold Meadow Way|0eyn0e29584q
+American River Parkway - Upper Sunrise|11315 S Bridge St|0exf0e55254q~
+Salon Monet|7972 California Ave|0ew50e7p283v~
+Sawako Ama Belly Dance|10723 Fair Oaks Blvd|0exf0e8n5w3v~
+Jedediah Smith National Recreational Trail||0eun0e3oab8v~
+American Furniture Galleries   Rancho Cordova|11541 Folsom Blvd|0f250e0qig8v
+Brainyzoo Toys - Fair Oaks Village|10123 Fair Oaks Blvd|0ew00e7ikt3v~

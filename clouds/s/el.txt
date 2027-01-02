@@ -1,0 +1,900 @@
+El Camino Hospital|2500 Grant Rd|08n704e5b077
+El Cerrito Plaza|2000-8000 El Cerrito Plaza|06y708hhih3h
+Carnitas El Rincon|4426 Waterloo Rd|0f31095vdoc4
+El Grullense|795 Fifth Ave|07pr058udo90
+El Torito|5 San Leandro Marina|07sc06xtdoai
+Carnitas El Rincon|26712 Gading Rd|08mt06hbdo4w
+El Pollo Loco|2429 Whipple Rd|08sd06847y4w
+Taqueria El Farolito|2950 24th St|063507codoa5
+Taqueria El Farolito|3646 International Blvd|07jz07iydo7r
+El Pollo Loco|1725 Branham Ln|09y803hfdoaf
+El Pollo Loco|1299 S Winchester Blvd|09n403vfdoaf
+El Pollo Loco|1401 North Main Street|0b0d00wbdoda
+El Pollo Loco|6986 Chestnut St|0cnp01k1do4m
+Carnitas El Rincón|148 W Alma Ave|0a7m03ywdoaf
+Carnitas El Rincon|84 Keyes St|0a7m040ldoaf
+DCP El Primero High School|1402 Monterey Hwy|0a8n03ziaaaf
+El Pollo Loco|2131 Monterey Rd|0ab703we7yaf
+El Pollo Loco|2505 El Camino Real|09hf049kdob3
+El Torito|477 E Calaveras Blvd|0a1v04vvdo6o
+El Pollo Loco|1701 Story Rd|0agw0464doaf
+El Pollo Loco|1090 S White Rd|0ano04apdoaf
+Carnitas El Rincon|3141 Alum Rock Ave|0ald04dedoaf
+El Pollo Loco|3898 Fallon Rd|0aen06zm7y37
+El Pollo Loco|1114 E Stanley Blvd|0axr06s9do60
+El Pollo Loco|2442 Naglee Rd|0ddt07dd7ycm
+El Pollo Loco|910 Andersen Dr|05cf08xadoaq
+Carnitas El Rincon|818 Tennessee St|07c80a3wdocy
+El Pollo Loco|5225 Redwood Dr|03qz0c1b7y9g
+El Pollo Loco|211 N Mcdowell Blvd|04eg0b6z478d
+El Pollo Loco|287 Soscal Ave|074x0bg9477f
+El Pollo Loco|1551 Monument Blvd|08x708wf7y2i
+El Pollo Loco|4401 Clayton Rd|09cf08zado2i
+El Pollo Loco|3346 N Texas St|09070big7y3y
+El Pollo Loco|4444 Century Blvd|0ai909ay7y8g
+El Pollo Loco|10506 Trinity Pkwy|0e3009ntdoc4
+El Pollo Loco|678 North Wilson Way|0eva08z247c4
+El Pollo Loco|6353 Stockton Blvd|0dm50d77479r
+El Pollo Loco|4600 Mack Rd|0diy0cwzdo9r
+El Pollo Loco|7820 Folsom Blvd|0dsf0di3do9r
+Carnitas El Rincon|2201 Northgate Blvd|0dar0dy1do9r
+El Pollo Loco|3500 Northgate Blvd|0db50e4i7y9r
+El Pollo Loco|1212 Howe Ave|0drv0dsk7y9r
+El Pollo Loco|3312 Bradshaw Rd|0edl0dls7y9r
+El Pollo Loco|2281 Sunrise Blvd|0ewu0e1e7y8v
+El Pollo Loco|24119 Mission Blvd|08nb06om7y4w
+El Pollo Loco|2506 International Blvd|07gj07kt7y7r
+El Pollo Loco|996 W El Camino Real|08vz04eqdoc9
+El Pollo Loco|665 Coleman Ave|09y7046d7yaf
+El Pollo Loco|13139 San Pablo Ave|06ox08vq7y96
+El Pollo Loco|1450 E Monte Vista Ave|09id0c297ycx
+El Pollo Loco|8428 Elk Grove Florin Rd|0e3n0cqndo3n
+El Capitan Taqueria|1198 Folsom St|063f07iwdoa5
+El Pollo Loco|4305 Sonoma Blvd|079y0aaa47cy
+El Pollo Loco|1510 E Hammer Ln|0epm09f1doc4
+El Pollo Loco|8244 Delta Shores Cir|0d6l0ctjdo9r
+Carnitas El Rincon|1199 S King Rd|0ah8045mdoaf
+Taquería el Azteca|6131 Pacific Ave|0eii09b0doc4
+El Jaliciense|646 Hegenberger Rd|07r507b3do7r
+El Pollo Loco|3795 Cleveland Ave|03lc0cyjdobb
+El Gran Taco Loco|4591 Mission St|05wm074wdoa5
+El Pollo Loco|224 W Kettleman Ln|0eu60a5d4763
+El Camino Park|155 El Camino Real|07yo04z5fa84
+El Favorito Taqueria|8887 Folsom Blvd|0e3f0djddo9r
+Taqueria El Farolito|3140 Senter Rd|0ajk03tadoaf
+El Camino High School|1320 Mission Rd|05ui06okaabw
+El Rancho Taqueria|1451 Southwest Blvd|03yi0bvido9g
+Taqueria El Farolito|1844 Grant St|090d092vdo2i
+El Dorado Savings Bank|8973 Grant Line Rd|0eny0cl51q3n
+El Dorado Savings Bank|4768 J St|0djt0dmu1q9r
+El Dorado Savings Bank|5500 Folsom Blvd|0dl40dki1p9r
+El Grullense Grill|2525 El Camino Real|07l30577do90
+El Super Burrito|780 El Camino Real|067q067hdo6n
+El Super Burrito|1200 Polk St|060n07mfdoa5
+El paisa taqueria|2900 International Blvd|07hr07k1do7r
+El Porteño Empanadas|1 Ferry|068007oi0ra5
+Carnitas el Indio|Hollister RV|0cmo01oido53
+El Forastero Mexican Food|522 N Wilson Way|0evb08ymdoc4
+El Forastero Méxican Food|7235 Stockton Blvd|0do90d2pdo9r
+El Forastero Mexican Food|8949 Folsom Blvd|0e4e0djudo9r
+El Buen Comer|3435 Mission St|0602079mdoa5
+Taqueria El Favorito|6466 Redwood Dr|03qj0bxido9g
+El Forastero Mexican Food|5116 Fair Oaks Blvd|0ebe0duzdo1z
+El Forastero Mexican Food|306 W Yosemite Ave|0faa07p0do6a
+El Quito Park|12855 Paseo Presada|099q03pxfabf
+El Cerrito Library|6510 Stockton Ave|06wv08jwcs3h
+El Sobrante Library|4191 Appian Way|06vb090ccs3k
+El Molino High School|7050 Covey Rd|02e80cz5aa47
+El Campanil Theatre|602 W 2nd St|0ap009e2km0j
+El Sereno High School|10700 Fair Oaks Blvd|0ey00e8raa3v
+El Paseo De Saratoga|700 El Paseo de Saratoga|09c303rtihaf
+El Divisadero Park|211 El Divisadero Ave|090908l5fad7
+El Cerrito High School|540 Ashbury Ave|06zc08jtaa3h
+El Balazo|1654 Haight St|05sh07hedoa5
+El Toro Tacos|1708 Tully Rd|0alw0410kaaf
+El Rancho Supermarket|447 N Main St|0far07qz9o6a
+El Camino del Mar Trail|2500 El Camino del Mar|05bp07kffaa5
+El Camino del Mar Trail|2500 El Camino del Mar|05fz07m1faa5
+El Rancho Verde Park|32399 Trevor Ave|092206a5fa4w
+El Pescadero Park|250 W Kavanagh Ave|0dnt07dnfacm
+Tacos El Grullense #1|1243 Middlefield Rd|07is05a0do90
+Tacos El Grullense E&E|3018 Middlefield Rd|07nr0576do90
+El Porteño I|5173 Mission St|05ur072ffma5
+El Rincon de Jorgito|1850 Cesar Chavez St|067b07bvfma5
+El Michoacano Restaurant|1296 San Juan Rd|0dq400evdo53
+El Chalan Restaurant|3748 San Pablo Dam Rd|06tp08zifm3k
+El Buen Gusto Salvadoreño|136 E Leland Rd|0a3x09ckhs8g
+Taqueria El Burrito|223 F St|0b9f0dghdo2x
+El Burrito Taquería|1601 Del Paso Blvd|0dg30dy1do9r
+El Pollo Loco|20923 Redwood Rd|08op06wg7y22
+El Favorito Taqueria|1747 Willow Pass Rd|08y20927do2i
+El Sabor|204 4th St|0dvp00emdo53
+El Palacio Del Sabor|280 N Capitol Ave|0ah704e7hsaf
+El gran taco|40 Calle del Monte|05jw0bo3dobs
+El Rancheros Mexican Food|10399 Folsom Blvd|0emt0dt0do8v
+El Chaparrito Taqueria|939 Larkspur Dr|0b9g06zrdo60
+VALERO EL SOBRANTE|3753 SAN PABLO DAM ROAD|06to08zl943k
+El Soldado Memorial|971 Capitol Mall|0d5l0dppfa9r
+El Burrito Loco|2900 Hilltop Mall Rd|06p0093ddo96
+Tacos El Gordo|792 B St|08lm06q3h64w
+Taqueria El Azteca|1430 E Weber Ave|0evi08x8doc4
+Taqueria El Farolito|4817 Mission St|05vu073wdoa5
+Tacos El Gordo|15420 Hesperian Blvd|089a06vtdoai
+Taqueria El Mezcal|18502 Hesperian Blvd|08bo06q1doaj
+El Rancho Grande|855 Divisadero St|05vj07jkdoa5
+El Rancho Grande|1654 Haight St|05sh07hedoa5
+El Porteño|700 2nd St|068v07kc0ra5
+El Molino|5321 Hopyard Rd|0a0206xxdo8i
+Taqueria El Farolito|1230 Grant Ave|064a07pcdoa5
+Taqueria El Mezcal|14260 San Pablo Ave|06lh08z9doao
+Taqueria El Grullense|5224 Pacheco Blvd|08p0096xdo6d
+Taqueria El Farolito|565 Sebastopol Rd|03nc0ckvdobb
+El Rancho Grande|891 Silverado Trail|074k0bkqdo7f
+El Palo Alto Tree|El Camino Park|07vt0514fa84
+El Paseo De Sonoma|414 1st St E|05qo0bisihbs
+El Rancheros Mexican Food|4015 Lake Rd|0cib0do8dodf
+El Taco de Oro|5220 N First St|09gh04txdo0d
+El Charro|1529 Farmers Ln|03xr0cm5dobb
+EL Camino|2002 El Camino Real|09ke049d7yb3
+El Camino|4250 El Camino Ave|0e5q0dyr4r9r
+Taqueria El Farolito|394 Grand Ave|062u06lqdobw
+Taquería El Farolito|2779 Mission St|061407cmdoa5
+Tacos El Gordo|4201 International Blvd|07la07i6ka7r
+Taqueria El Grullense|2205 Waterloo Rd|0ewv0920doc4
+Taqueria El Jarocho|2395 University Ave|086h056ido3d
+Tacos El Patron|1500 S Van Ness Ave|061r07bndoa5
+El Jaliciense|1420 S California St|0et608sidoc4
+Tacos El Grullense|2251 E Main St|0ezg08wxdoc4
+El Volcan|153 Main St|0b5u00tn7yda
+El Sabor Sinaloense|930 23rd St|06kx08uado96
+Taqueria El Grullense|1280 El Camino Real|07hf059hdo90
+Taqueria El Mezcal|5 E Lewelling Blvd|08bb06u9doaj
+Taqueria El Mezcal|194 Harder Rd|08o906k2do4w
+El Capitan Taqueria|1725 Polk St|060a07ntdoa5
+Taqueria El Grullense|1175 E Julian St|0a900495doaf
+Taqueria El Gordo|579 Floresta Blvd|085d06yfdoai
+El Rancho Taqueria|812 Willow Rd|081p054t9o6j
+Taqueria El Jarocho|157 Harder Rd|08ob06jrdo4w
+El Faro|2399 Folsom St|062607eedoa5
+Tacos el GUERO|1807 57th Ave|07q607h17y7r
+Taqueria El Cruzero|9959 International Blvd|07y6079sh67r
+El Halal Amigos|1100 Lincoln Ave|0a0x03x69xaf
+Tacos El Güero|2448 Story Rd|0ak70483kaaf
+El Kora|636 23rd St|06kv08t1ka96
+El Tapatio|910 23rd St|06kw08u5do96
+El Tazumal|14621 San Pablo Ave|06lq090uhsao
+Taqueria El Cruzero|1309 MacArthur Blvd|07h207qbdo7r
+El Roy's Express Mex|760 Sebastopol Rd|03mx0ckpdobb
+Tacos El Pelon|1410 Sebastopol Rd|03l00ck8kabb
+El Grullito|1687 N California St|0eqr090udoc4
+El Malecon|30 S El Dorado St|0eqp08w0h6c4
+El Favorito Taqueria|10427 Folsom Blvd|0enq0dtfdo8v
+El Cerrito Parks Maintenance|10890 San Pablo Ave|06uy08lxfa3h
+Taqueria El Grullense|2135 Willow Pass Rd|09sa09godo0v
+Tacos El Grullense E and E|2401 Middlefield Rd|07lg058uka90
+El Charro Super Mercado|1502 Fruitvale Ave|07it07jw9o7r
+El Torito Azteca Food Truck|717 S 1st St|0a5z041sdoaf
+DCP El Camino Middle School|1402 Monterey Rd|0a8i03zgdqaf
+El Pollo Loco|6740 Lone Tree Way|0bcp08ys471c~
+El Camino Park|El Camino Real|08ep04tsfa84~
+El Antojo|13 Hacienda Ln|070u095hh63k
+Mariscos El TitO|2330 Arden Way|0dth0dush69r
+Pinole El Sobrante Ridge Trail|1267 Adobe Rd|0775093hfa8f
+El Porteño|610 1st St|07320bl7ck7f
+El Gallo Giro Tacos Y Mariscos|4800 Franklin Blvd|0dbj0dczdo9r
+Taqueria El Sombrero|245 Center St|02ju0dyudo4y
+El Patio|2703 S El Dorado St|0et408o3hsc4
+El Burrito Supreme|1755 Embarcadero|07dd07lkdo7r
+El Mercadito|1712 Ocean Ave|05pf074y9oa5
+El ranchito|611 El Camino Real|061z06dmkaa2
+El Charro|257 Grand Ave|063g06lgdobw
+El Camino Health Foundation|2400 Grant Road|08na04eib077
+El Capitan Taqueria|2 Townsend St|069c07kydoa5
+NICU-El Camino Los Gatos|815 Pollard Rd|09hw03kfb068
+El Torito|39550 Paseo Padre Pkwy|09gv05sado4g
+El Balazo|250 Market Pl|09mp07fsdoar
+Taqueria El Grullense|2148 Story Rd|0aj3047bdoaf
+El Balazo|4515 Rosewood Dr|0a5706xqdo8i
+Taqueria El Farolito|358 Beach St|062307rvdoa5
+El Rancho Grande|5201 Sonoma Blvd|07ao0ag6docy
+El Charro|1470 N Broadway|08sp08hodod7
+El Molino|4049 Glendale Ave|09af092pdo2i
+Taqueria El Grullense|1347 S El Dorado St|0eri08sgdoc4
+Taqueria El Azteca|123 Jamestown St|0emy097rdoc4
+El grullense|1360 E Alpine Ave|0esk094udoc4
+El Dorado Savings Bank|9003 Elk Grove Blvd|0e580cf11p3n
+El Dorado Savings Bank|4701 Manzanita Ave|0eg00e9q1p1z
+Taqueria El Jaliciense|646 Hegenberger Rd|07r507b3do7r
+El Mex-Cal Taqueria|34169 Fremont Blvd|08x605zfkj4g
+El Palmar Restaurant|757 Lincoln Ave|057z090jdoaq
+El Dorado Hotel|405 1st St W|05pw0bixb4bs
+Tacos El Pelon|3440 E Main St|0f3z08wjkac4
+El Asadero|250 Dutton Ave|03nk0clf9obb
+El Sinaloense|1622 Palm Ave|06ub05tedoal
+El Corte de Madera Creek Preserve|16040 Skyline Blvd|06zc04mifa90
+El Paisano|2856 Middlefield Rd|07n4057mdo90
+Taqueria El Buen Sabor|98 Leland Ave|064q071cdoa5
+El Huarache Loco|100 Alemany Blvd|063h077ydoa5
+El Califas Tacos|495 Moffett Blvd|08p104moka77
+El Taquito Restaurant|215 W Winton Ave|08ip06mldo4w
+El Taquito Restaurant|22354 Mission Blvd|08lc06qvdo4w
+El Burrito Express|1601 Taraval St|05j2079udoa5
+Tacos El Tucán|3600 16th St|05ww07fvkaa5
+El Taco Loco|3274 24th St|061907cjdoa5
+Taqueria El Balazo|2183 Mission St|060x07fakaa5
+Taqueria El Buen Sabor|699 Valencia St|060907f6doa5
+El Paisa|3322 Mission St|060a07a4asa5
+El Burrito Express|1812 Divisadero St|05v407m1doa5
+El Sabor Yucateco|173 Eddy St|063c07lddoa5
+El Pipila|879 Brannan St|064u07hvdoa5
+El Faro Restaurant|82 1st St|066t07mzdoa5
+Cafe El Palomar|2222 E Cliff Dr|09960199dob5
+El Charrito Market|7638 Monterey Rd|0ckq01mgdo4m
+Carnitas el Indio|Hollister RV|0dvq00gvdo53
+El Jalisciense|16999 Monterey Rd|0by902i4do71
+El Amigo Restaurant|7058 Santa Teresa Blvd|0azz03aodoaf
+Taqueria El Coral|5899 Santa Teresa Blvd|0akd03dddoaf
+El Caminito|510 E El Camino Real|091p04chdoc9
+El Califas Tacos|499 N Mathilda Ave|090q04jskac9
+El Grullo Restaurant|41 S Jackson Ave|0agz04axdoaf
+El Grullo Taqueria|198 S King Rd|0ae9048udoaf
+El Cafecito Espresso|5860 Owens Dr|0a1d06xt4r8i
+El Huarache Loco|1803 Larkspur Landing Cir|05bt08usdo5s
+Tacos El Tucan|12505 San Pablo Ave|06qa08sudo96
+El Trompudo|3850 San Pablo Dam Rd|06u808zldo3k
+Tacos El Guerrerito|2715 Contra Loma Blvd|0amt098kdo0j
+Taqueria El Tejaban|871 Merchant St|09al0byadocx
+Taqueria El Tejaban|890 E Travis Blvd|093j0b99do3y
+El Tarasco|71 Sand Creek Rd|0ble08undo1c
+Taqueria El Paisano|3900 Fruitridge Rd|0def0db2ka9r
+El Michoacáno|5681 Franklin Blvd|0dcf0dapdo9r
+El Jardin|9385 Elk Grove Blvd|0e9a0cf2do3n
+Tacos EL Rey|2225 McGregor Dr|0eqi0dz0ka8v
+El Jardin|1119 S Main St|0fat07m7do6a
+El Grullo Taco Truck|1421 27th Ave|07h107kldo7r
+El Malecon|3829 Foothill Blvd|07l807jrdo7r
+El Charro|2169 Winchester Blvd|09n603qedo1u
+Tacos El Primo|1503 Rumrill Blvd|06i508wsdoao
+El Rancho Motel|900 Magazine St|07fs09wob4cy
+El Papucho Mexican Food|1745 W San Carlos St|09uo041idoaf
+El Grullense Grill|768 Woodside Rd|07j0055ado90
+Tacos El Grullense Jal|1280 1st St|0cds01n1do4m
+El Sinaloense|29 N Jackson Ave|0ah604b4doaf
+Tortilleria El Molino|1500 Monument Blvd|08xf08w0do2i
+Taqueria El Castillito|370 Golden Gate Ave|061l07kpdoa5
+Taqueria El Grullo|2630 Foothill Blvd|07i007ljdo7r
+El Grullo|2444 Alvin Ave|0al3040fdoaf
+Tacos El Noa Noa|296 N Fair Oaks Ave|094b04hgdoc9
+El Cerrito Del Norte||06tb08okkz96
+El Cerrito Eagles Hall||06wp08hzjq3h
+El Grullense Taco Truck|1331 S Wilson Way|0ewm08tadoc4
+Tacos El Flamingo|168 E 4th Ave|06rr05w7doal
+Taqueria El Gordo|2133 Marina Blvd|07vj06zih6ai
+Tacos El Grullense|1925 B St|08ra06t9do4w
+Taqueria El Jarocho|28293 Mission Blvd|08u206h5do4w
+El Gran Taco Loco|3306 Mission St|060d07a7kaa5
+El Señor Burrito|720 High St|07ke07h0do7r
+Mariscos El Malecon|9959 International Blvd|07y8079tdo7r
+El Halal Amigos|4050 Alder Ave|094t05vq9x4g
+Taqueria El Gordo|1087 23rd St|06kr08v8do96
+Tacos El Asador|5503 Lone Tree Wy|0b8008z0ka0j
+El Cerrito|16855 Old Harlan Rd|0epd07sudo5t
+Avianca El Salvador|301 Valencia St|060407gw07a5
+Tacos El Pollo y El Pollito|5270 Monterey Hwy|0aq603jxdoaf
+El Camino Hospital Orchard Pavilion|2485 Hospital Dr|08mr04e8b077
+Carnitas El Rincon Middlefield|2950 Middlefield Rd|07nk0578do90
+Papas con Pollo El Buen Gusto|3400 International Blvd|07j807jc477r
+Super Tacos El Conrro|2080 W El Camino Real|08hb04lgka77
+El Nopal Bakery|103 Salinas Rd|0b7b00sd1lda
+El Nopal Bakery|216 3rd St|0dvn00ew1l53
+El Oaxaqueño|451 E Julian St|0a5h047hdoaf
+El Paisa Taqueria|2806 Story Rd|0am9049jdoaf
+El Cerrito Taqueria|887 Airway Blvd|0ao306xtdo60
+Taqueria El Favorito|250 S Main St|02wh0ccndobj
+El Taco Loco|5099 W Eight Mile Rd|0e2909pfkac4
+Mariscos El Cachanilla|4127 West Ln|0erg096vdoc4
+El Rancho|4591 Fruitridge Rd|0dhe0db8do9r
+El Corte de Madera Open Space Preserve|15010 Skyline Blvd|06w604psfa90
+Taqueria El Paisa|4610 International Blvd|07mo07hoka7r
+Cafe El Palomar|2222 E Cliff Dr|08uf015ndob5
+El Roble Park||0cgk01l4fa4m
+Tacos El Abuelo|145 Masten ave|0cab025sdoak
+Taqueria El Gallo|6700 Santa Rita Rd|0a8x06xrdo8i
+El Dorado Market|1240 S El Dorado St|0erl08sq9oc4
+Tacos El Guapo|1831 S Stockton St|0ew00a42do63
+El Kora|3143 Middlefield Rd|07og056vdo90
+El Tapatio|651 N Cherokee Ln|0eyd0actdo63
+El Forastero   Méxican Food|850 El Camino Ave|0dix0dz2do9r
+El Castillito|136 Church St|05y407h4doa5
+El Greco Grill|2325 Winchester Blvd|09n703pl9m1u
+Taqueria El Dorado|1594 Meridian Ave|09xf03tfdoaf
+El Camino Plaza|El Camino|097v049cihc9~
+El Cerrito Splash Park|7007 Moeser Ln|06x708lmfa3h~
+El Macero Center|Mace Blvd|0blr0di1ih2x~
+El Patio Restaurant|3193 Mission St|060r07apdoa5
+El Taco Oaxaco|Diesel St|07fc07j5do7r
+El Michoacano|1998 Freedom Blvd|0azi012jdo4d
+El Rancho|1401 Almaden Rd|0a7003yfkaaf
+El Camino Hospital|2415 University Ave|086j056nb03d~
+West El C|3341 W El Camino|0cvi0e024r9r
+El Sur|2844 Middlefield Rd|07n1057n0r90
+El Dorado Hotel|150 9th St|062c07j0b4a5
+El Tonayense|1719 Harrison St|062i07h4doa5
+El Taco Oaxaco|4717 Foothill Blvd|07ng07i8ka7r
+Panaderia El Pueblo|10228 International Blvd|07yr079f1l7r
+Tacos El Melon|4055 MacArthur Blvd|07ql07mvdo7r
+El Merkat|50 University Ave B271|09eh039i9o68
+Tacos El Jalisciense|353 E 10th St|0cn101kcdo4m
+El Grullense Jal|249 San Benito St|0dvi00ezdo53
+El Grullense Jal|900 4th St|0dse00eqdo53
+Tacos el Abuelo|Masten Ave|0cf901zgdoak
+Taqueria El Coral|426 W Capitol Expy|0aev03npdoaf
+Taqueria El Paisano|1130 Lucretia Ave|0ad70437h6af
+El Grullo Restaurant|1210 Story Rd|0aea0441doaf
+Taqueria El Pollo|195 E Maude Ave|092e04jddoc9
+Taqueria El Grullo|620 E Evelyn Ave|093m04f3doc9
+El Patio Restaurant|1635 Alum Rock Ave|0act049adoaf
+Hotdogs El Primo|930 23rd St|06ku08uab296
+Tacos El Rulas|1299 San Pablo Ave|06za08c7do13
+El Palmar Restaurant|1108 Grant Ave|04ul0a3cdo7p
+El Fogon Taco Shop|6576 OAKMONT Dr|04l60cnyh6bb
+El Matador|95 Bliss Ave|0a4l09dn0e8g
+Mariscos El Cachanilla|445 W Weber Ave|0eoh08w7h6c4
+Tacos El Guapo|1301 W Kettleman Ln|0eqz0a5hka63
+El Rodeo Taqueria|1101 E March Ln|0epi09a4doc4
+El Amigo Restaurant|5722 Folsom Blvd|0dlr0dk3h69r
+El Señor del Monte|3540 Norwood Ave|0dg90e4mdo9r
+Commissary El Gallo|355 N Guild Ave|0f270abu9o63
+Tacos El Jarochito|3360 Middlefield Rd|07p1056cdo6j
+el PRADO Hotel|520 Cowper St|081704zzb484
+El Rancho Market|812 Willow Rd|081p054t9o6j
+El Triunfo Pizzeria|499 W A St|08es06oofy4w
+El Rinconcito Chapin|3831 International Blvd|07kb07iqhs7r
+El Bumangues|480 Blossom Hill Rd|0ajq03h04taf
+El Gordo Y El Flaco|43100 Sumter Ave|09m305jldo4g
+Taqueria El Chavito|3850 Peralta Blvd|097m05uqka4g
+El Sol Market|705 N 13th St|0a4b04ac9oaf
+Pupusería El Aguila|1609 McKee Rd|0ab604anhsaf
+El Sabor Oaxaca|6650 Commerce Blvd|03ru0bwudo9g
+El Dorado Kitchen|405 1st St W|05pv0bix0ebs
+El Mayita|2518 E Fremont St|0f0108zqdoc4
+Tacos El Noa Noa|208 S Fair Oaks Ave|093l04fdkac9
+El Gran Amigo Taqueria|2448 Cabrillo Hwy|05au05lwka72
+El Quetzal|216 California Dr|06lr060i9p1l
+Mariscos El Ajoyano|19 N Kingston St|06ta05z7i2al
+El Charrito|1100 Holly St|078j05gtdoa3
+El Maguey|1065 Holly St|078x05h1doa3
+El Mercadito Latino|1726 El Camino Real|07is058i9o90
+Tacos El Grullo|2798 Spring St|07o1059fka90
+El Camaron RWC|2761 El Camino Real|07lu056gi290
+Tacos El Camino|2627 El Camino Real|07lb056vdo90
+Tacos el Fogon|3387 Middlefield Rd|07p5056cdo6j
+El Taconazo Daly City|7384 Mission St|05nw06vbi22t
+El Chico Produce|4600 Mission St|05wg074u7ta5
+El Faro's Mexican Food|435 El Camino Real|05ya06j5dobw
+El Zocalo Restaurant|1633 El Camino Real|05s006ohhsbw
+El Azteca Taqueria|5298 3rd St|06880766doa5
+El Portal Restaurant|2028 Lewelling Blvd|082506sadoai
+El PATAS|2398 University Ave|086o056edo3d
+Pupusería El Girasol|18200 Hesperian Blvd|08bi06qbhsaj
+El Indio II|691 W A St|08dv06oldo4w
+El Super Mercado|370 Winton Ave|08lj06nr9o4w
+Tacos El Compa|2788 Castro Valley Blvd|08lv06wnka22
+El Causa|22877 Mission Blvd|08mo06pdfm4w
+El Cafe|1400 Taraval St|05jo079x3ia5
+El Toreador Restaurant|50 W Portal Ave|05nq0797doa5
+El Toro Taqueria|598 Valencia St|060507fmdoa5
+El Techo|2516 Mission St|060v07dqh6a5
+El Salvador Restaurant|2278 Mission St|060u07euhsa5
+El Cafetazo|3087 16th St|060907g03ia5
+El Capricho Restaurant|2022 Mission St|060q07fydoa5
+El Yucateco Bakery|2907 16th St|061907g31la5
+El Tepa|2198 Folsom St|062007fadoa5
+El Metate|2406 Bryant St|063k07dhdoa5
+El Mil Amores|2780 21st St|063d07e1doa5
+EL NUEVO FRUTILANDIA|3077 24th St|062h07ckgra5
+El Tomate|2904 24th St|063d07codoa5
+El Paraiso Cafe|1198 Treat Ave|062m07c7hsa5
+El Jacal Mexican Grill|800 Cortland Ave|0627078sdoa5
+El Mansour|3119 Clement St|05gg07kodza5
+El Tesoro Taqueria and Grill|599 O'Farrell St|062707lrdoa5
+El Mariachi SF|345 Taylor St|063107lsdoa5
+El Caballo Wraps|1108 Lincoln Ave|077n07isdo07
+El Potrillo Birrieria|400 29th Ave|07g107i8do7r
+Mariscos el poblano|4919 Coliseum Way|07lh07fvh67r
+Taqueria El Cohete|7980 Mountain Blvd|082d07hrdo7r
+El Huarache Azteca|3842 International Blvd|07ke07iqdo7r
+El Tio Juan Taco Truck|4078 Foothill Blvd|07lt07jbka7r
+Mariscos El Tata|10555 International Blvd|07z3078rdo7r
+Tacos El Chuy|402 Ingalls St|08w00185kab5
+El Hermoso Mar|313 Beach St|093l019ldob5
+El Jardin Restaurant|655 Capitola Rd|09bm01dwdob5
+El Chipotle Taqueria|4724 Soquel Dr|09ld01gbdobu
+El Amigo Burrito|4485 Stevens Creek Blvd|09en041hdob3
+El Buen Sazon|995 Saratoga Ave|09fg03xbdoaf
+El Guapo's|266 E Campbell Ave|09oj03r9do1u
+El Alteno|323 Main St|0b5400uedoda
+Mariscos El Nayarita|1922 E Lake Ave|0b8o0115doda
+El Rancho Foods|211 1st St|0cjd01nh9o4m
+El Epazote Restaurant|35 5th St|0dw600eado53
+El Jalapeno Rojo|400 W San Carlos St|0a2a042gdoaf
+Ricos Tacos El Guero|4645 Cherry Ave|0a5403jrdoaf
+El Maestro|1057 Blossom Hill Rd|0a8i03hhdoaf
+Felipe El Kora|1199 S 1st St|0a7g0404i2af
+El Tule|5440 Thornwood Dr|0ac203i1doaf
+Birrieria El Primo|5320 Monterey Rd|0aqq03jtdoaf
+Panaderia el Angel|1050 McLaughlin Ave|0ae204491laf
+El Sabor de Mercedes|195 E Maude Ave|092d04jchsc9
+El Rodeo|4949 Stevenson Blvd|09dz05modo4g
+El Camino Cantina|1085 E El Camino Real|098s049jdoc9
+Tacos El Poblanito|29699 Pacific St|08us06dcka4w
+El Patio Original|37311 Fremont Blvd|097905uldo4g
+El Rincon de Rita|1520 Alum Rock Ave|0ac8048vdoaf
+El Naranjo Restaurant|1640 Story Rd|0agj045oh6af
+El Chalateco Tropicana|1670 Story Rd|0agu045qhsaf
+El Cerrito Taqueria II|1020 S White Rd|0an804b1doaf
+El Pirrin|1900 E San Antonio St|0afj0499doaf
+El Cielo Bar and Grill|2650 Alum Rock Ave|0aiw04bv4taf
+El Jalapeno|354 N White Rd|0aj004g0doaf
+El Caminito Mexican Restaurant|1175 Catalina Dr|0aya06nmdo60
+Jorge's El Tapatio|572 W 11th St|0dmm078ydocm
+El Chaparro|1087 23rd St|06ks08v8do96
+El Sitio Restaurant|1811 23rd St|06kp08xhdoao
+El Palenque Grill|1439 23rd St|06kr08wsdoao
+El Agave Azul|12955 San Pablo Ave|06p808uwdo96
+El Mono|1300 Fourth St|06wz08bnfm13
+El Patron Lonchera|1755 Maritime St|06vi07qvdo7r
+El Yucateco Taco Truck|540 Irwin St|058f08zmkaaq
+El Lucerito|767 Lincoln Ave|057u090lckaq
+El Burrito Jalisciense|927 Lincoln Ave|057s091odoaq
+El Tiny Cafe|3219 Adeline St|0767083o4r13
+El Talpense Mexican Restaurant|1841 Euclid Ave|079308ardo13
+El Sol Restaurant|224 Pacific Ave|076v09j3do9f
+Taqueria El Pelayo|505 Tennessee St|07ap0a3skacy
+El Tesoro Mazatlan|658 Benicia Rd|07hx09zldocy
+El Talpense Mexican Restaurant|3576 Mt Diablo Blvd|08bn08fbdo5m
+El Morocco|2203 Morello Ave|08n808yrdz8h
+El Mariachi Cafe|3595 Bohemian Hwy|01y50ce5do7w
+El Farolito|128 Plaza St|02jw0dz4do4y
+El Milagro Healdsburg|241 Healdsburg Ave|02ji0dyqdo4y
+El Patio #2|901 4th St|03so0cojdobb
+El Torito Supermarket|460 Mission Blvd|041w0csz9obb
+El Rey Market|177 Southwest Blvd|03sx0bum9o9g
+El Molino Central|11 Central Ave|05jg0bovdobs
+El Pitayo Mexican Restaurant|2982 Rockville Rd|08o90b6jdo3y
+Tacos El Patrón & Bar|2290 Monument Blvd|08ud08u9do8h
+El Rancho Restaurant|1450 Monument Blvd|08wx08vzdo2i
+El Molino Super Market|1500 Monument Blvd|08xi08w39o2i
+El Faro Mexican Foods|2280 Monument Blvd|08ze08xqdo2i
+El Yahualica Tacos|2699 Monument Blvd|090808z8do2i
+El Huasteco Restaurant|3835 Railroad Ave|0a2u09a9kj8g
+El Rancho Nursery|5098 Ellsworth Rd|09tc0cb1eocx
+El Gallito Drive-In|8540 Brentwood Blvd|0bmi08pkdo1c
+El Camino Restaurant|6611 Brentwood Blvd|0blo08yado1c
+Tortas Ahogadas El Tio|3350 Main St|0bg4098tdo7t
+El Dorado Elementary School|1540 N Lincoln St|0enk090777c4
+El Chilango Chido|2535A Pacific Ave|0en8091zdoc4
+El Forastero|1718 E Hammer Ln|0eq609f2doc4
+El Borrego De Oro|6955 Stockton Blvd|0dns0d3tdo9r
+El Ronco Restaurant|6666 Stockton Blvd|0dmh0d5wdo9r
+El Izote|5650 Power Inn Rd|0dt90daxhs9r
+El Bramido|2394 Northgate Blvd|0db20dyudo9r
+El Rincon|3030 T St|0dcg0dlcdo9r
+Taqueria El Castillito|4001 18th St|05x307exdoa5
+El Matador|1500 Soscol Ave|072c0blzka7f
+El Camino|860 Folsom St|065i07kidoa5
+El Palenque Taqueria|245 Hillside Blvd|063w06npdobw
+El Dorado Elementary School|70 Delta St|0649073677a5
+El Hornito Pan Pizza|7084 Jarvis Ave|08tx05q3fy7i
+EL DORADO Latin Fusion|701 Folsom St|066h07l7fma5
+El Palomar|1336 Pacific Ave|092301ccdob5
+El Perri Latin Food|960 S 1st St|0a6v040z4taf
+Mariscos El Rincon|2294 Story Rd|0ajw047wi2af
+Mariscos el Charco|1939 Alum Rock Ave|0ael04a6i2af
+El Castillito Taqueria|211 N P St|0az106t4do60
+El Caporal Taqueria|4470 Lone Tree Wy|0axr08zsdo0j
+El Burro Veloz|4815 Lone Tree Wy|0b2k08z0do0j
+El Senor Frog's|7217 Pacific Ave|0ehk09didoc4
+El Patio Nica d' Lira|4112 Franklin Blvd|0db50dekej9r
+El Socio|922 Simmerhorn Rd|0eo50bajh64l
+El Tito Kitchen|2330 Arden Wy|0dtg0duudo9r
+El Camino Health Specialty Care|828 S Winchester Blvd|09n803ycb0af
+El Chilanguito|2099 Scott Blvd|09kp04brbab3~
+Tacos el viejon|1101 Tennessee St|07dg0a3rdocy
+El Ranchito Taco Truck|1860 El Camino Real|06ag065aka1l
+Mariscos El Sanignacense|2561 El Camino Real|07l30570do90
+Mariscos El Sanignacense|1726 CA-82|07k4057si290
+El Toro Loco|1780 Francisco Blvd|05h206g2ck81
+Taqueria El Gran Amigo|72 B SERREMONTE CENTER|05m606q6do2t
+El Santaneco|203 Linden Ave|063b06lchsbw
+Lucile Packard Childrens Hospital El Camino|2500 Grant Rd|08n404e7b077
+Mariscos el paraíso|2398 ave University|086k056gi23f
+El Antigua Cafe|1131 Taraval St|05kg079w3ia5
+El Sazon de la Abuela|00000 85th ave|07up07c5do7r
+Mariscos El Navegante|1116 MAIN St|0b1h00weh6da
+El Michoacano Restaurant|6966 Chestnut St|0co501jydo4m
+Taqueria El Abuelo|1005 Lincoln Ave|0a0103y9doaf
+TACOS “El BOY”|167 Goodyear St|0a6g03zxdoaf
+Casa en el Aire|2323 The Alameda|09rr047b4tb3
+Hamberguesas El Gordo|1062 E Santa Clara St|0a9m047o3caf
+El Buen Gusto|436 S King Rd|0afl047h1laf
+El Girasol|1125 S King Rd|0ah3045qdoaf
+El Culichi Vip|175 S Capitol Ave|0aji04bhi2af
+Tacos El Rancherito|1729 McKee Rd|0ac704b9doaf
+Taqueria El Torogoz|574 Magnolia Ave|055508rzhs5s
+Tacos El Chino|2300 Humphrey Ave|06kw08v0i296
+El Roy's Mexican Grill|210 Edith St|04d80b3xdo8d
+El Jarro Mexican Cafe|3563 Mount Diablo Blvd|08bp08f8do5m
+Taqueria El Tapatio|6364 Commerce Blvd|03si0bxodo9g
+El Gallo Negro|8465 Old Redwood Hwy|032t0dgadodk
+El Taypa|3100 Contra Loma Blvd|0ame0974h60j
+El Caracol Mexican Restaurant|900 Texas St|08wv0b6mdo3y
+El Buen Gusto Salvadoreno|260 Diane Ave|0a8p09dchs8g
+El Dios Huichol|610 W El Camino Ave|0das0dz1h69r
+Performing Arts Center at El Camino High School|4300 El Camino Ave|0e5y0dyokm9r
+El Camino Fundamental High School|4300 El Camino Ave|0e6e0dyoaa9r
+El Zarape Taqueria|11255 Sunrise Gold Cir|0exd0dw1do8v
+El Asadero Taqueria|8912 International Blvd|07wv07bydo7r
+El Gran Amigo|1357 Linda Mar Blvd|05d8064hdo81
+Taqueria El Nayarita|660 E 3rd Ave|06sm05x5doal
+Tacos El Grullense C&D|60 31st Ave|06xl05p2doal
+El Grullense II|2940 Middlefield Rd|07ni057cdo90
+Mariscos El Camino|2627 El Camino Real|07l9056vdo90
+El Tesoro Taqueria And Grill|2268 Westborough Blvd|05rr06irdobw
+Mariscos El Pariente|160 El Camino Real|064506ayi2a2
+El Rancho Supermercado|22291 Redwood Rd|08ou06to9o22
+Taqueria El Pastorcito|507 W Tennyson Rd|08qi06fbdo4w
+El Rincon Yucateco|491 Ofarrell St|062n07ludoa5
+El Palenque Mezcaleria|297 9th St|063007ikdoa5
+El Norteño Taco Truck|801 Bryant St|065g07izkaa5
+El Campesino|5801 International Blvd|07pp07g4do7r
+Carnitas El Guero|9333 Railroad Ave|07u00795do7r
+El Rosal Bakery|21513 E Cliff Dr|09c9019l1lb5
+Taqueria El Ranchito|1795 Hillsdale Ave|09wi03kxdoaf
+El Gran Sabor|1600 Saratoga Ave Spc Fc007|09ci03sph6af
+El Patio Grocery|312 Playa Blvd|0abf01239oda
+Tacos El Molcajete|374 Jerome St|0a3e0400h6af
+El Rico Pan Bakery|231 Willow St|0a5v04031laf
+El Mejor Mexican Deli|3859 Seven Trees Blvd|0ajl03qcdoaf
+El Buen Gusto Taqueria|1710 Berryessa Rd|0a8k04f2kaaf
+El Rey Shuko|13993 San Pablo Ave|06ky08xoh6ao
+El Burro Picante|2021 University Ave|076b089tdo13
+Tortilleria El Pinto|1717 Sonoma Blvd|07ah0a1l9ocy
+Mariscos El Sinaloense|541 Benicia Rd|07gw09zrdocy
+El Paso Bakery|8282 Old Redwood Hwy|03tq0brg1l2m
+Tacos el Angel|2025 Airport Blvd|032q0d7bdobb
+El Templo Del Taco|501 Main St|08y00b42doc8
+El Guamuchilito|53 Manor Dr|09o109gndo8g
+El Caracol Mexican Restaurant|3081 Alamo Dr|09m70buwdocx
+Antojitos El Gordo|1903 D St|0aq609ajdo0j
+El Taco Factory|6660 Lone Tree Way|0bch08ysdo1c
+El Camino Health - Los Gatos Hospital|815 Pollard Rd|09hr03kgb068
+Taqueria El Paisa|157 Southwest Blvd|03si0bukdo9g
+El Pollo Supremo|5210 Mission St|05uk072c47a5
+Todo El Dia|4063 24th St|05x007c7h6a5
+El Taco Zamorano grill|4032 Foothill Blvd|07lp07jhdo7r
+El Camaron De Sinaloa|245 Willow St|0a5t0402doaf
+El Sombrerito Taqueria|2101 University Ave|076u089xh613
+El Nopal|Virginia St|07a40a1sdocy
+El Camaron Italiano|3100 Contra Loma Blvd|0amc0970bu0j
+El Azteca Restaurant|1731 N Texas St|08zl0b9wdo3y
+El Chacuaco Taqueria|7739 Fair Oaks Blvd|0ehq0e6bdo1z
+El Botanero|2184 Woodlawn Dr|0er80e04do8v
+El Primo Western Wear|1710 El Camino Real|07iq058l4m90
+El Arroyo Laundromat|2527 Harrison St|062x07d3cla5
+El Ranchito Market|1536 23rd Ave|07g907lija7r
+El Kora|204 4th St|0dvn00enh653
+El Rinconcito Chilango|16496 E 14th St|08e906wadoai
+El Nevado Gourmet|1301 S Winchester Blvd|09n503v8doaf
+El Pollero Restaurant|168 Main St|0b5u00ttdoda
+Tacos El Chore|1426 Hillsdale Ave|0a3o03n4doaf
+El Burritoloco|Via del Oro great oks|0axx03cmh6af
+El Pan Dulce Bakery|1657 McKee Rd|0abk04ax1laf
+El Pan Dulce Panaderia|1657 McKee Rd|0abl04aw1laf
+El Garage|1428 Macdonald Ave|06im08rdh696
+El Gallo Taqueria|1367 N McDowell Blvd|04480bdbdo8d
+El Verduzco|1005 N Adams St|0amd0crpdo35
+El Dorado Gas And Mart|1605 S El Dorado St|0err08rm94c4
+El Fuego Express|1225 J St|0d720dqbdo9r
+El Cerrito City Hall|10890 San Pablo Ave|06uv08lxks3h
+El Tejaban|1386 Travis Blvd|08uf0b9ldo3y~
+Taqueria El Chacho|2036 Fashion Island Blvd|072605uskaal~
+El Taco De Oro|2855 Middlefield Rd|07n7057nh690~
+Taqueria El Chacho|2232 Middlefield Rd|07kw058zka90~
+El Capitan Taqueria|3030 San Bruno Ave|065n074jdoa5~
+El Torito|4470 El Camino Real|08d704n6do66~
+El Monte Shopping Center|996 El Monte Ave|08il04k7ih77~
+Taqueria El Chacho|1955 Marina Blvd|07xi0707kaai~
+Tacos El Primo|3157 Depot Rd|08b306gydo4w~
+Tacos El Primo|15290 Liberty St|08b90701kaai~
+Taqueria El Chacho|22222–22250 Hathaway Ave|08gb06p1ka4w~
+El Grullense|24919 Mission Blvd|08oq06mth64w~
+El grullense|800 Jackson St|08mn06p6h64w~
+El Porteno|3801 18th St|05yb07ez0ra5~
+El Capitan Taqueria|198 Guerrero St|05ze07gxdoa5~
+El Capitan Taqueria|710 Post St|062f07medoa5~
+Tienda El Eden .Guatemala|4418 International Blvd|07m207i0627r~
+El Porteño|Ferry Building 38A|066607o50ra5~
+El Bombero 408|1551 Parkmoor Ave|09w003zqdoaf~
+El Bombero 408|1611 Monterey Hwy|0a9403yhdoaf~
+El Bombero 408|41137 Boyce Rd|09bz05hado4g~
+El Mercadito|3054 Alum Rock Ave|0akz04d09oaf~
+El Balazo|785 Oak Grove Rd|092e08rzdo2i~
+Carnitas El Rincon|1785 N Texas St|08zj0ba0h63y~
+El Charro|127 N 1st St|0amk0cp6do35~
+El Grullense|2024 A St|0ar409a2ka0j~
+El Ranchito|8424 Wild Rose Ln|0biy0cy4h635~
+El Ranchito|8976 Grant Line Rd|0enq0cljh63n~
+El Pollo Loco|4290 E 4th Street|0d260dnb7y9r~
+El Mercadito|3134 Northgate Blvd|0db50e2ado9r~
+El Castillito|370 Golden Gate Ave|061k07kpkaa5
+El Fogon Taco Shop|623 4th St|03w50dezh6bb
+Tacos el kiko|42240 Fremont Blvd|09l805l1do4g
+El Rincon Taqueria|2294 Story Rd|0ajv047xdoaf
+Fernando El Taquero|680 Commercial St|0a3904cnkjaf
+El Takua|1460 Oakland Rd B|0a2q04fndoaf
+Tacos el Ramiron|151 Bellam Blvd|05dm08yndoaq
+El Cuscatlan|14350 Laurie Ln Suites A & B|06ls08zlhsao
+El Patron Mexican Grill|625 California Ave|0a7609dldo8g
+Mariscos El Bukanas|7218 Franklin Blvd|0dfi0d2uh69r
+Palo Alto-El Camino Real|2401 El Camino Real|084y04to1p84
+Taqueria El Encanto Oaxaqueño|8655 Monterey Rd|0cip01ptdo4m
+Santa Clara-El Camino Real|3755 El Camino Real|099e049g1pb3
+Taqueria El Jefe|3595 Benton St|09ap047kdob3
+El Tazumal|12545 San Pablo Ave|06q708t2do96~
+El Extortista|37 43rd Ave|071305mih6al
+El Metate Taqueria|120 Harbor Blvd|077805kido0x
+El Gustazzo Pupusas|42 Charter St|07kj057mhs90
+El Durango|3387 Middlefield Rd|07p6056ddo6j
+Mariscos El Bajio|408-430 Victory Ave|061r06jfkabw
+El Alto|170 State St|08d204h5do66
+El Taco Ranchero|920 Commercial St|08hi04sydo84
+El Paso Cafe|1407 W El Camino Real|08k304jldo77
+El Sazon Cafe|971 Manor Blvd|084g06vt3iai
+El Farolito Restaurant|13515 E 14th St|085c072fdoai
+Mariscos El Tata #2|14680 Washington Ave|086y06xsdoai
+El Sabor Michoacano|2398 University Ave|086o056edo3d
+El Mercadito Elias|24058 Grand St|08lu06nv9o4w
+El Vozqe|22658 Main St|08mj06qbeo4w
+Tacos El Camara|22660 Vermont St|08rb06t3do4w
+Taqueria el Sol|901 Taraval St|05l5079xkaa5
+Garnacheria El Quetzal|3515 Mission St|05zw079bcka5
+El Rubens Tamales|Bryant St & 26th St|063q07btdoa5
+Mariscos El Viejon|1654 Haight St|05sh07hgi2a5
+El Picacho|1601 Mission St|061007i0doa5
+Tacos El tono|2560 Marin St|065c07bjdoa5
+El Ojo De Agua|551 3rd St|067q07kfdoa5
+El Belico Chicken|1501 23rd Ave|07g007lhdo7r
+Tacos El Grande|1661-1669 Fruitvale Ave|07j107kido7r
+Taqueria El Zocalo|1243 33rd Ave|07iv07jbdo7r
+Bakery El Sol|3340 E 12th St|07j307j61l7r
+El Pollo Alegre|601 50th Ave|07lh07fl1u7r
+El Taco Zamorano|4800 International Blvd|07n507hgdo7r
+Tacos El Novillo|Parking Lot|07lr07hzka7r
+Cafe El Patio|4030 International Blvd|07l207ig4r7r
+Tacos el Kicho|3241 Foothill Blvd|07jo07l5ka7r
+El taquito costeño|3232 Foothill Blvd|07jq07lakn7r
+El Calabozo|3010 Foothill Blvd|07jb07lddo7r
+El Tacostao|1327 80th Ave|07ud07dhdo7r
+El Sazon|810 81st Ave|07sg07bvka7r
+El Huitlacoche|2368 Pruneridge Ave|09jo0434dob3
+El Titanic|1505 S Winchester Blvd|09n303tydoaf
+Tacos El Tigre|710 Green Valley Rd|0b2x018ukada
+Tacos el Tigre Balam|602 E Lake Ave|0b7g00xakada
+Tacos El Jerry|35 E Lake Ave|0b4r00vckada
+El Cafecito by Mezcal|110 S Market St|0a3r044d3iaf
+El Diferente Loncheria|795 S 2nd St|0a6g041qkaaf
+Tacos El Chilanguito|115 Phelan Ave|0a9x03yekaaf
+Tacos El Jalisciense H|3961 Snell Ave|0ahe03o6doaf
+EL TAQUITO BORRACHO|2086 Newpark Mall|098y05lpdo7i
+El Mezcal|1530 Washington Blvd|09qz05n1do4g
+Birrieria El Zurdo|390 Martin Ave|09q104d1dob3
+El Amigo Mexican Grill|2323 The Alameda|09rr047bdob3
+El Paraiso Restaurant|29097 Mission Blvd|08uu06fkdo4w
+El Frutiloco|38521 Fremont Blvd|09b205smdo4g
+Taqueria El Urge|38003 Mission Blvd|09h805zkh64g
+El Caminito Taqueria|782 N 13th St|0a4904anh6af
+El Rodeo Paleteria|16 S White Rd|0al704d4doaf
+El Charro Taqueria|2020 1st St|0b1006ssdo60
+El Patio Tracy|1005 E Pescadero Ave|0dsb07fjdocm
+El Zarandeado Grill|210 35th St|06nz08qwdo96
+Tacos el Manolo|4040 Macdonald Ave|06ph08qrh696
+El Usuluteco|3701 Cutting Blvd|06ok08oohs96
+Tacos el Ruelas|700 Juliga Woods St|06nv08nlka96
+El Perol|916 B St|056b091rfmaq
+El Burrito Gordo|326 23rd St|077q07t5do7r
+Carnitas El Ricon|1655 Tennessee St|07f10a3ph6cy
+Taqueria El Valle|1400 Tennessee St|07ec0a3wdocy
+Mariscos El Quelite|10 Broadway|07cc0a2ui2cy
+El Vallarta Restaurant|3840 Pacheco Blvd|08i409bvdo6d
+El Jardin Taqueria|1980 Tice Valley Blvd|08pe08bjdod7
+El Milagro Taco Truck|1212 Petaluma Hill Rd|03sb0cjtkabb
+Mariscos El Patron|458 B St|03q60co3i2bb
+El Tapatio Cafe|2982 Rockville Rd|08o70b6kdo3y
+Yo El Rey Roasting|1217 Washington St|04sd0dq34r1s
+El Comal Taqueria|2186 Solano Way|08xs096edo2i
+El Javis Concord|2118 Mt Diablo St|08zi093fh62i
+Taqueria El Molino|2228 Oak Grove Rd|095108q1dod7
+El Calabozo Taqueria|2547 San Jose Dr|0aii099mdo0j
+El Pitayo Mexican Restaurant|620 Jackson St|08x10b6edo3y
+Taqueria El Primo|3165 Willow Pass Rd|09n509gqka0v
+Tacos El Cuate|3801 Railroad Ave|0a2t09ajka8g
+Birrieria El Puente|3748 Railroad Ave|0a2s09axdo8g
+El Patron Mexican Grill|301 Central Ave|0a5309gdka8g
+El Patron Mexican Food|506 Main St|09cu0c0ddocx
+Panaderia El Pueblo II|1024 W 10th St|0ang09ch1l0j
+Taqueria El Paso|3899 Main St|0biy0980do7t
+Tacos el paisa|2908 W Benjamin Holt Dr|0e9s09am7yc4
+Tacos El Grullito J&J|5308 Pacific Ave|0ek70990doc4
+El Molcajete|1546 S El Dorado St|0erw08rqh6c4
+El Dorado Food Mart|1901 S El Dorado St|0es208qm9oc4
+El Zarape|311 E Weber Ave|0erd08wpdoc4
+El Dorado Restaurant|130 S El Dorado St|0eqt08vrdoc4
+Tacos El Rey Azteca|1546 Pacific Ave|0eob090ekac4
+Micheladas El Patron|720 W 8th St|0eoo08ovdoc4
+El Frutal Paleteria|1101 E March Ln|0epi09a6bac4
+El Pajaro|212 S School St|0ev50a9qdo63
+Tacos El Charrito|2429 S Stockton St|0ew30a23ka63
+El Lucero Market|2 N Cherokee Ln|0eyr0aamdo63
+El Capitan Restaurante|15460 CA-160|0c0s0al1do5b
+El Patron Bar & Grill|6601 Folsom Blvd|0dop0djado9r
+El Padrino|6924 Fruitridge Rd|0dpr0db5do9r
+Birria y Tacos El Mayo|5501 Florin Rd|0dkl0d39ka9r
+Cris El Marisquero|4177 Florin Rd|0dfr0d38i29r
+El Cora Birria|7900 Fruitridge Rd|0dst0db2ka9r
+El Pollo De Oro|1514 W El Camino Ave|0d5a0dzjdo9r
+El Tejon Motel|1821 W Capitol Ave|0cux0dqdb4df
+El Rey|723 K St|0d520dqika9r
+El Sazon De Uruapan|1028 2nd St Suit 201|0d2x0dr4do9r
+El Santo Cantina|1000 K St|0d5y0dq4do9r
+El Nopal Mexican Grill|1119 21st St|0da10dowka9r
+El Dorado Drug Store|2005 E Mariposa Rd|0f3408sdfqc4
+City of El Cerrito Recreation Department|7007 Moeser Ln|06x608ll0g3h
+El Charro||0esr08sli2c4
+Tacos El Pollo y El Pollito|5550 Cottle Rd|0asc03hxdoaf
+Tacos El Pollo y El Pollito|5550 Cottle Rd|0aoz03jydoaf
+El Agavero Restaurant and Tequila Bar|2071 Mountain Blvd|07n507x1do7r
+El Toro Health Science Academy|455 E Main Ave|0byr02l37771
+El Aguachile Restaurant|35 S Jackson Ave|0agv04ayi2af
+Pizza Twist El-Sobrante|3716 San Pablo Dam Rd|06te08zdfy3k
+El Dos De Oro Produce Market|1417 Tennessee St|07eg0a3t9ocy
+El Rancho Motel|603 N Cherokee Ln|0eyd0acle063
+El Camaron Express Restaurant|4055 Lake Rd|0ci30doedodf
+El Cerrito Mexican Restaurant|325 Sharon Park Dr|07qf04t7do6j
+El Carmelo Elementary School|3024 Bryant St|089404tt7784
+El Ahorro Market and Deli|3456 Mission St|05zw079j9oa5
+El Rey Taquiza Artesanal|2491 Mission St|061007dxdoa5
+El Porteño II Restaurant & Bar|2293 Mission St|060x07esfma5
+El Chico Produce Market|2965 24th St|063307cm9oa5
+El Aji Peruvian Restaurant|3015 Mission St|061707bkfma5
+El Castillito Taqueria Star|250 Golden Gate Ave|062507kqdoa5
+El Chino Mexican Restaurant|2525 Soquel Dr|09gf01gcdob5
+El Frijolito Restaurant|11 Alexander St|0b5400uwdoda
+El Rancho Motel|976 Salinas Rd|0b4v00l3e09k
+El Roble Elementary School|930 3rd St|0cgi01ls774m
+El Cabron Kitchen & Cantina|155 W San Fernando St|0a3e0446doaf
+Tacos El Compa Taqueria|1321 Blossom Hill Rd|0a5003g6doaf
+Pizza Wings El Buen Sabor|301 N Jackson Ave|0aei04d4fyaf
+El Cuscatlan San Rafael|1017 4th St|056t091thsaq
+El Sabor De Guadalajara|2946 Hilltop Mall Rd|06ph093ado96
+El Cuscatlán Restaurant|848 Willow Ave|078u09f5hs50
+El Barbas Restaurant & Bar|444 Broadway|07cc0a47h6cy
+El Charro Mexican Dining|3339 Mt Diablo Blvd|08gb08g8do5m
+El Taco Grande Restaurant|425 Center St|02jh0dzmdo4y
+El Coronel Mexican Restaurant|1015 Gravenstein Highway South|02ys0c9odobj
+El Patio Mexican Restaurant|425 Stony Point Rd|03iw0cl9dobb
+El Brinquito Restaurant|810 Piner Rd|03lr0cwedobb
+El Coqui Puerto Rican Cuisine|400 Mendocino Ave|03qw0cnxgrbb
+El Fogon Taco Shop Santa Rosa|623 4th St|03r70cntdobb
+El Verano Elementary School|18606 Riverside Dr|05ih0bmm77bs
+El Brinquito Market & Taquería|17380 Sonoma Hwy|05ia0bq79obs
+El Guadalajara Restaurant|1520 Silverado Trail|07480bm7do7f
+El Aguila Mexican Cuisine|1300 Contra Costa Blvd|08sh08xydo8h
+El Dorado Middle School|1750 West St|09bp092wdq2i
+El Monte Elementary School|1400 Dina Dr|095s090n772i
+El Machete Mexican Grill|4045 Lone Tree Wy|0asn092rdo0j
+El Patio Fresh Mexican Grill|200 E St|0b9b0dgado2x
+El Mercadito de Brentwood|8335 Brentwood Blvd C|0blc08qt9o1c
+El Don Cocina & Cantina|16925 S Harlan Rd|0epd07smdo5t
+Carnitas El Rincon Lodi|1413 S Church St|0euc0a58do63
+Taqueria El Grullense No 2|117 N Sacramento St|0evh0ab1do63
+El Rancho Motel|5936 CA-99|0ezo09ene0c4
+El Novillero Restaurant|4216 Franklin Blvd|0db70decdo9r
+El Cantaro Vegan Taqueria|9123 Kiefer Blvd|0e6r0dhnle9r
+El Palmar Mexican Restaurant|2452 Mission Ave|0e8k0dypdo1z
+El Taco De Oro|112 E El Camino Real|090m04d9doc9~
+Taqueria El Cruzero|2075 Doolittle Dr|07uz06zndoai~
+Marisco’s El Malecon|769 W A St|08di06omdo4w~
+El Rancho Taqueria|22291 Redwood Rd|08os06tqdo22~
+El Cerrito|26953 Mission Blvd|08s106ikdo4w~
+Tacos El Patron|1345 Fillmore St|05x607krkaa5~
+El Faro|1654 Haight St|05sh07hddoa5~
+El Taconazo|10739 MacArthur Blvd|083b079oh67r~
+El Faro|346 Kearny St|065207nfdoa5~
+Taqueria El Sombrero|5010 Mowry Ave|099x05o9h64g~
+El Patio|1201 E Julian St|0a97049bdoaf~
+Tacos El Pelon|2180 Eastridge Loop|0ao304aqkaaf~
+El taconazo|600 16th St|06j508o5do96~
+El Roy's Express Mex|401 E Washington St|04cm0b3mdo8d~
+El Tazumal|1444 4th St|055b0922ckaq~
+El Senor Burrito|1900 San Pablo Ave|075m07sbdo7r~
+El Señor Burrito|428 13th St|076007qtdo7r~
+El Roy’s Express Mex|505 Santa Rosa Ave|03ri0clrh6bb~
+El Taconazo|501 W 9th St|03mb0co6dobb~
+Taqueria El Sombrero|810A Piner Rd|03lr0cwedobb~
+El Malecon|217 Southwest Blvd|03t20bufck9g~
+El Tapatio|4475 Treat Blvd|09az08z9do2i~
+El Patio|200 San Joaquin Ave|0aqn0986do0j~
+Tacos El Asador|2413 A St|0arc099aka0j~
+El Grullito|600 W Longview Ave|0eip09a7kac4~
+Tacos El Grullense|3717 West Ln|0err095sh6c4~
+Tacos El Catrin|1045 S Cherokee Ln|0eyk0a6rdo63~
+El Jaliciense|1730 N Wilson Way|0eug091tdoc4~
+Tacos El Patron|4500 Mack Rd|0dp10d0xh69r~
+Mariscos El Malecon|10535 Folsom Blvd|0eot0du0do8v~
+Paleteria El Plebe|18350 Hesperian Blvd|08bm06q7baaj
+El Indio Taqueria|386 Winton Ave|08lm06nsdo4w
+El Camino Produce|4450 Monterey Rd|0cqu01al9o4m
+El chuzo de Alejo|Calle 75|093y048gh6c9
+El Palenque|1860 The Alameda|09v20466h6af
+El Sonorense|1640 Story Rd|0agj045odoaf
+El Mariachi Grill|4673 Clayton Rd|09e808yxdo2i
+El Quetzalito|1108 Waterloo Rd|0evu090kh6c4
+El Calamar Peruvian Food Truck|428 11th St|062y07hefma5
+El Centenario Bar and Grill|7990 Monterey Rd|0cjz01o21t4m
+Taqueria El Jaliscience|2978 W Yosemite Ave|0ew107oxdo6a
+El Rey Mexican Bar and Grill|940 7th St|04sr0a3ado7p
+Restaurante El Salvador|2118 Willow Pass Rd|0900092ths2i
+Lonchera Tacos El Piolin|2727 Monte Diablo Ave|0eed08xakac4
+Mariscos El Guero De Mazatlan|1538 E Market St|0ew108wph6c4
+Taqueria el puerto de Vallarta|5105 Laguna Blvd|0djf0cj5do3n
+Tacos El Palomo|134 E San Salvador St|0a5r043jdoaf
+El Camarón Loco|301 E Santa Clara St|0a5j045vdoaf
+Tacos y antojitos el gallo|1991 Alum Rock Ave|0af504afdoaf
+Carniceria El Porvenir|1537 Rumrill Blvd|06i308x03gao
+Taqueria El Grullense M and G|3636 El Camino Real|088d04rqdo84
+El Gueritos Churros Rellenos|1147 E Santa Clara St|09lv03ub7y1u
+Taqueria El Jalisquillo|1657 McKee Rd|0abm04azdoaf
+Antojeria Mexicana El Chilar|365 17th St|076y07redo7r
+Hacienda El Rancho Viejo|1906 Broadway St|07bd0abch6cy
+El Tarasco Mexican Food|7235 Healdsburg Ave|02v20cdvdobj
+Taqueria Y Mariscos El Limon|7242 Franklin Blvd|0dfo0d2pka9r
+El Tapatío Mexican Restaurant|3521 Truxel Rd|0d360e63do9r
+El Camino High School|1290 Southwest Blvd|03xe0bvy779g
+Tacos El Rulis|8900 Brentwood Blvd|0bol08nhdo1c
+El Primo Produce|129 E Beach St|0b5i00v4gkda
+El Vaquero Western Wear|2414 Jefferson St|06z90bn94m7f
+El Torero|5801 International Blvd|07pp07g5do7r~
+El Ranchito super Mercado|24058 Grand St|08lt06nv9o4w
+El Patio Mexican Birrieria|693 N 13th St|0a4h04a4doaf
+Centro Botanero El Pariente|175 S Capitol Ave|0aji04bgi2af
+El Coyote Market & Deli|18615 Sonoma Hwy|05ko0bn29obs
+Lonchera: Tacos El Compadre|2727 Monte Diablo Ave|0eec08xcdoc4
+Paleteria El pastor Michoacano|315 Doctor M.L.K. Jr Blvd|0esi08skbac4
+El Gusto Jugos Y Antojitos|10 Doctor M.L.K. Jr Blvd|0erf08s9doc4
+El Dorado Inn And Suites|1005 N El Dorado St|0epq08z2b4c4
+El Maguey Mexican Grill|2533 W Kettleman Ln|0elr0a5mdo63
+El Burro|1875 S Bascom Ave|09ru03rudo1u~
+El Tacosteno|5411 Foothill Blvd|07qb07i5do7r
+El remate de san jose|La Calle|0a7g04dsdoaf
+El Taco Magico|501 Main St|08xy0b40doc8
+El Tazumal Restaurant Inc|14350 Laurie Ln|06m108zoh6ao
+El Rinconcito Cafe & Neveria|500 Sebastopol Rd|03nh0cksh6bb
+Tacos El Muchacho Alegre|751 Jackson St|071s0bn0do7f
+El Cerrito Police Department|10890 San Pablo Ave|06uu08m1g43h
+El Taco Feliz|13320 Depot St|0c9q0279doak
+El Muchacho Alegre|1439 23rd St|06ks08wsh6ao
+Frank Milo Football Field in El Cerrito High School|540 Ashbury Ave|06zx08j5fa3h
+El Chante Fritanguero|5127 Franklin Blvd|0dbv0dc8ej9r
+El Corte de Madera Open Space Preserve|15010 Skyline Blvd|06ws04oafadp~
+Taqueria El Mexicano|400-470 N Idaho St|06rb060adoal~
+El Calamar|2317 S El Camino Real|06wa05r0fmal~
+Taqueria El Tulense|593 Woodside Rd|07je055xdo90~
+El Chavo Supermercado|15 Ocean Ave|05vz074k9oa5~
+Taquería El Pollo|245 Utah Ave|067006jedobw~
+Tacos el Flaco|1320 San Mateo Ave|063906i4dobw~
+Taqueria El Mexicano|Utah Ave|065906ivkabw~
+El Comal|266 Main St|08d004grdo66~
+Panaderia El Pueblo|688 E 14th St|080y076f1lai~
+El Chilango|1997 Manhattan Ave|085i053fka3d~
+El Jalisciense|20008 Meekland Ave|08ey06rfh627~

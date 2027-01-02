@@ -1,0 +1,260 @@
+Target|1707 J St|0d8t0dpw629r
+Target|2505 Riverside Blvd|0d520dli629r
+Action Urgent Care|1814 19th St|0d850dn4b09r
+Sacramento Public Library|2112 22nd St|0d8z0dlvcs9r
+Leland Stanford Park|2700 B St|0ddg0dqzfa9r
+U.S. Bank|3418 Broadway|0dct0din1q9r
+Bank of America|555 Capitol Mall|0d3z0dq61q9r
+Starbucks|2505 Riverside Blvd|0d510dlj4r9r
+Salt & Straw|1710 R St|0d7y0dn9ba9r
+Residence Inn|1121 15th Street|0d7u0dphb49r
+Safeway Pharmacy|1814 19th St|0d840dn34r9r
+Starbucks|1800 19th Street|0d850dn34r9r
+Ace Hardware|1815 I St|0d9e0dq1a09r
+Shell|730 29 Th St|0ddd0dpc949r
+Starbucks|2701 N Street A|0dc80dnl4r9r
+ARCO|2838 J St|0dcz0dom949r
+Bank of America|1100 Alhambra Blvd|0ddn0do21q9r
+Macy's|414 K St|0d3t0dqm629r
+McDonald's|2985 Freeport Blvd|0d7f0di97y9r
+Falafel Corner|1004 J St|0d640dqidj9r
+Taco Bell|900 K Street|0d5l0dqado9r
+Häagen-Dazs|615 David J Stern Walk|0d4l0dqnba9r
+Temple Coffee|1010 9th St|0d5l0dqj4r9r
+Insomnia Cookies|414 K St|0d3w0dqr1l9r
+Panda Express|405 K St|0d3x0dqu7y9r
+Yard House|405 K St|0d3t0dqu0e9r
+Round Table Pizza|127 K St|0d2t0dr3fy9r
+La Terraza|1027 2nd St|0d300dr3do9r
+Cinemark Century DOCO and XD|1015 4th St|0d3v0dqxe79r
+Panera Bread|500 Capitol Mall|0d3t0dq11l9r
+Il Fornaio|400 Capitol Mall|0d3g0dq4bu9r
+La Bou|1100 O St|0d5s0dou1l9r
+Chipotle Mexican Grill|1601 Broadway|0d6h0dlddo9r
+Shake Shack|1710 R St|0d7p0dnc3c9r
+Philz Coffee|1725 R St|0d7t0dnd4r9r
+Temple Coffee|1615 16th St|0d7j0dnx4r9r
+Bento Box|1101 16th St|0d870dpkk19r
+Mikuni|1530 J St|0d890dpuk19r
+McDonald's|2331 Broadway|0d990dko7y9r
+Taco Bell|2431 Broadway|0d9l0dkj7y9r
+Chase Bank|1300 21st Street|0d9p0dog1q9r
+Carl's Jr.|2615 Broadway|0da90dkd3c9r
+Peet's Coffee|1050 20th St|0d9r0dpi4r9r
+Starbucks|1901 J St|0d9i0dpo4r9r
+Pizza Twist|2915 K St|0dd50dodfy9r
+IHOP|3001 N St|0dd30dnb319r
+The Habit Burger Grill|3030 Capitol Ave|0dde0dnh3c9r
+McDonald's|3006 K Street|0ddg0do47y9r
+Chevron|430 29th St|0ddp0dq8949r
+Round Table Pizza|3005 Freeport Blvd|0d7d0di6fy9r
+Chipotle Mexican Grill|1831 Capitol Ave|0d910dosdo9r
+Mountain Mike's Pizza|1900 S St|0d8b0dmsfy9r
+Citibank|1116 Alhambra Blvd|0ddl0dnx1q9r
+Valero Energy|3100 Broadway|0dbx0djo949r
+The Boiling Crab|1000 K St|0d5z0dq6i29r
+Starbucks|1601 P St The Fremont|0d7l0do44r9r
+Wienerschnitzel|2501 Broadway|0d9r0dkhb29r
+Temple Coffee|2200 K St|0daf0doz4r9r
+Buckhorn BBQ + Grill|801 14th St|0d7w0dqo1u9r
+Paesanos|1806 Capitol Ave|0d8r0dorbu9r
+Domino's|3119 Broadway|0dc00djrfy9r
+Smart & Final|2431 28 Th Street|0db00dk79o9r
+Jimboy's Tacos|1420 29th St|0dcg0dn9do9r
+Burger Lounge|405 K St|0d3t0dqu3c9r
+Burgers and Brew|1409 R St|0d6p0dnn3c9r
+Chicago Fire|2416 J St|0dbi0dp2fy9r
+Cesar Chavez Park|10TH St|0d5u0dqrfa9r
+Plucked Chicken & Beer|1028 7th St|0d4r0dql0e9r
+Sinclair Gas Station|1101 Broadway|0d4t0dlu949r
+Sweetgreen|1629 S Street|0d7f0dn77y9r
+Domino's|1901 J Street|0d9k0dpmfy9r
+Pacific Medical|3001 L St|0ddc0dnzb09r
+South Land Park|2565 Freeport Blvd|0d7g0dkrfa9r
+Chipotle Mexican Grill|615 David J Stern Walk|0d4o0dqndo9r
+Outpatient Pickup|2722 L St|0dcc0do3b09r
+Tri Counties Bank|801 K St|0d5b0dqf1q9r
+Johnny Rockets|545 Downtown Plz|0d3s0dqu3c9r
+Hot Dog on a Stick|414 K St|0d3t0dqrb29r
+Westamerica Bank|300 Capitol Mall|0d340dq41q9r
+ARCO|2225 16th St|0d6p0dm1949r
+Chevron|1828 Broadway|0d7b0dl1949r
+F&M Bank|1303 J St|0d790dq81p9r
+ARCO|2100 Broadway|0d890dks949r
+The Sterling Hotel|1300 H St|0d7i0dqqb49r
+Raretea|414 K St|0d3y0dqq379r
+Chocolate Fish Coffee Roasters|2940 Freeport Blvd|0d7a0dii4r9r
+Joe's Crab Shack|1210 Front St|0d2a0dqsi29r
+Willie's Burgers|110 K St|0d2o0dr23c9r
+World Traveler Coffee Roasters|500 J St|0d470dqz4r9r
+California Bank & Trust|520 Capitol Mall|0d400dpy1q9r
+Fish Face Poke Bar|1104 R St|0d5g0dnxg39r
+Willie's Burgers|2415 16th St|0d6i0dli3c9r
+Old Soul Co.|1716 L St|0d8m0dp34r9r
+World Traveler Coffee Roasters|1111 24th St St.101|0db60dos4r9r
+World Famous Hotboys|1115 21st Street|0da10doz9x9r
+The Old Spaghetti Factory|1910 J St|0d9j0dpibu9r
+The Mill|1827 I St|0d9i0dpz4r9r
+Pushkin's Bakery|1820 29th St|0dby0dm01l9r
+La Fiesta Taqueria|1105 Alhambra Blvd|0ddr0do1do9r
+First Citizens Bank|455 Capitol Mall|0d3l0dq91q9r
+Sauced BBQ and Spirits|1028 7th St|0d4r0dqk1u9r
+PPG Paint Store|2828 Q St|0dc30dmg9z9r
+Theatre of Lights|106 K St|0d2o0dr4km9r
+Mas Taco Bar|1800 15th St|0d6r0dnlka9r
+Selland's Market Cafe|915 Broadway|0d3z0dm33i9r
+Noodles & Company|1420 16th St|0d7o0doggx9r
+Chocolate Fish Coffee Roasters|1123 12th St|0d6m0dpu4r9r
+UC Center Sacramento|1115 11th St|0d6a0dq04s9r
+Albert Winn Park|1616 28th St|0dbq0dmsfa9r
+Hard Rock Cafe|545 Downtown Plz|0d470dqp0e9r
+Pizza Hut|2200 16th St|0d6n0dm8h69r
+Waterfront Park|1240 Sacramento River Bike Trail|0d2h0dqyfa9r
+The Prickly Pear|816 U St|0d410dna2t9r
+The Dreamland Cinema|1901 P St|0d8p0dnte79r
+University of San Francisco|1 Capitol Mall|0d2f0dqj4s9r
+Tower Cafe|1518 Broadway|0d610dlc3i9r
+Midtown Sacramento|Midtown Sacramento|0d9o0dp7fa9r
+Broadway Fish and Shrimp|3621 Broadway|0ddh0di2km9r
+Netillo's Takos|1630 J St|0d8m0dptdo9r
+Pachamama Coffee|919 20th St|0d9w0dpn4r9r
+Hyatt Regency|1209 L Street|0d6s0dpsb49r
+The Fort Sutter Hotel|1308 28th St|0dca0dnpb49r
+Esther's Park|3408 3rd Ave|0dcp0dilfa9r
+James Marshall Park|915 27th St|0dcn0dozfa9r
+Aspire Capitol Heights Academy|2520 33rd St|0dcg0dji779r
+Old Soul at 40 Acres|3434 Broadway|0dcx0dik4r9r
+AC Hotel Sacramento|905 7th St|0d520dqzb49r
+Plant Power Fast Food|1100 R St|0d5e0dnyle9r
+The Coconut On T|1110 T St|0d570dnakl9r
+Inn Off Capitol Park|1530 N St|0d7p0dopb49r
+Ernesto's Mexican Food|1901 16th St|0d770dn4do9r
+Zocalo Restaurant|1801 Capitol Ave|0d8p0doudo9r
+Old Soul|812 21st Street|0dac0dpx3i9r
+Tea Bar & Fusion Cafe|2700 Capitol Ave|0dc10dnu3i9r
+Temple Coffee Roasters|2829 S St|0dbw0dlz4r9r
+Jayna Gyro|3101 Folsom Blvd|0ddm0dnjdj9r
+Grove Elk Library|828 I St|0d5l0dqycs9r
+Esquire IMAX Theatre|1211 K St|0d6x0dq0e79r
+Sac State Downtown|304 S St|0d2f0doc4s9r
+The Skinny Garden|3479 V St|0ddu0dkd2t9r
+Iron Horse Tavern|1800 15th St|0d6u0dnk1t9r
+Melting Pot|814 15th St|0d850dqk8l9r
+Little Free Library|2765 Donner Way|0dau0dhncs9r~
+Little Free Library|3170 Carly Way|0ddr0dmwcs9r~
+Center for California Studies|304 S St|0d2g0dod4s9r
+Sacramento Central Public Library|828 I St|0d5l0dqxcs9r
+Chase Bank||0d7h0dpk1q9r
+Carolina's Mexican Food|906 J St|0d5r0dqldo9r
+Cold Stone Creamery|1689 Arden Way|0da50dp1ba9r
+Optimum Health|3220 Riverside Blvd|0d2l0di3b09r
+The Sacramento Room|828 I St|0d5m0dqxcs9r
+K Street Mall|K St|0d470dqpih9r
+Downtown Commons|405 K St|0d440dqoih9r
+Kingsley Art Club|216 O St|0d2h0dpn0u9r
+El Soldado Memorial|971 Capitol Mall|0d5l0dppfa9r
+New Helvetia Theatre|1028 R St|0d570dnzkm9r
+Calbright College|1102 Q St|0d5l0do74s9r
+Universal Universe|2115 6th St|0d370dncfa9r
+Spaceship Park|500 V St|0d330dn8fa9r
+Tower Theatre|2508 Land Park Dr|0d630dlbe79r
+Wells Fargo Pavilion|1419 H St|0d830dqskm9r
+SMF 2725 Capitol MF|2725 Capitol Ave|0dcd0dnyb09r
+Art Studio|2618 O St|0dbk0dnce99r
+Sutter Medical Foundation|1201 Alhambra Blvd|0ddr0dnob09r
+76|3211 Riverside Blvd|0d2l0di3949r
+Wells Fargo Bank|400 Capitol Mall|0d3i0dpx1p9r
+Starbucks|1123 12th St|0d6m0dpu4r9r
+Ella K. Mcclatchy Library|2112 22nd St|0d8z0dlvcs9r
+76|3031 P St|0dcz0dmp949r
+Sutter Alhambra Surgery Center|1201 Alhambra Blvd|0ddp0dnpb09r
+Plaza Park|910 I St|0d5w0dqrfa9r
+Capitol Centre|1515 K St|0d7y0dpq0g9r
+Gordon D. Schaber Law Library|3282 5th Ave|0dc50dhucs9r
+SANA'A CAFE|901 K St|0d5m0dqd3i9r
+Starbucks|630 K St|0d4o0dqh4r9r
+Pizza Hut Express|1015 4th Street|0d3r0dqzfy9r
+Bmo Bank N.a Branches|500 Capitol Mall|0d3u0dpx1p9r
+California State Archives|1020 O St|0d5k0doucs9r
+76|2400 15th St|0d5z0dlp949r
+Panda Express|1802 19th St|0d830dn97y9r
+Wells Fargo Bank|1831 S St|0d870dmy1p9r
+76|2330 Broadway|0d960dkj949r
+Dumpling House|2330 J St|0db80dp44d9r
+Kiki's Chicken Place|1901 J St|0d9k0dpo479r
+Thai Basil|2431 J St|0dbm0dp2kl9r
+Del Taco|3027 K St|0ddp0do97y9r
+Century DOCO and XD|1015 4th Ave|0d350djle79r
+Eight Street Pizza|918 8th St|0d5b0dqvfy9r
+USC State Capital Center|1800 I St|0d990dpz4s9r
+Starbucks|2604 J St|0dc40dox4r9r
+Falafel Corner|1121 Alhambra Blvd|0ddt0dnzdj9r
+Bank of the West|500 Capitol Mall|0d3u0dpz1p9r~
+Kim's Restaurant|1008 J St|0d650dqhlk9r
+Starbucks|980 9th St|0d5p0dqq4r9r
+Poke Ichii|414 K St|0d410dqsg39r
+Saint Rose Of Lima Park|705 K St|0d4r0dpufa9r
+Station 16|1118 16th St|0d820dpgi29r
+Squeeze Burger|1630 K St|0d8g0dpi3c9r
+Starbucks|1430 H St|0d840dqo4r9r
+Bober Tea & Coffee|1801 L St|0d930dp2379r
+A&W Restaurant|3030 Capitol Ave|0ddf0dnj3c9r
+The Coffee Garden|2904 Franklin Blvd|0daw0din4r9r
+OB 2000|1603 10th St|0d580don3c9r
+Delta Hand Pies|918 S St|0d4n0dnrh69r
+Market 5-ONE-5|915 R St|0d4t0do39o9r
+Farmers market|910 I St|0d5v0dqs7t9r
+Osaka Sushi|1200 K St|0d6q0dpyk19r
+Sam's Market|1330 O St|0d6v0dol9o9r
+E Tea|900 15th St|0d800dqble9r
+Golden 1 Credit Union|670 J St|0d4u0dqt5h9r
+Warby Parker|1710 R St|0d7v0dnb7o9r
+Bonobos|1710 R St|0d7t0dn9dk9r
+Fire Wings|1700 15th St|0d6z0dnujj9r
+Grocery Outlet|1700 Capitol Ave|0d8c0dou6b9r
+Jack's Urban Eats|1230 20th St|0d9e0dooht9r
+ampm|2838 J St|0dcz0dol559r
+Rocket|3031 P St|0dd00dmq559r
+Union Hotel|1028 2nd St|0d2x0dr3b49r
+Tupi Coffee|1901 8th St|0d460dnw4r9r
+Cafe Bernardo|1431 R St|0d6w0dnn3i9r
+The Porch|1815 K St|0d940dpfj69r
+Jalapeños|1413 21st Street|0d9n0do3ka9r
+Giant Pizza|2625 Broadway|0dac0dkbfy9r
+Moxie Restaurant|2028 H St|0dad0dq00e9r
+Burger Patch|2301 K St|0dav0dozld9r
+Paragary's|1401 28th St|0dca0dnfh69r
+Hidden Dumpling House|2801 P St|0dc20dmy6t9r
+Centro Cocina Mexicana|2730 J St|0dcp0doqdo9r
+Specialized Audio & Video|980 9th St|0d5m0dqsar9r
+Franklin D. Roosevelt Park|1615 9th St WB|0d4z0dokfa9r
+Southside Community Garden|2226 5th St|0d2i0dn8fa9r
+Stanford Park Baseball Field|205 27th St|0ddl0dr3fa9r
+Lids|414 K St|0d3t0dqm7v9r
+Urban Outfitters|500 J St|0d480dqv4m9r
+Old Soul Co. Capitol Mall|555 Capitol Mall|0d410dq53i9r
+CycleBar|1708 15th St|0d6z0dns5r9r
+ampm|2225 16th St|0d6q0dm0559r
+Noah's New York Bagels|1601 Broadway|0d6g0dle1j9r
+Loyalty Pawn|1708 Broadway|0d6t0dl6fg9r
+Mendocino Farms|1610 R St|0d7j0dndht9r
+Pure Barre|1710 R St|0d7w0dn9fx9r
+Orchid Thai Restaurant & Bar|1609 16th St|0d7j0dnzkl9r
+West Elm|1610 R St|0d7b0dnf929r
+Subway|1231 J Street|0d730dqaht9r
+Goodwill|1621 L St|0d8b0dpbi59r
+BevMo|1700 J St|0d8p0dppcx9r
+Xfinity Store|1900 S St|0d890dmrkh9r
+Mike's Camera|2200 J St|0dal0dpa3m9r
+Beach Hut Deli|2406 J St|0dbe0dp25y9r
+Subway|2029 J. Street|0da30dphht9r
+Bonfare Market & Liquor|809 20th St|0da50dq19o9r
+Noah's New York Bagels|1901 J St|0d9j0dpn1j9r
+Orangetheory Fitness|2901 K St|0dd50dok9t9r
+Cicci Di Carne|500 Capitol Mall|0d3u0dpxbu9r
+Mikuni Sushi|500 1st Ave|0d220dm3k19r
+Pacific McGeorge Legal Clinics|2925 34th St|0dce0dhw4s9r
+Uncle Vito's Slice of NY|1501 16th St|0d7m0dobfy9r
+Nékter Juice Bar|1050 20th Street|0d9o0dpdiw9r
+Jamba|1127 Alhambra Blvd|0ddp0dnviw9r
+Safety Rail Park|1952 O St|0d920dnzfa9r~

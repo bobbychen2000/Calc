@@ -1,0 +1,139 @@
+Extended Stay America|1255 Orleans Dr|097204owb4c9
+Sunnyvale Bay Trail|385 W Caribbean Dr|092r04rsfac9
+Baylands Park|999 E Caribbean Dr|09a704pufac9
+Sunnyvale Landfill|1444 Borregas Ave|094y04rhfac9
+Mumu Hot Pot|1273 Lawrence Station Rd|09ac04og4dc9
+Una Más Mexican Grill|1200 Crossman Ave 110|096c04oqdoc9
+Oh Baby Sushi|1200 Crossman Ave|096b04ork1c9
+TOGO'S Sandwiches|1200 Crossman Ave|096a04oshtc9
+ExtraMile|1265 Lawrence Station Rd|09af04ob94c9
+Robee's Falafel|260 E Java Dr|095504pk7rc9
+United States Postal Service|209 E Java Dr|094l04pzgec9
+Soyodo|1294 Lawrence Station Rd|09am04p42rc9
+Adrestia|400 W Java Dr|092z04q712c9
+TETRA Hotel|400 E Java Dr|095v04pfb4c9
+Taco De Oro Taco Truck|1265 Lawrence Station Rd|09ag04obkac9
+Linda's Taqueria|1340 Bordeaux Dr|093g04qpdoc9
+Garam Masala|209 E Java Dr|094l04q0bgc9
+San Francisco Bay Trail Sunnyvale Baylands|1 Carl Rd|094e04ryfac9
+The Fountain Bar|1300 Chesapeake Ter|098p04pb0ec9
+RBG Bar and Grill|1300 Chesapeake Terrace|098p04pc1tc9
+Junos Cafe|1194 N Mathilda Ave|092204pdh6c9
+Jiating|1160 N Mathilda Ave|092c04oih6c9
+Twin Creeks Food Court|969 E Caribbean Dr|099904r8h6c9
+Hunnybun Inc|1273 Lawrence Station Rd|09ab04ombac9
+Elko Station Deli|1111 Elko Dr|09ap04ooh6c9
+Cogswell Polytechnical College|1175 Bordeaux Dr|092l04om4sc9~
+voco Ardez Hotel Sunnyvale by IHG|1101 Elko Dr|09al04ojb4c9
+Lockheed Martin Visitor Center|1111 LM Way|091r04qnhwc9~
+Johal Chaat and Curry|1205 Lawrence Station Rd|09af04ob7yc9
+Panchavati|460 Persian Dr|095o04o5bgc9
+Java Sushi|262 E Java Dr|095504pkbyc9
+Vara|250 E Java Dr|095404pkbgc9
+Senzala|250 E Java Dr|095304pm30c9
+Le Bon|1274 Persian Dr|099z04ohlkc9
+Bella's Bar & Grill|1111 Elko Dr|09ar04okcrc9
+FedEx Ship Center|1286 Lawrence Station Rd|09ap04ox5dc9
+Happy Flower Eatery & Boba|1274 Persian Dr|099y04oilkc9
+Dragonwell Pan Asian Bistro|1101 Elko Dr|09al04oih6c9
+Pho Binh Beef Noodle|1274 Persian Dr|09a004ohlkc9
+Star One Credit Union|1306 Bordeaux Dr|093d04qa5hc9
+Brooks College (sunnyvale)|1250 Borregas Ave|094904p44sc9
+Subway|264 E Java Dr|095804pjhtc9
+Amazon SJC Dining|905 11th Ave|08zm04omh6c9
+Equinix|255 Caspian Dr|095g04qo76c9
+Twin Creeks Sports Complex|969 E Caribbean Dr|099804r5jfc9
+Fit For Life Solutions|1111 Elko Dr|09ap04oo2sc9
+Nexus Cafe by TETRA|400 W Java Dr|093004q8h6c9~
+Nokori|400 W Java Dr|095t04peb5c9~
+Baadal|100 W Carribean Dr|094h04qubgc9~
+Google Java Corners|111 W Java Dr|094804q34rc9~
+Dance Identity|270 E Java Dr|095404pkjic9
+AC Hotel Sunnyvale Moffett Park|1235 Bordeaux Dr|092y04q4b4c9
+Pacific Light Studios|265 Caspian Dr|095j04qh3mc9
+Academy of Fencing Masters|1269 Forgewood Ave|09be04oz7zc9
+Radisson Hotel Sunnyvale - Silicon Valley|1300 Chesapeake Terrace|098q04pcb4c9
+Wyndham Sunnyvale|1300 Chesapeake Ter|098s04pad1c9
+Jsr Life Sciences|1280 N Mathilda Ave|092i04q62jc9
+Baidu Usa|1195 Bordeaux Dr|092p04p9h4c9
+Dragons Den|1175 Bordeaux Dr|092k04om16c9
+Linuxcertified Inc|209 E Java Dr|094l04q0lnc9
+Maker Nexus|234 E Caribbean Dr|095204r5ahc9
+Weird Stuff Warehouse|384 W Caribbean Dr|093a04rh76c9
+Jump USA|1290 Lawrence Station Rd|09an04p3jhc9
+Bay Area Fitness|1111 Elko Dr|09ar04ok9tc9
+Lawrence Station Apartments|1271 Lawrence Station Rd|09af04oli8c9
+Old Atari HQ|1265 Borregas Ave|093x04p9afc9
+Sunnyvale Recycling Center|301 Carl Rd|094l04s19lc9
+Google MP Swimming Pool|1183 Borregas Ave|093k04onk3c9
+Navy Federal Credit Union|1175 Borregas Ave|093l04o95hc9~
+Navy Federal Credit Union|1306 Bordeaux Dr|095v04o55hc9~
+California Wine Hikes|1220 Tasman Dr Spc 194|094v04uvabc9
+Semi-Pac|1206 Mountain View Alviso Rd|099c04s876c9
+Sunnyvale Fire Station 5|1210 Bordeaux Dr|092x04p683c9
+Formumax Scientific Inc.|1230 Bordeaux Dr|093004pr2jc9
+The Club at Moffett Towers 2|1170 Discovery Wy|08zv04p09tc9
+Sunnyvale Fire Station 6|1282 Lawrence Station Rd|09aj04ot83c9
+Azul|385 Moffett Park Dr|094v04og58c9
+Bay Area Trail||094k04uiabc9
+The Gin Bar|1235 Bordeaux Dr|093204q44oc9~
+iBagels Bakery & Cafe|266 E Java Dr|095504pk1jc9~
+Strike Out Bar|252 E Java Dr|095404pk1sc9~
+Qwark|1287 Hammerwood Ave|096o04so6rc9~
+Lulu's Park|200 W Carribean Dr|093k04qr6ic9~
+Yahoo Building B 2nd Floor kitchen|701 First Ave|092d04rf3jc9~
+Art of Play Gym|1111 Elko Dr|09ap04oh9tc9~
+Golfsmarts|1111 Elko Dr|09ap04oo9ic9~
+Proper Wood Finishing|1248 Alderwood Ave|09ax04o592c9~
+Egain Corporation|1252 Borregas Ave|094904p458c9
+Sunnyvale Hindu Temple|450 Persian Dr|095f04o3adc9
+Google MAT3|1220 N Mathilda Ave|092804po58c9
+Google 1212|1212 Bordeaux Dr|093504ph58c9
+Nasa|385 Moffett Park Dr|094t04oe9lc9
+Quality Inn Santa Clara Convention Center|1280 Persian Dr|099t04onh5c9
+Google MAT2|1194 N Mathilda Ave|092204pd58c9
+Google MP5|1160 N Mathilda Ave|092a04oh58c9
+SMaRT Station|301 Carl Rd|095y04ro9lc9
+Sonatus|330 Gibraltar Dr|095e04p4bnc9
+Drchrono|328 Gibraltar Dr|095e04p4bnc9
+Google Mpd217|217 Moffett Park Dr|094604oa58c9
+Google MP5 Soccer Field|1158 N Mathilda Ave|092f04oaiyc9~
+High Garden Volleyball Court|1185 Borregas Ave|093p04ojlpc9~
+Google - MP4|1190 Bordeaux Dr|093904os58c9
+Dizzain|1250 Borregas Ave|094904p4bnc9
+Colligso|1250 Borregas Ave|094904p4bnc9
+Evergent Technologies|1250 Borregas Ave|094904p4bnc9
+Prefixa Inc.|1250 Borregas Ave|094904p4bnc9
+Hystax Inc.|1250 Borregas Ave|094904p4bnc9
+Influ2|1250 Borregas Ave|094904p4bnc9
+Xflow Research Inc.|1392 Borregas Ave|094w04r7bnc9
+Magic Leap|1376 Bordeaux Dr|093004r658c9
+Microsemi|1380 Bordeaux Dr|092q04r758c9
+Livereach Media|1287 Anvilwood Ave|09ax04p3bnc9
+Newpacket Technologies|1183 Bordeaux Dr|092l04oy76c9~
+Roost Inc|1250 Borregas Ave|094904p476c9~
+Google - MP3|1170 Bordeaux Dr|093404oh3oc9
+Stoneville, USA - Bay Area|1290 Lawrence Station Rd|09ao04p292c9
+The Feast India Company|1203 Lawrence Station Rd|09ad04o78pc9
+Google Crossman Campus|1265 Crossman Ave|096104p13oc9
+Chula Puebla|597 S Murphy Ave|094w04pe8pc9~
+Brazilian Jiu-Jitsu & MMA|1111 Elko Dr|09ar04oidbc9
+California State Route 237||099v04peafc9
+Homestead Village Guest Studios|1255 Orleans Dr|096y04oxb4c9~
+Medtronic|1221 Crossman Ave|095u04owdic9~
+Cartrast|1250 Borregas Ave|094904p419c9~
+Sunnyvale Recycling Center|301 Carl Rd|095x04rp9lc9~
+Food Park at Mathilda|1184 N Mathilda Ave|092404p38pc9~
+Onizuka AFB|1080 Innovation Way|091s04o79lc9~
+Google - Cspn222 Gym|222 Caspian Dr|094o04q99tc9~
+Bay Padel - Sunnyvale|1365 Geneva Dr|095m04qsjgc9~
+fed ex drop box lawrence station|1286 Lawrence Station Rd|09aq04oxeqc9~
+TETRA Hotel, Autograph Collection|400 W Java Dr|093204q9h5c9
+Invivo Science International Inc|1230 Bordeaux Dr|093804pp71c9~
+Google Moffett Place - MP2 Gym|1275 N Borregas Ave|093k04o99tc9~
+Akraya, Inc.|1250 Borregas Ave|094904p458c9
+GBus Platform - US SVL MP5||092r04oc3ec9
+Water Industry Training Specialists, Inc.|1131 Elko Dr|09ax04oihvc9
+Walmart Health & Fitness Center||096j04qm9tc9~
+Cilker 11 Moffett Park LP (Sunnyvale, CA)|335 Moffett Park Dr|094s04ok7lc9
+ELITE Security - Bay Area Branch Office|1270 Lawrence Station Rd|09ai04ol58c9

@@ -1,0 +1,260 @@
+Costco|220 Sylvania Ave|08zv01f8lsb5
+Castle Beach|Castle Beach|096x019rfab5
+Wells Fargo|74 River St|092g01d31qb5
+World Market|450 River St|091d01eo9zb5
+Nick the Greek|1133 Pacific Ave|092601by9mb5
+Java Junction|519 Seabright Ave|097301aj4rb5
+U.S. Bank|110 Morrissey Blvd|097j01eh1qb5
+Chevron|904 Mission St|08ze01bv94b5
+Comfort Inn|110 Plymouth St|092z01fdb4b5
+McDonald's|1210 Ocean Ave|093401ev7yb5
+The Habit Burger Grill|1400 Ocean St|093001f33cb5
+Bank of America|104 River St|092901dh1qb5
+Taqueria Los Pericos|139 Water St|092601dedob5
+Java Junction|580 River St|091701ew4rb5
+Fosters Freeze|229 Laurel St|092301ay7yb5
+Cold Stone Creamery|1129 Pacific Avenue|092501bxbab5
+Five Guys|1101 Pacific Ave|092701bq7yb5
+Taco Bell|802 Pacific Ave|092h01b27yb5
+Starbucks|745 Ocean St|093d01ds4rb5
+Chase|730 Ocean St|093l01dv1qb5
+Verve Coffee Roasters|104 Bronson St|097i01au4rb5
+Safeway|117 Morrissey Blvd|097b01el9ob5
+Java Junction|2222 E Cliff Dr|0992019a4rb5
+Ocean View Park|102 Ocean View Ave|095h01b3fab5
+Chipotle Mexican Grill|550 River St|091701eqdob5
+Burger King|1302 Soquel Avenue|097901e93cb5
+Habit Burger & Grill|1400 Ocean St|093301f27yb5
+Verve Coffee Roasters|1540 Pacific Ave|091w01cy4rb5
+Landmark's Del Mar Theatre|1124 Pacific Ave|092a01bxe7b5
+Pizza My Heart|1116 Pacific Ave|092901bvfyb5
+Little Caesars|233 Ocean St|094j01befyb5
+La Quinta Inn & Suites|550 Second St|092j019pb4b5
+Gateway Plaza|470 River St|091f01evihb5
+The Penny Ice Creamery|913 Cedar St|091m01ckbab5
+Marianne's Ice Cream|1020 Ocean St|093901ekbab5
+Santa Cruz University|1414 Soquel Ave|097q01e94sb5
+Poke House|1543 Pacific Ave|091v01czg3b5
+Shell|805 Ocean St|093c01dy94b5
+Palo Alto Medical Foundation|2025 Soquel Ave|09a101emb0b5
+Santa's Village|Santa'S Village Rd|094401a70gb5
+Mimi De Marta Dog Park|133 Broadway|093601blfab5
+Nick The Greek|133 Pacific Ave|092c019ih6b5
+Whole Foods Market|911 Soquel Ave|095b01do9ob5
+Sta Cruz Boardwalk|Sta Cruz Boardwalk|093x019i0gb5
+Fifth Third Bank|1960 41st Ave|096p01e61p1y
+Coast Dairies State Park|Cabrillo Hwy|090w01f8fab5
+Fifth Third Bank|1237 Soquel Avenue|092601cz1pb5
+Pacific Garden Mall|1424-1498 Pacific Ave|092901cvihb5
+Delaveaga Park|861 N Branciforte Ave|096x01ehfab5
+Ano Nuevo State Park|Ano Nuevo State Park|092y01cyfab5
+Pacific Garden Mall|Pacific St|092601bfihb5
+BSSC Library|840 N Branciforte Ave|095g01e6csb5
+Pescadero State Beach|Hwy 1|090y01f725b5
+Neary Lagoon Park|110 California St|090j018xfab5
+Pamf 2025 Soquel Mf|2025 Soquel Ave|099z01enb0b5
+Dunkin'|1314 Ocean St|093201f04rb5
+Santa Cruz Warlf|Santa Cruz Warlf|090a01dwfab5
+Cowells Beach Santa Cruz|Cowells Beach Santa Cruz|0921016cfab5
+Cowells Beach Santa Cruz|Cowells Beach Santa Cruz|094301cqfab5
+Hampton Inn Santa Cruz|1505 Ocean St|092r01fbb4b5
+Hyatt Place Santa Cruz|407 Broadway|093z01c3b4b5
+La Posta|538 Seabright Ave|097601aqbub5
+Lighthouse Beach|Lighthouse Beach|0928018qfab5
+Speedway|Santa Cruz Beach Boardwalk|093w019j0gb5~
+NHS Skate Museum|104 Bronson St|098001ax0ub5
+Cat and Cloud Coffee|118 Cooper St|092901cl4rb5
+Natural Bridges State Park|Natural Bridges State Park|097401affab5
+Mission Plaza|103 Emmett St|091001dgfab5
+The Nick|210 Lincoln St|091p01bxe7b5
+TheCosmoFactory|131 Front St|092q01ao4sb5
+Double Shot!|400 Beach St|0948019m0gb5
+Sky Glider|400 Beach St|093w019j0gb5
+Haunted Castle|400 Beach St|093w019j0gb5
+Pirate Ship|400 Beach St|093w019j0gb5
+Sea Swings|400 Beach St|0957019q0gb5
+Gary's Plastic Place|105 Bronson St|097e01aqlsb5
+Open Studios Art Tour|1101 Pacific Ave|092501bq0gb5~
+Sante Adairius|1315 Water St|097801ef32b5
+Valero|1319 Ocean St|092t01ey94b5
+Trader Joe's|700 Front St|092l01ch9ob5
+Cvs Pharmacy|600 Front St|092k01cbfqb5
+Bmo Bank N.a Branches|1551 Pacific Ave|091s01d21pb5
+Mandarin Gourmet|1010 Cedar St|091o01cp4db5
+I Love Sushi|516 Front St|092l01byk1b5
+Dippin' Dots|400 Beach St|093w019jbab5
+Jack in the Box|640 Ocean St|093r01d87yb5
+Sala Thai|353 Soquel Ave|093x01cmklb5
+四姐 Special Noodle|415 Ocean St|094501c84db5
+Walgreens Pharmacy|1718 Soquel Ave|098s01e6fqb5
+Santa Cruz County Bank|75 Rivers St|092c01d61qbd
+Peet's Coffee & Tea|1409 Pacific Ave|091y01cn4rb5
+Santa Cruz Public Libraries|224 Church St|091f01cgcsb5
+Food Talk Santa Cruz|110 Pearl Alley|092001c2h6b5
+Ramada Inn|130 W Cliff Dr|092c019fb4b5
+Cruz Creamery|815 Ocean St|093a01e2bab5
+Taqueria Vallarta|608 Soquel Ave|094r01d0dob5
+Poki Bowl|1121 Soquel Ave|096301dvbyb5
+Mattress Firm|600 River St|091c01f1deb5
+Crossroads Trading|811 Pacific Ave|092c01b6i5b5
+SureStay|516 Water St|093w01dze0b5
+ExtraMile|404 Soquel Ave|094801cf55b5
+Red Wing|916 Soquel Ave|095l01diieb5
+Pleasure Pizza|1415 Pacific Ave|091x01cofyb5
+Mad Yolks|1411 Pacific Ave|091x01cn31b5
+Pono Hawaiian Grill|120 Union St|091h01cua2b5
+Pacific Cookie Company|1203 Pacific Ave|092401c11lb5
+Los Primos Taqueria|425 Barson St|094g01bidob5
+Betty Burgers|505 Seabright Ave|097401af3cb5
+Tacos Moreno|1053 Water St|096e01efdob5
+Main Beach|Cowell Beach|0932019525b5
+Twin Lakes Beach Santa Cruz|Twin Lakes Beach Santa Cruz|096s019gfab5
+Urban Outfitters|1401 Pacific Ave|091z01cj4mb5
+PetSmart|490 River St|091l01eqfnb5
+Club Pilates|1010 Center St|091e01cufxb5
+Gap|1225 Pacific Ave|092101c34mb5
+UMe Tea|46 Front St|092k019ikgb5
+Sherwin-Williams|408 Front St|092q01beaqb5
+Beach Hut Deli|381 Soquel Ave|093z01ckhtb5
+Grocery Outlet|120 Morrissey Blvd|097n01ek6bb5
+Tacos Moreno|303 Beach St|093i019mh6b5
+Manrisa State Beach|Manrisa State Beach|091z01byfab5
+Nisene Marks State Park|Nisene Marks State Park|094b01dqfab5
+Arana Gulch|345 Lake Ave|099601a1fa9f~
+Shelter Lagoon|Shelter Lagoon Drive|090n019zfab5
+Kelly-Moore Paints|1001 Ocean St|093401eea0b5
+Comerica Bank|25 River St|092701cz1pb5
+76|335 Mission St|090d01d094b5
+Genealogical Society Library|244 Church St|091e01cgcsb5
+Baja Fresh|1133 Pacific Ave|092301bxdob5
+Quickly|1010 Pacific Ave|092d01bl37b5
+Undertow Spinning Coaster|400 Beach St|094b019n0gb5
+Travelodge|619 Riverside Ave|093q01b6b4b5
+Loard's Ice Cream|307 Beach St|093k019kbab5
+Limoncello|503 Water St|093j01dybub5
+Genji Sushi|911 Soquel Ave|095a01do11b5
+WFM Coffee Bar|911 Soquel Ave|095e01dq9ob5
+Comerica Bank|1237 Soquel Ave|096p01e71pb5
+Branciforte Public Library|230 Gault St|097a01dscsb5
+Taco Bell|1404 Soquel Ave|097i01ed7yb5
+76|1516 Soquel Ave|098401ed94b5
+Jamba|1550 Pacific Ave|091x01cziwb5
+Hanger Prosthetics & Orthotics|700 Frederick St|098601e3b0b5~
+West Coast Community Bank|75 River St|092a01d91qb5
+Best Western Inn|126 Plymouth St|091u0184b4b5
+Goodwill Central Coast|204 Union St|091701cti5b5
+Patagonia|415 River St|091401egezb5
+Bagelry|320 Cedar St|092101b61jb5
+MeloMelo Kava Bar|1101 Pacific Ave|092401br1sb5
+Anthropologie|1134 Pacific Ave|092901bz4mb5
+Insomnia Cookies|1010 Pacific Ave|092d01bn65b5
+Subway|1723 Soquel Avenue|098t01eghtb5
+Noodle Time|1314 Ocean St|093301ez10b5
+Gobi Mongolian Bbq|1308 Pacific Ave|092601cah6b5
+River Street Shelter|115C Coral St|090v01fch6b5
+11th Hour Coffee|1001 Center St|091c01cw4rb5
+Shogun Japanese Restaurant|1123 Pacific Ave|092601bwbyb5
+Sushi Mori|429 Front St|092j01bok1b5
+Firefly Coffee House|131A Front St|092r01am4rb5
+Gilda's|37 Municipal Wharf|093n018ki2b5
+Cafe El Palomar|2222 E Cliff Dr|09960199dob5
+San Lorenzo River|1156 E Cliff Dr|096b019nfab5~
+Town Clock Park|101 Water St|091v01d7fab5
+Ernie's Liquor|922 Soquel Ave|095n01djcxb5
+Pacific Cookie Company|303 Potrero St|090q01eb1lb5
+Tanglewood|1001 Center St|091b01cvh6b5
+H&H Fresh Fish|493 Lake Ave A|098u01af8cb5
+L and L Hawaiian Barbecue|460 7th Ave|099z01aja2b5
+Santa Cruz Silat|Your Living Room|091l01c125b5
+Curves|223 River St|091p01dp9tb5
+Ramos Furniture|2000 Soquel Ave|099u01eg92b5
+New Leaf Community Markets|1134 Pacific Ave|092d01c19ob5
+Taqueria Santa Cruz|1002 Soquel Ave|095r01dldob5
+mg sushi|1733 Seabright Ave|096b01e9k5b5
+United States Postal Service|850 Front St|091z01d4geb5
+Santa Cruz By Twin Lakes Beach|420 9th Ave|09ab01aab4b5
+Ibiza|1541 Pacific Ave B|091s01cxdjb5
+Golden Palace|415 Ocean St|094501c94db5
+Bay Federal Credit Union|420 River St|091901el5hb5
+Xfinity Store by Comcast|580 River St|091801ezkhb5
+Ike's Love and Sandwiches|1318 Ocean St|093201f0htb5
+The Vault||094p019o0gb5~
+Regal Santa Cruz|1405 Pacific Ave|091y01cle7b5~
+fungus fair|301 Center St|091n01b1hwb5~
+Freefall|Santa Cruz Beach Boardwalk|095j019s0gb5~
+Bulgy|Santa Cruz Beach Boardwalk|095i019s0gb5~
+Speed Boats|Santa Cruz Beach Boardwalk|095m019s0gb5~
+Convoy|Santa Cruz Beach Boardwalk|095m019s0gb5~
+Cyclone|Santa Cruz Beach Boardwalk|094n019t0gb5~
+Del Pueblo Market|2118 Soquel Ave|09ah01em9ob5
+Bagelry|1636 Seabright Ave|096o01dv1jb5
+THE LOCAL SHOPPE|1319 OCEAN ST|092x01ez94b5
+SEI 38004|335 MISSION ST|090d01cx94b5
+SEI 38007|1516 SOQUEL AVE|098301ed94b5
+Roux Dat Cajun Creole|118 Cooper St|092701cn3kb5
+Sentinel Cafe|877 Cedar St|091l01cb3ib5
+Saturn Cafe|145 Laurel St|092i01azldb5
+Cafe La Vie|429 Front St|092j01bn7yb5
+Kaiser Permanente Pharmacy|110 Cooper St|092401ckfqb5
+Ocean Lodge|1015 Ocean St|093101egb4b5
+Quality Inn Santa Cruz|1101 Ocean St|092w01eib4b5
+Cafe Mare|740 Front St|092e01crh6b5
+Cafegsc|103 Lincoln St|092301bxldb5
+Taqueria Jalapenos|206 Laurel St|092c01b1dob5
+Santa Cruz Hardware|201 Front St|092m01ava0b5
+Hotel Solares|600 Riverside Ave|093o01bab4b5
+Oceana Inn|525 Ocean St|093x01cob4b5
+Continental Inn|414 Ocean St|094801ccb4b5
+Lulus Midtown|925 Soquel Ave|095k01do3ib5
+Santa Cruz Law Library|701 Ocean St|093201dhcsb5~
+Staff Of Life|1266 Soquel Ave|097101e4eub5
+Samba Rock Acai Cafe|291 Water St|093401dt3ib5
+Pana Food Truck|725 Front St|092801cjh6b5
+Roxa Hammock Cafe|110 Cooper St|092501ck3ib5
+Laili Restaurant|101 Cooper St|092201co03b5
+Chocolat|1522 Pacific Ave|092001csh6b5
+The Walnut Avenue Cafe|106 Walnut Ave|091z01c83ib5
+Bookshop Santa Cruz|1520 Pacific Ave|091z01cq2rb5
+Lulu Carpenter's|1545 Pacific Ave|091u01d04rb5
+Mozaic|110 Church St|091t01cjdjb5
+Gabriella Cafe|910 Cedar St|091p01cjbub5
+Full Steam Dumpling|1001 Center St|091a01cw12b5
+Shun Feng Restaurant|420 River St|091901ek67b5
+Fusion Fare Restaurant|1003 Cedar St|091k01co4db5
+Bad Animal|1011 Cedar St|091j01cq2rb5
+Jack's Hamburgers|202 Lincoln St|091s01bz3cb5
+Hula's Island Grill|221 Cathcart St|092201bna2b5
+Cafe Delmarette|1126 Pacific Ave|092801bx3ib5
+Mariposa Coffee Bar|1010 Pacific Ave|092c01bo4rb5
+Las Palmas Taco Bar|55 Front St|092e019kdob5
+Shrine Coffee|544 W Cliff Dr|092701754rb5
+Santa Cruz Lighthouse State Park|701 W Cliff Dr|09230165fab5
+Monterey Bay National Marine Sanctuary Exploration Center|35 Pacific Ave|092i019dhwb5
+Iveta Downtown|545 Pacific Ave|092i01adbub5
+Yan Flower|617 Pacific Ave|092g01ap4db5
+Oswald Restaurant|121 Soquel Ave|092f01c50eb5
+Pacific Blue Inn|636 Pacific Ave|092k01aob4b5
+Ideal Bar & Grill|106 Beach St|092v01971tb5
+The Picnic Basket|125 Beach St|092x019b3ib5
+Makai Island Kitchen|49A Municipal Wharf|09450188a2b5
+The Aqua Pacific Hotel|330 Ocean St|094i01bsb4b5
+Capri Motel Santa Cruz|337 Riverside Ave|094101ajb4b5
+Café Espresso|400 Beach St|093w019j4rb5
+Beachside Snacks|400 Beach St|093w019j7yb5
+Tater Twists|400 Beach St|093w019j7yb5
+Surf City Inn & Suites|619 Riverside Ave|093v01b5b4b5
+Riverside Inn & Suites|505 Riverside Ave|093w01b1b4b5
+El Hermoso Mar|313 Beach St|093l019ldob5
+Patio Pizza|115 Cliff St|093k019pfyb5
+Namaste Bar & Grill|303 Beach St|093k019menb5
+Rio Vista Suites|611 3rd St|093r01aib4b5
+Riva Fish House|31 Municipal Wharf|093w018ei2b5
+Woodies Café|25 Municipal Wharf|093s018hi2b5
+La Bahia Hotel & Spa|215 Beach St|0938019g27b5
+Grog Shop|110 Hubbard St|093a01ek9ob5
+The Water Street Grill|503 Water St|093q01e20eb5
+Dig Gardens|420 Water St|093o01dxeob5
+Ristorante Italiano|555 Soquel Ave|094g01d1bub5
+Bedda Mia|736 Water St|094x01e9bub5
+Engfer Pizza Works|537 Seabright Ave|097401apfyb5
+Linda's Seabreeze Cafe|542 Seabright Ave|097601ar3ib5

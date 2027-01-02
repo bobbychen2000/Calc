@@ -1,0 +1,260 @@
+Shell|2200 El Camino Real|084d04tv9484
+Citibank|2401 El Camino Real|084y04to1q84
+Ume Tea|421 California Ave|085404tx3784
+Shell|3601 El Camino Real|088a04rw9484
+T.j. Maxx|2951 El Camino Real|086d04sy62cs
+Peet's Coffee|77 Town and Country Vlg|081304x94r84
+Books Inc.|Town and Country Village|081004x82r84
+Valero|1963 EL CAMINO REAL|083w04uh9484
+Zareen's|365 California Ave|085a04u4bg84
+Chipotle Mexican Grill|2675 El Camino Real|085k04tbdo84
+Baja Fresh|3990 El Camino Real|089j04qzdo84
+Starbucks|3885 El Camino Real|089204rh4r84
+Teaspoon|2675 Middlefield Rd C|089e04w43784
+CVS Pharmacy|2701 Middlefield Rd|089f04w1fq84
+Safeway|2811 Middlefield Rd|089z04vt9o84
+Chase|2846 Middlefield Rd|089q04vo1q84
+Starbucks|2000 El Camino Real|083v04u94r84
+McDonald's|3128 El Camino Real|086k04sk7y84
+Round Table Pizza|702 Colorado Ave|089q04vvfy84
+Domino's|240 B Cambridge Avenue|085b04urfy84
+Stanford University|711 Serra St|081b04ub4sc1
+Baskin-Robbins|2615 Middlefield Rd|089904w5ba84
+The Penny Ice Creamery|855 El Camino Real|081604xeba84
+Poke House|855 El Camino Real|080q04xdg384
+Lathrop Library|518 Memorial Way|07yt04uscsc1
+Subway|421 S California Ave|085404tx7y84
+Starbucks|3801 Miranda Ave|086904oa4r84
+Celia's Mexican Restaurant|3740 El Camino Real|088o04rkdo84
+Town & Country Village|855 El Camino Real|081104xdih84
+Herbert Hoover Park|2901 Cowper St|089h04v2fa84
+Udacity|2390 El Camino Real|084p04tm4s84
+Cecil H Green Library|557 Escondido Mall|07yx04u4csc1
+Haas Center|562 Salvatierra Walk|07yu04sy4sc1
+McCaw Hall|326 Galvez St|07zj04v34sc1
+Sarah Wallis Park|380 Grant Ave|085n04tufa84
+Stanford Blood Center|3373 Hillview Ave|085204odb084
+Juana Briones Park|600 Arastradero Rd|08a504oqfa84
+Curry Up Now|369 California Ave|086p04vybg84
+Stone Cafe|Stone Cafe|087004utfa84
+Nespresso|855 El Camino Real|081604xc4r84
+Pizza Guys|3864 El Camino Real|088v04rffy84
+ZENSHI Handcrafted Sushi|2811 Middlefield Rd|089z04vtk184
+Chuck Taylor Grove|616 Serra Mall|080j04vgfa84
+Creekside Inn|3400 El Camino Real|087o04ryb484
+Comfort Inn Palo Alto|3945 El Camino Real|089o04rbb484
+Boba Guys Palo Alto|855 El Camino Real|081604xe3784
+Lotus Thai Bistro|425 California Ave|085404txkl84
+Imperial treasure|151 California Ave|085t04uk4d84
+Stanford Alumni|326 Galvez St|07zl04v74sc1
+The Branches of Bryant|1699 Bryant St|084p04wtfa84
+Barnes & Noble|855 El Camino Real|081004x92r84
+Stanford Continuing Studies|Littlefield Center|07yt04v54sc1
+Cornelis Bol Park|3590 Laguna Ave|086s04pgfa84
+Wells Fargo Bank|505 California Ave|084s04th1p84
+Stanford University Arboretum|50-28 Palm Dr|07yy04x7fac1
+David Rumsey Map Center|557 Escondido Mall|07yt04u3csc1
+Department Of Economics|579 Jane Stanford Way|07z904um4sc1
+Cvs Pharmacy|855 El Camino Real|080n04xafq84
+Asian Box|855 El Camino Real|080n04xah684
+Antoine's Cookie Shop|855 El Camino Real|080u04xe1l84
+Sushi House|855 El Camino Real|081e04xkk184
+Manresa Bread|855 El Camino Real|081b04xb1l84
+College Terrace Library|2321 Wellesley St|084104t4cs84
+Jack in the Box|2280 El Camino Real|084h04ts7y84
+Panda Express|2310 El Camino Real|084k04to4d84
+Namaste Indian Cuisine|447 California Ave|085204tubg84
+Hotel California|2431 Ash St|085904u1b484
+Local Kitchens|369 California Ave|085904u3h684
+Wise Sons|369 California Ave|085904u3c384
+Papa Johns Pizza|3898 El Camino Real|089404rafy84
+Wells Fargo Bank|2754 Middlefield Rd|089m04vq1p84
+All Day Kitchens|3441 Alma St|08an04s0h684
+Walgreens Pharmacy|4170 El Camino Real|08am04psfq84
+Kirk's Steakburgers|855 El Camino Real|081604xc3c84
+Hong Kong Restaurant|3691 El Camino Real|088g04rsau84
+Lulu's At Town & Country Inc|855 El Camino Real|080t04xbh684
+Pure Barre|267 California Ave|085f04ub9t84
+My Gym|2655 Middlefield Rd|089b04w49u84
+La Boheme|415 California Ave|085504tz8w84
+Sancho's Taqueria|2723 Middlefield Rd|089h04vydo84
+Larkin West|618 Escondido Rd|07z704tl4sc1
+Manzanita Field|Campus Drive|080q04u0fac1
+Arnold & Porter|4 Palo Alto Sq|085f04t90g84
+Ayelet Bakery|15 Town and Country Vlg|080u04xd1l84
+Pizz'a Chicago|2305 El Camino Real|084n04tufy84
+Pizz'a Chicago|3864 El Camino Real|088w04refy84
+Pizz'a Chicago|4115 El Camino Real|08a804qrfy84
+Sur La Table|855 El Camino Real|080s04x95784
+Marine Layer|855 El Camino Real|080s04xe4m84
+Johnny Was|855 El Camino Real|081504xhm684
+J. McLaughlin|855 El Camino Real|081004xd4m84
+Paper Source|855 El Camino Real|080v04x78j84
+Evereve|855 El Camino Real|080x04xcm684
+Margaret O'Leary|855 El Camino Real|080w04xcm684
+Athleta|855 El Camino Real|080y04xcm684
+Palmetto Superfoods|855 El Camino Real|081e04xkiw84
+Trader Joe's|855 El Camino Real|081j04xcja84
+Mollie Stone's Markets|164 California Ave|085l04upja84
+Summit Bicycles|392 California Ave|086r04vx2h84
+Subway|2717 Middlefield Rd|089h04vzht84
+School of Rock|2645 Middlefield Rd|089904w4eb84
+Grocery Outlet|3445 Alma St|08at04rx6b84
+Bmo Bank N.a Branches|2600 El Camino Real|085604ta1p84
+Jamba|855 El Camino Real|081004xgiw84
+Gott's Roadside|855 El Camino Real|080y04x76884
+Telefèric Barcelona Palo Alto|855 El Camino Real|081d04xbj884
+Vitality Bowls|209 California Ave|085k04uhiw84
+Ernie's Liquor|3870 El Camino Real|088z04rdcx84
+Foothill College|3172 Emerson St|089d04sy4s84~
+Corner Bakery Cafe|3375 El Camino Real|087m04s93i84
+Palo Alto Center Pharmacy|795 El Camino Real|080g04xqfq84
+Club Pilates|490 California Ave|084s04tqfx84
+Stanford Home Of Champions|641 Campus Dr|080f04v2e9c1
+Leland Stanford Junior University|295 Galvez St|07zv04vg4sc1
+Walgreens|795 El Camino Real|080j04xrfq84
+Leland Stanford Junior University|711 Serra St|081c04ub4sc1
+True Food Kitchen|660 Stanford Ave|083d04twh684
+Silicon Valley Bank|2400 Hanover St|083i04rt1p84
+First Republic Bank|2275 El Camino Real|084k04tv1q84
+Craftsman and Wolves|400 California Ave|085704u31l84
+Tandoori Oven|365 S California Ave|085b04u5bg84
+The Counter|369 S California Ave|085a04u33c84
+California Cafe|320 California Ave|085904u93i84
+Sweetgreen|3000 El Camino Real|085z04smld84
+Bank of America|600 Hansen Way|086i04s71q84
+Valero|3972 El Camino Real|089f04r39484
+Jack In The Box|3885 El Camino Real|089304ri3c84
+Top Cafe|3864 El Camino Real|088w04rei284
+Hudson Grace|855 El Camino Real|081a04xdap84
+Roost & Roast|855 El Camino Real|081e04xkkl84
+Douce France|855 El Camino Real|081704xi8w84
+Mediterranean Wraps|433 California Ave|085404tvdj84
+La Bodeguita Del Medio|463 California Ave|085104tqh684
+ZombieRunner Coffee|344 California Ave|085804u64r84
+Keys School|3981 El Camino Real|089s04r7dq84
+Zombierunner Coffee|3990 El Camino Real|089i04r04r84
+Siam Fine Thai Cuisine|3924 El Camino Real|089904r7kl84
+Indochine|2710 Middlefield Rd|089e04vwlk84
+Holy Sushi|3441 Alma St|08an04s0k184
+Stanford station||081t04x8kzc1
+J.P. Morgan Private Bank|3223 Hanover Street|085p04qp1q84
+Scotts Seafood|855 El Camino Real|080n04xai284
+Sbm Fitness|3100 Hansen Way|085j04r7h684
+Red Hot Wok|3345 El Camino Real|087k04sbh684
+Stanford Libraries|557 Escondido Mall|07yp04tx4sc1
+Mancini's Sleepworld|2080 El Camino Real|083z04u99284
+Edible Arrangements|2740 Middlefield Rd|089e04vv8j84
+Teamo|4131 El Camino Way|08ak04qb3784
+Goodwill of Silicon Valley|4085 El Camino Way|08ae04qvi584
+Wildseed|855 El Camino Real|081604x81084
+Serena & Lily|855 El Camino Real|080n04xc9284
+Hoover Archives|Stanford University|07zp04ulagc1~
+Secret Little Park|720 Alvarado Row|080j04rzfac1~
+Manzanita Park|Escondido Rd|080o04tsfac1~
+Caltrain 433|Palo Alto Station|081z04xdkz84~
+Ryan Park|Ryan Ct|081v04pyfac1~
+Classical Archives|200 Sheridan Ave|086a04u3cs84~
+The Bike Connection|2011 El Camino Real|084004ud2h84
+Mom's the Word|855 El Camino Real|081604xcm684
+The Well|310 S California Ave|085a04ua9t84
+Stanford FCU|459 Lagunita Dr 2nd|07z704u01pc1
+JIM DAVIS VALERO|3972 EL CAMINO REAL|089f04r49484
+John Gardner Courtyard||07yp04tufac1
+Galvez Mall||07z804u2fac1
+Kirk's Palo Alto|855 El Camino Real|081204x80e84
+iTalico|341 California Ave|085b04u6bu84
+The Nest Palo Alto|3901 El Camino Real|089i04rhb484
+Café Rouge at Russo|559 Nathan Abbott Way|07yr04td3ic1
+Alumni Cafe|326 Galvez St|07zk04v7h6c1
+Abbasi Program in Islamic Studies|615 Crothers Way|07ze04u34sc1
+Jimmy V's Sports Cafe|641 Campus Drive|080d04uz3ic1
+Arbuckle Café|655 Knight Way|080504uj3jc1
+Howie's|855 El Camino Real|080u04x7fy84
+Ray's Grill|750 Escondido Rd|081d04t81tc1
+Odori Japanese Cuisine|2111 El Camino Real|084904u7k184
+MJ Sushi Palo Alto|2305 El Camino Real|084n04tuk184
+Terun Pizza|448 California Ave|084x04twbu84
+Jin Sho|454 California Ave|084y04tuk184
+Ramen Kowa|445 California Ave|085104tuby84
+Kali Greek Kitchen|451 California Ave|085004tu9m84
+Sun of Wolf|406 California Ave|085404u2do84
+Anatolian Kitchen|340 California Ave|085604u7l584
+Daigo|2363 Birch St|085904ufk184
+Bistro Elan|2363 Birch St|085904ud8w84
+Pop Tea Bar|456 Cambridge Ave|084q04u13784
+Protégé|250 California Ave|085e04uf0e84
+Cafe Pro Bono|2437 Birch St|085i04u9bu84
+Rara|201 California Ave|085l04uieh84
+Varian Cafe|3130 Hansen Way|085l04r83c84
+INDO Restaurant & Lounge|3295 El Camino Real|087b04sibj84
+Palo Alto Lodge|3339 El Camino Real|087h04s9b484
+Greene Middle School|750 N California Ave|088104xcdq84
+Da Sichuan Bistro|3781 El Camino Real|088s04rn4d84
+The Kibler Elf|4183 Coulombe Dr|08a204oh1l84
+Covour Coffee|2706 Middlefield Rd|089d04vx4r84
+Como Esta Taqueria|2605 Middlefield Rd|089504w7do84
+Stanford Center Professional|1451 S California Ave|083c04rm4s84
+Joanie's Cafe|405 California Ave|085604u03184
+Pizza Boulevard|2450 Park Blvd|085o04ugfy84
+RockSalt Pilates|2675 Middlefield Rd|089d04w4fx84
+Fambrini's Cafe|2500 El Camino Real|085204te3i84
+VA Canteen|3801 Miranda Ave|086a04oe3j84
+La Bodeguita del Medio ®|463 California Ave|086w04w95j84
+Jefunira Camp|1711 Stanford Ave|081x04qo70c1
+Technology Credit Union|490 California Ave|084u04tp5h84
+United States Postal Service|265 Cambridge Ave|085c04unge84
+Wilbur Dining|658 Escondido Rd|080104tc3jc1
+Jazz Pharmaceuticals|3180 Porter Dr|084104oofq84
+Spalti Ristorante|417 S California Ave|085504tybu84
+Palo Alto Cafe|2675 Middlefield Rd|089c04w43i84
+Tesla Palo Alto|4180 El Camino Real|08at04ps1b84
+Everything But Water|855 El Camino Real|080t04xek484
+Orens Hummus Express|855 El Camino Real|081f04xjdj84
+Kaly Inc|451 California Ave|085104tsh684
+Palo Alto Sol|408 California Ave|085404u2do84
+Bechamel Company Inc|201 California Ave|085l04uhh684
+Caffe Riace|200 Sheridan Ave|086b04u3bu84
+Grace Cafe|607 Hansen Way|086w04rsh684
+Se Ventures|3101 Park Blvd|087h04to9o84
+Coupa Cafe - GSB|655 Knight Way|080b04ui3ic1
+Legends Pizza Co.|2450 Park Blvd|085o04uhfy84~
+Stanford Latino Law Students Association|459 Lagunita Dr|07yt04t84sc1
+Backyard Brew|444 California Ave|084x04tx4r84
+Dumpling City 水饺之城|3487 El Camino Real|087x04s26784
+Fuki Sushi|4119 El Camino Real|08ac04qjk184
+Ram's Head Theatrical Society|551 Serra Mall|07z004urkmc1~
+Laurence Frost Amphitheater|Galvez St. & Campus Dr|07z804v6kmc1~
+Stanford University Athletics|Stanford University|080f04v2jpc1~
+Tin Pot Creamery|855 El Camino Real|081504xeba84~
+Mamahuhu|855 El Camino Real|081104x84d84~
+Hobee's|67 Town & Country Village|080y04x70e84~
+Palo Alto High School Library|50 Embarcadero Rd|081z04x1cs84~
+Poki Bowl|2305-b El Camino Real|084n04tuk184~
+KFC|2305 El Camino Real|084o04ts7y84~
+The Port of Peri Peri|340 California Ave|085604u7gd84~
+Round Table Pizza|405 S California Ave|085704u0fy84~
+Lazy Susan|369 California Ave Palo Alto CA 94|085904u41284~
+SAJJ Mediterranean|369 California Ave|085b04u3h684~
+Rooster & Rice|369 California Ave|085a04u3h684~
+Jade Palace|151 S California Ave|085p04uk4d84~
+Senor Sisig|369 California Ave|085c04u41284~
+City National Bank|2788-2998 California 82|085v04sh1p84~
+Starbucks|3000 Hanover St|084o04rb4r84~
+Boston Market|3375 El Camino Real|087l04s90e84~
+Taco Bell|3850 El Camino Real|088u04rhka84~
+Papa Murphy's|2730 Middlefield Rd|089f04vwfy84~
+Mike's Cafe|2680 Middlefield Rd|089804vz0e84~
+Kirk’s Steakburgers|2680 Middlefield Rd|089704vy3c84~
+Midtown Shopping Center|2615-2699 Middlefield Rd|089204w2ih84~
+Milk Tea Lab|4131 El Camino Real|08ak04qb3784~
+Pogoseat with Stanford Cardinal Basketball|665 Campus Dr|080r04ux20c1
+Misfits Bakehouse|2706 Middlefield Rd|089c04vv1l84
+Equinox Palo Alto|440 Portage Ave|086v04ss9t84
+Palo Alto-El Camino Real|2401 El Camino Real|084y04to1p84
+Tava Kitchen|855 El Camino Real|080n04xah684
+Mayfield Bakery & Cafe|855 El Camino Real|080n04xa3i84
+Crestmark Bank|855 El Camino Real|080m04xa1q84
+Rojoz Burrito Wraps|855 El Camino Real|081704xcfy84
+R&B Seafood Restaurant|2209 El Camino Real|084h04tz4d84
+Stanford Terrace Inn|531 Stanford Ave|083y04u4b484

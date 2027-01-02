@@ -1,0 +1,260 @@
+ABC Supply Co. Inc.|409 Aurora St S|0ets08velsc4
+PNC Bank|202 N Hunter St|0eqw08wu1qc4
+Fremont Park|302 E Fremont St|0er508xjfac4
+Church's Texas Chicken|110 Doctor M.L.K. Jr. Boulevard|0ert08sb7yc4
+KFC|134 East Charter Way|0erx08sc7yc4
+Domino's|402 E Charter Way|0esu08sjfyc4
+Bank of Stockton|301 E Miner Ave|0er708x81qc4
+Panda Express|1572 E Fremont St|0evs08ye4dc4
+Starbucks|1705 E Fremont St Eastland Plaza S|0ew408yn4rc4
+Ono Hawaiian BBQ|678 N Wilson Way|0evz08yma2c4
+Long John Silver's|314 N Wilson Way|0evh08y07yc4
+Las Islitas|1675 E Mariposa Rd|0f1108tfdoc4
+Smart & Final|147 N Wilson Way|0evc08xh9oc4
+Union Pacific Railroad|833 E 8th St|0eve08qekzc4
+Mobil|2057 S El Dorado St|0esc08py94c4
+Bank of America|210 E Dr Martin Luther King Jr Blv|0es408sd1qc4
+Sinclair|1901 S El Dorado St|0es208ql94c4
+ARCO|130 S Wilson Way|0evw08wl94c4
+Sinclair Gas Station|749 E Charter Wy|0eu208su94c4
+El Forastero Mexican Food|522 N Wilson Way|0evb08ymdoc4
+San Joaquin General Hospital|222 E Weber Ave|0er408wfb0c4
+Trail Coffee Roasters|501 E Main St|0es408wi4rc4
+Maria's Cafe|120 E Market St|0equ08vxdoc4
+Rancho San Miguel Markets|1409 S Airport Way|0evl08sv9oc4
+Five Star Market|1247 S San Joaquin St|0esa08ss9oc4
+Mariscos Mazatlan|35 N Filbert St|0f0i08yei2c4
+Reverend Peterson Park|2429 S Union St|0ew108p6fac4
+Fair Oaks Library|2370 E Main St|0f0008wrcsc4
+Constitution Park|1101 E Lindsay St|0eu108y4fac4
+Delta Cable and Supply|533 Aurora St S|0etv08v6lsc4
+Taqueria El Azteca|1430 E Weber Ave|0evi08x8doc4
+Bank of America|407 N Wilson Way|0ev908y91qc4
+Taqueria Jaliciense|1410 S California St|0et708sikac4
+Xochimilco Cafe|36 S San Joaquin St|0erf08w4doc4
+Union Pacific Railroad|833 E 8th St|0evi08rkkzc4~
+Cross Town Event Hall|704 E Hazelton Ave|0etg08us0gc4
+Eddie's Pizza Cafe|1419 S El Dorado St|0ero08s8fyc4
+El Jaliciense|1420 S California St|0et608sidoc4
+Nena's Restaurant|2208 S B St|0f0908qwdoc4
+Tacos El Grullense|2251 E Main St|0ezg08wxdoc4
+The Lisa Project|540 N California St|0ero08xze9c4
+Sherman Chinese Buffet|2532 E Main St|0f1e08wr39c4
+Yum Yum Donuts|544 E Charter Wy|0etf08sm6lc4
+ampm|130 S Wilson Way|0evx08wn55c4
+Sally Beauty|678 N Wilson Way|0ew008ym9vc4
+Tony's Market|947 S California St|0esq08tq9oc4
+La Tapatia Market|2606 E Main St|0f1m08wr9oc4
+A&W Restaurant|134 E Dr Martin Luther King Jr Blv|0ery08sb7yc4
+Aspire Rosa Parks Elementary|1930 S D St|0f1108sf77c4
+WSS|1638 E Fremont St|0evx08yfjhc4
+Family Dollar|2318 S. Airport Way|0ex708pv6bc4
+San Joaquin County Law Library|20 N Sutter St|0err08whcsc4
+Money Mart|1330 S El Dorado St|0ern08sf1qc4
+Golden Rice Bowl|536 E Hazelton Ave|0esq08us12c4
+Wille Electric Supply Co.|432 N Grant St|0esv08xxlsc4
+Bac Community Bank|517 E Weber Ave|0es308wu1pc4
+Taqueria El Grullense|1347 S El Dorado St|0eri08sgdoc4
+Oportun|1409 S Airport Way|0evz08t1fqc4
+Maya Angelou Branch Library|2324 Pock Ln|0f2m08r2csc4
+Yum Yum Donuts|502 N Wilson Way|0evc08yi6lc4
+ampm|4067 S AIRPORT WY|0etc08pl559r
+Subway|46 N Sutter St|0ero08wmhtc4
+Fiesta Mexicana|2030 S El Dorado St|0ese08q4doc4
+U-Save Market|443 California Street|0ese08v59oc4
+King Elementary School|2640 E Lafayette St|0f1k08xs77c4
+Ranch Market|1759 E Mariposa Rd|0f1i08t99oc4
+Don Rafa's Taco Shop|1248 E Miner Ave|0eup08xnkac4
+US Gasoline|749 E Charter Wy|0eu208su94c4
+Mariscos Sinaloa|2481 E Main St|0f0x08wuh6c4
+El Grullense Taco Truck|1331 S Wilson Way|0ewm08tadoc4
+Los Panchos|509 E Main St|0es408wjh6c4
+M and M Market|1804 E 8th St|0ez508qo9oc4
+Roofing Supply Group|2081 E Dr Martin Luther King Jr Bl|0ezn08tza0c4
+Michael's Market|3120 E Main St|0f3008wo9oc4
+El Dorado Market|1240 S El Dorado St|0erl08sq9oc4
+Sutter Street Cafe|111 S Sutter St|0erp08w43ic4
+Andale Mexican Kitchen|225 E Channel St|0er108wwh6c4
+La Posada Del Pescador|1036 S Center St|0er508t8doc4
+Rev Peterson Park|1042 E. Tenth St|0ew508pefac4~
+Krispy Krunchy Chicken|1605 S El Dorado St|0erv08rn94c4
+BP|S Wilson Way 130|0evv08wl94c4
+Top Gas 2 Corporation|1605 S El Dorado Street|0err08rm94c4
+Greyhound Bus|421 E Weber Ave|0ert08wt3ec4
+Mariscos Mazatlan|1901 S El Dorado St|0es108qmi2c4
+Bento|357 E Market St|0ero08w5byc4
+Express Pizza|504 N Wilson Way|0eve08yjfyc4
+Chevron Station Stockton|437 N Wilson Way|0ev708yc94c4
+Plaza Perks|306 E Main St|0erf08w84rc4
+Acapulco Gardens Mexican Food|311 E Weber Ave|0erc08wpdoc4
+Mercado Los Titos|2481 E Main St|0f0v08wx9oc4
+Irmas Place|524 E Weber Ave|0es808wqdoc4
+TEAM Charter School|600 E Main St|0esh08wh77c4
+SUPER STAR BURGER|605 Doctor M.L.K. Jr Blvd|0etj08sr3cc4
+Mas Amigos Supermarket|519 E Dr Martin Luther King Jr Blv|0eta08sq9oc4
+Better Buy Market|704 E Sonora St|0et608vg9oc4
+Banh Mi & Roll|347 E Weber Ave|0erj08wrlkc4
+FED|116 N Hunter St|0eqx08wo1tc4
+Stockton Motor Inn|1333 E Charter Way|0ew808t9b4c4
+Neil's Kick N-It BBQ|2 S Wilson Way|0evq08x11uc4
+Southside Market|2122 S Airport Way|0ex108qh9oc4
+Bombay Grill|306 E Main St|0erh08w9h6c4
+Golden Burger Stockton|536 E Hazelton Ave|0esq08us7yc4
+East Main Drive In|2041 E Main St|0ey008x03cc4
+Las Islitas|319 S Wilson Way|0evw08w4doc4
+La Playa Pop Shop|347 E Weber Ave|0erk08wqbac4
+Emerys|20 N California St|0es408wk1uc4
+Harry's Pizza Cafe|619 E Dr Martin Luther King Jr Blv|0etm08srfyc4
+Kabob & Gyro House|225 Channel St|0er008wvdjc4
+Parker's Alley Cafe|25 S Hunter St|0eqy08w33ic4
+Kosmo's Burgers|720 E Charter Wy|0etz08sr7yc4
+Sun's Garden|721 E Charter Wy|0etz08st4dc4
+Regal Cinema Downtown Stockton||0eue08rme7c4
+Taquerias La Estrella|1872 E Mariposa Rd|0f2g08svdoc4
+Monroe Elementary School|2236 E 11th St|0f1x08q877c4
+United States Postal Service|240 Channel St|0er408wugec4
+Casa Furniture|1025 S Wilson Way|0ewf08u692c4
+Campesino Cafe|322 E Charter Wy|0esj08sidoc4
+Aspire Apex Academy|444 N American St|0es808xu77c4
+Tom's Market|331 N California St|0err08xg9oc4
+Papa Urb's Grill|331 E Weber Ave|0eri08wq82c4
+Red's 13 South|13 S San Joaquin St|0erb08w73ic4
+Sun Wong Kee|333 S Hunter St|0er508v84dc4
+Taquería Dos Hermanos|448 S Hunter St|0erd08uydoc4
+Red Orchids|126 E Market St|0eqx08vx82c4
+Primos Pizza|2201 S B St|0f0308qvfyc4
+Guatemala Bakery Inc|2342 E Main St|0ezt08wt1lc4
+Mariscos Chinola|340 N Wilson Way|0evh08y6doc4
+Weber Market|1346 E Weber Ave|0ev808x89oc4
+Guatelinda Market|1201 E Main St|0eun08wx1lc4
+Los Agaves Market|1149 E Market St|0eul08wndoc4
+ABC Canvas|40 S Union St|0eud08wm9zc4
+Elsumeri Grocery|1304 E Hazelton Ave|0evg08v89oc4
+Arte Del Cafe|111 S Sutter St|0err08w23ic4
+Community Medical Centers Pharmacy|701 Channel St|0eso08x9fqc4
+Super Save Mart|39 Doctor M.L.K. Jr Blvd|0eqz08sc55c4
+Executive Lodge Inn Stockton CA|S Wilson Way|0evu08w0b4c5
+7 Mares Stockton||0erd08xhi2c4
+Fivestar209|1945 S El Dorado St|0es308qh7yc4
+El Dorado Gas And Mart|1605 S El Dorado St|0err08rm94c4
+Aguas Y Mas Mini Cafe|306 E Main St|0erh08w93ic4
+Tienda Guatemala|6548 2825 E Main St|0f2308wr9oc4
+Domino's Pizza|343 E Main St|0erm08wgfyc4~
+La Terraza|825 E Main St|0etc08wqdoc4~
+Farmer's Market|203 E Washington St|0er708vs7tc4~
+L.L.Bean|1601 E Hazelton Ave|0ewl08vj3ic4~
+Edible Arrangements|135 N Hunter St|0er708y79bc4
+Golden Star Cafe|2121 S El Dorado St|0ese08pr4dc4
+Canelos Super Market|2031 S El Dorado St|0esb08q49oc4
+Manny's Drive In's|1945 S El Dorado St|0es508qhh6c4
+El Molcajete|1546 S El Dorado St|0erw08rqh6c4
+Cosmos Hotel|343 S San Joaquin St|0erl08vab4c4
+New On Lock Sam|333 S Sutter St|0erv08vc4dc4
+China Noodle Factory|308 E Hazelton Ave|0erw08um11c4
+Taste of Brittany|20 N California St|0es408wjh6c4
+El Dorado Food Mart|1901 S El Dorado St|0es208qm9oc4
+Rx Express Pharmacy|711 E Market St|0esy08wdfqc4
+Yolanda's Restaurant|825 E Main St|0etc08wsh6c4
+Hotel Fair|34 S San Joaquin St|0erf08w5b4c4
+Rose's Roast|306 E Main St|0erg08w93ic4
+El Zarape|311 E Weber Ave|0erd08wpdoc4
+Mariscos Pablo|1036 S Center St|0er508t9doc4
+Fusion Boba Cafe|25 S Hunter St|0eqz08w33ic4
+Panadería Mejía|2532 E Main St|0f1e08wr1lc4
+Stockton Food Center|2481 E Main St|0f0w08wv9oc4
+Mi Reina Mercado|2208 E Main St|0ez108wu9oc4
+Cenaduria Don Jose's|2184 E Main St|0eyv08wuh6c4
+Mariscos Nuevo Altata|2151 E Main St|0eyr08wydoc4
+Latino Restaurante|2151 E Main St|0eys08wydoc4
+Gobble|2051 E Miner Ave|0exk08yhh6c4
+Litzy's Crazy cookies|618 S Della St|0ewy08vf1lc4
+Tacos Campe|1400 E Scotts Ave|0evx08uxdoc4
+Concho's Taqueria|643 S Wilson Way|0ew408v7kac4
+Sabor Chapin|102 S Wilson Way|0evy08wob2c4
+Birrieria Betto's|319 S Wilson Way|0evx08w4doc4
+Cookie Clinic|1621-1689 E Fremont St|0evt08ymfqc4
+Tacos Chapalita|1538 E Market St|0ew208wrdoc4
+Lockhart Seeds|3 N Wilson Way|0evm08x3a0c4
+Lido Hotel|111 N Wilson Way|0evj08xhb4c4
+Stockton's Wonderful Ice Cream|1430 E Weber Ave|0evh08x7bac4
+Tacos Don Hugo|3113 E Main St|0f2z08wqkac4
+Port Stockton Nursery|2910 E Main St|0f2e08wieoc4
+El Charro||0esr08sli2c4
+Filipino American National Historical Society Museum|337 E Weber Ave|0eri08wpagc4
+7-Eleven|1233 E Charter Way|0evt08t955c4
+7-Eleven|1515 E Main St|0evr08x855c4
+RJ & Sons Hot Dogs|333 E Washington St|0erl08vub2c4
+Bugsy's Grill & Brews|734 E Main St|0et208wk1tc4
+La Sirena grill|Stockton|0er608vddoc4
+Saint Gertrudes School|1701 E Main St|0ewr08x377c4
+Pollos Asados “Canelo’s”|2031 S El Dorado St|0es908q3h6c4
+Spanos Elementary School|536 S California St|0esi08v177c4
+Red Sea Market and Liquor|2348 S B St|0f0g08qh9oc4
+Sunrise Market|952 S Wilson Way|0ewi08udcxc4
+Angelina's Spaghetti House|1563 E Fremont St|0evp08ykbuc4
+Walgreens|1528 E Fremont St|0evg08yd6rc4
+Central Valley Hardware Co|924 E Church St|0eu408vaa0c4
+Downtown Cafe|15 N California St|0ero08wl3ic4~
+John's Cafe|35 N San Joaquin St|0ere08w44dc4~
+Hong Kong Express|311 E Weber Ave|0erc08wp4dc4~
+Quick Stop Mart|2057 S El Dorado St|0esb08py94c4
+Pizza Stand|244 N Hunter St|0equ08x1fyc4
+Delta Hotel|241 N San Joaquin St|0er108x3b4c4
+Mariscos El Guero De Mazatlan|1538 E Market St|0ew108wph6c4
+Duraflame Warehouse|2533 S Airport Way|0ewl08p6h6c4
+Alfalfa's Pizza And Deli|335 E Weber Ave|0erh08wpfyc4
+J & S Flowers|620 E Dr Martin Luther King Jr Blv|0etm08sn8hc4
+Paleteria El pastor Michoacano|315 Doctor M.L.K. Jr Blvd|0esi08skbac4
+El Gusto Jugos Y Antojitos|10 Doctor M.L.K. Jr Blvd|0erf08s9doc4
+Don Jose's Market & Mexican|2196 E Main St|0eyw08ww9oc4
+Rabesa Mexican Products|1545 E Miner Ave|0evr08y19oc4
+La Victoria's Delicatessen|1305 E Main St|0ev008wydoc4
+Metro by T-Mobile|1330 S El Dorado St|0err08sfduc4
+Cricket Wireless|225 E Charter Way|0es708siduc4
+Ralph Square Mini Mart|2122 S Airport Way|0ex208qh9oc4
+Rancho San Miguel Market|1409 S Airport Way|0ex008pv9oc4
+Star Market/La Estrella|159 W 8th St|0erl08pk9oc4
+Khala Academy|239 N Pilgrim St|0eud08xi77c4
+Bing Kong Tong|440 S San Joaquin St|0ers08v2h6c4~
+Los Primos Market|348 E Charter Way|0eso08si9oc4~
+La Dona Taqueria|201 E Weber Ave|0eqz08wmdoc4~
+Estradas Meat Market|2201 S B St|0f0508quh6c4~
+La Paloma Meat Market|2532 E Main St|0f1f08wph6c4~
+Curry Express|1950 E Miner Ave|0ex108xzh6c4~
+Taqueria Sanchez|1 S Wilson Way|0evn08wydoc4~
+Jackos Tacos|1717 S Union St|0evq08rsh6c4~
+RoRo's|20 N California St|0es408wki2c4
+La Cocina Chiapaneca|580 E Dr Martin Luther King Jr Blv|0etg08smdoc4
+Garibaldi Restaurant|1611 S Mariposa Rd|0f1008tedoc4
+Hands From Heaven Catering|357 E Market St|0erm08w71uc4
+Golden Villa Farmers Market|255 S Sutter St|0ero08vr7tc4
+Sonora Market|704 E Sonora St|0et508vg9oc4
+Colibri Meat Market|1759 E Mariposa Rd|0f1i08t99oc4
+Budget Motel|1501 S|0erq08rye0c4
+Marathon|1605 S El Dorado St|0ert08rk8zc4
+Drivers Soul Foods & Bar B Que|28 S California St|0es508wd1uc4
+Tienda Guatemala Chapin|301 Doctor M.L.K. Jr Blvd|0esf08sj9oc4
+Payless ShoeSource|434 E Dr Martin Luther King Jr Blv|0et108sliec4
+La Dolce Vita Bakery and Cafe|347 E Weber Ave|0erj08wr1lc4
+Macaronage & Confections|347 E Weber Ave|0erj08wr1lc4
+DIRECTV|11 S San Joaquin St|0erb08w953c4
+Channel Brewing Company|110 N San Joaquin St|0erb08wp32c4
+Mariscos Frescos Mazatlan|2401 E Main St|0f0p08wui2c4
+El Frutal Paleteria y Neveria|2556 E Main St|0f1f08wpbac4
+Flats Bar-Be-Que and Catering|1600 S B St|0ezm08sz1uc4
+Family Dollar|66 S Wilson Way|0evq08wv6bc4
+PANADERIA La Flor de Puebla|1143 E Main St|0euj08ww1lc4
+Stockton Unified School District|1144 E Channel St|0eub08xa77c4
+Charter Way Liquors|302 E Charter Wy|0esg08shcxc4
+Anita's Mexican Restaurant|1036 S Center St|0er608t8doc4
+Friends Of The Fox Theater|242 E Main St|0era08w6e7c4~
+Grant Elementary School|1800 S Sutter St|0eta08r177c4~
+Downtown Stockton, Ca||0et308vxfac4
+La Bodeguita|730 S California St|0ess08udjac4
+Commissary|357 E Market St|0ern08w49oc4
+Agave Banquetes|1149 E Market St|0eul08wnh6c4
+Boost Mobile|518 E Dr Martin Luther King Jr Blv|0et908smduc4
+White Cap|1166 S Wilson Way|0ewr08tp3ac4
+Metro by T-Mobile|149 S Wilson Way|0evs08wjduc4
+Cricket Wireless|512 N Wilson Way|0evf08ykduc4
+Lindy's Doughnut Shop|236 E Dr Martin Luther King Jr Blv|0esc08sf6lc4

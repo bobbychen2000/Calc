@@ -1,0 +1,357 @@
+Burger King|142 Main St|0b5z00tr3cda
+McDonald's|190 Main St|0b5s00tw7yda
+Wells Fargo|326 Main St|0b5500ui1qda
+Bank of America|567 Main St|0b4000vd1qda
+Domino's Pizza|512 Main Street|0b4e00v4fyda
+Exxon|175 Main St|0b5p00tt94da
+Ace Hardware|451 Main St|0b4f00uua0da
+Jalisco Restaurant|618 Main St|0b4200vjdoda
+Express Mart|422 Salinas Rd|0b7c00qs9oda
+Ramsay Park Center|250 Main St|0b5f00u7fada
+Wetlands Nature Center|30 Harkins Slough Rd|0b0v00vgfada
+Pajaro Library|29 Bishop St|0b6x00s8cs9k
+Live from the Mello|250 E Beach St|0b6300vgkmda
+Watsonville City|231 Union St|0b5e00umcsda
+Fox Theatre|15 Maple Ave|0b5800ufe7da
+Kearney Street Park|118 Kearney St|0b3d00uqfada
+Mí Mexico Restaurant|9 W Beach St|0b4v00umdoda
+Watsonville Public Library|275 Main St|0b5700u8csda
+Union Bank|655 Main St|0b3p00vp1pda
+GULF WATSONVILLE|175 Main St|0b5o00ts94da
+CVS Pharmacy|490 Rodriguez St|0b4400unfqda
+La Perla Del Pacifico|458 Main St|0b4k00uxdoda
+Royal Oaks Valero|13 SAN JUAN ROAD|0b6s00t494da
+El Volcan|153 Main St|0b5u00tn7yda
+Mizkan Americas Inc|46 Walker St|0b4z00t49oda
+TOGO'S Sandwiches|445 Main St|0b4k00uvhtda
+YMCA|27 Sudden St|0b4y00vq4yda
+Subway|7 Second Street|0b5200u7htda
+La Tiendita|675 Rodriguez St|0b2u00ve9oda
+Mi Rancho|300 Walker St|0b3j00u1doda
+Mariscos Puerto Vallarta|17 Porter Dr|0b6y00svi282
+Delicias Taqueria|130 E Lake Ave|0b5400vgdoda
+El Nopal Bakery|103 Salinas Rd|0b7b00sd1lda
+G's Market|120 Salinas Rd|0b7800s19o9k
+Oasis High School|318 Union St|0b5b00uqaada~
+Central Christian School|112 E Beach St|0b5h00uzaada~
+Bockius-Orr House|332 E Beach St|0b6n00vpe9da~
+Oportun|316 Main St|0b5300uhfqda
+Goodwill Central Coast|470 Main St|0b4i00v0i5da
+Carnitas Huandacareo|323 Main St|0b5200ucdoda
+Santa Cruz Bowls|445 Main St|0b4j00uva3da
+Evergreen Supply|33 Riverside Rd|0b8i00vgeoda
+Cabrillo College Watsonville Center|318 Union St|0b5b00uq4sda
+Camino Real Cafe|30 San Juan Rd|0b7600sydoda
+Santa Rosa Bakery|305 Salinas Rd|0b7e00rg1lda
+SunRidge Farms|423 Salinas Rd|0b7k00qr9oda
+Gomez Gasoline|153 Main St|0b5v00tn94da
+El Alteno|323 Main St|0b5400uedoda
+The Tamal Factory|611 Main St|0b3y00vjdoda
+The Beach Street Cafe|435 W Beach St|0b2o00tm3ida
+Oriental Store & Food To Go|205 E Lake Ave|0b5600vm82da
+United States Postal Service|225 Main St|0b5f00tygeda
+Rebeca's Bakery|15 1st St|0b5k00tp1lda
+Taqueria Tecoman|106 E Lake Ave|0b4x00vbdoda
+Taqueria La Fuente|15 E Beach St|0b4z00urdoda
+La Reina Fresh Market|321 Rodriguez St|0b4p00u69oda
+Guadalajara Bakery|139 E Lake Ave|0b5000vm1lda
+Appleton Grill|30 W Beach St|0b4i00ug0eda
+La Fondita Restaurante|30 E 5th St|0b4g00vkdoda
+La Esperanza Market|103 Railroad Ave|0b9800r09oda
+Kong’s Burger & Cafe|15 E Beach St|0b4y00us3cda
+Big Foot Restaurant|9 W Beach St|0b4s00ujh6da
+Larosa Markets|600 Main St|0b4500vj9oda
+The Rustic Table|55 Brennan St|0b4f00vo3ida
+Patrona Tacos|175 Main St|0b5o00tsdoda
+El Pollero Restaurant|168 Main St|0b5u00ttdoda
+Pizzamia|30 E 5th St|0b4f00vkfyda
+YWCA Watsonville|340 E Beach Street Watsonville|0b6o00vs4y00
+Las Islitas|45 Brooklyn St|0b6g00sth69k~
+McDonald's|475 Rodriguez St|0b3y00uk7yda~
+Paloma House|321 E Beach St|0b6e00vtb4da
+Valley Fresh Produce|275 Kearney Ext|0b2100tw7tda
+My Mom's Mole|412 E Riverside Dr|0b7u00uzdoda
+H & R Tools|51 Porter Dr|0b7400sma0da
+Ferm's Service Station|41 Porter Dr|0b7200sr94da
+Pajaro Middle School|250 Salinas Rd|0b7400rjdqda
+Nacho Mama's|15 1st St|0b5k00trdoda
+Tacos Jacona|45 Brooklyn St|0b6m00szdoda
+The Idle Hour Cafe|3 San Juan Rd|0b6m00syh6da
+The Turkey Boat|7 San Juan Rd|0b6m00sx0eda
+Catz Pawz|265 Lincoln St|0b6400vkh6da
+Gama Bakery|429 Union St|0b4y00uw1lda
+Tacos El Jerry|35 E Lake Ave|0b4r00vckada
+Kings Garden|412 Main St|0b4u00uq4dda
+Tuti Fruti Ice Cream|5 E Beach St|0b4w00up3ida
+Rachelle's Asian Store|28 2nd St|0b4y00u79oda
+Pupuseria Marleny's|15 E Beach St|0b5000utckda
+Slice Project|300 Main St|0b5600uefyda
+Ice Cream & More|531 Main St|0b4800uybada
+Stag Hotel|117 W Beach St|0b4h00u6b4da
+Mariscos Al Encanto|410 Rodriguez St|0b4k00uhh6da
+Tutti Fruiti|30 E 5th St|0b4h00vkbada
+Coffeol Roasting|169 W Beach St|0b3t00tx4qda
+Sumanos Bakery|358 Locust St|0b3i00tr1lda
+Marinovich Park and Community Center|120 2nd St|0b4m00txfada
+Real Colima 1 Restaurant|74 Porter Dr|0b7800sfdoda
+Cvs|490 Rodriguez St|0b4300up6rda
+Super Grullense Taqueria|353 Main St|0b4u00ujkjda
+Mariscos San Juanito|West Beach street and Walker St|0b2p00ujh6da
+Quik Stop|1 Porter Dr|0b6u00t055da
+Craft Bakeshop and Eatery|28 2nd St|0b5000u81lda
+El Frijolito Restaurant|11 Alexander St|0b5400uwdoda
+Jocelyn bakery|3 San Juan Rd|0b6k00sx1lda
+Mariscos|127 Walker St|0b4e00tch6da~
+Conchita's Ice Cream & Bakery|15 E Beach St|0b5000urbada
+A and S Metals|1080 W Beach St|0b0q00sgc4da
+El Primo Produce|129 E Beach St|0b5i00v4gkda
+Stop & Shop Family Bargain Center|18 E Lake Ave|0b4n00v49oda
+Southern California Seafood|125 Salinas Rd|0b7c00s9i2da
+Maria’s Smoking BBQ Mix|33 Porter Dr|0b7200sv1uda
+Aldama's Carniceria y Taqueria|329 Rodriguez St|0b4p00u8doda
+Taqueria Y Birrieria Pacheco|353 Main St|0b4v00ujdoda
+Eben-ezer Ice-cream and deli|521 Main St|0b4b00v3bada
+Don Roberto Jewelers|319 Main St|0b5300udc1da
+Metro by T-Mobile|30 E 5th St|0b4j00vlduda
+Taylor Brothers Hot Dogs|336 Union St|0b5900uub2da
+La Papa Loca|106 E Lake Ave|0b4x00vadoda~
+El Charrito Market|29 E Beach St|0b5200ux9oda~
+Rachelle's Collection|28 2nd St|0b4y00u79oda
+Mexico Meat Market|22 Porter Dr|0b6u00st3gda
+Blue Ribbon Frozen Foods|305 Industrial Rd|0b1v00rl9oda
+Las Chanas Y El Buen Gusto|289 Ford St|0b2700usdoda
+Mariscos El Rincon Nayarit|120 Main St|0b6300tli2da
+Mariscosytacosgve687sin|215 Center St|0b5h00vgdoda
+Aaron's|475 Union St|0b4t00v576da
+Watsonville Farmers' Market|Peack and Union St|0b5a00un7tda
+La Rosa Tortilla Factory|26 Menker St|0b4t00tl1lda
+Resharp|451 MAIN St|0b4h00uvcada
+La Fogata - Mexican Restaurant|109 Union St|0b5y00u0doda
+Tacos y quesabirrias el morro|417 Salinas Rd|0b7j00r1do9k
+Las Palmitas Produce|347 Rodriguez St|0b4i00ua9oda
+Cricket Wireless|115 E Lake Ave|0b4y00vfduda
+Iglesia Universal|480 Union St|0b4x00v74gda
+California Giant Berry Farms|75 Sakata Ln|0b4a00sg7sda
+Boost Mobile|347 Rodriguez St|0b4j00ubduda
+Pacific Gas & Electric Co.|11 Walker St|0b5700sn94da~
+J & David Market|226 E Riverside Dr|0b6z00ui9oda~
+G's Mexican Tacos|120 Salinas Rd|0b7800s37y9k~
+Dona Rebecca's Grill|15 1st St|0b5k00tododa~
+Hot Dog Drive In|336 Union St|0b5a00uvb2da~
+Biwise Foods|20 Menker St|0b4x00tjh6da~
+Marketa Oaxaca|550 Main St|0b4a00vb9oda~
+Papa Murphy's Take 'N' Bake Pizza|1437 Main St|0b4g00uyfyda
+Aris & Delta's Skateshop|347 Rodriguez St|0b4j00u9imda
+99 Cent Store|JACK NOVCICH BUILDING|0b4m00ux6bda
+Plaza Hotel||0b5900uyb4da
+Habitat for Humanity ReStore|555 Main St|0b4600v7i5da
+Field Fresh Farms|320 Industrial Rd|0b1v00rw7sda
+Your 1 Stop Auto Sales|44 E Front St|0b6d00tj1bda
+D' Lily's Flower Shop|256 E Lake Ave|0b5n00vv8jda
+Santa Fe Mercado - Carniceria|133 E Lake Ave|0b5000vkdnda
+Betty's Flowers And Gifts|531 Main St|0b4a00v58jda
+La Misma Taqueria|15 E Beach St|0b4z00utdoda~
+La Vie Wellness|170 W Lake Ave|0b3900ub7tda~
+Pajaro Food Center|307 Salinas Rd|0b7h00rajada
+Top USA|27 W Beach St|0b4o00ugdkda
+5th Street Laundromat|18 E 5th St|0b4a00vhclda
+Watsonville Pawn Inc|456 Main St|0b4l00uxfgda
+El Dorado Fashions|500 Main St|0b4g00v24mda
+Duran Sales Inc|135 Allison St|0bak00sv8mda
+El Malecon Antro Bar|118 Main St|0b5z00tq1sda
+Los Molcajetes|51 E Riverside Dr|0b5z00tyh6da~
+Falcon Trading Co Inc|423 Salinas Rd|0b7h00qr8mda
+El Torero Club|540 Salinas Rd|0b7h00pk1sda
+El Pueblo Market|100 Union St|0b6200u2jada
+A Touch of Elegance|2 Brennan St|0b4u00vc34da
+Studio Judy G|430 Main St|0b4s00uv0tda
+Delisia's Meat Market|130 E Lake Ave|0b5000vh9oda~
+Veterans Hall|215 E Beach St|0b5l00va9lda
+May's Garden Restaurant|412 Main Street|0b4t00uq4dda~
+Conchita's Ice Cream Shop|15 E Beach St|0b5000utbada~
+H Skate Skateboards & Apparel|25 E Beach St|0b5000ut9oda~
+Watsonville Public House|625 Main St|0b3s00vg32da~
+Pajaro River Levee Trail|420 Bridge St|0b8000vbh9da
+Familia Cruz Café|204 Center St|0b5d00vbiwda
+Agron Bioenergy|860 W Beach St|0b1600t48zda
+Del Mar Seafoods Inc|331 Ford St|0b1y00ul8mda
+Ramsay Park Pump Track|32 Harkins Slough Rd|0b0p00vpilda
+Artisan Hand Food|412 E Riverside Dr|0b7s00v2fw2k
+Lalo's Liquors|338 E Riverside Dr|0b7j00uzcxda
+Ramirez Auto Stereo|200 Riverside Dr|0b6q00uf3uda
+PJ's Wash|19 San Juan Rd|0b7000t1clda
+Dunes Laundromat|19 San Juan Rd|0b7000t2clda
+Santa Cruz Naturals|19 San Juan Rd|0b6y00t43r9k
+La Alcachofa Club|18 Porter Dr|0b6s00st2b9k
+Dibwani Motors|225 Salinas Rd|0b7g00rq1bda
+Nuevo Amanecer|15 Salinas Rd|0b7i00srafda
+Moran Motors|500 Salinas Rd|0b7f00q51bda
+El Tenampa Nightclub|118 Main St|0b5z00tp1sda
+Pajaro River Bridge|1 Main St|0b6f00t935da
+Elcampo Laundry|100 Main St|0b6600tkclda
+El Jardin Preschool|112 E Beach St|0b5g00uzggda
+Pajaro Valley Arts|37 Sudden St|0b4u00vt0tda
+Fruteria Quetzal|433 Union St|0b4y00uxgkda
+Ritual Training Center|2 Brennan St|0b4t00vd9tda
+Rivas Party Rentals|2 Brennan St|0b4u00vdfdda
+Joe's Bicycle Painting|460 Main St|0b4n00uz2hda
+Art For Well Beings|430 Main St|0b4s00uv0vda
+Vicky's Produce|321 Rodriguez St|0b4q00u6gkda
+Watsonville Furniture|400 Main St|0b4v00uo92da
+L.A. Men's Wear|351 Main St|0b4x00ukdkda
+Watsonville Jeans|311 Main St|0b5400ud4mda
+Bonita's Fashion|425 Union St|0b4z00uv7xda
+Estrella Zapateria|19 E Beach St|0b5100usieda
+Nutri Natural|27 E Beach St|0b5200uslmda
+Sakata Ranches Inc|241 W Riverside Dr|0b4a00sw7sda
+Prism Skate Co.|201 Walker St|0b3z00tjimda
+Jump N Around|555 Main St|0b4100v7blda
+Andrea Zapateria|347 Rodriguez St|0b4i00uaieda
+Lilia's Fashion|347 Rodriguez St|0b4j00u9m6da
+Super Shoes|347 Rodriguez St|0b4k00u9ieda
+Super Soccer|459 Main St|0b4i00uxjhda
+San Gabriel Arcangel|463 Main St|0b4h00ux8jda
+Sweet blossom boutique|30 E 5th St|0b4e00vjm6da
+Dazzling Details|536 Main St|0b4b00v7m6da
+Tayo Day Spa|46 Brennan St|0b4j00vq59da
+Inn Foods Inc|310 Walker St|0b3i00u28mda
+George's Liquor Store|320 Walker St|0b3c00u4cxda
+Evergreen Apartments|50 Hollow View Ln|0b2k00vsafda
+El Valle Produce|530 Walker St|0b2z00uejada
+Vernor Surfboards USA|381R Pine St|0b3200tmjyda
+Annieglass Inc|310 Harvest Dr|0b3800sg8jda
+SANTA CRUZ COFFEE ROASTING COMPANY|331 Locust St|0b3k00tm4rda
+Taqueria La Favorita|51 E Riverside Dr|0b5z00tydoda~
+Lineage|400 Cascade Way|0b2h00sqjuda
+Lynscott Charter School|220 Elm St|0b6q00uqgpda
+Envision Fitness and Nutrition|434 Main St|0b4s00uv9tda
+Watsonville Fire Department|115 2nd St|0b4u00u083da
+Mi Ranchito Supermercado|600 Main St|0b4500vj9oda~
+Fiesta nigth club|18 Porter Dr|0b6s00sw1sda
+Watsonville Police Department|215 Union St|0b5o00u8g4da
+Laundry Day Watsonville|35 E Lake Ave|0b4r00vaclda
+Watsonville Court House|1 2nd St|0b5400u75eda
+Lighthouse Treasures Shoppe|55 Brennan St|0b4b00vpi5da
+Watsonville City Plaza|358 Main St|0b5400ungoda
+Zapatería LILI’S|19 E Beach St|0b5000usieda
+Harrisons Color Corner|143 E Lake Ave|0b5000vkf3da
+Ywca Of Watsonville|118 2nd St|0b4l00u09tda
+Ortiz Store & Deli|29 E Beach St|0b5300uw9oda~
+Ceiba College Prep Academy|260 W Riverside Dr|0b3w00t2gjda
+East Lake Village Shopping Center|342 San Luis Ave|0b0n00txihda~
+Don Rafa's Super Mercado|50 W Riverside Dr|0b5m00tojada
+Watsonville Transit Center|475 Rodriguez St|0b4000ui3eda
+Martinelli's Company Store|345 Harvest Dr|0b3100sg9bda
+Watsonville Muay Thai|523 Main St|0b4600v29tda
+Americold Logistics|750 W Riverside Dr|0b2e00rwjuda
+Verizon Prepaid|433 Main St|0b4l00uqduda
+Second Street cafe||0b4x00u73ida~
+Fidel's Plants Broker & Nursery|311 Main St|0b5100uceoda
+Watsonville Youth Center|30 Maple Ave|0b5e00ugjfda
+Regalitos en la Main St.|460 Main St|0b4l00v08jda~
+Msb Technology|15 Brennan St|0b4m00vc76da
+Watsonville Coast Produce|275 Kearney St|0b2000tva4da
+Rent-A-Center|475 Union St|0b4w00v7igda
+Brennan Medical Corporation|30 Brennan St|0b4o00vjdida
+Watsonville Aptos Adult School|320 Rodriguez St|0b4q00u9hvda
+Foreverfly Skate & Apparel|442 Main St|0b4m00uvimda
+Resetar Residential Hotel|15 W Lake Ave|0b4d00uxd1da
+Lineage|555 Walker St|0b2j00ucjuda
+Skechers Warehouse Outlet|795 Northridge Spc G-15|0b7i00srie9y~
+Porter–Vallejo Mansion|29 Bishop St|0b7300s9af82
+Freedom Foods|133 E Lake Ave|0b5000vk9oda~
+Fresh Prep Kitchens|412 E Riverside Dr|0b7u00v08mda~
+Rogue Pye|412 E Riverside Dr|0b7v00v1keda~
+La Poblanita Neveria y Panaderia|80 Porter Dr|0b7700sch69k~
+Ortiz Boots & Imports|425 Union St|0b4z00uv4mda~
+Lluvia De Petalos|460 Main St|0b4l00uz9bda~
+Hojas Para Medicina|21 W Lake Ave|0b4d00uwa4da~
+Bridal & Tuxedo World|548 Main St|0b4b00vb34da~
+Spreckels Union School District|130 Railroad Ave|0ba600r7779k~
+EVgo|264 Rodriguez St|0b5400u17lda
+Cupcakes Clothing Company|409 Union St|0b5100ut4mda
+Sambrailo Packaging|800 Walker St|0b2500uyibda
+Fatima's Fine Jewelry|307 Main St|0b5500ucc1da
+Tile & Marble Outlets|25 E 5th St|0b4800vmkqda~
+Jo Mar Labs|384 Pine St|0b3900tnlmda~
+Bridge Street Grocery & Liquor|338 Riverside Dr|0b7j00uzcxda
+Granite Construction|585 W Beach St|0b2b00t858da
+Dulee's Tobacco|53 Porter Dr|0b7700slkr9k
+Los Altos Used Cars|33 Porter Dr|0b7000stlb9k
+Romo Auto Sales|118 E Riverside Dr|0b6a00tylbda
+New West Cooling Co|335 Industrial Rd|0b1i00rujuda
+Niño Gordough|300 Main St|0b5900ug6lda~
+Jessica's Grocery Store|475 Rodriguez St|0b3y00uk9oda~
+Ramos Furniture|555 Main St|0b4100v792da~
+Scs Coldstorage|125 Salinas Rd|0b7k00s4ju9k
+City Of Watsonville Gym|215 Union St|0b5m00ua9tda~
+Roma Kool Inc|320 Industrial Rd|0b1v00rwjuda
+State Steel Co|56 Porter Dr|0b7400sjjuda
+Potters House Community Christian School|113 E Front St|0b6h00tqgjda
+American Tae Kwon DO|117 E Lake Ave|0b4z00vfdbda
+Full Steam Staffing|449 Union St|0b4w00ux58da
+Institute Of Language And Culture|320 Rodriguez St|0b4r00u8chda
+Mary's Gifts Shop|410 Main St|0b4v00urigda
+C&J Wireless|347 Main St|0b4x00ujduda
+Maria's Dulceria & party supply|9 E Beach St|0b4x00up3qda
+JC Jewelers & Designer|421 Union St|0b5000uuc1da
+Bethel Tabernacle|124 E Lake Ave|0b5200ve4gda
+Western Roofing Supply|32 Walker St|0b5400sz3ada
+Amigos Jewelry|347 Rodriguez St Spc F1|0b4j00u9c1da
+Baker Brothers Furniture and Appliance|31 E 5th St|0b4d00vm92da
+St Patrick's Catholic Parish|721 Main St|0b3m00vthdda
+Pajaro Valley Cold Storage|175 2nd St|0b4h00tijuda
+Aztlan Auto Sales|311 Main St|0b5100uc19da~
+State of California|1 2nd St|0b5500u79lda~
+Farmhouse Culture|182 Lewis Rd|0bad00q2ja9k~
+Claudio Franca Brazilian Jiu-Jitsu Watsonville|523 Main St|0b4700v4dbda
+Customer Constructions|Brennan St|0b4s00uw3ada~
+Watsonville Buddhist Temple|423 Bridge St|0b7y00vh38da
+Watsonville Ryukyu Kempo|130 Rodriguez St|0b5r00tcdbda
+El Pelon Phone Accessories|73 Riverside Dr|0b5z00txduda
+Watsonville Civic Plaza|275 Main St|0b5700u6fbda
+Westview Presbyterian Church|118 1st St|0b5500tk4gda
+Cecilia's Jewelry & Gifts|517 Main St|0b4a00v2c1da
+Hecky's Phone Accessories|347 Rodriguez St|0b4j00uaduda
+Joyeria y Perfumeria Ilusion|347 Rodriguez St C-4|0b4j00ubc1da
+the_taco_house2021|20 Menker St|0b4x00ti8pda
+Community Room Watsonville|275 Main St|0b5700u84yda~
+Dole Berry Company|480 W Beach St|0b2c00tpjada~
+Martinez Farms|406 Main St|0b4w00uqgkda~
+Watsonville Christian Church|12 Brennan St|0b4r00vg4gda
+Carol's Flowers and Decoraciones|417 Union St|0b5000ut8jda~
+pajaro coin laundry|305 Salinas Rd|0b7f00rgcm9k~
+Above All Lawn Care|720 Glemar St|0b4q00uw3ada~
+Hensley Jewelry Repair|629 Main St|0b3u00vlc1da~
+Watsonville City Planning|250 Main St|0b5f00u69lda
+Parroquia Nuestra Señora de la Asunción|100 Salinas Rd|0b7700s7hdda
+Our Lady of the Assumption Church|100 Salinas Rd|0b7600s7hdda
+Historic Downtown Watsonville||0b5400ug9lda
+Coastline Academy Driving School - Monterey Bay|435 West Beach Street|0b2o00tl6pda
+Watsonville Public Parking|Rodriguez Street|0b5100u1fbda~
+Workforce Santa Cruz County|18 W Beach St|0b4l00ui9lda~
+Graniterock: Watsonville Concrete & Building Materials|540 W Beach St|0b2600ti3ada
+Mount Olive Temple Church of God|20 Salinas Rd|0b7600st4gda
+Church of Jesus Christ Temple Bethany|1 Porter Dr|0b6z00t04gda
+Watsonville Parks & Community Services|231 Union St|0b5j00ud9lda
+Discovery Tae Kwon Do Training Center|23 E Lake Ave|0b4n00v6dbda
+County Of Santa Cruz Human Services Department|18 W Beach St|0b4g00un9lda
+Jack's Cigar Store and Lunchroom|JACK NOVCICH BUILDING|0b4m00uwkrda
+Monte Sinai Iglesia Senda Antigua|19 E Lake Ave|0b4l00v74gda
+Watsonville Equipment Maintenance|320 Harvest Dr|0b2v00sv9lda
+Watsonville Finance Department|250 Main St|0b5f00u79lda~
+California Giant|335 Industrial Rd|0b1h00s0juda~
+Puerta Camino Y Meta|124 E Lake Ave|0b5200vd4gda~
+Advanced Blind Shade|240 Pine St|0b3i00tem2da~
+Watsonville Yoga, Dance & Healing Arts|375 Main St|0b4t00uim9da
+L&W Supply - Watsonville, CA|114 Walker St|0b4k00td3ada
+County Of Santa Cruz Ihss|18 W Beach St|0b4g00un9lda~
+Freedom Storage|21 Brennan St|0b4k00vgi7da~
+Fastenal Fulfillment Center - Appointment Only|542 Walker St|0b2w00ui3ada
+Wash - Dry Lavanderia|101 Union St|0b5y00tycmda~
+Jazzercise Of Watsonville|118 1st St|0b5200tn5wda~
+Watsonville Veterans - inactive|215 E Beach St|0b5h00vd9lda
+Iglesias La Asuncion. Watsonville||0b7b00ue4gda~
+Iglesia misionera De Cristo Beerseba|163 W Lake Ave|0b3j00u44gda~
+Watsonville High School Swimming Pool||0b6r00vdk3da~
+Casa Del Alfarero - Potter’s House|113 E Front St|0b6h00tq4gda

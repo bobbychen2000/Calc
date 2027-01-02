@@ -1,0 +1,260 @@
+Amtrak San Joaquins|24 S Sacramento St|0evl0aaekz63
+Kohl's|530 W Kettleman Ln|0et90a506263
+English Oaks Park|Dorchester Cir|0er70a22fa63
+CVS Pharmacy|1000 W Kettleman Ln|0es10a53fq63
+Carl's Jr.|820 W Kettleman Ln|0esc0a5b7y63
+Save Mart|530 W Lodi Ave|0et10a999o63
+Burger King|616 W Kettleman Ln|0est0a5a3c63
+Dunkin'|200 W Kettleman Ln|0euc0a5b4r63
+McDonald's|200 W Lodi Ave|0euh0a9f7y63
+A&W Restaurants|216 E Lodi Ave|0ewe0a9l7y63
+Starbucks|2620 Reynolds Ranch Pkwy|0ex90a184r63
+Burger King|2600 Reynolds Ranch Parkway|0ex80a1a3c63
+ARCO|255 E Harney Ln|0ewg0a1j9463
+Sprouts Farmers Market|250 E Harney Lane Lodi|0ewk0a159o63
+Baskin-Robbins|480 S Cherokee Ln|0eyu0a9aba63
+Dutch Bros Coffee|530 S Cherokee Ln|0eyw0a904r63
+Wienerschnitzel|220 S Cherokee Ln|0eyu0a9tb263
+Tractor Supply Co.|360 South Cherokee Ln|0ez40a9ja063
+McDonald's|841 E Kettleman Ln|0ezs0a5s7y63
+Starbucks|1139 E. Kettleman Lane|0f0a0a5r4r63
+IHOP|1230 W Kettleman Ln|0er80a5b3163
+Mountain Mike's Pizza|550 S Cherokee Ln|0ez30a90fy63
+Wendy's|801 E Kettleman Lane|0ez80a5q7y63
+Popeyes|612 EAST KETTLEMAN LANE|0eyy0a5k7y63
+Kmart|520 S Cherokee Ln|0ez80a976263
+Domino's Pizza|305 S Hutchins St|0etk0a9efy63
+Mountain Mike's Pizza|728 W Kettleman Ln|0eso0a51fy63
+Foodmaxx|610 W Kettleman Ln|0et00a519o63
+F and M Bank|121 W Pine St|0eux0aan1p63
+Smart & Final|215 E. Lodi Avenue|0ewd0a9r9o63
+Taco Bell|1364 Business Park Dr|0ezy0a5v7y63
+Chipotle Mexican Grill|2601 Reynolds Ranch Pkwy|0ewz0a1edo63
+McDonald's|2611 Reynolds Ranch Pkwy|0ewr0a1e7y63
+El Pollo Loco|224 W Kettleman Ln|0eu60a5d4763
+Falafel Corner|2432 West Cattleman Ln|0eui0a9h9x63
+Lodi Memorial Hospital|975 S Fairmont Ave|0er60a7ab063
+Star Market|741 S Cherokee Ln|0eyp0a889o63
+Chevron|1301 West Kettleman Lane|0eqx0a5j9463
+F&M Bank|1020 W Kettleman Ln|0erx0a5a1p63
+Bank of Stockton|120 W Walnut St|0eup0a9w1q63
+Pizza Hut|21 W Lodi Ave|0ev40a9k7y63
+ARCO|800 E Kettleman Ln|0ez40a5l9463
+Chevron|601 E Kettleman Lane|0eyz0a5r9463
+PNC|1150 W Kettleman Ln|0erf0a591q63
+English Oaks Park|Dorchester Cir|0es80a2vfa63
+Starbucks Coffee Company|514 W Kettleman Ln|0etg0a594r63
+Sunshine Hawaiian BBQ|480 S Cherokee Ln|0eyv0a9aa263
+Ginger Bugs|2 W Oak St|0eve0aa90g63
+Rancho San Miguel Markets|620 S Cherokee Ln|0eyz0a8q9o63
+76|1111 E Kettleman Ln|0f000a5p9463
+Winns Bar & Grill|2714 Country Club Blvd|0et60a551t63
+Blakely Park Pool|1050 S Stockton St|0ewk0a6rfa63
+The Studio Spa & Salon|2441 S Stockton St|0ew60a1zkm63~
+Prime Pizza|21 W Lodi Ave|0ev50a9kfy63
+Tequileros Cantina|121 S School St|0euy0aa1do63
+Tru by Hilton Lodi|1337 E Kettleman Lane|0f1t0a5vb463
+Legion Park|835 S Hutchins St|0etc0a7mfa63
+Maple Square|2 E Lodi Ave|0evh0a9jfa63
+Yen Ching Restaurant|1110 W Kettleman Ln|0era0a534d63
+Wells Fargo|701 S Ham Ln|0equ0a8c1p63
+Speedway Express|401 W Kettleman Ln|0ett0a5h9463
+Jack in the Box|419 W Lodi Ave|0etu0a9h7y63
+ARCO|900 South Cherokee Lane|0eyu0a7k9463
+Banda Burrito|701 E Kettleman Lane|0ez40a5pdo63
+VALERO LODI|1111 E. KETTLEMAN LANE|0f010a5s9463
+Leslie's|858 W Kettleman Ln|0es90a519z63
+Pizza Guys|914 W Lodi Ave|0erz0a9efy63
+Taco Bell|608 W Lodi Ave|0esw0a9dka63
+Bank of America|700 W Kettleman Ln|0esl0a5a1q63
+Bmo Bank N.a Branches|229 S Church St|0euk0a9o1p63
+Cvs Pharmacy|100 W Lodi Ave|0euu0a9cfq63
+Wells Fargo|120 W Lodi Ave|0eur0a9g1q63
+Pizza Hut|200 W Kettleman Ln|0eub0a5ffy63
+Lodi Marathon|612 South Cherokee Ln|0eyw0a8u9463
+Motel 6|1140 S Cherokee Ln|0eze0a6ge063
+Hampton Inn & Suites Lodi|1337 S Beckman Rd|0f060a60b463
+Holiday Inn Express Lodi|1341 E Kettleman Ln|0f1t0a5xb463
+Exxon & Mobil Stations|401 W Kettleman Ln|0ett0a5h9463~
+Jimmy John's|1102 W Kettleman Ln|0ero0a5aht63
+Goodwill|808 W Kettleman Ln|0esf0a51i563
+Ross Dress for Less|340 W Kettleman Ln|0etv0a536b63
+Bevbox|1340 S Hutchins St|0etq0a5i5563
+Arteagas Food Center|200 E Oak St|0ewb0aa7ja63
+PetSmart|260 E Harney Ln|0ewn0a15fn63
+Planet Fitness|520 S Cherokee Ln|0ezc0a919t63
+Grocery Outlet|520 S Cherokee Ln|0eza0a956b63
+Dollar Tree|450 S Cherokee Ln|0ez90a9c6b63
+Denny's|701 E Kettleman Lane|0ez40a5q6863
+Mariscos|1340 S Hutchins St|0ett0a5gi263
+S-Mart Foods|610 W Kettleman Ln|0et00a519o63
+Subway|420 E Kettleman Ln|0exk0a5kht63
+Omnicare|850 S Guild Ave|0f2z0a7tfq63
+BBVA Bank|1150 W Kettleman Ln|0ere0a5a1q63
+Fairmont Specialty Center|918 S Fairmont Ave|0ers0a7ab063
+Round Table Pizza|1040 W Kettleman Ln|0erw0a5b7y63
+Luu's Chicken Bowl|920 W Kettleman Ln|0es60a5b4763
+KFC|820 W Lodi Ave|0esc0a9e4763
+Yafa Hummus|612 W Lodi Ave|0esv0a9c9m63
+Rabobank|501 W Kettleman Ln|0etj0a5f1q63
+Mobil|401 W Kettleman Ln|0ett0a5i9463
+KFC|224 W Kettleman Ln|0eu60a5f4763
+76|141 E Harney Ln|0ew50a1j9463
+Oportun|620 S Cherokee Ln|0eys0a8vfq63
+Jimboy's Tacos|230 S Cherokee Ln|0eyu0a9rh663
+Economy Inn|1100 S Cherokee Ln|0eyz0a6vb463
+Bon Appetit|1012 W Lodi Ave|0err0a9eht63
+dd's DISCOUNTS|520 S Cherokee Ln|0ezc0a986b63
+Avenue Grill|506 W Lodi Ave|0ete0a9a0e63
+Five Star Burger|230 S Cherokee Ln|0eyw0a9s3c63
+Casa Mexicana|1110 W Kettleman Ln|0er70a54do63
+Mar Y Tierra|1413 S Church St|0euc0a58i263
+CosmoProf|1110 W Kettleman Lane|0erj0a539v63
+Dollar Tree|300 W. Kettleman Ln|0eu10a526b63
+Mancini's Sleepworld|2631 Reynolds Ranch Pkwy|0ex10a169263
+ampm|255 E Harney Ln|0ewb0a1m5563
+TrailersPlus|400 S Beckman Rd|0ezu0a91ky63
+ampm|800 E Kettleman Ln|0ez50a5k5563
+La Poblana|600 S Central Ave|0exj0a8sdo63
+Tacos El Guapo|1831 S Stockton St|0ew00a42do63
+Mr. Pickle's Sandwich Shop|514 W Kettleman Ln|0etf0a5aht63
+Changing Faces Theater Company|720 W Lodi Ave|0esn0a9ekm63~
+Preferred Prosthetics Inc|1300 W Lodi Ave|0eqx0a9efq63
+DBA HARNEY LANE|141 E HARNEY LANE|0ew50a1j9463
+Cherokee|530 S Cherokee Ln|0eyv0a8z4r63
+Tacos El Guapo|1301 W Kettleman Ln|0eqz0a5hka63
+King Tsin Restaurant|1040 W Kettleman Ln|0erv0a534d63
+La Güerita Taqueria|701 S Cherokee Ln|0eyn0a8kdo63
+Mandarin Villa Express|550 S Cherokee Ln|0ez20a8zh663
+Financial Center Credit Union|200 S School St|0ev50a9v1q63
+Kludt Oil and Propane|1126 E Pine St|0f0p0aai9463
+Delta Rehabilitation Care Center|1334 S Ham Ln|0era0a5ib063
+Nona's Restaurant|1110 W Kettleman Ln|0ero0a53bu63
+Ruby's Bakery and Cafe|11 Church St|0eun0aah1l63
+Hotel Lodi|5 S School St|0ev00aakb463
+Idol Beer Works|100 S Sacramento St|0evi0aa63263
+West Oak Nosh|10 W Oak St|0evc0aa8h663
+Market Tavern Lodi|28 S School St|0ev50aac0e63
+M Sushi Bistro|212 S School St|0ev20a9rk163
+Lodi Beer Company|105 S School St|0ev00aa73263
+Brew House Coffee|115 S School St|0euy0aa34r63
+The Dancing Fox|203 S School St|0euy0a9u3263
+Golden Era Hotel|18 S Main St|0evz0aadb463
+La Malinche Taqueria|307 S Central Ave|0exe0a9jh663
+La Capilla Market|725 S Cherokee Ln|0eyo0a8c9o63
+Las Islitas Lodi|550 S Cherokee Ln|0ez70a90do63
+Rice and Spice|1030 S Hutchins St|0etp0a6t9x63
+Lodi, CA|24 South Sacramento Street|0evl0aackz63
+Cepheid|401 S Main St|0evs0a9b3i63
+Pine St Pub|105 W Pine St|0eux0aaldo63
+Joe Serna Jr. Charter|19 S Central Ave|0ex80aad7763
+The Camp Transformation Center|834 W Kettleman Ln|0esb0a522s63
+Valley Strong Credit Union|200 S School St|0ev20a9v5h63
+Loco Poke|1012 W Lodi Ave|0ert0a9eg363
+Zin Bistro|722 W Lodi Ave|0esm0a9f0e63
+La Flor de Puebla|2525 S Hutchins St|0etl0a1m1l63
+Inspire Coffee|8 W Pine St|0evd0aal4r63
+Taqueria La Palma|234 E Lodi Ave|0ewq0a9ldo63
+La Bamba Mexican Food|326 E Kettleman Ln|0ex80a5jdo63
+Grinding Grounds|400 E Kettleman Ln|0exi0a5c4r63
+Indian Flavors Cuisine|920 S Cherokee Ln|0eyz0a77bg63
+Lodi Honda|1700 S Cherokee Ln|0ez10a4m1b63
+CVS Health|850 S Guild Ave|0f2o0a7pfq63~
+Pizza Empire|1040 W Kettleman Ln|0erv0a55h663
+Chop Chop|910 W Lodi Ave|0es10a9f4d63
+Tony's Pizzeria|514 W Lodi Ave|0etf0a99fy63
+Java Stop|321 S Hutchins St|0etj0a994r63
+Five Star Pizza Inc|728 W Kettleman Ln|0esn0a51h663
+Smack Pie Pizza|121 S School St|0ev00aa1fy63
+Icad Solutions Inc|1744 Ackerman Dr|0evu0a47h663
+Raheem Corp|910 S Cherokee Ln|0eyw0a7gh663
+Super Tortas Chilangas|505 E Lodi Ave|0ey10a9qdo63
+Jazzercise Lodi|400 E Kettleman Ln|0exk0a5c9t63
+Sanborn Chevrolet|1210 S Cherokee Ln|0ez50a611b63
+Culebra Coffee|1110 W Kettleman Ln Kiosk 1|0erf0a524r63
+Corrina's Taqueria|228 S Sacramento St|0evi0a9mh663
+The Porters Pub|121 S School St|0euy0aa1h663
+Little Lahore|307 S Central Ave|0exf0a9jf563
+Hazumi Sushi Bar|550 S Cherokee Ln|0ez40a91k163
+Baby Nutritional Care|314 S Crescent Ave|0esj0a9e9o63~
+Domino's Pizza|1012 W Lodi Ave|0eru0a9dfy63~
+Boston Market|514 W Kettleman Ln|0eto0a5e0e63~
+La Costa|1413 S Church St|0eub0a58do63~
+Rice Bowl|408 W Lodi Ave|0etr0a9ah663~
+Long John Silver's|14 W Lodi Ave|0ev60a9h8763~
+Carrows|612 E Kettleman Ln|0eyx0a5l0e63~
+fastenal|310 N Cluff Ave|0f260aaja063~
+Chill Nutrition|480 S Cherokee Ln|0eyu0a993i63
+Pet Supplies Plus Lodi|1411 S Stockton St|0ew10a5dfn63
+Lodi Toyota|1020 S Beckman Rd|0ezy0a721b63
+7-Eleven|401 W Kettleman Lane|0etv0a5g5563
+Fairmont Pharmacy|1121 W Vine St|0erd0a7gfq63
+Bueno Italiano Cafe|1110 W Kettleman Ln|0erh0a53bu63
+Coffee Etc|1040 W Kettleman Ln|0erv0a534r63
+Pho Saigon Bay Lodi|1040 W Kettleman Ln|0ery0a51lk63
+Frosted Flour|904 W Lodi Ave|0es30a9f1l63
+Edge Nutrition|1012 W Lodi Ave|0ert0a9d3i63
+Sky Wok|612 W Lodi Ave|0esu0a984d63
+Pizza market|2525 S Hutchins St|0etj0a1lfy63
+La Bohemia|1340 S Hutchins St|0etp0a5hdo63
+Happy Burro|226 W Kettleman Ln|0eu80a4xdo63
+SQZ Burger|100 S Sacramento St|0evk0aa73c63
+Imperial Hotel|9 W Oak St|0evc0aabb463
+El Pajaro|212 S School St|0ev50a9qdo63
+Meat & Drink|115 S School St|0eux0aa4h663
+King Yin Cafe|10 S Main St|0ew00aag4d63
+E and L Market|844 S Central Ave|0exi0a7l9o63
+Casa de cake|400 E Kettleman Ln|0exk0a5b1l63
+China King Buffet|420 E Kettleman Ln|0exn0a5i4d63
+Tacos El Charrito|2429 S Stockton St|0ew30a23ka63
+Side Hustle Brew Co|2441 S Stockton St|0ew60a1z3263
+Western Union|900 S Cherokee Ln|0eyr0a7l9463
+La Luna|910 S Cherokee Ln|0eyr0a7kdo63
+Kabob & Gyro Grill|910 S Cherokee Ln|0eyu0a7gdj63
+El Lucero Market|2 N Cherokee Ln|0eyr0aamdo63
+Lodi Halal Meat|450 S Cherokee Ln|0ez90a9a9o63
+Sweet Mel's|623 E Oak St|0ez10aab1l63
+Sweetener Products|1150 Thurman St|0f0s0a8z9o63
+Specialty Cakes|171 S Guild Ave|0f270aa21l63
+Greyhound: Bus Station|24 S Sacramento St|0evl0aaggq63
+The Meltdown|701 E Kettleman Lane|0ez40a5pht63
+Candlewood Suites Lodi By Ihg|1345 E Kettleman Ln|0f1r0a64b463
+Midnights Bookshop|400 E Kettleman Ln|0exl0a5c2r63
+Carnitas El Rincon Lodi|1413 S Church St|0euc0a58do63
+Bank of America Financial Center|31 S School St|0eux0aae1q63
+Noriega's Chicken Grill|234 E Lodi Ave|0ewq0a9l1u63
+Casa Flores Mexican Restaurant|400 E Kettleman Ln|0exh0a5bdo63
+Lodi Sda Elementary School|1240 S Central Ave|0ey30a5y7763
+Heritage Elementary School|509 Eden St|0ey70a8w7763
+7-Eleven|1111 E Kettleman Lane|0f020a5q5563
+Tin Roof BBQ & Catering|171 S Guild Ave|0f270aa11u63
+Yume|2401 W Turner Rd|0eug0aanby63~
+Tacos Chapala|228 S Sacramento St|0evj0a9mka63~
+Tacos El Catrin|1045 S Cherokee Ln|0eyk0a6rdo63~
+Sherman’s #6 Buffet|612 W Lodi Ave|0est0a993963
+Lakeside Garage Doors|1338 S School St|0euv0a5j9z63
+Friends Indian Restaurant|1040 W Kettleman Ln|0erv0a51bg63
+East West Market & Grill|910 S Cherokee Ln|0eyu0a7g9x63
+Lodi Memorial Hospital|101 W Lodi Ave|0euy0a9kb063~
+Alcosta Hype Store|2525 S Hutchins St|0etj0a1nim63
+Wong's Mandarin Restaurant|119 E Pine St|0ew50aal4d63
+Pietro's Pizza Parlors Inc|317 E Kettleman Ln|0ex20a5oh663
+Verizon|501 W Kettleman Ln|0eti0a5gdu63
+Liberty Christian Academy|550 W Century Blvd|0etf0a30gj63
+Metro by T-Mobile|523 W Harney Ln|0ete0a1idu63
+The UPS Store|2600 Reynolds Ranch Pkwy|0ex70a1eib63
+Extra Space Storage|600 S Cherokee Ln|0eyz0a8xi763
+Lodi Chrysler Dodge Jeep Ram|1255 S Beckman Rd|0ezz0a691b63
+Laxmi Us 1234 Food Corporation|1230 W Kettleman Ln|0er70a5bh663
+Lodi Hotel Senior Apartments|7 S School St|0ev00aaib463
+Blewetts Ice Cream Fountain|223 S Sacramento St|0evd0a9oba63
+Hispanic Grocery Stores Inc|200 E Oak St|0ewb0aa49o63
+Subway|2620 Reynolds Ranch Pkwy|0exa0a17ht63
+Big Lots|380 S Cherokee Ln|0ez80a9g6b63
+Metro by T-Mobile|840 S Central Ave|0exj0a7mdu63
+Pizza Pirate Wagon|259 S Guild Ave|0f250a9tfy63
+Lodi GrapeLine|24 S Sacramento St|0evk0aad3e63
+Teriyaki Time|200 W Kettleman Ln|0euc0a5cby63~
+Water Outlet|205 W Lodi Ave|0euh0a9lh663~
+La Fuente|114 W Pine St|0euy0aaldo63~
+Taqueria Mexico|550 Eden St|0eym0a8uh663~

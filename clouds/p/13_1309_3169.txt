@@ -1,0 +1,260 @@
+Marshalls|65 Colma Blvd|05nm06rz622g
+Target|5001 Junipero Serra Blvd|05o606qp622g
+Kohl's|1200 El Camino Real|05pw06r4622g
+Unitek College|257 Longford Dr|05qs06m04sbw
+Orchid Center|1200 El Camino Real|05v706mnb0bw
+Marshalls|65 Colma Boulevard|05on06po622g
+Bloomingdale's Outlet|151B Serramonte Center|05nf06po622t
+Citibank|495 Hickey Blvd|05n206o21p2t
+U.S. Bank|329 Gellert Blvd|05na06on1q2t
+Ahmc Seton Medical Center|1900 Sullivan Avenue|05lm06sob02t
+Starbucks|133 Serramonte Center|05mj06ps4r2t
+CVS Pharmacy|133 Serramonte Center|05mi06ptfq2t
+The Habit Burger Grill|305 Gellert Blvd|05n706pc3c2t
+Starbucks|5001 Junipero Serra Blvd|05od06q14r2g
+Burger King|972 El Camino Real|05x506la3cbw
+Shell|390 Hickey Blvd|05oi06nw942t
+Valero|3964 CALLAN BLVD|05n606k794bw
+Little Caesars Pizza|1000 King Dr|05mv06k9fy2t
+Daly City Public Library|40 Wembley Dr|05mo06nmcs2t
+Shell|398 Gellert Blvd|05my06o9942t
+CVS Pharmacy|375 Gellert Blvd|05n906oefq2t
+Nick the Greek|309 Gellert Blvd|05n806p69m2t
+Sprouts Farmers Market|301 Gellert Blvd Daly City|05nn06pb9o2t
+Wingstop|5045 Juniper Serra Blvd|05o306qb472g
+Philz Coffee|5055 Junipero Serra Blvd|05o306qb4r2g
+Round Table Pizza|4935 Junipero Serra Blvd|05o206qtfy2g
+Burger King|111 Colma Blvd|05ng06rn3c2g
+Wells Fargo|10 Chestnut Ave|05x406ln1qbw
+Round Table Pizza|20 Chestnut Ave|05x706lqfybw
+Wingstop|22 Chestnut Ave|05x806lq47bw
+Domino's|1158 Mission Road|05vh06nefybw
+Starbucks|100 McLellan Dr|05tl06o64rbw
+Carl's Jr.|110 Hickey Blvd|05rs06os7ybw
+Chevys|141 Hickey Blvd|05rj06oidobw
+Chevron|110 Hickey Boulevard|05rr06or94bw
+Chevron|410 Hickey Blvd|05ob06ny942t
+Celia's|379 Gellert Blvd|05nm06o8do2t
+Chick-fil-A|6 Serramonte Ctr Pad Building|05mu06qx7y2t
+MOD Pizza|127 Serramonte Center|05mo06pyfy2t
+Auntie Anne's|32 Serramonte Shopping Center A|05md06q91l2t
+McDonald's|505 Serramonte Blvd|05ms06pc7y2t
+Ono Hawaiian BBQ|970 Serramonte Blvd|05od06q7a22g
+Popeyes|990 Serramonte Blvd|05oc06q17y2g
+Starbucks|10 Serramonte Ctr|05mq06r04r2t
+85°C Bakery Cafe|5-L Serramonte Center|05mo06qg3i2t
+Happy Lemon|3 Serramonte Center|05mk06q3372t
+Jollibee|84 Serramonte Center|05mf06q4822t
+Peet's Coffee|Serramonte Center|05ne06pw4r2t
+California Fish Grill|153C Serramonte Center|05ne06pxi22t
+Chipotle Mexican Grill|990 Serramonte Blvd|05ob06q0do2g
+Andersen Bakery|3 Serramonte Ctr|05mk06q41l2t
+Uncle Tetsu|3 Serramonte Center Space|05mb06q91l2t
+Great Steak|72 Serramonte Ctr|05m606q47y2t
+Raising Cane's|123 Colma Boulevard|05nu06ro7y2g
+Max's Restaurant|1155 El Camino Real|05vp06m382bw
+Pacific Supermarket|1015 El Camino Real|05wd06li9obw
+In-N-Out Burger|372 Gellert Blvd|05mz06oj3c2t
+Pizza Hut Express|5001 Junipero Serra Blvd|05oe06qofy2g
+Mountain Mike's Pizza|101 Hickey Blvd|05rx06ohfybw
+Tokyo Grill|3 Serramonte Center|05m906q5by2t
+Koi Palace|365 Gellert Blvd|05np06ol4d2t
+Thai Express|66 Serramonte Center|05m606q6kl2t
+Kaiser South Sanfrancisco|1200 El Camino Real|05vc06mob0bw
+Hampshire Park|86 Hampshire Ave|05p606lhfa2t
+Chick-fil-A Serramonte|6 Serramonte Ctr|05n106ph7y2t
+Villa Fresh Italian Kitchen|94 Serramonte Center|05ma06q8bu2t
+SSF Kaiser Permanente Hospital||05v706mqb0bw
+Peet's Coffee|153-B Serramonte Center|05ld06ph4r2t
+Chevron|501 SERRAMONTE BLVD|05mz06pf942t
+Good Neighbor Pharmacy|1166 Old Mission Rd|05ve06nbfqbw
+Speedway|501 Serramonte Blvd|05my06pc942t
+Wells Fargo|135 Serramonte Ctr|05mx06pk1q2t
+Exxon & Mobil Stations|501 Serramonte Blvd|05my06pc942t~
+TRITON GAS|4698 CALLAN BLVD|05lf06ph942t
+Westborough Marathon|1 Westborough Blvd|05wo06lf94bw
+Starbread Bakery|980 King Plz|05n806kb1l2t
+Naan 'N' Curry|80 Serramonte Blvd|05m606q4bg2t
+Quickly|3 Serramonte Center|05m606q4372t
+South San Francisco Public Library|840 W Orange Ave|05w106kscsbw
+Bank of America|955 El Camino Real|05wu06l71qbw
+Jack in the Box|1695 El Camino Real|05ry06on7ybw
+Panda Express|86 Serramonte Ctr|05mb06q47y2t
+Super Duper Burgers|127 K Serramonte Center|05mq06q13c2t
+Seapot Daly City|383 Gellert Blvd|05nf06o84d2t
+Poke Bowl|990 Serramonte Blvd|05oc06q2g32g
+The Home Depot|91 Colma Blvd|05ob06s0a02g
+South San Francisco Public Library|901 Civic Campus Way|05we06lvcsbw
+Krispy Krunchy Chicken|980 King Plz|05n806kd472t
+Pizza Hut Express|133 Serramonte Ctr|05mj06ptfy2t
+Max's Restaurant|309 Gellert Blvd|05nb06p5102t
+Panda Express|5035 Junipero Serra Blvd|05o006q97y2g
+Burlington|149 Serramonte Center|05lx06pq6b2t
+Honey Baked Ham|11 Colma Blvd|05my06ru5y2g
+GNC|45-D Serramonte Center Spc D382|05n206qalm2t
+Crunch Fitness|60 Serramonte Center|05m606qb9t2t
+Site for Sore Eyes|44 Serramonte Center|05mb06qa7o2t
+Foot Locker|8 B Serramonte Center|05mc06qbie2t
+H&M|16 Serramonte Center 94015 Daly Ci|05mf06qe4m2t
+PacSun|26 Serramonte Center|05mg06qb4m2t
+Hot Topic|127A Serramonte Blvd Rm 462|05ml06pz4m2t
+Club Pilates|127F Serramonte Center|05mm06pyfx2t
+Champs Sports|122 Serramonte Center|05mi06q1jh2t
+Uniqlo|3 Serramonte Ctr|05mg06q34m2t
+World Market|150 Serramonte Center|05m106pqap2t
+Old Navy|3 Serramonte Center Spc 502-522|05ms06q54m2t
+Michaels|Serra Shopping Center|05o006qy0y2g
+GameStop|4929 Junipero Serra Blvd|05o206qwlj2g
+ExtraMile|110 Hickey Blvd|05rs06or55bw
+YGF Malatang|66 Serramonte Center|05mb06q64d2t
+Ross Dress for Less|147 Serramonte Center|05lo06pu6b2t
+The Good Feet Store|17 Colma Blvd|05mw06rvie2g
+Ross Dress for Less|19 Colma Blvd|05mu06ry6b2g
+Boot Barn|29 Colma Blvd|05n306rn4m2g
+Men's Wearhouse|47 Colma Blvd e8|05n906s0dk2g
+Orangetheory Fitness|51 Colma Blvd|05nb06rz9t2g
+LensCrafters|53 Colma Blvd|05nd06rz7o2g
+Shoe Palace|8-D Serramonte Center|05mj06qiie2t
+Journeys|11 Serramonte Center|05ml06qeie2t
+Big 5 Sporting Goods|314 Gellert Blvd|05n006p6jh2t
+TJ Maxx|151 Serramonte Ctr|05nc06pp6b2t
+Panera Bread|307 Gellert Blvd|05n706paht2t
+Sleep Number|309 Gellert Blvd|05n806p5de2t
+Nordstrom Rack|152 Serramonte Center|05nd06pt6b2t
+Mancini's Sleepworld|5075 Junipero Serra Blvd|05o906q5922g
+Best Buy|200 Colma Blvd|05o906rg762g
+Carter's|4933 Junipero Serra Blvd|05o206qu4a2g
+Sizzler|5025 Junipero Serra Blvd|05o206qdjt2g
+BevMo|4915 Junipero Serra Blvd|05nq06qtcx2g
+Old Navy|55 Colma Blvd|05ng06s14m2g
+The Vitamin Shoppe|115 Colma Blvd|05nk06rolm2g
+Trader Joe's|301 MC Lellan Dr|05tf06o7jabw
+Grocery Outlet|125 Hickey Blvd|05rp06oe6bbw
+PetSmart|315 Gellert Blvd|05nn06oyfn2t
+Total Wine & More|311 Gellert Blvd|05nm06p2cx2t
+Outback Steakhouse|371 Gellert Blvd|05np06ogjt2t
+Onigilly Serramonte Mall|23 Serramonte Center|05mk06qeby2t
+Jamba|127-J Serramonte Center|05mq06q0iw2t
+HomeGoods|303 Gellert Blvd|05nn06p9ap2t
+Black Bear Diner|4927 Junipero Serra Blvd|05ns06qq682g
+Footaction|130 Serramonte Ctr|05mj06q1ih2t~
+Safeway|30 Chestnut Ave|05xe06lm9obw
+Sidewalk Juice|41 Serramonte Center|05mb06q9iw2t
+Dave & Buster's|130 Serramonte Center|05mb06pz0n2t
+Dick's Sporting Goods|64 Serramonte Center Serramonte Ma|05m206q5jh2t
+Dollar Tree|735 Serramonte Blvd|05p906qs6b2g
+CarMax|401 Serramonte Blvd|05r806s71b2g
+Pho Garden|84 Serramonte Ctr|05m906q5lk2t
+Pieology Pizzeria|309 Gellert Blvd|05n706p4fy2t
+KFC|1111 El Camino Real|05vy06lw47bw
+Kwik Serv|1 Westborough Blvd|05wo06lf94bw
+Arby's|840 El Camino Real|05xd06kt7ybw
+Xtra Oil Co|110 Hickey Blvd|05rp06os94bw
+LensCrafters at Macy's|1 Serramonte Dr Located Inside Mac|05me06qn7o2t
+Victoria's Secret|121 Serramonte Center SPACE 633|05mo06q2cw2t
+Manila Oriental Market|950 King Dr|05n306kh9o2t
+Devil Mountain Wholesale Nursery|2499 Hillside Blvd|05uz06qveo2g
+Bobaville|346 Gellert Blvd|05n006ox372t
+YiFang Taiwan Fruit Tea|4923 Junipero Serra Blvd|05o006qw372g
+Royal Inn|120 Hickey Blvd|05ri06opb4bw
+San Francisco Spine Institute|1850 Sullivan Ave|05lp06spb02t
+Manila Express|425 Gellert Blvd|05n806nx1u2t
+Mattress Firm|356 Gellert Blvd|05n106otde2t
+Hollister Co.|24 Serramonte Center Spc 255|05me06qc4m2t
+JD Sports|3 Serramonte Center|05mn06q6jm2t
+Vans|3 Serramonte Ctr|05my06pk4m2t
+Mattress Firm|4941 Junipero Serra Blvd|05o306qtde2g
+Building Kidz|935 El Camino Real|05wv06l2ggbw
+CosmoProf|137 Hickey Blvd|05rh06oi9vbw
+Bassett Furniture|317 Gellert Blvd|05nm06ox922t
+SKECHERS Warehouse Outlet|303 Gellert Blvd|05nm06p5ie2t
+MAC Cosmetics|1 Serramonte Circle|05me06qn592t
+Marina's Cafe|780 McDonnell Rd|05rx06ny4ra5
+Rodriguez-anaya Inc|379 Gellert Blvd|05nm06o6h62t
+Ike's Love & Sandwiches|128 Serramonte Center|05mq06q3ht2t
+Metro Mall|43 Colma Blvd|05nf06ruih2g~
+Alto Serramonte|348 Gellert Blvd|05n406p1ih2t~
+6th Floor|1900 Sullivan Ave|05li06sfb02t~
+Cinema at the Cemetery|601 F St|05ps06t9e72g~
+Colma Museum|1500 Hillside Blvd|05qi06t3ag2g~
+Daly City Colma History Museum|40 Wembley Dr|05mo06nme92t
+Seton Hospital Emergency Room|1900 Sullivan Ave|05lg06sgb02t
+Burger King|45-C Serramonte Ctr|05mt06qe3c2t
+Izumi Revolving Sushi|94 Serramonte Center|05mc06q7k12t
+Target Optical|133 Serramonte Center|05mj06pu7o2t
+Ongpin Restaurant|73 Camaritas Ave|05vy06ld82bw
+Early Learning Academy|398 F St|05og06t6772g
+Manila Eatery|45 Colma Blvd|05n906rz822g
+Jagalchi|63 Serramonte Center|05mz06q8ce2t
+Momiji|4931 Junipero Serra Blvd|05o106qvby2g
+Sweet Dreams Bakery|7743 El Camino Real|05om06ti1l2g
+Cafe Colma|1700 Hillside Blvd|05rl06sf822g
+Gunter's Restaurant|1057 El Camino Real|05wa06lp0ebw
+Jo Ann's Cafe|1131 El Camino Real|05vu06lz3ibw
+Coco-3|101 Hickey Blvd C|05rv06oh37bw
+El Zocalo Restaurant|1633 El Camino Real|05s006ohhsbw
+Serra Vista School|257 Longford Dr|05qt06ly77bw
+Skyline Elementary|55 Christen Ave|05o106kh772t
+Chibog|2055 Gellert Blvd|05ra06k5822t
+Shine Thai Cuisine|Gellert Blvd|05r806k6kl2t
+House of Silvanas|2055 Gellert Blvd|05r906k51l2t
+Simple One Cafe|2025 Gellert Blvd|05r906k44d2t
+DNBdalycity|199 Serramonte Ctr|05n106phh62t
+Karilagan|1129 El Camino Real|05vu06lz82bw
+Hi Cafe|988 El Camino Real|05wy06lg3ibw
+Yoshi Ramen & Sushi|Serramonte Center|05mo06q2by2t
+Taqueria El Gran Amigo|72 B SERREMONTE CENTER|05m606q6do2t
+Farrell's|138 Serramonte Ctr|05nc06pkba2t
+Home of Chicken and Waffles|59 Serramonte Ctr|05mt06qej62t
+Headstart|825 Southwood Dr|05w706k3ggbw
+New Horizons Bakery|950 King Plz|05n806kk1l2t
+Izumi Sushi|3 Serramonte Ctr|05mb06q6k12t
+Manila Bay Cuisine|92 Serramonte Center|05m906q5822t
+Taste Of Burma|2025 Gellert Blvd|05r906k63d2t
+Kamameshi House|2085 Gellert Blvd|05re06k6by2t
+Serramonte Volkswagen|711 Serramonte Blvd|05pi06qv1b2g
+Nissan of Serramonte|650 Serramonte Blvd|05p806r51b2g
+South San Francisco Main Pharmacy|1200 El Camino Real|05vj06mkfqbw
+Pop Kitchen|950 King Plz|05n706khi22t
+Serramonte Cookies Inc|3 Serramonte Ctr Spc 23|05mj06qbh62t
+Hwa May Market Inc|1015 El Camino Real|05wb06lj9obw
+The Garden Club|1144 Mission Rd|05vk06ncknbw
+GOLFTEC Colma|53 Colma Blvd|05nc06rz9k2g
+Tesla Colma|1500 Collins Ave|05oo06pv1b2g
+Pet Club Colma|75 Colma Blvd|05nr06s0fn2g
+Brothers' Furniture|1103 El Camino Real|05w006lw92bw
+Pho Cafe|950 King Plz|05n706khlk2t
+Seaton Medical Group|1850 Sullivan Ave|05lq06sqb02t~
+Tapioca Express|950 King Plz|05nb06k8h62t~
+Bmo|321 Gellert Blvd|05na06oz1p2t~
+Taco Bell|5L Serramonte Ctr|05mq06qg7y2t~
+Hot Dog on a Stick|80-B Serramonte Center|05m706q6b22t~
+Long John Silver's|1111 El Camino Real|05vy06lx7ybw~
+L&L Hawaiian Barbecue|1230 El Camino Real|05vg06mf1ubw~
+Health Sciences Library|1200 El Camino Real|05vb06micsbw~
+Kaiser Permanente 4th Floor|1200 El Camino Real|05vb06mlb0bw~
+Kaiser Foundation Health Plan|1200 El Camino Real|05vb06mnb0bw~
+Costco Pharmacy|1600 El Camino Real|05sn06ocfqbw~
+Kj's Cafe A La Carte|1900 Sullivan Ave|05lk06sb3i2t
+Serramonte Subaru|707 Serramonte Blvd|05pi06qz1b2g
+Honda of Serramonte|485 Serramonte Blvd|05qi06rq1b2g
+BOSS Menswear Shop|1 Serramonte Center|05mj06qq4m2t
+MAC Cosmetics|1 Serramonte Circle|05o306po592t
+MAC Cosmetics|119 Colma Blvd|05nm06rn592g
+Devo's Cafe|900 King Plz|05nd06kh0e2t
+Oishi|950 King Plz|05nd06knk12t
+1800 Sullivan Pharmacy|1800 Sullivan Ave|05lh06spfq2t
+Mrs. Fields Serramonte|3 Serramonte Ctr Spc 23|05mj06qb1l2t
+Joann's Enterprises|1123 El Camino Real|05vu06lz7ybw
+Karen Y. Chin|395 Hickey Blvd|05ot06nofq2t
+Mamonluk|2025 Gellert Blvd|05r306k74d2t
+Sinugba|2055 Gellert Blvd|05r906k5822t
+Tong Kee Restaurant|2055 Gellert Blvd|05r806k64d2t
+Toppings Restaurant|2215 Gellert Blvd|05rh06jx82bw
+Tanforan Shopping Center in San Bruno|955 El Camino Real|05wu06l8ihbw
+Green Leaf's|94 Serramonte Center|05m906q5hq2t
+Ashley Store|81 Colma Blvd|05nx06s1922g
+Pinoy Handaan Express|950 King Plz|05n706kh822t
+Fire Up Hot Pot|2055 Gellert Blvd|05r906k54d2t
+Clean X-Press|344 Gellert Blvd|05n006oycl2t
+Shoe Palace|41 Colma Blvd|05n706s3ie2g

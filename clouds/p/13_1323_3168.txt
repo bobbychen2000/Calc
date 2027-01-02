@@ -1,0 +1,260 @@
+Target|2800 Dublin Blvd Dublin|0ae006yv6237
+Bloomingdale's|3130 Livermore Outlets Drive|0agx06xt6260
+Bonchon|2725 Stoneridge Dr|0af606x4ce8i
+Panda Express|3010 W Jack London Blvd|0afz06x74d60
+Chevron|1051 Airway Blvd|0anu06yz9460
+Wendy's|1051 Airway Blvd|0anv06z27y60
+El Pollo Loco|3898 Fallon Rd|0aen06zm7y37
+Cold Stone Creamery|2686 Dublin Blvd|0aem06zrba37
+Chevron|2760 Dublin Blvd|0aeb06zo9437
+CVS Pharmacy|2800 Dublin Blvd|0adz06yufq37
+Panera Bread|3662 Fallon Road|0aen06yw1l37
+BJ's Restaurants|3620 Fallon Road|0aem06yr3237
+Starbucks|2770 Livermore Outlets Dr|0agb06xl4r60
+Chipotle Mexican Grill|3238 Livermore Outlets Dr|0agf06xldo60
+Wetzel's Pretzels|3298 Livermore Outlets Dr|0agg06xp7y60
+Hummus Republic|3032 W Jack London Blvd|0agh06x3dj60
+99 Ranch Market|2701 Stoneridge Dr|0af206wu9o8i
+Yin Ji Chang Fen|2693 Stoneridge Dr|0aey06ws4d8i
+Taco Bell|3890 Fallon Rd|0aen06zk7y37
+Happy Lemon|2701 Stoneridge Dr|0af006wt378i
+Pizza Hut|2800 Dublin Blvd Alameda|0ae006yrfy37
+Johnny Rockets|3446 Livermore Outlets Dr|0ah506y63c60
+85C Bakery Cafe|2725 Stoneridge Dr|0afa06x51l8i
+Pho Ao Sen|4567 Livermore Outlets Dr|0ahs06xllk60
+Starbucks|883 Airway Blvd Airway Plaza|0ao106xs4r60
+Fremont Bank|3866 Fallon Rd|0ael06zf1q37
+Auntie Anne's|2792 Livermore Outlets Drive|0ag006xk1l60
+Uncle Sharkii Poke Bar|3012 W Jack London Blvd|0afz06x5g360
+Häagen-Dazs|Food Court|0agd06xnba60
+Dippin' Dots|2774 Livermore Outlets Dr|0agi06xlba60
+Sears|1700 Stoneridge Dr|0acy06w7628i
+Teriyaki Madness|4543 Livermore Outlets Dr|0aht06xi1060
+Yogurtland|2709 Stoneridge Dr|0afd06wyba8i
+Kura Revolving Sushi Bar|2725 Stoneridge Dr|0af306x6k18i
+Villa Italian Kitchen|3410 Livermore Outlets Dr|0agc06xnfy60
+Starbucks Coffee Company|2800 Dublin Blvd|0adz06yv4r8i
+Hampton Inn Livermore|2850 Constitution Dr|0aob06yrb460
+Kaiser Permanente Dublin Medical Offices and Cancer Center|3100 Dublin Blvd|0acr06yyb037
+Kokolo Donburi and Bar|2705 Stoneridge Dr|0af706wsby8i
+Sbarro|3410 Livermore Outlet Drive|0ahh06xx7y60
+Moka & Co|4521 Livermore Outlets Dr|0ahu06xd4r60
+Jordan Ranch Park|4299 Jordan Ranch Dr|0afx071wfa37
+Sunrise Nature Park|2637 Alliston Loop|0ae00704fa37
+Shops At Livermore|3020 W Jack London Blvd|0ag206x0ih60
+Banda Burrito|3020 W Jack London Blvd|0ag906x5do60
+The Meltdown|3020 W Jack London Blvd|0ag906x5h660
+Little Dipper Shabu Shabu|3872 Fallon Rd|0aee06zn4d37
+Lucky|2840 Dublin Blvd|0adz06z89o37
+Mumu Hot Pot|2725 Stoneridge Dr|0af806x44d8i
+Tous Les Jours|3002 W Jack London Blvd|0afr06x54r60
+Gong Cha|3046 W Jack London Blvd|0agh06wx3760
+Ramen 101|3044 W Jack London Blvd|0agg06wyby60
+Urban Momo|2705 Stoneridge Dr|0af706wsbi8i
+四姐 Special Noodle|2693 Stoneridge Dr|0aex06ws4d8i
+Chaat Cafe|3668 Fallon Rd|0aen06yybg37
+The Burger Den|3020 W Jack London Blvd|0ag206x03c60
+Ramen 101|3878 Fallon Rd|0aen06zhgx37
+88 BaoBao|3880 Fallon Rd|0aem06zi4d37
+T4|3744 Fallon Rd|0aeo06z43737
+Guitar Center|2880 Dublin Blvd|0ae206zhed37
+ALDO|2780 Livermore Outlets Dr 776|0ag606xkie60
+Hollister Co.|2788 Livermore Outlets Dr|0ag006xl4m60
+Abercrombie Kids|2788 Livermore Outlets Dr|0ag206xl4a60
+Tommy Hilfiger|3236 Livermore Outlets Dr|0age06xi4m60
+H&M|2774 Livermore Outlets Dr|0agn06xo4m60
+PUMA|3220 Livermore Outlets Dr|0agn06xljm60
+adidas|3280 Livermore Outlets Drive|0agp06xoez60
+Janie and Jack|2784 Livermore Outlets Dr|0ah606x54a60
+Vans Outlet|3314 Livermore Outlets Dr|0agu06xjez60
+Columbia Factory Store|3170 Livermore Outlets Drive|0agw06xoez60
+Disney Store|2774 Livermore Outlets Dr|0ah506xrkt60
+Marc Jacobs|3084 Livermore Outlets Dr|0agr06xuez60
+Gap Factory|3002 Livermore Outlets Dr|0age06xtez60
+LOFT Outlet|3674 Livermore Outlets Dr|0agb06xqm660
+Gucci|3890 Livermore Outlets Drive Premi|0ahh06xv7x60
+Crate & Barrel|3086 W Jack London Blvd|0afu06wz9260
+Cattlemens|2882 Kitty Hawk Rd|0ao906xtjt60
+Subway|889-B Airway Blvd|0ao306xuht60
+Safari Kid|2500 Positano Pkwy|0af8072ugg37
+Provident Credit Union|2680 Dublin Blvd|0ael06zq5h37
+PetSmart|2860 Dublin Blvd|0ae206zdfn37
+The Vitamin Shoppe|3734 Fallon Rd|0aen06z1lm37
+Jersey Mike's|3740 Fallon Road|0aen06z3ht37
+Sunglass Hut|2976 Livermore Outlets Dr|0ag606xt7o60
+Brooks Brothers|2610 Livermore Outlets Dr. Space 8|0ago06xi4m60
+Express Factory Outlet|2774 Livermore Outlets Dr|0ah406xk4m60
+Nike Factory Store|3202 Livermore Outlets Dr|0agv06xmez60
+COACH Outlet|3098 Livermore Outlets Dr Spc 395|0agu06xtez60
+Famous Footwear|3620 LIVERMORE OUTLETS DR|0ah606xrie60
+Banana Republic|2990 Livermore Outlets Drive|0agb06xt4m60
+Tory Burch|3510 Livermore Outlets Dr|0ahi06xkm660
+Residence Inn|5200 Wolf House Drive|0ai806xed160
+Mancini's Sleepworld|3062 W Jack London Blvd|0ag406wx9260
+Ross Dress for Less|3070 W Jack London Blvd|0ag006wx6b60
+Chubby Cattle BBQ Bay Area|2693 Stoneridge Dr|0aez06wt1u8i
+Sourdough & Co|2696 Dublin Blvd|0aej06zp5y37
+Dick's Sporting Goods|2820 Dublin Blvd. Fallon Gateway|0ae306z2jh37
+Denny's|3020 W Jack London Blvd|0ag806x56860
+U.S. Polo Assn.|3388 Livermore Outlets Dr|0agm06xn4m60
+UGG|3520 Livermore Outlets Dr|0ahf06xlie60
+Cox Family Stores|2760 Dublin Blvd|0aea06zo9437
+China Max|2774 Livermore Outlets Dr|0agd06xl4d8i
+Food Court|3420 Livermore Outlets Dr|0agc06xr8n60
+Old Navy Outlet|3720 Livermore Outlets Dr|0ah406xu4m60
+The North Face Outlet|3790 Livermore Outlets Drive|0ahg06xujh60
+ATP Flight School|708 Terminal Cir|0an906x38f60
+AllSaints|San Francisco Premium Ourlets 2774|0agl06xk4m60
+Hawaiian Poke|3858 Fallon Rd|0aej06zfg337
+Hawaiian Grill Express|3772 Fallon Rd|0aej06z7a237
+Popeyes Louisiana Kitchen|2774 Livermore Outlets Dr|0ago06xhh660
+Lavash Mediterranean|4561 Livermore Outlets Dr|0ahu06xjdj60
+Fiery Shanghai|2717 Stoneridge Dr|0afb06x34d8i
+See's Candies|3048 W Jack London Blvd|0agi06wz3q60
+Shihlin Taiwan Street Snacks|2705 Stoneridge Dr|0af606wyh68i
+LVK||0an806w60760
+Mattress Firm|3850 Fallon Rd|0aeh06zfde37
+True Religion|2774 Livermore Outlets Dr|0afx06xq4m60
+Kate Spade Outlet|2920 Livermore Outlets Dr SPACE 29|0afz06xrez60
+7 For All Mankind|2742 Livermore Outlets Dr|0ag206xq4m60
+Lacoste|2744 Livermore Outlets Dr|0ag806xl4m60
+J.Crew Factory|2618 Livermore Outlets Dr|0ag706xh4m60
+Janie and Jack|2784 Livermore Outlets Dr|0ag406xi4a60
+Abercrombie & Fitch|2788 Livermore Outlets Dr|0ag206xi4m60
+Calvin Klein|2650 Livermore Outlets Dr|0ag306xi4m60
+Lucky Brand|2794 Livermore Outlets Dr|0ag006xo4m60
+Van Heusen|2798 Livermore Outlets Dr|0afy06xk4m60
+Brunello Cucinelli|2706A Livermore Outlets Dr|0afs06xk4m60
+Cole Haan Outlet|2776 Livermore Outlets Dr|0agb06xlez60
+Armani Exchange|2774 Livermore Outlets Dr|0agi06xj4m60
+Carter's|3380 Livermore Outlets Dr|0agj06xj4a60
+The Children's Place|3370 Livermore Outlets Dr|0agh06xh4m60
+OshKosh B'gosh|3230 Livermore Outlets Dr|0agl06xm4a60
+Michael Kors Outlet|3690 Livermore Outlets Dr|0ah306xmez60
+Timberland Outlet|3626 Livermore Outlets Dr Sp 1325|0ahh06xsez60
+Shoe Palace|3750 Livermore Outlets Dr|0ahg06xqie60
+Torrid|3064 W Jack London Blvd Space H3|0ag706wym660
+El Cerrito Taqueria|887 Airway Blvd|0ao306xtdo60
+Gum Kuo|3720 Fallon Rd|0aek06z44d37
+Somi Somi|2725 Stoneridge Dr|0af806x4658i
+CONVERSE|3318 Livermore Outlets Dr|0agn06xnez60
+White House Black Market|2752 Livermore Outlets Dr|0ah606x5m660
+Chico's Off The Rack|2782 Livermore Outlets Dr|0ahd06x7m660
+Grand Cafe|3720 Fallon Rd|0aej06z43i37
+New Balance Factory Store|san francisco premium outlets|0agk06xmez60
+Ann Taylor Factory Store|3580 Livermore Outlets Dr|0ah806xkm660
+Rack Room Shoes|3632 Livermore Outlets Dr|0ahd06xrie60
+SKECHERS Factory Outlet|3250 Livermore Outlets Dr|0agh06xpie60
+Falafel Flame|3776 Fallon Rd|0aeh06z8dj37
+Friesman Park|3505 Livermore Outlets Dr|0ahw06xafa60~
+Vons Chicken|885 Airway Blvd|0ao206xs4760
+G-Star RAW|3526 Livermore Outlets Dr|0ahe06xm4m60
+John Varvatos|2654 Livermore Outlets Dr|0ag206xhdk60
+Merrell|3350 Livermore Outlets Dr|0agn06xhez60
+ASICS|3286 Livermore Outlets Dr|0agv06xsez60
+Läderach|3604 Livermore Outlets Dr|0ah306xq4e60
+Kipling|2762 Livermore Outlets Dr|0agc06xqd460
+Jimmy Choo|3816 Livermore Outlets Dr|0ahj06xrie60
+Windsor|3010 Livermore Outlets Dr|0agh06xrm660
+Sens Suites Livermore|1000 Airway Blvd|0ao206ywb460
+S & J Bbq|2705 Stoneridge Dr|0afa06ws4d8i
+Mohr Elementary School|3300 Dennis Dr|0ac606vp778i
+ECCO Outlet|3754 Livermore Outlets Dr|0ahb06xuez60
+Shabu King|3870 Fallon Rd|0aen06zg4d37
+Urban Ka-re Inc|3882 Fallon Rd|0aen06zih637
+Seoul Jung Korean BBQ|3762 Fallon Rd|0ael06z7ce37
+Cali Kid Burgers 'n Shakes|4587 Livermore Outlets Dr|0ahv06xo3c60
+Glasshouzz|4575 Livermore Outlets Dr|0ahu06xmfy60
+Elevation LVK|682 Terminal Cir|0anf06wx1t60
+The Hangar SFO|4581 Livermore Outlets Dr|0ahu06xo1t60
+Yyds99 yummy pot石锅煲|3882 Fallon Rd|0aen06zih637
+Honey Tea|Pacific Food Hall|0af706ws378i
+Fossil|Premium Outlets|0ag306xsez60
+Clarks Bostonian Outlet|2930 Livermore Outlets Dr|0ag006xsie60
+Karl Lagerfeld Paris|2748 Livermore Outlets Dr|0ag306xn4m60
+Salvatore Ferragamo|2810 Livermore Outlets Dr|0aft06xm7w60
+American Eagle Outfitters|2668 Paragon Outlets Driv|0afv06xh4m60
+Jockey Outlet|3228 Livermore Outlets Dr|0agk06xldk60
+Hurley|3284 Livermore Outlets Dr|0agu06xr4m60
+Godiva Chocolatier|3604 Livermore Outlets Dr|0ah306xr3q60
+CH Carolina Herrera|3646 Livermore Outlets Dr Spc 1345|0ahg06xpm660
+Versace|2774 Livermore Outlets Dr|0ahk06xo4m60
+Japan Cafe|Paragon Outlets Dr|0agc06xmby60
+King Wah|2705 Stoneridge Dr|0afa06ws678i
+Holiday Inn Express & Suites Livermore|3000 Constitution Dr|0ao306z5b460
+ETRO|San Francisco Premium Outlets|0agc06xldk60
+Superdry Outlet|2774 Livermore Outlets Dr|0ahc06xk4m60
+Diesel Outlet|3152 Livermore Outlets Dr|0agw06xp4m60
+Armani Outlet|Premium Outlets|0ahj06xs4m60
+Roger Vivier|2774 Livermore Outlets Dr|0ahf06xo4m60
+Yum Yum Food Corp|2733 Stoneridge Dr|0aev06x6h68i
+Puffles|4537 Livermore Outlets Dr|0aht06xhba60
+Basil Delight|2709 Stoneridge Dr|0afd06wykl8i
+Bak Kung Korean Bbq|2693 Stoneridge Dr|0aex06wsce8i
+Sf Domain Ramen Inc|2693 Stoneridge Dr|0aex06wsh68i
+Ramen GaGa Bar & Grill|2693 Stoneridge Dr|0aex06wsby8i
+Prada Livermore|2802 Livermore Outlets Dr|0afq06xkez60
+Dust Bowl Brewing Company Livermore Taproom|3034 W Jack London Blvd|0agi06x33260
+iCode Pleasanton|2709 Stoneridge Dr D-110|0afd06wy518i
+Homewood Suites by Hilton Livermore|5400 Wolf House Dr|0aic06xjb460
+Baskin-Robbins|1051 Airway Blvd|0anv06z0ba60~
+Zhangliang Malatang|2700 Dublin Blvd|0aee06zq4d37~
+Bag O’ Crab|3776 Fallon Rd|0aem06z03k37~
+Thai Zapp|885 Airway Blvd|0ao106xtkl60
+Bandao Beef Noodle|2705 Stoneridge Dr|0af506wygx8i
+BMW of Tri-Valley|952 North Canyons Parkway|0amp06yme260
+MAC Cosmetics|3090 West Jack London Boulevard|0ag206x85960
+Aeropostale|2774 Livermore Outlets Drive 1080|0agf06xn4m60
+Kate Spade New York|2920 LIVERMORE OUTLETS DRIVE|0ah606x54m60
+Charleys Philly Steaks|3418 Livermore Outlets Drive|0aha06y6ht60
+Pop Mart|2774 Livermore Outlets Dr|0agh06xpkt00
+Vuori|2740 Livermore Outlets Drive|0ahq06xe4m60
+BBQ 85|3882 Fallon Rd|0aen06zi4d37
+Hot Pho|3916 Fallon Rd|0aeo06zolk37
+Dalian Club House|2725 Stoneridge Dr|0af606x64d8i
+Poke Moana|2725 Stoneridge Dr|0af706x4a28i
+The Everest Bakery|4555 Livermore Outlets Dr|0ahu06xj1l60
+Viet Grill Express|2705 Stoneridge Dr|0afa06ws4r8i
+7-Eleven|891 Airway Blvd|0ao306xv5560
+Golf Galaxy|2820 Dublin Blvd|0ae406z89j37
+lululemon|2774 Livermore Outlets Drive|0agh06xojm60
+Pacsun|3768 Livermore Outlets Dr|0ahc06xt4m60
+Bunso Breads|2807 Allston Loop|0aeb070o1l37
+Mochinut Pleasanton|2705 Stoneridge Dr|0af906wsb28i
+Aerie|2642 Livermore Outlets Dr|0ag506xfm660
+Ululani's Hawaiian Shave Ice|3016 W Jack London Blvd|0afz06x4ba60
+Levi’s Outlet Store|3210 Livermore Outlets Dr|0ags06xl4m60
+GUESS Factory|3268 Livermore Outlets Drive|0agm06xq4m60
+Journeys|3060 Livermore Outlets Dr|0agm06xvie60
+Taj Mahal Flavors of India|4705 Livermore Outlets Dr|0ahs06xtbg60
+Chicha San Chen 吃茶三千|2709 Stoneridge Dr|0afd06wy378i~
+Artly|2774 Livermore Outlets Dr|0ahq06xe4r60
+Charleys Cheesesteaks|3418 Livermore Outlets Drive|0ahb06xrht60
+Chicago Express Pizza & Subs|885 Airway Blvd|0anw06xmfy60
+OshKosh B'Gosh|3230 Paragon Outlets Dr|0afi06xn4a60
+Kirkland's|3056 W Jack London Blvd|0ag006ypao60
+St. John Knits Outlet|2680 Livermore Outlets Dr|0afv06xhm660
+Vince Outlet|3526 Livermore Outlets Dr|0ahd06xk4m60
+Stuart Weitzman Outlet|3644 Livermore Outlets Dr|0ahg06xqie60
+rag & bone Outlet|3514 Livermore Outlets Dr|0ahh06xk4m60
+Bambu|2709 Stoneridge Dr|0afd06wv658i
+The UPS Store|3736 FALLON RD|0aen06z2ib37
+CarMax|2750 Stoneridge Dr|0aee06y1lb8i
+Polo Ralph Lauren Factory Store|2774 Livermore Outlets Dr|0afs06xh4m60
+Bath & Body Works|3346 Livermore Outlets Road|0ah006xg2860
+Loro Piana|3870 Livermore Outlets Dr|0ahj06xodk60
+Top Pot Restaurant 宴遇火锅|2733 Stoneridge Dr|0aev06x6h68i
+Pst Evergreen Investment Inc|2725 Stoneridge Dr|0af606x6h68i
+Son Restaurant Group Inc|2725 Stoneridge Dr|0af606x6h68i
+Perfumania|3296 Livermore Outlets Dr|0agw06xo5960
+L'occitane En Provence|2774 Livermore Outlets Dr|0ahq06xe5960
+Theory Livermore Outlet|2724 Livermore Outlets Dr|0afw06xo4m60
+L'Occitane en Provence|2716 Livermore Outlets Dr|0aft06xn2860
+Ulta Beauty|3090 West Jack London Boulevard|0afp06x02860
+Spice Corner|3700 Dublin Blvd|0aci072k9o37~
+Fresh Pixx|3776 Fallon Rd|0aej06z8fy37~
+Suki Hana|2774 Livermore Outlets Dr|0agd06xmby60~
+Dog Haus Biergarten|3040 W Jack London Blvd|0agg06wxh660~
+Hazy Barbecue|3034 W Jack London Blvd|0agi06x31u60~
+Simbongsa|2705 Stoneridge Dr|0af906ws1l8i~
+Beijing Chef|2717 Stoneridge Dr|0afd06x34d8i~

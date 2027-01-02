@@ -1,0 +1,300 @@
+Safeway Fuel Station|5740 Cottle Rd|0arw03ga94af
+Safeway Fuel Station|11060 Bollinger Canyon Rd|09v207im94ar
+Sinclair Gas Station|5329A San Pablo Dam Rd|072m08yd943k
+Safeway Fuel Station|2200 Mendocino Ave|03q70cth94bb
+Safeway Fuel Station|3431 Deer Valley Rd|0ax4096e9o0j
+gas station|6750 Brentwood Blvd Suit B|0blu08xv941c
+Safeway Fuel Station|10605 Folsom Blvd|0epk0due948v
+AC Transit Fremont Station|2000 Bart Way|09g305uhkz4g
+Sinclair Gas Station|421 23rd Ave|07fm07ik947r
+Exxon & Mobil Stations|1365 Kooser Rd|0a4g03fy94af
+Sinclair Gas Station|3701 Cutting Blvd|06ok08oo9496
+Sinclair Gas Station|501 Fairgrounds Dr|07hj0a9394cy
+Sinclair Gas Station|109 N Adams St|0alj0cp99435
+Sinclair Gas Station|3615 Gateway Rd|0c4c09ew9415
+Safeway Fuel Station|6425 Pacific Ave|0ei809bo94c4
+Costco Gas Station|1616 E Hammer Ln|0epy09ex94c4
+Sinclair Gas Station|2816 W Capitol Ave|0cqs0dqc94df
+Exxon & Mobil Stations|1902 Freedom Blvd|0b0a011n944d
+Exxon & Mobil Stations|3603 Sonoma Blvd|07ab0a7o94cy
+Costco Gas Station|2201 Verne Roberts Cir|0ai109c2940j
+Exxon & Mobil Stations|2601 Lakeville Hwy|04lk0b2c948d
+Exxon & Mobil Stations|1155 Tully Rd|0ait03z994af
+Exxon & Mobil Stations|300 College Ave|03oq0cp394bb
+Exxon & Mobil Stations|699 El Camino Real|07fr05b19490
+Safeway Fuel Station|900 W Hamilton Ave|09iv03t6941u
+Sinclair Gas Station|7700 Moreland Street|0eys09f494c4
+Sinclair Gas Station|7891 Stockton Boulevard|0drc0cwb949r
+Sinclair Gas Station|1101 Broadway|0d4t0dlu949r
+Cannon Station Park|Nut Tree Rd|09me0br2facx
+Costco Gas Station|28505 Hesperian Blvd|08ky06ag944w
+Exxon & Mobil Stations|603 Lincoln Ave|072v0bng947f
+Exxon & Mobil Stations|207 A St|08ii06p3944w
+Exxon & Mobil Stations|18950 Lake Chabot Rd|08k7070c9422
+Exxon & Mobil Stations|3010 Union Ave|09sg03lr94af
+Sinclair Gas Station|500 Bancroft Ave|0833077u94ai
+Exxon & Mobil Stations|1465 S Winchester Blvd|09n603u894af
+Exxon & Mobil Stations|1990 San Ramon Valley Blvd|09ev07ln94ar
+Exxon & Mobil Stations|1900 Springs Rd|07k40a2v94cy
+Sinclair Gas Station|1530 W Texas St|08to0b6n943y
+Sinclair Gas Station|200 Sunset Ave|093i0b5894c8
+Exxon & Mobil Stations|2971 Railroad Ave|0a3b09bo948g
+Sinclair Gas Station|14749 N Thornton Rd|0dxb0a519463
+Sinclair Gas Station|7906 N El Dorado St|0ejm09f994c4
+Sinclair Gas Station|16470 Cambridge Dr|0esg07t4945t
+Sinclair Gas Station|749 E Charter Wy|0eu208su94c4
+Sinclair Gas Station|4516 Freeport Blvd|0d5r0ddn949r
+Costco Gas Station|7981 E Stockton Blvd|0dru0cva949r
+Sinclair Gas Station|4646 El Camino Ave|0e8d0dyr949r
+Exxon & Mobil Stations|25225 Mission Blvd|08pf06m2944w
+Exxon & Mobil Stations|1256 E Julian St|0a9l049b94af
+Milbrae Bart Station|200 Rollins Rd|06b5065ykz6n
+Davis Amtrak Station|840 2nd St|0ba70dgakz2x
+Exxon & Mobil Stations|2500 W Lodi Ave|0elr0a9d9463
+San Francisco Train Station|20 California St|067207o3kza5
+SMART-Larkspur Station|smart Train Larkspur Station|05b008utkz5s
+Osage Station Park|816 Brookside Dr|09f107qrfa2v
+ACE Station|4800 Tracy Boulevard|0dmk06wykzcm
+Exxon & Mobil Stations|176 Gateway Blvd|065n06kp94bw
+Exxon & Mobil Stations|2601 El Portal Dr|06ne08z694ao
+Balboa Park station|401 Avenue E|05t20742kza5
+Millbrae BART Station|200 N Rollins Rd|069x066bkz6n
+Ashby Bart Station|3100 Adeline St|073a07w8kz3t
+Ace Train Station|17800 Shideler Pkwy|0exr07pikz5t
+Exxon & Mobil Stations|2000 19th Ave|05l507bz94a5
+Exxon & Mobil Stations|731 W MacArthur Blvd|075y07xd947r
+Colma BART Station|365 D St|05nu06tqkz2g
+Diridon Station|65 Cahill Street|0a0g0437kzaf
+Penitencia VTA Station|N Capitol Ave|0adh04hhkzaf
+Grafton Station|Grafton St|0ab0070mih37
+Landsdale Station|1509 San Anselmo Ave|04sy094kfaa0
+Gold Station Park|2360 New Eureka Way|0ezc0e0yfa4q
+Seafood Station|803 Cortland Ave|0627078ui2a5
+Exxon & Mobil Stations|2195 Junipero Serra Blvd|05mn06xe942t
+Bart Station|3301 Norbridge Ave|08o806vgkz22
+South San Francisco station||05ty06o3kzbw
+Berryessa station||0adm04hdkzaf
+Hemme Station Park|Iron Horse Regional Trail|09240817fa09
+Safeway Gas Station|555 Willie Stargell Ave|074707li9407
+Station House Cafe|11285 Highway 1|031e09s83i8l
+Tamien Station|1355 Lick Ave|0a5c03yekzaf
+Safeway Fuel Station|1433 Berryessa Rd|0a5v04ea94af
+Safeway Fuel Station|1804 W 11th St|0dhg079294cm
+Safeway Fuel Station|105 American Canyon Rd|07az0aj8940e
+Safeway Fuel Station|709 Lincoln Rd W|07he0a0q94cy
+Safeway Fuel Station|4040 Manzanita Ave|0eg50e6i941z
+Sinclair Gas Station|10847 Folsom Blvd|0esm0dvt948v
+Exxon & Mobil Stations|501 Serramonte Blvd|05my06pc942t~
+Exxon & Mobil Stations|3300 Cesar Chavez|061q07bg94a5~
+Exxon & Mobil Stations|2650 Gateway Oaks Dr|0czm0dzw949r~
+Beacon Gas station|1387 S California Blvd|08s908fk94d7
+Orinda BART Station|11 Camino Pablo|07u908bkkz7z
+Alice's Gas Station|17286 Skyline Blvd|077o04ix9490
+Safeway Fuel Station|2234 Otis Dr|07bo07ea9407
+Santa Clara Caltrain Station|1001 Railroad Ave|09r0049okzb3
+Safeway Fuel Station|4273 First St|0b8b06wr9460
+Safeway Fuel Station|4000 San Pablo Ave|075k09d19450
+Safeway Fuel Station|1200 Pitt School Rd|0ahn0csg9435
+Station 16|9625 E Stockton Blvd|0e0c0ceji23n
+Train Station|630 Summerfield Rd|043p0cqxkzbb
+Safeway Fuel Station|501 Willie Stargell Ave|074307lk9407
+Downtown Campbell VTA Station|175 Railway Ave|09p503qzkz1u
+Exxon & Mobil Stations|2180 Merced St|07xv070k94ai~
+Exxon & Mobil Stations|800 St Helena Hwy S|05sm0d0t94bz~
+4th and King Street Station|700 4th St|067n07jckza5
+Safeway Fuel Station|6782 Bernal Ave|0a1706m1948i
+San Joaquin Street Station|735 South San Joaquin Street|0ers08u7kzc4
+Safeway Fuel Station|8369 Elk Grove Florin Rd|0e3z0crd949r
+Sacramento Valley Station|401 I St|0d410drlkz9r
+Station 16|1118 16th St|0d820dpgi29r
+Swanston Light Rail Station|820 Arden Way|0div0dxqkz9r
+Exxon & Mobil Stations|2310 A St|0ar5099i940j~
+Exxon & Mobil Stations|2600 Arden Way|0dvp0duu949r~
+The Station|2984 Russell St|07d908643c13
+Pizza Station|25125 Santa Clara St|08k106jffy4w
+Central Pacific Railroad Passenger Station|930 Front St|0d2p0drie99r
+South Hayward BART Station|28601 Dixon St|08tj06fukz4w
+Curtner Lightrail Station|Canoas Garden Ave|0a8803t2kzaf
+Exxon & Mobil Stations|2301 19th Ave|05l307af94a5~
+Exxon & Mobil Stations|1300 Trancas St|06xt0br1947f~
+Exxon & Mobil Stations|1616 Oak Park Blvd|08rt08qv948h~
+Exxon & Mobil Stations|401 W Kettleman Ln|0ett0a5h9463~
+Exxon & Mobil Stations|3096 Sunrise Blvd|0ex80dtc948v~
+Exxon & Mobil Stations|2132 E Mariposa Rd|0f3u08s794c4~
+China Station|3880 Lake Arrowhead Ave|08si06294d4g
+Park Station|1200 Park St|07d707ey2c07
+The Station|600 N Central Ave|0dow077q1ucm
+Gas Station|1155 Tully Rd|0air03za94af
+Gas Station|1990 San Ramon Valley Blvd|09ey07lm94ar
+Gas Station|2370 Alum Rock Ave|0aha04b994af
+Safeway Fuel Station|4000 San Pablo Ave|077109gv9450
+Santa Rosa Train Station|4th St|03oy0cmvkzbb
+Rotten Robbie Gas Stations|955 Martin Ave|09mw04de94b3
+Exxon & Mobil Stations|14880 E 14th St|089406zx94ai~
+Exxon & Mobil Stations|3400 San Pablo Ave|074607ww947r~
+Exxon & Mobil Stations|7898 Old Redwood Hwy|03so0bso942m~
+Sky Oaks Ranger Station|49 Sky Oaks Rd|04lh090ifa3w
+Costco Gas Station Vallejo|850 Admiral Callaghan Ln|07lh0aa594cy
+Exxon & Mobil Stations|35 S Linden Ave|062y06k294bw~
+Bayshore Caltrain Station|400 Tunnel Ave|065q0707kza5
+Muir Station Shopping Complex|562 Center Ave|08c7097fih6d
+The Gas Station|8900 Pocket Rd|0d210cyv949r
+Whisman Light Rail Station|394 Whisman Station Dr|08sq04k6kz77
+Montgomery Station Elevator|544 Market St|066207n1kza5
+Sunol Train Station Park|6 Kilkare Rd|0a3y064jfaca
+Point Reyes Station Library|11435 CA-1|031c09socs8l
+Brisbane Central Train Station|5251 Business Center Dr|084k0awkkz3y
+Antioch–Pittsburg station|999 I St|0aoi09chkz0j
+Zinfandel Light Rail Station|Folsom Blvd|0eqe0dunkz8v
+Daly City BART station||05n306zqkz2t
+Chevron Station Stockton|4943 S Sr-99|0f9t08it94c4
+Dougherty Station Library|17017 Bollinger Canyon Rd|09yf07cycsar
+Valero Fairgrounds Gas Station|1610 Fairgrounds Dr|07g60adn94cy
+Burlingame station||06li060okz1l
+Beacon Gas Station|2300 S El Camino Real|06w005r294al
+Fremont station||09fs05ugkz4g
+Chevron Station San Jose|1747 N 1st St|09wl04eg94af
+Vasco Road station||0bfj06x5kz60
+Chevron Station Berkeley|1399 San Pablo Ave|06zb08bq9413
+Churro Station|26 Medway Rd|05bu08z83iaq
+Chevron Station Berkeley|3048 Ashby Ave|07dj085x9413
+Chevron Station Berkeley|1201 The Alameda|075008dh9413
+Chevron Station Vallejo|400 Lincoln Rd E|07hq09zp94cy
+Chevron Station Santa Rosa|1100 Bennett Valley Rd|03ti0clc94bb
+Chevron Station Santa Rosa|879 Hopper Ave|03kx0cyr94bb
+Chevron Station Santa Rosa|4925 Sonoma Hwy|044q0cu994bb
+Antioch Bart Station||0ayf0985kz0j
+Chevron Station Stockton|6230 Pacific Ave|0eih09bb94c4
+Gas station|4280 Foothill Blvd|07mh07iv947r
+Chevron Station Santa Rosa|2225 Cleveland Ave|03mz0ct894bb
+Downtown Berkeley BART Station|2160 Shattuck Ave|076v089akz13
+GAWFCO'S WILLOW PASS STATION|2380 WILLOW PASS RD|090r0937942i
+Stanford station||081t04x8kzc1
+Van Ness station||060t07iwkza5
+Powell Street Station||064107lckza5
+20th Street station||069d07evkza5
+Tracy station||0dma06wzkzcm
+SMART Station Petaluma||04d00b39kz8d
+Chevron Station Vallejo|333 Curtola Pkwy|07au0a0a94cy
+Chevron Station Vallejo|2100 Springs Rd|07kx0a2t94cy
+China Station|2301 Mission St|08wd018r4db5
+West Portal station||05nx079ekza5
+Fruitdale station||09w103xrkzaf
+Blossom Hill station||0atg03hkkzaf
+Capitol station||0ahb03qfkzaf
+16th Street Station||06yu07u4kz7r
+West Oakland station||06ze07r5kz7r
+AC Transit Fremont Station|2000 Bart Way|09ip05u9kz4g~
+Chevron Station Livermore|1025 S Vasco Rd|0be4071n9460
+Chevron Station Oakland|6550 Moraga Ave|07n307ww947r
+San Francisco Train Station|20 California St|068e07k9kza5~
+VTA Light Rail - Middlefield Station|580 E Middlefield Rd|08ui04llkz77
+Hillsdale Caltrain Station|3333 S El Camino Real|06xq05q1kzal~
+Saich Way Station|10057-10095 Saich Way|08yx041dih2s~
+Tennant Station|750 Tennant Sta|0c1802f3ih71~
+Niles Train Station|37260 Fremont Blvd|09fw05ykkz7k~
+Vasco ACE Station|575 S Vasco Rd|0bfw06xbkz60~
+Yountville Station|1000-1314 McKinstry St|072o0blokz7f~
+Y&M Gas Station|4251 INTERNATIONAL BLVD|07li07i3947r
+PETER'S STATION|108 BELLAM BLVD|05db08yd94aq
+TONY'S STATION ON 4TH|1333 4TH ST|03uc0cpi94bb
+Petaluma Depot Train Station|210 Lakeville St|04cw0b3akz8d
+Station 1 Restaurant|2991 Woodside Rd|07b504uq0edp
+Chevron Station Davis|1601 Research Park Dr|0bbt0dff942x
+Chevron Station Davis|1935 Anderson Rd|0b4a0dl0942x
+Chevron Station San Jose|5005 Almaden Expy|0a7p03jc94af
+Chevron Station Berkeley|1500 University Ave|073508999413
+Chevron Station Vallejo|99 Lincoln Rd W|07gl09uy94cy
+Chevron Station Stockton|437 N Wilson Way|0ev708yc94c4
+San Bruno station (Caltrain)||062z06epkza2
+California Avenue Train Station|101 California Ave|085p04ulkz84
+Chevron Station Aptos|7719 Soquel Dr|09yv01dz940l
+1888 Coffee Station|246 Grand Ave|079c07si4r7r
+Sonoma County Airport station||037i0d7007bb
+Mills Station Arts & Culture Center|10191 Mills Station Rd|0ekx0drie99r
+Chevron Station Millbrae|501 El Camino Real|06840674946n
+Chevron Station San Francisco|6000 Geary Blvd|05ix07kb94a5
+Siam Station Cupertino|20956 Homestead Rd|08y40453kl2s
+San Jose Amtrak Station||0a0f0437kzaf
+China Station Restaurant|80 Senter Rd|0ajo03oq4daf
+New China Station BBQ|1710 Tully Rd|0am6040r1uaf
+World Gas Station|2310 McKee Rd|0af604d094af
+Chevron Station Tracy|3775 N Tracy Blvd|0dm907fs94cm
+Fueling Station|2436 Polk St|060007pl3ia5
+UC Berkeley Richmond Field Station|5104 Meade St|06oy08m64s96
+Phila Burger Station|1100 23rd St|06kw08v93c96
+Way Station|2001 Sir Francis Drake Blvd|04pe095v1u3w
+Chevron Station San Rafael|949 Del Presidio Blvd|052209bc94aq
+Southside Station|2504 Shattuck Ave|0770087h4v13
+Cairo Station Café|1720 Telegraph Ave|076c07rt747r
+Merritt Station Cafe|614 Grand Ave|07c107sg3i7r
+Chevron Station Orinda|11 Orinda Way|07tm08c8947z
+Howard Station Cafe|3611 Bohemian Hwy|01y60cec3i7w
+Fogbelt Station|410 Hudson St|02lj0dxr324y
+Jack's Filling Station|899 Broadway|05pr0bgi94bs
+Golden Bear Station|8445 Sonoma Hwy|04yx0cj7bu5g
+Chevron Station Concord|795 Oak Grove Rd|092c08s6942i
+CA Stop Gas Station|2224 Manthey Rd|0ep208on94c4
+B&E Gas Station|7596 Bradshaw Rd|0ee10cz69o9r
+New Station Seafood|1800 Broadway|0d740dl3i29r
+Station St. Helena|1153 Main St|05ne0d583ibz
+All Star Gas Station|1854 Market St|08wm0917942i
+Twisted Track Station|1201 R St|0d5s0dnx1t9r
+Sunrise Light Rail Station||0ewy0dxvkz8v
+24th and Mission Bart Station|24 Mission St|068407nykza5
+Berryessa station||0abo04j5kzaf
+Pigeon Point Light Station State Historic Park|Pigeon Point Light Station State H|070q02cyfa4v
+Atherton Caltrain Station||07qe054jkz0r
+California Avenue station||086104upkz84
+Judah and 46th Avenue station||05cs07eskza5
+Irving and 7th Avenue station||05of07fskza5
+Church and 16th Street station||05y607fxkza5
+Chevron Station San Francisco|1298 Howard St|062o07j094a5
+UCSF/Mission Bay station|1675 Owens St|069907h5kza5
+Naval Air Station Alameda||06sq07lx0707
+12th St Oakland City Center BART Station|1245 Broadway|075t07qukz7r
+Snowbee Tea Station|6905 Stockton Blvd|0dnb0d4o379r
+Chevron Station Oakland|451 Hegenberger Rd|07qn078e947r
+Chevron Station Oakland|4150 Redwood Rd|07uw07ou947r
+Chevron Station Livermore|4707 1st St|0b9506y19460
+Jack London Square Station|245 Second Street|075v07o3kz7r
+Noodle Station|6055 Mission St|05qq0704gx2t
+San Jose and Geneva station||05t9073ukza5
+Kowloon Station 1|1708 Webster St|074j07j9f707
+Chevron Station Gilroy|7110 Camino Arroyo|0cpn01lg944m
+Burger Station|10361 Rockingham Dr|0emd0doz3c8v
+Taraval Police Station|2345 24th Ave|05jm07a5g4a5
+Avalon Dublin Station|5200 Iron Horse Pkwy|0a1r06yzaf37
+Judah and 28th Avenue station||05i607f1kza5
+Wok Station|2154 Irving St|05jn07fn4da5
+Downer Station Inc|1375 Blossom Hill Rd|0a3y03fmh6af
+Elko Station Deli|1111 Elko Dr|09ap04ooh6c9
+Supply Station Inc|2675 Land Ave|0dma0e0la09r
+SFFD Station 19|390 Buckingham Way|05ka075q83a5
+Angel Island Immigration Station|Tiburon Belvedere|05z00895agcj
+Smart Train Station Cotati||03xg0bt7kz2m
+Sonoma County Airport SMART Station|1130 Airport Blvd|037f0d78kzbb
+Plainfield Station|23944 Co Rd 98|0arz0dth1tdo
+ACFD Station 22|427 Paseo Grande|08ad06sf83aj
+Shannon Fire Station|16565 Shannon Rd|09kw03c08368
+SACRT Light Rail - St Rose of Lima Park Station|1109 7th St|0d4t0dqikz9r
+Redwood City Caltrain Station|1 James Ave|07h405ahkz90~
+Millbrae Caltrain Station|100 California Dr|069w0667kz6n~
+San Antonio Caltrain Station|190 Showers Dr|08fj04oqkz77~
+Old Novato Train Station #3|695 Grant Ave|04wd0a2zkz7p~
+SMART Station Petaluma North|320 Corona Rd|047n0bb9kz8d~
+Station 16|2505 Sand Creek Rd|0b9k08u7i21c~
+Don Chee Way and Steuart station||067507pakza5
+Chevron Station San Jose|16455 Almaden Expy|0a9403bd94af
+Lawrence Station Shopping Center|3550 Homestead Rd|09b1045dihb3
+Hot Tender Station|16201 S Harlan Rd|0epg07tp475t
+Residence Inn San Francisco Airport Millbrae Station|161 Rollins Rd|06am066nb46n
+Downtown Mountain View Station||08o804l4kz77~
+Byrd's Filling Station|219 S San Mateo Dr|06r705wh9oal
+Red Hill Station|803 Cortland Ave|0627078ti2a5
+Sweetie Station Cafe|1606 Webster St|074i07iy1207
+Ferm's Service Station|41 Porter Dr|0b7200sr94da
+Station 55|55 5th St|0ckq01lvdo4m
+Hot Point Station|1161 N Lawrence Expy|09a604ly12c9
+Dumpling Station|1161 N Lawrence Expy|09a704m4i9c9
+Spicy Station|46260 Warm Springs Blvd|09su05cdh64g

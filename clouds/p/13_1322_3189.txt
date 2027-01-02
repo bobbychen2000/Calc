@@ -1,0 +1,173 @@
+Aptos Village County Park|100 Aptos Creek Rd|0a0401dcfa0l
+ARCO|795 Rio Del Mar Blvd|0a4j01ch940l
+Starbucks|105 B Post Office Drive|0a1001d04r0l
+Cat & Cloud Coffee|10 Parade St|0a0w01db4r0l
+Betty Burgers|415 Trout Gulch Rd|0a1601db3c0l
+Polo Grounds Dog Park|2255 Huntington Dr|0a7l01effa0l
+Aptos Polo Fields|2255 Huntington Dr|0a6i01e1fa0l
+Hidden Beach Playground|660 Cliff Dr|0a4m018lfa0l
+Dos Pescados|21 Seascape Village|0a7h016a0e0l
+Peet's Coffee & Tea|783 Rio Del Mar Blvd|0a4e01cb4r0l
+Sweet Darling Sales Inc|24 Seascape Village|0a7h016gls0l
+The Hideout|9051 Soquel Dr|0a3l01cx4v0l
+Hong Kong Garden|14 Seascape Village|0a7i016d4d0l
+Red Apple Café|783 Rio Del Mar Blvd|0a3t01ce310l
+Plumbed Elegance|1658 Soquel Dr|0a4l01eoa0b5
+Golden Buddha|9071 Soquel Dr|0a4c01cu4d0l
+BP|Rio Del Mar Blvd 795|0a4k01cf940l
+Seascape Beach Resort|1 Seascape Resort Dr|0a7j015t270l
+Aptos St. BBQ|8059 Aptos St|0a1901d41u0l
+Mentone|174 Aptos Village Way|0a1701dgbu0l
+Akira Aptos|105 Post Office Dr|0a1201czk10l
+Cavalletta|9067 Soquel Dr|0a4901cubu0l
+Sanderlings Restaurant|1 Seascape Resort Dr|0a7f015vi20l
+Bay Federal Credit Union|105 Post Office Dr|0a1001d11q0l
+Mangiamos Pizza|783 Rio del Mar Blvd Frnt|0a4c01cdh60l
+Kumon Math and Reading Center|8035 Soquel Dr|0a0g01de6z0l
+United States Postal Service|500 Cathedral Dr|0a1d01dsge0l
+Fawn Pizza & Vinyl Bar|783 Rio Del Mar Blvd|0a4401chh60l
+Bittersweet Bistro|787 Rio Del Mar Blvd|0a4c01ci0e0l
+Goodwill|9043 Soquel Dr|0a3c01cui50l
+Norma Jean's Coffee|8043 Soquel Dr|0a1101d94r0l
+Café Sparrow|8042 Soquel Dr|0a0v01d68w0l
+Ristorante Barolo|8041 Soquel Dr|0a1001dabu0l
+Full Of Beans|10 Seascape Vlg|0a7m016e3i0l
+California Coffee|9105 Soquel Dr|0a4y01cv4r0l
+Sid's Smokehouse|10110 Soquel Dr|0a8401bo1u0l
+Cvs|783 Rio Del Mar Blvd|0a3y01cd6r0l
+Seascape Foods Market and Deli|16 Seascape Village|0a7j016g9o0l
+Hopscotch|8061 Valencia St|0a1h01d74a0l
+Other Brother Beer Aptos|10 Parade St|0a0w01dc320l
+Palapas Restaurant & Cantina|21 Seascape Vlg|0a7j016fdo0l
+Seascape Uplands|106 Zanzibar Dr|0a9p019i9o0l
+Bayview Bed & Breakfast Hotel|8041 Soquel Dr|0a0z01d9b40l
+Village Host Pizza and Grill|4 Seascape Village|0a7n016dfy0l
+Calicoastal Boutique|1 Seascape Resort Dr|0a7101698j0l
+Deer Park Wine and Spirits|783 Rio Del Mar Blvd|0a4301cgcx0l
+Parish Publick House|8017 Soquel Dr|0a0801d2950l
+Epicenter Cycling|8035 Soquel Dr|0a0h01dd2h0l
+Booka Restaurant & Bar|8041 Soquel Dr|0a1101dc0e0l~
+Amoureuse|1119 Soquel Ave|0a0x01dfcwb5
+Kauboi|8017 Soquel Dr|0a0701d3by0l~
+Trailside Books|136 Aptos Vlg Wy|0a0t01dg2r0l~
+Lucky Dragon|9071 Soquel Dr|0a4c01cu120l~
+Spectacular Ocean View|104 Seascape Resort Dr|0a7f015yb40l~
+The Point Seascape|472 Racquet Landing|0a7a016e0e0l~
+Rio del Mar Elementary|819 Pinehurst Dr|0a7o018b770l~
+Calicoastal Boutique|8042 Soquel Dr|0a0u01d6m60l
+Sockshop and Shoe Company|154 Aptos Vlg Wy|0a0w01dgie0l
+Seascape Flowers|5 Seascape Vlg|0a7i016a8j0l
+Churchill & Beers|10110 Soquel Dr|0a8301bnjj0l
+Pacific Ocean - Monterey Bay|Pacific Ocean Monterey Bay|0a5y0160fa0l
+Cantine Winepub|8050 Soquel Dr|0a0y01d2m30l
+Armitage|105 Post Office Dr|0a1201d1m30l
+Deluxe Foods of Aptos|783 Rio Del Mar Blvd|0a4001cfja0l
+The Palm Deli|3000 Valencia Ave|0a4u01d05y0l
+Aptos City Beach||0a20019e250l
+Green Papaya Authentic Thai Aptos|8042 Soquel Dr|0a0w01d6kl0l
+Seascape Resort Tennis Court|1 Seascape Blvd|0a84016qb40l
+Platforms Beach||0a2c0194250l
+Seascape Beach House|Seascape Blvd|0aa6015sb40l~
+The Penny Ice Creamery   Aptos Village|141 Aptos Vlg Wy|0a0t01diba0l
+Seascape Beach House||0a8b015u250l~
+ampm|795 Rio Del Mar Blvd|0a4i01ci550l~
+Bay Federal Credit Union|48 Rancho Del Mar Shopping Center|0a2u01d65h0l
+Yoga Within|8035 Soquel Dr|0a0o01ddm90l
+Barn Shop Woodworks|8059 Aptos St|0a1a01d5m70l
+Beklina|408 Trout Gulch Rd|0a1801d87x0l
+Another Banger|8040 Soquel Dr|0a0u01d6ja0l
+Pure Health|8050 Soquel Dr|0a0x01d29b0l
+Guardsafe Technologies|500 Cathedral Dr|0a1f01dsln0l
+Klub Nico|783 Rio Del Mar Blvd|0a3y01cdie0l
+Ayelet Pilates|783 Rio Del Mar Blvd|0a4001cifx0l
+Rad Academy|783 Rio Del Mar Blvd|0a4801ch0t0l
+Art Factory|9099 Soquel Dr|0a4s01cv0t0l
+Cinnamon Bay Clothing|6 Seascape Village|0a7n016d4m0l
+Breathe Deeply Pilates|9515 Soquel Dr|0a5d01crfx0l
+Aptos Little League Snack Shack|1001 Huntington Dr|0a5o01df3i0l
+Redwood Village Shops, Aptos Chamber of Commerce|9099 Soquel Dr|0a4r01cvb00l
+The Panda Inn - Mandarin Cuisine|783 Rio Del Mar Blvd|0a3v01cc4d0l
+Seascape Village Fitness|16 Seascape Vlg|0a7g016f9t0l
+Aptos Post Office Jumps|501 Cathedral Dr|0a1801dqge0l
+Tennis Club of Rio Del Mar|369 Sandalwood Dr|0a1w01cegi0l
+Aptos Technology|9057 Soquel Dr|0a3x01ct760l
+Sand Rock Farm|6901 Freedom Blvd|0abd01e6290l
+Seascape Village Wine & Spirit|20 Seascape Vlg|0a7l016ecx0l
+Aptos High Track & Field|100 Mariner Way|0abe01d50x0l
+Magnolia Fine Gifts & Gallery|8050 Soquel Dr|0a0y01d38j0l
+Jet Set Bohemian|8049 Soquel Dr|0a1101d9m60l~
+Body In Motion Pilates Studio|783 Rio Del Mar Blvd|0a3y01cdfx0l
+All Purpose Flower Shop|110 Cherry Blossom Ln|0a9p01c68h0l
+Christ Lutheran Church|10707 Soquel Dr|0a9c01b84g0l
+Rose Blossom Pre School|6401 Freedom Blvd|0abs01fbgg0l
+Farm Ranch Productions|Norman road|0a6701f20y0l
+St. Andrew Presbyterian Church|9850 Monroe Ave|0a7w01ce4g0l
+Ser Winery Tasting Room|10 Parade St|0a0z01dcm50l
+Ground Control Coffee House & Eatery|10 Seascape Vlg|0a7n016f4r0l
+Deer Park Arco|795 Rio del Mar Blvd|0a4k01ch940l~
+Village Liquor|8035 Soquel Dr|0a0n01ddcx0l~
+Pelican House Swimwear|8044 Soquel Dr|0a0w01d6k40l~
+Glorious Life Design|9032 Soquel Dr|0a2l01cr590l~
+Coastal Rv Service|240 Sierra Vista Ct|0a4f01djgz0l~
+Sandcastle Toys|9099 Soquel Dr|0a4s01cvkt0l~
+Moxie Salon|9099 Soquel Dr|0a4o01cy590l~
+Aptos Seascape Restaurant & Lounge|610 Clubhouse Dr|0a5w01akh60l~
+Bogey's Bar and Gril|610 Clubhouse Dr|0a5l01a71s0l~
+Aptos Dog Park|2255 Huntington Dr|0a8101et6i0l~
+Scrumptious Fish & Chips||0a6n0189i20l~
+Classic Vapor Cleaners|415 Trout Gulch Rd|0a1601dccm0l
+California Highway Patrol|10395 Soquel Dr|0a9201be9l0l
+Shared Adventures|9065 Soquel Dr|0a4501cujf0l~
+Pete Dooley Golf|610 Clubhouse Dr|0a5l01a89k0l~
+South Point Seascape - Taproom & Coffee House|10 Seascape Vlg|0a7j016f3i0l
+Del Mar Cleaners|783 Rio Del Mar Blvd|0a3y01cdcm0l
+Monterey Bay Golf Management Group|19 Seascape Vlg|0a7j016fji0l
+Sumner Beach||0a5v016a250l~
+Garrett Jewelers|7 Seascape Vlg|0a7j016fc10l
+Aptos Villiage Fair Antiques|417 Trout Gulch Rd|0a1601dg0j0l~
+Goodwill Donation Station|9043 Soquel Dr|0a5201d0i50l~
+Caroline's Non Profit Thrift Shop|8047 Soquel Dr|0a1601d7i50l
+Warmth Company At Aptos Village|140 Post Office Dr|0a0u01cw7x0l
+Knitting-Warehouse|9019 Soquel Dr|0a2601cvig0l
+A-1 Auto Transport|9032 Soquel Dr|0a2s01cklg0l
+Ship Smart Inc.|783 Rio Del Mar Blvd|0a3y01cdid0l
+Howerton Construction|200 Charman Hill Rd|0a6m01fb3a0l
+Knight's Flooring|9991 Soquel Dr|0a7o01btig0l
+CHP - Santa Cruz|10395 Soquel Dr|0a9301big40l
+New Hope Aptos|7200 Freedom Blvd|0a9l01d44g0l
+BuxBear Storage Aptos|7525 Freedom Blvd|0a9701bpi70l
+Aptos Security Storage|7525 Freedom Blvd|0a9a01boju0l
+Rob Roy Storage|10405 Soquel Dr|0a9h01bci70l
+St. Abraham's Classical Christian Academy|1940 Bonita Dr|0aay017xgj0l
+Joy Of Movement Pilates & Gyrotonic|8035 Soquel Dr|0a0o01ddfx0l
+Nicene Woods||0a0501eoil0l
+The Advocates for Nisene Marks State Park|Aptos Creek Rd. Forest of Nisene M|0a0f01dgil0l
+Aptos Tool Crib|10092 Soquel Dr|0a7p01bu8j0l~
+Aptos Hills||0abm019jafda~
+Aptos Beach House (Rental)|Creek Drive|0a0201ao290l
+Synergy Dance and Fitness|9055 Soquel Dr|0a3t01d15w0l
+Seahorse Swim School, Inc.|1505 Seascape Blvd|0a81016kk20l
+Trinity Covenant Church|1940 Bonita Dr|0ab3017x4g0l
+Iglesia De Dios Santa Cruz|9850 Monroe Ave|0a7z01ce4g0l
+The Mulberry Gallery|8050 Soquel Dr|0a0y01d38u0l~
+A Bud & Beyond|500 Cathedral Dr|0a1f01ds8h0l~
+Camp Seascape|1505 Seascape Blvd|0a81016kjg0l~
+Cabrillo College Stroke & Disability Center|6500 Soquel Drive|0a0d01d2jw0l~
+Aptos Landscaping|9032 Soquel Dr|0a2m01cs3a0l~
+Aptos Painting|393 Belle Monti Ave|0a3j01bd3a0l~
+Agape Baby Balley|783 Rio Del Mar Blvd|0a4c01cd5w0l~
+Aptos builders and Taylor Home and Yard Service|308 Palmer Ave|0a3k01akaq0l~
+New Leaf Community Markets - Aptos|161 Aptos Village Way|0a1101dja40l
+Trent West Jewelry|500 Cathedral Dr|0a1f01dsc10l~
+Unitarian Universalist Fellowship of Santa Cruz County|6401 Freedom Blvd|0abs01fb4g0l
+California Beer Festival|100 Aptos Creek Rd|0a0101de810l~
+Santa Cruz Naturals - Aptos Dispensary|9077 Soquel Dr|0a4f01cv3r0l
+Tudor Rose Manor - Large Reunion Home w/SwimSpa|208 Venetian Rd|0a0f01bd3h0l
+A Seascape Tailor & Dry Cleaners|13 Seascape Village|0a7f016c6s0l
+School of Psychogeographic Arts/Ross Sheehan Studio|34 Seascape Vlg|0a7h016g0v0l
+Store More America Self Storage|9687 Soquel Dr|0a7901c0i70l
+Aptos Community United Methodist Church|221 Thunderbird Dr|0a89017x4g0l
+D&K Seascape Village Shops at Seaside Village (Aptos, CA)|13 Seascape Village|0a7a016e7l0l
+Agape Dance Academy Aptos|783 Rio del Mar Blvd Frnt|0a4c01cd5w0l~
+Alice Riordan Estate Jewelry|26A Seascape Vlg|0a7j016fc10l~
+Aptos Village Rattan Furniture, Accessories and Gifts|8024 Soquel Dr|0a0h01d5ig0l

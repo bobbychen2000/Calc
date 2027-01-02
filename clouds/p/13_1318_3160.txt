@@ -1,0 +1,260 @@
+JCPenney|484 Sun Valley Mall|08sa090u622i
+Sam's Club|1225 Concord Ave|08ty094bls2i
+Target|560 Contra Costa Blvd Pleasant Hil|08qo092x628h
+Macy's|341 Sun Valley Mall|08s8090c622i
+Platt Electric Supply|1301 Galaxy Way|08vb0934ls2i
+Bayshore Supply|2301 Stanwell Dr|08vc093yls2i
+John Muir Medical Center|2700 Grant St|08za0952b02i
+Sears|1001 Sunvalley Blvd|08sf08zu622i
+Imperial Sprinkler Supply|1260 Diamond Way|08v608zwls2i
+Wells Fargo|699 Contra Costa Blvd|08rr091k1q8h
+Starbucks|560 Contra Costa Blvd|08qo09314r8h
+Buffalo Wild Wings|2090 Diamond Blvd|08t8092a472i
+World Market|2075 Diamond Blvd|08st091k9z2i
+White Cap|1640 Challenge Dr|08v308zqa02i
+U.S. Bank|1965 Diamond Blvd|08u3090x1q2i
+Chili's Grill & Bar|1501 Concord Ave|08xv093ikj2i
+Shell|1500 Concord Ave|08xr093c942i
+McDonald's|624 Contra Costa Blvd|08rf091w7y8h
+Happy Lemon|712 B Contra Costa Blvd|08ri091a378h
+Citibank|700 Contra Costa Blvd Pleasant Hil|08rj091d1q8h
+Round Table Pizza|716 Contra Costa Blvd|08rl091afy8h
+KFC|635 Contra Costa Boulevard|08rn09227y8h
+Burger King|677 Contra Costa Blvd|08rp091r7y8h
+Mountain Mike's Pizza|30 Golf Club Rd|08rb091lfy8h
+In-N-Out Burger|570 Contra Costa Blvd|08r4092o3c8h
+Chipotle Mexican Grill|552 Contra Costa Blvd|08qp093cdo8h
+Harbor Freight Tools|535 Contra Costa Blvd|08qw093xa08h
+Wendy's|5943 Pacheco Blvd|08qr094c7y6d
+Taco Bell|500 Contra Costa Blvd|08ql09457y8h
+The Kebab Shop|1110 Concord Ave|08t7093i6k2i
+Barnes & Noble|The Veranda|08ta091b2r2i
+Super Duper Burgers|2003 Diamond Blvd|08te091q3c2i
+Nick The Greek|2075 Diamond Blvd|08sy091e9m2i
+Cinnabon|341 Sun Valley Mall|08sj09021l2i
+Rotten Robbie|1090 Contra Costa Blvd|08sa08yo942i
+Starbucks|999 Contra Costa Blvd|08ry08za4r8h
+Gen Korean BBQ House|1353 Willow Pass Rd|08v4090x1u2i
+Fuddruckers|1975 Diamond Blvd|08tr09103c2i
+Eureka|1975 Diamond Blvd|08tt090r0e2i
+MOD Pizza|2015 Diamond Blvd|08tj091cfy2i
+Chick-fil-A|1981 Diamond Blvd|08tr09187y2i
+Grill City|2030 Diamond Blvd|08tu091y822i
+Taco Bell|1221 Concord Ave|08tt09417y2i
+Starbucks|1170 Concord Ave|08tq093q4r2i
+Starbucks|1701 Willow Pass Road Diamond Cent|08xt09224r2i
+85C Bakery Cafe|1691 Willow Pass Rd|08xo09201l2i
+Pizza Guys|1919 Salvio St|08z3092ufy2i
+Golden Corral|2050 Diamond Blvd|08th0920392i
+Mrs. Fields|109 Sun Valley Mall|08sb09021l2i
+Red Ribbon Bakeshop|2030 Diamond Blvd|08tv091x1l2i
+Shell|606 Contra Costa Blvd|08ra092f948h
+Panda Express|1100 Concord Ave|08t6093g7y2i
+Wingstop|1100 Concord Ave|08t5093g472i
+Peet's Coffee|2095 Diamond Blvd|08tb091w4r2i
+Auntie Anne's|472 Sun Valley Mall|08se090p1l2i
+The Home Depot|2090 Meridian Park Blvd|08u6092ha02i
+Chowking|2030 Diamond Blvd G|08tu091z7y2i
+99 Ranch Market|1795 Willow Pass Rd|08ya092a9o2i
+Brenden Theatres Concord 14|1985 Willow Pass Rd|08z9092qe72i
+U.S. Bank Branch|1875 Willow Pass Rd|08yy092j1q2i
+The Habit Burger Grill|1110 Concord Ave|08t6093i3c2i
+Jollibee|2030 Diamond Blvd|08te091w822i
+Mikuni|2075 Diamond Blvd|08sz091ek12i
+Wetzel's Pretzels|292 Sun Valley Mall|08se090s7y2i
+Panera Bread|1975 Diamond Boulevard|08tp09131l2i
+Los Panchos Restaurant|232 Golf Club Rd|08qb091gdo8h
+Chevron|605 CONTRA COSTA BLVD|08ri092f942i
+Pizza Hut Express|560 Contra Costa Blvd|08qo092yfy8h
+Dippin' Dots|1 Sun Valley Mall|08sc090oba2i
+Philz Coffee|1975 Diamond Blvd|08tr090w4r2i
+Uncle Sharkii Poke Bar|280 Sun Valley Mall FC108|08sg090rg32i
+Diablo Renal Services|508 Contra Costa Blvd|08qe093yb08h
+Safeway|707 Contra Costa Blvd|08s6091b9o8h
+Domino's|901 Sunvalley Blvd|08sd08z6fy2i
+Wells Fargo Bank|1200 Concord Ave|08ue093s1q2i
+Westamerica Bank|1401 Willow Pass Rd|08v709141q2i
+Mimi's Cafe|1631 Willow Pass Rd|08x0091k3i2i
+Curry House|1966 Contra Costa Boulevard|08rv092fbg8h
+Sunvalley Shopping Center|1 Sun Valley Mall|08sg090aih2i
+Buchanan Field Airport|550 Sally Ride Dr|08rw092s072i
+Fuji Sushi Buffet|2090 Diamond Blvd|08t9092ak12i
+Lazy Dog Restaurant & Bar|1961 Diamond Blvd|08tv090a0e2i
+Seafood City Supermarket|2030 Diamond Blvd|08tx09209o2i
+Ima's Kusina|2030 Diamond Blvd|08tt091z822i
+BJ's Restaurant & Brewhouse|385 Sun Valley Mall|08s6090q1t2i
+Las Montañas Supermarket|1725 Willow Pass Rd|08xy09259o2i
+Todai|1 Sun Valley Mall|08sh090qh62i
+Concord Sam's Club|1225 Concord Ave|08ty094cls2i
+Sky Zone|1631 Challenge Dr|08uz08zj0g2i~
+Cold Stone Creamery|1975 Diamond Blvd|08ts090vba2i
+Brenden Cinema Cafe|1985 Willow Pass Rd|08z9092ue72i
+Shabuya|2025 Diamond Blvd|08t90917by2i
+DVC Music|321 Golf Club Rd|08px090g4s8h
+George Miller Regional Trail|George Miller Regional Trail|08wq090ufa2i
+Royal Wholesale Electric|1340 Galaxy Way|08w0092mls2i
+SiteOne Landscape Supply|130 S Buchanan Cir|08q0096geo6d
+Clarion Hotel|1050 Burnett Ave|08sc092kb42i
+Hilton Concord|1970 Diamond Blvd|08ub091db42i
+Andersen Bakery|115 Sun Valley Mall|08sj090f1l2i
+Concord Park N Shop|1659 Willow Pass Rd|08xb091ofa2i
+PACHECO VALERO|81 CENTER AVE|08qr094t9480
+Hampton Inn Concord|1785 Pine St|08wk0911b42i
+Salsa Mexican Grill|1680 Willow Pass Rd|08xt091odo2i
+El Favorito Taqueria|1747 Willow Pass Rd|08y20927do2i
+Red Robin|404-A Sun Valley Mall|08sm09013c2i
+Mt. Diablo High|2455 Grant St|08yv094d772i
+Chevron|5036 BLUM ROAD|08ol0983946d
+Veggie Grill|2085 Diamond Blvd|08t309257y2i
+Chevron|1935 MARKET STREET|08wq091s942i
+Physical Science|321 Golf Club Rd|08oy09074s8h
+KO Cups|2045 Diamond Blvd|08t5091dce2i
+Diablo Valley College Library|321 Golf Club Rd|08pc090jcs8h
+Denny's Restaurant|612 Contra Costa Blvd|08rb092bh68h
+Banda Burrito|612 Contra Costa Blvd|08rb092bdo8h
+Veranda LUXE Cinema & IMAX|2035 Diamond Blvd|08sz0917e72i
+Banda Burrito|1313 Willow Pass Rd|08us090qdo2i
+The Meltdown|1313 Willow Pass Rd|08us090rh62i
+It's Just Wings|1501 Concord Ave|08xv093h482i
+Taqueria El Grullense|5224 Pacheco Blvd|08p0096xdo6d
+Tasty Szechuan|5872 Pacheco Blvd|08qg094k4d6d
+BAC Community Bank|2090 Diamond Blvd|08t9092a1q2i
+McDonald's|107 Sun Valley Mall|08sg09017y2i
+Elephant Bar|1225 Willow Pass Rd|08ue090h0e2i
+Denny's Restaurant|1313 Willow Pass Rd|08us090rh62i
+Trader Joe's|1150 Concord Ave|08tm093r9o2i
+Saigon Bistro|1701 Willow Pass Rd|08xr0925lk2i
+Tasty Pot|1683 Willow Pass Rd|08xm091z4d2i
+Walgreens Pharmacy|1800 Concord Ave|08yn0934fq2i
+Vons Chicken|1930 Salvio St|08z5092sce2i
+Swagat Indian Cuisine|1901 Salvio St|08yy092tbg2i
+Cine Express|1725 Willow Pass Rd|08xy0925e72i
+Puesto Concord|2035 Diamond Blvd|08t50916do2i
+Daeho Kalbijjim & Beef Soup|1827 Willow Pass Rd|08yi092dce2i
+A&w Restaurant|635 Contra Costa Blvd|08rn09227y8h
+Grand Gasoline|605 Contra Costa Blvd|08rh092d942i
+Dairy Queen|171A Sun Valley Mall|08s20906ba2i
+Round Table Pizza|1743 Willow Pass Rd|08y20927fy2i
+Quickly|1657 Willow Pass Rd|08x7091t4r2i
+Jimmy John's|1110 Concord Ave|08t6093k7y2i
+U.S. Bank|707 Contra Costa Blvd|08s6091b1q8h
+Starbread|706 Contra Costa Blvd|08rf091b1l8h
+The Burger Den|612 Contra Costa Blvd|08r9092fh68h
+DXL Big + Tall|651 Contra Costa Blvd|08rn0920dk8h
+Ross Dress for Less|556 Contra Costa Blvd|08qp09346b8h
+Anytime Fitness|1150 Concord Ave|08te093e9t2i
+TJ Maxx|2075 Diamond Blvd|08sq091n6b2i
+Old Navy|2075 Diamond Blvd Space H-130|08sw091h4m2i
+Foot Locker|305 Sun Valley Mall Spc B-202|08sd0900ie2i
+GameStop|117 Sun Valley Mall|08se0905lj2i
+H&M|313 Sunvalley Mall Road|08si090c4m2i
+Aeropostale|236 Sun Valley Mall A-127|08si090e4m2i
+Uniqlo|1 Sun Valley Mall|08si090n4m2i
+Sunglass Hut|438 Sun Valley Mall Spc A218|08sk090e7o2i
+Kids Foot Locker|420 Sun Valley Mall Spc A-210|08sj0908ie2i
+Charleys Cheesesteaks|1 Sun Valley Mall FC106|08sh0908ht2i
+JD Sports|1 Sunvalley Blvd|08sm08z4jm2i
+Mancini's Sleepworld|1000 Sunvalley Blvd|08sc08yw922i
+Residence Inn|700 Ellinwood Way|08tz08z0d18h
+Hobby Lobby|1280 Willow Pass Rd|08ur09070y2i
+REI|1975 Diamond Blvd|08tn090mey2i
+Enterprise Car Sales|1235 Concord Ave|08un09451b2i
+Dollar Tree|1825 Salvio Street|08yp092r6b2i
+Tang Jip|1679 Willow Pass Rd|08xk091zce2i
+Concord Spray Park|Concord Spray Park|08yg08zjfa2i
+CosmoProf|508C Contra Costa Blvd|08qg093y9v8h
+Torrid|552 Contra Costa Blvd|08ql0938m68h
+HomeGoods|552 Contra Costa Blvd|08ql093bap8h
+Lamps Plus|550 Contra Costa Blvd|08qo093kcu8h
+Men's Wearhouse|552 Contra Costa Blvd|08qn0937dk8h
+Big 5 Sporting Goods|510 Contra Costa Blvd|08ql093yjh8h
+Batteries Plus Bulbs|557 Contra Costa Blvd|08qz093o768h
+Mattress Firm|1100 Concord Ave|08t5093gde2i
+Next Level Burger Concord|2085 Diamond Blvd|08t309253c2i
+Devil & Angel Ice Cream|2025 Diamond Blvd|08ta091aba2i
+Banana Republic|2025 Diamond Blvd|08tb091b4m2i
+Gap Factory|2075 Diamond Blvd Space H-160|08sp091p4m2i
+Dave & Buster's|2075 Diamond Blvd|08sk091w0n2i
+Hollister Co.|321 Sun Valley Mall|08sc09074m2i
+BoxLunch|1 Sun Valley Mall|08sf090k8j2i
+Abercrombie & Fitch|428 Sun Valley Mall|08sj090b4m2i
+See's Candies|1005 Contra Costa Blvd|08s108z63q8h
+Five Below|1975 Diamond Blvd|08tr090i6b2i
+Petco|1150 Concord Ave|08tm093kfn2i
+Chuck E. Cheese|1611 Willow Pass Rd|08wr091h0n2i
+Mazda USA|Mazda|08we09161b2i
+Pump It Up|1301 Franquette Ave|08v908zk0n2i
+PetSmart|1700 Willow Pass Rd|08y4091sfn2i
+Ohgane Korean BBQ Concord|1671 Willow Pass Rd|08xb091u1u2i
+Dollar General|2150 Solano Way|08xj096b6b2i
+TOGO'S Sandwiches|1768 Willow Pass Rd|08ya091y7y2i
+American College of Nursing|1855 Gateway Blvd|08xa091d4s2i
+Krispy Kreme|1991 Diamond Blvd|08t7090u6l2i
+Jamba|1975 Diamond Blvd|08tl090uiw2i
+John F Kennedy University|380 Civic Dr|08pa08yy4s8h~
+iSlice Pizza|1 Sun Valley Mall FC101|08sh0908fy2i
+Waikiki Hawaiian BBQ|1680 Willow Pass Rd e|08xs091oa22i
+Diablo Falls|1950 Waterworld Pkwy|08ut09240g2i
+Rancho Grande Taqueria|5830 Pacheco Blvd|08qg094rdo80
+Tutti Frutti|1 Sun Valley Mall|08si0902ba2i
+USPS Collection Point|2121 Meridian Park Blvd|08ti092pge2i
+Doppio Zero Concord Veranda|2025 Diamond Blvd|08t60919bu2i
+City Sports Club|2075 Diamond Blvd|08sm091r9t2i
+Korea House|1835 Willow Pass Rd|08yj092ece2i
+Diablo Valley Plaza|85 Chilpancingo Pkwy|08qw091yih8h
+Carrows|624 Contra Costa Blvd|08rf091w0e8h
+76|698 Contra Costa Blvd|08rj091j948h
+Cvs Pharmacy|560 Contra Costa Blvd|08qn092yfq8h
+Caffino|2301 Meridian Park Blvd|08su093k4r2i
+Coffee Shop|2045 Diamond Blvd|08t5091b4r2i
+HomeTown Buffet|2050 Diamond Blvd|08th091z0e2i
+Kikka Sushi|2085 Diamond Blvd|08sz0925112i
+Grain D'or|165 Sun Valley Mall|08s209081l2i
+Häagen-Dazs|472 Sun Valley Mall|08se090pba2i
+Starbucks|1 Sun Valley Mall|08sh09084r2i
+Sun Valley Best Buy Mobile|357 Sun Valley Mall|08sj0902ih2i
+Blondies Pizza|1035 Contra Costa Blvd|08s208yzfy8h
+Wells Fargo|1320 Willow Pass Rd|08v2090i1p2i
+Sizzler|1353 Willow Pass Rd|08v4090vi22i
+Regional Finance|1390 Willow Pass Rd|08v2090s1q2i
+Tony Romas|1975 Diamond Blvd|08ub090xbu2i
+SUBWAY|2030 Diamond Blvd|08tv091y7y2i
+Trillium|2352 Bisso Lane|08wk0947942i
+Leopard Master Distribution|2170 Commerce Ave|08wp092uls2i
+Center For Health Design|1850 Gateway Blvd|08xo091lb02i
+Surf City Squeeze|282 Sun Valley Mall Spc K-101|08sa090siw2i
+Guitar Center|1280 Willow Pass Rd|08uo090aed2i
+Grocery Outlet|1840 Willow Pass Rd|08yu09276b2i
+Taqueria Los Gallos Express|1747 Willow Pass Rd|08y30926do2i
+Bliss|1 Sun Valley Mall|08s8090iie2i
+FYE|1 Sun Valley Mall D123|08sf090mea2i
+Burlington|568 Contra Costa Blvd Pleasant Hil|08qw092p6b8h
+Whole Foods Market|2085 Diamond Blvd|08t00925ja2i
+Nordstrom Rack|703 Contra Costa Blvd|08s4091fez8h
+Yan's Garden|2223 Morello Ave|08n508yof78h
+Teapot|60 Golf Club Rd|08r7091m378h
+Sliceit Pizza|5860 Pacheco Blvd|08qg094lfy6d
+Valerio's Tropical Bakeshop|2030 Diamond Blvd|08tv091w1l2i
+Gratitude Coffee Bar|1655 Willow Pass Rd B|08x6091s4r2i
+Mariscos La Playita|1841 Willow Pass Rd|08yl092edo2i
+Aung MayLiKa|1050 Contra Costa Blvd|08sb08yq3d8h
+Yard House|2005 Diamond Blvd|08tl091ijj2i
+Shin Sushi|46 Golf Club Rd|08r2091jk18h
+Bobaloca|1843 Willow Pass Rd|08yj092f3i2i
+Lulu's Kitchen|1657 Willow Pass Rd|08xc091n102i
+Saigon Cafe|1950 Market St|08x509203i2i
+Pleasant Hill Night Market|200 Golf Club Rd|08qb091h0g8h
+Mattress Firm|571 Contra Costa Blvd|08r1093dde8h
+Travis Credit Union|2095 Diamond Blvd|08ta091x5h2i
+Gap|1975 Diamond Blvd|08tf090q4m2i
+SKECHERS Retail|220 Sun Valley Mall|08s60907ie2i
+Champs Sports|119 Sun Valley Mall|08se0905jh2i
+PacSun|121 Sun Valley Mall|08se09064m2i
+The Children's Place|311 Sunvalley Mall|08se09034m2i
+Victoria's Secret|406 Sun Valley Mall|08sf090kcw2i
+Shoe Palace|1 Sun Valley Mall|08sd090iie2i
+Zumiez|305A Sun Valley Mall|08se090g4m2i
+Build-A-Bear Workshop|1 Sun Valley Mall Spc K110|08se090gkt2i
+Fresh N Fitted|1 Sun Valley Mall|08si090b4m2i
+Express|1 Sunvalley Mall|08si090h4m2i
+Hot Topic|264 Sun Valley Mall RM 162|08sh090o4m2i

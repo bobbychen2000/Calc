@@ -1,0 +1,737 @@
+King George Hotel|334 Mason St|063j07m4b4a5
+The Sterling Hotel|1300 H St|0d7i0dqqb49r
+Kimpton Hotel Enso|1800 Sutter St|05xu07m2b4a5
+Cartwright Hotel|524 Sutter St|063o07mtb4a5
+Hotel Abri|127 Ellis St|063v07lqb4a5
+Hotel Griffon|155 Steuart St|068c07nrb4a5
+1 Hotel|8 Mission St|068507o0b4a5
+Avatar Hotel|4200 Great America Pkwy|09fq04keb4b3
+Hotel Petaluma|205 Kentucky St|04ax0b2rb48d
+Marin Hilltop Hotel|1010 Northgate Dr|052f09btb4aq
+Clarion Hotel|1050 Burnett Ave|08sc092kb42i
+The Fort Sutter Hotel|1308 28th St|0dca0dnpb49r
+AC Hotel Palo Alto|744 San Antonio Rd|08gu04rjb484
+SureStay Plus Hotel|2460 Whipple Rd|08rt067zb44w
+The Huntington Hotel|1075 California St|062v07neb4a5
+AC Hotel Sacramento|905 7th St|0d520dqzb49r
+Hotel California|2431 Ash St|085904u1b484
+Hotel Brannen|Home Sweet Home|03eb0csjb4bb
+Glenwood Hotel|717 Sutter St|062t07mmb4a5
+Hotel California|399 Avenida Manzanos|0ahw03j8b4af
+Grand Bay Hotel San Francisco|223 Twin Dolphin Dr|078s05kxb490
+Sheraton Palo Alto Hotel|625 El Camino Real|07zt04y6b484
+The Orchard Garden Hotel|466 Bush St|064s07n7b4a5
+AC Hotel Sunnyvale Cupertino|597 E El Camino Real|092d04c9b4c9
+DoubleTree by Hilton Hotel|2050 Gateway Pl|09us04etb4af
+Bardessono Hotel and Spa|6526 Yount St|06h70cdcb4dr
+Hotel Indigo Napa Valley|4195 Solano Ave|06rr0bukb47f
+Union Hotel|1028 2nd St|0d2x0dr3b49r
+Hotel California|2380 California St|05wx07mrb4a5
+Union Hotel|2030 Mission St|060p07fxb4a5
+The Cupertino Hotel Lounge|10889 N De Anza Blvd|0906044pb42s
+Hotel California|345 Park Ave|0a2n043hb4af
+Cathedral Hill Hotel|1101 Van Ness Ave|05zv07lzb4a5
+Hotel Stratford|242 Powell St|063z07m6b4a5
+The Grand Hotel|865 W El Camino Real|08xg04emb4c9
+El Dorado Hotel|405 1st St W|05pw0bixb4bs
+Hotel St. Claire|302 S Market St|0a4f043ib4af
+McAllister Hotel|270 McAllister St|061n07kfb4a5
+St. Francis Hotel|335 Powell St|065f07m2b4a5
+Twin Peaks Hotel|2160 Market St|05xu07gkb4a5
+Hotel Healdsburg|25 Matheson St|02jb0dyvb44y
+Madrid Hotel|22 S Park St|068207kvb4a5
+DoubleTree by Hilton Hotel San Francisco Airport|835 Airport Blvd|06jt063nb41l
+El Dorado Hotel|150 9th St|062c07j0b4a5
+Twin Peaks Hotel|2333 San Pablo Ave|075007tob47r
+The Sterling Hotel|2019 21st St|0d8v0dm4b49r
+Aristocrat Hotel|1400 Cabrillo Hwy S|05y004ztb44v
+The Dylan Hotel at SFO|110 S El Camino Real|06a4065nb46n
+The Catrina Hotel|2110 S El Camino Real|06vf05rjb4al
+The Cottages Hotel|1704 El Camino Real|07ru0535b46j
+Pacifica Beach Hotel|525 Crespi Dr 2nd Floor|05ep0665b481
+Villa Montes Hotel|620 El Camino Real|062806dfb4a2
+Hotel Skye|421 El Camino Real|062v06c9b4a2
+Hotel Aura|190 El Camino Real|063w06b4b4a2
+Park Pointe Hotel|245 S Airport Blvd|064z06jlb4bw
+Hotel Focus SFO|111 Mitchell Ave|065006jzb4bw
+Hotel Keen|425 High St|07zr04z3b484
+The Cardinal Hotel|235 Hamilton Ave|080j04z1b484
+Nobu Hotel Palo Alto|180 Hamilton Ave|080h04ytb484
+el PRADO Hotel|520 Cowper St|081704zzb484
+Dinah's Garden Hotel|4261 El Camino Real|08bz04orb484
+Hotel Citrine|750 San Antonio Rd|08gy04rmb484
+Hotel Strata|93 W El Camino Real|08o904hhb477
+Hotel Zico|200 E El Camino Real|08q804h0b477
+Hotel Vue|64 W El Camino Real|08or04hib477
+The Ameswell Hotel|800 Moffett Blvd|08qg04oqb477
+Park James Hotel|1400 El Camino Real|07t8052ab46j
+Hotel Lucent|727 El Camino Real|07vk050yb46j
+All Star Hotel|2791 16th St|062207g4b4a5
+The Metro Hotel|319 Divisadero St|05vt07i5b4a5
+Edwardian Hotel|1668 Market St|060707ifb4a5
+Casa Loma Hotel|610 Fillmore St|05xm07ivb4a5
+Hotel Kabuki|1625 Post St|05y807lrb4a5
+Queen Anne Hotel|1590 Sutter St|05yu07m7b4a5
+Hotel Epik|706 Polk St|060w07l6b4a5
+Phoenix Hotel|601 Eddy St|061907l3b4a5
+Nob Hill Hotel|835 Hyde St|061h07mmb4a5
+The Orchard Hotel|665 Bush St|063v07n1b4a5
+Kensington Park Hotel|450 Post St|063m07mjb4a5
+Chancellor Hotel|433 Powell St|063u07mnb4a5
+Hotel G|386 Geary St|063k07m9b4a5
+Hotel Zeppelin|545 Post St|063807mfb4a5
+Hotel Emblem|562 Sutter St|063i07mtb4a5
+Golden Gate Hotel|775 Bush St|063g07mzb4a5
+The Andrews Hotel|624 Post St|062t07mfb4a5
+Fitzgerald Hotel|620 Post St|062v07mfb4a5
+Tilden Hotel|345 Taylor St|063007lsb4a5
+Hotel Bijou|111 Mason St|063l07lhb4a5
+Hotel Fusion|140 Ellis St|063v07lrb4a5
+Winsor Hotel|20 6th St|063g07krb4a5
+Hotel Garrett|112 7th St|063707jyb4a5
+Hotel Fiona|140 7th St|063b07jtb4a5
+Axiom Hotel|28 Cyril Magnin St|063y07llb4a5
+The Pickwick Hotel|85 5th St|064e07l2b4a5
+The Mosser Hotel|54 4th St|064t07lmb4a5
+Four Seasons Hotel|757 Market St|065207m1b4a5
+LUMA Hotel San Francisco|100 Channel St|068x07isb4a5
+Hotel VIA|138 King St|068r07k1b4a5
+Hotel 32One|321 Grant Ave|064n07n0b4a5
+Hotel Triton|342 Grant Ave|064p07n3b4a5
+Hotel Des Arts|447 Bush St|064u07n6b4a5
+Galleria Park Hotel|191 Sutter St|065907myb4a5
+Harbor Court Hotel|165 Steuart St|068f07nqb4a5
+Hotel Solares|600 Riverside Ave|093o01bab4b5
+Hotel Los Gatos|210 E Main St|09fq038yb468
+Carlyle Hotel|1300 Camden Ave|09of03mlb41u
+Capitola Hotel|210 Esplanade|09mn01bwb41y
+Cupertino Hotel|10889 N De Anza Blvd|0906044pb42s
+Woodcrest Hotel|5415 Stevens Creek Blvd|098d041gb4b3
+The Arena Hotel|817 The Alameda|09ze043wb4af
+Hotel De Anza|233 W Santa Clara St|0a2j044fb4af
+Hotel Clariana|100 E Santa Clara St|0a4e0456b4af
+Wild Palms Hotel|910 E Fremont Ave|095l049bb4c9
+Marin Suites Hotel|45 Tamal Vista Blvd|059g08qpb42l
+Waters Edge Hotel|25 Main St|05ql08a3b4cj
+Argonaut Hotel|495 Jefferson St|060k07rvb4a5
+Hotel Caza|1300 Columbus Ave|061507rjb4a5
+San Remo Hotel|2237 Mason St|062h07qzb4a5
+Hotel Zephyr|250 Beach St|062j07rxb4a5
+Hotel Zoe|425 North Point St|062a07rkb4a5
+Hotel Boheme|444 Columbus Ave|063w07pjb4a5
+Hotel Mira Vista|6009 Potrero Ave|06ta08ngb43h
+Metro Hotel & Cafe|508 Petaluma Blvd S|04dl0b1fb48d
+Hotel Shattuck Plaza|2086 Allston Way|076r0890b413
+Nash Hotel Berkeley|2045 University Ave|076g089ub413
+Hotel Vinea|178 Dry Creek Rd|02i50e38b44y
+Hotel Trio Healdsburg|110 Dry Creek Rd|02ic0e37b44y
+The Sandman Hotel|3421 Cleveland Avenue|03ln0cx7b400
+Hotel La Rose|308 Wilson St|03p20cn0b4bb
+Hotel E|37 Old Courthouse Sq|03qv0cnib4bb
+North Block Hotel|6757 Washington St|06ff0ce5b4dr
+SENZA Hotel|4066 Howard Ln|06r30bwdb47f
+Wydown Hotel|1424 Main St|05ml0d5sb4bz
+Concord Plaza Hotel|45 John Glenn Dr|08te093xb42i
+Danville Hotel|W Prospect Ave|099b07vqb42v
+Hotel Winters|12 Abbey St|09hn0dafb4dl
+Kimpton Sawyer Hotel|500 J St|0d4d0dqxb49r
+Bay Landing Hotel|1550 Old Bayshore Hwy|06fj065vb41l
+LiA Hotel|950 El Camino Real|07al05f2b4a3
+Hotel V|222 S Airport Blvd|064l06jpb4bw
+Hotel Nova SFO|410 S Airport Blvd|065706i0b4bw
+The Hotel Castro|4230 18th St|05w107exb4a5
+Hotel Sunrise|447 Valencia St|060607gab4a5
+The Crown Hotel|528 Valencia St|060207fxb4a5
+Frances Hotel|2084 Mission St|060r07fqb4a5
+SF Central Hotel|1707 Market St|060207i0b4a5
+Oak Hotel|171 Fell St|060g07j4b4a5
+Palo Alto Hotel|1685 Sacramento St|060i07nfb4a5
+The Baker Hotel|1485 Pine St|060n07mwb4a5
+The Hotel Majestic|1500 Sutter St|05z607m8b4a5
+The Embassy Hotel|610 Polk St|060z07kwb4a5
+Elk Hotel|670 Eddy St|061007l5b4a5
+Hotel Le Nain|730 Eddy St|060q07l3b4a5
+Essex Hotel|684 Ellis St|061d07lgb4a5
+Vincent Hotel|459 Turk St|061l07kwb4a5
+Adrian Hotel|493 Eddy St|061v07l7b4a5
+Hotel Jefferson|440 Eddy St|062307lcb4a5
+Admiral Hotel|608 O'Farrell St|062307ltb4a5
+Cova Hotel|655 Ellis St|061j07lcb4a5
+California Hotel|910 Geary St|061407lxb4a5
+Sutter-Larkin Hotel|1048 Larkin St|061607mdb4a5
+Harcourt Hotel|1105 Larkin St|061107mib4a5
+Stanley Hotel|1544 California St|060q07n8b4a5
+The Grant Hotel|753 Bush St|063k07mzb4a5
+The Touchstone Hotel|480 Geary St|063507m7b4a5
+Dakota Hotel|606 Post St|062w07mgb4a5
+Mayflower Hotel|975 Bush St|062j07mtb4a5
+Nazareth Hotel|556 Jones St|062l07m2b4a5
+The Worth Hotel Sf|641 Post St|062s07mcb4a5
+Mentone Hotel|387 Ellis St|062p07lkb4a5
+Elm Hotel|364 Eddy St|062f07ldb4a5
+Artmar Hotel|433 Ellis St|062j07lib4a5
+Hamlin Hotel|385 Eddy St|062d07l9b4a5
+Page Hotel|161 Leavenworth St|062a07kyb4a5
+Bay Hotel|128 Jones St|062u07kxb4a5
+West Hotel|141 Eddy St|063g07ldb4a5
+Kean Hotel|1018 Mission St|063l07kfb4a5
+Hotel Isabel|1095 Mission St|063907k1b4a5
+Aida Plaza Hotel|1087 Market St|062w07kdb4a5
+Rams Hotel|80 9th St|062107j8b4a5
+Potter Hotel|1288 Mission St|062507j9b4a5
+Hotel 964|964 Howard St|064e07keb4a5
+Orlando Hotel|995 Howard St|064b07k6b4a5
+Auburn Hotel|481 Minna St|064407kgb4a5
+Sunset Hotel|161 6th St|064407kab4a5
+The Henry hotel|106 6th St|064107kub4a5
+The Herbert Hotel|161 Powell St|063z07lyb4a5
+Villa Florence Hotel|225 Powell St|063y07m2b4a5
+St Moritz Hotel|190 O'Farrell St|064207m1b4a5
+Hotel Ikon|325 Sutter St|064l07mub4a5
+SF Plaza Hotel|510 Bush St|064l07n6b4a5
+SW Hotel|615 Broadway|064707p5b4a5
+Hotel North Beach|935 Kearny St|064q07ovb4a5
+Graystone Hotel|66 Geary St|064z07mhb4a5
+The Aqua Pacific Hotel|330 Ocean St|094i01bsb4b5
+La Bahia Hotel & Spa|215 Beach St|0938019g27b5
+The Row Hotel|2404 Stevens Creek Blvd|09r0041bb4af
+TETRA Hotel|400 E Java Dr|095v04pfb4c9
+Hotel E Real|3580 El Camino Real|09aq049cb4b3
+Hotel Rose Garden|1860 The Alameda|09v30464b4af
+The Rose Hotel|807 Main St|0a8506o0b48i
+The Stonehenge Hotel|30 Forrest St|051x08j0b46m
+IL Triangolo Hotel|524 Columbus Ave|063m07prb4a5
+Castro Hotel|705 Vallejo St|063q07pcb4a5
+Columbus Hotel|354 Columbus Ave|064507pdb4a5
+Marconi Hotel|554 Broadway|064f07p9b4a5
+Italian American Hotel|838 Sansome St|065n07p9b4a5
+Hotel Mac Restaurant|10 Cottage Ave|06af08p5b496
+Tomales Hotel|26985 CA-1|029w0b5pb4ck
+Panama Hotel|4 Bayview St|055y090eb4aq
+Avondale Hotel|540 28th St|076o07uqb47r
+Harrison Hotel|1415 Harrison St|077007qob47r
+Bancroft Hotel|2680 Bancroft Way|07ai088yb413
+Sather Hotel Berkeley|1820 University Ave|0756089ib413
+Union Hotel Restaurant|280 Mission Blvd|042k0csnbubb
+Sonoma Hotel|110 W Spain St|05pw0bj0b4bs
+Ledson Hotel|480 1st St E|05qi0bihb4bs
+Hotel Lodi|5 S School St|0ev00aakb463
+Golden Era Hotel|18 S Main St|0evz0aadb463
+Shasta Hotel|1017 10th St|0d610dqcb49r
+Hotel Brannen|Home Sweet Home|03ka0cvub4bb
+hotel|200 Edenvale Ave|0an503kfb4af~
+Ritz Hotel|216 Eddy St|063407lfb4a5
+Acqua Hotel|555 Redwood Hwy|059n08e6b46m
+SenS Hotel|1538 Shattuck Ave|076i08btb413
+Lane Hotel|407 N Virginia St|08kq08xjb48h
+Valley Ford Hotel|14415 Highway 1|024k0bpnb4d0
+Hotel Reservations Gro|630 Park Ct|03of0c1ab49g
+Star Hill Hotel|750 Kearny St|065007ogfaa5~
+Jones Hotel|515 Jones St|062j07lwb4a5
+Sheldon Hotel|629 Post St|062u07meb4a5
+Windsor Hotel|238 Eddy St|062z07leb4a5
+Aldrich Hotel|439 Jones St|062m07lqb4a5
+Boyd Hotel|41 Jones St|062t07kob4a5
+Bristol Hotel|3341 S Bascom Ave|09p303kxb41u
+Villa Grande Hotel|No.4|0a4x045kb4af
+Boon Hotel and Spa|14711 Armstrong Woods Rd|01kw0d7gb44u
+The Swiss Hotel|18 W Spain St|05q40bizb4bs
+Archer Hotel Napa|1230 1st St|071f0bk8b47f
+Grand Hotel|15 Brighton Ave|03yn08jzb419
+Hotel|1707 W Fremont St|0ejd08wwb4c4
+Sequoia Hotel|800 Main St|07ig05asb490
+Civic Center Hotel|20 12th St|060m07ikb4a5
+Shirley Hotel|1544 Polk St|060g07ncb4a5
+Cable Car Hotel|1388 California St|061g07nbb4a5
+Boston Hotel|140 Turk St|063107l4b4a5
+Four Points by Sheraton Hotel & Suites San Francisco Airport|264 S Airport Blvd|064l06jdb4bw
+Best Western Plus Grosvenor Airport Hotel|380 S Airport Blvd|065106i9b4bw
+Best Western Plus Bayside Hotel|1717 Embarcadero|07cu07lwb47r
+DoubleTree by Hilton Hotel Campbell|1995 S Bascom Ave|09rs03rsb41u
+DoubleTree by Hilton Hotel Pleasanton at the Club|7050 Johnson Dr|09w206y3b48i
+DoubleTree by Hilton Hotel Berkeley Marina|200 Marina Blvd|06u4088ub413
+Best Western Plus Palm Court Hotel|234 D St|0b8y0dghb42x
+The Westin Sacramento Riverfront Hotel & Spa|4800 Riverside Blvd|0cza0ddtb49r
+SureStay Plus Hotel by Best Western Sacramento North|350 Bercut Dr|0d3c0dvgb49r
+Sheraton Grand Sacramento Hotel|1230 J St|0d720dq7b49r
+DoubleTree by Hilton Hotel Sacramento|2001 Point W Way|0dmw0dw7b49r
+Ambassador Hotel|55 Mason St|063m07ldb4a5
+Covered Wagon Hotel|917 Folsom St|065807k7b4a5
+Cloyne Court Hotel|2600 Ridge Rd|079q08awb413
+Hotel Berry|729 L St|0d4z0dq7b49r
+Calista Organic Hotel|1485 Bush St|060807mkb4a5
+Fairfax Hotel|420 Eddy St|062307lab4a5
+Minna Hotel|509 Minna St|063v07kab4a5
+Baldwin Hotel|321 Grant Ave|064n07n0b4a5
+The Basque Hotel|15 Romolo Pl|064g07pab4a5
+Burlington Hotel|2 Canyon Lake Dr|07uc09m9b48o
+Arden Star Hotel|1413 Howe Ave|0dre0dtkb49r
+voco Ardez Hotel Sunnyvale by IHG|1101 Elko Dr|09al04ojb4c9
+Columbia Hotel|411 O'Farrell St|063007lvb4a5
+I Hotel 868 Kearny|868 Kearny St|064t07orb4a5
+Sutter Hotel|584 14th St|075407rfb47r
+The Grand Hotel|4138 Dyer St|08pt062zb4cv
+Paris France Hotel|951 Old County Rd|074s05kgb40x
+Pacific Euro Hotel|868 Main St|07ie05aeb490
+Atlas Hotel|322 Grand Ave|063906lmb4bw
+Barker Hotel|439 Emerson St|07zu04z7b484
+Concept Hotel Group|700 E El Camino Real|08r804gdb477
+Woodside Hotel Group|1100 Alma St|07us051xb46j
+Norma Hotel|2697 Mission St|061307d0b4a5
+Curtis Hotel|559 Valencia St|060907fsb4a5
+Westman Hotel|2056 Mission St|060p07fsb4a5
+Amit Hotel|2060 Mission St|060p07fsb4a5
+Ascot Hotel|1657 Market St|060c07iab4a5
+St Clare Hotel|1334 Van Ness Ave|060907mib4a5
+Hurley Hotel|201 Leavenworth St|062907l1b4a5
+Albergo Hotel Verona|317 Leavenworth St|062807lbb4a5
+Hotel Union|811 Geary St|061l07lxb4a5
+America Hotel|1075 Post St|060u07m2b4a5
+Encore Express Hotel|1353 Bush St|060t07mob4a5
+Greystone Hotel|440 Post St|063q07mlb4a5
+Krupa Hotel|700 Jones St|062k07mfb4a5
+Adante Hotel|610 Geary St|062f07m5b4a5
+Hotel Monaco|501 Geary St|062y07m3b4a5
+Hotel Pierre|540 Jones St|062i07lqb4a5
+The Ellis Hotel|465 Ellis St|062d07ljb4a5
+Best Hotel|162 Taylor St|063707lbb4a5
+Empress Hotel|144 Eddy St|063g07lgb4a5
+Olympic Hotel|140 Mason St|063p07llb4a5
+Seneca Hotel|34 6th St|063j07kob4a5
+Good Hotel|112 7th St|063707jwb4a5
+Renoir Hotel Reviews|45 McAllister St|062r07khb4a5
+Earle Hotel|284 Golden Gate Ave|061y07kqb4a5
+Chase Hotel|1278 Market St|061s07jnb4a5
+Donnelly Hotel|1272 Market St|061t07job4a5
+Ramada Limited Hotel|259 7th St|063y07jib4a5
+Stag Hotel|117 W Beach St|0b4h00u6b4da
+AAR American Hotel|99 S Almaden Blvd|0a2p043wb4af
+Pier 2620 Hotel|2620 Jones St|061k07rab4a5
+Sestri Hotel|1411 Stockton St|063p07pfb4a5
+Old Oakland Hotel|805 Washington St|074x07q1b47r
+Ridge Hotel|634 15th St|074x07rmb47r
+Silver Dollar Hotel|2329 San Pablo Ave|075207tob47r
+Hotel Berkeley|1820 University Ave|0758089jb413
+French Hotel Cafe|1538 Shattuck Ave|076j08bt3i13
+Hotel Les Mars|27 North St|02j80dzcb44y
+Hotel Project Sonoma|144 W Napa St|05pm0bikb4bs
+Cosmos Hotel|343 S San Joaquin St|0erl08vab4c4
+Hotel Fair|34 S San Joaquin St|0erf08w5b4c4
+Travelers Hotel|112 N School St|0ev60ab3b463
+Imperial Hotel|9 W Oak St|0evc0aabb463
+Lido Hotel|111 N Wilson Way|0evj08xhb4c4
+Howard Johnson Hotel|4100 Chiles Rd|0bk40di9b42x
+Stone Villa Hotel|4100 Chiles Rd|0bk80di1b42x
+Le Rivage Hotel|4800 Riverside Blvd|0czb0ddqb49r
+Ramada by Wyndham West Sacramento Hotel & Suites|1250 Halyard Dr|0cqg0dopb0df
+The Stanford Park Hotel|100 El Camino Real|07xh04zxb46j
+Enchanté Boutique Hotel|1 Main St|08dj04hcb466
+Hotel Drisco Pacific Heights|2901 Pacific Ave|05u807nmb4a5
+Cornell Hotel – San Francisco|715 Bush St|063p07mzb4a5
+Handlery Union Square Hotel|351 Geary St|063q07m8b4a5
+Timbri Hotel San Francisco|33 Turk St|063c07l3h6a5
+Hotel Zetta San Francisco|55 5th St|064a07l6b4a5
+Hotel Zelos San Francisco|12 4th St|064o07lqb4a5
+Executive Hotel Vintage Court|650 Bush St|063z07n3b4a5
+Omni San Francisco Hotel|500 California St|065d07ntb4a5
+AC Hotel San Jose Downtown|350 W Santa Clara St|0a260444b4af
+Treehouse Hotel Silicon Valley|1100 N Mathilda Ave|092c04o0b4c9
+Hotel Sausalito and Suites|16 El Portal|05ka085ab4bg
+Casa Madrona Hotel & Spa|801 Bridgeway|05jo085nb4bg
+Lafayette Park Hotel & Spa|3287 Mount Diablo Blvd|08ha08ggb45m
+Renaissance Walnut Creek Hotel|2805 Jones Rd|08tp08okb4d7
+Ace Hotel Sydney|9000 Grant Line Rd|0eng0cl3b43n
+Union Square Plaza Hotel|432 Geary St|063b07m7b4a5
+Beresford Arms Hotel & Suites|701 Post St|062g07mcb4a5
+AC Hotel San Rafael Downtown|1201 Fifth Ave|05680925b4aq
+Art House Hotel & Suites|620 7th St|03qw0cobb4bb
+Bann at Oak Knoll Napa Hotel|2188 Oak Knoll Ave|06w40c38b47f
+Cambria Hotel Napa Valley|320 Soscol Ave|07550bh5b47f
+Paramount Hotel|240 Ofarrell St|063s07m2b4a5
+Alkain Hotel|948 Mission St|064107ktb4a5
+Delta Hotel|241 N San Joaquin St|0er108x3b4c4
+Radisson Hotel Oakland Airport|8400 Edes Ave|07r8079pb47r
+Capitola Venetian Hotel|1500 Wharf Rd|09ma01btb41y
+Prime Asia Hotel|2130 1st St|0b1b06swb460
+Hotel Puerto la Cruz|1655 Tennessee St|07f20a3qb4cy
+Hotel Santarosa|2632 Cleveland Ave|03n90cu1b4bb
+Hotel Davis|1771 Research Park Dr|0bbu0dfxb42x
+Fairmont Hotel san francisco|Brighton Ave|064o06mtb4bw
+Handerly Hotel San Francisco|351 Geary St|063p07m5b4a5
+The Domain Hotel Sunnyvale|1085 E El Camino Real|098r049jb4c9
+Ryde Hotel-on The Delta|14340 CA-160|0cnp0b39b4d8
+Ryde Hotel and Event Center|14340 State Highway 160|0co30b1bb4d8
+Union Hotel|1007 W College Ave|03ju0cp4d1bb
+Hotel Lyric|140 Jones St|062t07kzb4a5
+Hotel Travelers|392 11th St|076207qab47r
+Cal Hotel|2008 Shattuck Ave|076p089qb413
+Marshall Hotel|1122 7th St|0d4o0dqdb49r
+MacArthur Place Hotel & Spa|29 E MacArthur St|05qe0bgcd1bs
+Best Western Sandman Hotel|236 Jibboom St|0d2j0duie09r
+Garden Sentral Hotel|39055 Cedar Blvd|097505kvb47i
+Hôtel Du Continent|46045 Warm Springs Blvd|09s805cqb44g
+Four Seasons Hotel Casablanca|62 Hamilton Dr|053x09tbb47p
+Lodi Hotel Senior Apartments|7 S School St|0ev00aaib463
+Hotel Executive Suites|973 Market St|063k07kwb4a5
+Cathedral Hill Hotel|895 Geary St|061a07lwb4a5~
+Kaileh Hotel|1041 Valencia St|060f07dnb4a5
+Homes And Hotel|7516 Green St|063a07pmb4a5
+Manila Grand Opera Hotel|2315 Stockton Blvd|0dgm0djhb49r
+Hotel President|935 Geary St|061207lub4a5
+Oakwood Hotel Mountain View|555 W Middlefield Rd|08pd04mgb477
+Hoptel VA Veterans Hotel|9 Veterans Dr|05di07l2b4a5
+St Regis Hotel Lobby Bar|125 3rd Ave|05p407lzb4a5
+Globe Hotel San Francisco SoMa|10 Hallam St|063u07j1b4a5
+Citrus at Hotel Valencia|355 Santana Row|09nn040p0eaf
+Bayview Bed & Breakfast Hotel|8041 Soquel Dr|0a0z01d9b40l
+Sheraton Sunnyvale Hotel|1100 N Mathilda Ave|092104nub4c9
+Starbucks in Hilton Hotel|4949 Great America Pkwy|09fv04ng4rb3
+The Beverly Heritage Hotel|1820 Barber Ln|09xt04mub46o
+Napa Valley Hotel and Suites|853 Coombs St|071s0bk0b47f
+Hotel Stratford|2499 El Camino Real|09hj049he0b3
+Almirante Cartagena Hotel|2305 Van Ness Ave|05zk07owb4a5
+Hotel Healdsburg|546 Magnolia Ave|054w08rqd15s
+Wyndham Hotel & Resort||064907n6b4a5
+Shahil Hotel|664 Larkin St|061c07lcb4a5
+The Landon Hotel|123 Lombard St|065307qub4a5
+Hotel Iroquois|835 Ofarrell St|061407lkb4a5~
+Claremont Resort Hotel|2829 Claremont Ave|07e2086bb413~
+Benjamin Franklin Hotel|44 E 3rd Ave|06r305w1b4al
+Radisson Hotel|1177 Airport Blvd|06hg063gb41l~
+Burlingame Hotel|287 Lorton Ave|06l6060db41l~
+Hilton Hotel|600 Airport Blvd|06qn061db41l~
+Hotel Belmont|560 El Camino Real|073905l8b40x~
+Fairmont Hotel Lobby|170 S Market St|075w05m8b5af~
+The Atrium Hotel|611 San Bruno Ave E|064606eub4a2~
+Citigarden Hotel|245 S Airport Blvd|064z06jlb4bw~
+Pacific Hotel Lodge|64 W El Camino Real|08or04hib477~
+Crystal Hotel|2766 Mission St|060z07cpb4a5~
+Prita Hotel|2284 Mission St|060u07etb4a5~
+The Radha Hotel|2042 Mission St|060p07fwb4a5~
+Albert Hotel|2135 Mission St|060w07fhb4a5~
+Dolores Hotel|35 Woodward St|060i07h7b4a5~
+Broadway Hotel|2048 Polk St|060907olb4a5~
+Merit Hotel|1105 Post St|060n07m3b4a5~
+Acer Hotel|280 Ofarrell St|063k07m1b4a5~
+Superhero Hotel|825 Sutter St|062c07mjb4a5~
+Ansonia Hotel|711 Post St|062f07mbb4a5~
+1312 Utah Hotel|1312 Utah St|064o07cpb4a5~
+St. Cloud Hotel|170 6th St|064207k8b4a5~
+Powell Hotel|28 Cyril Magnin St|063y07llb4a5~
+SOMA Mission Bay Hotel|100 Channel St|068y07isb4a5~
+Manado Quality Hotel|Jl. Piere Tendean No.88-89 Bouleva|0a2l044wb469~
+Summit Hotel|399 Silicon Valley Blvd|0b0203g8b4af~
+Wilkins Hotel|1135 4th St|056e091ub4aq~
+Hotel Dega|521 Highway 1|01920br5b418~
+Hotel Restaurant|1970 Diamond Blvd|08u20916h62i~
+Westley Hotel|Highway 33|0ffi05s8b4dh~
+Ria Park Hotel & Spa|469 Moffat Blvd|0fcc07nxb46a~
+Westin Hotel Santa Clara|5101 Great America Pkwy|09fw04o0b4b3
+Plaza Hotel||0b5900uyb4da
+Beach House Hotel Half Moon Bay|4100 Cabrillo Hwy N|05ll05f0b44v
+Mylo Hotel|3211 Geneva Ave|063s06zhe02t
+The Zen Hotel|4164 El Camino Real|08aj04q0e084
+Après Village at Four Seasons Hotel Silicon Valley|2050 University Ave|085r053gh63d
+Perramont Hotel|2162 Market St|05xu07gjb1a5
+Broadmoor Hotel The|1499 Sutter St|05zd07m5d1a5
+Hotel Vertigo|940 Sutter St|061t07mjh5a5
+Music City Hotel|1353 Bush St|060t07mmb1a5
+The Bartlett Hotel and Guesthouse|240 O'Farrell St|063t07m0b4a5
+Hotel G San Francisco|386 Geary St|063j07m9d1a5
+Oakwood Hotel|44 5th St|064607l5d1a5
+Pickwick Hotel|85 5th St|064f07l2h5a5
+The Hotel Utah Saloon|500 4th St|066r07k21sa5
+The Urban Hotel|507 Bush St|064m07n4b1a5
+Grant Plaza Hotel|555 California St|065607npgoa5
+Four Seasons Hotel San Francisco at Embarcadero|222 Sansome St|066007npb4a5
+Chase Suite Hotel Newark Fremont|39150 Cedar Blvd|097v05l8b47i
+WAFER 450 Hotel|2499 El Camino Real|09hl049jh5b3
+Pleasanton Hotel|855 Main St|0a7p06oad18i
+Hotel Del Sol|3100 Webster St|05wq07pme0a5
+Hotel Riu Plaza Fisherman's Wharf|2500 Mason St|062h07rub4a5
+Europa Hotel|310 Columbus Ave|064b07p9b1a5
+Hotel Villagio|6481 Washington St|06hh0ccbh5dr
+Mount View Hotel & Spa|1457 Lincoln Ave|04sl0dqdd11s
+University Plaza Waterfront Hotel|110 W Fremont St|0epb08xcb4c4
+Wedgewood at the Sterling Hotel|1300 H St|0d7i0dqpb49r
+The Liberty Hotel Event Center|200 E 3rd St|0a6309ikb48g
+Oceano Hotel and Spa|280 Capistrano Rd|05iv05fjh54v
+Oakland Airport Executive Hotel|150 Hegenberger Rd|07py076gb47r
+Hotel Parmani|3200 El Camino Real|086t04sfe084
+El Capitan Hotel|2361 Mission St|060y07egb1a5
+Kailash Hotel|179 Julian Ave|060g07g6b1a5
+Hotel Royan|405 Valencia St|060507ggd1a5
+Hôtel Biron|45 Rose St|060307igm3a5
+Western Hotel|335 Leavenworth St|062707ldb1a5
+Spaulding Hotel Lp|240 Ofarrell St|063s07m2d1a5
+Hotel Diva|440 Geary St|063a07m7h5a5
+The Hotel Rex|562 Sutter St|063i07mud1a5
+Layne Hotel|545 Jones St|062l07m0h5a5
+Post Hotel|589 Post St|063207meb1a5
+Hotel Serrano|405 Taylor St|062y07lzjia5
+Bel Air Hotel|344 Jones St|062q07lhe0a5
+Hotel Metropolis|25 Mason St|063o07l8h5a5
+Hillsdale Hotel|51 6th St|063l07kmd1a5
+Hotel Whitcomb|1231 Market St|062007jq7ma5
+Sunnyside Park Hotel|135 6th St|064107kdd1a5
+Hotel Union Square|114 Powell St|064107luh5a5
+Balmoral Hotel SF|640 Clay St|065407oab1a5
+Bay Front Inn Hotel|325 Pacific Ave|0924019xe0b5
+Hotel Elan San Jose|1215 S 1st St|0a7q03zye0af
+AC Hotel Sunnyvale Moffett Park|1235 Bordeaux Dr|092y04q4b4c9
+Hotel Oakland Village|270 13th St|077407qfaf7r
+R3 Hotel|16390 4th St|01jj0d55h54u
+Olea Hotel|5131 Warm Springs Rd|056g0c37294o
+Napa Hotel Ivy Inc|4195 Solano Ave|06rp0bukd17f
+Hotel St. Helena|1309 Main St|05o70d5e299x
+Hotel Stockton|133 E Weber Ave|0eqs08wkafc4
+Savoy Hotel|580 Geary St|062r07m7b4a5~
+Arbi Hotel|127 Ellis St|063v07lpb4a5~
+Mill Valley Hotel|707 Redwood Hwy Frontage Rd|059p08frb46m~
+The Claremont Hotel||07y607anb47r
+Grand Hotel|731 Airport Blvd|064m06msb4bw~
+Luz Hotel|725 Geary St|061z07m0b1a5
+Entella Hotel|905 Columbus Ave|062a07qlb1a5
+Bermuda Palms Hotel|737 Francisco Blvd E|05bg08zae0aq
+Las Brisas hotel|190 Napoleon St|066i07b8b4a5~
+Boaz's Hotel|831 Elmira Dr|08x504d3b4c9~
+Hotel Demery|3676 Banbury Ct|03wg0cygb4bb~
+Hotel Vitale|8 Mission St|068507o0h5a5
+The Jay Hotel|433 Clay St|066007oeh5a5
+Hotel Sequoia|911 K St|0d5p0dqeb49r~
+Hotel San Carlos|26 El Camino Real|076x05i5h5a3
+Hotel El Panamá|1051 S Green Valley Rd|0ax900wub4da~
+Hotel Adagio, Autograph Collection|550 Geary St|062q07m7b4a5
+Hotel Spero, Vignette Collection by IHG|405 Taylor St|063107lyb4a5
+Palace Hotel, a Luxury Collection Hotel, San Francisco|2 New Montgomery St|065p07mhb4a5
+Hotel Paradox, Autograph Collection|611 Ocean St|093j01d4b4b5
+Juniper Hotel Cupertino, Curio Collection by Hilton|10050 S De Anza Blvd|090l040ub42s
+Staybridge Suites Newark - Fremont, an IHG Hotel|6000 Newpark Mall Rd|09a205lbb47i
+DoubleTree by Hilton Hotel Newark - Fremont|39900 Balentine Dr|09bx05kjb47i
+Radisson Hotel Sunnyvale - Silicon Valley|1300 Chesapeake Terrace|098q04pcb4c9
+Infinity Hotel San Francisco, Tapestry Collection by Hilton|2322 Lombard St|05v507pob4a5
+Hotel Centro Sonoma Wine Country, Tapestry by Hilton|5870 Labath Ave|03p50bz1b49g
+Napa Valley Marriott Hotel & Spa|3425 Solano Ave|06un0bqzh57f
+The Knoll Hotel Napa Valley, Tapestry by Hilton|320 Soscol Ave|07530bh5b47f
+Hotel Med Park, an Ascend Collection Hotel|2356 Stockton Blvd|0dg30dj5b49r
+The Citizen Hotel, Autograph Collection|926 J St|0d5x0dqhb49r
+Ellington Hotel|1601 California Ave|083604r4d184
+Dinah's Hotel Corp|4261 El Camino Real|08c504p1d184
+Superco Hotel Inc|32083 Alvarado Niles Rd|08t6065bd1cv
+Radisson Miyako Hotel|1625 Post St|05y907lrd1a5
+The Monarch Hotel|1015 Geary St|060n07lsh5a5
+Sandford Hotel|905 California St|063k07nfd1a5
+Gates Hotel Inc|140 Ellis St|063v07ltd1a5
+Philips Hotel|205 9th St|062m07itd1a5
+Sai Hotel Group|964 Howard St|064e07kejia5
+Hotel 242 Lp|242 Powell St|064007m5d1a5
+Hotel King George|51 Federal St|068j07l7d1a5
+Allison Hotel|417 Stockton St|064807myd1a5
+International Hotel|848 Kearny St|064u07op5ka5
+Hotel San Joaquin|112 Columbus Ave|065007otd1a5
+Mo Bar At Mandarin Oriental Hotel|222 Sansome St|066307nqh6a5
+Scotts Valley Hotel Lp|5030 Scotts Valley Dr|095y01ymd1bh
+Lathrop Hotel Lp|6030 Hellyer Ave|0ayf03jbd1af
+Chico Hotel Lp|6030 Hellyer Ave|0ayf03jbd1af
+K-falls Hotel Lp|6030 Hellyer Ave|0ayf03jbd1af
+Marine Hotel Assn|475 Gate 5 Rd|05em0891d1bg
+Mosaic Hotel Group|835 5th Ave|057i091yd1aq
+Barcelo Hotel|1010 Northgate Dr|052c09brd1aq
+Harrison Hotel Inc|2220 Oxford St|077e0892d113
+Lake Merritt Hotel & Apartments|1800 Madison St|078l07r1b47r
+Ramada Inn Hotel|866 Hopper Ave|03l90cycd1bb
+Les Mars Hotel|516 3rd St|03qy0cnad1bb
+Cambria Hotel Sonoma Wine Country|5870 Labath Ave|03pb0bz5b49g
+Owi Napa Hotel Lp|1301 Jefferson St|06zu0bkmd17f
+Brentwood Hotel Lp|541 Valdry Ct|0bog08nud11c
+Rme Hotel Inc|3473 W Hammer Ln|0e6x09fkd1c4
+N&j Hotel Management|16855 S Harlan Rd|0epq07sud15t
+Arya Hotel Inc|216 Bannon St|0d3i0dutd19r
+4g Hotel Group Inc|12180 Tributary Point Dr|0f9z0e4kd14q
+Shuckery Lobby Bar at Hotel Petaluma|205 Kentucky St|04av0b2r1s8d
+Downtown Boutique Hotel|1135 Veterans Blvd|07jf05blb490~
+The Zen Hotel Palo Alto|4164 El Camino Real|089s04rtb484~
+Hotel Aria Mountain View|1012 W El Camino Real|08jt04j4b477~
+Moana Hotel & Restaurant Group|591 Redwood Hwy Frontage Rd|059b08ehh66m~
+King George Hotel|334 Madison St|0602074xh5a5
+Desmond Hotel|42 6th St|063k07kob1a5
+The Dylan Hotel|1111 Balboa Ave|06fv061cb41l~
+Yes to Milpitas Hotel|1000 Jacklin Rd|0a3704zib46o~
+Mark Hopkins Hotel|999 California Street|063e07nffba5
+Neumann Valet Services - The Citizen Hotel|926 J St|0d5x0dqib49r
+Los Prados Hotel|2940 S Norfolk St|071z05qmd1al
+Garden Court Hotel|520 Cowper St|08190500h584
+The Hotel Aria|2700 W El Camino Real|08cq04ns7m77
+Carl Hotel|198 Carl St|05rm07g8d1a5
+Crown Room at The Fairmont Hotel|950 Mason St|063h07npb4a5
+Beresford Hotel|635 Sutter St|063707mnd1a5
+Taylor Hotel|615 Taylor St|062x07mhh5a5
+Sweden House Hotel|570 Ofarrell St|062a07lvb1a5
+Haveli Hotel|37 6th St|063k07kqb1a5
+Americania Hotel|121 7th St|063e07juh5a5
+Hotel San Francisco|653 Commercial St|065507o31sa5
+Hotel Montgomery|211 S 1st St|0a4g043vd1af
+MLS Hotel|2150 Trade Zone Blvd|0a3k04nfh5af
+Heritage Marina Hotel|2550 Van Ness Ave|05zn07pjd1a5
+Golden Eagle Hotel|402 Broadway|065307pbb1a5
+Beau Sky Hotel|2520 Durant Ave|079o088nh513
+Hotel Azura|635 Healdsburg Ave|03p80coyh5bb
+Toscano Hotel|20 E Spain St|05qf0bixafbs
+Art Hotel 916|1118 7th St|0d4r0dqb0t9r
+Ebner Hotel|California Historical Landmark|0d2s0dr0af9r
+Red Lion Hotel Woodlake Conference Center|500 Leisure Ln|0dh30dvsb49r
+Kasa Niche Hotel Redwood City|868 Main St|07ie05aeb190
+Upsky Lighthouse Hotel Managem|105 Rockaway Beach Ave|05fh0691d181
+Hotel 1550 - SFO Airport West|1550 El Camino Real|065i069kb4a2
+Shashi Hotel Mountain View|1625 N Shoreline Blvd|08nr04rdh577
+San Francisco Proper Hotel|1100 Market Street|062p07kh7ma5
+Vineyard Creek Hotel Spa|170 Railroad St|03pr0cmdd1bb
+Tierra Atacama Hotel & Spa|750 Bridgeway|05k2085lb4bg~
+Sama-Sama Express Hotel KLIA|239 Boyes Blvd|05ib0bojb4bs~
+Hotel Tropica - San Francisco|663 Valencia St|060907fab4a5
+FOUND Hotel Carlton, Nob Hill|1075 Sutter St|061807meb4a5
+Alameda Hotel Apartments|1415 Broadway|07ex07flaf07
+Days Hotel Oakland Airport|8350 Edes Ave|07r207a3h57r
+Maria Clara's Ballroom & The Old Gilroy Hotel|7365 Monterey Rd|0cl501lab44m
+Clarion Hotel Downtown Oakland City Center|371 13th St|076c07qkb47r
+Hotel El Arroyo|483 Hope St|08n704jtb477~
+Presidio Hotel Group|4705 Mangels Blvd|086p0azcb43y~
+Sir Francis Drake Hotel|450 Powell St|063u07mp7ma5
+Lakehurst Residential Hotel|1569 Jackson St|078207r1d17r
+Mystic Hotel|417 Stockton St|064607myh5a5
+Marriot Hotel||0ctq0e09b49r~
+New York New York Hotel & Casino|3970 South Las Vegas Blvd|07zh06zvb4ai
+Today's Hotel Corporation|835 Airport Blvd|06jt063nd11l
+Governor Hotel Associates|181 2nd Ave|06r505wpd1al
+Usa Sai Hotel Investment Inc|2286 Industrial Pkwy W|08ny06azd14w
+Best Western Canterbury Hotel|750 Sutter St|062o07mod1a5
+Shree Jalarambapa Hotel Lp|1018 Mission St|063l07kfd1a5
+San Francisco Hotel Education|760 Market St|064p07m0d1a5
+Biltmore Hotel & Suites|2151 Laurelwood Rd|09jy04i6d1b3
+San Jose Harris Way Hotel Lp|2390 Harris Way|09zw04ntd1af
+Johnson Hotel Company Inc|7050 Johnson Dr|09w106y6d18i
+Sausalito Hotel Corporation|30 El Portal|05kb085ed1bg
+Calistoga Hotel Group Lp|1880 Lincoln Ave|04t80dsgd11s
+Radisson Hotel Stockton|2323 Grand Canal Blvd|0edr0952d1c4
+Sheraton Rancho Cordova Hotel|11211 Point East Dr|0ewn0dybd18v
+Clift Hotel||05hm07f2b4a5~
+Marriot Hotel Union Square||069z06afb4a5
+LUMA Hotel San Francisco|100 Channel St|068i07hqh5a5
+The Hotel|200 Locust St|091k01cn1sb5
+Marriott Hotel Sacramento||0d1a0dxlb49r
+President Hotel Apartments|488 University Ave|08120500d184
+The Bristol Hotel|56 Mason St|063o07lhb4a5~
+The Payne Mansion Hotel|1409 Sutter St|05zm07m6d1a5
+Hotel San Francisco Elite|0 Turk St 116|063507l6h5a5
+Youth Hostel Central & Hotel|116 Turk St|063407l6b1a5
+Rrazz Room at Hotel Nikko|222 Mason St|063m07lrbza5
+Argent Hotel San Francisco|50 3rd St|065f07m3d1a5
+Z Hotel Jack London Square|233 Broadway|074g07ovd17r
+Resetar Residential Hotel|15 W Lake Ave|0b4d00uxd1da
+Comfort Inn Calistoga Hotel|1865 Lincoln Ave|04t10ds4h51s
+El Cortez Hotel and Apartments|1110 11th St|0d660dq1af9r
+Radisson Hotel West Sacramento|1250 Halyard Dr|0cqa0dowh5df
+Baldwin Hotel (San Francisco)||063l07kib4a5~
+Four Seasons Hotel Palo Alto||08mf04qgb477
+Element Hotel|2516 Mission St|060v07dqb4a5~
+Liguria Hotel|371 Columbus Ave|064207pcb4a5~
+University Hotel|2057 University Ave|076j089vb413~
+Sheraton Hotel Abuja Nigeria||0as4093db40j~
+Riad Ennakhil - Hotel & Spa|8697 San Ysidro Ave|0cle01qvb44m
+Pool at Hotel Nia|Independence Dr|07w8059lk36j~
+Prescott Hotel Gym|545 Post St|063607me9ta5~
+The Pacific Terrace at the Intercontinental Hotel|888 Howard St|064w07ktb4a5~
+Pleasant Canyon Hotel|11920 Dublin Canyon Rd|09qz06x4e08i~
+SureStay Hotel by Best Western San Jose Airport|1488 N 1st St|09ye04cnb4af~
+The Chateau Hotel & Conference Center|4195 Solano Ave|06ro0bukb47f~
+Hotel d'Amici|1436 Lincoln Ave|04sn0dq7291s~
+Hotel Del Rio|209 2nd St|0c9e0aie1s5b~
+Duck Club at Stanford Park Hotel|100 El Camino Ave|0de70dz2b59r~
+Hotel W|181 Third Street|066307lpfba5
+Garner Hotel Concord - Walnut Creek Area|1050 Burnett Avenue|08sg092ib42i
+Garner Hotel Concord - Pleasant Hill|1050 Burnett Avenue|08sg092ib42i
+Holiday Inn Express Castro Valley, An Ihg Hotel|2419 Castro Valley Blvd|08k206vob422
+Hotel Fairmont San Francisco Golf Course|950 Mason St|063d07no9ia5
+Club Quarters Hotel Embarcadero, San Francisco|424 Clay St|066107ogb4a5
+Waterfront Hotel - Jdv By Hyatt|10 Washington St|073y07odb47r
+Toll House Hotel Los Gatos, Tapestry Collection by Hilton|140 S Santa Cruz Ave|09df038yb468
+Hotel Valencia Santana Row, Valencia Collection|355 Santana Row|09nr040pb4af
+La Luna Inn, an Ascend Collection Hotel|2599 Lombard St|05u107peb4a5
+Hotel Napa Valley, an Ascend Collection Hotel|1556 Polk St|07070bkgb47f
+Nantucket Whale Inn   Half Moon Bay Hotel|779 Main St|05y00533b44v
+Red Lion Hotel Oakland International Airport|150 Hegenberger Rd|07q0076hd17r
+Lafayette Park Hotel Associates Limited Partnership|1100 Alma St|07ur0520d16j
+Lawrence Hotel (SRO)|48 6th St|063k07kmb1a5
+Courtyard San Francisco Downtown Hotel|299 2nd St|067407lwd1a5
+Ontario Airport Hotel Corporation|4949 Great America Pkwy|09fs04ndd1b3
+Hotel Hilton San Francisco||05oa072db4a5~
+Radisson Hotel San Francisco Airport At Sierra Point|5000 Sierra Point Pkwy|069g06qhd11f
+Cecil Hotel by Pearl-Continental|Mountain View Road|08mn04jsh577
+Stockton Arena Hotel And Confere|110 W Fremont St|0epb08x8d1c4
+Marine Corps Memorial Hotel And Museum||063e07mqb4a5
+Monterey Plaza Hotel Limited Partnership|1100 Alma St|07ur0520d16j
+Van Ness Hotel, Inc.|1050 Van Ness Ave|060d07lrd1a5
+Park Central Hotel San Francisco|50 3rd St|065f07m3d1a5
+Spa Elia At The Hotel Los Gatos|210 E Main St|09fp038xd168
+Hollister Hotel, Lp|390 Gateway Dr|0dut00hhd153
+Newark Hotel Development Venture L.p|39270 Cedar Blvd|098o05kxd17i
+San Jose Hhg Hotel Development Lp|10 Skyport Dr|09xb04d8d1af
+Renaissance Hotel Associates Dba Parc Fifty-five Hotel|1 Blackfield Dr|05ef08hdd1cj
+The Midtowner Hotel, SureStay Collection by Best Western|1319 30th St|0dda0dnce09r
+Arden Acres Cottages Hotel Sacramento|2421 Clay St|0dkx0dyqe09r
+San Mateo SFO Airport Hotel|350 N Bayshore Blvd|06rz060ce0al~
+hotel citrine fitness center|750 San Antonio Rd|08gx04rm9t84~
+Juniper Hotel Fitness Center|10050 S De Anza Blvd|090l040v9t2s~
+Hotel Trio Healdsburg Gym|110 Dry Creek Rd|02ic0e379t4y~
+DoubleTree by Hilton Hotel San Francisco Airport|835 S Airport Blvd|066m06fth5a5
+Bei Hotel San Francisco|50 Eighth Street|062907jjfba5
+Bono Hotel Management|255 Constitution Dr|07yo059n586j
+Fairmont Hotel Garage|950 Mason St|063f07nofba5
+San Francisco Crowne Plaza Hotel||08t2065bb4cv
+Sanja Hotel|3500 Deer Creek Rd|083l04l58p84
+Enchante Boutique Hotel, Inc.|329 S San Antonio Rd|08dr04g9d166
+Hotel Nikko (usa), Inc.|222 Mason St|063o07lvd1a5
+Baldwin Hotel (San Francisco)||064607llb4a5~
+Hotel Yountville Gym||06i80cbs9tdr~
+Hotel Yountville Pool||06i70cbqk3dr~
+Pacifica Lighthouse Hotel Trademark Collection by Wyndham|105 Rockaway Beach Ave|05fd068wh581
+Clarion Hotel San Francisco Airport|401 E Millbrae Ave|06cg0670h56n
+San Jose Morgan Hill, a Tribute Portfolio Hotel|17035 Condit Road|0c3m02kob471
+Holiday Inn Express Hotel & Suites|1101 Gravenstein Highway S|02z30c98h5bj
+United Pacific Hotel Group Lp|1221 Chess Dr|074e05vp5848
+The Westley Hotel Restaurant and Bar|8615 State Highway 33|0ffh05s91sdh~
+Independent (SPHC) University Hotel - Davis Area|155 Dorset Drive|0amb0cvjb435
+The Hotel Bar|1121 15th St|0d7s0dpg1s9r~
+Fairmont Hotel - Damascus Suite|950 Mason St|063a07nkb4a5~
+Parking Whitcomb Hotel|Hotel Whitcomb|062207jofba5~
+CORE Fitness Center at Axiom Hotel|25 Cyril Magnin|063y07ll9ta5~
+Archer Hotel Fitness Center||071h0bk89t7f~
+Hotel Laundry|2400 Oak St|06y30bjicm7f~
+Hotel Nia, Autograph Collection|200 Independence Drive|07wb059h7m6j
+TETRA Hotel, Autograph Collection|400 W Java Dr|093204q9h5c9
+The Sandman Santa Rosa Sonoma, an Ascend Collection Hotel|3421 Cleveland Ave|03lq0cx8e0bb
+Four Seasons Hotel Parking Garage|757 Market St|064y07m2fba5
+Prodigy Hotel, a Days Inn by Wyndham|4100 Chiles Rd|0bk30dich52x
+Emeryville Hotel Development Venture, L.p|1603 Powell St|06zo080dd13t
+Smiley's Saloon, Hotel & Kitchen|41 Wharf Rd|03z108kd1s19
+The Union Grill and Pub - The Union Bluff Hotel|8 Beach St|0915093vh62i~
+Palo Alto Hotel Development Venture, L.p|675 El Camino Real|080004xwd184
+Pacific Hotel Development Venture, L.p|625 El Camino Real|07zw04yad184
+Wells Avenue Hotel Development Venture, L.p|711 El Camino Real|080404xud184
+Clover Hotel Parnters, A Limited Partnership|811 W Clover Rd|0dlk07f8d1cm
+Park Lane Hotels Intl (park Lane Hotel Sydney)|388 9th St|076007pzd17r
+Stockton Sheraton Hotel - The Hippo Bar And Restaurant|110 W Fremont St|0epb08x8d1c4
+DoubleTree by Hilton Hotel San Jose Gateway Ballroom||09uw04l9b4af~
+British Swim School at Aloft Hotel - Millbrae|401 E Millbrae Ave|06c60677k26n
+InterContinental Hotel Parking Garage|888 Howard St|064z07kvfba5
+Hyatt Regency Hotel in Santa Clara, CA|US-101|0ana03wpb4af~
+Hotel Valencia, Santana Row||0a54045nb4af~
+Holiday Inn Express Hotel Lodi - Stockton Area|1140 S Cherokee Ln|0ezf0a6hb463~
+The Handlery Hotel Parking garage|250 O'Farrell St|063q07m0fba5
+Handlery hotel cigar and champagne room||063r07m3d3a5~
+Venetian Hotel & Casino, Las Vegas, Nv||069906by40a5
+Jackson Ranchera Casino And Hotel||0edw0d8u409r~
+Fitness By Precore (Doubletree Hotel)|2050 Gateway Pl|09uz04eu9taf~
+Johnson Hotel-Doubletree (Pleasanton, CA)|7050 Johnson Dr|09w206yb7l8i
+Frank & Ron Hotel-Motel Supply, Inc|3448 Depot Rd|08a706gse04w~
+Bellagio Resort Hotel & Casino Las Vegas, Nv||05ju06xt402t

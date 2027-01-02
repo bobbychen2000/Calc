@@ -1,0 +1,277 @@
+Ace Hardware|1505 N 1st St|0amj0ctba035
+Carl's Jr.|125 Gateway Plz|0adj0cpb7y35
+Burger King|1350 Stratford Ave|0ahm0cso3c35
+Cenario's Pizza|1160 Pitt School Rd|0ahm0cs9fy35
+McDonald's|1410 Ary Ln|0ahe0csg7y35
+Baskin-Robbins|1440 Ary Ln|0ah20csgba35
+Taco Bell|1420 Ary Lane|0ah70csf7y35
+Little Caesars|1145 Pitt School Road|0ahf0cs3fy35
+Dutch Bros Coffee|1115 Pitt School Road|0ahh0cry4r35
+Chipotle Mexican Grill|2100 N 1st St|0amu0cuydo35
+Tractor Supply Co.|2000 North 1 St St|0an30cuua035
+Sinclair Gas Station|109 N Adams St|0alj0cp99435
+Pizza Guys|1455 Ary Ln|0agz0cs6fy35
+Walmart|235 E Dorset Dr|0an80cwdeo35
+Round Table Pizza|825 N Adams St|0amc0crefy35
+Shell|1900 N 1 St St|0amq0cu99435
+Starbucks|2590 N. First Street|0ams0cvl4r35
+Wendy's|125 E. Dorset Ave|0an50cvr7y35
+Wienerschnitzel|2500 W A St|0ae30cpab235
+Dutch Bros Coffee|2375 North First Street|0ami0cvc4r35
+Safeway|1235 Stratford Ave|0ai10csb9o35
+Chevron|2615 Plaza Court West A|0adb0cp99435
+ARCO|2800 W A St|0adr0cpa9435
+The Habit Burger Grill|1425 Ary Lane|0aha0cs93c35
+Chevron|2599 N 1st St|0amj0cvl9435
+First Northern Bank|195 N 1st St|0amh0cpc1q35
+Popeyes Louisiana Kitchen|200 Dorset Ct|0amd0cvz7y35
+Starbucks Coffee Company|1450 Ary Lane Dixon Landing|0agw0csb4r35
+Dixon Library|230 N 1st St|0amp0cpgcs35
+Chevron|205 STRATFORD AVE|0ame0cs19435
+Beacon|1105 N 1st St|0amm0cs49435
+Panda Express|2580 N 1st St|0amx0cvh4d35
+Mountain Mike's Pizza|1700 North 1st Street|0amu0ctvfy35
+Safeway Fuel Station|1200 Pitt School Rd|0ahn0csg9435
+Jack in the Box|150 Dorset Dr|0amf0cvp7y35
+Mary's Pizza Shack|1460 Ary Ln|0agr0cs7fy35
+Best Western Plus Dixon Davis|1345 Commercial Way|0ahs0cszb435
+Walmart Garden Center|235 E Dorset Dr|0an80cwfeo35
+Subway|1440 Ary Lane A|0ah10cseht35
+Denny's|1250 Stratford Ave|0ai00csp6835
+Cattlemens|250 Dorset Ct|0am70cwgjt35
+BurgerIM|115 E Dorset Dr|0an00cvt3c35
+Motel 6|1480 Ary Ln|0agh0crxe035
+Rosemary's Farm To Fork Cafe|127 N 1st St|0ami0cp83i35
+76|1405 Ary Ln|0ahh0csc9435
+Arby's|1425 Ary Ln|0ah90csc7y35
+Wells Fargo Bank|1235 Stratford Ave|0ai40csb1p35
+women's improvement park|230 N 1st St|0amq0cphfa35
+Hana Sushi|119 N 1st St|0amj0cp6k135
+Sourdough and Co|1450 Ary Ln A|0agv0csbht35
+Grocery Outlet|2400 N 1st St|0amx0cv96b35
+Solano Baking Company|1160 Pitt School Rd B|0ahn0csc1l35
+La Cocina Mexicana|105 E Dorset Dr|0amv0cvqdo35
+Taqueria Jalisco|1160 Pitt School Rd|0ahm0cs7do35
+First Northern Bank|210 Stratford Ave|0amc0csb1p35
+ampm|2800 W A St|0adv0cpb5535
+Travis Credit Union|1470 Ary Ln|0agm0cs35h35
+Quick-Tag|235 E Dorset Dr|0an80cwefn35
+Anytime Fitness|1900 N Lincoln St|0akc0cus9t35
+Dollar Tree|1700 N 1st St|0amt0cts6b35
+Frosty's|171 W A St|0amc0cp13c35
+Starbucks|1235 Stratford Ave|0am60cs24r35
+SEI 38010|1405 ARY LN|0ahe0cs99435
+The Good Scoop|1160 Pitt School Rd|0ahp0csbba35
+Starbucks Coffee Company|1235 Stratford Avenue|0ai20csa4r35
+Mr Taco's Restaurant|2600 Plaza Ct|0add0cpldo35
+Buckhorn Bar & Grill|830 N Adams St|0amj0crf1t35
+Dawson's Bar & Grill|105 North 1st Street|0amk0cp5h635
+Kaylee Raye's|151 W A St|0amc0cp11l35~
+Bud's Pub & Grill|100 S 1st St|0aml0cp21t35
+Panaderia Lupita|490 N Adams St|0alo0cq51l35
+Elite Fitness|400 Gateway Dr|0ae10cpx9t35
+The Barn & Pantry|125 W A St|0amg0cp21l35
+Thai E-san Kitchen|1440 Ary Ln|0ah00csfkl35
+El Verduzco|1005 N Adams St|0amd0crpdo35
+Krispy Krunchy Chicken|7864 Schroeder Rd|0acr0cpl7y35~
+KFC|2500 W A St|0ae20cpa7y35~
+IHOP|1435 Ary Lane|0ah40cs73135~
+California Burrito|170 Dorset Dr|0am80cvtdo35~
+Viva Supermarket|925 N Adams St|0am90crl9o35~
+Taco Del Mar|201 E Dorset Dr|0amp0cvodo35~
+El Charro|127 N 1st St|0amk0cp6do35~
+Taqueria Adelina|183 N 1st St|0aml0cpado35
+CA2506 Dixon Market Lane|1115 Pitt School Road|0ahd0cry4r35
+DORSET 76 & POPEYES CHICKEN|170 DORSET DR|0amc0cvu9435
+Dixon Gas & Shop|7864 Schroeder Rd|0acq0cpl9435
+Alhelis|2500 W A St|0ae20cpa3c35
+Proud Thai Cuisine|1440 Ary Ln|0ah20csfkl35
+Pedro's Cocina|1425 Market Ln|0ah80crsdo35
+SS Currey Express|115 E Dorset Dr|0an00cvsbg35
+A Street Deli|151 W A St|0amg0cp23135
+Taqueria Panchita|162 W A St|0amd0cp4do35
+Outlaw Barbecue|180 W B St|0ame0cpf1u35
+The Frying Pan|158 N 1st St|0amo0cp9k135
+Firehouse Bistro|116 N 1st St|0amn0cp60e35
+Lupitas|470 N Adams St|0alo0cq5do35
+Cvs|1057 N 1st St|0amc0cru6r35
+Allied Propane Service|1700 N 1st St|0amu0ctt9435
+Subway|235 E Dorset Dr|0an80cwfht35
+Tremont Elementary School|355 Pheasant Run Dr|0agj0cpu7735
+Hk Garden Chinese Restaurant|1145 Pitt School Rd|0ahd0cs44d35
+Rafa's Breakfast Burritos|390 Industrial Way|0ao20csrdo35
+Linford L Anderson Elementary|415 E C St|0ans0cpo7735
+The Moose|180 W B St|0amf0cpfgi35
+The Plaza|1145 Pitt School Rd|0ahd0cs4ih35~
+7-Eleven|1075 N 1st St|0amh0crz5535
+Curves|1145 Pitt School Rd|0ahd0cs49t35
+Afrosty's Incorporation|151 W A St|0ame0cp1h635
+Capital China Restaurant|1285 Stratford Ave|0aht0csc4d35
+Taqueria El Dorado|483 N Adams St|0alj0cq6h635~
+Asap Fitness|1405 Market Ln|0ahf0crs9t35
+Dixon Safeway Starbucks 1258|1258 Stratford Ave|0ahz0csm9o35
+C. A. Jacobs Intermediate|200 N Lincoln St|0aiz0cphhv35
+DuPratt Ford Dixon Collision|1320 N 1st St|0amq0css1b35
+Anytime Fitness|2600 Plaza Ct|0adc0cpl9t35
+Extramile|1300 Stratford Ave|0aht0csn5535
+La Familia Tortilla Shop|1285 Stratford Ave|0ahv0csb9o35
+Vanda Orchid Thai Bistro|1440 Ary Ln|0ah20csekl35
+76|170 Dorset Dr|0ama0cvu5535
+PaylessShoeSource|115 E Dorset Dr|0an00cvoie35
+Papa Murphy's Take 'N' Bake Pizza|105 E Dorset Dr|0amn0cvofy35
+United States Postal Service|221 W A St|0am30cp0ge35
+Corner Store|1405 Ary Ln|0ahd0cs95535
+Metro by T-Mobile|115 E Dorset Dr|0amz0cvrdu35
+Cool Patch Pumpkins|6150 Dixon Ave W|0adk0cp57s35
+Mattress Outlet||0anh0crjde35
+Claire's Walmart|235 E Dorset Dr|0an80cwf7v35
+J J Kane Auctioneers|1450 N 1st St|0amv0ct21435
+Buckhorn Bbq|1460 Ary Ln|0agn0cs71u35~
+China Doll|1440 Ary Ln|0ah20csf4d35~
+Kiki’ Chicken Place|115 E Dorset Dr|0an10cvuh635~
+Dixon Wings’ N Things|115 E Dorset Dr|0an00cvth635~
+Silveyville Primary School|415 E C St|0anq0cps7735~
+Cueva's Restaurant|143 N 1st St|0amj0cp9h635~
+Mexican Taqueria Fran|183 N 1st St|0amk0cpbdo35~
+Jr Pems|158 N 1st St|0amp0cpa1u35~
+Dixon Community Day|295 E C St|0ana0cps7735~
+Panaderia Azteca|636 N 1st St|0amr0cqs1l35~
+Quick Nosh Halal Food|645 N 1st St|0amk0cqrh635~
+Ray's Kitchen|639 N 1st St|0amk0cqqh635~
+El camarón vaquero|483 N Adams St|0alk0cq5do35~
+Comfort Furniture|1150 N 1st St|0amu0csf9235
+Dixon, CA (Dixon)|2375 North First Street|0amj0cve4r35
+S & S Deli|115 E Dorset Dr|0amz0cvr5y35
+The Friendly Bookworm||0amp0cpg2r35
+Uptown Collective|106 N 1st St|0amo0cp68j35
+Intoxalock Ignition Interlock|180 West E Street|0ame0cqbhm35
+Kuiu Store|1920 N Lincoln St|0akq0cv2b835
+Dixon Liquor|483 N Adams St|0alk0cq6cx35
+Mama's Lasagna|1145 Pitt School Rd|0ahd0cs3bu35~
+Dixon Montessori Charter School|355 N Almond St|0ajw0cpy7735
+Lincoln Creek|1395 N Lincoln St|0ai80csyaf35
+Gone Fishing Marine|1880 N Lincoln St|0ajw0cuk2m35
+Luke's Lounge|210 N 1st St|0aml0cpf4o35
+Bangkok Garden Thai Cuisine & Sushi Bar|119 N 1st St|0aml0cp8kl35
+Bass Angler Magazine|1285 Stratford Ave|0ahw0csjei35
+Super La Favorita Meat Market|925 N Adams St|0ame0crk3g35
+Rosemarys Farm to Fork Cafe & Meal Prep|127 N 1st St|0aml0cp73i35
+Uni Foods, Inc|925 N Adams St|0am90crn9o35
+The Barn And Pantry Now Kaylee Raye's|151 W A St|0ame0cp14r35
+Dixon Motel|805 N Adams St|0am70cr9e035
+Super 8|2500 Plaza Ct|0adk0cpne035~
+Maine Prairie High School|200 N Lincoln St|0aj10cpk7735~
+Quiznos Sub|1450 Ary Ln|0ah10cs9ht35~
+Crossfit|1405 Market Ln|0ahf0crr9t35~
+Maria's Mexican Restaurant|1145 Pitt School Rd|0ahd0cs5do35~
+Ho Ho's Hot Chinese Food To Go|925 N Adams St|0am90crl4d35~
+Comfort Suites I-80 W. Of UCD|155 E Dorset Dr|0amc0cvjb435~
+Scottish Meat Pie Company|245 N 1st St|0amj0cpi1l35~
+Excel Fitness|400 Gateway Plz|0ae00cpy9t35
+Joystick Gaming Lounge|420 Gateway Dr|0ae90cq30n35
+In Stitches|450 Gateway Dr|0aed0cqb7p35
+Teresita Floral|1705 Dailey Dr|0ag00cp88h35
+Carniceria Lupita|1145 Pitt School Rd|0ahf0cs5ja35
+Busy Bee Studios|1115 Stratford Ave|0aid0csi9t35
+Rotteveel Orchards|6183 Reddick Rd|0aed0cs07s35
+Townview Commons|250 W H St|0am10cr6af35
+Ruhstaller Shop: R+d Brewery & Taproom|800 Business Park Dr|0anb0cr83235
+Dixon Fire Department|205 Ford Way|0ana0csi8335
+Infinite Studios|800 Business Park Dr|0ang0crb4l35
+Linde Lane|140 N Jackson St|0amc0cp8kg35
+Mae's Attic|170 W B St|0amh0cpf0j35
+Every Baking Moment|143 N 1st St|0amm0cp80y35
+Tres Bandidas|120 W B St|0amj0cpf7x35
+Bobtail Apparel|160 N 1st St|0amp0cp94m35
+Sofia Grace Boutique|115 E A St|0amp0cp5m635
+The A-list Boutique|108 N 1st St|0amp0cp5m635
+Dixon Music Studio|540 N Adams St|0alp0cqdeb35
+Prefer Care Mobile|241 W A St|0alw0cp40c35
+Dixon Food And Liquor|109 N Adams St|0alh0cp75535
+Cuevas Produce|529 N Adams St|0alj0cqegk35
+Pemex|483 N Adams St|0alk0cq58z35
+Fisk's Cyclery|539 N Adams St|0alm0cqg2h35
+Extra Space Storage|1100 N 1st St|0amy0cs0i735
+Verizon|2500 N 1st St|0amw0cvedu35
+Michael's Market Wine & Spirit|1100 Pitt School Rd|0ahn0cs0da35
+The Pip Wine Bar & Shop|116 N 1st St|0amp0cp6m335
+Independence in Dixon|1905 N 1st St|0amh0cuaaf35
+Dixonroundtable|825 N Adams St|0am90crgfy35~
+Valley Of The Sacred Heart Academy|105 S 2nd St|0an30cp1aa35~
+The Mews at Dixon Farms|1340 W H St|0ahr0crfaf35
+Its All About the Scrapbook|1670 N Lincoln St|0aj60ctx0y35
+Charity Shop Wholesale|1025 N Adams St|0amk0crq8j35
+Wsts General Partnership|2500 Plaza Ct|0adj0cpod135
+Dixons Market & Deli, Inc|1100 Pitt School Rd|0ahn0crzh635
+Highway 80 Dispensary|240 Dorset Ct|0amd0cw33r35
+The Drug Store||0ahm0crcfq35~
+West Coast Archery Shop-Dixon|420 Gateway Plz|0ae90cq3jh35
+Bert & Ernie's Preschool|255 N Lincoln St|0aik0cpmgg35
+Rose's Timeless Creations|1690 Marenda Dr|0ag50crm8j35
+Boost Mobile|1160 Pitt School Rd|0ahu0csadu35
+Watson's Ranch Apartments|1250 Watson Ranch Way A1|0ahx0crxaf35
+Milk Farm Restaurant sign|6618 Milk Farm Rd|0amy0cxgaf35
+Schroeder's Coin Laundry|1150 N 1st St|0amv0csccl35
+Dixon Florist and Gift Shop|150 E A St|0amw0cp38j35
+Dixon Police Department|201 W A St|0am70coyg435
+Vinted Go Parcel Shop|2600 Plaza Ct|0adc0cplid35
+R A Robben's Men's Store|111 N 1st St|0amm0cp6dk35
+Vinted Go Parcel Shop|440 North 1St Street|0ams0cq8id35
+Microtel Inn & Suites|1480 Ary Ln|0agl0cryb435~
+Early Learning Center Of Dixon|355 N Almond St|0ajy0cpxgg35
+St Peter's Catholic Church|105 S 2nd St|0an20cp0hd35
+Dhami Discount Liquor|1285 Stratford Ave|0ahw0csccx35~
+Purple Rose Boudoir|840 Alexander Dr|0ajl0cto3m35~
+Ron Dupratt Ford|1760 North Lincoln St|0ajk0cu81b35~
+Azteca Kick Boxing|153 N 1st St|0amj0cp91s35~
+Bella Moda|106 N 1st St|0amo0cp6m635~
+Holiday Inn Express & Suites Dixon - University Area|155 Dorset Drive|0amb0cvjb435
+Neighborhood Christian Preschool|535 W H St|0al00cr16z35
+Silveyville Christmas Tree Farm|6248 Silveyville Rd|0afv0cut7s35
+Dixon Smoke Shop|1440 Ary Ln|0ah20csfkr35
+Dixon Self Storage|1410 Regency Pkwy|0amb0ct0i735
+Harvest Inn, Dixon/ UC Davis|2500 Plaza Ct|0adm0cpkb435~
+Crossroads Living Center|880 Alexander Dr|0aji0ctoaq35~
+Rafael's Family Restaurant|127 N 1st St|0aml0cp7jt35~
+Living Hope Church|410 Gateway Dr|0ae60cq14g35
+Ramtown Karate|1680 N Lincoln St|0aj80ctzdb35
+DuPratt Ford Dixon Sales Showroom|1760 N Lincoln St|0ajj0cu81b35
+Dixon Dance Studio|1910 N Lincoln St|0akl0cv25w35
+Dixon Mini Storage|1100 N 1st St|0amo0cs0i735
+Rpm Motorsports|800 Business Park Dr|0anb0cr8ig35
+Parcels & Such|105 E Dorset Dr|0amw0cvsib35
+Atkinson Self Storage|1800 N 1st St|0an50cu0i735
+Freedom Church|470 E H St|0anx0cr24g35
+World Changers Academy Preschool|470 E H St|0ao00cr3gg35
+Avila Flooring|120 N 1st St|0amq0cp73y35
+Jacky's - Mexican Restaurant & Bar|127 N 1st St|0amk0cp7do35
+E-Z Auto Sales|1950 N 1st St|0all0cqdlb35
+Club420 - Dixon Dispensary|240 Dorset Ct|0amh0cw83r35
+Custom Cleaners|1285 Stratford Ave|0aht0csa6s35~
+SuperDuty Blinds and Shutters|646 N 1st St|0amn0cqwm235
+House of Floors and More|1690 N Lincoln St|0ajb0cu03y35
+Grace Fellowship of Dixon|535 W H St|0al00cr34g35
+Calvary Chapel of Dixon|150 N 1st St|0amo0cp84g35
+Dixon United Methodist church|209 N Jefferson St|0alv0cpg4g35
+Davis Judo Club|823 4th St|0aj90ctydb2x
+Independent (SPHC) University Hotel - Davis Area|155 Dorset Drive|0amb0cvjb435
+Thrifty Car Sales|410 Gateway Plz|0ae60cq11b35~
+Jamba By Blendid|235 E Dorset Dr|0an80cwfiw35~
+Dixon Polaris|1150 N 1st St|0amu0csee235~
+Ron Dupratt Ford Parts and Service|1320 N 1st St|0amu0csp1b35~
+Top Notch Smoke Shop|645 N 1st St|0amk0cqrkr35~
+Maine Prairie High (continuation)|305 E C St|0ane0cpphv35
+Super 8 by Wyndham Dixon/UC Davis|2500 Plaza Ct|0adk0cpoh535
+3 Monkeys Smoke Shop Dixon|115 E Dorset Dr|0amz0cvtkr35~
+Gymboree Dixon Distribution Center|2299 Kids Way|0ano0cujig35
+Diversified Power Corporation|1285 Stratford Ave|0aht0csa3a35~
+Susan's Jewels of the Sea|115 E A St|0amp0cp5c135~
+Fabio Prado Brazilian Jiu-Jitsu Academy|2600 Plaza Ct|0add0cpmdb35
+Pacific Flyway Supplies - Dixon Location|1690 N Lincoln St|0aja0cu0jh35
+Dixon Party Rental ( open by appointment)|851 N 1st St|0amg0crbfd35
+Country Inn & Suites by Radisson, Dixon, CA - UC Davis Area|155 Dorset Dr|0ame0cvkh535
+Evgo Fast Charging Station|235 E Dorset Dr|0an80cwf7l35~
+Fastenal Fulfillment Center - Appointment Only|1660 N Lincoln St|0aj40ctv3a35
+Adjusted Gravity Smoke and Vape|115 E Dorset Dr|0an00cvskr35~
+Miracle Christian Worship Center|470 E H St|0anr0cr14g35~
+Kuk Sool Won Martial Art Center, Dixon, CA||0ao30coydb35

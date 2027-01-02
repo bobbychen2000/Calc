@@ -1,0 +1,830 @@
+Amarin Thai Cuisine|147 Castro St|08nl04l4kl77
+Bangkok Thai Cuisine|1459 University Ave|072m089ckl13
+Thai Spice|1102 Bird Ave|0a2f03xyklaf
+Sala Thai|47894 Warm Springs Blvd|09vd057xkl4g
+Ruby Thai Kitchen|447 Great Mall Dr|0a2304r3kl6o
+Farmhouse Kitchen Thai Cuisine|710 Florida St|063307epkla5
+Farmhouse Kitchen Thai Cuisine|1165 Merrill St|07uf051ykl6j
+Farmhouse Kitchen Thai Cuisine|336 Water St|074u07o6kl7r
+My Thai Restaurant|1230 4th St|0562091yklaq
+Farmhouse Kitchen Thai Cuisine|1549 Shattuck Ave|076o08bmkl13
+Thai Express|66 Serramonte Center|05m606q6kl2t
+Lotus Thai Bistro|425 California Ave|085404txkl84
+Sala Thai Restaurant|3241 Walnut Ave|09f105sikl4g
+Andaman Thai San Ramon|400 Market Pl|09mu07fvklar
+Pintoh Thai|1442 Franklin St|076i07r2kl7r
+Wawa Thai Food|3009 MacArthur Blvd|07oh07ozkl7r
+Yummy Thai Sushi|1501 N C St|0d9h0dtfk19r
+My Thai Fairfax|25 Broadway|04px095pkl3w
+Sala Thai|353 Soquel Ave|093x01cmklb5
+Thai Basil|210 Monterey Ave|09n401c4kl1y
+Sala Thai|15501 San Pablo Ave|06o4096lkl96
+Thai Basil|2519 Durant Ave|079n088qkl13
+Amarin Thai Cuisine|3555 Mt Diablo Blvd|08bt08f8kl5m
+Thai House|525 4th St|03qp0cnnklbb
+Thai Basil|2431 J St|0dbm0dp2kl9r
+Sala Thai|3101 Zinfandel Dr|0ery0dsmkl8v
+Bangkok Thai Express|857 4th St|057f091sklaq
+Thai Basil|101 S Murphy Ave|090z04ggklc9
+Thai Kitchen|31845 Alvarado Blvd|08pl063jklcv
+House of Thai|901 Larkin St|061507lykla5
+Thai Spice|337 N Santa Cruz Ave|09eh03b2kl68
+Thai Orchid|866 E Campbell Ave|09rj03r8kl1u
+Ruby Thai Kitchen|2855 Stevens Creek Blvd|09op0427klb3
+Thai Orchid|2591 N First St|09t904ikklaf
+Thai Spice|2701 Pinole Valley Rd|07230981kl8f
+Thai Kitchen|107 N Sacramento St|0evg0ab0kl63
+Thai House Restaurant|527 Munroe St|0dvi0dp5kl9r
+Amarin Thai Cuisine|172 S Murphy Ave|091004g4h6c9
+Osha Thai Restaurant and Bar|4 Embarcadero Ctr|067807ockla5
+Osha Thai Restaurant Napa|1142 Main St|071t0bkukl7f
+Andaman Thai Walnut Creek|1560 Newell Ave|08sn08fmkld7
+Orchid Thai Restaurant & Bar|1609 16th St|0d7j0dnzkl9r
+My Thai Cuisine|3001 N Tracy Blvd|0dm507emklcm
+My Thai Cuisine|1600 Contra Costa Blvd|08sp08wnkl8h
+Thai House Restaurant|254 Rose Ave|099c07wckl2v
+Amarin Thai Cuisine|5205 Prospect Rd|09bn03sy10af
+Thai House Restaurant|1742 El Camino Real|07iv058hkl90
+Lotus Thai Cuisine|425 J St|0d410dr5kl9r
+Chef Chai Thai Cuisine|47894 Warm Springs Blvd|09vc057vkl4g
+Thai House|1100 El Camino Real|0674068hkl6n
+Amarin Thai Cuisine|4300 Great America Pkwy|09fl04krklb3
+Thai Curry Restaurant & Bar|96 McAllister St|062h07kjkla5
+New Thai Elephant|393 Bay St|062h07rckla5
+Siam Thai Restaurant|17120 Monterey Rd|0bya02iskl71
+New Thai Elephant|200 S B St|06rk05wuklal
+Sweet Basil Thai Cuisine|1473 Beach Park Blvd|07bs05vzkl48
+Thai Original BBQ|793 Hickey Blvd|05ks06n21u81
+Siam Fine Thai Cuisine|3924 El Camino Real|089904r7kl84
+Pad Thai Cuisine|3774 Castro Valley Blvd|08pw06whkl22
+Marnee Thai Restaurant|2225 Irving St|05jh07flkla5
+Marnee Thai Restaurant|1243 9th Ave|05nr07g3kla5
+Rin's Thai|4301 24th St|05vi07c5kla5
+Thai House Express|599 Castro St|05wk07eikla5
+Samila Thai Restaurant|2415 Clement St|05ik07krkla5
+Thai Spice Restaurant|1730 Polk St|060e07nskla5
+KRUA Thai|1200 Market St|061z07jvkla5
+Sawasdee Thai Cuisine|5050 Soquel Dr|09mf01g4klbu
+Pad Thai Cuisine|500 Lawrence Expy B|09al04hkklc9
+Simply Thai Restaurant|6295 Jarvis Ave|08uw05s6kl7i
+Thai Taste Restaurant|3151 Crow Canyon Pl|09i407jpklar
+Thai Cafe|614 N Central Ave|0dov077sklcm
+Bua Thai Kitchen|1045 San Pablo Ave|06yu08dfkl0a
+Royal Thai Restaurant|610 3rd St|058i091eklaq
+Palm Thai Bistro|5089 Business Center Dr|085l0ax9kl3y
+Spring Thai|8099 La Plz|03sr0bs8kl2m
+Lotus Thai Restaurant|115 Hartz Ave|098i07wkkl2v
+Taste Of Thai|301 G St|0b9p0dgqh62x
+Thai Canteen|117 E St|0b9a0dg1kl2x
+Thai Me Up|2125 Pacific Ave|0enk091eklc4
+Thai Time|2030 10th St|0d4k0dn9kl9r
+Thai Canteen|1501 16th St Ste109|0d7n0do7kl9r
+Sweet Basil Thai Cuisine|3221 Mission St|060o07akkla5
+Thai Idea Vegetarian|710 Polk St|060x07l710a5
+Million Thai|825 Texas St|08x40b6ikl3y
+King Of Thai Noodle|1507 Sloat Blvd|05hc077ckla5
+House of Thai|118 Old County Rd|066d06u1kl1f
+Thai Chef|4133 18th St|05wa07evkla5
+Thai Chef|631 Broadway|064407p4kla5
+Thai Orchid|2238 Mission St|08wf018zklb5
+Ruby Thai Kitchen|925 Blossom Hill Rd|0abf03heklaf
+Thai Chef|6033 Northfront Rd|0beb0715kl60
+Lotus Thai Cuisine|4133 Piedmont Ave|07bb07xakl7r
+Chabaa Thai Cuisine|2123 Irving St|05js07flkla5
+Osha Thai Inc|696 Geary St|062607m4h6a5
+Simply Thai|8465 Elk Grove Florin Rd|0e4b0cqakl3n
+Sawasdee Thai Cuisine|1830 J St|0d9e0dplkl9r
+Dupont Thai Inc|201 Southgate Ave|05ir06x7h62t
+Krua Thai|3214 16th St|05zg07g010a5
+Osha Thai Inc|819 Valencia St|060c07emh6a5
+Thai House Express|901 Larkin St|061507lzh6a5
+Royal Thai Restaurant|414 Ferry St|087909epkl6d
+Thai Market|321 Texas St|08z80b6i9o3y
+Cha Thai|3225 Zinfandel Dr|0es80drjkl8v
+Thai Thai Food Truck|660 E Gish Rd|0a2204dxklaf
+Spring Thai|1410 S MCDOWELL Blvd|04m00b2skl8d
+Thai Idea Vegetarian|1457 Beach Park Blvd|07bx05vzld48
+Thai Time|1240 El Camino Real|07bn05e4kla3
+Thai Cafe|450 Serra Mall|07xs04ulklc1
+Samila Thai Restaurant|5336 Geary Blvd|05kw07kdkla5
+Royal Thai|951 Clement St|05mw07kxkla5
+Thai Express|94 9th St|062307j6kla5
+Thai Village Cuisine|5835 Cottle Rd|0ari03foklaf
+Simply Thai|43844 Pacific Commons Blvd|09hq05evkl4g
+Thai Village Cuisine|34571 Alvarado Niles Rd|093s062gf7cv
+Cha Thai|21001 San Ramon Valley Blvd|09p6074jh6ar
+Thai Zapp|885 Airway Blvd Livermore|0aqx06wxkl60
+My Thai Restaurant|721 E Blithedale Ave|057608i7kl6m
+Baan Thai Restaurant|99 Orinda Way|07rt08dkkl7z
+Lotus Thai Restaurant|109 Plaza St|02jk0dz5h64y
+Thai Taste Restaurant|170 Farmers Ln|03yh0cqsklbb
+Baan Thai Restaurant|424 Larkfield Center|03gx0d4lklbb
+Thai Me Up|6070 Stockton Blvd|0dl70d8pkl9r
+Royal Thai|2745 Elk Grove Blvd|0db50ceskl3n
+Simply Thai Restaurant|8465 Elk Grove Blvd|0dye0cfmh63n
+Taste Of Thai|1628 Broadway|0d6m0dl8kl9r
+Thai Spice Restaurant|2721 Broadway|0dao0dk9kl9r
+One Waan Thai|2922 Diamond St|05wn0778gxa5
+Lers Ros Thai|307 Hayes St|060607jekla5
+New Osha Thai Inc|311 3rd St|066n07l8h6a5
+Tamee Thai Restaurant|1930 Main St|070i07k6kl07
+Original Krung Thai|642 S Winchester Blvd|09nb03z7klaf
+Thai Mama SJ|6055 Meridian Ave|0a5903bjklaf
+White Elephant Thai Cuisine|930 El Camino Real|09oa04a010b3
+R-HaaN Thai Restaurant|46535 Mission Blvd|09t605cckl4g
+Thai Basil Express|4288 Dublin Blvd|0a7r06zckl37
+3 Seasons Thai Bistro|1506 Leimert Blvd|07mh07t0kl7r
+Lim Ros Thai|2126 Columbus Pkwy|07rr09vtkl12
+Buddha Thai Bistro|2060 Harbison Dr|09jm0c29klcx
+Spice Me Thai Cuisine|500 Purissima St|05xr054bkl4v
+Charm Thai Eatery|1428 S El Camino Real|06ti05tfklal
+Karakade Thai Cuisine|593 Woodside Rd|07je055xkl90
+Ocean Thai Restaurant|2545 Ocean Ave|05ly076qkla5
+Zabb Thai Cuisine|4440 Mission St|05wv075dkla5
+Shine Thai Cuisine|Gellert Blvd|05r806k6kl2t
+Thai Nakorn Restaurant|464 San Mateo Ave|063506cqkla2
+Thai Stick Restaurant|301 El Camino Real|068o066mkl6n
+Tommy Thai|1482 W El Camino Real|08k404jqkl77
+Shana Thai|311 Moffett Blvd|08o804m2kl77
+Khao Kang Thai Kitchen|225 E Middlefield Rd|08s804lqkl77
+Mai Thai|13700 Doolittle Dr|07we06xyklai
+Top Thai Cuisine|3837 Castro Valley Blvd|08q806w9kl22
+Vanida Thai Kitchen|3050 Taraval St|05eq079pkla5
+Thai Cottage|4041 Judah St|05cw07eqh6a5
+Thai Nghiep Ky Mi Gia|1427 Noriega St|05k907d04da5
+Sriracha Thai Cuisine|1319 9th Ave|05ns07fokla5
+Regent Thai|1700 Church St|05ys07a4kla5
+Suriya Thai Restaurant|1432 Valencia St|060h07bvh6a5
+Patpong Thai Cuisine|2415 Clement St|05ik07krkla5
+Thai Time Restaurant|315 8th Ave|05np07kxkla5
+Nakorn Thai SF|639 Clement St|05nu07kzkla5
+My Ivy Thai|1901 Divisadero St|05uy07m8kla5
+Khob Khun Thai Cuisine|3809 Geary Blvd|05po07kk31a5
+Khaosoi Thai Cuisine|4403 Geary Blvd|05nq07kgkla5
+House of Thai 2|494 Haight St|05xt07i2kla5
+Ben Thai Cafe|1331 Polk St|060h07mskla5
+Modern Thai|1247 Polk St|060j07mkkla5
+Bluefin Sushi Thai|3211 Encinal Ave|07ge07dm1007
+Amarin Thai Restaurant|1332 Park St|07dv07fih607
+Vulcan Thai Cafe|915 45th Ave|07lc07h9kl7r
+Osha Thai Montgomery|250 Montgomery St|065k07nhkla5
+Jo's Modern Thai|3725 MacArthur Blvd|07q207nikl7r
+Sabieng Thai Cuisine|1218 Mission St|08yt01azklb5
+Real Thai Kitchen|1632 Seabright Ave|096j01dvklb5
+Coup De Thai|137 N Santa Cruz Ave|09e603a8kl68
+My Thai Beach|207 Esplanade|09mn01bskl1y
+Khaosan Thai|2062 Curtner Ave|09ru03n5klaf
+Must be Thai|3143 Stevens Creek Blvd|09mr041kklaf
+Tee Nee Thai Cuisine|1423 The Alameda|09x60444klaf
+Tarah Thai Kitchen|1163 Lincoln Ave|0a0y03wyklaf
+Sa By Thai Restaurant|62 W Santa Clara St|0a3i044sklaf
+Erawan Thai Cuisine|5945 Almaden Expy|0a8a03cwklaf
+Santi Thai Fusion|346 E William St|0a7c043rklaf
+Khunying Thai|7048 Santa Teresa Blvd|0azs03atklaf
+Oros Thai Restaurant|6177 Santa Teresa Blvd|0arh03d7klaf
+Thai Grata Restaurant|846 Blossom Hill Rd|0acy03h0klaf
+Thai Spoons|909 W El Camino Real|08x204eqklc9
+Barn Thai Restaurant|921 E Duane Ave|098904jnklc9
+Thai Chili Cuisine|1550 Halford Ave|0998049pklb3
+Jasmine Thai Cuisine|1211 Franklin Mall|09nz048iklb3
+Laksana Thai Cuisine|3250 Zanker Rd|09rx04ncklaf
+Thai White Rock Cafe|3116 Alum Rock Ave|0ala04d5h6af
+Thai Recipe Cuisine|1715 Lundy Ave|0a4m04jaklaf
+Time Thai Kitchen|929 Main St|0a8f06onkl8i
+New Thai Bistro|4301 Valley Ave|0a7v06rokl8i
+Time Thai Livermore|1106 E Stanley Blvd|0axq06shkl60
+Lanna Thai Restaurant|2270 Las Positas Rd|0b0d06xnkl60
+Arawan Thai Cuisine|47 Caledonia St|05ij0860klbg
+Phat Thai|2380 Lombard St|05ux07pnkla5
+Fin Thai SF|2327 Polk St|060007pbkla5
+Kao Sarn Thai Cuisine|130 Washington Ave|06ab08p1kl96
+Pho Thai Hung|12860 San Pablo Ave|06pl08uilk96
+Pakaoma Thai-Lao Diner|11880 San Pablo Ave|06s608ppkl3h
+Sistory Thai Kitchen|1233 San Pablo Ave|06z608cckl13
+Lao-Thai Kitchen|1406 Solano Ave|071008ezkl0a
+Thai Table|913 University Ave|06z2088skl13
+Eat at Thai|1181 University Ave|070q0893kl13
+Lemongrass Thai Cuisine|109 N McDowell Blvd|04f30b6dkl8d
+My Thai II|811 Grant Ave|04vw0a31kl7p
+Auryn Thai Cuisine|810 Sir Francis Drake Blvd|04wn093lkla0
+The Baan Thai Cuisine|726 San Anselmo Ave|04wv092tkla0
+Bay Thai Cuisine|809 4th St|057q091qklaq
+Signature Thai Cuisine|810 B St|0568091fh6aq
+Attraros Thai Eatery|542 9th St|074u07qakl7r
+Neecha Thai Cuisine|3236 Grand Ave|07cn07t4kl7r
+Chao Thai Cuisine|482 Lake Park Ave|07cm07sukl7r
+Daughter Thai Kitchen|6118 Medau Pl|07mw07x9kl7r
+Thai Taste Kitchen|3814 Piedmont Ave|07ae07whkl7r
+Charm Thai Bistro|4063 Piedmont Ave|07b407x3kl7r
+Infinite Thai Eatery|4301 Piedmont Ave|07c607xwkl7r
+Delicious Thai Kitchen|5299 College Ave|07bh080ckl7r
+Saysetha Thai|6230 Telegraph Ave|078y0839kl7r
+Thai Noodle Ii Inc|2426 Telegraph Ave|079g0888h613
+Sweet Basil Thai|1736 Solano Ave|073408f3kl13
+Imm Thai Street Food|2068 University Ave|076l089rkl13
+Cha Thai Tea|1796 Shattuck Ave|076n08al3713
+SISAKET THAI KITCHEN|414 Ferry St|087909emkl6d
+Mai Thai Cuisine|807 First St|081h09nhkl12
+Pearl Thai Cuisine|870 Southampton Rd|07yv09rmkl12
+Do Sit Thai Cuisine|1520 Palos Verdes Mall|08l308ogkld7
+Thai Orchid Cuisine|1005 Vine St|02j30dyhkl4y
+Tomi Thai|426 Emily Rose Cir|02yd0dhokldk
+Tipp Thai Cuisine|1778 Piner Rd|03im0cviklbb
+Khoom Lanna Thai Food|107 4th St|03p70cmxklbb
+Aroon Thai Market|2770 Cleveland Ave|03n40cuc9obb
+Thai House Noodle Soup|1899 Mendocino Ave|03q10cssklbb
+Lynn's Thai Restaurant|8492 Gravenstein Hwy|03qc0btekl2m
+Tiny Thai|8238 Old Redwood Hwy|03tf0brtkl2m
+Siam Thai House|1139 Lincoln Ave|06ze0bmzkl7f
+Vanda Thai|1250 Newell Ave J|08ua08fwkld7
+Plearn Thai Palace|1510 N Main St|08sf08hmkld7
+Torsap Thai Kitchen|1388 Locust St|08s608h9kld7
+Thai Thani restaurant|2892 Ygnacio Valley Rd|094q08pa10d7
+Mai Thai 2|4710 Clayton Rd|09e808yfkl2i
+Lone Tree Thai Cuisine|5401 Lone Tree Way|0b7408yikl1c
+Lim's Thai Cuisine|1663 E Monte Vista Ave|09k10c47klcx
+Thai Spices Restaurant|2401 W Turner Rd|0em60advkl63
+Thai Chili|8696 Elk Grove Blvd|0e140cepkl3n
+Thai Mango|7837 Stockton Blvd|0dr00cwskl9r
+Thai Princess|3230 Arena Blvd|0cv50e7okl9r
+Changs Thai Cuisine|3620 N Freeway Blvd|0d4r0e6lkl9r
+Bangkok 12 Thai|900 12th St|0d6v0dqmkl9r
+Kin Thai Street Eatery|1050 20th St|0d9q0dphkl9r
+Charm Thai|711 56th St|0dmo0dn7kl9r
+Thai Terrace|1596 Howe Ave|0ds20duokl9r
+Takieng Thai Cuisine|4400 San Juan Ave|0eq80e87kl3v
+Thai Power Restaurant|6057 Mission St|05qq0702kl2t
+Farmhouse Kitchen Thai Express|700 Polk St|060x07l5h6a5
+Khun Mae Thai Noodles|385 Taylor St|063107ltkla5
+Rolling Thai|135 4th St|065d07lhkla5
+Thai Bangkok Cuisine|21670 Stevens Creek Blvd|08ug0417kl2s
+Khao Thai Restaurant|18562 Prospect Rd|09ag03snklbf
+Must Be Thai and Bar|18 N San Pedro St|0a32044sklaf
+Sa-by Thai Cuisine #2|404 S 2nd St|0a5b043dklaf
+Line Thai|3964 Washington Blvd|09kx05nckl4g
+Thai Cafe Restaurant|692 Barber Ln|09wq04s2kl6o
+Sri Thai|4930 Dublin Blvd|0a5b06z5kl37
+Bangkok 101 Thai Cuisine|7375 Amador Valley Blvd|09th070wkl37
+Tin Thai Kitchen|235 S Vasco Rd|0bem06yskl60
+Thai Jasmine|29 W 10th St|0dok078qklcm
+R'Noh Thai Restaurant|1000 Magnolia Ave|051o08ulkl5s
+Thai Kitchen Restaurant|3425 Broadway|07at0akikl0e
+Rasa Thai|670 Gregory Ln|08mv08urkl8h
+SEA Thai Bistro|2350 Midway Dr|03yh0cp7klbb
+Little Thai House|1110 Meadow Ln|08yh08xhkl2i
+Sri Thai Cuisine|4621 Lincoln Wy|05ca07fskla5
+Ka Kai Northern Thai|4133 18th St|05wa07evkla5
+Sawaan Thai Kitchen|3232 16th St|05zb07g1kla5
+King's Thai Cuisine|346 Clement St|05op07l3kla5
+Tycoon Thai Restaurant|620 Ofarrell St|062107lskla5
+Osha Thai Embarcadero|338 Spear St|068v07mvkla5
+Kao Sook Thai Cuisine|Mt Hermon Rd|091201wbklbh
+Olarn Thai Cuisine|19672 Stevens Creek Blvd|094h040w102s
+Original Sa-by Thai|273 E San Fernando St|0a5m0457klaf
+Thai Love You|6055 Meridian Ave|0a5903bh10af
+Papaya Thai Restaurant|6066 Mowry Ave|097e05kxkl7i
+Rama V Thai Cuisine|1028 E El Camino Real|097n0497klc9
+Dusita Thai Cuisine|2325 El Camino Real|09ix049iklb3
+Thai Smile|534 4th St|058t091nklaq
+Calgang Thai Eatery|194 Northgate One|051i09bhklaq
+Plearn Thai Restaurant|1923 University Ave|075o089qkl13
+Taste of Lao Thai|1581 Sycamore Ave|076609c3kl50
+Maya Thai House|3624 Sonoma Blvd|07ar0a7oklcy
+LITTLE THAI & SUSHI|1791 Marlow Rd|03gc0cqpklbb
+Thai BBQ House|1390 N McDowell Blvd|043t0be3kl8d
+Calistoga Thai Kitchen|1359 Lincoln Ave|04sf0dpzkl1s
+Love Thai Restaurant|5434 Ygnacio Valley Rd|09kz08vikl2i
+Muay Thai Cuisine|3039 Alamo Dr|09lw0busklcx
+JP Thai Kitchen|6004 Freeport Blvd|0d460d8wkl9r
+Rao Thai Eatery|5650 Whitelock Pkwy|0dln0caokl3n
+Twin Lotus Thai|8345 Folsom Blvd|0dwx0dhkkl9r
+Chada Thai Cuisine|1624 Broadway|0d6k0dl7kl9r
+Saap Thai Kitchen|427 Linden Ave|063j06m0klbw
+Lungo Thai Eatery|137 E El Camino Real|08p904gtkl77
+Chaiya Thai Restaurant|272 Claremont Blvd|05o5079fkla5
+Tawan's Thai Food|4403 Geary Blvd|05nq07kfkla5
+Manora's Thai Cuisine|1600 Folsom St|062007hokla5
+Up 2U Thai Eatery|1405 Webster St|074c07hxkl07
+At Thai Recipe|2106 Mission St|08x00197klb5
+Thai Heart Restaurant|218 Mount Hermon Rd|092001wfklbh
+Siam Thai Cuisine|1080 S De Anza Blvd|090h03wsklaf
+Grab Thai|1996 Tully Rd|0ank041pklaf
+Tracy Thai Restaurant|1035 N Central Ave|0dor078wklcm
+Lemongrass Thai Cuisine|2348 Polk St|060307pdkla5
+Chang Thai Cuisine|2229 Dover Ave|06kw08xvklao
+Sa Wooei Thai Cuisine|10621 San Pablo Ave|06vg08ktkl3h
+Thai Corner|1277 Gilman St|070n08cih613
+Sukho Thai|5498 College Ave|07bh081lkl7r
+Thai Delight Cuisine|1700 Shattuck Ave|076j08azh613
+Lucky House Thai|2140 University Ave|0773089ukl13
+Simple Thai|907 Tennessee St|07cf0a3sklcy
+Home Thai Cafe|6656 Alhambra Ave|08j408xykl6d
+Home Thai Kitchen|6656 Alhambra Ave|08j508xvkl6d
+Thai Pot Thai Cuisine|6961 Sebastopol Ave|02wi0cd2klbj
+Chetuphon Thai|155 Gasser Dr|073v0bfkkl7f
+Kacha Thai Bistro|1665 Mt Diablo Blvd|08rz08gskld7
+Koon Thai Kitchen|4743 Clayton Rd|09eg08yjkl2i
+KB's Thai Hut|8055 Elk Grove Florin Rd|0e420cujkl9r
+Mani Thai Cuisine|1150 N Main St|0fb907tckl6a
+Krung Thai Restaurant|590 Showers Dr|08eo04nakl77
+Khan Toke Thai House|5937 Geary Blvd|05j307k910a5
+Bai Som Thai Kitchen|2121 Clement St|05jf07kukla5
+Sai Jai Thai|771 O'Farrell St|061f07lmkla5
+Grandemonte Thai Inc|137 N Santa Cruz Ave|09e403aah668
+Pineapple Thai|19369 Stevens Creek Blvd|096s041ekl2s
+Ruby Thai Wok Inc|925 Blossom Hill Rd|0abd03hnh6af
+Thai Ky Te Corp|5681 Snell Ave|0ak503gth6af
+Thai Lovers|1111 Story Rd|0ad70441klaf
+Bua Thai|2633 Bridgeway|05dl088tklbg
+Pagarung Thai Cuisine|6200 Antioch St|07ne07wykl7r
+Cafe Sala Thai|40 Springstowne Ctr|07ky0a2dh6cy
+E-Saan Thai House|18629 CA-12|05kk0bmqklbs
+Zaya Thai Pantry|301 Hartz Ave|098z07vykl2v
+Pikul Thai Bistro|1305 Gateway Blvd|08vc0bankl3y
+Eat Thai Inc|1628 Broadway|0d6m0dl8h69r
+Thai Palms Restaurant|943 Howe Ave|0drl0drhh69r
+Aroy Thai Express|11009 Olson Dr|0esn0duzkl8v
+Osha Thai Noodle Cafe|696 Geary St|062607m3kla5
+Dang! Thai Street Food|90 Charter Oak Ave|064r0788kla5
+Pia's Thai Kitchen|949 Ruff Dr|09xq048nh6af
+California Thai|3873 San Pablo Dam Rd|06ub08zpf73c
+Giin Thai Canteen|3278 Adeline Street @ Alcatraz|075w083ff713
+Thai Temple Brunch|1911 Russell St|0764085i1213
+Tuk Tuk Thai Berkeley|2468 Shattuck Ave|0770087p1013
+Berkeley Thai House|2511 Channing Way|079i088fgx13
+Thai Kitchen Restaurant|1222 Trancas St|06y90br5kl7f
+Thai E-san Kitchen|1440 Ary Ln|0ah00csfkl35
+Thai House|353 Soquel Ave|093y01cmklb5~
+Bangkok Thai Cuisine|480 Blossom Hill Rd|0ajt03h1klaf~
+Bangkok Thai Cuisine|4116 Monterey Hwy|0ajm03p5klaf~
+Thai House|177 W Calaveras Blvd|09xx04unkl6o~
+Bangkok Thai Cuisine|5959 Shellmound St|06zs0817kl3t~
+Bangkok Thai Cuisine|1569 Tara Hills Dr|06x1097zkl8f~
+Thai House|7227 Roxanne Ln|03z20bv4kl9g~
+Thai House|2675 24th St|0d900djpkl9r~
+Amarin Thai Cuisine|900 12th St|0d7j0dr9129r~
+Thai Garden Restaurant|4329 El Camino Real|08cd04o8bg84
+Thai Zapp|885 Airway Blvd|0ao106xtkl60
+Palm Thai Bistro|5089 Business Center Dr|08iy0b0l103y
+Dara Thai|1480 El Camino Real|075x05izkl0x
+Pacifica Thai Cuisine|1966 Francisco Blvd|05h606fqkl81
+Khun Nine Thai|1810 Milmont Dr|09wk051xkl6o
+Thai Corner Express|435 19th St|076p07rwkl7r
+Thanu's Thai Kitchen|2016 Shattuck Ave|076r089pkl13
+Grub Thai|524 12th St|0d7b0drnkl9r
+Bangkok House Thai Cuisine|20 Stone Pine Rd|05yb0555kl4v
+Narin Thai Cuisine|231 Park Rd|06l50600kl1l
+Tasty Thai Restaurant|43 S B St|06r905x510al
+Bow Thai Cafe|43 S B St|06r905x5klal
+Buri Tara Thai Cuisine|940 Edgewater Blvd|075v05qzkl48
+Ladda's Thai Cuisine|2053B Broadway St|07i805ankl90
+Erawan Thai|2639 Broadway St|07gc05alkl90
+Wow Thai Bistro|701 Randolph St|05n1071xkla5
+Thai City Restaurant|3691 El Camino Real|088f04rtkl84
+Farmhouse Kitchen Thai Express|16695 E 14th St|08er06vsklai
+Lime Leaf Thai|20634 Rustic Dr|08nr06wzkl22
+Paya Thai|1149 B St|08n506qykl4w
+Soi Gow Thai|1319 9th Ave|05ns07fpkla5
+Swatdee Thai Cuisine|4166 24th St|05wd07c9kla5
+Thai House 530|530 Valencia St|060507fvkla5
+Pad Thai|3259 Mission St|060k07afkla5
+Zaab Thai Cuisine|908 Clement St|05n107l1kla5
+Thai Stick|2001 Fillmore St|05wv07mhkla5
+Neecha Thai|2100 Sutter St|05wg07lxkla5
+Ploy II Thai Cuisine|1770 Haight St|05ry07hbkla5
+Phuket Thai|248 Divisadero St|05w107hskla5
+Thai 4 You|807 Ellis St|060r07lbkla5
+Queen Thai Restaurant|807 Ellis St|060r07lakla5
+Ozone Thai Restaurant|1160 Polk St|060o07mdkla5
+Thai Thai Noodle|1400 California St|061d07nakla5
+Bangkok Noodles & Thai B.b.q.|110 Powell St|064107ltkla5
+Coriander Gourmet Thai|135 4th St|065c07lgkla5
+Cha-Am Thai|701 Folsom St|066e07l8kla5
+May Thai Kitchen|1319 Park St|07dk07fjkl07
+Thai House Barn|1319 Park St|07dk07fjci07
+Chiang Mai Thai Noodle|1305 Park St|07dk07fg1007
+Bangkok Taste Thai|1769 Blossom Hill Rd|09wx03d9klaf
+Thai Square|21267 Stevens Creek Blvd|08w2041dkl2s
+Thai Delight|20916 Homestead Rd|08y70458kl2s
+Viva Thai Bistro|19058 Stevens Creek Blvd|097o0416kl2s
+Hanuman Thai Cuisine|1 E San Fernando St|0a49044hklaf
+Tasty Thai|117 Bernal Rd|0azq03bmklaf
+Thai Pepper Cuisine|103 E Fremont Ave|090m049kklc9
+A Thai Express|39945 Balentine Dr|09bq05kakl7i
+Thai Pepper|1045 Monroe St|09nu048aklb3
+Sala Thai #2|44800 S Grimmer Blvd|09nu05fakl4g
+East Bay Thai|5552 Thornton Ave|092505pwkl7i
+Chada Thai|2475 San Ramon Valley Blvd|09fm07ihklar
+999 Asian Fusion Thai|2468 San Ramon Valley Blvd|09gd07inklar
+Beyond Thai|46535 Mission Blvd|09t505cbkl4g
+Fantazia Thai Cuisine|1100 N 1st St|09zm04amklaf
+Thai Chili Express|304 E Santa Clara St|0a5m045pklaf
+Thai Kitchen & Noodles|2461 Stoneridge Mall Rd|09sz06wvkl8i
+Kwanjai Thai|3242 Scott St|05uv07prkla5
+Benjarong Thai Cuisine|1968 Lombard St|05wt07pukla5
+D Den Thai Cuisine|2120 Greenwich St|05wd07plkla5
+Tuk Tuk Thai Cafe|659 Union St|063a07pvkla5
+Blue Bay Thai Cuisine|13501 San Pablo Ave|06nw08wzklao
+PraJam Thai|12440 San Pablo Ave|06qn08sgkl96
+Nine Thai Eatery|1267 University Ave|071g0897kl13
+Thai Cuisine|610 Petaluma Blvd N|04an0b4ckl8d
+Thai Issan Restaurant|208 Petaluma Blvd N|04b90b2xh68d
+The 35 Thai Kitchen|35 E Washington St|04bn0b34kl8d
+Thai Kettle|621 Del Ganado Rd|04xy09d0klaq
+Thai Aroi-Dee|1518 4th St|054z0923klaq
+Arun Thai Restaurant|385 Bel Marin Keys Blvd|053s09u0kl7p
+Chris Thai Cuisine|2364 Shattuck Ave|076x0886kl13
+Orchids Thai|4133 Piedmont Ave|07bd07x9f77r
+Bangkok Noodles & Thai BBQ|1958 Shattuck Ave|076q089zkl13
+Jasmine Thai|1805 Euclid Ave|079208atkl13
+Thai Lao Restaurant|1581 Sycamore Ave|076609c2gx50
+Thai Asia Market|3919 Broadway St|07ah0amm9o0e
+Thai Place|1524 Sonoma Blvd|07ak0a12klcy
+Khaosoi Thai Zen|1169 Yulupa Ave|041v0cobklbb
+Charm Thai Kitchen|1710 E Cotati Ave|04130bufkl9g
+Homey Thai Bistro|1140 Meadow Ln|08y208xtkl2i
+Thai Table Oak Grove|790 Oak Grove Rd|092m08s7kl2i
+Bangkok 101 Thai Cuisine|2505 Sand Creek Rd|0b9p08u6kl1c
+Bintoh Thai|2980 Travis Blvd|08ri0b99kl3y
+Proud Thai Cuisine|1440 Ary Ln|0ah20csfkl35
+Thai Nakorn|424 G St|0b9p0dh9kl2x
+Thai Recipes|132 E St|0b9d0dg4kl2x
+Sawaddee Thai Cuisine|1884 A St|0ar209afi20j
+Taste Of Thai A|116 W Turner Rd|0ev10adph663
+Thai Street Bistro|6490 Broadway|0do50dh6kl9r
+Thai Spice Noodle|6835 Stockton Blvd|0dnb0d4skl9r
+Thai Garden|6835 Stockton Blvd|0dnb0d4skl9r
+Naga Thai Bistro|9168 Franklin Blvd|0did0cjckl3n
+Orchid Thai Cuisine|8258 Meadowhaven Dr|0dvn0ct1kl9r
+Thai Palace|3262 J St|0den0do6109r
+Thai Chef's House|2851 Fulton Ave|0dvi0e0skl9r
+Thai Smile Noodle Bar|11110 Coloma Rd|0evs0e0xkl8v
+Golden Spoon Thai|439 N Main St|0far07qxkl6a
+Kinnaree Thai Cuisine|229 E Yosemite Ave|0fbm07p5kl6a
+Mom's Thai House|439 N Main St|0far07qxkl6a
+Monkey Thai Restaurant & Bar|2210 S Shore Center|07b407dvkl07
+Lotus Thai & Khmer Cuisines|1412 Rose Marie Ln|0eho095gklc4
+Coconut Thai Capitola|3555 Clares St|09hj01ddh61y
+Thai Tamarind Restaurant|1316 El Camino Real|075a05jikl0x
+Sirayvah Organic Thai Cuisine|366 El Camino Real|078505h3kla3
+Bangkok Bay Thai Cuisine|825 El Camino Real|07g805ajkl90
+Thai Satay Restaurant & Bar|265 Grand Ave|063g06liklbw
+Chai Thai Noodles Hayward|20955 Mission Blvd|08ht06tjkl4w
+King Of Thai Noodles House|34787 Ardenwood Blvd|08tz05srkl4g
+Thai Original BBQ Restaurant|4116 Dyer St|08q50634klcv
+King of Thai Noodle Cafe|1541 Taraval St|05j7079ukla5
+The Old Siam Thai Restaurant|201 Ellis St|063k07lokla5
+Basil Thai Restaurant & Bar|1175 Folsom St|063m07izkla5
+King of Thai Noodle House|184 O'Farrell St|064207m2gxa5
+Chai Thai Noodles Oakland|545 International Blvd|07az07ofkl7r
+Lanna Thai Cuisine San Jose|2043 Camden Ave|09rv03kjklaf
+New Krung Thai Restaurant|580 N Winchester Blvd|09n9042kklaf
+Oros Thai Chicken & Rice|5663 Snell Ave|0ak403gsklaf
+Lemongrass Thai Restaurant|2216 First St|0b1j06sxkl60
+Thep Lela Thai Restaurant|615 Strawberry Vlg|05am08h6106m
+Larb Thai Food and Tapas|10166 San Pablo Ave|06wz08ijkl3h
+White Lotus Thai Cuisine|843 San Pablo Ave|06ya08f0kl0a
+Chai Thai Noodles Berkeley|3015 San Pablo Ave|071s0846kl13
+Summer Summer Thai Eatery|5885 Hollis St|070t0817kl3t
+Maya Thai Laos Restaurant|3550 San Pablo Dam Rd|06sg08z2kl3k
+Katak Thai Chicken Rice|2114 Shattuck Ave|076r089fkl13
+Osha Thai Express Oakland|326 23rd St|077q07t5kl7r
+Grand Avenue Thai Cuisine|384 Grand Ave|07am07sakl7r
+Siam Orchid Thai Restaurant|23 Orinda Way|07t408clkl7z
+California Thai Restaurant|522 7th St|03qb0co6h6bb
+Lemon Grass Thai Cuisine|109 N McDowell Blvd|04du0b7gkl8d
+Sophia's Thai Bar & Kitchen|129 E St|0b970dg3kl2x
+Siamese Street Thai Restaurant|3236 Pacific Ave|0emf093aklc4
+Bangkok City Thai Cuisine|1620 W El Camino Ave|0d4g0dzbkl9r
+Siam Patio Thai Cuisine|9830 Fair Oaks Blvd|0euw0e6ukl3v
+Siam Thai Restaurant|204A 2nd Ave|06rf05wrklal~
+King of Thai Noodle|1699 Bayshore Hwy|06ei066jkl1l~
+King of Thai Noodle|1268 Grant Ave|064707pfkla5~
+Thai Bistro|2001 Novato Blvd|04oy0a4akl7p~
+Thai Kitchen|538 E Cotati Ave|03va0bsfkl2m~
+Thai Bistro|5019 Lone Tree Way|0b4e08ytkl0j~
+Lotus Thai Cuisine|739 Texas St|08xi0b6ikl3y~
+House of Thai|739 Texas St|08xf0b6hkl3y~
+Thai Bistro|234 E St|0b990dgikl2x~
+My Thai Cuisine|1009 9th St|0d5q0dqikl9r~
+Thai Elephant Express|3005 Silver Creek Rd|0aoz03xjklaf
+Susan Thai|2520 Mission College Blvd|09hd04jmklb3
+KAN KIIN BRUNCH & THAI EATERY|201 Southgate Ave|05is06x7kl2t
+Hippie Thai Street Food|1418 Haight St|05ti07hjkla5
+Samuthr Thai Restaurant|312 S Third St|0a5f043vklaf
+VeLa Brunch&Thai Restaurant|346 E William St|0a7c043rklaf
+Famtime Thai Street Food|2005 Tully Rd|0an00425klaf
+Thai Village Restaurant|670 Gregory Ln|08mw08utkl8h
+Phaya Thai Halal Restaurant|4310 Marconi Ave|0e620e0rkl9r
+Thai Original BBQ|2221 Gellert Blvd|05rh06jwklbw
+Won Thai Cuisine|844 Willow Ave|078p09f8kl50
+Isarn Garden Thai Cuisine|1050 El Camino Real|07az05erkla3
+Sweet Lime Thai Cuisine|2100 Sutter St|05wh07lwkla5
+Amphawa Thai Noodle House|5020 Geary Blvd|05lv07kgkla5
+Zen Yai Thai Restaurant|771 Ellis St|060x07lfkla5
+SAAP VER! Damn Good! Thai Food|88 Division St|065d07hgkla5
+Tub-Tim Thai Restaurant|510 Tamalpais Dr|058208oqkl2l
+Little Plearn Thai Kitchen|2283 Shattuck Ave|0770088nkl13
+Bangkok Island Thai Fusion|153 Plaza Dr|07kh0aatklcy
+Champion Thai Restaurant|116 W Turner Rd|0ev10adpkl63
+Bangkok Thai 65 Restaurant|6840 65th St|0dnr0d4skl9r
+Thai Farm House BBQ and Bistro|1049 Broadway|0d4k0dlwkl9r
+Saap Saap Hmong Thai Cuisine|3262 J St|0dem0do6kl9r
+Little Buddha Thai Bistro|3334 Mather Field Rd|0emq0doukl8v
+Kapow Thai Eatery|34571 Alvarado-Niles Rd|093s062gklcv
+Thep Phanom Thai Restaurant|400 Waller St|05xt07hskla5
+Thai House Geary Street|608 Geary St|062i07m4kla5
+Sabuy Sabuy Jr Thai Cuisine|1532 San Pablo Ave|06zh08avkl13
+Pla Daek Thai Esan Food|4133 Piedmont Ave|07bb07xakl7r
+S&L Thai Restaurant|1767 N Texas St|08zq0ba1kl3y
+A Taste Of Thai Restaurant|1560 Fillmore St|05x607ldh6a5
+Chiang Mai Thai Cuisine|5020 Geary Blvd|05lw07khh6a5
+Lapats Thai Noodles Bar|601 Larkin St|061907l6kla5
+Osha Thai 2nd Street Inc|149 2nd St|066k07mbh6a5
+Kampanard Inc Dba Must Be Thai|137 N Santa Cruz Ave|09e403aah668
+Amarin Thai San Jose Inc|5205 Prospect Rd|09bf03svh6af
+The Loft Thai & Sushi Bar|8308 Bennington Ct|07tt0ahdklcy
+Wandee Thai Incorporation|4310 Marconi Ave|0e610e0rh69r
+Andaman Thai - Danville|9000 Crow Canyon Rd|09um07pakl2v
+Patong Beach Thai Cuisine|8345 Folsom Blvd|0dws0dhikl9r
+Sweet Basil Thai Cuisine|911 Main St|07ik05a9kl90~
+Thai Garden Restaurant|20955 Mission Blvd|08hu06tkkl4w~
+My Thai|908 Clement St|05n207l2kla5~
+Thai Market|3236 Geary Blvd|05ra07krkla5~
+Sweet Basil Thai Cuisine|494 Haight St|05xt07i2kla5~
+Million Thai|2080 Van Ness Ave|05zu07obkla5~
+Chabaa Thai Cuisine|60 Morris St|065k07jbkla5~
+Siam Fine Thai Cuisine|2910 Stevens Creek Blvd|09oc041cklaf~
+My Thai|34265 Fremont Blvd|08xh05zekl4g~
+Thai Town|542 Barber Ln|09wg04sekl6o~
+Thai Town|1783 N Milpitas Blvd|09xt0528kl6o~
+Bua Thai Kitchen|1106 E Stanley Blvd|0axt06shkl60~
+Rin's Thai|139 E Napa St|05qp0bicklbs~
+NN Thai Street Food|1025 A St|08m806qtkl4w
+Neeya Thai Kitchen|273 E San Fernando St|0a5n0457klaf
+Queen of Thai Noodle|699 Curtner Ave|0a8503t5klaf
+Thai Soul Kitchen|6471 Almaden Expressway|0abp038oklaf
+Sticky rice Thai SJ|50 Skyport Dr|09x104d6h6af
+Thai Thai Restaurant|222 N El Dorado St|0eqh08wsklc4
+Siam   Thai Restaurant|5100 Franklin Blvd|0dbq0dc4kl9r
+Banh thai restaurant|1818 Milmont Dr|09wm0520kl6o
+Chao Praya Thai Cuisine|4300 S El Camino Real|071c05mlklal
+Siam Royal Authentic Thai|338 University Ave|080m04zjkl84
+Bangkok House Thai Noodles|2123 Irving St|05js07flkla5
+Be My Guest Thai Bistro|951 Clement St|05mv07kykla5
+Osha Thai Restaurant & Bar|2033 Union St|05x407p1kla5
+Khoon Chang's Thai Cuisine|1901 Divisadero St|05v107m8kla5
+Siam Lotus Thai Cuisine|1705 Haight St|05s407hakla5
+HolyShred – Thai Street Food|829 Geary St|061i07lxkla5
+Sowl Bowls Thai Street Food|138 6th St|063y07kbkla5
+Pacific Thai Santa Cruz|1319 Pacific Ave|092101caklb5
+King & I Thai Restaurant|1505 S Winchester Blvd|09n503tzklaf
+Khun chai Thai restaurant|6471 Almaden Expressway|0abp038oklaf
+Teedee's Thai Lao Restaurant|4300 Great America Pkwy|09fm04ksh6b3
+Little Home Thai Cuisine|4000 Pimlico Dr|0a9g06xzkl8i
+Tha Siam Thai Restaurant|1813 Larkspur Landing Cir|05bp08urkl5s
+Jasmine Blossom Thai Cuisine|6520 Hollis St|070d082vkl3t
+Woung Luang Thai Cuisine|1965 Mount Diablo St|08zp092ykl2i
+Kamrai Sushi & Thai Grill|4743 Clayton Rd|09eh08yjkl2i
+Rod-Sap Thai Lao Kitchen|1767 N Texas St|08zq0b9zkl3y
+Bangkokian Thai Cuisine|1500 Oliver Rd|08qo0b9fkl3y
+Bhan Thai Lao Restaurant|760 Merchant St|09aj0byhklcx
+Vanda Orchid Thai Bistro|1440 Ary Ln|0ah20csekl35
+KetMoRee Thai Restaurant & Bar|238 G St|0b9t0dgokl2x
+Siam Thao Thai Restaurant|3010 Florin Rd|0dbz0d2ykl9r
+Erawan Thai Restaurants|1609 68th Ave|0d4d0d18kl9r
+Tuk Tuk Thai Street Food|4400 Freeport Blvd|0d5s0ddxkl9r
+A Bakery & Thai Food Inc|6490 Broadway|0do60dh6h69r
+Ruby Thai at Arden Fair Mall|1689 Arden Wy|0do30dwikl9r
+Thai Cottage Restaurant|943 Howe Ave|0drl0drgkl9r
+Kaidao Thai Street Food|9679 Folsom Blvd|0edg0dodkl9r
+Thai Jasmine & Sushi Bar|2252 Sunrise Blvd|0ewp0e1nk14q
+Bai Thong Thai Cuisine|298 Gough St|05zy07j1kla5
+BANGKOK STREET Thai Street Food|1826 Buchanan St|05xy07m5kla5
+Thai Boat Street Food|88A Peabody Rd|09ff0bzkklcx
+Bangkok Blue Thai Cuisine|96 McAllister St|062h07kjh6a5
+Bang San Thai Cuisine|791 Ofarrell St|061b07lnkla5
+Secret Scoop Thai Gelato|1922 Martin Luther King Jr Way|075e089zba13
+Dara Thai Lao Cuisine|1549 Shattuck Ave|076n08blkl13~
+Sabaidee Thai Grille|8055 Elk Grove Florin Rd|0e410cujkl9r~
+White Elephant Thai Cuisine|50 Cabrillo Hwy N|05wq055zkl4v~
+Thaiger Thai Kitchen|851 N San Mateo Dr|06nb05zoklal~
+Sen Thai Noodle|677B Laurel St|079605fzkla3~
+Jitra Thai Cuisine|2545 Ocean Ave|05ly076rkla5~
+Charm Thai Restaurant|2546 San Bruno Ave|064y0767h6a5~
+Aroy Thai Bistro|320 University Ave|080k04zikl84~
+Krung Siam Thai|423 University Ave|080u04zvkl84~
+A Matter of Thai|242 State St|08cu04h0h667~
+Smile Thai Kitchen|27167 Mission Blvd|08s906iakl4w~
+Bangkok House Thai Cuisine|1713 Taraval St|05ir079ukla5~
+Ladda's Thai|1225 La Playa St|05bs07foh6a5~
+CHA Am Thai Restaurant|4621 Lincoln Way|05ca07frkla5~
+Khun Phoa Thai Cuisine|4068 18th St|05wo07ezh6a5~
+Malai Thai|3189 16th St|05zl07g1kla5~
+Aroi Thai Food|1005 Guerrero St|05zu07d9kla5~
+Star 16 Thai|2074 Mission St|060p07fqh6a5~
+Dusit Thai|3221 Mission St|060p07ajkla5~
+Dupont Thai|803 Cortland Ave|0627078ukla5~
+Thai Noodle Jump|560 Balboa St|05oa07jikla5~
+Best of Thai Noodle|1418 Haight St|05ti07hikla5~
+Aroy Thai|359 Divisadero St|05vs07i7kla5~
+Sa-Baeng Thai|312 Divisadero St|05vw07i5kla5~
+Visit Thai|518 Haight St|05xm07i2kla5~
+Thai Curry Restaurant|Box M|060j07j10sa5~
+T2J Thai|2065 Polk St|060507onkla5~
+Thai Stick 4.0|925 Ofarrell St|060n07llkla5~
+Janya Thai Kitchen|1494 California St|061007nah6a5~
+Ar Roi Thai Noodles|643 Post St|062r07mdkla5~
+Thai Ginger Cafe|605 Post St|062w07mdh6a5~
+Muang Thai Cuisine|385 Taylor St|063307lvkla5~
+Siam Thai Noodle|167 Mason St|063k07lmkla5~
+Smooth Thai|55 Cyril Magnin St|063m07lokla5~
+Just Thai Restaurant|1532 Howard St|061q07i9kla5~
+Manivanh Thai|2732 24th St|064907cpkla5~
+Thai Gourmet Group|845 Market St|064607lfkla5~
+Thai by Ping Pong|60 Morris Street|065m07j9kla5~
+Thai Expressions Cafe|2227 Mariner Square Loop|073x07lwkl07~
+Best Of Thai|1305 Park St|07dh07fhkl07~
+Lucky Thai Restaurant|380 Bush St|065607n9h6a5~
+Bangkok Express Thai|333 Bush St|065f07n8kla5~
+Thai-To-Go|101 Spear St|068407npkla5~
+Poon Sup Thai Cuisine|11 Camp Evers Ln|092f01vxklbh~
+High Thai Restaurant|335 Saratoga Ave|09hd0415klaf~
+Sa-By Thai|346 E William St|0a7c043rklaf~
+Saucy Thai|1540 Cielo Vista Ln|0c8u01t5kl4m~
+Ksunying Thai Cuisine|7070 Santa Teresa Blvd|0azp03agklaf~
+My Thai Street Food|7048 Santa Teresa Blvd|0azs03atklaf~
+Thai Son Fast Foods|1111 Story Rd|0ad40446klaf~
+Bkk Thai Restaurant|1716 Tully Rd|0amc040vklaf~
+Thai Thai|1026 W Evelyn Ave|08wj04hzklc9~
+Thai Angel|150 W El Camino Real|090404drklc9~
+Thai Fusion House|122 S Sunnyvale Ave|091e04g7klc9~
+Mae Pad Thai|415 N Mary Ave|08xp04jzklc9~
+Thu Thai|3900 Newpark Mall|098105lfkl7i~
+Thai Spoon|2475 San Ramon Valley Blvd|09fg07jnklar~
+BKK Thai Cuisine|47894 Warm Springs Blvd|09vf057wkl4g~
+Thai Thai Taste|52 S Abel St|09yw04uqkl6o~
+Bua Thai Cuisine|190 S Main St|09zb04uhkl6o~
+China Thai Fast Food|304 E Santa Clara St|0a5n045rklaf~
+Thai Sky Cuisine|4301 Valley Ave|0a7t06rokl8i~
+Thai Chiang Mai|5321 Hopyard Rd|0a0206xxkl8i~
+SEA Thai Restaurant|60 Corte Madera Ave|055v08p2kl2l~
+Thai Noodle House|2633 Bridgeway|05dl088uklbg~
+Le Moon Thai Eatery|2380 Lombard St|05uw07pmkla5~
+Pla Ra Thai Esan|2380 Lombard St|05uz07pokla5~
+Sairoong Thai|3288 Pierce St|06w108h9kl96~
+Glom Thai|1233 San Pablo Ave|06z708cbkl13~
+Agaligo Thai Cuisine|977 San Pablo Ave|06yn08e2kl0a~
+Muang Thai|905 San Pablo Ave|06ye08eskl0a~
+Praaw Thai|1277 Gilman St|070n08cgkl13~
+Thai Ginger Bistro|139 Petaluma Blvd N|04ba0b2lkl8d~
+Lemongrass Thai Noodle|208 Petaluma Blvd N|04ba0b2wkl8d~
+Thai Flower Lounge|720 B St|0568091bklaq~
+Tavan Thai Restaurant|1518 4th St|05500923h6aq~
+Lilly Thai Kitchen|1453 Dwight Way|07360873kl13~
+Nana Thai Bistro|1453 Dwight Way|07360873kl13~
+Davan Thai Cuisine|1803 Webster St|077407rjkl7r~
+Manyda Thai Cuisenne|2300 Webster St|077q07t5kl7r~
+Baan Thai|2818 MacArthur Blvd|07nh07pfkl7r~
+Thai Garlic|2042 University Ave|076f089ph613~
+Ano Thai Lao Cuisine|907 Tennessee St|07ce0a3tklcy~
+Manna Thai Restaurant|414 Ferry St|087909emkl6d~
+Ginger Thai|234 S Main St|02wi0ccpklbj~
+Pad Thai Restaurant|975 Piner Rd|03km0cwiklbb~
+Thai Time Asian Bistro|402 Mendocino Ave|03qw0cnxklbb~
+Thai Basil Restaurant|5979 Commerce Blvd|03rj0bz5kl9g~
+Thai Orchid Restaurant|157 Southwest Blvd|03sg0bulkl9g~
+Thai Essence|1390 N McDowell Blvd|043z0bdukl8d~
+599 Thai Cafe|599 Broadway|05q00bhyklbs~
+Thai Osha|1968 Contra Costa Blvd|08t608v1kl8h~
+Thai Table Concord|790 Oak Grove Rd|092m08s8kl2i~
+Delish Thai|936 Detroit Ave|091r08vfkl2i~
+Tavy Thai Cuisine|480 San Ramon Valley Blvd|09ai07v0h62v~
+Thai Noodle Cafe|1708 W Texas St|08sx0b6nkl3y~
+Thai Rice Bowl|1663 E Monte Vista Ave|09k10c48klcx~
+You & I Thai Cuisine|6670 Lone Tree Way|0bcc08yxkl1c~
+Paste Thai|417 Mace Blvd|0bls0di2kl2x~
+Thai-Laos Boat Noodles|3010 Florin Rd|0dbz0d2ykl9r~
+P Thai Eatery|7837 Stockton Blvd|0dr20cwskl9r~
+Chao Thai Cafe|7850 Stockton Blvd|0dql0cwwkl9r~
+Tuk Tuk Thai Arden|1600 Ethan Way|0dqm0dukkl9r~
+Thai Fresh 2u|10655 Coloma Rd|0eqb0dzakl8v~
+Thai Silks|1959 Leghorn St|08k504rs7p77
+Dupont Thai, Inc.|1398 Grant Ave|064807pnh6a5
+Yo's Thai Kitchen|1541 Oak St|05tt07i2kla5~
+King of Thai Noodle at Fisherman wharf|2800 Leavenworth St|061107rykla5
+Rose La Moon Thai Food & Desserts|2228 San Pablo Ave|070f087ykl13
+GaiNoi Thai Street Food Oakland|435 19th St|076p07rvkl7r
+Thai Spoon, Inc|3890 Truxel Rd|0d390e6qh69r
+THAI The House of Authentic Ingredients|4701 H St|0djw0dnokl9r
+Toomie's Thai By Thai Golden Rice|1433 Park St|07e107g6kl07
+Green Papaya Authentic Thai Aptos|8042 Soquel Dr|0a0w01d6kl0l
+Bangkok Garden Thai Cuisine & Sushi Bar|119 N 1st St|0aml0cp8kl35
+Noodles To Thai For|2675 24th St|0d8z0djnkl9r~
+Pro-Faction Muay Thai|350 W Channel Rd|086f09wu9t12
+Chai Yo - Thai Cuisine|2116 S El Camino Real|06vj05rlklal
+Tha Siam Thai Bistro Restaurant|1892 Solano Ave|074a08f5kl13
+Bangkok Thai Cuisine|2770 Cleveland Ave|03n40cuc9obb~
+Pak Nam Thai Noodle Bar|655 Larkin St|061807lckla5~
+Blue Pea - Thai Bistro|525 Valencia St|060607fxkla5
+Jitlada Thai Cuisine|1826 Buchanan St|05xz07m6d1a5
+Boon Luck Sa Incorporated Dba Real Thai Kitchen|1632 Seabright Ave|096k01duh6b5
+Ascend Muay Thai|1759 S Main St|0a0904o6db6o
+Rosniyom Thai Street Food-Livermore|6033 Northfront Rd|0bea0717kl60
+Lemon Grass Sacramento Fresh Vietnamese +Thai Cuisines|601 Munroe St|0dvh0dpelk9r
+Chuan Chim Thai Cuisine|1099 Foster Square Ln|076x05uwkl48~
+Kamin Thai Fried Chicken|780 S Airport Blvd|066306gfkla5~
+Simply Thai Street Food|425 N Whisman Rd|08tb04mxkl77~
+Baan Thai House & Wine Bar|534 Irving St|05oi07fukla5~
+Blue Star Elephant Thai|803 Cortland Ave|0627078tkla5~
+Thai Place II Restaurant|312 Divisadero St|05vx07i5kla5~
+Bahn Thai BBQ & Noodles|639 Post St|062t07mdkla5~
+Thai Foods at Trailer 5|1590 Berryessa Rd|0a6v04e1klaf~
+New Thai Eatery & Grill|51 Wright Brothers Ave|0arh06v7kl60~
+Heng Heng Heng! Thai Noodles|2330 Macdonald Ave|06l008rekl96~
+Gai Barn Thai Soul Food|2985 College Ave|07b4085gkl13~
+Bronze Buddha Thai Fusion|5434 Ygnacio Valley Rd|09l008vjkl2i~
+The Bird & Bee Fusion Thai|740 Texas St|08xg0b6mkl3y~
+Khao Soy House Thai Restaurant|6519 Savings Pl|0do90d4okl9r~
+Gaesorn Thai Restaurant|1015 9th St|0d5o0dqjkl9r~
+Ping Yang Thai Grill and Dessert|955 Larkin St|061307m6kla5
+Thai Yogi|1903 21st Street f3|0d900dmmm99r
+Lalita Exotic Thai Cuisine & Bar|96 McAllister St|062g07kikla5
+Ozone Thai Restaurant and Lounge|598 2nd St|068a07kqkla5
+ChaChuk Thai Food Farmer Market|10333 N Wolfe Rd|0951042fh62s
+Otops Thai 1|914A San Pablo Ave|06ya08er8j0a
+Gecko Gecko Thai California Eatery|2101 Milvia St|0766089gkl13
+Yum Squared Concord Thai Cuisine|1965 Mount Diablo St|08zn092ykl2i
+King Of Thai Noodle Restaurant & Bar Inc|1679 E Monte Vista Ave|09kd0c44h6cx
+Deliciozo Thai & Mexican Bistro|7119 Elk Grove Blvd|0dqo0cf4kl3n
+Muay Thai Thai Boxing|3540 Norwood Ave|0dgc0e4r2x9r
+Thai Noodle House Of Alameda|1700 Park St|07ey07gykl07~
+Thai Cooking With Sunshine|439 Guerrero St|05zk07fu57a5
+Million Thai Restaurant|385 Taylor St|063107lt1sa5
+Sai Varee   Thai Cuisine|7485 Rush River Dr|0cuu0d0akl9r
+Lao / Thai Cocomilk Cafe|6519 Savings Pl|0do80d4okl9r
+Elk Grove Muay Thai Academy|3443 Laguna Blvd|0de60ckcc83n
+Watsonville Muay Thai|523 Main St|0b4600v29tda
+Thai Food Express -San Rafael|857 4th St|057f091qklaq
+8 Limbs Muay Thai and Fitness|8656 Diamond Oak Way|0dz50cgi9t3n
+The Noodle, Thai Restaurant|1936 Shattuck Ave|076p08a4kl13
+Thai Silks|252 State St|08ct04h00y66~
+Bangkok Street Thai Street Food|1826 Buchanan St|064f07ffkla5~
+Pro-Faction Muay Thai|4876 E 2nd St|08a709vn9t12~
+Mango on Main by mini mango Thai bistro|1142 Main St|071r0bks9c7f
+April Nine (Thai Kitchen)|701 Randolph St|05n1071wkla5
+Thai Cafe - Geary Boulevard|3407 Geary Blvd|05qt07kmkla5
+Berkeley Muay Thai & Fitness|2353 San Pablo Ave|070r087i9t13
+Cheetah Muay Thai Academy|5523 San Pablo Ave|072t080m9t7r
+Bangkok Garden   Thai Cuisine|2069 Arena Blvd|0d180e98kl9r
+Basil the Bold - Thai Bowls|5919 3rd St|067t074rkla5
+Thai Kee Trading Corporation|2388 Buchanan Rd|0ahh09929o0j~
+Red Chili   Thai & Vietnamese - San Jose|2538 Berryessa Rd|0acu04j8klaf
+Andaman Thai|400 Market Pl|09ot07c6klar~
+Bangkok Best Thai Restaurant of San Francisco|301 Kearny St|065407n9kla5~
+Top Thai Cuisine - Richmond|12200 San Pablo Ave|06rb08qykl96
+Thai Son Herbs|275 E William St|0a6x043o8maf~
+Atcha Thai Bistro|10558 San Pablo Ave|06vy08kk2l3h~
+Green Papaya Thai Vegetarian Cuisine|2016 Shattuck Ave|076s089qkl13~
+CT Thai Outfits|7096 24th St|0d8x0d3j4m9r~
+Woodenman Muay Thai|963 Harrison St|065c07jmdba5
+Hydra Yoga Therapy And Integrated Thai Massage|2170 The Alameda|09sk0479m9af
+Similan - Andaman Thai Danville|9000 Crow Canyon Rd|09up07p9h62v
+Main Event Muay Thai|2694 Northgate Blvd|0db30dztdb9r
+Chaiyo Muay Thai|12260 San Pablo Ave|06r808r7db96
+Manaao Thai Cuisine - West Sacramento|715 Harbor Pointe Pl|0cp20dtjkldf
+Coconut Bay Thai Restaurant & Bar - Burlingame|1107 Howard Ave|06ls0607kl1l
+Vientiane Restaurant - Thai & Lao|1001 Jefferson Blvd|0cxn0dp4kldf
+Noppagow Inc Dba Kow Thai/ Cindys Restaurant|4823 Chiles Rd|0bmh0dihh62x
+World Muay Thai Team USA|2575 Ocean Ave|05lv076t9ta5~
+Lime Leaf Thai/Lao Kitchen|307 Marina Ctr|08zm0b4x12c7~
+Taste of Thai (Natomas)|2069 Arena Blvd|0d160e99kl9r~
+T2 Muay Thai|1954 Old Middlefield Way|08ka04qrdb77
+Western Muay Thai|1133 Sonora Ct|098r04etdbc9
+Red Chili   Thai & Vietnamese - Hayward|29583 Mission Blvd|08vz06elkl4w
+Tom Yum Goong   Thai Restaurant|88 Peabody Rd|09fe0bzoklcx
+Thai Touch|9823 Noemi Ct|0eva09kvc1c4
+Cindy's Restaurant/Kow Thai Restaurant|4823 Chiles Rd|0bmg0dif312x
+Muay Thai Lao|5521 66th Ave|0dkt0d27db9r
+Thai Issan Restaurant, Sacramento|7235 Franklin Blvd|0dfw0d2rkl9r
+Chai Yo Muay Thai Academy|12260 San Pablo Ave|06r808r7db96
+Still Light Centre Thai Yoga Massage|7960 Danmar Dr|02qt0cfalnbj
+Legacy Muay Thai and Fitness|7324 Folsom Blvd|0dr10diadb9r
+Jaguar Muay Thai Academy|4027 N Freeway Blvd|0d9w0e80db9r
+Ascend Muay Thai and Fitness|2156G O'Toole Ave|09yu04ledbaf
+Thai Thai Food Truck|140 S Montgomery St|0a0y042s8paf~
+Red Chili   Thai & Vietnamese - San Jose|2538 Berryessa Rd|0a5804wfklaf~
+Audacious Muay Thai Academy|3005 Alamo Dr|09lu0butdbcx
+Mai Thai Kitchen|10 United Nations Plz|062l07kd8pa5~
+Thai Street Food|San Pedro St|0a39044c8paf~
+Ground Up Muay Thai|7273 Murray Dr|0ena09dudbc4~
+Mai Thai   Authentic Thai Cuisine|9679 Folsom Blvd|0ede0dockl9r~
+Muay Thai Academy International|320 Martin Ave D|09qy04bwdbb3
+Anouphab Mud Muay Thai Lao Academy|2713 Macdonald Ave|06m608rbdb96
+Guila's Muay Thai-Kickboxing & Self Defense Fitness Center|3444 Deer Valley Rd|0awu0969db0j
+Muay Thai Thai Kickboxing||0e880cf4db9r~
+California Martial Athletics - Muay Thai|1217 Polk St|060k07mgdba5
+Studio 925 - Boxing - Muay Thai - Jiu Jitsu - Mma|1776 Arnold Industrial Way|08v2099zdb2i
+Gallos Gym - Boxing, Muay Thai & MMA|1320 Commerce St|04b30b8ndb8d
+Thai-lao Baptist Church|3 N San Pedro Rd|054s097i4gaq~
+Dek Wat Muay Thai, Martial Arts & Fitness|1285 47th Ave|07mf07hhdb7r

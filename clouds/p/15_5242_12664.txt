@@ -1,0 +1,260 @@
+Farmerbrown|25 Mason St|063n07l8h6a5
+Casa Borinqueña|945 Market St|063r07l0lda5
+Falafelland|133 6th St|064007ke7ra5
+Cafe Bistro|865 Market St|064607ld3ia5
+M.Y. China|845 Market St|064c07lggxa5
+Noobowl|845 Market St|064i07ldh6a5
+The Cravery|829 Mission St|064s07la0ea5
+Jack's Place|140 New Montgomery St|066707m2h6a5
+Jade Cafe|18 Geary St|065707mf4da5
+Hotel G|386 Geary St|063k07m9b4a5
+Hotel Bijou|111 Mason St|063l07lhb4a5
+Hotel Fusion|140 Ellis St|063v07lrb4a5
+The Turn Cafe|17 Powell St|063y07ll3ia5
+Axiom Hotel|28 Cyril Magnin St|063y07llb4a5
+Soma Restaurant & Bar|85 5th St|064e07l1bua5
+The Pickwick Hotel|85 5th St|064e07l2b4a5
+The Mosser Hotel|54 4th St|064t07lmb4a5
+Amber India Restaurant|25 Yerba Buena Ln|064y07ltbga5
+Mariposas|825 Mission St|064w07lafma5
+Four Seasons Hotel|757 Market St|065207m1b4a5
+Fang|660 Howard St|066a07lu10a5
+Kanpai Sushi Lounge|222 Mason St|063n07lxk1a5
+Little Delhi|83 Eddy St|063o07lfbga5
+Ciaorigato|111 Mason St|063k07lhbua5
+Mellis Cafe|154 Ellis St|063r07lr3ia5
+King Kee|101 Cyril Magnin St|063r07lr10a5
+Barbary Coast|55 Cyril Magnin St|063v07lg1la5
+Monarch Bar Catering|101 6th St|063w07kih6a5
+Icu Market & Deli Inc|514 Minna St|063u07kc9oa5
+Kean Hotel|1018 Mission St|063l07kfb4a5
+Hotel 964|964 Howard St|064e07keb4a5
+Orlando Hotel|995 Howard St|064b07k6b4a5
+Auburn Hotel|481 Minna St|064407kgb4a5
+Sunset Hotel|161 6th St|064407kab4a5
+The Henry hotel|106 6th St|064107kub4a5
+JT Restaurant|953 Mission St|064407kq82a5
+Sushi Hashiri|4 Mint Plaza|064407l4bya5
+Mo'z Cafe|36 5th St|064507l63ia5
+The Herbert Hotel|161 Powell St|063z07lyb4a5
+Villa Florence Hotel|225 Powell St|063y07m2b4a5
+St Moritz Hotel|190 O'Farrell St|064207m1b4a5
+CitizenM|72 Ellis St|064507ltb4a5
+Zevi Cafe & Bistro|67 5th St|064c07l4dja5
+The Cavalier|360 Jessie St|064a07l50ea5
+The Harlequin|68 4th St|064u07ll0ea5
+Cafe Dolci|740 Market St|065007m63ia5
+Tín on Howard|937 Howard St|064m07kglka5
+Mr. East Kitchen|276 5th St|065607kd12a5
+Izakaya Hon|917 Folsom St|065907k6bya5
+Fresca Garden|135 4th St|065907ldfya5
+Island Cove Market Inc|150 4th St|065707l79oa5
+Tropisueno|75 Yerba Buena Ln|065407lrdoa5
+MKT Restaurant and Bar|757 Market St|065107m10ea5
+Bimi Poke|135 4th St|065807leg3a5
+Buena Vida Cantina|860 Folsom St|065i07kidoa5
+Zero Zero|826 Folsom Street|065o07kofya5
+Aphotic|816 Folsom St|065q07kqi2a5
+New Ming's|641 Mission St|066007m74da5
+TRACE|181 3rd Street|066207lqh6a5
+Papa Noodle|117 New Montgomery St|066707m8gxa5
+Mourad|140 New Montgomery St|066807m2h6a5
+Benu|22 Hawthorne St|066i07lr0ea5
+Donburi Ya|764 Harrison St|066i07knbya5
+Lao Table|149 2nd St|066j07ma12a5
+Pie Punks|145 2nd St|066j07mcfya5
+North India|123 2nd St|066g07mebga5
+El Camino|860 Folsom St|065i07kidoa5
+Supremo Pizza|87 6th St|063r07kkfya5
+Rolling Thai|135 4th St|065d07lhkla5
+Living Room Bar|181 3rd St|066307lpb5a5
+EL DORADO Latin Fusion|701 Folsom St|066h07l7fma5
+Mazarine Coffee|720 Market St|065307mc3ia5
+Cafe Bellini|235 Powell St|063z07m53ia5
+Woops Macarons|865 Market St Level 1|064k07lb65a5
+Equinox|747 Market Street|064z07m39ta5
+Al Pastor Papi|232 O'Farrell St|063u07m1doa5
+Market Street Place|935 Market St|063r07l39oa5
+Soma Supermarket|1000 howard st|064407k49oa5
+ONE65|165 O'Farrell St|064607m08wa5
+B Restaurant & Bar|720 Howard St|065r07li0ea5
+Jersey|145 Second St|066j07mcfya5
+Bumpass Hell Trail|Bumpass Hell Trail|066i07ltfaa5~
+Restaurant Athanor||066i07mb0ea5
+BB's Fryer|240 Ofarrell St|063s07m2h6a5
+Punjab Kabab House|101 Eddy St|063k07lcbga5
+Cable 55|55 Cyril Magnin St 2nd Floor|063s07ll0ea5
+Shawarma Azmi|91 6th St|063r07kkdpa5
+Les Gourmands Bakery|280 5th St|065807kb1la5
+Vetri Garden|865 Market St|064607ldcwa5
+St. John Knits|767 Market St|064x07m0m6a5
+Diptyque Geary Street|73 Geary St|064y07md7xa5
+Sur La Table|845 Market St|064d07li92a5
+Wet Seal|865 Market St|064807le4ma5
+Ambassador Hotel|55 Mason St|063m07ldb4a5
+Gibson|111 Mason St|063l07lh0ea5
+Studio 132|965 Mission St|064407kmh6a5
+Leong And Dajano|829 Mission St|064k07l2h6a5
+Fire Of Brazil Express|845 Market St|064i07ldh6a5
+Century San Francisco Centre 9 And Xd|845 Market St|064i07lde7a5
+Malik Anum|330 5th St|065d07k7h6a5
+Covered Wagon Hotel|917 Folsom St|065807k7b4a5
+Siam Chicken|135 4th St|065907lekla5
+Pearl Motion Inc|135 4th St|065807leh6a5
+Moto Restaurants|135 4th St|065807leh6a5
+Pax|95 3rd St|065o07m2h6a5
+Empire Pizza Sf|688 Mission St|065q07m2fya5
+Cafe 5|151 3rd St|066007lv3ia5
+Pronto Of Denison|795 Folsom St|066007kth6a5
+Bartlett Hall|242 O'Farrell St|063s07m395a5
+Club Six|60 6th St|063l07km5va5
+La Societe Bar & Cafe|50 3rd St|065e07m31sa5
+SPIN San Francisco|690 Folsom St|066i07lejja5
+Goethe-Institut San Francisco|657 Howard St|066e07lr5ka5
+Wisdom over Coffee|77 Geary St|064x07md4ma5
+Carmina Shoemaker|54 Geary St|065007mgiea5
+Theory|55 Geary St|065007me4ma5
+Herman Miller Showroom|23 Geary St|065307me92a5
+Levi's|865 Market St|064807lb4ma5
+Restaurant Anzu|222 Mason St|063o07lvh6a5
+Jeanine Sitardja|115 6th St|063x07kibua5
+Minna Hotel|509 Minna St|063v07kab4a5
+Frena Bakery and Cafe|132 6th St|063y07ka1la5
+Tabletop Tap House SF|175 4th St|065c07l7h6a5
+Consulate of Nicaragua|870 Market St|064807ln78a5
+Gucci at Bloomingdales|845 Market St|064g07lc4ma5
+S.F. Souvenirs & Luggage|239 Powell St|063w07m462a5~
+Chipotle Mexican Grill|232 Ofarrell St|063u07m1doa5~
+Audi Powell Street Promenade|201 Powell St|063w07m3faa5~
+Momo Noodle|945 Market St|063r07l1gxa5~
+Blue Bottle Coffee|66 Mint Plaza|064307ky4ra5~
+100 Fifth Street Parklet|100 5th St|064e07kufaa5~
+IHOP|832 Mission Street|064p07lc0ea5~
+Blondies Pizza|865 Market St|064j07lefya5~
+Bistro Burger|845 Market St|064k07lf3ca5~
+Surf City Squeeze|865 Market St|064l07lrh6a5~
+Downtown Campus Library|88 4th St|064x07licsa5~
+Wells Fargo|155 5th St|064t07kx1pa5~
+HEYTEA|165 4th St|065b07lb37a5~
+Chevys|2 Perry St|065p07lmh6a5~
+Sunshine Cafe|100 Bush St|066207m03ia5~
+Street Taco|126 New Montgomery St|066507m7doa5~
+Mrs Field's Cookies|11 3rd St|065c07ma1la5~
+Far West Fungi|One Ferry Building|066307ma9oa5~
+Samovar Tea Lounge|730 Howard St|065j07likga5
+Cocosueño|845 Market St|064807ljdoa5
+Golden Gate Bridge||063m07m735a5
+Ghirardelli Chocolate-Union Square|44 Stockton St|064h07lzbaa5
+The Paramount|680 Mission St|065s07m2afa5
+Camper|39 Grant Ave|064s07m9iea5
+Pizza Prada|239 Powell St|063w07m4fya5
+Olympic Hotel|140 Mason St|063p07llb4a5
+Chef Ranjan Dey|160 Ellis St|063r07ltbga5
+Tian Sing|138 Cyril Magnin St|063s07ls67a5
+Taste On Ellis|134 Ellis St|063v07lth6a5
+Puccini & Pinetti|129 Ellis St|063v07lpbua5
+Eightea|91 6th St|063s07kk37a5
+Fu War's Restaurant|996 Mission St|063u07kl4da5
+Pentacle Coffee|64 6th St|063m07kk4ra5
+Kaleva|35 6th St|063m07kph6a5
+The Argentum Project|47 6th St|063o07kp9ma5
+Yerba Buena Market|201 6th St|064c07k59oa5
+Limonnana|212 6th St|064a07k2dpa5
+Split Pea Seduction|138 6th St|063y07kah6a5
+Chez Papa Resto|4 Mint Plz|064507l20ea5
+Kuleto's|221 Powell St|063z07m3bua5
+Bangkok Noodles & Thai B.b.q.|110 Powell St|064107ltkla5
+Cupola Pizzeria|845 Market St|064907ljh6a5
+Lobster Me|865 Market St|064e07lii2a5
+Straits|845 Market St|064f07lh12a5
+Cafe Venue|67 5th St|064f07l4h6a5
+Hot Spud|865 Market St|064807lb7ya5
+Volta Modern Brasserie|868 Mission St|064l07l57ka5
+The Coffee Bean & Tea Leaf|773 Market St|064t07lx4ra5
+Le Charm|315 5th St|065f07k98wa5
+Elite Audio Coffee Bar|893 Folsom St|065d07kc4ra5
+Kombu Kitchen|747 Market St|065107ly0ea5
+Coriander Gourmet Thai|135 4th St|065c07lgkla5
+Ducca|50 3rd St|065g07m0bua5
+Oola|860 Folsom St|065h07kj0ea5
+Everdene|250 4th St|065n07kv1ta5
+Restaurant Lulu|816 Folsom St|065q07kqdja5
+Logjam Cafe|701 Mission St|065n07lt4ra5
+Vitrine|4/F|065o07m00ea5
+In Situ|151 3rd St|065x07lsh6a5
+Caffe Museo|151 3rd St|065x07lth6a5
+Ame Restaurant|689 Mission St|065u07lxbya5
+Fec Middle School|824 Harrison St|066407kf77a5
+Soma Sandwich|399 4th St|066c07kk11a5
+Takoba SF|138 Minna St|066507m5k1a5
+Cha-Am Thai|701 Folsom St|066e07l8kla5
+Hakkasan|1 Kearny St|065807me67a5
+La Boulange de Market|685 Market St|065f07me1la5
+TaRa|123 2nd St|066e07mdkla5
+Pop up Omakase|123 2nd St|066f07mdk1a5
+Archive Bar & Kitchen|602 Mission St|066607mgh6a5
+Yerba Buena Center for the Arts|701 Mission St|065m07ls54a5
+Handlery Union Square Hotel|351 Geary St|063q07m8b4a5
+Hotel Zetta San Francisco|55 5th St|064a07l6b4a5
+Hotel Zelos San Francisco|12 4th St|064o07lqb4a5
+Earthbar|747 Market St|065107lyiwa5
+Tacolicious Chico|685 Market St|065g07mckja5
+The LEGO Store|865 Market St|064907lekta5
+Subway|147 Mason St|063k07lnhta5
+The Old Siam Thai Restaurant|201 Ellis St|063k07lokla5
+Miyabiya Sushi and Grill|115 Cyril Magnin St|063q07ltk1a5
+Cuyana|291 Geary St|064107m8m6a5
+King of Thai Noodle House|184 O'Farrell St|064207m2gxa5
+Scriptsite Specialty Pharmacy|870 Market St|064607lnfqa5
+Gap|890 Market St|064507lkk7a5
+Les Joulins Jazz Bistro|44 Ellis St|064b07lth6a5
+Sunglass Hut|865 Market St|064b07ldjxa5
+Lovesac|865 Market St|064807lb92a5
+Madewell|845 Market St|064i07ld4ma5
+Zero& San Francisco Centre|845 Market St|064i07ld37a5
+Chotto Matte San Francisco|50 O'Farrell St|064m07m510bk
+Old Navy|801 Market St|064n07lm4ma5
+Marshalls|760 Market St|064u07m34ma5
+Bluestem Restaurant & Market|1 Yerba Buena Ln|064v07lv0ea5
+Mixt|51 Yerba Buena Ln|065107lshqa5
+LensCrafters|685 Market St|065f07mejxa5
+Papyrus|90 New Montgomery St|066107mc3wa5
+Crêperie Saint-Germain|135 4th St|065a07ld8wa5~
+Cafe X|135 4th St|065c07li4ra5~
+Book Passage|One Ferry Building|066307ma2ra5~
+Paramount Hotel|240 Ofarrell St|063s07m2b4a5
+Alkain Hotel|948 Mission St|064107ktb4a5
+Mission Street Pantry|780 Mission St|065307lm7ia5
+Luna Azul|101 4th St|065d07l9doa5
+Multimedia Studies|835 Market St|064i07ld4sa5~
+Nova Partners Inc|366 Clementina St|065c07kn4sa5~
+Indoor Finder|140 Geary St|064n07mf0ga5~
+Union Square Pizza & Kitchen|284 Ofarrell St|063m07m0fya5
+IKEA|945 Market Street|063r07l192a5
+Auntie Anne's|845 Market St Spc 201|064e07lhgha5
+Swarovski|865 Market St|064g07ld7va5
+7-Eleven|644 Mission St|066007m855a5
+Old United States Mint|88 5th St|064l07l0afa5
+Shoe Palace|301 Geary St|063v07m9iea5
+Express|301 Geary Street|063x07m7k7a5
+Handerly Hotel San Francisco|351 Geary St|063p07m5b4a5
+Payless ShoeSource|934 Market St|063t07laiea5
+DIYA Indian and Nepali Cuisine|25 Mason St|063n07l8bga5
+54 Mint Ristorante Italiano|16 Mint Plaza|064107kybua5
+Sephora|33 Powell St|064007ll59a5
+H&M|150 Powell St|064407lyk7a5
+Clarks|845 Market Street|064807ljiea5
+Bose|845 Market St|064h07lo76a5
+Subway|11 3rd St|065f07m9hta5
+LACOSTE|172 Geary St|064h07mddka5
+TsutaUS|155 4th St|065c07la12a5
+adidas Store|845 Market St|064807liiea5
+GUESS by Marciano|845 Market St|064a07lfm6a5
+DITA|101 Geary St|064s07md7oa5
+Vilebrequin|75 Geary St|064x07mddka5
+Zara|865 Market St|064e07lkm6a5
+School of Game Development|180 New Montgomery St|066d07lz77a5
+Miller & Lux Provisions Cafe|350 Powell St|064007meh6a5
+Jamba Juice|74 New Montgomery St|065y07mdiwa5
+T-Mobile|843 Mission St|064e07lddua5
+Whole Cakes|680 Mission St|065r07m31la5~

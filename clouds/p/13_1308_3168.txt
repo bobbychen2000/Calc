@@ -1,0 +1,216 @@
+Target|100 Westlake Ctr Daly City|05it06yc622t
+The Home Depot|303 E Lake Merced Blvd|05j606xqa02t
+Sheng Kee Bakery|526 Westlake Center|05jc06xq1l2t
+Nick the Greek|507 Westlake Center|05jc06xw9m2t
+Panda Express|701 Westlake Center|05jg06xq7y2t
+Chipotle Mexican Grill|213 Westlake Center|05jb06yfdo2t
+Baskin-Robbins|310 Westlake Center|05iz06y7ba2t
+Nothing Bundt Cakes|221 Lake Merced Blvd|05ix06xx1l2t
+Chevron|892 John Daly Blvd|05iu06yj942t
+Burger King|898 John Daly Blvd|05io06yi7y2t
+ARCO|151 Southgate Ave|05j206x9942t
+Wingstop|227 Lake Merced Blvd|05ix06xw472t
+T.J. Maxx|100 Westlake Ctr|05iv06yd622t
+Bank of America|33 Southgate Ave|05jp06xh1q2t
+Safeway|601 Westlake Ctr|05jl06xv9o2t
+Starbucks Coffee Company|332 Westlake Center|05j406y74r2t
+Nation's Giant Hamburgers|201 Westlake Center|05je06yg3c2t
+BurgerMeister|507 Westlake Ctr|05jc06xw3c2t
+Westlake Branch|275 Southgate Ave|05ij06x8cs2t
+Park Merced Dog Park|21 Garces Dr|05kf0729faa5
+Montessori Children's Center|80 Juan Bautista Cir|05k9073277a5
+Shaking Crab|25 Southgate Ave|05jq06xhi22t
+Bank of the West|239 Westlake Ctr|05jd06yc1p2t
+U.S. Bank Branch|95 Southgate Ave|05jk06xe1q2t
+DALY CITY VALERO|101 S MAYFAIR AVENUE|05l606z0942t
+Wells Fargo Bank|601 Westlake Ctr|05jj06xu1q2t
+Quickly|175 Southgate Ave|05iy06x9372t
+Red Wing|227 Westlake Center|05jc06ycie2t
+Tiny Tot Open Tot Gym|145 Lake Merced Blvd|05in06z40g2t
+Tasty Pot|215 Lake Merced Blvd|05ix06xzkd2t
+Sourdough & Co.|514 Westlake Center|05jb06xsht2t
+Trader Joe's|417 Westlake Center|05jd06y1ja2t
+Fitness 19|263 Lake Merced Blvd|05j206y29t2t
+Burlington|418 Westlake Center|05j706y36b2t
+GNC|200 Westlake Center|05iw06yalm2t
+Original Joe’s Westlake|11 Glenwood Ave|05ih06ygbu2t
+Jamba|340 Westlake Center|05j506y6iw2t
+Westlake S.C.|303 Lake Merced Blvd|05j606xrih2t
+Furniture Innovation|468 Westlake Center|05j906xy922t
+Dim Sum King|99 Skyline Dr|05fy06vrh62t
+HSBC Bank|19 Southgate Ave|05jr06xh1q2t
+Hard Rock Cafe|856 Wildwood Ave|05ia06wxh62t
+Ross Dress for Less|405 Westlake Center|05jg06y46b2t
+Spirit Halloween|423 Westlake Center|05ja06y1fd2t
+The Olympic Club|599 Skyline Blvd|05fy070n9ia5
+Bangkok Garden|201 Southgate Ave|05iu06x7kl2t
+Mattress Firm|403 Westlake Center|05jf06y7de2t
+United States Postal Service|199 Southgate Ave|05iu06x8ge2t
+Dupont Thai Inc|201 Southgate Ave|05ir06x7h62t
+Juan Bautista Circle|Juan Bautista Circle|05jq072yfaa5~
+Southgate Center|Southgate Ave|05iq06x7ih2t~
+Peet's Coffee & Tea|3251 20th Ave|05i807314ra5
+BP|Southgate Ave|05j106xb942t
+Daphne's California Greek|344 Westlake Ctr|05j506y89m2t
+Five Rivers Indian Cuisine|314 Westlake Ctr|05j006y8bg2t
+KZV Armenian School|825 Brotherhood Way|05kg071v77a5
+Garden Village PTA|208 Garden Ln|05kl06wg772t
+Spiral|515 Westlake Center|05jd06xtby2t
+Chick & Jajang|243 Westlake Ctr|05je06ycce2t
+Banana Island|273 Lake Merced Blvd|05j406xx102t
+Tom San Ramen|177 Southgate Ave|05iy06x8by2t
+The Olympic Club|599 Skyline Blvd|05ep07011s2t
+Cafe Skyline Inc|87 Skyline Plz|05fw06vvh62t
+Envy Partners Inc|515 Westlake Ctr|05je06xsh62t
+Pho Huynh Hiep Iii Inc|85 Southgate Ave|05jl06xgh62t
+Tapioca Express|79 Skyline Plz|05fu06vx4r2t~
+HEYTEA|500 Westlake Ctr|05je06xt372t~
+Una Mas|317 S Mayfair Ave|05jc06yfdo2t~
+Bmo|239 Westlake Ctr|05jd06yc1p2t~
+Tandoori Oven|314 Westlake Center|05j106y7bg2t~
+Ohana Hawaiian BBQ|344 Westlake Ctr|05j506y6a22t~
+Straw Hat Pizza|391 S Mayfair Ave|05im06y9fy2t~
+Poki Time|177 Southgate Ave|05ix06x8g32t~
+Ming Yuan Restaurant|209 Southgate Ave|05ip06x8672t
+Pop Mart|3251 20th Avenue|05i80731kt00
+Hot Dog Bills|599 Skyline Blvd|05fy070nb2a5
+Cafe Doelger|101 Lake Merced Blvd|05ip06zd3i2t
+Tokyo Teriyaki Corp.|25 Southgate Ave|05jq06xhh62t
+Ketsourine Macarons|500 Westlake Ctr|05j906xv1l2t
+King Wah Restaurant|209 Southgate Ave|05ip06x84d2t
+Bank of America Financial Center|33 Southgate Ave|05jo06xi1q2t
+Marjorie H. Tobias Elementary|725 Southgate Ave|05h806vh772t
+M.P. Brown Elementary School|305 Eastmoor Ave|05l306tw772t
+Sekaido|506 Westlake Center|05jb06xu4w2t
+Walgreens|216 Westlake Ctr|05iw06y86r2t
+Dae Jang Geum Tofu House|235 Southgate Ave|05in06x8ce2t
+Patelco Credit Union|362 Gellert Blvd|05jn06xf5h2t
+KAN KIIN BRUNCH & THAI EATERY|201 Southgate Ave|05is06x7kl2t
+Thornton State Beach||05fk06xh252t
+Park Merced|19 Higuera Ave|05j10731faa5~
+AT&T|223 Westlake Center|05jc06yddu2t
+Daisaku Ikeda Canyon||05h306tvfa2t~
+T-Mobile|247 Westlake Center|05jd06yadu2t
+Lake Merced Fishing Pier And Nature Trail|Lake Merced Fishing Pier And Natur|05fq072gfaa5
+Pho 99|188 Skyline Dr|05gr06vblk2t~
+Truedan|500 Westlake SC|05jb06xv372t~
+88 Rice Bowl|701 Westlake Ctr|05jg06xr1u2t~
+Broaster Chicken|341 S Mayfair Ave|05jd06yb0e2t~
+Naan Point|314 Westlake Center|05j006y8bg2t~
+Red Pepper|19 Palmdale Ave|05i806uth62t~
+Sprint Store|335 Westlake Ctr|05j606y6762t
+Tani's Kitchen|32 Park Plaza Dr|05jh06yeby2t
+Monterra Credit Union|415 Westlake Center|05jf06y25h2t
+JOANN Fabric and Crafts|423 Westlake Ctr|05j806y27p2t
+Not Here||05dn071d25a5
+Skyline Plaza Shopping Center|93 Skyline Plz|05fx06vtih2t~
+YFE Elite AAU Basketball Team|700 Stewart Ave|05jg06we0x2t
+Tokyo Tempura House|87 Skyline Plz|05ft06vuh62t~
+Creator Burger|514 Westlake Ctr|05jb06xs3c2t~
+Sushi Rock #3|4112 Geary Blvd|05ja06xyk1a5~
+Xinfa Cajun|25 Southgate Ave|05jq06xh3k2t~
+Peninsula Books|441 Westlake Center|05j906xvlc2t~
+Little Fire Pot|215 Lake Merced Blvd|05iw06xy4d2t~
+Southgate Cafe|235 Southgate Ave|05ik06x84r2t~
+Little Rose’s Kitchen|110 Southgate Ave|05j206xdka2t~
+Sprint Store|335 Westlake Ctr|05j6070v762t
+Linen Outlet|468 Westlake Center|05j906xy922t
+Ocean View Stables|2152 Olympic Way|05fb06y37f2t
+Lakewood Apartments|515 John Muir Dr|05ey072lafa5
+Slippery Fish|999 Brotherhood Way|05jn071ygga5
+1985 Gallery|451 Westlake Center|05ja06xzie2t
+Tiny Sushi - Oh Baby|32 Park Plaza Dr|05jg06yck12t
+Dsw Designer Shoe Warehouse|306 Westlake Ctr|05iv06y6ie2t
+Megabud|190 Skyline Plz|05g906vb3r2t
+Pacelli Gymnasium|145 Lake Merced Blvd|05in06z49t2t
+San Francisco Lodge 120 F and Am|855 Brotherhood Way|05k4071yb4a5
+Post Office-Westlake|199 Southgate Ave|05is06xege2t
+Westlake Laundry|169 Southgate Ave|05j006x8cl2t
+Sheng Kee Bakery|220 Skyline Plz|05ge06v41l2t~
+Cathay Bank|19 Southgate Ave|05jr06xg1q2t~
+Lake Merced Park (Doelger Hall)|Doelger Senior Center|05ip06zdfa2t
+My Baking Creations Cake Shop Bakery|1096 Wildwood Ave|05g406wxh62t
+Camp Ida Smith|1100 Lake Merced Blvd|05in071h70a5
+Westlake Park Garden Deli|111 Lake Merced Blvd|05ir06zd3i2t~
+Peninsula Book Collaborative|441 Westlake Ctr|05jy06yclc2t~
+Pho Huynh Hiep 3 - Kevin's Noodle House|85 Southgate Ave|05jl06xflk2t
+Janet's Montessori|82 Fairlawn Ave|05h906x3gg2t
+Our Lady of Mercy Catholic School|7 Elmwood Dr|05hs06xj772t
+Larcombe Clubhouse|99 Lake Merced Blvd|05ii06zhks2t
+Hi'iaka Florist|110 Bucareli Dr|05jv072m8ja5
+SF Tremors VBC|999 Brotherhood Way|05j6071yjfa5
+M2N Fashion|448 Westlake Ctr|05j706y07x2t
+Downey's Sports Camp|679 Macarthur Dr|05j906uq702t
+Westlake Community Center|145 Lake Merced Blvd|05im06z44y2t
+Brotherhood Way Preschool|655 Brotherhood Way|05l8071rgga5
+Armenian Community Center Hall|825 Brotherhood Way|05kh071v4ya5
+Cigarettes R Cheaper|44 Park Plaza Dr|05ji06yakr2t
+San Francisco Furniture Outlet|468 Westlake Center|05j906xw922t
+Hot Yoga Plus Daly City|203 Southgate Ave|05ir06x7m92t
+West Lake Softball Fields|111 Lake Merced Blvd|05in06z5jf2t
+AT&T Store|3251 20th Ave|05i80731dta5
+Bikram Hot Yoga Daly City|203 Southgate Ave|05ir06x79t2t
+Porridge King|55 Skyline Plz|05fr06w43s2t~
+Broderick-Terry Duel Site|1100 Lake Merced Blvd|05ix0708af2t
+Holy Trinity Gym|999 Brotherhood Way|05j4071x9ta5
+School of Korean Martial Arts|145 Lake Merced Blvd|05ie06z79t2t
+Westlake Village Apartments|300 Park Plaza Dr|05jt06x6af2t
+Tiny Tots Preschool|200 Northgate Ave|05go06ysgg2t~
+Furniture Gallery|468 Westlake Ctr|05jb06xwig2t
+Wheel Works|5 Skyline Plz|05ft06vze32t
+EVgo|75 Southgate Ave|05j006xz7l2t
+Brava Performance Attire|1167 S Mayfair Ave|05gg06vq4m2t
+Sister Claire's Preschool|7 Elmwood Dr|05hs06xjgg2t
+North County Fire Station 91|151 Lake Merced Blvd|05if06yx832t
+Lake Merced Hill Guardhouse|Lake Merced Hill|05it070fafa5
+Westlake Daycare Preschool|17 Cliffside Dr|05j906ywgg2t
+Edgeview Terrace Apartments|411 87th St|05l006w3af2t
+Westlake Art & Framing Center|38 Park Plaza Dr|05jh06yc8u2t
+Church of Scientology|318 Westlake Center|05iz06y54g2t
+New North Church|777 Brotherhood Way|05kv071x4ga5
+The House Of V||05gu06x6d1a5
+Lake Merced Run Loop||05if072zaba5
+Broadmoor Community Hall|501 87th St|05kf06w34y2t
+Westlake Tennis Courts|145 Lake Merced Blvd|05iz070bki2t~
+UCSF Medical Center/Clinical Laboratory|400 Parnassus Ave|05j406zrb0a5~
+Parkmerced Dog Run|Garces|05k507286ia5~
+Pull Up BARS|201-299 N Lake Merced Hls|05j1071l4oa5~
+Lobella|508 Westlake Ctr|05jc06xt9b2t~
+Diddam's Party & Toy|468 Westlake Center|05jb06xxkt2t~
+Kim's Palace|365 Gellert Blvd|05jx06tv1s2t~
+NEMS Eastmoor Pharmacy|211 Eastmoor Ave|05kd06tu6r2t~
+Daly City (Westlake) - 239 Westlake Center|239 Westlake Center|05jd06yc1p2t
+Daly City Recreation|111 Lake Merced Blvd|05in06za9l2t
+Brandeis School of San Francisco|655 Brotherhood Way|05l6071qgja5
+Secret Underground Bunker||05dk0721afa5
+Subway|37 Skyline Plz|05fp06waht2t~
+Rite Aid|200 Fairmont Shopping Ctr|05iv06yb6r81~
+Nike Missile Site SF-59|Fort Funston Rd|05dy0725afa5~
+The Avenue|333 S Mayfair Ave|05ja06y8m62t~
+SITARA INTERNATIONAL|515 John Muir Dr|05fq072hc1a5
+San Francisco Systema|999 Brotherhood Way|05j6071wdba5
+Paw Patch Pastries & Pet Boutique|219 Lake Merced Blvd|05ix06xzfn2t
+Advantage Roofing|48 Zita Mnr|05ka06u33a2t
+Broadmoor Presbyterian Church|377 87th St|05l306w34g2t
+Yong In Martial Arts Academy|251 Southgate Ave|05im06x8db2t
+Our Lady of Mercy Church|1 Elmwood Dr|05hm06xshd2t
+Lake Merced Church of Christ|777 Brotherhood Way|05kt071v4ga5
+Ministerios Celebración|377 87th St|05l306w24g2t
+Legacy Filipino Martial Arts|200 Northgate Ave|05gp06ytdb2t
+Fabulous Cosmtics Studio|498 90th St|05l706vl282t
+Living Stone Ministries|377 87th St|05l306w24g2t
+Ben Franklin Middle School At Daly City||05jj06wrhv2t
+Sierra-at-Tahoe Ski & Snowboard Resort||05ip06wwiq2t
+Holy Trinity Center|999 Brotherhood Way|05j4071w4ga5~
+Holy Child and St Martin Episcopal Church|777 Southgate Ave|05hg06v44g2t
+Calvary Armenian Congregational Church|725 Brotherhood Way|05l2071u4ga5
+Holy Trinity Greek Orthodox Church|999 Brotherhood Way|05jr071q4ga5
+Westlake Hearing Aid Center|331A S Mayfair Ave|05ho06tza62t~
+San Bruno County Jail||05it06xeg42t~
+Jesus Christ My Lord and Savior Church|124 Northgate Ave|05hk06yu4g2t
+Westlake Community Baptist Church|99 Elmwood Dr|05hz06xb1r2t
+Daly City carpet Cleaning Experts|179 Glenwood Ave|05hf06y83y2t~
+Lake Merced, San Francisco,Ca||05i30725cga5~
+Infinity Jewelers & Co.|36A Serramonte Ctr|05j506xzc12t~
+Cornerstone Church - Merced Campus|825 Brotherhood Way|05kh071u4ga5
+Bellagio Resort Hotel & Casino Las Vegas, Nv||05ju06xt402t

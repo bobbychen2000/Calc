@@ -1,0 +1,267 @@
+Main Street Burgers|1100 Lincoln Ave|0a0u03x93caf
+tac-Oh|1384 Lincoln Ave|0a1v03vzkaaf
+River Glen School|1088 Broadway Ave|0a0m03xy77af
+Puerto Azul Restaurant|1072 Lincoln Ave|0a0l03xqdoaf
+O.m. Inc|1079 Lincoln Ave|0a0i03xjh6af
+Tarah Thai Kitchen|1163 Lincoln Ave|0a0y03wyklaf
+Burma Roots|1100 Lincoln Ave|0a0y03x83daf
+Wheelhouse|1173 Lincoln Ave|0a1003ww0eaf
+Yuki Sushi|1140 Lincoln Ave|0a1403x0k1af
+Sweet Mango|1040 Willow St|0a1803xc4daf
+Black Sheep Brasserie|1202 Lincoln Ave|0a1703ws8waf
+Blue Water Seafood & Crab|860 Willow St|0a2703xsi2af
+Vin Santo Ristorante|1346 Lincoln Ave|0a1r03w2buaf
+Willow Glen Farmers' Market|1425 Lincoln Ave|0a2203vj7taf
+Taqueria Tlaquepaque|721 Willow St|0a2w03yddoaf
+Souvlaki Greek Skewers|577 W Alma Ave|0a4o03xh9maf
+Willow Glen Creamery|1100 Lincoln Ave|0a0x03x7baaf
+Casa Villa|840 Willow St|0a2b03xrdoaf
+New Indian Cuisine|895 Willow St|0a1x03xsbgaf
+Taqueria La Taquiza|1447 Bird Ave|0a3j03wodoaf
+Cinelux Almaden Cinema Five|1040 Willow St|0a1703xde7af
+Taqueria El Abuelo|1005 Lincoln Ave|0a0103y9doaf
+Willow Glen Farmers Market|1165 Lincoln Ave|0a0v03wy7taf
+The Croissant Spot|1165 Lincoln Ave|0a0w03ww1laf
+AZ Gallery|1213 Lincoln Ave|0a1203wm0taf
+Opa! Willow Glen|1100 Lincoln Ave|0a0x03x89maf
+Bill And Amalia Inc|1115 Willow St|0a0n03x8h6af
+Sj Fine Eateries Inc|1202 Lincoln Ave|0a1a03wth6af
+John's of Willow Glen|1238 Lincoln Ave|0a1b03wl4vaf
+Dsw Properties Inc|1359 Lincoln Ave|0a1m03w1h6af
+Hicklebee's|1378 Lincoln Ave|0a1t03w02raf
+Casa Juana|581 W Alma Ave|0a4n03xi4taf
+Petroglyph Ceramic Lounge|1140 Lincoln Ave|0a1103x00yaf
+Pilates V Willow Glen|1467 Bird Ave|0a3l03wlfxaf
+Fit Food Cuisine|1053 Lincoln Ave|0a0c03xua3af
+The Source|1109 Lincoln Ave|0a0s03x5ldaf
+Edna Ray Chinese Restaurant|1181 Lincoln Ave|0a1203wu4daf
+Plaza Inn Mexican food|1182 Lincoln Ave|0a1703wvdoaf
+Siena Bistro|1389 Lincoln Ave|0a1k03vzbuaf
+Plantlush|1324 Lincoln Ave|0a1q03w6eoaf
+Cafe Gourmet|840 Willow St|0a2b03xq3iaf
+Dorie's Kitchen|860 Willow St|0a2603xq3caf
+Paris Avenue|896 Willow St|0a1y03xq1laf
+Fast & Quality Pizza|1431 Bird Ave|0a3i03wnfyaf
+Arteaga's Food Center|1003 Lincoln Ave|09zy03yajaaf
+HAJIS Restaurant San Jose|1185 Lincoln Ave|0a1103wsbgaf
+Mimosas Cafe Willow Glen|860 Willow St|0a2703xr3iaf
+Willow Glen Elementary School|1425 Lincoln Ave|0a2303vi77af
+Galarza Elementary School|1610 Bird Ave|0a5303vn77af
+Guadalajara Restaurant|1102 Bird Ave|0a2v03xtdoaf~
+Kipling|913 Willow Street|0a1r03xr9yaf
+Juju Life|1114 Brace Ave|0a1c03w69taf
+The UPS Store|1120 Bird Ave|0a2n03xzibaf
+Manley's Donut Shop|1080 Lincoln Ave|0a0n03xj6laf
+Urban Body San Jose|1165 Lincoln Ave|0a0x03wwfxaf
+Project X|1165 Lincoln Ave|0a0z03wx4maf
+Connect Hearing|840 Willow St|0a2703xva6af
+Mike's Bikes of San Jose|1180 Lincoln Ave|0a1503ww2haf
+Bay Area Self Storage|1140 Bird Ave|0a2u03xti7af
+The Willow Glen Chocolate Shop|1268 Lincoln Ave|0a1h03wgh6af
+Lou's Village|101 Lincoln Ave|0a0w03x8i2af~
+Unleashed By Petco|1155 Lincoln Ave|0a0u03wxfnaf
+Mortgage Planner Master Minds|1110 Brace Ave|0a1e03w61paf
+Willow Glen Meats & Smokehouse|885 Delmas Ave|0a2w03zr1uaf
+Cucina Bambini|1041 Lincoln Ave|0a0703xx57af
+Glow Candle Lounge|1140-7 Lincoln Ave|0a1203wz0yaf
+Empire Montessori Preschool|585 W Alma Ave|0a4k03xhggaf
+Minimal|1018 Lincoln Ave|0a0903y73maf
+Magpie|1173 Lincoln Ave|0a0z03wv8jaf
+Farmacia Latina 1|324 Willow St|0a5d03zpfqaf
+Downtown Willow Glen|1261 Lincoln Ave|0a1b03wfihaf~
+LA CALLEJERA COLOMBIAN FOOD|1182 Lincoln Ave|0a1803wv4taf
+UPS Authorized Shipping Outlet|1060 Lincoln Ave|0a0h03xsibaf
+Cafe Adriatic|1072 Lincoln Ave|0a0l03xp3iaf~
+Yuki Express|1163 Lincoln Ave|0a0y03wxk1af~
+Sip N Bowl|1163 Lincoln Ave|0a0y03wwlkaf~
+Bao Chinese Eats|1163 Lincoln Ave|0a0y03ww4daf~
+Sushi Kazoo|1165 Lincoln Ave|0a0x03wwk1af~
+Mio Vicino Aristos|1140 Lincoln Ave|0a1003x3h6af~
+Emperor's Garden|1181 Lincoln Ave|0a1003wth6af~
+Siam Square|1040 Willow St|0a1803xdklaf~
+The STRAWBERRY Man|1238 Lincoln Ave|0a1e03wj7taf~
+Tsquare Coffee & Tea|1102 Bird Ave|0a2g03xz4raf~
+Le Bubble Cafe & Wine|820 Willow Street|0a2903xuh6af~
+Mandarin Chili|860 Willow St|0a2603xr4daf~
+Tacomania Artisanal|1384 Lincoln Ave|0a1v03vzdoaf~
+Taqueria Conchita|3939 Snell Ave|0a2y03zokaaf~
+Sangria Restaurant|721 Willow St|0a2v03yeh6af~
+Master Burger & Grill|1411 Bird Ave|0a3f03wp3caf~
+Crystill Pure Water|1409 Bird Ave|0a3f03woh6af~
+Tea Palace|581 W Alma Ave|0a4o03xj37af~
+Foodall|355 W Alma Ave|0a5z03xyh6af~
+Red Dot Fitness|1049 Lincoln Ave|0a0903xv9taf
+Safety Training Seminars|1261 Lincoln Ave|0a1a03wd5faf
+Miracle-ear Hearing Aid Center|1275 Lincoln Ave|0a1b03wca6af
+Antiques|1349 Lincoln Ave|0a1l03w40jaf
+Sherwin-williams Paint Store|840 Willow St|0a2903xrf3af
+Manley Donuts|1423 Bird Ave|0a3g03wq6laf
+Thrift Box|1362 Lincoln Ave|0a1r03w1i5af
+R & D Liquors|662 Willow St|0a3403yfcxaf
+Jake's of Willow Glen|1074 Lincoln Ave|0a0n03xmjjaf
+Goosetown Lounge|1072 Lincoln Ave|0a0k03xp6daf
+Encore Pilates Center|1045 Lincoln Ave|0a0903xwfxaf
+Deodar Apartments|1134 Willow St|0a0m03wzafaf
+Lamella Tavern|1109 Lincoln Ave|0a0t03x54oaf
+King Street Bar|1145 Lincoln Ave|0a0t03wzgmaf
+Boutique Dandelion|1322 Lincoln Ave|0a1q03w7m6af
+Mariette Chocolates|1268 Lincoln Ave|0a1g03wf4eaf
+Fit Body Shop|940 Willow St|0a1r03xk9taf
+20twenty Cheese Bar|1389 Lincoln Ave|0a1r03vzm3af
+Cherry Liquors|1443 Bird Ave|0a3i03wocxaf
+The Giving Pies|569 W Alma Ave|0a4q03xjfwaf
+LG Cigar Club|565 W Alma Ave|0a4r03xjd3af
+Willow Glen Lodge|444 W Alma Ave|0a5j03xed0af
+Three Creeks Trail Willow Glenn Trestle|812 Coe Ave|0a0m03ynafaf
+Three Creeks Trail Willow Glenn Trestle|812 Coe Ave|0a1v03xzafaf
+Willow Glen Electric|1165 Lincoln Ave|0a1203wxm9af
+Studio Willow Glen|1202 Lincoln Ave|0a1903wtfxaf
+Badalamente Sausage|374 Willow St|0a4w03ze3gaf
+Stacks Wild Oak Grill|1202 Lincoln Ave|0a1a03wu31af~
+Tacos al Carbón||0a2w03vrdoaf~
+Bruni Gallery|1171 Lincoln Ave|0a0y03wu0taf
+Barranti Hair Design|1266 Lincoln Ave|0a1h03wf59af
+La Bonita Flowers|310 Willow St|0a5j03zr8haf
+ARS Driving School|1165 Lincoln Ave|0a0y03wx6paf
+San Jose BLS Classes|1261 Lincoln Ave|0a1803wd77af~
+A Vinyl Fence and Deck Company|1080 Broadway Ave|0a0u03y0eoaf~
+Subway|1141 Lincoln Ave|0a0v03x1htaf~
+Sharky's Oyster Bar and Grill|1151 Lincoln Ave|0a0x03wyh6af~
+Elaine's of Willow Glen|1383 Lincoln Ave|0a1q03vy0eaf~
+Discount Cigarettes|Bird Ave|0a2m03y0iuaf~
+Global Deli and Taqueria|306 Willow St|0a5i03zsh6af~
+SP+|1129 Minnesota Ave|0a1003wafbaf
+Sheldons Hobbies|1155 Lincoln Ave|0a0w03wyahaf
+Lincoln Launderland|1011 Lincoln Ave|0a0003y9claf
+Couture Hair Supply|1070 Lincoln Ave|0a0j03xrm0af
+Allied Driving School|1064 Lincoln Ave|0a0j03xs6paf
+Skies Azul|1010 Lincoln Ave|0a0703yak4af
+DTSweat|1047 Lincoln Ave|0a0903xv9taf
+stevens violin shop|1111 Willow St|0a0n03x8edaf
+Baby Hugs|1109 Lincoln Ave|0a0v03x6k7af
+Athletic Treads|1141 Lincoln Ave|0a0w03x1jhaf
+Woodhaven Preschool|1420 Newport Ave|0a0x03vdggaf
+Commit to Fit BootCamp|1420 Newport Ave|0a0y03vc2saf
+Stumpy's Burgers Fries and Dogs|1163 Lincoln Ave|0a0x03wwb2af
+Mama Flow Studio|1060 Willow St|0a1403x9fxaf
+Hiit School|1221 Lincoln Ave|0a1603wmjfaf
+Lift Exercise|1202 Lincoln Ave|0a1a03wtjfaf
+Open Path Music|1202 Lincoln Ave|0a1a03wtebaf
+Treehouse In The Glen|1275 Lincoln Ave|0a1a03wcktaf
+Three Sisters|1393 Lincoln Ave|0a1q03vx0jaf
+Alex + Nova Kids|1292 Lincoln Ave|0a1j03wc7xaf
+Bellajames Women's Boutique|1371 Lincoln Ave|0a1n03w1m6af
+Island Inspired|1314 Lincoln Ave|0a1n03w79baf
+Whatnots and Doodads|1330 Lincoln Ave|0a1p03w50jaf
+Soul Pilates|1340 Lincoln Ave|0a1q03w2fxaf
+Baby Buzz|1314 Lincoln Ave|0a1q03w91haf
+Park Place Vintage|1318 Lincoln Ave|0a1q03w74maf
+Jorcal Hat Co.|1314 Lincoln Ave|0a1q03wa7vaf
+Scandalous Salon|1324 Lincoln Ave|0a1p03w759af
+Musicians Mobile|1276 Lincoln Ave|0a1i03wfebaf
+Ohana Board Shop|1228 Lincoln Ave|0a1e03woimaf
+Core MOcean|1114 Brace Ave|0a1d03w69taf
+Yogurt Cove|1275 Lincoln Ave|0a1d03wd8yaf
+Glen Willow Apartments|877 Willow St|0a2003xvafaf
+Manhattan Bagel|1396 Lincoln Ave|0a1w03vy1jaf
+Cortron Systems Inc|1035 Minnesota Ave|0a2603w6eqaf
+Tru-Balance Pilates|1215 Curtiss Ave|0a2903xafxaf
+Willow sound systems|471 Willow St|0a3s03yv15af
+Cielo Montessori|1781 Bird Ave|0a5503v8ggaf
+Bertucelli's La Villa Gourmet|1319 Lincoln Ave|0a1k03w75yaf
+Skyline at Tamien Station|1375 Lick Ave|0a6003xzafaf
+FITSTARR Studio|990 Coe Ave|0a0503ye9taf
+The Willows Nursery School|1149 Minnesota Ave|0a1a03vqggaf
+Mario's Boots and Store|302 Willow St|0a5i03zt4maf
+Project X|1357 Lincoln Ave|0a1l03w14maf~
+Elevate Fitness Bay Area|1049 Lincoln Ave|0a0803xv9taf
+Willow Glen Art & Frame|1338 Lincoln Ave|0a1q03w40yaf
+UPstairs piano bar & banquet room|1352 Lincoln Ave|0a1t03w3h6af
+BWS Beer Wine and Spirit|940 Willow St|0a1q03xlcxaf
+Gal in the Glen|1314 Lincoln Ave|0a1m03w88jaf
+Arteaga's Food Trucks, Inc|1003 Lincoln Ave|09zy03ya9oaf
+Willow Glen Home & Garden|1123 Lincoln Ave|0a0t03x2apaf
+The Church of Jesus Christ of Latter-day Saints|1336 Cherry Ave|0a0003vh4gaf
+BellaJames Women's Boutique|1151 Lincoln Ave|0a0u03wx7waf
+The Universal Connection Store|1261 Lincoln Ave|0a1d03we8jaf
+The Well Studio|1114 Brace Ave|0a1d03w5fxaf~
+Valley Painting Parties|1026 Lincoln Ave|0a0603y56zaf
+Underground: Fashion Boutique|1342 Lincoln Ave|0a1q03w24maf
+Central Self Storage|900 Lonus St|09zy03zei7af
+San Jose School of Music|1090 Lincoln Ave|0a0q03xeebaf
+Patty's Salon of Willow Glen|1078 Lincoln Ave|0a0o03xj59af
+Functional Performance Fitness|1049 Lincoln Ave|0a0a03xu9taf
+Willow Glen Sweet Shoppe|1203 Lincoln Ave|0a1403wp3qaf
+The Down Gallery of Art|1213 Lincoln Ave|0a1503wo0taf
+Willow Glen Music School|1060 Willow St|0a1603x9ebaf
+Gussied Up Dog Boutique|1310 Lincoln Ave|0a1n03w9fnaf
+The Willow Glen Collective|1349 Lincoln Ave|0a1n03w40jaf
+Willow Glen Fit Body Boot Camp|940 Willow St|0a1s03xk2saf
+Northern California Playworks|423 Marshall Ave|0a2t03yxeyaf
+Willow Glen Workout Garage|1346 Milton Way|0a3m03xc9taf
+Cafe Gratitude Recovery Store|594 Minnesota Ave|0a4l03xv8jaf
+Bright Horizons at Tamien|1197 Lick Ave|0a5t03yaggaf
+Norma's Family Barbecue and Catering 2|1062 Lick Ave|0a5c03zb1uaf
+Hidden Jewel Antiques|1203 Lincoln Ave|0a1403wq0jaf
+Vinted Go Parcel Shop|1060 Lincoln Avenue|0a0h03xsidaf
+Vision Martial Arts|1120 Bird Ave. A|0a2l03y1dbaf
+CreekSide Bar & Grill- San Jose|544 W Alma Ave|0a4z03xf0eaf
+Get Fit Willow Glen|594 Minnesota Ave|0a4m03xv9taf~
+Epicure Club Cafe and Wine Bar|820 Willow St|0a2903xum3af
+The Bleuprint|1015 Lincoln Ave|0a0203y64maf~
+Nokki Farm|1060 Lincoln Ave|0a0h03xsa4af~
+Hay Market Willow Glen|1185 Lincoln Ave|0a1203wt95af~
+Bloom Boutique|1261 Lincoln Ave|0a1b03wd34af~
+Details Clothing|1322 Lincoln Ave|0a1p03w74maf~
+Danny's Body Shop|940 Willow St|0a1s03xk9taf~
+Fit Body Bootcamp|940 Willow St|0a1s03xk9taf~
+Our Secret|1115 Minnesota Ave|0a1r03vxi5af~
+Wilson Astrill|371 Atlanta Ave|0a3e03ze34af~
+Sureify|1100 Lincoln Ave|0a0x03x8bnaf
+Bluemercury||0a1203x1igaf
+San Jose Bahá'í Center|945 Willow St|0a1k03xnfzaf
+Three Creeks Trail|Minnesota &|0a4103xaabaf~
+How About Dance Studio|1090 Lincoln Ave|0a0s03xf5waf
+Arepas Latin Cuisine - San Jose|1384 Lincoln Ave|0a1u03w0lhaf
+Meridian Computing|1165 Lincoln Ave|0a0w03wwbnaf
+Lvshed|1261 Lincoln Ave|0a1b03wf28af
+Lifestyle Training Center|990 Coe Ave|0a0503ye9taf~
+Elite Cleaners|1275 Lincoln Ave|0a1b03wc6saf~
+Montage Dance Production|1314 Lincoln Are|0a1p03w7m9af~
+San Jose - Willow Glen, CA|1331 Lincoln Ave|0a1k03w69taf
+San Jose Fire Department Station 6|1386 Cherry Ave|0a0203va83af
+Embody Pilates teacher training|1070 Lincoln Ave|0a0k03xmfxaf
+Halanda Studio|1062 Lincoln Ave|0a0j03xs5waf
+Tru-Balance Pilates and Fitness|1070 Lincoln Ave|0a0j03xrfxaf
+Avs Graphics|1008 Lincoln Ave|0a0503yabnaf
+Element5|1245 Lincoln Ave|0a1503wgbnaf
+Mann's Jewelers|1347 Lincoln Ave|0a1m03w4c1af
+Appliance Repair Gurus|877 Willow St|0a1z03xx0kaf
+Gold Star Jewelers|1379 Lincoln Ave|0a1r03vyc1af
+Investment House|1515 Lincoln Ave|0a2c03ve58af
+Lincoln Glen Little League Majors Field|855 Pine Ave|0a4q03vc1xaf
+St. James Anglican Church|1565 Lincoln Ave|0a2j03v80haf
+Assyrian Church of the East|680 Minnesota Ave|0a4h03xa4gaf
+Iglesia Del Sagrado Corazon|325 Willow St|0a5b03zt4gaf
+Fusion Fitness and Lifestyle Transformations|1090 Lincoln Ave|0a0q03xg9taf
+Falcone Jewelry and Coin|1230 Lincoln Ave|0a1a03wnc1af
+Green Zone Construction|1302 Lincoln Ave|0a1l03wa3aaf
+Willow Glen Diamond Company|1302 Lincoln Ave|0a1m03wbc1af
+Church of God of San Jose|937 Minnesota Ave|0a2w03wk4gaf
+Artspots Willow Glen|1261 Lincoln Ave|0a1b03wf81af~
+Cruz Flowers|1197 Locust St|0a6003z18haf~
+California State Route 87||0a5v03xlafaf~
+Mary's Jewerly|1003 Lincoln Ave|09zz03ybc1af~
+Eternal Trinket|1060 Willow St|0a1403x9c1af~
+DVBE Drywall|1302 Lincoln Ave|0a1l03wb3aaf~
+Protect All flooring|1335 Bird Ave|0a3403x23aaf~
+Cellulares Azteca|361 Willow St|0a5003zlduaf~
+Dirty Bird Laundromat|1120 Bird Ave|0a2n03y06saf~
+Securespace Self Storage San Jose Lonus|900 Lonus St|0a0703zmi7af
+Willow Glen United Methodist Church|1420 Newport Ave|0a0x03va4gaf
+Bike Teacher - Bicycle Mechanic Training|923 Pine Ave|0a4303v0hvaf
+Valley Cellular|1120 Bird Ave|0a2n03xzduaf~
+Adobe Hall|1352 Lincoln Ave|0a1s03w33oaf~
+The Heart Of Men|1420 Newport Ave|0a0x03vb4gaf~
+Bdc Concrete.|1366 Lincoln Ave|0a1u03w23aaf~
+Heavenly Touch Carpet, Tile, Upholstery Care|463 Minnesota Ave|0a3y03yq3yaf

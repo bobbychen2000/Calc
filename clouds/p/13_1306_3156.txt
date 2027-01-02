@@ -1,0 +1,419 @@
+Kaiser Permanente|97 San Marin Dr|04ld0a79b07p
+Mount Burdell Preserve|Fieldstone Dr|04t50a8ufa7p
+Mt. Burdell|541 599 San Andreas Dr|04lc0a9gfa7p
+Shell|2085 Novato Blvd|04og0a4f947p
+Chevron|7474 Redwood Blvd|04ve0a45947p
+Sherwin-Williams|1525 Grant Ave|04t90a3ia07p
+U.S. Bank|1711 Grant Ave|04sg0a3e1q7p
+Rustic Bakery|1407 Grant Ave|04tp0a3f1l7p
+Sloat Garden Center|2000 Novato Blvd|04p50a4geo7p
+CVS Pharmacy|2035 Novato Blvd|04ol0a47fq7p
+Subway|111 San Marin Drive|04ll0a7d7y7p
+Starbucks|7514 Redwood Blvd The Village At N|04vh0a4d4r7p
+Shell|7473 Redwood Blvd|04v80a47947p
+Little Caesars Pizza|936 7th St|04sv0a36fy7p
+Taco Bell|930 Seventh Street|04ss0a337y7p
+Copperfield's Books|834 Grant Ave|04vo0a352r7p
+Westamerica Bank|7333 Redwood Blvd|04us0a371q7p
+McDonald's|7340 Redwood Hwy|04v10a307y7p
+Peet's Coffee|7320 Redwood Blvd|04ux0a2v4r7p
+Round Table Pizza|1565 S Novato Blvd|04ua0a15fy7p
+Mountain Mike's Pizza|1561 S Novato Blvd|04ui0a15fy7p
+Starbucks|7145 Redwood Blvd|04v00a1m4r7p
+Jack In The Box|7135 Redwood Blvd|04v40a1h7y7p
+Safeway|900 Diablo Ave|04ul0a259o7p
+Baskin-Robbins|1769 Grant Ave|04s70a3mba7p
+Lucky Supermarkets|1761 Grant Ave|04s70a3h9o7p
+Panda Express|975 Diablo Ave|04uf0a2c4d7p
+Shell|7300 Redwood Blvd|04ux0a2p947p
+KFC|7145 Redwood Boulevard|04v10a1m7y7p
+Harvest Market|155 San Marin Dr|04ls0a7f9o7p
+Novato Library|1720 Novato Blvd|04s80a34cs7p
+La Carreta|2033 Novato Blvd|04os0a45do7p
+Novato History Museum|815 De Long Ave|04vp0a2oag7p
+Alchemia|1929 Novato Blvd|04pi0a424s7p
+Novato Theater|922 Grant Ave|04v30a38e77p
+Bank of America|1600 Grant Ave|04t10a3p1q7p
+Jack in the Box|7135 Redwood Blvd|04us0a2i7y7p
+Matsuyama Restaurant|939 Front St|04un0a2oby7p
+Columbia Bank|999 Grant Avenue|04v10a341q7p
+L&l Hawaiian Barbecue|7320 Redwood Blvd|04uz0a2uh67p
+The Habit Burger Grill|924 Diablo Ave|04uk0a1s3c7p
+Hilltop 1892|850 Lamont Ave|04vp0a1qh67p
+China Village|107 San Marin Dr|04lk0a7e4d7p
+Mary's Pizza Shack|121 San Marin Dr|04lk0a7efy7p
+Downtown Recreation Center|950 7th St|04sy0a3ffa7p
+Lucky|1761 Grande Vis|04s50a3i9o7p
+Wfm Coffee Bar|790 De Long Ave|04w90a2o4r7p
+Carmen's La Hacienda|1401 Grant Ave|04tq0a3fdo7p
+Firehouse Subs|7505 Redwood Blvd|04v70a4e7y7p
+Trader Joe's|7514 Redwood Blvd|04vl0a4dja7p
+Redwood Credit Union|1010 Grant Ave|04uq0a3a5h7p
+Five Little Monkeys|852 Grant Ave|04vn0a35kt7p
+Anytime Fitness|946 Diablo Ave|04uw0a1o9t7p
+Dollar Tree|928 Diablo Ave|04uq0a1p6b7p
+Local Kitchens|880 De Long Ave|04v40a2sh67p
+Apparent|7428 Redwood Blvd|04vc0a3ufa7p
+Cold Stone Creamery|2031 Novato Blvd|04ol0a4aba7p
+Travelodge|7600 Redwood Blvd|04vt0a5pb47p
+Bank of Marin|1450 Grant Ave|04tg0a3i1q7p
+Peet's Coffee|1701 Grant Ave|04sm0a3k4r7p
+Smashburger|7320 Redwood Blvd|04uy0a2w3c7p
+Genji Sushi|790 De Long Ave|04w90a2r117p
+Market Cocina|790 De Long Ave|04w90a2odo7p
+Wendy's|7135 Redwood Blvd|04v40a1h7y7p
+Wells Fargo|900 Diablo Ave|04ug0a281q7p
+Golden Gate Bistro|7380 Redwood Blvd|04v40a3c0e7p
+Masa Sushi|813 Grant Ave|04vv0a31k17p
+Marin Color Service|703 Grant Ave|04w60a2z9z7p
+Whole Foods Market|790 De Long Ave|04w70a2rja7p
+Flour Chylde Bakery|850 Grant Ave|04vn0a341l7p
+Argent Bank|1555 Grant Ave|04t30a3i1q7p
+Pet Food Express|912 Diablo Ave|04ui0a1ufn7p
+Orangetheory Fitness|975 Diablo Ave|04ud0a2c9t7p
+Good Shepherd Middle School|710 Wilson Ave|04of0a2pdq7p
+La Cabaña Mexican Grill|1516 Grant Ave|04t80a3mbu7p
+Loop Neighborhood Market|2085 Novato Blvd|04oh0a4f557p
+Lucky|1761 Grande Vis|04m60a4w9o7p
+Starbucks|127 San Marin Dr|04ls0a774r7p
+Charles Schwab|1400 Grant Ave|04tj0a3i1q7p
+Alpha Kids Academy|495 San Marin Dr|04qt0a7dgg7p
+Made Local Marketplace|881 Grant Ave|04vc0a338j7p
+El Palmar Restaurant|1108 Grant Ave|04ul0a3cdo7p
+La Maison De La Reine|807 Grant Ave|04vw0a2zlk7p
+Pharmaca Integrative Pharmacy|7514 Redwood Blvd|04vg0a4ffq7p
+Birkenstock|100 Wood Hollow Dr|04v50a837w7p
+Lu Sutton Elementary|1800 Center Rd|04qn0a2o777p
+Trailhead|127 San Marin Dr|04lr0a7d3i7p
+Bacon|1500 Grant Ave|04t70a3m317p
+Creekside Bakery|1719 Grant Ave|04sd0a3e1l7p
+Chianti Cucina|7416 Redwood Blvd|04v70a3nbu7p
+Mi Pueblo Taqueria|905 Grant Ave|04v90a33do7p
+Finnegan's Marin|877 Grant Ave|04ve0a331t7p
+One Stop Auto Repair|7325 Redwood Blvd|04uq0a31h67p
+My Thai II|811 Grant Ave|04vw0a31kl7p
+Grazie Restaurant|823 Grant Ave|04vp0a32bu7p
+Ayawaska Hilltop|850 Lamont Ave|04vq0a1qfm7p
+YOSUMI RAMEN|934 Diablo Ave|04ut0a1nby7p
+Book Place|1608 Grant Ave|04su0a3o2r7p
+Pods Brews|1026 Machin Ave|04vc0a3i327p
+Bliss Ice Cream Novato|109 San Marin Dr|04lk0a7dba7p
+Pearl Novato|942 Diablo Ave|04uv0a1ng37p
+Residence Inn by Marriott Novato Sonoma|7546 N Redwood Dr|04vt0a4vb47p
+Novato Chevrolet|7123 Redwood Blvd|04vd0a181b7p
+Ming Yen|1628 Grant Ave|04sr0a3o4d7p
+Batika India Bistro|868 Grant Ave|04vh0a35bg7p
+Sangabriel Food Inc|905 Grant Ave|04v80a33h67p
+Sukha Yoga|1020 Railroad Ave|04w90a3km97p
+Chase Bank|1701 Grant Ave|04st0a3k1p7p~
+Bmo|1313 Grant Ave|04tv0a3e1p7p~
+Starbucks|880 DE Long Ave|04v40a2r3i7p~
+Paradise Pizza|854 Pine Ave|04tp0a1vfy7p~
+Novato Fair Shopping Plaza|Diablo Ave|04ur0a1oih7p~
+Red Boy Pizza|940 Diablo Ave|04uq0a1pfy7p~
+Baja Fresh|924 Diablo Ave|04uh0a27do7p~
+Pura Vida Oils|90 Grove Ln|04rl0a2s9o7p
+The Foraged Cafe|351 San Andreas Dr|04lk0a863i7p
+Week of Dinners|351 San Andreas Dr|04lt0a87h67p
+Cooper's Public Market|1425 Grant Ave|04tg0a3f7t7p
+Teeny Cake|7400 Redwood Blvd|04v70a3k1l7p
+Kitchen At 868 Grant|868 Grant Ave|04vi0a370e7p
+Chez Pierre Restaurant|7330 Redwood Blvd|04uy0a2vh67p
+Lotus Curry House|807 Grant Ave|04vx0a2zh67p
+Mary's Place|819 Grant Ave|04vs0a31317p
+ExtraMile|7474 Redwood Blvd|04vc0a46557p
+Brothers Farmers Market|936 7th St|04sv0a349o7p
+Marvin's Breakfast Club|1112 Grant Ave|04uj0a3c317p
+La Chulada Market & Cantina|1108 Grant Ave|04ul0a3ado7p
+Thai Bistro|2001 Novato Blvd|04oy0a4akl7p~
+Los Panchos|1516 Grant Ave|04ta0a3mdo7p~
+Consuelo's Kitchen|1032 1st St|04us0a3ldo7p~
+Vintage Oaks|208 Vintage Way|04nl0a67ih7p~
+El Rey Mexican Bar and Grill|940 7th St|04sr0a3ado7p
+RUB City|361 San Luis Way|04og0a789o7p
+Little Goan Indian Cafe|2007 Novato Blvd|04oy0a4abg7p
+Papa Murphy's Take 'N' Bake Pizza|922 Diablo Ave|04ug0a25fy7p
+BOXED Junk Removal|936b 7th St|04sv0a37c47p
+7-Eleven|800 Diablo Avenue|04tn0a18557p
+The UPS Store|936 7TH ST B|04sv0a39ib7p
+Indian Tree Open Space Preserve|Vinyard Rd|04l40a2qfa7p
+Nais Management Group Inc|111 San Marin Dr|04li0a7eh67p
+Pars National Incorporated|1700 Novato Blvd|04si0a2zh67p
+The Village Italian Restaurant|1200 Grant Ave|04ua0a3ebu7p
+Pizzuti & Robertson Inc|7416 Redwood Blvd|04v70a3nh67p
+Mmp Restaurant And Bar Inc|1561 S Novato Blvd|04uh0a16h67p
+Goodwill Store and Donation Center|936 7th St|04sv0a37i57p
+MK Success Studio|1500 Grant Ave|04ta0a3l777p
+Taqueria El Gallo|2033 Novato Blvd|04op0a45ka7p~
+Mandarin Restaurant|Redwood Blvd|04wi0aad127p~
+Patisserie Orlando|1555 S Novato Blvd|04uz0a371l7p~
+Fernando's Restaurant|1561 S Novato Blvd|04uj0a15do7p~
+Boba Tavern|1207 Grant Ave|04u60a3b377p
+Curves|113 San Marin Dr|04lm0a779t7p
+Marin Landscape Materials|7596 Redwood Blvd|04vx0a5ieo7p
+Kelly-Moore Paints|881 Olive Ave|04vo0a44f37p
+Noah's Bagels|1703 Grant Ave|04sl0a3m1j7p
+Powell's Sweet Shoppe|879 Grant Ave|04vg0a343q7p
+Golden Egg Omelet House|807 Grant Ave|04vw0a2z317p
+Rite Aid|910 Diablo Ave|04u50a1w557p
+Directv|911 Diablo Ave|04u70a27767p
+Studio 4 Art|972 2nd St|04u80a390v7p
+Mike's Liquor|1102 Grant Ave|04um0a3acx7p
+Beercraft|7388B Redwood Blvd|04v30a3f2b7p
+Enterprise Car Sales|600 Rush Landing Rd|04wq0a931b7p
+Novato Garage Door Repair|1500 Grant Ave|04tc0a3l9z7p
+Loop Neighborhood Market|7473 Redwood Blvd|04v40a48557p
+Mt. Burdell Open Space Preserve||04un0a43fa7p
+Star Restaurant|1700 Novato Blvd|04si0a2y687p
+Cash for cars|860 Grant Ave|04vm0a361b7p
+La Pinata Novato|940 7th St|04sr0a3bdo7p
+Public Storage|300 Rush Landing Rd|04wl0a8qi77p
+Medical Center of Marin|7428 Redwood Blvd|04vc0a3z7a7p
+Gold Rush Jewelers|926 Diablo Ave|04un0a1qc17p
+American Cancer Society Discovery Shop|930 Diablo Ave|04us0a1ni57p
+Marin Mystic Treasures|928 Grant Ave|04v10a388j7p
+Lighthouse Christian Church|1915 Novato Blvd|04ps0a3s4g7p
+T-Mobile Authorized Retailer|936 Diablo Ave|04uu0a1odu7p
+Blue Barn Gourmet|819 Grant Ave|04vt0a30ht7p
+Henry's Burger Shop|2027 Novato Blvd|04ot0a443c7p~
+FBI Burgers|2031 Novato Blvd|04os0a44h67p~
+Cafe Bangkok|2007 Novato Blvd|04oz0a49h67p~
+Avi-Ously Delicious|382 San Luis Way|04ox0a6vh67p~
+Lady Baltimore|127 San Marin Dr|04lk0a7e1l7p~
+Cracker Barrel|1516 Grant Ave|04ta0a3nh67p~
+Lotus Cuisine|940 7th St|04ss0a3ch67p~
+La Carreta Market|973 Front St|04un0a2x9o7p~
+Zeytoon Kitchen|Grant Ave|04tu0a3hfk7p~
+Paloma's Taco Truck|1052 1st St|04uw0a3qdo7p~
+Portelli Rossi|868 Grant Ave|04vi0a36bu7p~
+Bit-a-Honey|877 Grant Ave|04vd0a32h67p~
+Indian Valley Brewery|1016 Railroad Ave|04w90a3g327p~
+Novato Pilates|1769 Grant Ave|04s50a3kfx7p
+Rojas Market|1221 Grant Ave|04u10a3dja7p
+Intoxalock Ignition Interlock|7401 Redwood Blvd|04ux0a3jhm7p
+Novato Boxing Club|1052 1st St|04uv0a3r2w7p
+Intoxalock Ignition Interlock|7300 Redwood Blvd|04uz0a2rhm7p
+Accents|815 Grant Ave|04vu0a32m67p
+Americas Best Value Inn Novato Marin Sonoma|7600 Redwood Blvd|04vx0a5nb47p
+Novato Gymnastics|950 7th St|04sv0a3f9u7p
+Morning Glory Florist|1721 Grant Ave|04sc0a3e8j7p
+Michoacana Natural Ice Cream and Treats|1219 Grant Ave|04u20a3dba7p
+Novato Chamber|807 De Long Ave|04vt0a2n427p
+Marin Fitness|2025 Novato Blvd|04ou0a449t7p
+San Marin Montessori|36 San Felipe Way|04m00a62gg7p
+Novato RV Park|1530 Armstrong Ave|04wq0a5khj7p
+Flipside Thrift Novato|881 Olive Ave|04vo0a43i57p
+Marion Park Apartments|1725 Marion Ave|04s70a3yaf7p
+Tagliaferri's Deli|1701 Grant Ave|04sn0a3k5y7p
+Sonoma Fit Novato|1727 Grant Ave|04sc0a3j9t7p
+The Game Fortress|1205 Grant Ave|04u70a3aah7p
+Brown's Binyerd|1009 1st St|04un0a3b6d7p
+Old Town Sports|871 Grant Ave|04vg0a33jh7p
+Italian Delite|971 Front St|04up0a2yht7p
+Millworks Apartments|900 Reichert Ave|04w00a2vaf7p
+Wild Fennel|818 Grant Ave|04vt0a338j7p
+Bridgecreek|1599 S Novato Blvd|04u40a1td17p
+Performance Floors|2250 Vineyard Rd|04me0a2x8g7p
+The Guest House|2075 Center Rd|04n40a3m297p
+Parkhaven|126 Oliva Ct|04nw0a59af7p
+Stewart Title|1701 Novato Blvd|04se0a2wab7p
+Oren's Hummus|880 De Long Ave|04v40a2sh67p~
+Proposition Chicken|880 De Long Ave|04v40a2s477p~
+Rooster & Rice|880 De Long Ave|04v40a2s477p~
+The Melt|880 De Long Ave|04v40a2sh67p~
+Sushirrito|880 De Long Ave|04v40a2sk17p~
+Great Donuts|2011 Novato Blvd|04ox0a4a6l7p
+Belli Deli|1530 Armstrong Ave|04wp0a5l5y7p
+Love 2 Dance|830 Sweetser Ave|04vt0a3g5w7p
+Novato Foods, Inc|155 San Marin Dr|04lp0a7f9o7p
+The Donut Works|7515 Redwood Blvd|04vc0a4i6l7p
+Hilltop Landmark Restaurant Group|850 Lamont Ave|04vp0a1qh67p
+United Vision And Design Dba Oli|7250 Redwood Blvd|04uw0a2bh67p
+Days Inn by Wyndham Novato/San Francisco|8141 Redwood Blvd|04wc0aacb47p
+Celine's Sweets|879 Grant Ave|04vd0a333q7p
+Pinnacles Dive Center|875 Grant Ave|04vf0a34hz7p
+Haru Japanese Restaurant|2005 Novato Blvd|04oz0a49by7p~
+YMCA|45 San Ramon Way|04lb0a6l9t7p~
+Garden Court Restaurant|8141 Redwood Blvd|04wh0aad4d7p~
+Louis Kuangs Chinese Cusine|939 Front St|04um0a2oh67p~
+Skullys Bakery and Cafe|1407 Grant Ave|04tp0a3e1l7p~
+Capras Italian Restaurant|7416 Redwood Blvd|04v80a3nh67p~
+Anokha Cuisine of India|811 Grant Ave|04vw0a31bg7p~
+The Keg Stand Brewing Co.|1016 Railroad Avenue|04w80a3h327p~
+Milk Bar|880 De Long Ave|04v40a2s1l7p~
+Novato - 1313 Grant Ave.|1313 Grant Ave|04tv0a3d1p7p
+Miss Sandie's School|2001 Center Rd|04oe0a3ggg7p
+Hummingbirds Collaborative School|1990 Novato Blvd|04pb0a4edq7p
+Marin Disc Sports|14 Elena Ct|04oi0a69ji7p
+Home Preferred|2052 Shady Ln|04p30a5jaq7p
+Core Audio Designs|3 Rising Rd|04qo0a6c927p
+San Marin Flowers|117 San Marin Dr|04ln0a7e8j7p
+Zimmerman Roche Magali|36 San Felipe Way|04m30a62gg7p
+Originalities|14 Santa Victoria Ct|04ku0a7rcx7p
+Hit The Hill|9 Palmo Ct|04of0a7w9t7p
+Rush Creek Trailhead|9800 Binford Rd|04wk0a69eg7p
+J & R Rocking Ranch|1310 7th St|04st0a627s7p
+Crossfit Novato|7427 Redwood Blvd|04v20a3v9t7p
+St Francis Preschool|967 5th St|04t70a3egg7p
+Myhopscotch|1701 Novato Blvd|04sa0a2r197p
+Springboard Wine|1701 Novato Blvd|04sa0a2rm57p
+Matt's Board Shop|957 Front St|04uo0a2vim7p
+Watts Music|1211 Grant Ave|04u50a3cea7p
+Grant Avenue Florist|1129 Grant Ave|04uc0a3c8h7p
+Best Choice Auto Sales|7377 Redwood Blvd|04uv0a3g1b7p
+Wicked Slush Novato|7400 Redwood Blvd|04v70a3k657p
+Hohm Pantry|7400 Redwood Blvd|04v70a3lja7p
+All Season Soccer|1345 4th St|04vm0a32jhaq
+The Wright Salon|857 Grant Ave|04vm0a320x7p
+Village Child|869 Grant Ave|04vg0a321h7p
+Old Town Liquors|878 Grant Ave|04ve0a37cx7p
+Stained Glass of Marin|1001 Mirabella Ave|04uo0a2z0v7p
+Downtown Novato Community Farmers Market|901 Sherman Ave|04vf0a2u7t7p
+Anne's Secret Hang-Ups|804 Grant Ave|04vy0a33m67p
+Sage Gallery|828 Grant Ave|04vq0a350t7p
+Bicycle Brüstop|830 Grant Ave|04vp0a352h7p
+Alice Becker Inc|806 Grant Ave|04vw0a33m67p
+Changing Seasons|804 B Grant Ave|04vy0a338j7p
+Buck's Saw Service|707 Grant Avenue|04w30a2ycp7p
+Fish Story|833 Vallejo Ave|04vu0a3kb87p
+Maker Wine Company|1030 Railroad Ave|04w70a3ocx7p
+Reborn Furniture|701 De Long Ave|04wr0a2h927p
+Eckhart Corporation|7110 Redwood Blvd|04vl0a1elm7p
+Gravy Wheels|1648 Novato Blvd|04ta0a2k2h7p
+NorCal Refinishing|36 Orchard Way|04rp0a2cap7p
+Sentimental Journey Antiques|902 Grant Ave|04va0a370j7p
+Novato Square Coin Laundry|2015 Novato Blvd|04ox0a48cl7p
+Novato Unified School District|1015 7th St|04sp0a3sgp7p
+CVS Pharmacy|1707 Grant Ave|04si0a3cig7p
+HenHouse Novato Record Room|1301 Grant Ave|04tz0a3dgm7p
+Mantra Wines|881 Grant Ave|04vd0a32m37p
+Novato Builder's Supply|800 Sweetser Ave|04w00a3ed57p
+Art Zorro|928 Grant Ave|04v70a370y7p
+The Church of Jesus Christ of Latter-day Saints|787 Kendon Ln|04mg0a3r4g7p
+Navy Federal Credit Union|1761 Grant Ave|04s50a3i5h7p~
+Novato Boxing Club|936 7th St|04sx0a369t7p~
+Perry's Deli|901-999 Scown Ln|04v40a3c5y7p~
+Novato Farmers Market||04vh0a327t7p~
+Savemor Discount Liquors|2001 Novato Blvd|04oy0a4dcx7p
+Fit First Pilates Marin|19 Nova Ln|04pc0a5t9t7p
+TLC Preschool of Novato|288 San Marin Dr|04nn0a7egg7p
+Shell Recharge|199 San Marin Dr|04lq0a7c7l7p
+Northwoods Bowmen's Club|122 Oliva Ct|04mz0a5k0o7p
+Rousseau's Fine Art Framing|1431 Grant Ave|04te0a3f8u7p
+Nutrition Center Novato|1316 Grant Ave|04tw0a3g9t7p
+Cousins Christmas Trees|7416 Redwood Blvd|04v70a3n7s7p
+Novato Police Department|909 Machin Ave|04v50a2xg47p
+Novato Self Storage|1535 Grant Ave|04t50a3ki77p
+EVgo Car Charging Station|790 De Long Ave|04w90a2u7l7p
+Department of Motor Vehicles|936 7th St|04sx0a379l7p
+Bonita Western Wear|701 De Long Ave|04wr0a2hie7p
+JANILINE|7388-A Redwood Blvd|04v40a3e3a7p
+Nova-Ro I Apartments|1128 Olive Ave|04up0a4haf7p
+Colored Gravel|7596 Redwood Blvd|04vz0a5heo7p~
+Quick Lube|908 Diablo Ave|04ub0a22947p~
+Cricket Wireless Authorized Retailer|1125 Grant Ave|04uc0a3bdu7p
+Old Novato City Hall|901 Sherman Ave|04vj0a2t4y7p~
+Corwin Motorsports|2042 Center Rd|04nt0a3oe27p~
+Family Petcare Store|181 San Marin Dr|04ls0a7ffn7p~
+Breakthrough Records|29 Hampshire Way|04rt0a6mea7p~
+Now & Then Antiques|7427 Redwood Blvd|04v20a3v0j7p~
+Trinity Auto Sales|7505 Redwood Blvd|04v60a4f1b7p~
+Crazy Honey Infusions|1725 Marion Ave|04sl0a3ylm7p~
+El Encanto Restaurante Y Cantina|940 7th St|04ss0a3ado7p~
+The Viking|7377 Redwood Blvd|04uu0a3e1s7p~
+A Closet Affair|822 Grant Ave|04vs0a35m67p~
+Buttercup Home|828 Grant Ave|04vq0a34ap7p~
+Pine Avenue|Pine Avenue|04to0a221s7p~
+Novato, CA|975 Diablo Blvd|04ue0a2d9t7p
+Trinity Presbyterian Church|495 San Marin Dr|04qs0a794g7p
+Mara Shoes and Leather Fashions|824 Grant Ave|04vr0a33ie7p
+Mid Century Mosaics|1945 Novato Blvd|04pe0a46ap7p~
+Vilma's Jewelry|1129 Grant Ave|04ub0a3bc17p
+Buck Institute for Research on Aging|8001 Redwood Blvd|04u20aaldf7p
+North Bay Kenpo|7320 Redwood Blvd|04uz0a2udb7p
+Soda Pop|828 Grant Ave|04vq0a34ig7p
+Las Guitarras - Mexican Restaurant & Seafood|1017 Reichert Ave|04w00a37do7p
+Pini Ace Hardware|191 San Marin Dr|04lx0a783a7p
+Mt Burdell Hike|538-598 San Andreas Dr|04lh0a9gab7p~
+California DMV|936 7th St|04sx0a379l00
+Pure Barre|208 Vintage Way|04nl0a67m67p~
+Petco|208 Vintage Way|04nl0a67fn7p~
+Gap Factory|208 Vintage Way|04nl0a67dk7p~
+Humphry Slocombe|880 De Long Ave|04v40a2s657p~
+Pressed|880 De Long Ave|04v40a2siw7p~
+San Miguel Toddlers Park|68–90 San Miguel Way|04mo0a5sg17p~
+Novato Fit Body Boot Camp|1052 1st St|04uw0a3q9t7p~
+Grant Avenue Bar & Grill|807 Grant Ave|04vy0a301s7p~
+Church of Christ|833 Sweetser Ave|04vt0a394g7p~
+DefensePro.Org|10 Fredson Ct|04oz0a2wdb7p
+Tech Lab Jiu Jitsu|113 San Marin Dr|04lm0a7fdb7p
+Music Never Dies|7586 Redwood Blvd|04vv0a5aig7p
+Safetychain Software|7599 Redwood Blvd|04vk0a5ibn7p
+Dapper Cleaners|7514 Redwood Blvd|04vc0a4f6s7p
+Auto Marin|7435 Redwood Blvd|04v30a3wlb7p
+Nisha's Jewelry|1500 Grant Ave|04tc0a3lc17p
+Bay Blinds|1425 Grant Ave|04tg0a3fm27p
+Dermaglow|936 7th St|04sx0a37287p
+The Mission Works Furniture Gallery|947 Front St|04um0a2q927p
+I.D.E.S.I. Portuguese Hall of Novato|901 Sweetser Ave|04v80a3f4y7p
+Guarantee Garage Doors|868 Grant Ave|04v70a343a7p
+Novato Square Cleaners|876 Grant Ave|04ve0a366s7p
+Novato Wireless|906 Grant Ave|04v70a37du7p
+McDonald's Jewelers|908 Grant Ave|04v60a37c17p
+Beauty Heroes|817 Grant Ave|04vt0a31287p
+Valentino Jewelers|814 Grant Ave|04vu0a33c17p
+Green Fireplace Solutions|869 Grant Avenue|04vh0a330k7p
+Speciality Tobacco Outlet|925 Diablo Ave|04ul0a1pkr7p
+Our Lady of Loretto Church|1806 Novato Blvd|04r80a3hhd7p
+Miracle-ear Hearing Aid Center|208 Vintage Way|04nl0a67a67p~
+Meridian Sports Club|351 San Andreas Dr|04lk0a86jg7p~
+Deborbas|819 Grant Ave|04vs0a311s7p~
+Presbyterian Church of Novato|710 Wilson Ave|04og0a2q4g7p
+Novato Korean Baptist Church|1929 Novato Blvd|04ph0a401r7p
+Thermal Shipping Solutions|1196 Simmons Ln|04qy0a6vib7p
+Fairfax French Cleaners|173 San Marin Dr|04ls0a7gcm7p
+Rhythms Performing Arts|1114 1st St|04uy0a3z5w7p
+Novato Family Martial Art|7374 Redwood Blvd|04v20a3adb7p
+Kingdom Hall of Jehovah's Witnesses|5 Pivato Ct|04we0a1ec07p
+Novato Fire Protection District||04vl0a2t837p~
+Lights on Los Alondras|40 Los Alondras Ct|04t10a2q4y7p~
+Banana Republic Factory Store|208 Vintage Way|04nl0a67m67p~
+Pan American Motors|7435 Redwood Blvd|04v20a3x1b7p~
+Viking Cocktail Lounge|7377 Redwood Blvd|04uv0a3gd37p~
+Kids & Teens World|881 Grant Ave|04vd0a321h7p~
+L&M Cleaners|2021 Novato Blvd|04ot0a466s7p~
+Novato Zone|2009 Novato Blvd|04oz0a49kr7p~
+Northbay Sidewall Co.|60 Juanita Ct|04nb0a6j3a7p~
+The Marin French Cheese Factory|7500 Pt. Reyes Petaluma Road|04lu0a54458d~
+Pool Scene Novato|7430 Redwood Blvd|04vk0a3y3a7p~
+North Bay Emergency Restoration Services|936 7th St Box 196|04sx0a36aq7p~
+Dryden Capital, Private Money Loans & Investments|1202 Grant Ave|04u90a3f1p7p~
+Kems Dry cleaners|1110 Grant Ave|04uj0a3c6s7p~
+Novato Park & Recreation Department|922 Machin Ave|04vd0a2yg17p~
+Marin Chiropractic and Sports Care|7100 Redwood Blvd|04vo0a1b6r7p~
+Saint Francis of Assisi Episcopal Church|967 5th St|04t70a3g4g7p
+City of Novato - City Government|922 Machin Ave|04vg0a2yks7p
+Novato Seventh-day Adventist Church|495 San Marin Dr|04qs0a794g7p
+The Hills - Novato|1929 Novato Blvd|04pi0a404g7p
+Lotus & Lily Floral And Event Design|804 Grant Ave|04vy0a338h7p~
+Novato Lumber & Fence Co.|7586 Redwood Blvd|04vw0a593a7p~
+Novato Appliance Repair Pros|845 Olive Ave|04ur0a6e0k7p~
+Novato Appliance Repair|158 Hamilton Dr|04vg0a3x0k7p~
+CarlosAaConstructionInc|809 Diablo Ave|04tj0a1e3a7p~
+Pacific Inpatient Medical Group|9 Jeffrey Ct|04qc0a65587p
+Beta Breakers Software Quality Assurance Labs|7665 Redwood Blvd|04vq0a6nbn7p
+W3 Fitness - Workouts Without Walls|936 7th St|04sw0a372s7p
+Ito's White Tiger Kempo Karate Tai Chi Chuan|1119 Grant Ave|04ud0a3bdb7p
+Cristy's|1125 Grant Ave|04ub0a39du7p~
+Shamrock Materials|7552 Redwood Blvd|04vw0a513a7p~
+Park Ave Cleaners|975 Diablo Ave|04uc0a2ccm7p~
+So Cal Sweeping Novato||04tj0a183a4a~
+Adder Technology - San Francisco|1682 Novato Rd|04sp0a2s767p
+The Community Church - Marin|833 Sweetser Ave|04vt0a3b4g7p
+Marin Auto Sales|7505 Redwood Blvd|04v50a4dlb7p~
+Variedades Celulares|904 Grant Ave|04v80a39du7p~
+Z-Ultimate Self Defense Studios Novato|7320 Redwood Blvd|04ue0a5ndb7p~
+White; & Prescott Civil Engineers & Land Surveyors|1620 Grant Ave|04ss0a3p3a7p~
+Novato Fair Shopping Center (Novato, CA)|900 Diablo Avenue|04uu0a1s7l7p
+Site For Sore Eyes - Novato|208 Vintage Way|04nl0a677o7p~
+Dhyanis, Belly Dance Clothing and Classes|2052 Shady Ln|04p30a5j5w7p~

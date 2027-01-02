@@ -1,0 +1,260 @@
+Marshalls|1360 Great Mall Dr|0a2f04qh626o
+Target|2155 Morrill Ave|0a7n04qj62af
+Kohl's|1150 Great Mall Dr|0a1b04rc626o
+Marshalls|1360 Great Mall Drive|0a0n04ro626o
+Great Mall AMC Theatre|1010 Great Mall Dr|0a1g04rj6n6o
+Ed Levin County Park|Ed Levin County Park|0a9a04xafa6o
+Citibank|5 N Milpitas Blvd|0a1204vq1q6o
+TCBY|112 Great Mall Dr|0a0r04rpba00
+ARCO|2104 N Capitol Ave|0a4g04op94af
+TownePlace Suites|1428 Falcon Drive|0a2y04q4b46o
+U.S. Bank|1535 Landess Ave|0a7j04rd1q6o
+Chowking|1535 Landess Ave|0a7i04rb7y6o
+Chevron|1490 S Park Victoria Dr|0a8504r8946o
+Bank of America|740 E Calaveras Blvd|0a2u04vv1q6o
+Neiman Marcus Last Call|1230 Great Mall Dr|0a1s04qm626o
+Saks Off 5th|1330 Great Mall Dr|0a1v04r3626o
+El Torito|477 E Calaveras Blvd|0a1v04vvdo6o
+Peet's Coffee|543 E Calaveras Blvd|0a1n04w94r6o
+Panda Express|70 N. Milpitas Blvd|0a1204w77y6o
+Wingstop|80 N Milpitas Blvd|0a1204w8476o
+CVS Pharmacy|45 N Milpitas Blvd|0a0m04w0fq6o
+Mountain Mike's Pizza|85 N Milpitas Blvd|0a0m04w8fy6o
+McDonald's|99 N Milpitas Blvd|0a0r04w97y6o
+Taco Bell|774 S Main St|0a0204s67y6o
+The Home Depot|1177 Great Mall Dr|0a0s04qza06o
+Starbucks|1292 Great Mall Parkway|0a1404q44r6o
+Jollibee|447 Great Mall Dr|0a1c04r5826o
+Stratford School|341 Great Mall Pkwy|0a2s04pr776o
+Cinnabon|175 Great Mall Drive|0a2204r41l6o
+Max's Restaurant|1535 Landess Ave|0a7e04r8826o
+Dunkin'|1412 S. Park Victoria Dr|0a8g04rd4r6o
+ARCO|1575 Landess Ave|0a7x04r7946o
+Grill City|Seafood City Supermarket Milpitas|0a7k04r9826o
+Starbucks|1333 S Park Victoria Dr|0a7u04rk4r6o
+Taco Bell|1365 S Park Victoria|0a7v04rh7y6o
+Parktown Pizza Company|1350 S Park Victoria Dr|0a8g04rffy6o
+Wells Fargo|1715 Landess Ave|0a8l04rh1q6o
+McDonald's|1795 Landess Ave|0a8z04rn7y6o
+Chick-fil-A|755 E Calaveras Blvd|0a2r04w37y6o
+Pizza Hut|102 S Park Victoria Dr Santa Clara|0a5o04w4fy6o
+Starbucks|1197 E Calaveras Blvd Victorian Sq|0a5304wk4r6o
+Shell|12 N Park Victoria Dr|0a5j04wn946o
+Auntie Anne's|172 Great Mall Drive|0a1i04rf1l6o
+Cold Stone Creamery|426 Great Mall Drive|0a1j04rhba6o
+Chipotle Mexican Grill|246 Great Mall Dr|0a1z04qgdo6o
+Burger King|1475 Dempsey Rd|0a7204qz3c6o
+IHOP|765 E Calaveras Blvd|0a2z04w4316o
+Yosemite National Park|Yosemite National Park|0a1t04qlfa6o
+Nothing Bundt Cakes|597 E Calaveras Blvd|0a1w04wk1l6o
+Wetzel's Pretzels|447 Great Mall Dr|0a1o04r17y6o
+Chevron|1249 Great Mall Drive|0a1o04q9946o
+McDonald's|1249 Great Mall Dr|0a1q04q77y6o
+Burger King|447 Great Mall Dr|0a2104r47y6o
+Duc Huong Sandwiches|2090 N Capitol Ave A|0a4m04oolkaf
+Hyderabad Dum Biryani|55 Dempsey Rd|0a5b04wfbg6o
+Safeway|555 E Calaveras Blvd|0a1q04we9o6o
+Century 21|252 Great Mall Pkwy|0a2c04pme76o
+Ruby Thai Kitchen|447 Great Mall Dr|0a2304r3kl6o
+Sherwin-Williams|15 N Milpitas Blvd|0a0t04vr9z6o
+Andersen Bakery|270 Great Mall Dr|0a1q04qr1l6o
+Dippin' Dots|447 Great Mall Dr|0a1q04rcba6o
+Sarku Japan|614 Great Mall Dr|0a1z04r4by6o
+Shell|950 E Calaveras Blvd|0a3j04w2946o
+Slice House by Tony Gemignani|1286 Great Mall Pkwy|0a0y04q8fy6o
+Popeyes Louisiana Kitchen|447 Great Mall Dr|0a2304r37y6o
+Ima's Kusina|1535 Landess Ave|0a7p04ra826o
+Alum Rock Park|Alum Rock Park|0a2204rgfa6o
+Potato Corner|497 Great Mall Dr|0a1g04r47y6o
+Seafood City Supermarket|1535 Landess Ave|0a7k04ra9o6o
+Extended Stay America|1000 Hillview Ct|0a3m04wib46o
+Starbucks Coffee Company|2155 Morrill Ave|0a7n04qj4raf
+Yellowstone Park|1511 Mt Diablo Ave|0a8604tcfa6o
+Sushi Maru|599 E Calaveras Blvd|0a1x04wik16o
+Cinemark Century Great Mall 20 XD and SCREENX|1010 Great Mall Dr|0a1c04rre76o
+Parc Metro East|330 Curtis Ave|0a1s04scfa6o
+The Skewer Bar|3082 Landess Ave|0a7t04qx4daf
+Acme Construction Supply|1001 Yosemite Dr|0a4h04tna06o
+Ben Rogers Park|Ben Rodgers Park|0aa704udfa6o
+Villa Fresh Italian Kitchen|611 Great Mall Dr|0a2404r3bu6o
+E Plus Technology|740 S Milpitas Blvd|0a2z04tb0g6o
+Fifth Third Bank|1289 S Park Victoria Dr|0a7q04ru1p6o
+Sinnott Park|Tahoe Dr|0a8n04scfa6o
+Mission Soaring Center|1116 Wrigley Way|0a5104uj0g6o
+U.s. Bank Branch|100 N Milpitas Blvd|0a1604wa1p6o
+Wells Fargo Bank|1 S Milpitas Blvd|0a1604vi1p6o
+Comerica Bank|1289 S Park Victoria Dr|0a7q04rt1p6o
+Peter Gill Memorial Park|Santa Rita Dr & Paseo Refugio|0a2b04x4fa6o
+Milpitas Marathon|12 North Park Victoria Drive|0a5j04wn946o
+Jack in the Box|1740 S Main St|0a0c04oh7y6o
+Pizza Hut Express|1010 Great Mall Drive|0a1904rwfy6o
+Contractors Electrical Distributors|1103 Montague Expy|0a5104qxls6o
+Stuft Pizza|1426 Dempsey Rd|0a7204r7fy6o
+King Eggroll Express|2145 Morrill Ave|0a7s04qg7yaf
+76|3096 Landess Ave|0a7z04r094af
+Jack in the Box|2195 Morrill Ave|0a8304qz7yaf
+Goldilocks|1535 Landess Ave|0a7m04r9826o
+Quickly|1350 S Park Victoria Dr|0a8704rk376o
+Chase Bank|1285 S Park Victoria Dr|0a7p04ry1q6o
+Cathay Bank|603 E Calaveras Blvd|0a2f04vx1p6o
+76|27 S Park Victoria Dr|0a5g04wg946o
+Bmo Bank N.a Branches|1360 E Calaveras Blvd|0a6104wl1p6o
+Pista House|556 S Milpitas Blvd|0a2m04tzf76o
+Round Table Pizza|1271 E Calaveras Blvd|0a5c04wlfy6o
+Bambu|89 S Park Victoria Dr|0a5j04w3376o
+LEGOLAND Discovery Center Bay Area|870 Great Mall Dr|0a2004ra0g6o
+Red Ribbon Bakeshop|1535 Landess Ave|0a7j04rb1l6o
+Red Lobster|503 E Calaveras Blvd|0a2604vxi26o
+Cheese Steak Shop|136 N Milpitas Blvd|0a1f04weht6o
+Erik's DeliCafe|148 N Milpitas Blvd|0a1e04wh5y6o
+Old Navy|447 Great Mall Dr|0a1h04r14m6o
+Dick's Sporting Goods|1200 Great Mall Drive The Great Ma|0a1k04qujh6o
+Windsor|447 Great Mall Dr|0a1k04r6m66o
+Journeys|408 Great Mall Dr|0a1m04rdie6o
+Hollister Co.|447 Great Mall Dr|0a1n04r44m6o
+H&M|1220 Great Mall Dr|0a1r04qp4m6o
+Gap Factory|447 Great Mall Dr|0a1q04qs4m6o
+Uniqlo|447 Great Mall Dr|0a1v04r14m6o
+Columbia Factory Store|447 Great Mall Drive|0a1w04qjjm6o
+J.Crew Factory|447 Great Mall Dr Spc 528|0a2304qiez6o
+Sunglass Hut|447 Great Mall Dr Spc 516|0a2804qh7o6o
+Express Factory Outlet|494 Great Mall Dr|0a2704qo4m6o
+Calvin Klein|540 Great Mall Drive|0a1z04ql4m6o
+Carter's|447 Great Mall Dr Spc 490|0a2304qs4a6o
+Shoe Palace|447 Great Mall Dr|0a2404qzie6o
+True Religion|447 Great Mall Dr|0a2604qw4m6o
+Togo's Sandwiches|3076 Landess Ave|0a7q04qxhtaf
+Staples|627 East Calaveras Blvd|0a2404wheq6o
+Yoshi Sushi|599 E Calaveras Blvd|0a1w04wjk16o
+Pho Ha Noi|1228 S Abel St|0a0a04q8lk6o
+Amber India|556 S Milpitas Blvd|0a2p04txbg6o
+Naan N Masala|94 Dempsey Rd|0a5604vwf76o
+Una Mas Mexican Grill|461 S Milpitas Blvd|0a1z04tnh66o
+Patelco Credit Union|601 E Calaveras Blvd|0a1z04wj5h6o
+Jamba|547 E Calaveras Blvd|0a1o04waiw6o
+Noah's New York Bagels|124 N Milpitas Blvd|0a1104wb1j6o
+Stratford School|125 N Milpitas Blvd|0a0m04wkgg6o
+Meriwest Credit Union|117 N Milpitas Blvd|0a0g04wc5h6o
+Trader Joe's|1306 Great Mall Pkwy|0a1604q6a46o
+Outback Steakhouse|1246 Great Mall Dr|0a1a04rkjt6o
+adidas|447 Great Mall Drive|0a1d04r5ez6o
+Orangetheory Fitness|1317 McCandless Dr|0a1904q19t6o
+GameStop|447 Great Mall Dr|0a1i04rklj6o
+Steve Madden|506 Great Mall Dr|0a1l04rd4m6o
+Dave & Buster's|940 Great Mall Dr|0a1o04rm0n6o
+Tommy Hilfiger|568 Great Mall Dr|0a1o04r24m6o
+Kate Spade Outlet|258 Great Mall Dr|0a1t04qjez6o
+The North Face|458 Great Mall Dr|0a1v04r8jh6o
+GNC|The Bay|0a1x04r7lm6o
+ampm|2104 N Capitol Ave|0a4h04oq55af
+Olive Garden Italian Restaurant|1350 Great Mall Dr|0a2804q9bu6o
+Michael Kors Outlet|532 Great Mall Dr|0a2104qiez6o
+Nike Factory Store|447 Great Mall Dr|0a2104qujm6o
+Safari Kid|1402 Dempsey Rd|0a6y04r4gg6o
+ampm|1575 Landess Ave|0a7v04r7556o
+Dollar Tree|1350 S Park Victoria Dr|0a8704rp6b6o
+Merryhill Preschool|1500 Yosemite Dr|0a7f04uegg6o
+BevMo|709 E Calaveras Blvd|0a2j04wbcx6o
+Subway|1243 East Calaveras Blvd|0a5404woht6o
+Crumbl Cookies|537 E Calaveras Blvd|0a1k04w9656o
+Five Below|1210 Great Mall Dr|0a1i04qq6b6o
+Spencer's|Great Mall|0a1t04r29b6o
+Crocs|447 Great Mall Dr|0a2004r1ie6o
+Charleys Cheesesteaks|604 Great Mall Dr FC 4|0a2604r7ht6o
+Charleys Philly Steaks|604 Great Mall Drive|0a2604r7ht6o
+Subway|1535 Landess Avenue|0a7i04r9ht6o
+Cheung Hing Restaurant|1235 E Calaveras Blvd|0a5304wp676o
+BP|Landess Ave 1575|0a8304r5946o
+Beck's Shoes|73 N Milpitas Blvd|0a0m04w6ie6o
+COACH Outlet|234 Great Mall Dr|0a2604qgez6o
+Victoria's Secret|447 Great Mall Dr Space 217|0a2d04qncw6o
+Jamba|447 Great Mall Dr Space 173|0a2204r6iw6o
+Street Corner|139 Great Mall Dr|0a1904re556o
+U.S. Polo Assn.|447 Great Mall Dr|0a1u04qt4m6o
+UGG|524 Great Mall Dr|0a2504qhez6o
+Kipling|447 Great Mall Dr|0a2a04qg7v6o
+Ume Tea|450 Great Mall Dr|0a1q04rj376o
+Round Table Pizza|2129 Morrill Ave|0a7v04qf39af
+Wienerschnitzel|1333 S Park Victoria Dr|0a7u04rkb26o
+Bottomley Distributing Co.|755 Yosemite Dr|0a3d04tfls6o
+Fast Pizza Delivery|106 Dempsey Rd|0a4z04wafy6o
+Pizza Guys|55 Dempsey Rd|0a5c04wgfy6o
+Shabu House|1191 E Calaveras Blvd|0a5004wjby6o
+HSBC Bank|603 E Calaveras Blvd|0a2004wh1q6o
+Subway|607 Great Mall Drive FC-7|0a2704r5ht6o
+ASICS Outlet|447 Great Mall Dr|0a2204qtez6o
+Subway|115 North Milpitas Boulevard|0a0g04wdht6o
+Burlington|1400 Great Mall Dr Milpitas|0a2c04qv6b6o
+Marina Grocery|25 N Milpitas Blvd|0a0p04vv9o6o
+Tirupathi Bhimas|1208 S Abel St|0a0604q9bg6o
+Pho Kim Long|2082 N Capitol Ave|0a4r04omlkaf
+Pho 90 Degree|222 Great Mall Dr|0a2h04qmlk6o
+Gengis Khan|601 Great Mall Dr|0a2704r8dw6o
+Mi Rancherita|51 S Park Victoria Dr|0a5i04w7do6o
+PhilHouse|2115 Morrill Ave|0a7u04qm7yaf
+The Escape Game|123 Great Mall Dr|0a2q04r37h6o
+Great Mall-East Door|477 Great Mall Dr|0a2h04qm4r6o
+Great Mall of the Bay Area|447 Great Mall Dr|0a1o04r17y00
+Gregorys Coffee|666 Great Mall Dr|0a2a04qz4r6o
+Hot Topic|428 Great Mall Dr|0a1m04ri4m6o
+Zumiez|572 Great Mall Dr|0a1n04r54m6o
+GUESS Factory|447 Great Mall Dr|0a1o04qz4m6o
+Claire's|447 Great Mall Dr|0a1q04rl7v6o
+Garage|447 Great Mall Dr|0a1t04r2m66o
+Levi's Outlet Store|558 Great Mall Dr|0a1s04qw4m6o
+Lacoste|556 Great Mall Dr|0a1u04qv4m6o
+Justice|447 Great Mall Dr|0a1v04r04m6o
+Timberland Outlet|447 Great Mall Dr Spc 544|0a1w04qmez6o
+Shiekh Shoes|447 Great Mall Dr|0a1u04qoie6o
+Banana Republic|492 Great Mall Dr|0a2504qr4m6o
+Aéropostale|480 Great Mall Dr|0a2004qx4m6o
+Red Ribbon Bakeshop USA|447 Great Mall Dr|0a1g04r31l6o
+Camille La Vie|Great Mall of the Bay Area|0a1i04qz346o
+Oakley Vault|427 Great Mall Dr|0a1l04rh7o6o
+New Balance Factory Store|Great Mall of the Bay Area|0a1t04raez6o
+Clarks Bostonian Outlet|550 Great Mall Dr|0a1v04qrie6o
+SKECHERS Factory Outlet|474 Great Mall Dr|0a2704qmie6o
+Coconut Hill|1261 E Calaveras Blvd|0a5604wpja6o
+Valerio's Tropical Bake Shop|1535 Landess Ave|0a7q04rb1l6o
+Mabuhay Grill|888 E Capitol Ave|0a4e04ok826o
+Off Broadway Shoe Warehouse|125 Great Mall Dr|0a1l04rlie6o
+Mccandless Park|1650 McCandless Dr|0a1j04oqfa6o~
+Northwood Park Center|2090 N Capitol Ave|0a4n04olihaf~
+The Imagination Ride|870 Great Mall Dr|0a2104rb0g6o~
+Northwood Square|Landess Ave|0a7j04qiihaf~
+Wells Fargo|140 Great Mall Dr|0a1u04rm1q6o
+BP|N Capitol Ave 2104|0a4h04oq94af
+Pardon My Cheesesteak|765 E Calaveras Blvd|0a3004w4h66o
+La Dolce Vita Gelato|170 Great Mall Dr|0a1v04r3ba6o
+Miles Bistro|1525 Landess Ave|0a7g04r8826o
+O'Neill|447 Great Mall Dr|0a2s04r9m66o
+PHUNG PETROLEUM CORP|27 S PARK VICTORIA DR|0a5f04wg946o
+Ravioli's|57 N Milpitas Blvd|0a0m04w4bu6o
+Kelly's Cajun Grill|447 Great Mall Dr|0a2704r37y6o
+Chef P's Restaurant|1535 Landess Ave|0a7o04rb4d6o
+Da Lat|72 S Park Victoria Dr|0a5w04w9lk6o
+Golden Bakery|30 S Park Victoria Dr|0a5t04wd1l6o
+Calendar Club and Go! Games|271 Great Mall Dr|0a2b04qi2r6o
+Crawdaddy|1228 S Abel St|0a0604q83k6o
+Asiana Restaurant|775 E Capitol Ave|0a4a04oy106o
+Joshi Vadapav|1208 S Abel St|0a0504q9bg6o
+Hansang Tofu|57 N Milpitas Blvd|0a0m04w4h66o
+La Milpa|107 N Milpitas Blvd|0a0i04wbdo6o
+Poki Run|119 N Milpitas Blvd|0a0g04wdg36o
+Poke Xpress|1236 S Abel St|0a0904q7g36o
+Naans & Curries|102 Great Mall Dr|0a1f04r5bg6o
+Milpitas Farmers' Market|882 Great Mall Dr|0a1y04q27t6o
+Li Yuan Dim Sum|2070 N Capitol Ave|0a5704o8auaf
+Thanh Huong Restaurant|2050 N Capitol Ave|0a4w04oglkaf
+Mr. SiuMai|2070 N Capitol Ave|0a4u04ol67af
+Raunak|888 E Capitol Ave|0a4e04okbg6o
+Pho Saigon Noodle House|1455 Landess Ave|0a7c04r4lk6o
+Hs Coffee & Juices|2133 Morrill Ave|0a7x04qe4raf
+Los Jefes Taqueria|1350 S Park Victoria Dr|0a8f04rido6o
+Milpitas Farm|2222 Piedmont Rd|0ab804v8h66o
+i-Tea Milpitas|760 E Calaveras Blvd|0a3304vw376o
+Mikonos Grill|756 E Calaveras Blvd|0a3204vx9m6o
+Oliver's tacos|243 Selwyn Dr|0a5904vldo6o
+King Chicken Wing|77 S Park Victoria Dr|0a5j04w44d6o
+Ocean Supermarket|2 S Park Victoria Dr|0a5r04wg9o6o
+Devil & Angel Desserts|172 Great Mall Dr|0a1v04r3ba6o

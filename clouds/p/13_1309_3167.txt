@@ -1,0 +1,260 @@
+Burger King|4780 Mission St|05vw07407ya5
+Chase Bank|4669 Mission St|05wd074k1qa5
+Round Table Pizza|737 Portola Dr|05rc07a8fya5
+Bank of America|4098 24th St|05wt07ca1qa5
+Dinosaurs Sandwiches|2522 Ocean Ave|05m2076rlka5
+Hawaiian Drive Inn|4827 Mission St|05vu073va2a5
+North Beach Pizza|4787 Mission St|05vz0742fya5
+La Corneta Taqueria|2834 Diamond St|05wr077hdoa5
+Philz Coffee|4298 24th St|05vk07c74ra5
+Starbucks|5290 Diamond Heights Blvd|05ve07a64ra5
+Starbucks|675 Portola Dr|05rl07ae4ra5
+Citibank|130 W Portal Ave|05nf078z1qa5
+Starbucks|100 West Portal|05nj07914ra5
+Chase Bank|98 W Portal Ave|05nl07931qa5
+Glen Park Recreation Center|70 Elk St|05uz0787faa5
+The Little Chihuahua|4123 24th St|05wm07c8doa5
+Starbucks|3995 24th St|05xf07ca4ra5
+Chase Bank|3998 24th St|05xf07cb1qa5
+McDonald's|1201 Ocean Ave|05qt074k7ya5
+Safeway|4950 Mission St|05vg073i9oa5
+Peet's Coffee|54 W Portal Ave|05nq07974ra5
+Castro Duncan Open Space|600 Duncan St|05wy07amfaa5
+Target|1830 Ocean Ave|05p7075062a5
+Philz Coffee|1110 Ocean Ave|05ra074j4ra5
+Round Table Pizza|4523 Mission St|05wt0756fya5
+Pakwan Restaurant|1140 Ocean Ave|05r8074jbga5
+Cumaica Coffee|4726 Mission St|05w3074b4ra5
+Academy Of Arts And Sciences|555 Portola Dr|05sf07ahaaa5
+Safeway|730 Taraval St|05ln07a19oa5
+Billy Goat Hill Park|300 Beacon St|05x0079ffaa5
+El Gran Taco Loco|4591 Mission St|05wm074wdoa5
+Laguna Honda Reservoir|375 Laguna Honda Blvd|05qj07bsfaa5
+Safeway|625 Monterey Blvd|05sc076p9oa5
+City College of San Francisco|50 Frida Kahlo Way|05s007554sa5
+Safeway|5290 Diamond Heights Blvd|05ve07a59oa5
+Department of Biology|1600 Holloway Ave|05l9074g4sa5
+Whole Foods Market|1150 Ocean Avenue|05r1074m9oa5
+Walgreens|4645 Mission St|05wh074nfqa5
+Goat Hill Pizza|170 W Portal Ave|05nd078wfya5
+Barney's Gourmet Hamburgers|4138 24th St|05wh07ca3ca5
+Vive La Tarte|4026 24th St|05x607cb1la5
+Diamond Heights Mini Park|698 29th St|05x807aofaa5
+True Value|1556 Ocean Ave|05ps074wa0a5
+Mercy High School|3250 19th Ave|05lq0767aaa5
+Ben Tre Restaurant|2650 Ocean Ave|05lp076ylka5
+ZENSHI Handcrafted Sushi|4950 Mission St|05vf073kk1a5
+Merced Branch Library|155 Winston Dr|05lj075fcsa5
+Hensill Hall|1600 Holloway Ave|05l9074j4sa5
+St Francis Park|145 Santa Clara Ave|05o70788faa5
+Stern Grove Park|Stern Grove Entry Rd|05l9077qfaa5
+Balboa Park Playground|34 Sgt John V Young Ln|05u0074zfaa5
+ZENSHI Handcrafted Sushi|730 Taraval St|05ln07a2k1a5
+Batmale Hall|Cloud Cir|05sh075h4sa5
+Douglas Street Park|Noe Vly|05vh07c8faa5
+Glen Park Association|Glen Park Association|05xd078kfaa5
+Miraloma Market|755 Portola Dr|05ra07a6doa5
+Cayuga Park|915 Cayuga Ave|05vd074ifaa5
+Glen Park Greenway|40 Brompton Ave|05we077gfaa5
+Billy Goat Hill|2816 Diamond St|05wr077hfaa5
+My Cup of Tea|2666 Ocean Ave|05ll076z37a5
+DOTS|1330 Ocean Ave|05qd074q37a5
+Ensenada Restaurant SF|4448 Mission St|05ww075dasa5
+Glen Park Chickens|151 Lippard Ave|05wn077kfaa5
+Triangle Park|101–199 Balceta Ave|05q307arfaa5~
+Crags Court Garden|99 Crags Ct|05v0079ifaa5
+Legion of Honor|50 Frida Kahlo Way|05rt075p0ua5~
+CCSF Swimming Pool|50 Phelan Ave|05s407554sa5
+Ccsf Music Department|50 Frida Kahlo Way|05rz07554sa5
+CNIT Department|50 Frida Kahlo Way|05rz07554sa5
+Quintara Steps|600 Quintara St|05mc07bkfaa5
+Java on Ocean|1700 Ocean Ave|05pi074w4ra5
+Ingleside Branch Library|1298 Ocean Ave|05ql074pcsa5
+Wells Fargo|4648 Mission St|05wc074o1pa5
+Wells Fargo Bank|4045 24th St|05x307c71pa5
+ULLOA BEACON|800 ULLOA ST|05o4079d94a5
+TRANSBAY VALERO|301 CLAREMONT BLVD|05o9079794a5
+Quickly|1039 Ocean Ave|05rc074h10a5
+Taqueria El Farolito|4817 Mission St|05vu073wdoa5
+Taqueria Guadalajara|4798 Mission St|05vs073xdoa5
+Taqueria Vallarta|4696 Mission St|05wb074gdoa5
+Double Shot Coffee|4587 Mission St|05wn074w4ra5
+West Portal Branch Library|190 Lenox Way|05nu079icsa5
+Lazy Susan|811 Ulloa St|05o2079a4da5
+First Republic Bank|279 W Portal Ave|05n7078m1qa5
+Walgreens Pharmacy|200 W Portal Ave|05n8078tfqa5
+Toast Eatery|160 W Portal Ave|05ne078x31a5
+Wells Fargo|145 W Portal Ave|05nj078x1qa5
+Charles Schwab|106 W Portal Ave|05ni07901qa5
+Miraloma Playground Park|75 Sequoia Way|05si078vfaa5
+Walgreens Pharmacy|5260 Diamond Heights Blvd|05v807a5fqa5
+29th and Diamond Open Space|29th St &|05wf07a4faa5
+Walgreens Pharmacy|1333 Castro St|05wt07c4fqa5
+Grand Pacheco Stairway|98-10 Path St|05oy07aufaa5
+U.S. Bank|2656 Ocean Ave|05lo076y1qa5
+Genji Sushi|1150 Ocean Ave|05r4074l11a5
+Patxi's Pizza|4042 24th St|05x307ccfya5
+Penny Lane|Penny Ln|05wu0785faa5
+Shabu House|2608 Ocean Ave|05lv076vbya5
+Coyote Point Park San Mateo|Coyote Point Park San Mateo|05ss076xfaa5
+Baden & Joost Street Mini Park|248 Joost Ave|05uw0775faa5
+Glen Park Branch Library|2825 Diamond St|05wt077gcsa5
+Taqueria Gonzalez|1338 Ocean Ave|05qd074qdoa5
+Charlie's Corner|4102 24th St|05wo07ca2ra5
+Poke Bowl|1250 Ocean Ave|05qs074og3a5
+North Ridge Trail|N Ridge Trl|05tb076pfaa5~
+Beep's Burgers|1051 Ocean Ave|05r9074g3ca5
+Mexico Tipico|4581 Mission St|05wn074ydoa5
+Beijing Restaurant|1801 Alemany Blvd|05vv074k4da5
+Amami Sushi Bistro|4435 Mission St|05x4075kk1a5
+Walter Haas Playground Park|Addison St|05wn0799faa5
+Goodwill Store|4631 Mission St|05wh074pi5a5
+Pure Barre|162 W Portal Ave|05nd078w2sa5
+Club Pilates|5214 Diamond Heights Blvd|05v407a5fxa5
+JR. Grill Restaurant|22184 State Highway 299 E|05ry0788h60w
+Lakewood Plaza|2000 Ocean Ave|05o8075diha5~
+Shanghai Dumpling King|696 Monterey Blvd|05s1076s6ta5
+Jazzercise|350 Oshaughnessy Blvd|05ta079i9ta5
+Aha Fresh|4007 24th St|05xb07ca0ea5
+Citibank|2499 Ocean Ave|05mg076j1qa5
+Mr Pizza Man|1934 Ocean Ave|05oo0757fya5
+Muscle Maker Grill|2040 Ocean Ave|05o6075d3ca5
+KFC|2040 Ocean Ave|05o5075b47a5
+Valero|1799 Ocean Ave|05pa074t94a5
+El Mercadito|1712 Ocean Ave|05pf074y9oa5
+WFM Coffee Bar|1150 Ocean Ave|05r4074l11a5
+City Cafe|50 Frida Kahlo Way|05s8074p3ia5
+Creative Arts Extension CCSF|50 Frida Kahlo Way|05s3075j4sa5
+CCSF Biotechnology Program|50 Frida Kahlo Way|05s007544sa5
+Dignity Health-GoHealth Urgent Care|4598 Mission St|05wh074wb0a5
+Sterling Bank & Trust|4627 Mission St|05wj074n1pa5
+76|1798 Alemany Blvd|05vr074n94a5
+All Day Kitchens|741 Diamond St|05w607c9h6a5
+Dan Kryston Memorial Theatre|555 Portola Dr|05sm07akkma5
+Sterling Bank & Trust|115 W Portal Ave|05nk078z1qa5
+JLMS Library Media Center|1220 Noe St|05xd07bqcsa5
+Hahn's Hibachi|1305 Castro St|05ws07c7h6a5
+First Republic Bank|1354 Castro St|05wp07c21pa5
+Pasta Pomodoro|4000 24th St|05xc07cabua5
+Toast Eatery|3991 24th St|05xf07ca31a5
+Cherry Blossom Bakery|1552 Ocean Ave|05pt074u1la5
+Yama Sushi|850 Holloway Ave|05oy0744k1a5
+Won Kok Restaurant|700 Monterey Blvd|05rz076t4da5
+Dorothy Erskine Park||05v6077ffaa5
+Ocean Taqueria|4791 Mission St|05vz0742doa5
+Los Planes De Renderos|12 Persia Ave|05wc074dhsa5
+Cup Cafe|6 Monterey Blvd|05wk07703ia5
+Banh Mi Viet|2906 Diamond St|05wo077alka5
+Rin's Thai|4301 24th St|05vi07c5kla5
+Khao Tiew|272 Claremont Blvd|05o5079fkla5
+Noe Valley Bakery|28 W Portal Ave|05nt079a1la5
+Roti Indian Bistro|53 W Portal Ave|05nu0796bga5
+Trattoria da Vittorio|150 W Portal Ave|05ne078xbua5
+Little Original Joe's|393 West Portal Ave|05mp0786bua5
+Mr. Green Bubble|1330 Ocean Ave|05qe074q37a5
+San Miguel Hills|San Miguel Hills|05sz07ccfaa5
+Glen canyon Hiking Trails|Glen canyon Hiking Trails|05vo077rfaa5
+Cafe Guatemalteco|4794 Mission St|05vt073y3ia5
+Hong Kong Bakery|4711 Mission St|05w8074d1la5
+Pebbles Cafe|2852 Diamond St|05wq077e3ia5
+Edgehill Mountain Park||05pl079pfaa5
+California Bakery|719 Taraval St|05lp079x1la5
+Fruit Barn|1616 Ocean Ave|05pr074v9oa5
+Little City Gardens|Cotter St|05wd0762faa5
+Princess Bakery|4617 Mission St|05wj074s1la5
+West Portal station||05nx079ekza5
+Copper Chimney|321 W Portal Ave|05mz078gbga5
+United States Postal Service|317 W Portal Ave|05n0078ggea5
+United States Postal Service|5262 Diamond Heights Blvd|05v707a4gea5
+Ccsf As Bookloan Program|50 Frida Kahlo Way Rm 104b|05rz07554sa5
+Kaisen Don|1939 Ocean Ave|05oo0752k1a5
+Golden China Restaurant|1612 Ocean Ave|05pq074v4da5
+World Of Noodle|667 Monterey Blvd|05s8076olka5
+Ristorante Gondola|15 Columbus Ave|05m707bjh6a5
+Easy Breezy Frozen Yogurt|44 W Portal Ave|05nr07988ya5
+Alexandria Archive Institute|125 El Verano Way|05p7076ncsa5
+Basketball Courts|4320 24th St|05vd07ca1za5
+SEIU 1021 at SFCCD|50 Phelan Ave|05rl07654sa5~
+Silent Way|781 Joost Ave|05rj076x62a5~
+Los Palmos mini-park|150 Los Palmos|05ss0781faa5~
+Ccsf Transfer Center|50 Frida Kahlo Way|05rz07554sa5~
+Lindland Theatre|175 Phelan Ave|05ro075jkma5~
+Ridge Lane|Ridge Lane|05rt0736faa5~
+Unnamed Park|4671 25th Street|05un07bnfaa5~
+Portola Open Space|201 Portola Dr|05tx07axfaa5~
+Forest Hill Park|185 Magellan|05pt07bcfaa5~
+vcetests|2193 9th Ave|05o207bd4sa5~
+Laidley St. Bench|Laidley Street at 30th Street|05xc079nfaa5~
+Easy Breezy Frozen Yogurt|4028 24th St|05x607ca8ya5
+Ingleside Auto Service|1799 Ocean Avenue|05p9074v94a5
+19th & Taraval|2400 19th Ave|05lb079x1pa5
+Asmara Restaurant|1537 Ocean Ave|05pw074ph6a5
+Nulite Kitchen|1801 Alemany Blvd|05vw074h4da5
+Bistro SF Grill|1305 Castro St|05wr07c70ea5
+Yang Tze Market|4599 Mission St|05wn074v9oa5
+Excelsior Coffee|4495 Mission St|05wy075c4ra5
+One Waan Thai|2922 Diamond St|05wn0778gxa5
+Laguna Honda Hospital & Rehabilitation Center|375 Laguna Honda Blvd|05qe07bnb0a5
+Sushi Suki|360 W Portal Ave|05mr078dbya5
+Lucho's|2675 Ocean Ave|05ll076x31a5
+Bay Pocha|2642 Ocean Ave|05lp076xcea5
+Ocean Thai Restaurant|2545 Ocean Ave|05ly076qkla5
+Ofena|2529 Ocean Ave|05ly076qbua5
+Ambrosia Bakery|2605 Ocean Ave|05lt076r1la5
+Monza Pizzeria|1934 Ocean Ave|05on0756fya5
+Sweet Cupz|1490 Ocean Ave|05q3074s37a5
+Ming Kee Restaurant|1548 Ocean Ave|05pt074u4da5
+Pho Ha Tien|1900 Ocean Ave|05oy0752lka5
+That's Amore|1901 Ocean Ave|05ow074zfya5
+A-1 Bakery|1727 Ocean Ave|05pd074w1la5
+Cool Guys Market|845 Holloway Ave|05oy07419oa5
+Orchids Cafe|1031 Ocean Ave|05rb074gaua5
+Chase Luck Bakery|1325 Ocean Ave|05qh074m4da5
+Go Go 7|1300 Ocean Ave|05qi074pcea5
+Sakesan Sushi & Robata|1400 Ocean Ave|05q8074rbya5
+Railroad Expresso|705 Monterey Blvd|05rx076q4ra5
+Machu Picchu Cafe|402 Geneva Ave|05t5073r3ia5
+Turo Cafe and Grill|2275 San Jose Ave|05td073r82a5
+Crazy Pepper|2257 San Jose Ave|05te073t4da5
+Tasty Coffee|1818 San Jose Ave|05uy075y4ra5
+Balboa Ice Cream|1844 San Jose Ave|05uw075tbaa5
+Ty Sandwich|4829 Mission St|05vv073ulka5
+Chacho Sushi|4808 Mission St|05vq073vk1a5
+Freshito|4809 Mission St|05vv073xdoa5
+Pupuseria Metapan|4769 Mission St|05w10744hsa5
+TS Cafe|4754 Mission St|05vy074437a5
+Mr. T Cafe|4689 Mission St|05wb074h37a5
+Chef Hunan|4661 Mission St|05wd074l4da5
+El Chico Produce|4600 Mission St|05wg074u7ta5
+Do Eat Restaurant|4543 Mission St|05wr07534da5
+Andrea's Bakery|4511 Mission St|05wv07581la5
+Restaurante Familiar|4499 Mission St|05wx075bhsa5
+Zabb Thai Cuisine|4440 Mission St|05wv075dkla5
+Mission Neighborhood Health Center Excelsior Clinic|4434 Mission St|05wx075hb0a5
+Manzoni|2788 Diamond St|05wt077nbua5
+Win Garden|2794 Diamond St|05wt077n4da5
+Glen Park Hardware|685 Chenery St|05ww077ja0a5
+Tekka House|678 Chenery St|05wv077mbya5
+Bello Coffee & Tea|2885 Diamond St|05ws077e4ra5
+Gialina|2842 Diamond St|05wq077gfya5
+Bird & Beckett|653 Chenery St|05x2077l2ra5
+Honduras Restaurant|4423 Mission St|05x6075kasa5
+Mr Szechuan|890 Taraval St|05l907a14da5
+Firefly Restaurant|4288 24th St|05vm07c70ea5
+Au Sushi|5214 Diamond Heights Blvd|05v407a7k1a5
+Tower Burger|729 Portola Dr|05rd07a83ca5
+Taqueria Miraloma|755 Portola Dr|05ra07a6doa5
+Dumpling Zone|408 Dewey Blvd|05pp07b66ta5
+ChouChou French Bistro|400 Dewey Blvd|05pr07b68wa5
+BookShop West Portal|80 W Portal Ave|05nn07952ra5
+Burrito Loco|850 Ulloa St|05nz079ddoa5
+Franco's Latin Table|24 W Portal Ave|05ns079bfma5
+West Portal Daily|36 W Portal Ave|05nr07992ra5
+Unwined|9 W Portal Ave|05nx079a9ma5
+Squat & Gobble|1 West Portal Ave|05nz079b31a5
+Spiazzo Ristorante|33 W Portal Ave|05nw0798bua5
+El Toreador Restaurant|50 W Portal Ave|05nq0797doa5
+Bursa|60 W Portal Ave|05np0796l5a5
+Ballast Coffee|329 W Portal Ave|05mx078f4ra5
+Lion West Portal|301 W Portal Ave|05n2078ik1a5
+Angel's Market|1649 Castro St|05ww07be9oa5

@@ -1,0 +1,260 @@
+Costco|5901 Redwood Dr|03pz0bz3ls9g
+Walmart|4625 Redwood Dr|03qh0c3b629g
+Kaiser Permanente|5900 State Farm Dr|03t20bzob09g
+Target|475 Rohnert Park Expy|03p80bxi629g
+Sonoma County Library|6135 State Farm Dr|03t20byxcs9g
+Wingstop|6420 Commerce Blvd|03sc0bxh479g
+Summit State Bank|10 Raleys Towne Ctr|03sv0bxw1p9g
+Bank of America|6545 Hunter Dr|03s90bxb1q9g
+U.S. Bank|6500 Commerce Blvd|03rz0bx61q9g
+A&W Restaurants|6700 Commerce Blvd|03rm0bwr7y9g
+Shell|5085 Redwood Dr|03qq0c1u949g
+Starbucks|5065 Redwood Dr|03oi0c1j4r9g
+Mary's Pizza Shack|101 Golf Course Dr|03s10c2efy9g
+Taco Bell|5000 Redwood Dr|03r50c2n7y9g
+Chick-fil-A|5080 Redwood Dr|03r10c247y9g
+CVS Pharmacy|6378 Commerce Blvd|03sj0bxjfq9g
+Exchange Bank|6290 Commerce Blvd|03se0by91q9g
+Mountain Mike's Pizza|6314 Commerce Blvd|03si0by1fy9g
+Starbucks|6277 Commerce Blvd|03sj0bxx4r9g
+Popeyes|3 Padre Pkwy No.293|03sd0byg7y9g
+Burger King|6125 Commerce Blvd|03s20byj7y9g
+Walgreens|6285 Commerce Blvd|03rx0by9fq9g
+Panera Bread|6305 Commerce Blvd|03ry0bxz1l9g
+Chipotle Mexican Grill|6325 Commerce Blvd|03s30bxsdo9g
+Little Caesars Pizza|6585 Commerce Blvd|03rz0bxhfy9g
+KFC|6700 Commerce Boulevard|03rm0bwr7y9g
+Carl's Jr.|6460 Redwood Dr|03qd0bxm7y9g
+Chevron|302 Rohnert Park Expy W|03q10by7949g
+Paradise Sushi & Grill|370 Rohnert Park Expy|03ph0byck19g
+Panda Express|431 Rohnert Park EXPRESSWAY WEST E|03pf0by47y9g
+Cold Stone Creamery|441 Rohnert Park Expy W|03pa0by5ba9g
+Applebee's|501 Rohnert Park Expy W|03ov0by50e9g
+Fairfield|405 Martin Ave|03pm0byvb49g
+El Pollo Loco|5225 Redwood Dr|03qz0c1b7y9g
+In-N-Out Burger|5145 Redwood Dr|03qy0c1q3c9g
+Starbucks|5065 Redwood Dr|03qk0c2d4r9g
+Burger King|5020 Redwood Dr|03qy0c2k3c9g
+Round Table Pizza|40 Raley's Town Centre|03sw0bxsfy9g
+Baskin-Robbins|6585 Commerce Blvd|03s00bxhba9g
+McDonald's|6600 Commerce Blvd|03rm0bwz7y9g
+Starbucks|475 Rohnert Park Expy W|03p60by74r9g
+The Home Depot|4825 Redwood Dr|03qd0c2ua09g
+Sears|6085 State Farm Dr|03st0bz7629g
+Chevron|4990 Commerce Blvd|03rp0c2a949g
+Safeway|6340 Commerce Blvd|03si0bxw9o9g
+Cafe Mimosa|451 Rohnert Park Expy|03p40by6319g
+Habit Burger & Grill|630 Park Ct|03oe0c1j3c9g
+Leisure Supply|210 Classic Ct|03sl0c0nls9g
+AMES Tools|5420 State Farm Dr|03rq0c0qa09g
+Sherwin-Williams|5673 Redwood Dr|03r00bzsa09g
+Scoops|630 Park Ct|03oe0c1jba9g
+Sushiko|6265 Commerce Blvd|03rs0byck19g
+Point Reyes National Seashore|Point Reyes National Seashore|03sm0c2qfabb
+IHOP|6480 Redwood Dr|03qo0bxe319g
+Taqueria El Favorito|6466 Redwood Dr|03qj0bxido9g
+Slice House by Tony Gemignani|288 Golf Course Dr W|03of0c1ofy9g
+Rhonert Park|Rhonert Park|03r10bxcfa9g
+SMART-Rohnert Park|SMART-Rohnert Park|03uo0bxqkz9g
+ZENSHI Handcrafted Sushi|6340 Commerce Blvd|03sj0bxwk19g
+Quick Sushi|449 Rohnert Park Expy W|03p70by5k19g
+Good Nite Inn|5040 Redwood Dr|03r40c2hb49g
+Shari's|301 Rohnert Park Expy W|03q10by04v9g
+K1 Speed Rohnert Park|4601 Redwood Dr|03qf0c3s0g9g
+Raley's Pharmacy|100 Raley's Town Center|03su0bxmfq9g
+Jack in the Box|6299 Commerce Blvd|03s80by57y9g
+76|5060 Redwood Dr|03qv0c2c949g
+Chili's Grill & Bar|4851 Redwood Dr|03r10c2wh69g
+Arby's|4799 Redwood Dr|03r00c337y9g
+Rohnert Park Calif|Rohnert Park Calif|03on0c1nfa9g
+Cafe Des Croissants|450 Raleys Towne Ctr|03t70bxr4r9g
+McDonald's|4625 Redwood Drive|03qb0c3e3c9g
+Sportsman's Warehouse|5195 Redwood Dr|03qu0c1gjh9g
+Carmen’s La Hacienda|5025 Redwood Dr|03qp0c2edo9g
+Redwood National Forest|Redwood National Forest|03r20bx4fa9g
+Sourdough and Co|6356 Commerce Blvd|03si0bxq5y9g
+Motel 6|6145 Commerce Blvd|03rq0byke09g
+HOTWORX|6265 Commerce Blvd|03rr0bydm99g
+Dollar Tree|6285 Commerce Blvd|03rz0by96b9g
+Grocery Outlet|6335 Commerce Blvd|03rv0bxu6b9g
+Planet Fitness|6599 Commerce Blvd|03rj0bxf9t9g
+Rodeway Inn Wine Country|6288 Redwood Dr|03qj0by7b49g
+Olive Garden Italian Restaurant|6430 Redwood Dr|03qm0bxzbu9g
+Mattress Firm|6089 Redwood Dr|03q30bykde9g
+Goodwill|476 Rohnert Park Expy|03pa0bydi59g
+Dollar Tree|415 Rohnert Park Expy W|03pl0bxk6b9g
+West Coast Sourdough|5092 Redwood Dr|03qz0c1wht9g
+Dollar Tree|4675 Redwood Dr|03qo0c366b9g
+Sally Beauty|4685 Redwood Dr|03ql0c369v9g
+Cattlemens|4619 Redwood Dr|03qq0c3ojt9g
+PetSmart|575 Rohnert Park Expy W|03o90bxpfn9g
+Pace Supply|6000 State Farm Dr|03t60bzdaq9g
+Port of Subs|350 Raleys Towne Center|03t00bxght9g
+Hooters|6099 Redwood Dr|03q20byijj9g
+Redwood Credit Union|250 Rohnert Park Expy|03ss0bya5h9g
+Budget Inn|6298 Redwood Dr|03qe0by9e09g
+Krispy Kreme|5090 Redwood Drive|03r00c1v6l9g
+Amy's Drive Thru|58 Golf Course Dr W|03ql0c257y9g
+Jimmy John's|6356 Commerce Blvd|03sk0bxq7y9g
+Paradise Pizza|6591 Commerce Blvd|03rl0bxefy9g
+Red Lobster|6440 Redwood Dr|03qq0bxui29g
+Baja Fresh|451 Rohnert Park Expy W|03p30by7do9g
+It's Just Wings|4851 Redwood Dr|03r10c2w489g
+76|563 Rohnert Park Expy W|03oe0by7949g
+Ross Dress for Less|400 Raleys Towne Center|03t50bxg6b9g
+Black Bear Diner|6255 Commerce Blvd|03s30byh689g
+Foodmaxx|605 Rohnert Park Expy|03o10by66b9g
+EXPRESSWAY VALERO #7249|6301 Commerce Blvd|03s30bxz949h
+Chuck E. Cheese|601 Rohnert Park Expy|03o10bxx0n9g
+Westamerica Bank|300 Rohnert Park Expy|03t30bya1q9g
+Michael's Sourdough Sandwiches|5440 State Farm Dr|03ry0c0q0e9g
+La Reyna Bakery|1 Padre Pkwy|03sc0byj1l9g
+KinderCare|6150 State Farm Dr|03th0bytgg9g
+Orangetheory Fitness|Raley's Towne Center|03tc0bxj9t9g
+GNC|6368 Commerce Blvd|03si0bxmlm9g
+Himalayan Treats|6165 State Farm dr|03sw0byuls9g~
+Dynasty Chinese Restaurant|6555 Hunter Dr|03sc0bx84d9g
+Starbucks|1716 E Cotati Ave|03vm0by64r9g
+Starbucks|6277 Commerce Blvd|03ru0bzr4r9g
+AT&T|475 Rohnert Park Expy W|03p80bxi1q9g
+Boathouse Asian Eatery|630 Park Ct|03o80c1g109g
+Valley Furniture|380 Rohnert Park Expy West|03pr0byj929g
+Monster Gardens|235 Classic Ct|03se0c0xb99g
+Wolf Coffee|5801 Redwood Dr|03qn0bzb4r9g
+El Sabor Oaxaca|6650 Commerce Blvd|03ru0bwudo9g
+The Learning Experience|6150 Commerce Blvd|03sd0bytgg9g
+Pathways Charter School|150 Professional Center Dr|03s50bzrgp9g
+Rohnert Park Cotati Regional Library|6250 Lynne Conde Way|03ts0by7cs9g
+Waterhawk Lake Club|5000 Roberts Lake Rd|03s50c2p0e9g
+Simmer|6358 Commerce Blvd|03sk0bxph69g
+Chhean's Market|4 Padre Pkwy|03sk0byg9o9g
+Hunan Kitchen|6650 Commerce Blvd|03ru0bwr4d9g
+Thirstea|6585 Commerce Blvd|03ry0bxh4r9g
+Chila-Killer Cafe|5979 Commerce Blvd|03ri0bz6319g
+Art's Place|563 Rohnert Park Expy W|03of0bxybu9g
+Simmer Claw Bar|595 Rohnert Park Expy|03o20bxvi29g
+Sonoma Sourdough Sandwiches|5440 State Farm Dr|03ry0c0pht9g
+Vinoma|5085 Redwood Dr|03qt0c1u0r9g
+Hotel Reservations Gro|630 Park Ct|03of0c1ab49g
+Taqueria El Tapatio|6364 Commerce Blvd|03si0bxodo9g
+Cafe 88|630 Park Ct|03od0c1j3i9g
+Cap'n Mike's Holy Smoke|642 Martin Ave|03nx0bzv7t9g
+G BAR|630 Park Ct|03oj0c1j1s9g
+La Perla Market|6650 Commerce Blvd|03rv0bwu9o9g
+Mi Farolito Taqueria|6585 Commerce Blvd|03ry0bxgdo9g
+Tony's of North Beach|288 Golf Course Dr W|03oo0c1hbu9g
+630 Park|288 Golf Course Dr W|03oe0c1ki29g
+La Texanita|630 Park Ct|03od0c1jdo9g
+Hampton Inn and Suites Rohnert Park Sonoma County|6248 Redwood Dr|03qt0bylb49g
+Han-ei Corporation|101 Golf Course Dr|03sf0c2ah69g
+Jsj Evergreen Inc|6265 Commerce Blvd|03rr0byfh69g
+Rugals Market|6335 Commerce Blvd|03ry0bxh9o9g
+Khinda And Sons Inc|6475 Redwood Dr|03qa0bxdh69g
+Boathouse Sushi|6278 Redwood Dr|03qa0bydk19g
+Diamond Rose Bridal|101 Golf Course Dr C-10|03si0c2e349g
+Home2 Suites by Hilton Rohnert Park Sonoma County|6490 Redwood Dr|03qo0bxnb49g
+Cafe Des Croissants|101 Golf Course Dr|03sf0c2ah69g~
+Bmo|6301 State Farm Dr|03t20by11p9g~
+Bear Republic Brewing Co.|5000 Roberts Lake Rd|03s50c2p329g
+Kyoto Restaurant|5 Padre Pkwy|03sn0bybby9g
+The Ballroom at Graton|288 Golf Course Dr|03oa0c18ec9g
+Spirit Halloween|425 Rohnert Park Expressway|03qc0bxzfd9g
+Hana Japanese Restaurant|101 Golf Course Dr|03se0c2gf79g
+The Coffee Doctor|5900 State Farm Dr|03t20bzn4r9g
+Boogie Brew|366 City Center Dr|03sz0byieo9g
+Wayne's Grill & Sushi|6620 Commerce Blvd|03rm0bwuk19g
+Pita Cafe|6585 Commerce Blvd|03rh0bx5dj9g
+Azalo!|5979 Commerce Blvd|03rh0bz6h69g
+REDWOOD DRIVE SHELL|5085 Redwood Dr|03qp0c1v949g
+Slice House|630 Park Ct|03oi0c0kfy9g
+CVS Pharmacy|475 Rohnert Park Expy W|03p90bxi559g
+Circle K|5060 Redwood Dr|03qw0c2d559g
+Boathouse Asian Eatery|288 Golf Course Dr|03sr0c1zk19g
+24 Hour Fitness|6345 Commerce Blvd|03rt0bxt9t9g
+Subway|6585 Commerce Blvd|03rz0bxght9g
+Las Islas Marias Restaurant|6480 Redwood Dr|03qo0bxedo9g
+Easy Stop Market|6475 Redwood Dr|03qa0bxd559g
+Ashley Store|6001 Redwood Dr|03pz0byu929g
+Big 5 Sporting Goods|470 Rohnert Park Expy|03pe0bycey9g
+Parliament Brewing Company|5865 Labath Ave|03os0bzi329g
+Outback Steakhouse|4619 Redwood Dr|03qo0c3pjt9g
+Market place Food Court|Graton Resort & Casino|03o90c1nh69g
+BoatHouse Asian Noodles|630 Park Ct|03oh0c1q109g
+Extra Mile|4988–4998 Commerce Blvd|03rh0c2a7y9g~
+Scoops|288 Golf Course Dr|03ss0c1yba9g~
+Johnnys Java|6585 Commerce Blvd|03ry0bxg4r9g~
+Sizzler Restaurants|6490 Redwood Dr|03qz0bxih69g~
+Sandpino's Coffee & Brews|101 Golf Course Dr A-3|03s60c2g4r9g
+Tony's Pizza||03oo0c1hfybb
+La Petite Baleen|Raley's Town Centre|03th0bxfk29g
+Redwood Oil Company|50 Professional Center Dr|03rv0bzf559g
+T-Mobile|5901 Redwood Dr|03q50bzbdu9g
+Extra Space Storage|6635 Redwood Dr|03qx0bx1i79g
+Country Club Village|6351 Country Club Dr|03vq0bxvaf9g
+Latitude Island Grill|5000 Roberts Lake Rd|03s50c2q0e9g
+Honey Badger Coffee House|101 Golf Course Dr|03sf0c2a4r9g
+F H Berry Enterprises Inc|6585 Commerce Blvd|03ry0bxhh69g
+GameStop|4645 Redwood Dr|03qr0c35lj9g
+Big Lots|565 Rohnert Park Expressway|03oe0bxn6b9g
+The UPS Store|6366 Commerce Blvd|03sj0bxoib9g
+Verizon|6360 Commerce Blvd|03sj0bxndu9g
+Pho & Grill|5979 Commerce Blvd|03rj0bz54d9g~
+Taqueria Los Potrillos|370 Rohnert Park Expy W|03pj0byddo9g~
+Burger City|4645 Redwood Dr|03qp0c353c9g~
+M.Y. China|630 Park Ct|03oc0c1d4d9g~
+Bacchus Restaurant & Wine Bar|1 Doubletree Dr|03sq0c2v0e9g
+Rexel|235 CLASSIC Ct|03sf0c0s759g
+Payless ShoeSource|20 Raleys Towne Ctr|03su0bxvie9g
+Spirit Halloween|6591 Commerce Blvd|03rs0bxf5b9g
+Sapphire Dragon Gardens|5430 Commerce Blvd|03ri0c0peo9g
+99 Cents Only Stores|415 Rohnert Park Expy W|03pl0bxn559g
+Kelly-Moore Paints|480 Rohnert Park Expy W|03p40bypf39g
+VN flavor|90 Raleys Towne Ctr|03sv0bxsh69g
+New York Bagel|6400 Commerce Blvd|03sa0bxg1j9g
+Copeland Creek|101 Enterprise Dr|03s90bwvaf9g
+Restaurant Depot|5000 Dowdell Ave|03pv0c0fca9g
+Joann Fabric And Crafts|425 Rohnert Park Expy W|03pk0bxl0w9g
+Nitro City Racing|4601 Redwood Dr|03qb0c3r0n9g
+North Bay Center|6305 Commerce Blvd|03rz0by0ih9g~
+Roberts Lake|Roberts Lake Park|03rw0c30cg9g
+Gold Rush Jewelers|6372 Commerce Blvd|03sj0bxmc19g
+Life Storage|601 Martin Ave|03nk0bzri79g
+Daily Grill|630 Park Ct|03om0c1g1s9g
+Driven Raceway|4601 Redwood Dr|03qc0c3rgt9g
+Rohnert Park Farmers' Market|500 City Center Dr|03tu0bye7t9g~
+Boulevard Grill|5000 Commerce Blvd|03rl0c263c9g~
+Wells Fargo in Raley's|6455 State Farm Dr|03tb0bxm1p9g~
+The Cove Asian Bistro|90 Raleys Towne Ctr|03sx0bxp129g~
+Golden Spoon|90 Raleys Towne Ctr|03sw0bxqba9g~
+Bangkok Boulevard|6358 Commerce Blvd|03sk0bxrh69g~
+Confucius|40 Raleys Towne Ctr|03sv0bxs4d9g~
+Tortas Ahogadas Mi Barrio|5979 Commerce Blvd|03rn0bz5h69g~
+Thai Basil Restaurant|5979 Commerce Blvd|03rj0bz5kl9g~
+Corning & Company|5535 State Farm Dr|03s10c0i329g~
+B&B Bakery|5440 State Farm Dr|03ry0c0r1l9g~
+Kraft Pizza|5801 Redwood Dr|03qo0bzbfy9g~
+India Cuisine|6480 Redwood Dr|03qo0bxfbg9g~
+Chava's Pizza|5865 Labath Ave|03os0bzify9g~
+Sonoma Mountain Foods|5865 Labath Ave|03os0bzi9o9g~
+Bistro 101|288 Golf Course Dr|03om0c1fh69g~
+CafeUnity|4825 Redwood Dr|03qf0c2udo9g~
+AYA|288 Golf Course Dr|03ob0c1lh69g~
+Everett & Jones Bbq|288 Golf Course Dr|03od0c1j1ubb~
+Hooters|6099 Rohnert Park|03uk0bxugm9g
+Big Lots|565 Rohnert Park Expy|03pt0by16b9g
+PADILLA|321 ROHNERT PARK EXPRESSWAY|03ps0by03w9g
+Santa Rosa RV Sales|4241 Santa Rosa Ave|03r10c5lgzbb
+Arbors|480 City Center Dr|03tp0byiaf9g
+BeerCraft|5704 Commerce Blvd|03ri0c052d9g
+Auto Pros|5801 Redwood Dr|03qp0bzd1b9g
+Intoxalock Ignition Interlock|6811 Redwood Drive|03r00bwjhm2m
+Crossbrook Apartments|655 Enterprise Dr|03uj0bx0af9g
+E-Cig 101|5665 Redwood Dr A|03r00bzyiu9g
+Fiori Estates|5102 Dowdell Ave|03po0bzuaf9g
+The Lenox|400 Santa Alicia Dr|03t00bwgaf9g
+Spa|630 Park Ct|03oi0c0m5a9g
+Rohnert Park Dog Park|Roberts Lake Rd|03rn0c3o6ibb
+Double Decker Lanes|300 Golf Course Dr|03sh0c1l2v9g
+Kwik Pik Market|101 Golf Course Dr|03sf0c2a559g
+Expressway Laundromat|6320 Commerce Blvd|03si0by0cl9g
+Quincy's Pub & Cafe|6590 Commerce Blvd|03rt0bx4gm9g

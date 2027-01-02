@@ -1,0 +1,260 @@
+Target|2485 El Camino Real Redwood City|07ky057m6290
+Marshalls|2545 El Camino Real|07lb057n6290
+Costco|2300 Middlefield Rd|07l9058hls90
+Kohl's|250 Walnut St|07j205c76290
+PACE Supply|1691 Bayport Ave|07dl05dqlsa3
+T.J. Maxx & HomeGoods|1251 Industrial Road|07d805ey62a3
+Sequoia Hospital|170 Alameda de las Pulgas|07ap058xb090
+Kaiser Redwood City|1100 Veterans Blvd|07jj05b4b090
+Kaiser Labor And Delivery|1150 Veterans Blvd|07j205bgb090
+Kmart|1155 Veterans Blvd|07jj05bz6290
+Lucky Supermarkets|1133 Old County Rd|07c305ej9oa3
+KFC|204 El Camino Real|07dv05ca7y90
+Starbucks|1900 El Camino Real|07ja05854r90
+Bank of America|700 Jefferson Ave|07hs05ax1q90
+Chase Bank|1001 El Camino Real|07gs05a51q90
+Starbucks|1071 El Camino Real|07hc05a54r90
+Papa Johns|1201 El Camino Real|07hf059nfy90
+The Habit Burger Grill|1111 El Camino Real|07hf059w3c90
+Mi Rancho Supermarket|150 Charter St|07ku057y9o90
+Round Table Pizza|1324 El Camino Real|07bx05dzfya3
+Bayshore Supply|1060 Brittan Ave|07bo05f4a0a3
+Shell|1098 El Camino Real|07b205em94a3
+Burger King|575 El Camino Real|07f605bh3c90
+Chavez Supermarket|775 Arguello St|07fz05ba9o90
+Chevron|585 Whipple Ave|07fw05cm9490
+Chick-fil-A|536 Whipple Ave|07fw05ct7y90
+Pizza Hut|600 Whipple Ave|07ft05crfy90
+IHOP|491 Veterans Blvd|07g305d63190
+Baskin-Robbins|1648 El Camino Real|07cw05d3baa3
+Wingstop|1135 Industrial Rd|07cz05f347a3
+Chipotle Mexican Grill|1135 Industrial Rd|07cx05f2doa3
+Starbucks|1135 Industrial Rd. San Carlos Mar|07cw05f04ra3
+ARCO|1700 Middlefield Rd|07js059f9490
+Wingstop|1918 El Camino Real|07j905827y90
+Chick-fil-A|1531 Main St|07jb058l7y90
+McDonald's|185 Chestnut St|07j2058p7y90
+Nick The Greek|2034 Broadway|07ia05ar9m90
+Carl's Jr.|1001 Veterans Blvd|07ih05bs7y90
+Starbucks|400 Walnut Road|07iu05br4r90
+L&L Hawaiian Barbecue|324 Walnut St|07iy05c0a290
+In-N-Out Burger|949 Veterans Blvd|07i205bu3c90
+Philz Coffee|2116 Broadway|07hu05ar4r90
+Mademoiselle Colette|2401 Broadway|07h305an1l90
+CVS Pharmacy|1039 El Camino Real|07h205acfq90
+Barnes and Noble|1091 El Camino Real|07gy05a02r90
+Peet's Coffee|2600 Broadway|07gj05ao4r90
+Habit Burger & Grill|1111 El Camino Real|07hf059w7y90
+Curry Pizza House|900 Middlefield Rd|07hi05aefy90
+Teriyaki Madness|875 Middlefield Rd|07hr05agby90
+Marufuku Ramen|865 Middlefield Rd|07hr05ahby90
+Wells Fargo|2099 Broadway St|07i005ao1p90
+Burger King|2102 Middlefield Road|07kn05903c90
+Chevron|2215 El Camino Real|07k5057s9490
+Popeyes|1129 - Old County Rd|07br05eh7ya3
+Zareen's|2039 Broadway|07i905apbg90
+Taco Bell|1103 Veterans Blvd|07j205bq7y90
+Pizza My Heart|831 Middlefield Rd|07hq05alfy90
+Chipotle Mexican Grill|861 Middlefield Rd|07hr05agdo90
+The Home Depot|1125 Old Cty Rd|07bu05esa0a3
+Starbucks|490 El Camino Real|07el05bs4r90
+Carl's Jr.|1800 El Camino Real|07dd05cn3ca3
+Mi Rancho Supermarket|137 Roosevelt Ave|07iq058f9o90
+Five Guys|801 Middlefield Road|07hq05ao7y90
+Humphry Slocombe|2077 Broadway|07i105aoba90
+CVS Pharmacy|2111 Bay Rd|07lt05affq90
+Bed Bath & Beyond|1950 El Camino Real|07ja05806290
+Chevron|990 Veterans Blvd|07i605bm9490
+Smart & Final|1185 Broadway Street|07ly05ao9o90
+Pizza Hut|2485 El Camino Real San Mateo|07l1057pfy90
+Harry's Hofbrau|1909 El Camino Real|07jd058c3j90
+Panda Express|1129 Old County Road|07bs05eg7ya3
+Exxon & Mobil Stations|699 El Camino Real|07fr05b19490
+76|234 El Camino Real|07dz05c59490
+Safeway|1071 El Camino Real|07hc05a49o90
+Tri Counties Bank|700 El Camino Real|07fr05at1p90
+Propel Fuels|503 Whipple Ave|07g605cw9490
+Valero|503 WHIPPLE AVE|07g805cu9490
+Baskin-Robbins|1501 El Camino Real|07i30594ba90
+Subway|1395 Broadway St|07lc05am7y90
+SiteOne Landscape Supply|815 American St|07dw05eseoa3
+Outdoor Supply Hardware|2110 Middlefield Rd|07kn058oa090
+Falafel Tazah|1135 Industrial Rd|07cw05f1dja3
+Comfort Inn|1818 El Camino Real|07iu0589b490
+Hoover School|749 Charter St|07m1059rfa90
+Red Woods Cali|1 California St|07gj05alfa90
+United Refrigeration Inc|933 Washington St|07dl05dzlsa3
+La Paradita Peru|1500 Industrial Way|07fh05d19o90
+City Center Plaza|Redwood Plaza Village|07ie05aafa90
+San Gregorio Beach|San Gregorio Beach|07j6058mfa90
+Redwood Bistro|711 El Camino Real|07fv05av4d90
+STACKS Redwood City|314 El Camino Real|07e505c20e90
+Tacos El Grullense #1|1243 Middlefield Rd|07is05a0do90
+Teaspoon Redwood City|2361 Broadway|07h805an3790
+Muir Woods National Monument|Muir Woods National Monument|07jz05b6fa90
+Limón Redwood City|885 Middlefield Rd|07hs05aefm90
+Coupa Cafe Marston|695 Main St|07ih05b23i90
+Cinemark Century Redwood Downtown 20 and XD|825 Middlefield Rd|07hr05ane790
+Tall Trees Grove|Us 101|07ik05d2fa90
+Peninsula Boardwalk|400 Walnut St|07iw05c8ih90
+U.S. Bank Branch|675 Jefferson Ave|07i105b21q90
+Banda Burrito|1201 Broadway|07lp05ardo90
+North Fair Oaks Library|2510 Middlefield Rd|07lv0588cs90
+The Meltdown|1201 Broadway|07lg05akh690
+New York Pizza|1340 El Camino Real|07bz05dxfya3
+La Hacienda Restaurant|1377 Laurel St|07bw05dpdoa3
+Jack in the Box|1100 El Camino Real|07b705em7ya3
+La Casita Chilanga|761 El Camino Real|07g205apdo90
+Jardin de Ninos Park||07jn059hfa90
+Oportun|1744 El Camino Real|07iv058ffq90
+Wendy's|1852 El Camino Real|07j305877y90
+Quickly|300 Walnut St|07j105c53790
+Bmo Bank N.a Branches|900 Veterans Blvd|07i105bl1p90
+San Mateo County Law Library|710 Hamilton St|07hc05axcs90
+Panda Express|1023 El Camino Real|07gw05a94d90
+Little Madfish|1021 El Camino Real|07gv05a8by90
+Citibank|1073 El Camino Real|07hd05a11q90
+Old Port Lobster Shack|900 Middlefield Rd|07hn05aai290
+Pizza Hut Express|825 Middlefield Rd|07ho05apfy90
+Happy Lemon|851 Middlefield Rd|07hq05aj3790
+Denny's Restaurant|1201 Broadway|07lp05arh690
+Jack in the Box|1205 Broadway St|07ls05au7y90
+Pacific Sales|240 Walnut St|07is05ch6290~
+Redwood City Public Library|1044 Middlefield Rd|07i505a0cs90
+Coffeebar Redwood City|2020 Broadway|07id05ar4r90
+Little Caesars Pizza|1155 Veterans Blvd Duns|07ji05bxfy90
+Fair Oaks Branch Library|2510 Middlefield Rd|07lx0587cs90
+Speedway Express|699 EL CAMINO REAL|07fr05b09490
+Beresford Montessori|178 Clinton St|07f005ag7790
+Silicon FinTech Bay|2125 Broadway St|07hv05ao0g90
+Gourmet Gyros & Kebabs|2300 Bay Rd|07mc05a9dj90
+Taqueria El Grullense|1280 El Camino Real|07hf059hdo90
+Extended Stay America|3 Circle Star Way|07ef05e6d1a3
+REI|1119 Industrial Rd|07cu05fpjha3
+Dollar Tree|312 Walnut Street|07iz05c16b90
+Jamba|1007 El Camino Real|07gs05a6iw90
+Noah's New York Bagels|1067 El Camino Real|07h605a81j90
+Food Stop|916 Whipple Ave|07ey05c49o90
+Mints & Honey|1524 El Camino Real|07ck05de3ia3
+Venga Empanadas|822 Main St|07ig05al0r90
+Downtown|2050 Broadway St|07i805as0e90
+Homeskillet|820 Veterans Blvd|07ho05br3i90
+Dorociie Sewing Shop|611 Veterans Blvd|07gw05cjih90
+Genji Sushi|1250 Jefferson Ave|07h0059j1190
+Dollar Tree|1121 Old County Rd|07bp05ej6ba3
+The Refuge|963 Laurel St|07ae05ey95a3
+Circle K|602 El Camino Real|07f705b85590
+Best Buy|1127 Industrial Rd|07di05f476a3
+Jazzercise|1656 El Camino Real|07cy05d29ta3
+Road Runner Sports|1125 Industrial Rd|07d005fbjha3
+Jamba|1135 Industrial Rd|07d005f4iwa3
+Office Depot|1101 Industrial Rd|07ck05ffeqa3
+ampm|1700 Middlefield Rd|07jt059f5590
+Grocery Outlet|1833 Broadway St|07iy05ap6b90
+Savers|875 Main St|07in05aci590
+BevMo!|1745 El Camino Real|07it058ncx90
+Sports Basement|202 Walnut St|07ij05cjjh90
+Planet Fitness|242 Walnut St|07it05cf9t90
+Red Wing|820 Veterans Blvd C|07hr05bsie90
+See's Candies|1027 El Camino Real|07gx05aa3q90
+Pet Food Express|1099 El Camino Real|07gz059zfn90
+RockSalt Pilates|2658 Broadway|07g605anfx90
+The Vitamin Shoppe|1200 El Camino Real|07hc059klm90
+Hoover Community School|701 Charter St|07lu059pdq90
+Tacos El Grullense E and E|2401 Middlefield Rd|07lg058uka90
+La Estrellita Restaurant|2205 Middlefield Rd|07kw0591do90
+Mi Rancho Market|150 Charter St|07ku057ya490
+Tin Pot Creamery|967 Center St|07d405e4baa3
+Old Port Lobster Shack|20 Woodside Plz|07hx05bwi290
+Secrets Boutique|739 El Camino Real|07fz05ar7x90
+Erik's DeliCafe|400 Walnut St|07iu05btht90
+Vitality Bowls|835 Middlefield Rd|07ht05aiiw90
+Chef Chen's|820 Veterans Blvd|07hs05bq4d90
+Taqueria Apatzingan|1515 Woodside Rd|07mc059vdo90
+Sushirrito|2053A Broadway St|07i805ap1090
+PetSmart|1225 Industrial Rd|07dd05f2fna3
+Trader Joe's|1482 El Camino Real|07cb05dhjaa3
+Subway|1105-C Veterans Blvd|07j605brht90
+Thai House Restaurant|1742 El Camino Real|07iv058hkl90
+PremierOne CU|530 El Camino Real|07et05bl1p90
+Best Western Inn|316 El Camino Real|07e805c1e090
+PMI Preclinical|1031 Bing St|07dg05dgb0a3
+West Bay High School|1561 Laurel St|07cj05d8aaa3
+Cinco De Mayo|1037 Laurel St|07as05eodoa3
+First Republic Bank|776 El Camino Real|07fv05ap1q90
+Redwood City Community Theatre|1201 Brewster Ave|07fa05aekm90
+76|639 Whipple Ave|07fr05ci9490
+Shell|639 Whipple Ave|07fq05cj9490
+Pardon My Cheesesteak|491 Veterans Blvd|07g205d9h690
+Mountain Mike's Pizza|120 El Camino Real|07dn05cgfya3
+Marathon|234 El Camino Real|07dz05c59490
+La Victoria Taqueria|847 Main St|07ij05ahdo90
+Sizzler|1011 Veterans Blvd|07ir05bqh690
+Wells Fargo|900 Veterans Blvd|07i305bl1p90
+Vons Chicken|2090 Broadway|07i105arce90
+Mr Pizza Man|2090 Broadway St|07i005asfy90
+Shell|690 Veterans Blvd|07h305c09490
+Market Cocina|1250 Jefferson Ave|07h0059j9o90
+Extreme Pizza|1021 El Camino Real|07gq05a5fy90
+Marble Slab Creamery|851 Middlefield Rd|07ho05ajba90
+Wells Fargo Advisors|2099 BROADWAY St|07i005ap1q90
+Cocola|2490 Middlefield Rd|07lr058h1l90
+The Forest High School Center|1109 Hilton St|07l4059qaa90
+Round Table Pizza|1483 Broadway St|07l105an3990
+Cvs Pharmacy|2485 El Camino Real|07ky057ofq90
+Whole Foods Market|1250 Jefferson Ave|07h0059jja90
+Deluxe Inn|1402 Stafford St|07en05c5b490
+Kasa Indian Eatery|2086 Broadway St|07i205arbg90
+Ross Dress for Less|1119 Industrial Rd|07ct05fg6ba3
+HomeGoods|1275 Industrial Rd|07co05fjapa3
+Pazzo|1179 Laurel St|07b905e8fya3
+Estampas Peruanas|715 El Camino Real|07fw05aufm90
+Ghostwood Beer Company|911 Main St|07il05a83290
+Mazra|2021 Broadway|07ib05aodj90
+Maizz|851 El Camino Real|07gb05aido90
+Rooster & Rice|1531 Main St|07jd058m4790
+Edible Arrangements|1685 Broadway|07k205as8j90
+New Canton Restaurant|1160 Laurel St|07b505ea12a3
+Teatime|1003 El Camino Real|07gr05a53790
+Mariscos Culiacancito|1603 Broadway|07kj05aqh690
+Albertsons|1250 Jefferson Ave|07gz059j9o90
+Tank Park|Tank Park|07fv05c2fa90
+Jack London Kitchen & Bath|1620 Industrial Way|07fd05d79z90
+United States Postal Service|855 Jefferson Ave|07i005afge90
+Peninsula Gymnastics|1171 Laurel St|07b805e99ua3
+Hidden Tap and Barrel|900 Middlefield Rd|07hk05ab1s90
+Rehearsal|851 Industrial|07aj05ewkma3~
+Theatreworks HQ|901 Shasta St|07jt058mkm90~
+Baskin-Robbins|1501 El Camino Real|07fv058vba90
+BP|Whipple Ave|07g405cv9490
+Big 5 Sporting Goods|242 Walnut St|07je05c8jh90
+Harvest Furniture|1445 Veterans Blvd|07ks05bg9290
+VP Petroleum|1603 Broadway|07kj05ar9490
+Polam Federal Credit Union|770 Marshall St|07ie05az5h90
+Thai Time|1240 El Camino Real|07bn05e4kla3
+Ghostwood Beer Company|965 Brewster Ave|07g005az3290
+Waterfront Restaurant|1 Uccelli Blvd|07j605el0e90
+La Azteca|1531 Main St|07jd058ldo90
+Farm Hill|855 Main St|07im05agh690
+Alana's Cafe|1020 Main St|07ig059w3i90
+A Tavola|1041 Middlefield Rd|07i805a4h690
+Chatime|2202 Broadway St|07hl05aq3790
+Pizza & Pints|821 Winslow St|07h805akfy90
+Taqueria Mar y Tierra|1475 Broadway St|07l105ando90
+Escape From New York Pizza|831 Middlefield Rd|07hq05anfy90
+Orchard Supply Hardware|2110 Middlefield Road|07ko058oa090
+William B.B.Q.|1109 Laurel St|07b105ef1ua3
+Mr. Pan Bistro|711 El Camino Real|07fv05av1290
+The Blue Fish Kitchen|1603 Broadway|07kk05ari290
+Redwood City Plaza|2102 Middlefield Rd|07ko0590ih90~
+Dumpling & Dough|1195 Laurel St|07bc05e64da3
+My Breakfast House|1137 Laurel St|07b405ed31a3
+Noelani's Island Grill|1037 Laurel St|07ar05eoa2a3
+LiA Hotel|950 El Camino Real|07al05f2b4a3
+Ben Franks Restaurant|491 El Camino Real|07eo05bw7y90
+Sterling Woodcraft|926 Washington St|07dc05e6h6a3
+Mediterranean Delite|1620 El Camino Real|07cv05d4dja3
+Johnston's Saltbox|1696 Laurel St|07cu05ct0ea3
+Amazing Wok|1653 Laurel St|07cs05cz4da3
+iGuey Taqueria|1494 El Camino Real|07cg05dhdoa3
+Ahisushi Hibachi|1784 Broadway|07jd05atby90

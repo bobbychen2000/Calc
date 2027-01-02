@@ -1,0 +1,900 @@
+Bill's Cafe|5124 Stevens Creek Blvd|09bf04123iaf
+iJava Cafe|2306 Almaden Rd|0a6q03sc9xaf
+85°C Bakery Cafe|1689 Arden Way|0dou0dw51l9r
+85C Bakery Cafe|3251 20th Ave|05ky075s1la5
+Cafe 86|11 St Francis Square|05kd06qy3i2t
+Lou's Cafe|5017 Geary Blvd|05lv07kd3ia5
+Boudin Bakery Cafe|251 Geary Street Macy's|064707m41la5
+Cafe Réveille|610 Long Bridge St|068k07if3ia5
+Matcha Cafe Maiko|756 Grant Ave|064h07o63ia5
+7 Leaves Cafe|11111 N Wolfe Rd|095904593i2s
+7 Leaves Cafe|375 Saratoga Ave N|09h8040x3iaf
+7 Leaves Cafe|330 E Hamilton Ave|09os03t8371u
+Phin Cafe|2000 S Bascom Ave|09sf03r63i1u
+Bill's Cafe|302 N Bascom Ave|09s8042r3iaf
+iJAVA Cafe|387 Delmas Ave|0a2l04259xaf
+Con Azucar Cafe|101 E Santa Clara St|0a4c04593iaf
+Bill's Cafe|1401 Kooser Rd|0a3t03g231af
+Bill's Cafe|5631 Cottle Rd|0arh03ha31af
+Phin Cafe|461 Blossom Hill Rd g|0ajz03hk3iaf
+85°C Bakery Cafe|541 W Capitol Expy|0ae803o81laf
+85C Bakery Cafe|43368 Boscell Rd|09g805fg1l4g
+85C Bakery Cafe|35201-V|08w605rt1l7i
+Phin Cafe|34460 Fremont Blvd|08yk05zb4r4g
+Cafe 86|34391 Alvarado-Niles Rd|0931062o3icv
+Bill's Cafe|39222 Fremont Blvd|09dh05rl314g
+Bill's Cafe|2089 The Alameda|09t8046v3iaf
+7 Leaves Cafe|1743 Berryessa Rd|0a8q04fq37af
+Bill's Cafe|1700 Newbury Park Dr|0aa504cy3iaf
+Bill's Cafe|3015 Hopyard Rd|0a1q06rl318i
+Hard Rock Cafe|39 Pier|063i07s63ia5
+Boudin Bakery Cafe|Pier 39 Level|063i07s91la5
+Cafe Reveille|760 Hearst Ave|06y7088v3i13
+Café des Croissants|796 Gravenstein Hwy S|02xt0caw3ibj
+Cafe Des Croissants|2444 Lomitas Ave|03qf0cul1lbb
+85C Bakery Cafe|1691 Willow Pass Rd|08xo09201l2i
+Mimi's Cafe|1650 Gateway Blvd|08tb0b9g313y
+85C Bakery Cafe|878 W Benjamin Holt Dr|0ehj09c61lc4
+La Bou Bakery and Cafe|8694 Elk Grove Blvd|0e120cet1l3n
+La Bou Bakery and Cafe|945 Howe Ave|0drm0drh1l9r
+La Bou Bakery and Cafe|7250 Fair Oaks Blvd|0eg30e571l1z
+Mimi's Cafe|9195 W Stockton Blvd|0dw20cj13i3n
+85°C Bakery Cafe|5-L Serramonte Center|05mo06qg3i2t
+The Plant Cafe Organic|173 Airport Access Rd|06be06b1lea5
+Cafe Reveille|201 Steiner St|05xc07hq4ra5
+Matcha Cafe Maiko|1581 Webster St|05xg07lm3ia5
+The Plant Cafe Organic|2335 3rd St|069h07eolea5
+85°C Bakery Cafe|1183 S De Anza Blvd|090a03w01laf
+La Bou Bakery & Cafe|4400 Del Rio Rd|0d2x0deh1l9r
+Boudin Bakery Cafe|3 W Area Dr|069n06bs1la5
+Boudin Bakery Cafe|4 Embarcadero Ctr|067d07oe1la5
+85C Bakery Cafe|5591 Sky Pkwy|0dmh0d4e1l9r
+Coupa Cafe|538 Ramona St|080h04z33i84
+Cafe de Casa|3985 17th St|05wl07fc3ia5
+Purple Onion Cafe|26 E Main St|09en03903i68
+Purple Onion Cafe|14107 Winchester Blvd|09jr03ke3i68
+ID Cafe|1326 Stoneridge Mall Rd|09t306wgbg8i
+Cafe de Casa|2701 Leavenworth St|060m07rm3ia5
+Aroma Cafe|1122 4th St|056g091x3iaq
+Cafe Mimosa|456 College Ave|03pw0cp33ibb
+Cafe Mimosa|451 Rohnert Park Expy|03p40by6319g
+Flaming Grill Cafe|1350 Harbor Blvd|0cqg0do43cdf
+85C Bakery Cafe|19459 Stevens Creek Blvd|0969041j1l2s
+Bagel Street Cafe|2148 Center St|077a089d4r13
+85°C Bakery Cafe|878 W Benjamin Holt Dr|0e7v09c63ic4
+Coupa Cafe|4748 W El Camino Real|08ec04mn3i66
+Cafe Europa|4318 California St|05oh07lo6wa5
+85C Bakery Cafe|2725 Stoneridge Dr|0afa06x51l8i
+Cafe Rio|2066 University Ave|076k089q3i13
+Cafe Europa|1537 Howe Ave|0drk0du9dj9r
+CineLux Almaden Café & Lounge|2306 Almaden Rd|0a6l03s8e7af
+Cafe Mimosa|417 N McDowell Blvd|04cu0b7y318d
+Phin Cafe|6180 Bollinger Rd|095l03xa4raf
+Bagel Street Cafe|10591 N De Anza Blvd|090c043n3i2s
+Con Azucar Café|1169 S King Rd|0agz045e4raf
+Mimi's Cafe|1631 Willow Pass Rd|08x0091k3i2i
+Mimi's Cafe|5607 Pacific Ave|0ej2099j8wc4
+Mimi's Cafe|3511 N Freeway Blvd|0d3m0e783i9r
+RAW Superfood Cafe|3768 Capitol Ave|09df05s4le4g
+Capital One Café|101 Post St|065507mo3ia5
+Aroma Cafe|1900 Franklin St|077007rt1l7r
+Capital One Café|1139 S Main St|08sn08gp3id7
+85C Bakery Cafe|1299 Washington Ave C-1|081r074v1lai
+Chez Nous Cafe|2159 Roosevelt Ave|07eb05503i90
+Madras Cafe|1177 W El Camino Real|08u204fibgc9
+Cafe del Soul|1408 4th St|055h09203iaq
+Dos Coyotes Border Cafe|2191 Cowell Blvd|0be30dfndo2x
+Dos Coyotes Border Cafe|8519 Bond Rd|0dze0cjdkj3n
+Ginger Cafe|8657 San Ysidro Ave|0clg01qu124m
+RAW Superfood Cafe|1679 N Milpitas Blvd|09xx051vle6o
+Dos Coyotes Border Cafe|6450 Folsom Blvd|0do60djbdo9r
+Selland's Market Cafe|915 Broadway|0d3z0dm33i9r
+Squat & Gobble Cafe|1428 Haight St|05th07hj3ia5
+Bell Tower Café|20490 Saratoga-Los Gatos Rd|090k03jb31bf
+Cafe del Soul|247 Shoreline Hwy|057i08ccle6m
+Dos Coyotes Border Cafe|1411 W Covell Blvd|0b2f0dljdo2x
+Hard Rock Cafe|545 Downtown Plz|0d470dqp0e9r
+Mimosas cafe|2089 S Bascom Ave|09s503qx311u
+Maria's Cafe|120 E Market St|0equ08vxdoc4
+Brenden Cinema Cafe|1985 Willow Pass Rd|08z9092ue72i
+Tower Cafe|1518 Broadway|0d610dlc3i9r
+Selland's Market-Cafe|5340 H St|0dls0dn33i9r
+Stone Cafe|Stone Cafe|087004utfa84
+Rudy's Cant Fail Cafe|1805 Telegraph Ave|076a07rx3i7r
+The Grove Cafe|480 Devlin Rd|078v0azg3i7f
+The Grove Cafe|3033 Cleveland Ave|03mr0cv03ibb
+Dos Coyotes Border Cafe|1784 Picasso Ave|0bc80dlpdo2x
+Graceful Kitchen Cafe|2241 Harvard St|0dlr0dy13i9r
+Cafe Dolce Sicilia|1165 Lincoln Ave|0a0w03wwbuaf
+Village Inn Cafe|204 Village Square|07sh08d03i7z
+Flaming Grill Cafe|2513 W Taron Ct|0d9u0cer3c3n
+Java Beach Cafe|1396 La Playa St|05bx07es3ia5
+Rose's Cafe|2298 Union St|05vy07oy3ia5
+Amsterdam Cafe|930 Geary St|061007lx3ia5
+Rocco's Cafe|1131 Folsom St|063w07j3bua5
+Café de la Presse|352 Grant Ave|064q07n58wa5
+Brioche Bakery & Cafe|210 Columbus Ave|064n07p11la5
+Cafe Venue Montgomery|218 Montgomery St|065k07nc3ia5
+Keke's Breakfast Cafe|311 S Mathilda Ave|08zj04fq31c9
+Dakshin Cafe|488 Mowry Ave|09h205x7bg4g
+Half Day Cafe|848 College Ave|051008wo314s
+Ruby's Cafe|6233 Hollis St|070n081t3i3t
+Big Rock Cafe|1500 Lucas Valley Rd|04v909gffyaq
+Cafe Soleil|3550 San Pablo Dam Rd|06sc08z13i3k
+Wally's Cafe|3900 San Pablo Ave|073q07y5cr3t
+Red Rock Cafe|1010 Lincoln Ave|06zr0bn51u7f
+Tea Bar & Fusion Cafe|2700 Capitol Ave|0dc10dnu3i9r
+Back To The 80's Cafe|3084 Sunrise Blvd|0ex50dtk0e8v
+Islander Coffee Cafe|1401 River Islands Pkwy|0elt07st4r5t
+Awaken Cafe & Roasting|1429 Broadway|076507r93i7r
+Coupa Cafe Marston|695 Main St|07ih05b23i90
+Station House Cafe|11285 Highway 1|031e09s83i8l
+Café des Croissant|1791 Marlow Rd|03ge0cqq3ibb
+Mission Hills Cafe|275 Industrial Pkwy|08vh06dl1t4w
+Gateway Cafe|2025 Gateway Pl|09uh04ek3iaf
+Shang Cafe Fremont|43749 Boscell Rd|09gm05ei3i4g
+Parkside Cafe|43 Arenal Ave|04bn08gx3ic3
+Cafe Reyes|11101 CA-1|031w09rxfy8l
+The Farm Cafe|4580 W Hwy 12|0e3q0a5j3i63
+Xochimilco Cafe|36 S San Joaquin St|0erf08w4doc4
+Brothers Cafe|1338 W Hillsdale Blvd|06qj05nv31al
+Brothers Cafe|382 Grand Ave|062x06lr0ebw
+Bean Scene Cafe|500 Castro St|08ml04jy3i77
+Eden Plaza Cafe|3541 Investment Blvd|08bs06d6h64w
+Gateway Cafe|7677 Gateway Blvd|08rv05pj3i7i
+Cafe Bellini|500 Parnassus Ave|05py07fm3ia5
+Stable Cafe|2128 Folsom St|061z07fk3ia5
+Cafe Reveille|1998 Polk St|060a07oe3ia5
+Sunrise Cafe|4718 Soquel Dr|09lc01g33ibu
+Top Cafe|1075 S De Anza Blvd|090903wy10af
+EggHead Sando Café|80 S 1st St|0a42044j31af
+Egghead Sando Cafe|6201 Santa Teresa Blvd|0as703d44raf
+Egghead Sando Café|519 W Capitol Expy|0aek03o031af
+Cafe Rio|3118 Senter Rd|0ajj03tf12af
+Bean Scene Cafe|186 S Murphy Ave|090y04g34rc9
+Bean Scene Cafe|4000 Bay St|09kn05nk3i4g
+Egghead Sando Cafe|3957 Rivermark Plaza|09ob04lb3ib3
+Top Cafe|650 Barber Ln|09wq04s2au6o
+Sana'a Cafe|801 Broadway|075907pw3i7r
+Eden Plaza Cafe|1109 Oak St|077y07pk3i7r
+Brothers Cafe|3135 Cleveland Ave|03mi0cvu4vbb
+Cafe Bellini|100 S McDowell Blvd|04fl0b6f318d
+Sunshine Cafe|1540 Trancas St|06x40br43i7f
+Sunshine Cafe|2330 Stockton Blvd|0dg10dja3i9r
+SANA'A CAFE|901 K St|0d5m0dqd3i9r
+Stable Cafe|2100 Valley Ave|0a2506nk3i8i
+Nina's Cafe|2703 Seventh St|0701085i3i13
+Cafe Des Croissants|450 Raleys Towne Ctr|03t70bxr4r9g
+Sunflower Cafe|284 O'Farrell St|063n07ly3ia5
+Morning Brew Cafe|401 Sansome St|065u07o53ia5
+Boudin Bakery Cafe|3251 20th Avenue|05kv075z1la5
+Bill's Cafe|3163 Middlefield Rd|08b604uw3184
+Boudin Bakery Cafe|2855 Stevens Creek Boulevard Vly|09ol04243ib3
+Cafe Rio|131 Esplanade|09zl01b1i20l
+Cinelux Gilroy Café & Lounge|6851 Monterey Rd|0cm001ize74m
+Chaat Cafe|3954 Mowry Ave|09cm05s07y4g
+Chaat Cafe|3668 Fallon Rd|0aen06yybg37
+Chaat Cafe|1902 University Ave|075q089n9x13
+Strings Italian Cafe|4104 Manzanita Ave|0eg70e6sbu1z
+Lighthouse Cafe|12 Tamalpais Dr|056e08ov3i2l
+Lighthouse Café|1311 Bridgeway|05i8086d31bg
+Eddie's Pizza Cafe|1419 S El Dorado St|0ero08s8fyc4
+HMB Coffee & Cafe|20 Stone Pine Rd|05y805554r4v
+Andes Cafe|2319 S El Camino Real|06wb05r1fmal
+T and K Cafe|337 8th St|076207pi4d7r
+Nina's Cafe|201 Fell St|060b07j53ia5
+iJAVA Cafe|19998 Homestead Rd|092z045d3i2s
+Chaat Cafe|834 Blossom Hill Rd|0ad403gxbgaf
+Stable Cafe|1100 Eastshore Hwy|06v108by4r13
+La Bou Bakery & Cafe|8109 Fruitridge Rd|0dtp0dbc4r9r
+Kandoo Cafe and Custom Cakes|14510 Big Basin Wy|08zu03iy1lbf
+Teaspoon Davis Boba Cafe|110 F St|0b9p0dg3372x
+The Plant Cafe Organic|2 Terminal Ct|064a06j64rbw~
+Cafe Society|522 Main St|05y205483i4v
+Cafe De Casa|1165 Airport Blvd|066706o030bw
+KJ's Cafe|4401 Perimeter Rd|088s04c03i67
+Venus Cafe|700 Clement St|05no07l13ia5
+Na Ya Dessert Cafe|535 Octavia St|05zb07jg3ia5
+Max's Opera Cafe|601 Van Ness Ave|060e07kj0ea5
+Nourish Cafe|1030 Hyde St|061h07n5lda5
+Working Girls' Cafe|122 New Montgomery St|066607m73ia5
+Cafe Madeleine|149 New Montgomery St|066a07m73ia5
+Working Girls Cafe|259 Kearny St|065207n63ia5
+Happy Cafe|191 San Felipe Rd|0dvx00ga4d53
+ID Cafe|87 N San Pedro St|0a2r0453h6af
+Cafe Tazza|4584 Dublin Blvd|0a6806zhbg37
+Bayside Cafe|1 Gate 6 Rd Frnt A|05cs08a431bg
+Squat & Gobble Cafe|2263 Chestnut St|05uz07ps8wa5
+Redwood Cafe|175 Paul Dr|054409el3iaq
+Oasis Cafe|3594 Mt Diablo Blvd|08b708fg7r5m
+Bay Leaf Cafe|2123 Pacheco St|08zm093e312i
+Sam's Cafe|6171 Stockton Blvd|0dlt0d7v3i9r
+Cafe Bernardo|1431 R St|0d6w0dnn3i9r
+Sana'a Cafe|199 New Montgomery St|066g07m14ra5
+Bean Scene Cafe|186 S Murphy Ave|091e04h84rc9
+Perkos Cafe|1321 W 11th St|0dkc07933icm
+Bagel Street Cafe|1049 El Monte Ave|08iv04jw1j77
+Bagel Street Cafe|746 Santa Cruz Ave|07tz050x1j6j
+Lou's Cafe|1508 Taraval St|05jc079xhta5
+Brioche Bakery and Cafe|1640 Haight St|05sj07he1la5
+Bluestone Lane Avery Cafe|420 Folsom St|067x07mg4ra5
+Cafe Santana Roasting Company|4100 MacArthur Blvd|07qp07mw4r7r
+Rio Adobe Southwest Cafe|10525 S De Anza Blvd|090803z6do2s
+Bill's Cafe|1115 Willow St|0a0n03x768af
+Bagel Street Cafe|346 W Maude Ave|091304jm1jc9
+Bagel Street Cafe|1757 Technology Dr|09vg04e21jaf
+Bagel Street Cafe|4101 Dublin Blvd|0a8a06zq1j37
+Bagel Street Cafe|1875 W 11th St|0dhr07941jcm
+Bagel Street Cafe|208 Northgate One|051e09bi1jaq
+Bagel Street Cafe|369 3rd St|059m090y1jaq
+Bagel Street Cafe|501 14th St|075k07r11j7r
+Bagel Street Cafe|580 Center Ave|08c709771j6d
+Bagel Street Cafe|316 Sycamore Valley Rd W|09aa07t91j2v
+Bagel Street Cafe|4815 Lone Tree Wy C|0b2h08z01j0j
+85°C Bakery Cafe-Fairfield|1305 Gateway Blvd e1|08vc0bao1l3y
+Bagel Street Cafe|3181 Balfour Rd a|0ber08op1j1c
+Matcha Cafe Maiko Sacramento|6905 Stockton Blvd|0dna0d4m3i9r
+The Mill Elvas Avenue Cafe|6423 Elvas Ave|0doj0djx4r9r
+Purple Onion Cafe|1167 Lincoln Ave|0a0y03ww31af
+Redwood Cafe|8240 Old Redwood Hwy|03tf0brs3i2m
+Boon Fly Cafe|4048 Sonoma Hwy|06oy0b8a3i7f
+Cafe Bernardo|234 D St|0b8y0dgj3i2x
+Eddie's Pizza Cafe|1304 E Hammer Ln shop 12|0eou09f2fyc4
+Cafe Brix Restaurant|4120 Saint Helena Hwy|06qn0bx3h67f
+Cafe Gratitude|2400 Harrison St|062q07eelda5
+Terrace Café|Bechtel Engineering Center|079l08ae3i13
+Sunshine HK Cafe|648 El Camino Real|079905g7aua3
+Corner Bakery Cafe|3375 El Camino Real|087m04s93i84
+Cafe del Sol|1010 Doyle St|07uo0518do6j
+New Tandoori Cafe|405 Saratoga Ave|09gs040dbgaf
+Garden Cafe|718 B St|05670919ckaq
+Cafe Express|2006 Aerojet Rd|0fdj0e3y0e8v
+Cafe Des Croissants|85 Santa Rosa Ave|03r90cn61lbb
+City Cafe|2720 Gateway Oaks Dr|0czw0e0l0e9r
+Copenhagen Bakery & Cafe|1216 Burlingame Ave|06l2060f1l1l
+Bagel Street Cafe|124 Alamo Plaza|08zl084b1j09
+Rosemary's Farm To Fork Cafe|127 N 1st St|0ami0cp83i35
+Oasis Cafe|901 Divisadero St|05vj07jm7ja5
+All Star Cafe|1500 Market St|060t07iw3ia5
+Corner Bakery Cafe|1690 Saratoga Ave|09bp03sm3iaf
+Downtown Cafe|428 Main St|0a7r06mvh68i
+Sam's Cafe|2328 Pacific Ave|0eng091t0ec4
+Cafe Dolcé|3140 Gold Camp Dr|0euu0dtxh68v
+Erik's Deli Cafe|1350 Grant Rd|08o504g75y77
+Erik's Deli Cafe|775 Cochrane Rd|0bwt02pj5y71
+Nina's Cafe|969J Edgewater Blvd|076505qr6y48
+Hard Rock Cafe|856 Wildwood Ave|05ia06wxh62t
+Daphne's Greek Cafe|344 Westlake Ave|05ng06xw4r2t
+City Cafe|50 Frida Kahlo Way|05s8074p3ia5
+Terrace Cafe|1100 El Camino Real|0671068o316n
+California Cafe|320 California Ave|085904u93i84
+Top Cafe|3864 El Camino Real|088w04rei284
+Corner Cafe|21730 Stevens Creek Blvd|08u40418h62s
+Mike's Cafe|150 Middlefield Rd|07zr051uh66j
+Fuel Cafe|1950 University Ave|085w0534313d
+Hong Kong Cafe|17850 Hesperian Blvd|08bc06qj4daj
+Cafe Gratitude|1336 9th Ave|05nt07fmlda5
+Hard Rock Cafe|1699 Van Ness Ave|05zu07nbh6a5
+Cafe Bellini|865 Market St|064507ld3ia5
+The Plant Cafe Organic|250 Montgomery St|065j07nh3ia5
+California Cafe|50 University Ave|09ei039i0e68
+Sunshine Cafe|1001 Murphy Ranch Rd|09uk04qa3c6o
+Stable Cafe|4501 Pleasanton Ave|0a6306mu318i
+Mike's Cafe|2118 1st St|0b1906sv0e60
+Strings Italian Cafe|2205 Las Positas Rd|0b0d06x9bu60
+Cafe Gratitude|2200 4th St|050r092sldaq
+Cafe Gratitude|1730 Shattuck Ave|076o08aw3i13
+Daphne's Greek Cafe|2280 Mendocino Ave|03q70ctp9mbb
+Mimi's Cafe|5705 Lone Tree Way|0b9c08yt310j
+Strings Italian Cafe|2500 Sand Creek Rd|0b9v08ssbu1c
+Strings Italian Cafe|2401 Waterman Blvd|08um0bcubu3y
+Strings Italian Cafe|2091 Harbison Dr|09j50c1wbucx
+Hong Kong Cafe|2151 Cowell Blvd|0bdo0dfy102x
+La Bou Bakery & Cafe|8887 Folsom Blvd|0e3c0djd1l9r
+La Bou Bakery and Cafe|4271 Truxel Rd|0d1g0e9o4r9r
+Perkos Café|925 3rd St|0d3m0drb0e9r
+La Bou Bakery and Cafe|1122 11th St|0d660dpy1l9r
+Daphne's Greek Cafe|1831 S St|0d860dmy9m9r
+China Cafe|3653 J St|0dg20dnw3i9r
+String's Italian Cafe|9500 Micron Ave|0ebw0dlgbu9r
+Strings Italian Cafe|2380 Watt Ave|0e0r0dyabu9r
+La Bou Bakery Cafe|10909 Olson Dr|0es80dum1l8v
+Strings Italian Cafe|1125 S Main St|0fat07m6bu6a
+Bagel Street Cafe|2212-F S Shore Center|07b507du1j07
+Bagel Street Cafe|6762 Bernal Ave|0a1u06m41j8i
+Boost Cafe||076v0by43i7f
+Bagel Street Cafe|3422 Camino Tassajara|09vc07p71j2v
+Kenny's Cafe|640 Crespi Dr|05f5065g4d81
+Woodside Bakery & Cafe|325 Sharon Park Dr|07qi04t71l6j
+V Cafe|1525 Folsom St|062907hw3ia5
+Cafe Claude|7 Claude Ln|065007n58wa5
+Red Apple Café|589 Auto Center Dr|0b2100wg3ida
+City Lights Café|1515 Tennessee St|07eq0a3t3icy
+Momo's Cafe|1922 Broadway St|07bd0abi31cy
+Joy of Eating Cafe|535 Solano St|08yb0b3j3ic8
+Sam's Cafe|210 San Mateo Rd|05xv055p3i4v
+Cafe 101|1650 Holloway Ave|05ke07473ia5
+Coupa Café|Stanford Golf Course|07u604sk3i84
+Eddie's Pizza Cafe|1048 Waterloo Rd|0evf0906fyc4
+Andy's Cafe|701 Vine St|0a4p04164raf
+iJava Cafe|3315 Almaden Expy|0a6v03nl4raf
+Cafe Capistrano|523 Church St|05xl0545do4v
+Gigi's Cafe|111 Anza Blvd|06ks063n3i1l
+Alana's Cafe|1408 Burlingame Ave|06kj06013i1l
+Specialty’s Café & Bakery|1886 S Norfolk St|070005tp1lal
+Breakers Cafe|270 Woodside Plz|07hj052b3i90
+Chit-Chat Cafe|5 W Manor Dr|05gg06k03i81
+Cup Cafe|6 Monterey Blvd|05wk07703ia5
+Shari's Cafe and Pies|2010 Rollingwood Dr|05w106er31a2
+Marina's Cafe|780 N McDonnell Rd|065x06e24ra5
+Baysider Cafe|290 Utah Ave|067s06j83ibw
+Cafe Bunn Mi|226 Grand Ave|063o06lilkbw
+Specialty’s Café & Bakery|880 Sierra Point Pkwy|06aw06qq1l1f
+Alway Cafe|300 Pasteur Dr|07wq04vn3jc1
+Café Venetia|95 University Ave|07zh04yr4r84
+Sprout Cafe|168 University Ave|080204yz3i84
+Cafe Zoe|1929 Menalto Ave|082x05353i6j
+Dolores Park Cafe|501 Dolores St|05z107f13ia5
+Balompié Cafe|3349 18th St|061607f7hsa5
+Jade Cafe|1688 Bryant St|063907ga4da5
+Cafe Bunn Mi|417 Clement St|05oj07l2lka5
+Cafe Murano|1777 Steiner St|05wj07ls3ia5
+Pork Store Cafe|1451 Haight St|05te07he31a5
+Karma Cafe|1901 Hayes St|05sy07if3ia5
+Cafe La Fong's|6807 Foothill Blvd|07vt07hf317r
+Sweetheart Cafe|909 Grant Ave|064e07oi4ra5
+Good Earth Cafe|835 Kearny St|064q07omh6a5
+Far East Cafe|631 Grant Ave|064i07nu4da5
+V Cafe|600 Kearny St|064z07o13ia5
+Cafe El Palomar|2222 E Cliff Dr|09960199dob5
+Cafe Rosalena|1077 The Alameda|09xz043o3iaf
+Toast Cafe & Grill|1411 Bird Ave|0a3e03ws31af
+Trine's Cafe|995 S 1st St|0a6y040qdoaf
+Sinaloa Cafe|17535 Monterey Rd|0bxd02jmdo71
+Trine's Cafe|4080 Monterey Hwy|0aj503p0doaf
+Palm Cafe|1969 Tully Rd|0amx04224raf
+Ginger Cafe|398 W El Camino Real|08yx04dx67c9
+K's Cafe|126 E Fremont Ave|090o049531c9
+Cabrillo Park Cafe|4949 Stevenson Blvd|09dy05mm3i4g
+Kenny's Cafe|2315 De La Cruz Blvd|09pn04cl3ib3
+Rameshwaram Cafe|3876 Decoto Rd|090q05y8bg4g
+Dos Coyotes Border Cafe|3191 Crow Canyon Pl|09hk07jcdoar
+Toast Cafe & Grill|6770 Bernal Ave|0a1r06ma318i
+Punjab Cafe|322-324 E Santa Clara St|0a5n045tbgaf
+Thai Cafe|614 N Central Ave|0dov077sklcm
+Cafe Leila|1724 San Pablo Ave|06zt089y3i13
+Belmo Café|1160 University Ave|070p08901l13
+Café Arrivederci|11 G St|053x091wbuaq
+Cafe Colucci|5849 San Pablo Ave|072k081f7j7r
+Gold Bean Cafe|2131 Durant Ave|077d088e3i13
+Full House Cafe|326 7th St|076007pd317r
+Sweetheart Café|2523 Durant Ave|079p088p3713
+Cafe Milano|2522 Bancroft Way|079i088v3i13
+Espresso Roma Cafe|1549 Hopkins St|072x08ch4r13
+Café Parisien|1625 Shattuck Ave|076o08b93i13
+Abe's Café.|1842 Euclid Ave|079008ar3i13
+Good Day Cafe|314 Georgia St|079q0a1g31cy
+Joy of Eating Cafe|1828 Springs Rd|07jr0a2t3icy
+Acorn Cafe|124 Matheson St|02jy0dyx3i4y
+The Parish Cafe|60 Mill St|02jj0dy73k4y
+Village Cafe|2575 Guerneville Rd|03ay0cr931bb
+East West Cafe|557 Summerfield Rd|042y0cr8djbb
+Cafe Salsa|8230 Old Redwood Hwy|03te0brudo2m
+Gillwoods Cafe|1313 Main St|05mz0d5e0ebz
+Oak Road Cafe|2999 Oak Rd|08t508pf3id7
+Miller's Cafe|2733 Hillcrest Ave|0axn097p310j
+Cloud Forest Cafe|222 D St|0b8x0dgf4r2x
+Honey D Cafe|213 E St|0b970dgdkd2x
+Bridgehead Cafe|2415 E 18th St|0b0a09at3i0j
+Sushi Cafe|4491 Freeport Blvd|0d5z0ddtk19r
+Sushi Cafe|1221 Alhambra Blvd|0ddp0dnmk19r
+Cafe Aroma|1499 W Yosemite Ave|0f4f07p54r6a
+Gallery Cafe|1200 Mason St|063407oc3ia5
+Local Cafe|20956 Homestead Rd|08y404564d2s
+Capital One Café|2855 Stevens Creek Blvd|09nv041x4rb3
+Sunshine Cafe|1675 Rollins Rd|06co06523i1l
+City Cafe|255 San Pedro Rd|05mx06u94r2t
+China Cafe|22624 Vermont St|08r906t44d4w
+Cactus Cafe|2010 Crow Canyon Pl|09gk07k04rar
+Hong Kong Cafe|3288 Pierce St|06vu08hagx96
+Cafe Des Croissants|2700 Yulupa Ave|043t0ck54rbb
+Perkos Cafe|501 Davis St|09d80bzi3icx
+Corner Cafe|11150 International Dr|0evd0drc3i8v
+Pork Store Cafe|3122 16th Street|05zy07g231a5
+Sutter Street Cafe|450 Sutter St|064107mw3ia5
+Avenue Cafe|427 Capitola Ave|09m501cn3i1y
+Red Apple Café|783 Rio Del Mar Blvd|0a3t01ce310l
+CAFE JOY|5776 Stoneridge Mall Rd|09sh06vv3i8i
+Antiguas café|703 3rd St|057z091fh6aq
+Broadway Cafe|3600 Broadway|079o07wc3j7r
+Boost Café|1600 Atlas Peak Rd|076v0by43i7f
+Plaza Cafe|1912 Contra Costa Blvd|08ss08v00e8h
+Yummy Café|3005 Freeport Blvd|0d7e0di53i9r
+Specialty's Cafe & Bakery|100 California St|066r07o33ia5
+Paper Moon Cafe|17 N 2nd St|0a3y04554raf
+St Mary's Cafe Louis|1928 Saint Marys Rd|08f008103i70
+Cafe Guatemalteco|4794 Mission St|05vt073y3ia5
+Pebbles Cafe|2852 Diamond St|05wq077e3ia5
+Balompié Cafe|3801 Mission St|05zh0780hsa5
+Cafe Venetia|419 University Ave|080s04zv4r84
+Good Earth Cafe|1650 Polk St|060g07nn3ia5
+Specialty's Cafe & Bakery|369 Pine St|065o07nk3ia5
+Specialty's Cafe & Bakery|1 Post St|065h07mo3ia5
+Mimosas Cafe|975 The Alameda|09yn043s31af
+Madras Café|5438 Central Ave|094l05p2bg7i
+Cafe Esin|2416 San Ramon Valley Blvd|09g707irh6ar
+Bean sprouts cafe|557 McReynolds Rd|05l907zk3ibg
+Momo's Cafe|402 Georgia St|07a40a1ih6cy
+Café Paradiso|2523 Sand Creek Road|0b9g08u63i1c
+Graceful Kitchen Cafe|1610 Arden Wy|0dnu0dvl3i9r
+Super Cue Cafe|2986 S Norfolk St|072605qu37al
+John's Cafe|401 Lytton Ave|080e04zz3i84
+Squat & Gobble Cafe|3600 16th St|05wy07fw31a5
+Nourish Cafe|189 6th Ave|05o807lolea5
+Grand Cafe|501 Geary St|063207m48wa5
+All Star Cafe|98 9th St|062207j73ia5
+Cafe Society|101 Henry Adams St|065807h1h6a5
+Cafe 101|101 Henry Adams St|065b07gy4ra5
+Cafe Madeleine|300 California St|066507nx4ra5
+Oasis Cafe|6445 Camden Ave|0a9l0392h6af
+New Tandoori Cafe|2135 El Camino Real|09jx049lbgb3
+Paris Cafe|2471 Berryessa Rd|0abp04iuh6af
+Saigon Cafe|2011 Second St|0b1106silk60
+Saigon Cafe|548 E Cotati Ave|03vg0bsilk2m
+Cafe Society|1000 Main St|07210bklh67f
+Saigon Cafe|1950 Market St|08x509203i2i
+Flaming Grill Cafe|2319 El Camino Ave|0dt80dz13c9r
+Cafe Europa|1120 Watt Ave|0e0u0ds03i9r
+Cafe Del Sol|11211 Point East Dr|0ewd0dy0h68v
+Cafe Express|11971 Foundation Pl|0f7t0e383i4q
+Matcha Cafe Maiko|3251 20th Ave|05kx075q65a5
+Heart N' Soul Cafe' & Lounge|809 N Central Ave|0dol07821ucm
+Cornerstone Market Cafe|23584 Arnold Dr|05qb0b0j3ibs
+Marias Cafe|834 5th Ave|07q405963i90
+Café Vie|875 Blake Wilbur Dr|07wf04wo3i84
+Full House Cafe|1456 E 14th St|082j074n4dai
+Cafe La Taza|2475 Mission St|061007dy3ia5
+Cafe Au Lait|3215 Encinal Ave|07gk07dn3i07
+World Ground Cafe|3726 MacArthur Blvd|07q207nl3i7r
+Cafe Joy|5321 Hopyard Rd|09zw06xr4r8i
+The Bay Cafe|2165 Francisco Blvd E|05ib08u64raq
+Eagle Cafe|Pier 39 Level|063c07s73ia5
+OAK ROAD CAFE|1200 Concord Ave|08u8093th62i
+Far East Cafe|5014 Freeport Blvd|0d570dc04d9r
+Pegasus Bakery & Cafe|6825 Stockton Blvd|0dnh0d4v1l9r
+Crest Cafe|8698 Elk Grove Blvd|0e1a0ceudj3n
+Café Bernardo Midtown|2726 Capitol Ave|0dca0dnu0e9r
+Cafe Madre|6241 Fair Oaks Blvd|0efg0e0a4r1z
+Cafe Intermezzo|2442 Telegraph Ave|079f08883i13
+Waterfront Cafe|500 Airport Blvd|06mf063jh61l
+Cafe 400|400 Oracle Pkwy|078405n5h690
+Marina's Cafe|780 McDonnell Rd|05rx06ny4ra5
+Crossings Cafe|2101 Showers Dr|08fm04okh677
+Ones Cafe & Bakery|3483 Castro Valley Blvd|08om06wq1l22
+PEOPLES Cafe|1419 Haight St|05tj07hi3ia5
+Dotties True Blue Cafe|522 Jones St|062n07lxh6a5
+Cafe El Palomar|2222 E Cliff Dr|08uf015ndob5
+Revolution Cafe|2160 University Ave|0776089s3j13
+Fresh Start Cafe|3835 Alhambra Ave|088m098a316d
+Double Rainbow Cafe|639 First St|081709n6ba12
+Café Sarafornia|1413 Lincoln Ave|04sh0dq63i1s
+Cafe Panini|1333 N California Blvd|08rg08h0h6d7
+Big Daddy Ross's Cafe|1001 Mcavoy Rd|09k309kc310v
+Sutter Street Cafe|111 S Sutter St|0erp08w43ic4
+Crest Cafe|1017 K St|0d640dq8dj9r
+Coconut's Fish Cafe|1420 16th St|0d7m0dohi29r
+Garden Cafe|401 Quarry Rd|07xt04xd3i84
+New Tandoori Cafe|5134 Stevens Creek Blvd|09bg040xf5af
+Grand Cafe|3720 Fallon Rd|0aej06z43i37
+Fresh & Natural Cafe|835 College Ave|050n08x13i5f
+Happy Cafe|9650 Auto Center Dr|0dyg0cef3i3n
+Palm Acai Cafe|2979 College Ave|07b3085iiw13
+Sana'a Cafe|2472 Whipple Rd|08rm06834r4w
+Sunshine Cafe|2227 Railroad Ave|0a3r09d23i8g
+Con Azucar Cafe|1460 W Yosemite Ave|0f4k07oz3i6a
+Cafe Arrivederci|11G Street|0517094ebuaq
+Treats Cafe|4611 Clayton Rd|09dd08z0h62i
+Coffee Cafe|6100 Fair Oaks Blvd|0efw0dz93i1z
+Chit Chat Cafe|273 W Louise Ave|0fa607t93i6a
+Mimi's Cafe|6935 Camino Arroyo|0cqd01gr314m
+Mimi's Cafe|5705 Lone Tree Way|0b4n08yp310j
+Cafe La Fong's|5885 Bancroft Ave|07s207ho3i7r
+WEST CAFE|1705 MCKEE ROAD|0ac104b694af
+Cafe 400|400 S El Camino Real|06r005vnh6al
+Alana's Cafe|1020 Main St|07ig059w3i90
+Express Cafe|1225 San Mateo Ave|062y06h831a2
+Cafe Primavera|75 Arbor Rd|07vm04y63i6j
+Thai Cafe|450 Serra Mall|07xs04ulklc1
+University Cafe|271 University Ave|080d04zd0e84
+Cafe Renzo|473 University Ave|08100501bu84
+Global Village Cafe|209 Castro St|08nf04kvh677
+Cafe Encore|1027 MacArthur Blvd|086f07799oai
+ABC Bakery Cafe|2500 Noriega St|05h207cx1la5
+Alexandria Cafe|1488 Pine St|060m07my4ra5
+Jebena Cafe|990 Polk St|060r07lt7ya5
+One World Cafe|522 Jones St|062n07ly3ia5
+Tower Cafe|1601 Mission St|061007hz3ia5
+Carmelina's Cafe|1855 Folsom St|062d07gq4ra5
+Cafe Bistro|865 Market St|064607ld3ia5
+Gigi's Cafe|685 Harrison St|067407kz4ra5
+Cafe 24|600 16th St|068d07go3ia5
+ABC Bakery Cafe|650 Jackson St|064j07oq1la5
+Jade Cafe|18 Geary St|065707mf4da5
+Cafe Med|201 Pine St|066807nl3ia5
+Cafe Buon Giorno|100 Pine St|066j07no3ia5
+World Ground Cafe|308 Jackson St|076d07o94r7r
+Rainbow Cafe|725 International Blvd|07bc07o2h67r
+Sentinel Cafe|877 Cedar St|091l01cb3ib5
+Saturn Cafe|145 Laurel St|092i01azldb5
+Cafe La Vie|429 Front St|092j01bn7yb5
+Sprout Cafe|644 University Ave|09fz03cqh668
+Coconut’s Fish Cafe|20010 Stevens Creek Blvd|092s0416a22s
+Baby Cafe|1749 Decoto Rd|0934063aaucv
+Patrick Davids Cafe|2460 Old Crow Canyon Rd|09f307jvh6ar
+Cafe Tandoor|420 Market Pl|09mu07ftbgar
+Lotus Cafe|1887 Matrix Blvd|09vq04eo3iaf
+Aberdeen Cafe|46831 Warm Springs Blvd|09sx05ba3i4g
+Cafe Taiwan|181 W Calaveras Blvd|09y904uo3i6o
+Cafe Delatti|5424 Sunol Blvd|0a7106keba8i
+Red Tractor Cafe|4920 Dublin Blvd|0a5g06z20e37
+Breakers Cafe|3465 Highway 1|04bs08h40ec3
+Mama's Royal Cafe|393 Miller Ave|054d08gt316m
+Espresso Roma Cafe|3130 Fillmore St|05wd07pe4ra5
+Café Rouge|1782 4th St|06xo089a8w13
+Cafe Clem|2703 7th St|0701085i3i13
+Revolution Cafe|1610 7th St|06yh07rj3i7r
+Double Rainbow Cafe|112 Vintage Way|04zi09yth67p
+Saturn Cafe|5325 Adeline St|074q080dld7r
+Cafe Clem|2020 Kittredge St|076l088r3i13
+Plaza Cafe|300 Frank H Ogawa Plz|075w07rcdj7r
+Lion Dance Café|380 17th St|076y07rhik7r
+City Lights Cafe|2121 Harrison St|078407sl3i7r
+Rooz Cafe|1918 Park Blvd|07c207pr3i7r
+Bean Sprouts Café|10000 Skyline Blvd|07uz07v03i7r
+My Cafe|415 Santa Clara St|07930a143icy
+Express Cafe|3732 Mt Diablo Blvd|088j08ewh65m
+Aberdeen Cafe|719 Main St|087i09e84d6d
+Stone Cafe|685 Stone Rd|08ar09u00e12
+Bookmark Cafe|3491 Mt Diablo Blvd|08d408fe3i5m
+Yanni's Greek Cafe|6635 Alhambra Ave|08jf08y49m6d
+East West Cafe|128 N Main St|02wb0cd5djbj
+Yanni's Greek Cafe|120 E Prospect Ave|099g07vy9m2v
+Miller's Cafe|7 W 20th St|0ar409a83i0j
+Gina's Cafe|2300 W Alpine Ave|0eek091d3ic4
+Sinaloa Cafe|43 N Sacramento St|0evh0aaw3i63
+Purple Tree Cafe|2825 50th St|0dj80di43i9r
+Creekside Cafe|1750 Creekside Oaks Dr|0d490dygh69r
+Cafe Au Lait|2107 P St|0d9g0dnmdj9r
+Specialty's Café & Bakery|2702 Augustine Dr|09gn04hg3ib3
+Silver Cafe|4300 Mission St|05xh075z4ra5
+Menlo Cafe|620 Santa Cruz Ave|07uc051f3i6j
+PLUS Cafe|8200 Gateway Blvd|08rx05oj3i7i
+Cafe Seventy8|78 29th St|060607a94ra5
+Cafe Mystique|464 Castro St|05wg07f3dja5
+Cafe La Boheme|3318 24th St|060y07cj3ia5
+The Turn Cafe|17 Powell St|063y07ll3ia5
+The Landing Café|9777 Golf Links Rd|086k07cr3i7r
+V & J Cafe|670 Broadway|063z07p64da5
+Cafe Zoetrope|916 Kearny St|064s07oubua5
+J&M A-1 Cafe|779 Clay St|064k07o64da5
+Cafe Mare|740 Front St|092e01crh6b5
+Sandcastle Cafe|110 Stockton Ave|09mm01by4r1y
+Olivia's Cafe|1047 Freedom Blvd|0b3l00xwdoda
+Bijan Bakery and Cafe|170 S Market St|0a48043x1laf
+Paloma Cafe|1111 Story Rd|0ad70441lkaf
+Pantry Cafe|2362 Qume Dr|0a4g04mch6af
+Hacienda Cafe|4305 Hacienda Dr|0a2x06w33i8i
+Indian Cafe Manteca CA|2128 Daniels St|0f0w07lubg6a
+Metro Hotel & Cafe|508 Petaluma Blvd S|04dl0b1fb48d
+Cafe Villa|1602 Lincoln Ave|057o094zbuaq
+Shapeshifters Cafe|567 5th St|074407pk3i7r
+Cafe 817|817 Washington St|074z07q1h67r
+City Cup Cafe|1259 Jefferson St|074t07r64r7r
+Vault Cafe|3250 Adeline St|075x083j3i13
+Cafe Romanat|462 Santa Clara Ave|07cd07t47j7r
+L'acajou Bakery & Cafe|5020 Woodminster Ln|07qj07sy1l7r
+Hudson Bay Cafe|5401 College Ave|07bh080y3i7r
+Town Bakery and Cafe|337 Rheem Blvd|089x086u1l70
+Zaina's Bellini Cafe|7981 Old Redwood Hwy A|03si0bso3i2m
+Cafe San Marco|1408 Lincoln Ave|04sl0dq5ba1s
+Ok Cafe|1500 Monument Blvd|08x608w73i2i
+T & 5 Bakery Cafe|8765 Center Pkwy|0dqo0cn41l9r
+Tea Cup Cafe|1614 21st Street|0d990dnh4d9r
+Ettore's Bakery & Cafe|2376 Fair Oaks Blvd|0du00dor1l9r
+Waffle Cafe|1021 N Main St|0faq07s7316a
+Denny's Cafe|5530 Geary Blvd|05kb07kd3ia5~
+Cafe Orchid|9 El Camino Real B|069k065v3i6n
+Plucky's Cafe|1352 Broadway|06fr06233i1l
+Cafe Figaro|1318 Broadway|06fs0625bu1l
+Le Croissant Cafe|1151 Broadway|06g6062j3i1l
+Foreigner Cafe|60 E 3rd Ave|06r405w63ial
+Dulzura Café|709 Bermuda Dr|06xh05sr3ial
+Cafe Bliss|2039 Ralston Ave|06zw05hu3i0x
+Coyote's Mexican Cafe|1003 1/2 Alameda de las Pulgas|06zs05hodo0x
+Hot Wok Cafe|2960 S Norfolk St|072405qu4dal
+CAFÉ KAZKA|929 Edgewater Blvd|076605r13i48
+Little Belmont Cafe|232 Harbor Blvd|077605kf310x
+Blue Sky Café|1625 El Camino Real|076t05ig4d0x
+The Hollo Cafe|1100 Island Dr|07a705om3i90
+Perfect Pour Cafe|2500 Francisco Blvd|05h806ei3i81
+Salada Beach Cafe|220 Paloma Ave|05hg06gb3181
+Leaping Lemur Cafe|1 Zoo Rd|05dj07783ia5
+The Cafe Food Court|3251 20th Ave|05kx075rh6a5
+Boulevard Cafe|2 Poncetta Dr|05lc06z30e2t
+Cafe Colma|1700 Hillside Blvd|05rl06sf822g
+Suily's Cafe|1 San Pedro Rd|05np06ux4d2t
+Blue House Café|302 Randolph St|05o007204ra5
+Orchids Cafe|1031 Ocean Ave|05rb074gaua5
+Machu Picchu Cafe|402 Geneva Ave|05t5073r3ia5
+Turo Cafe and Grill|2275 San Jose Ave|05td073r82a5
+TS Cafe|4754 Mission St|05vy074437a5
+Mr. T Cafe|4689 Mission St|05wb074h37a5
+Jo Ann's Cafe|1131 El Camino Real|05vu06lz3ibw
+Simple One Cafe|2025 Gellert Blvd|05r906k44d2t
+One Love Cafe|486 San Mateo Ave|063506cx3ia2
+West Coast Cafe|466 San Mateo Ave|063506crbua2
+Milli Cafe|299 Broadway|068j066e4r6n
+Cafe Salina|235 Broadway|068n0669h66n
+Cafe Istanbul|360 Adrian Rd|06bb066c7y6n
+Hing Lung Cafe|331 Grand Ave|063606lk4dbw
+Cable Car Cafe|423 Grand Ave|062g06lq3ibw
+Top's Cafe|2460 San Bruno Ave|064t076l1ua5
+Hey Neighbor Cafe|2 Burrows St|065607634ra5
+2546 Cafe|2546 San Bruno Ave|064z07674va5
+Cafe Alma|888 Innes Ave|06d2076w3ia5
+Forbes Family Café|475 Via Ortega|07wy04ug3ic1
+The Cafe at LKSC|291 Campus Dr|07wi04vi3ic1
+NM Cafe|400 Stanford Shopping Center|07xf04y40e84
+Café Rouge at Russo|559 Nathan Abbott Way|07yr04td3ic1
+Alumni Cafe|326 Galvez St|07zk04v7h6c1
+Jimmy V's Sports Cafe|641 Campus Drive|080d04uz3ic1
+Arbuckle Café|655 Knight Way|080504uj3jc1
+Cafe Pro Bono|2437 Birch St|085i04u9bu84
+Varian Cafe|3130 Hansen Way|085l04r83c84
+Ada's Cafe|3700 Middlefield Rd|08dw04st3i84
+Rick's Cafe|205 State St|08cz04gz0e66
+Cafe Nur|280 Main St|08cy04gq9m66
+Bajis Cafe|2423 Old Middlefield Way|08i404qq3177
+Green Bakery & Café|692 Fremont Ave|08ij04bqlk66
+Cafe Vitale|987 Fremont Ave|08l1049mbu66
+Spice Islands Cafe|210 Hope St|08nn04kth677
+Café Vivant|720 Santa Cruz Ave|07u005110e6j
+Jason Cafe|1246 El Camino Real|07ty051w316j
+Cafe Borrone|1010 El Camino Real|07ut051l3i6j
+Leisure Cafe|1443 E 14th St|082e074n4dai
+Cafe Sorriso|1501 Washington Ave|0827074c3iai
+Romo's Cafe|296 A St|08in06p93i4w
+La Ca Bakery & Cafe|24788 Amador St|08kb06l43i4w
+Snappy's Cafe|978 A St|08ly06qq4r4w
+Rosy's Cafe|22616 Vermont St|08r706t53i4w
+Pampas Cafe|22222 Redwood Rd|08p006ty3i22
+Cafe Rumi|4799 Heyer Ave|08sd06yx3i22
+New Taraval Cafe|1054 Taraval St|05km079y3ia5
+Smile House Cafe|1030 Taraval St|05kq079z3ia5
+El Cafe|1400 Taraval St|05jo079x3ia5
+Yonkers Cafe|3815 Noriega St|05d507cp3ia5
+Sea Breeze Cafe|3940 Judah St|05d607eu4ra5
+Yoma Cafe|1518 Irving St|05ll07fqbya5
+OH Dessert Cafe|1919 Irving St|05ke07fmbaa5
+Earth Tone Cafe|1097 Irving St|05my07fr3ia5
+Cafe La Flore Irving|1340 Irving St|05m407fr3ia5
+Ms Cafe|1376 9th Ave|05nw07ffh6a5
+Savor Cafe|401 Irving St|05oy07ftlea5
+Daily Dose Cafe|401 Irving St|05ox07ft3ia5
+Moffitt Cafe|505 Parnassus Ave|05q707fl3ja5
+Cafe Josephine|199 Museum Way|05vm07fw3ia5
+Cafe Castro|4230 18th St|05w107eybua5
+Cafe XO|1799 Church St|05yw079q3ia5
+Taffi's Cafe|1748 Church St|05yr079y31a5
+Cafe Gonzalez|1600 Guerrero St|05zz07am3ia5
+Chloe's Cafe|1399 Church St|05yq07bi3ia5
+Noe Cafe|1299 Sanchez St|05y307bh3ia5
+AP's Cafe|4108 24th St|05wn07c93ia5
+Bernie's Cafe|3966 24th St|05xl07cc4ra5
+Morning Due Cafe|3698 17th St|05ye07fi3ia5
+Silverstone Cafe|3278 24th St|061807ck4ra5
+Flor De Cafe|1020 Valencia St|060a07dpj3a5
+Cafe Ethiopia|878 Valencia St|060907ed7ja5
+Café de Olla|3388 19th St|060z07esdoa5
+Robin's Cafe|3153 17th St|061p07fn4ra5
+Atlas Cafe|3049 20th St|063207ed3ia5
+Charlie's Cafe|3202 Folsom St|062e07b34ra5
+El Paraiso Cafe|1198 Treat Ave|062m07c7hsa5
+Red Cafe|2894 Mission St|061407c331a5
+Moonlight Cafe|634 Cortland Ave|061z078t31a5
+Cafe Enchante|6157 Geary Blvd|05ig07k73ia5
+Olga’s Cafe|2960 Clement St|05gw07krh6a5
+Garden House Cafe|3117 Clement St|05gh07ko3ia5
+Uncle Lee Cafe Inc|3608 Balboa St|05f407j3h6a5
+La Promenade Café|3643 Balboa St|05ez07j03ia5
+Ocean Beach Cafe|734 La Playa St|05bo07iq3ia5
+Thanh Thanh Cafe|2205 Clement St|05j607ktlka5
+Bazaar Cafe|5927 California St|05jn07lc3ia5
+Cafe La Flore|1032 Clement St|05mn07l03ia5
+Ashley's Cafe|4454 California St|05o007lm3ia5
+Little Vietnam Cafe|309 6th Ave|05ob07kylka5
+D and A Cafe|407 Clement St|05ok07l14da5
+Telve Cafe|2163 Union St|05wj07oz4ra5
+Ella's Cafe Lp|500 Presidio Ave|05ta07m6h6a5
+Opa Cafe|2401 Post St|05up07lcdja5
+Les Croissants Cafe|1840 Geary Blvd|05ww07lh3ia5
+Bean Bag Cafe|601 Divisadero St|05vo07iv4ra5
+Academy Café|55 Music Concourse Dr|05ns07hhh6a5
+Manitas Cafe|2078 Hayes St|05s507ighsa5
+Cafe International|508 Haight St|05xo07i23ia5
+Paula's Cafe|488 Haight St|05xu07i23ia5
+Tarragon Cafe|200 Fillmore St|05xv07hu3ia5
+Zuni Cafe|1658 Market St|060807ig0ea5
+Mercury Cafe|201 Octavia St|05zi07ik3ia5
+20th Century Cafe|198 Gough St|060007it3ia5
+Planet Cafe|244 Gough St|05zx07j13ia5
+Eden Cafe|47 Franklin St|060d07iuh6a5
+Café Valor|401 Van Ness Ave|060f07k43ia5
+Alamo Square Cafe|711 Fillmore St|05xi07j53ia5
+Ben Thai Cafe|1331 Polk St|060h07mskla5
+Sammy's Cafe|1416 Bush St|060h07mn4ra5
+Cafe Zitouna|1201 Sutter St|060n07mddza5
+Wok Shop Cafe|1233 Van Ness Ave|060207m94da5
+Cafe Pacific Plaza|1338 Franklin St|05zr07m63ia5
+Van Ness Cafe & Gyros|826 Van Ness Ave|060h07l5dja5
+Mong Thu Cafe|248 Hyde St|061u07l4lka5
+Angel Cafe & Deli|700 Geary St|062207m23ia5
+Cozy Cafe|965 Sutter St|061r07mh3ia5
+Mongol Cafe|842 Geary St|061g07lzdwa5
+Another Cafe|1191 Pine St|061y07n23ia5
+Nob Hill Cafe|1152 Taylor St|062p07nwbua5
+Cafe Isabella|1414 Taylor St|062k07oj3ia5
+Enter The Cafe|1401 Powell St|063b07p43ia5
+Ma's DimSum & Cafe|1315 Powell St|063d07ov67a5
+Beanstalk Cafe|724 Bush St|063n07n24ra5
+Roxanne Cafe|570 Powell St|063t07n13ia5
+Cafe La Tazita|470 Post St|063k07mi3ia5
+Hideaway Cafe|850 Jones St|062h07mt3ia5
+Cafe Bean|800 Sutter St|062f07mn3ia5
+Mojo Cafe|608 Geary St|062g07m4h6a5
+Z Zoul Cafe|295 Eddy St|062s07lb3ia5
+Mellis Cafe|154 Ellis St|063r07lr3ia5
+Cafe Suspiro|1246 Folsom St|063607ip3ia5
+La Cuisine Cafe|1145 Market St|062h07k43ia5
+The Strand Cafe|1127 Market St|062l07kb3ia5
+Dento Cafe|1339 Folsom St|062v07id3ia5
+Grumpy Cafe|66 Dorman Ave|065b07900ea5
+Mo'z Cafe|36 5th St|064507l63ia5
+Zevi Cafe & Bistro|67 5th St|064c07l4dja5
+Cafe Dolci|740 Market St|065007m63ia5
+Social Cafe|804 Bryant St|065e07j45ja5
+Cafe du Soleil|345 3rd St|066t07l53ia5
+Cafe Buenos Aires SF|590 3rd St|067p07k93ia5
+Brickhouse Cafe & Bar|426 Brannan St|067k07k41ta5
+Thinkers Cafe|1631 20th St|066t07en3ia5
+Tiffanys Cafe|3801 3rd St|069q079n3ia5
+Hungry Cafe|1550 Evans Ave|069v079z3ia5
+Cafe Chieu|1910 International Blvd|07eh07lzh67r
+Mosley's Cafe|2099 Grand St|07ba07jx3i07
+Cafe Jolie|1500 Webster St|074j07ie8w07
+Vulcan Thai Cafe|915 45th Ave|07lc07h9kl7r
+Cafe Platano 2|3612 International Blvd|07js07j2hs7r
+Cafe Cordoba|3944 Foothill Blvd|07lj07jo3i7r
+Vientian Cafe|3801 Allendale Ave|07o607lxlk7r
+Lucky Dragon Cafe|6928 International Blvd|07so07et4d7r
+Oakport Cafe|7677 Oakport St|07ou07b13i7r
+Bella Cafe|12 Tillman Pl|064o07mt3ia5
+Cafe New Honolulu|888 Stockton St|064207o2aua5
+Utopia Cafe|139 Waverly Pl|064a07ob4da5
+AA Bakery & Cafe|1068 Stockton St|063z07ol1la5
+New Lun Ting Cafe|670 Jackson St|064h07oq4da5
+New Regent Cafe|638 Pacific Ave|064g07oy3ia5
+Tosca Cafe|242 Columbus Ave|064n07p4bua5
+Maggie's Cafe|848 Grant Ave|064i07oc3ia5
+Schilling & Co Cafe|667 Commercial St|065307o33ia5
+Cafe Sebastian|545 Sansome St|065o07ohh6a5
+Cafe Me|500 Washington St|065p07oo3ia5
+Cafe Algiers|50 Beale St|067707nch6a5
+Café Atlas|200 Pine St|066807nn3ia5
+Cafe Terminus|16 California St|067407o13ia5
+Il Canto Cafe|475 Sacramento St|066107o43ia5
+Blue Hawaii Acai­ Cafe|2 Embarcadero Ctr|066t07ob3ia5
+Urban Blend Cafe|333 Broadway|074o07p1h67r
+Cafe Xochi|1038 E 21st St|07e007op3i7r
+Cafe of the Bay|4011 MacArthur Blvd|07qe07n4317r
+Heavenly Roadside Cafe|1210 Mt Hermon Rd|08ys01y631bh
+Sue's Gallery Cafe|14665 Big Basin Wy|08yy03im3ibf
+Darla Cafe|14572 Big Basin Wy|08zk03io3ibf
+Samba Rock Acai Cafe|291 Water St|093401dt3ib5
+Roxa Hammock Cafe|110 Cooper St|092501ck3ib5
+The Walnut Avenue Cafe|106 Walnut Ave|091z01c83ib5
+Gabriella Cafe|910 Cedar St|091p01cjbub5
+Cafe Delmarette|1126 Pacific Ave|092801bx3ib5
+Café Espresso|400 Beach St|093w019j4rb5
+Woodies Café|25 Municipal Wharf|093s018hi2b5
+Linda's Seabreeze Cafe|542 Seabright Ave|097601ar3ib5
+Harbor Cafe|535 7th Ave|099v01aq3ib5
+Cafe Dio|151 E Main St|09fn03913i68
+Aldo's Cafe|440 N Santa Cruz Ave|09ey03bibu68
+Chill Out Cafe|860 41st Ave|09j5019p31b5
+Cafe Cruz|2621 41st Ave|09iz01fe0ebu
+Maya's Cafe|2616 Union Ave|09s003nsasaf
+Heartbeat Cafe|14392 Union Ave|09sp03jz3iaf
+Big E Cafe|1683 Branham Ln|09yp03hs3iaf
+Clover Bakery & Cafe|4342 Moorpark Ave|09ff03z81laf
+Wilderness Cafe|3225 Stevens Creek Blvd|09m7041h4raf
+Cafe Big Mug|3787 Stevens Creek Blvd|09i2041l4rb3
+BiBi Bakery & Cafe|441 Saratoga Ave|09gd040g1laf
+Cowboys Corner Cafe|946 Main St|0b2a00w93ida
+Camino Real Cafe|30 San Juan Rd|0b7600sydoda
+M Noodle & Cafe|6945 Monterey Rd|0clu01jdlk4m
+San Martín Café|13475 Monterey Hwy|0c99027m31ak
+Fantasy Café|1040 McLaughlin Ave|0adz04493iaf
+Em Quyen Cafe|1998 Tully Rd|0ank041q4raf
+Dv Cafe|1947 Tully Rd|0amt04214raf
+Peacock Indian Cafe|2760 Aborn Rd|0aus03ykbgaf
+Le Creme Cafe|3005 Silver Creek Rd|0ap303xa3iaf
+Arome Cafe|4878 San Felipe Rd|0b1303ux3iaf
+Euphnet Cyber Cafe|612 S Mary Ave|08vy04enbqc9
+Madurai Modern Cafe|848 E Evelyn Ave|095d04edbgc9
+Cousin Cafe|39193 Cedar Blvd|097t05ku4d7i
+The Breeze Cafe|39698 Cedar Blvd|09a705kf3i7i
+Tea Daily Cafe|43773 Boscell Rd|09gg05ek124g
+Cafe Mei 美而美|43761 Boscell Rd|09go05ei3i4g
+Mikayla's Cafe|2209 Tasman Dr|09ji04oy3ib3
+Mirchi Cafe|40900 Fremont Blvd|09kb05o29x4g
+Hops and Beans Cafe|4000 Bay St|09kn05nj3i4g
+Fairwood Cafe|35204 Newark Blvd|08wm05s44d7i
+Milk & Honey Cafe|34265 Fremont Blvd|08xi05zekd4g
+The Nile Cafe|121 I St|09fd05zo3i4g
+Cafe Tapioca|7160 Regional St|09rb06z73737
+Burma Bay Cafe|47966 Warm Springs Blvd|09v8057z3d4g
+Karikku Cafe|46999 Warm Springs Blvd|09t605axbg4g
+Taiwan Cafe|568 N Abel St|09yc04wnkd6o
+Cafe do Canto|7 N 33rd St|0acf04953iaf
+Oddi's Cafe|1737 Alum Rock Ave|0adj049o3iaf
+Thai White Rock Cafe|3116 Alum Rock Ave|0ala04d5h6af
+Happiness Cafe|1688 Hostetter Rd|0a5n04j1ldaf
+The Press Cafe|1987 Santa Rita Rd|0a7v06s43i8i
+Mission Plaza Cafe|1987 Santa Rita Rd|0a7x06s5h68i
+Jade's Teacup Cafe|3150 Santa Rita Rd|0a7906vf3i8i
+Ross Cafe|5140 Hacienda Dr|0a4707133i37
+Thrive Cafe|4432 Rosewood Dr|0a5w06xh3j8i
+Jake's Cafe & Catering|51 Wright Brothers Ave|0arf06v73i60
+THub Cafe|1158 Tradition St|0csa07fj3icm
+Cafe Dazzling|1876 W 11th St|0dhv078g4dcm
+Town & Country Cafe|27 W 10th St|0dol078q3icm
+Cafe Platano|834 W 11th St|0dlk078yhscm
+Coast Cafe|46 Wharf Rd|03z308kb3i19
+Shelter Bay Cafe|655 Redwood Hwy|059m08f63i6m
+Rio Rock Acai Cafe|860 College Ave|051408wu3i5f
+Cafe Verde Pizzeria|502 Tamalpais Dr|057w08oofy2l
+Sartaj India Cafe|43 Caledonia St|05ik085zbgbg
+Twisted St. Cafe|2320 Lombard St|05v707pn3ia5
+Fresh Bay Cafe|3659 Buchanan St|05wv07quh6a5
+Balboa Cafe|3199 Fillmore St|05w707ph0ea5
+First Cup Café|2911 Van Ness Ave|05za07qh3ia5
+Cafe Francisco|2161 Powell St|062x07r43ia5
+Pat's Cafe|2330 Taylor St|062307qw3ia5
+Hollywood Cafe|530 North Point St|061t07rk3ia5
+Darren's Cafe|2731 Taylor St|061u07rw3ia5
+Pier 23 Cafe|23 The Embarcadero|065z07qpi2a5
+Cavalli Cafe|1441 Stockton St|063q07pk3ia5
+Cafe Destijl|1 Union St|066407q74ra5
+Aracely Cafe|401 13th St|06de07xi3ia5
+Cafe Altura|1 W Richmond Ave|06ah08ohh696
+Bubbaloo Cafe|1402 Marina Way S|06ip08kz3i96
+Mely's Cafe|13501 San Pablo Ave|06nz08wz3iao
+Cafe Raj|1158 Solano Ave|06yv08evbg0a
+Tay Tah Cafe|1182 Solano Ave|06z108ev3i0a
+Lama Beans Cafe|1290 Sixth St|06xl08bv3i13
+Cafe M|1799 Fourth St|06y1089d3i13
+Lavender Bread & Cafe’|2101 San Pablo Ave|070d088ph613
+The Hidden Cafe|1250 Addison St|071m088t3i13
+Polaris Cafe|5858 Horton St|070j080x3i3t
+Black Diamond Café|6399 Christie Ave|06z9081n3i3t
+Doyle Street Cafe|5515 Doyle St|071m080d3i3t
+Montse's Cafe|155 Filbert St|071s07pm3i7r
+River Front Cafe|224 B St|04bv0b2c3i8d
+Aqus Cafe|189 H St|04dy0b1l3i8d
+Cafe Lotus|1912 Sir Francis Drake Blvd|04pv095ubg3w
+Barefoot Cafe|1900 Sir Francis Drake Blvd|04py095u0e3w
+Miracle Mile Cafe|2130 4th St|0518092nfmaq
+Bogies Cafe|48 N San Pedro Rd|056h0989h6aq
+Cafe 4040|4040 Civic Center Dr Suite120|053t09b04raq
+Union Cafe|175 Belvedere St|05c508zch6aq

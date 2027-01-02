@@ -1,0 +1,260 @@
+Kaiser Permanente|2345 Fair Oaks Blvd|0dtu0dp8b09r
+Sacramento Public Library|891 Watt Ave|0e0k0dqpcs9r
+Arden-Dimick Library|891 Watt Ave|0e0m0dqocs9r
+Banner Bank|1 Park Center Dr|0ds10do91q9r
+Citibank|436 Howe Ave|0dsb0dom1p9r
+US Bank|2264 Fair Oaks Blvd|0dsi0dos1p9r
+Shell|3510 Fair Oaks Blvd|0e0v0dor949r
+ARCO|3501 Fair Oaks Blvd|0e0u0dov949r
+El Pollo Loco|7820 Folsom Blvd|0dsf0di3do9r
+Wendy's|2750 Power Inn Road|0dtd0dhq7y9r
+Chevron|8099 Folsom Blvd|0dta0di4949r
+Shell|8090 Folsom Blvd|0dtd0dhv949r
+Chevron|7901 College Town Dr|0dt40djp949r
+McDonald's|7901 College Town Drive|0dt80djr7y9r
+Starbucks|390 Bicentennial Cir|0dtt0di14r9r
+Chipotle Mexican Grill|2517 Fair Oaks Blvd|0dv30dp8do9r
+Nothing Bundt Cakes|2511 Fair Oaks Blvd|0dv00dp61l9r
+Mikuni|2339 Fair Oaks Blvd|0dtj0dp7by9r
+McDonald's|2320 Fair Oaks Blvd|0dtd0doq7y9r
+Piatti|571 Pavilions Ln|0dtb0dp1bu9r
+Tequileros Taqueria|801 Howe Ave|0drn0dqcdo9r
+River City Bank|900 Howe Ave|0drv0dr01q9r
+Starbucks|2095 Fair Oaks Blvd|0drf0dox4r9r
+Urban Plates|2080 Fair Oaks Blvd|0dri0dok0e9r
+Cold Stone Creamery|2070 Fair Oaks Blvd|0drf0dofba9r
+Taco Bell|7590 La Riviera Drive|0dt60djw7y9r
+Mountain Mike's Pizza|7660 La Riviera Dr|0dt80djzfy9r
+Boudin SF|2573 Fair Oaks Blvd|0dvg0dp21l9r
+Valero|861 Fulton Ave|0dvh0dqs949r
+Dutch Bros Coffee|8720 La Riviera|0e1a0dlz4r9r
+Chase Bank|3601 Fair Oaks Blvd|0e1e0dp51p9r
+The Home Depot|8000 Folsom Blvd|0dst0dhta09r
+Delish Pizza|8391 Folsom Blvd|0dxo0dhpfy9r
+Bento Box|2449 Fair Oaks Blvd|0dv00dp0by9r
+Peet's Coffee|2580 Fair Oaks Blvd|0dvb0dos4r9r
+CVS Pharmacy|2085 Fair Oaks Blvd|0drj0dp2fq9r
+Temple Coffee|2600 Fair Oaks Blvd|0dvo0dor4r9r
+Domino's|2326 Fair Oaks Blvd|0dt70dojfy9r
+Eureka!|2070 Fair Oaks Blvd|0drg0dog4v9r
+Menchie's|484 Howe Ave|0drz0dooba00
+Sweetgreen|2080 Fair Oaks Boulevard|0drd0doj7y9r
+Noodles & Company|2435 Fair Oaks Blvd|0duu0doygx9r
+Save Mart|2501 Fair Oaks Blvd|0duz0dp39o9r
+Safeway|424 Howe Ave|0dsb0dok9o9r
+Propel Fuels|8090 Folsom Blvd|0dta0dhw949r
+Express Stop|3315 Julliard Dr|0dy50dhn949r
+Buckhorn BBQ and Grill|400 Howe Ave|0dsg0doi1u9r
+Mas Taco Bar|3535 Fair Oaks Blvd|0e160dozka9r
+Starbucks Coffee Company|610 Watt Avenue|0e0u0dp54r9r
+Folsom Hall|Folsom Hall|0ds50dii4s9r
+Splash Park|2350 Northrop Ave|0dtx0dqnfa9r
+Beal Bank USA|2381 Fair Oaks Blvd|0du10dp01q9r
+Shalom School|2320 Sierra Blvd|0dtb0dpi779r
+Bamboo Tree RV Park|8545 Folsom Blvd|0dz70dhyfa9r
+Hornet Bookstore|6000 J St|0dq80dkv009r
+Northrop Park|Northrop Park|0dtz0dqmfa9r
+Chevron|2334 FAIR OAKS BLVD|0dtl0dom949r
+Krispy Krunchy Chicken|861 Fulton Ave|0dvg0dqs7y9r
+Sutter Center For Psychiatry|7700 Folsom Blvd|0ds00di5b09r
+Banda Burrito|7900 College Town Dr|0dt80djido9r
+Raley's|8391 Folsom Boulevard|0dxh0dhr9o9r
+Wells Fargo Bank|2598 Fair Oaks Blvd|0dvh0doq1p9r
+Cold Stone Creamery|2445 Fair Oaks Blvd|0dux0doyba9r~
+University Village|436 Howe Ave|0ds40don1p9r
+Denny's Restaurant|7900 College Town Dr|0dt80djih69r
+Smashburger|2565 Fair Oaks Blvd|0dve0dp13c9r
+Charles Schwab|525 Fulton Ave|0du90doz1q9r
+The Melt|2070 Fair Oaks Blvd|0dr60doc7y9r
+76|2200 Fair Oaks Blvd|0drx0dor949r
+Subway|6000 J Street|0dqa0dku7y9r
+Bmo Bank N.a Branches|2581 Fair Oaks Blvd|0dvi0dox1p9r
+First Citizens Bank|440 Drake Circle|0dxq0doo1q9r
+Raley's|2075 Fair Oaks Boulevard|0dra0dp29o9r
+Jack in the Box|8750 La Riviera Dr|0e250dm37y9r
+Sacramento State Arboretum|Sacramento State Arboretum|0drb0dllfa9r
+Noah's New York Bagels|2559 Fair Oaks Blvd|0dvb0dp11j9r
+ampm|3501 Fair Oaks Blvd|0e0u0doz559r
+Thai House Restaurant|527 Munroe St|0dvi0dp5kl9r
+Winterstein Park|3125 Northrop Ave|0dyg0dr5fa9r
+Peet's Coffee & Tea|8391 Folsom Blvd|0dxh0dho4r9r
+Golden 1 Credit Union|7770 College Town Dr|0dsj0dj55h9r
+Motel 6|7850 College Town Dr|0dt10djee09r
+Dollar Tree|8387 Folsom Blvd|0dxa0dhs6b9r
+Mendocino Farms|2339 Fair Oaks Blvd|0dtm0dp7ht9r
+Williams-Sonoma|581 Pavilions Ln|0dt90dozap9r
+StretchLab|566 Pavilions Ln|0dt60dp69t9r
+CosmoProf|815 Howe Ave|0drk0dqf9v9r
+Panera Bread|901 Howe Ave|0drm0dr0ht9r
+Blick Art Materials|905 Howe Ave|0drk0dr30y9r
+Rocket|2200 Fair Oaks Blvd|0dry0dor559r
+Bennett's American Cooking|2232 Fair Oaks Blvd|0ds70dor0e9r
+Subway|8740 La Riviera Dr|0e1n0dlxht9r
+Jersey Mike's|624 Watt Ave|0e0t0dp6ht9r
+Rodeway Inn|25 Howe Ave|0dt90dikb49r
+Vons Chicken|807 Howe Ave|0drl0dqb479r
+Falafel Corner|801 Howe Ave|0drn0dqcdj9r
+Jamba|2447 Fair Oaks Blvd|0duy0doyiw9r
+The Burger Den|7900 College Town Dr|0dt20djdh69r
+Beach Hut Deli|2535 Fair Oaks Blvd|0dvb0dp95y9r
+Zócalo University Village|466 Howe Ave|0ds40domdo9r
+Office Of Water Programs|3020 State University Dr|0dqq0dj04s9r
+Java City|2573 Fair Oaks Blvd|0dvd0doy4r9r
+Jimmy John's|486 Howe Ave|0drv0dom7y9r
+The Organic Coup|440 Howe Ave|0ds80dok479r
+Country Waffles|2244 Fair Oaks Blvd|0dsd0dor319r
+76|3480 Fair Oaks Blvd|0e0l0doo949r
+Subway|2310 Fair Oaks Blvd|0dt40donht9r
+Taquería Los Compadres|2550 Fair Oaks Blvd|0dv80dosdo9r
+School|2929 Belmar St|0dzw0dj1779r
+Zinfandel Grille|2384 Fair Oaks Blvd|0du40dorh69r
+Capital City Pharmacy|500 University Ave|0dr00dn7fq9r
+Gordito Burrito|7810 La Riviera Dr|0dt60dk2do9r
+Campus Commons Park|650 Commons Dr|0drj0dmufa9r
+Tasty Dumpling|2080 Fair Oaks Blvd|0drh0doh4d9r
+Glenbrook River Access Site|8491 La Riviera Dr|0dyh0dkxfa9r
+Los Rios Community College District|1919 Spanos Ct|0drc0dqb4s9r
+California Fresh|535 Howe Ave|0drl0dp9h69r
+Scott's Seafood|545 Munroe St|0dvg0dp9i29r
+Quickly|7680 La Riviera Dr|0dt70djz379r
+Wild Birds Unlimited|2561 Fair Oaks Blvd|0dvc0dp1fn9r
+GNC|2519 Fair Oaks Blvd|0dv40dp8lm9r
+Pet Food Express|2531 Fair Oaks Blvd|0dv80dpafn9r
+Club Pilates|2529 Fair Oaks Blvd|0dv70dpafx9r
+JoS. A. Bank|2333 Fair Oaks Blvd|0dtg0doydk9r
+Soma|508 Pavilions Ln|0dt20dp3cw9r
+Chico's|514 Pavilions Ln|0dsz0dp3m69r
+Orangetheory Fitness|2095 Fair Oaks Blvd|0dre0dow9t9r
+Rocket|3480 Fair Oaks Blvd|0e0j0dop559r
+Anytime Fitness|455 Watt Ave|0e0n0dok9t9r
+ExtraMile|3481 Fair Oaks Blvd|0e0m0doy559r
+Blend|8391 Folsom Blvd|0dxn0dhnh69r
+Paquitas Mexican Grill|49 Bicentennial Cir|0du60di2do9r
+Grateful Bread|2543 Fair Oaks Blvd|0dv80dp81l9r
+Ruth's Chris Steak House|501 Pavilions Ln|0dsv0dozjt9r
+The Original Mels Diner|565 Howe Ave|0drm0dpf689r
+Ike's Love & Sandwiches|486 Howe Ave|0ds00donht9r
+University Park Center|601 University Ave|0dqh0dn7fa9r~
+The Skincare and Laser Center|95 Scripps Dr|0dta0do5b09r
+Arden Arcade|535 Howe Ave|0drm0dp80e9r
+ROCKET 5435|2200 FAIR OAKS BLVD|0drx0dor949r
+La Riviera|8720 La Riviera|0e1a0dlz4r9r
+ROCKET 5519|3480 FAIR OAKS BLVD|0e0l0doo949r
+The Fresh Market|2339 Fair Oaks Blvd|0dtk0dp69o9r
+Ettore's Bakery & Cafe|2376 Fair Oaks Blvd|0du00dor1l9r
+Ramen & More|807 Howe Ave|0drj0dqegx9r
+Pearls Boba|2264 Fair Oaks Blvd|0dsh0dos379r
+Asbury Park Nursing And Rehabilitation Center|2257 Fair Oaks Blvd|0dsh0dp6b09r
+CAP's Pizza and Tap House|8760 La Riviera Dr|0e1v0dltfy9r
+Nomlas Cafe|3313 Julliard Dr|0dyb0dhq3i9r
+Miyagi Bar & Sushi|2580 Fair Oaks Blvd|0dvd0domk19r
+Sumo Sushi|2338 Fair Oaks Blvd|0dtq0dork19r
+Chef Bo Sacramento|2310 Fair Oaks Blvd|0dt40doo4d9r
+Sushi Hook|813 Howe Ave|0drj0dqek19r
+Sierra Oaks K-8|171 Mills Rd|0dxm0dnk779r
+Rivers Edge Cafe|8740 La Riviera Dr|0e1l0dlx3i9r
+Plan B Restaurant|555 La Sierra Dr|0e0z0dp68w9r
+Tea Bay Boba Tea|7680 La Riviera Dr|0dt80dk0h69r
+NY Gyros and Philly's|7670 La Riviera Dr|0dt80djz7y9r
+American River BikeTrail|American River BikeTrail|0e0o0dmzfa9r
+Poke Noke|2254 Fair Oaks Blvd|0dse0dosg39r
+Chez Luc's French Cafe|650 Fulton Ave|0dvf0dpk3i9r
+Insight Coffee Roasters|566 Pavilions Ln|0dt80dp54r9r
+Heat Shabu Fair Oaks|2610 Fair Oaks Blvd|0dvt0dorby9r
+Comfort Inn and Suites Sacramento University Area|21 Howe Ave|0dta0dibb49r
+V & P Enterprises Inc|8391 Folsom Blvd|0dxn0dhnh69r
+Parafobinc|515 Pavilions Ln|0dsu0dp2h69r
+The Wash Laundromat|3309 Julliard Dr|0dy20dhpcl9r
+Habits Smoke & Vape|8391 Folsom Blvd|0dxq0dhpiu9r
+Watt Avenue River Access|8690 La Riviera Dr|0e0z0dm4fa9r~
+Jacks Urban Eats Loehmann's|2535 Fair Oaks Blvd|0dvg0dp93i9r
+Java City|Roundhouse|0dqn0diz4r9r~
+L&L Hawaiian Barbecue|8391 Folsom Blvd|0dxn0dhp1u9r~
+Wendy's|2338 Fair Oaks Blvd|0dtp0dor7y9r~
+Starbucks|508 Pavilions Ln|0dt30dp34r9r~
+Steve's Pizza|813 Howe Ave|0drk0dqhfy9r~
+Village Inn|2244 Fair Oaks Blvd|0dse0dorb49r~
+Round Table Pizza|8760 LA Riviera Dr|0e1t0dlrfy9r~
+Associated Bank|8710 La Riviera Dr|0e1i0dlq1p9r~
+Martin C. Hughes Oak Grove|La Riviera Dr|0e0y0dm02t9r~
+Moxie Restaurant||0drz0dqrh69r
+Venada National|2580 Sierra Blvd|0dvf0dps949r
+Fred's Burger||0dxr0djlh69r~
+Bangkok Grill|8581 Folsom Blvd|0dzj0di0h69r
+Lottery Liquor|8655 Folsom Blvd|0e0i0di14d9r
+Noodle City|2310 Fair Oaks Blvd|0dt30doq129r
+Eastern Empire|460 Howe Ave|0ds30dom4d9r
+Greek Village Inn|65 University Ave|0dsg0dom9m9r
+Bandera|2232 Fair Oaks Blvd|0ds70dos0e9r
+Tokyo Fro's|2224 Fair Oaks Blvd|0ds70dorby9r
+Donald D. Benson|555 University Ave|0dqp0dnd1q9r
+Cafe La Boca|2600 Fair Oaks Blvd|0dvp0dorbu9r
+Greek Food Imports|650 Fulton Ave|0dvf0dpk9m9r
+Riverwalk Cafe|3636 American River Dr|0e2e0dnp3i9r
+Chinois City Cafe|3535 Fair Oaks Blvd|0e160dp14d9r
+College of Continuing Education|3000 State University Dr|0dqt0dj64s9r
+Kashenberg Ostrow Hayward Library and Cultural Center|2300 Sierra Blvd|0dta0dplcs9r
+KOH Library and Cultural Center|2300 Sierra Blvd|0dtc0dpjcs9r
+Northern International University|333 University Ave|0drd0dny4s9r
+Vascular Institute of Northern California|500 University Ave|0dr10dn7b09r
+Goodwill|8001 Folsom Blvd|0dt30di7i59r
+The Meltdown|7900 College Town Dr|0dt20djdht9r
+Makisu Japanese restaurant|2338 Fair Oaks Blvd|0dtr0dorby9r
+Athleta|561 Pavilions Ln|0dt80dp2m69r
+Bonfare Market|861 Fulton Ave|0dvh0dqs559r
+J.Jill|561 Pavilions Ln|0dt80dp2m69r
+Talbots|591 Pavilions Ln 581|0dt80dozm69r
+Cafe Bernardo at Pavilions|515 Pavilions Ln|0dsv0dp23i9r
+Bank of America Financial Center|9 Park Center Dr|0dr40do41q9r
+Azayaka Japanese Fusion|8760 La Riviera Dr|0e1u0dlsby9r
+Casablanca Moroccan Restaurant|3516 Fair Oaks Blvd|0e100doqdz9r
+Sit Lo Saigon|565 Howe Ave|0drm0dpglk9r~
+Sacramento State Nursing||0ds00dih4s9r
+Umoja Community|7801 Folsom Blvd|0dse0dii4s9r~
+Golden 1 Credit Union|515 La Sierra Dr|0e0v0dp35h9r
+Sierra Fair Apartments|2500 Fair Oaks Blvd|0duz0doib49r
+Dry Bar 55|530 Pavilions Ln|0ds10doo3i9r~
+99 Cents Only Stores|8387 Folsom Blvd|0dx70dht559r
+BBQ and PIE Take n Bake|2326 Fair Oaks Blvd|0dtb0domfy9r
+China Chef Asian Cuisine|8760 La Riviera Dr|0e1t0dls109r
+Pavilions|581 Pavilions Lane|0dt70dp0ap9r
+7-Eleven|7700 La Riviera Dr|0dt60dk0559r
+The Parlor Ice Cream Puffs|2620 Fair Oaks Blvd|0dvu0dorba9r
+Taqueria Ay Jalisco Express|8740 La Riviera Dr|0e1n0dlxdo9r
+AT&T|2228 Fair Oaks Blvd|0ds60dosdu9r
+Sac State Department of Communication Sciences & Disorders|7667 Folsom Blvd|0ds20dii4s9r
+Khov Restaurant Group Inc|2580 Fair Oaks Blvd|0dvc0dorh69r
+Big Lots|8700 La Riviera Dr|0e1l0dlt6b9r
+Metro by T-Mobile|8371 Folsom Blvd|0dx40dhpdu9r
+Me's Kitchen|2610 Fair Oaks Blvd|0dvs0doqlk9r
+Our Family BBQ and Pies|2326 Fair Oaks Blvd|0dtc0dop1u9r
+The UPS Store|2443 Fair Oaks Blvd|0duw0doyib9r
+ExtraMile|8099 Folsom Blvd|0dt90di1559r
+New Rice Bowl Restaurant|527 Munroe St|0dve0dp34d9r
+Spirit Halloween|2555 Fair Oaks Blvd|0dvc0dp45b9r
+Sole Desire Shoes|2521 Fair Oaks Blvd|0dv40dp8ie9r
+RadioShack|2577 Fair Oaks Blvd|0dvc0dov769r
+Pure Barre|564 Pavilions Lane|0dt80dp71v9r
+La Riviera Family Pizza|8760 La Riviera Dr|0e1t0dlrfy9r
+Bank of America Financial Center|8363 Folsom Blvd|0dx20dhq1q9r
+Papa Murphy's Take 'N' Bake Pizza|2445 Fair Oaks Blvd|0dux0dozfy9r
+Instaphysique|2310 Fair Oaks Blvd|0dt50doo9t9r
+See's Candies Chocolate Shop|2445 Fair Oaks Blvd|0dux0dov3q9r
+The Marq|7901 La Riviera Dr|0dsa0dk5d19r
+American River Office Park Sacramento California|American River|0e0k0dnxfa9r
+Draper's & Damon's|2541 Fair Oaks Blvd|0dva0dozm69r
+Bath & Body Works|2523 Fairoaks Blvd Space|0dv50dp9289r
+TITLE Boxing Club Pavilions|2339 Fair Oaks Blvd|0dtl0dp92w9r
+The Ultimate Back Store|903 Howe Ave|0drl0dr1929r
+CVS Beauty|2085 Fair Oaks Blvd|0drl0dotig9r
+The Closet Trading Company|478 Howe Ave|0ds20dopi59r
+Stardust Motel|8637 Folsom Blvd|0e070dhze09r
+First US Community Credit Union|580 University Ave|0dqt0dn25h9r
+Sacramento State Prehospital Education|3000 State University Dr|0dqt0dj34s9r~
+Just Food For Dogs|2531 Fair Oaks Blvd|0dv80dp8fn9r
+Twin Peaks|535 Howe Ave|0drl0dp8jj9r
+Sushi Kawa Japanese Cuisine|3535 Fair Oaks Blvd|0e160dp0k19r
+Aspire Capitol Heights Academy|7300 Folsom Blvd|0dqq0dib779r~
+Daily Grind Coffee Co.|8000 Folsom Blvd|0dt00dhu0e9r~
+Master Pizza|8391 Folsom Blvd|0dxg0dhrfy9r~
+Crazy Town|2430 Pavilions Place Ln|0dug0dpafq9r~

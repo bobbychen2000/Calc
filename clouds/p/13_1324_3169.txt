@@ -1,0 +1,262 @@
+Lucky Supermarkets|1951 Holmes St|0ay106na9o60
+Starbucks|101 East Vineyard Avenue 135|0arp06kf4r60
+Chevron|39 East Vineyard|0arn06ki9460
+Fremont Bank|1879 Holmes St|0ay306ng1p60
+Country Waffles|1803 Holmes St|0ay506nk3160
+Round Table Pizza|1024 E Stanley Blvd|0axg06scfy60
+El Pollo Loco|1114 E Stanley Blvd|0axr06s9do60
+Mountain Mike's Pizza|1304 First St|0ayj06s4fy60
+Shell|809 E Stanley Blvd|0awj06rt9460
+Carl's Jr.|875 E Stanley Blvd|0aws06rv7y60
+Taco Bell|985 East Stanley Blvd|0ax506rx7y60
+McDonald's|283 N P St|0ayy06t77y60
+Mountain Mike's Pizza|1129 Catalina Dr|0ay106nlfy60
+Starbucks|1554 First St|0az706sj4r60
+Extreme Pizza|1608 Holmes St|0ayh06n9fy60
+Papa Johns|1682 1ST STREET|0azq06sgfy60
+Little Caesars Pizza|1092 E Stanley Blvd|0axl06sffy60
+Sunset Park|1055 Geneva St|0b0506pufa60
+Safeway|1554 First St|0az806sj9o60
+Fosters Freeze|1593 First St|0azh06s87y60
+ARCO|785 E Stanley Blvd|0aw606ru9460
+Chevron|1771 First Street|0b0406sg9460
+De Afghanan Kabob House|1550 Railroad Ave|0az206sv0360
+Pleasure Island|Pleasure Island Park|0asl06qnfa60
+Max Baer Dog Park|1310 Murdell Ln|0atx06nnfa60
+Vine Cinema & Alehouse|1722 First St|0azv06sie760
+Shell|1619 1st St|0azm06s99460
+Hansen Park|150 South S Street|0ayk06ryfa60
+Valleycare Health System|1111 E Stanley Blvd|0axn06s1b060
+Piazza Rubino|101 E Vineyard Ave|0arn06kcih60
+Centennial Park||0ayo06rffa60
+76|1619 1st St|0azm06sb9460
+Burger King|1805 Holmes St|0ay906ni3c60
+Chase Bank|1480 1st St|0az206s91q60
+Jack in the Box|1817 1st St|0b0a06si7y60
+Bank of America|1748 Railroad Ave|0azs06t21q60
+Paris Baguette|1772 First St|0b0106sh4r60
+Los Caporales Taqueria|1316 Railroad Ave|0ayj06sldo60
+Anytime Fitness|1855 Holmes St|0ay306nh9t60
+Pet Food Express|1436 First St|0ayg06safn60
+Togo's Sandwiches|1414 First St|0ayo06s6ht60
+Noah's New York Bagels|1412 1st St|0ayn06s41j60
+ampm|785 E Stanley Blvd|0aw806rr5560
+Grocery Outlet|1320 Railroad Ave|0ayh06sn6b60
+Orangetheory Fitness|1518 First St|0az306sh9t60
+Michaels Stores|The Village At Livermore|0ay006si0y60
+Nob Hill Foods|919 East Stanley Boulevard|0ax406ro9o60
+Nation's Giant Hamburgers & Great Pies|1424 First St|0ayl06s93c60
+Fitness 19|1456 Railroad Ave|0ays06st9t60
+76|1175 Catalina Dr|0ay906nn9460
+Zephyr Grill and Bar|1736 First St|0azz06sg0e60
+Trader Joe's|1122 A East Stanley Blvd|0axx06sgja60
+China Garden Restaurant|1536 Railroad Ave|0az106su4d60
+Marco's Pizza|1809 Holmes St|0ayd06nffy60
+Menchie's Frozen Yogurt|973 E Stanley Blvd|0ax106rs8y60
+The Exercise Coach|1410 Concannon Blvd|0azt06n59t60
+Ida Holm Park|1501-1553 Peridot Dr|0ars06oefa60~
+Speedway|1619 1st St|0azm06s89460
+Valley Memorial|1420 1st St|0axw06rub060~
+LIVERMORE GAS|1175 CATALINA DR|0ay806no9460
+Central Gas Livermore|160 Holmes Street|0ayr06rw9460
+Joe Michell|1001 Elaine Ave|0axh06phdq60
+Purpose-Built Trade Co.|1870 First St|0b0d06sm4m60
+El Caminito Mexican Restaurant|1175 Catalina Dr|0aya06nmdo60
+Charming Fig|1510 Holmes St|0ayj06nfh660
+Alden Lane Nursery|981 Alden Ln|0ax706lieo60
+Sunset Elementary School|1671 Frankfurt Way|0b0606np7760
+Posada Alta Cocina|988 Murrieta Blvd|0ax506rfkj60
+Americano|978 Murrieta Blvd|0ax106rfbu60
+Time Thai Livermore|1106 E Stanley Blvd|0axq06shkl60
+Consuelito|1565 Olivina Ave|0ayp06t7do60
+Canton Village|1070 E Stanley Blvd|0axi06sc4d60
+Bella Roma Pizzeria|853 E Stanley Blvd|0aws06rpfy60
+Viet Noms|1100 E Stanley Blvd|0axo06sglk60
+El Castillito Taqueria|211 N P St|0az106t4do60
+Shari's Cafe & Pies|1116 E Stanley Blvd|0axx06s73i60
+Kyoto Ramen Hawaiian BBQ|975 E Stanley Blvd|0ax406rtgx60
+Regal Cinema's Livermore|203 S S St|0ayh06rre760
+Da Boccery Livermore|175 E Vineyard Ave|0arx06kch660
+Jack Williams Neighborhood Park|2041 Neptune Rd|0avq06mgfa60
+Cafe Olé|400 Wall St|0awa06r4h660
+Quickly 快可立|1106 E Stanley Blvd|0axt06sh3i60~
+Extreme Pizza|1608 Holmes St|0b0006sify60~
+833 Brick Cafe|833 E Stanley Blvd|0awm06ru6860
+Tino’s Tacos & More|1737 First St|0b0006scdo60
+Slider City|978 Murrieta Blvd|0ax206rf3c60
+Best New York Pizza|978 Murrieta Blvd|0ax206rffy60
+Thumbs Up Grill|975 E Stanley Blvd|0ax306rth660
+Leslie's Pool Supplies|1002 E Stanley Blvd|0axd06sdjh60
+Walgreens|1620 1st St|0azk06sd6r60
+Ace Hardware of Livermore|1450 First St|0ayr06sea060
+Rite Aid|968 Murrieta Blvd|0ax206rb5560
+Hanabishi Japanese Cuisine|979 E Stanley Blvd|0ax506ruby60
+Dollar Tree|1490 Railroad Avenue|0ayv06su6b60
+Buffalo Wild Wings|1790 1st St|0b0406shjj60
+Del Rancho Supermercado|1565 Olivina Ave|0ayq06t69o60
+Louise's Fish and Chips|1554 Railroad Ave|0az206sv8760
+GameStop|1418 First St|0aym06s7lj60
+Fat Straw Cafe Livermore|980 Murrieta Blvd|0ax106rf3760
+Park Avenue Cleaners|1046 E Stanley Blvd|0axg06sc6s60
+The UPS Store|849 E STANLEY BLVD|0awt06roib60
+Subway|101 E Vineyard Ave|0arq06kbht60
+Subway|969 E Stanley Blvd|0aws06rwht60
+Railroad Cafe|833 E Stanley Blvd|0awl06ru3i60~
+La Hacienda Grill|1175 Catalina Dr|0aya06nodo60~
+Empire Buffet|1070 E Stanley Blvd|0axg06se4d60~
+Chocolate Fish Coffee Roasters|847 E Stanley Blvd|0awr06rn3i60~
+Bua Thai Kitchen|1106 E Stanley Blvd|0axt06shkl60~
+The UPS Store|101 E VINEYARD AVE 119|0arq06kcib60
+Goodwill Store and Donation Center|1374 Railroad Ave|0ayn06sri560
+Best Donuts|859 E Stanley Blvd|0awt06rq6l60
+Sowmya's Kitchen|125 Glacier Dr|0as806ssbg60
+William Mendenhall School|1701 El Padro Dr|0aus06npdq60
+Marathon|160 Holmes St|0ayr06rw8z60
+Shwe Myanmar Burmese Cuisine|1106 E Stanley Blvd|0axs06sh3d60
+99 Cents Only Stores|1490 Railroad Ave|0ayv06su5560
+Resharp|1450 FIRST St|0ays06sgca60
+Snap Fitness|1569 Olivina Ave|0ayu06t29t60
+Americas Best Value Inn|1421 First St|0ayt06s0e060
+Livermore Parks & Recreation|391 Ontario Dr|0att06okfa60~
+AIM Mail Center|1141 Catalina Dr|0ay106nlib60
+Crazy Empanada|2455 Railroad Ave|0awj06rt8n60
+Nelly's Catering|434 Vineyard Pl|0aqo06kyh68i~
+Antojitos Liz|1178 Catalina|0ay906nodo60~
+subway livermore|Holmes|0ayy06mui260~
+Meza n Moka|1116 E Stanley Blvd|0axw06sbh660~
+Giannas Restaurant|833 E Stanley Blvd|0awm06rvh660~
+Stampede|1790 First Street|0b0306skh660~
+Bay Breadz|1848 1st St|0b0a06skh660~
+Great Szechwan|389 James St|0axy06ti4d60~
+RadioShack|1518 First Street|0az706s87660
+UPS Authorized Shipping Outlet|1141 Catalina Dr|0ay106np5d60
+Party Land|1601 Railroad Ave|0azf06sofd60
+Bubbs' Bagels & Coffee|1606 Holmes St|0ayh06na1j60
+LifeStyle Rx|1119 E Stanley Blvd|0axt06s59t60
+Hagemann Ranch|455 Olivina Ave|0att06t2af60
+Granada Bowl|1620 Railroad Ave|0azh06sy2v60
+Mill Springs Park|1809 Railroad Ave|0b0006sxaf60
+Huckleberry’s Breakfast And Lunch|1116 E Stanley Blvd|0axw06sb3160
+Hobby Addicts|1569 Olivina Ave|0ays06t1ah60
+Us Marine Corps Recruiting|924 Murrieta Blvd|0aws06riji60
+M&s Grocery, Inc.|1320 Railroad Ave|0ayh06so9o60
+Red Mango|101 E. Vineyard Ave|0arq06kb8y60~
+Subway|1819 Holmes St|0ay206njht60~
+Halt Medical|101 E Vineyard Ave|0arr06kbdi60
+Graceful Pilates|1141 Catalina Dr|0ay306nofx60
+AJs Family Cyclery|1444 Concannon Blvd|0ayq06ng2h60
+Knodt's Flowers|981 Alden Ln|0axc06lg8j60
+Counter Solutions|1092 Carrara Way|0awu06k8aq60
+Gundred's Bar|1192 Crystal Cir|0asc06ou1s60
+Jane Addams Preschool|1310 Murdell Ln|0atc06nsgg60
+Tri-Valley ROP|1040 Florence Rd|0azv06peln60
+Catalina Crest|1038 Catalina Dr|0axo06nsaf60
+SVDP Thrift|1817 2nd St|0b0e06sai560
+LATTA FLOORS|1086 E Stanley Blvd|0axm06se8g60
+Guardian Driving School|1576 2nd St|0azi06s56p60
+Castilleja del Arroyo|1001 Murrieta Blvd|0axd06r8af60
+Home Furnishings|1122 E Stanley Blvd|0ay406si9260
+My Buddy's Bike Shop|1601 Railroad Ave|0aze06sn2h60
+Villa Palms Apartment Homes|51 Murdell Ln|0asf06rbaf60
+Spirit Halloween|28 S P St|0azi06sl5b60~
+Campo Di Bocce of Livermore|175 E Vineyard Ave|0ary06kb7m60
+The Learning Wheel Preschool|1432 Concannon Blvd|0ayt06negg60
+Holy Cross Lutheran School|1020 Mocho St|0axo06qmgg60
+The Crossing at Arroyo Trail|156 N Murrieta Blvd|0avd06smaf60
+Livermore Gymnastic Center|1110 E Stanley Blvd|0axr06sh9u60
+Stop-N-Wash Coin Laundry|1344 Railroad Ave|0ayj06sqcl60
+Perry's Liquor and Craft Beer|1522 Railroad Ave|0ayz06sucx60
+CVS Pharmacy|1500 1st St|0ayz06shig60
+Polomoni's Bar & Lounge|1845 First St|0b0d06shd360
+Gene's Pro Shop|1620 Railroad Ave|0azh06szjh60
+Taqueria 3 Taquitos|1565 Olivina Ave|0ayq06t6do60~
+Ernie's Wine and Liquor|1153 Catalina Dr|0ay306nmcx60
+Del Valle Trail|Del Valle Trail|0aur06llab60
+Dorman House|215 FunCenter|0asl06r1gm60
+Kumon Math and Reading Center of Livermore West|1094 E Stanley Blvd|0axm06sghv60
+The Church of Jesus Christ of Latter-day Saints|950 Mocho St|0axd06qi4g60
+JG Academy Livermore Jiu-Jitsu|1855 1st St|0b0f06shdb60
+Livermore Area Recreation|1310 Murdell Ln|0atd06nsjf60
+Vienna Beauty Supply & Salon|1118 E Stanley Blvd|0axv06sg5960
+Navy Federal Credit Union|1809 Holmes St|0ay406nk5h60~
+Terry's Tree Service|849 E Stanley Blvd|0awh06pe4h60
+Rice n Spice Indian Supermarket|1522 Holmes St|0ayl06ng9o60
+Livermore Valley Charter School|543 Sonoma Ave|0aun06qd7760
+Sunset Gardens Apartments|1163 Concannon Blvd|0axs06mxaf60
+Cosmo Prof|1125 Catalina Dr|0axy06nl2860
+Twin Valley Learning Center|1304 Concannon Blvd|0ayq06n96z60
+Bubble Brite Laundromat|183 S N St|0b0706sccl60
+Classical Clocks & Antiques|Shopping Center|0axk06sd0j60
+Open Lotus Wellness Center|1617 2nd St|0azr06s2m960
+Hydrosoft International|1595 Cross Creek Pl|0b0206qoln60
+Granada Supporters Bingo|400 Wall St|0aw406qv2i60
+Livermore Valley Academy|557 Olivina Ave|0aul06sxgj60
+Bowler's Choice Pro Shop|1620 Railroad Ave|0azg06t0jh60
+Arroyo Church|945 Concannon Blvd|0axe06mv4g60
+T-mobile Authorized Retailer|1108 E Stanley Blvd|0axt06shdu60
+Christian World Ministries|1141 Catalina Dr|0ay106nk4g60
+Casbah Café and Mediterranean Kitchen|1770 1st St|0b0006shdj60~
+Holy Cross Lutheran Church|1020 Mocho St|0axl06qn4g60
+Kellman Fields||0axq06jv0x60
+Isabel Ave. Trail|Isabel Ave. Trail|0ash06scab60~
+Alden Lane Flowers|981 Alden Lane|0avw06li8h60~
+Sunset Cabana Club|1777 Cordoba St|0ax606njk360~
+Forget Me Not|747 Catalina Dr|0avv06nt0j60~
+LPFD st 9|Cordoba|0ax706o48360~
+Peppertree Water|920 Murrieta Blvd|0axg06ra8m60~
+Pulse Pilates|971 E Stanley Blvd|0ax206rtfx60~
+Chavez Western Wear|1575 Olivina Ave|0ayv06t14m60~
+Occasio Winery|1028 Murdell Ln|0atf06p6ig60
+Orchard Supply Hardware|1450 1st St|0ayt06sc3a60
+Gateway Church|811 Marylin Ave|0ax306ti4g60
+Wente Vineyards Estate||0arc06l9m58i~
+Team Martial Arts Inc.|1120 E Stanley Blvd|0axv06sfdb60
+Ethos California|1010 Murrieta Blvd|0axk06rd7160~
+Wolf Pack Games|1569 Olivina Ave|0ays06t1lj60~
+SubCulture Jiu Jitsu|1855 1st St|0b0f06shdb60
+Tacos Mil Delicias -Food Truck - Livermore Authentic mexican|1870 First St|0b0c06sndo60
+Livermore Gas & Mini Mart|160 Holmes St|0ayr06rw9460~
+Granada Little League Fields|Ontario|0au206o31x60~
+Metro by T-Mobile|1422 1st St|0aym06s7du60~
+Doms Outdoor Outfitters|1870 1st St|0b0e06sojh60~
+Atomic Allure Fitness Studio|1569 Olivina Ave|0ayr06t19t60~
+Unit-One Studios|508 Regulus Rd|0auf06mjig60
+Livermore Pleasanton Fire Station 9|1919 Cordoba St|0ax806n78360
+Deep Cleaners|1145 Catalina Dr|0ay306nm6s60
+Smoke And Vape|863 E Stanley Blvd|0awr06rrkr60
+Atom Appliance|28 S P St|0azh06sk0k60
+Flaca's|1848 First St|0b0d06sk8p60
+Sunshine Dance & Cheer Studio|1569 Olivina Ave|0ays06t15w60
+Livermore Barber Emporium|157 S N St|0b0506sc9v60~
+Trinity Church Livermore|557 Olivina Ave|0aum06t24g60
+Buzzin On Hops Bottle Shop & Taproom|101 E Vineyard Ave|0arn06kc2b60
+Navy Recruiting Livermore|924 Murrieta Blvd|0aws06ri9l60
+Livermore California Stake|950 Mocho St|0axc06qr4g60
+UNCLE Credit Union Sales Office|1809 Holmes St|0ay506nj5h60
+Alameda County Fairgrounds||0ayc06te7q60~
+Good Kitty|849 E Stanley Blvd|0awn06rw8j60~
+Destination Anywhere Trucking|1603 Barcelona St|0axw06nnib60
+Network Cabling Company|829 Ventura Ave|0awo06st3a60
+Lance Cavalieri Jewelers|1102 E Stanley Blvd|0axo06sgc160
+Abbey Carpet Of Livermore|34 S P St|0azk06sj3y60
+Martellas|1474 Lexington Way|0azj06ky3a60~
+Charles Gracie Jiu-Jitsu Livermore|1861 Second St|0b0j06scdb60
+Darcio Lira Brazilian Jiu Jitsu and Martial Arts|1601 Railroad Ave|0azg06spdb60
+St. Charles Borromeo Catholic Church|1315 Lomitas Ave|0ayz06mlhd60
+Arroyo Creek||0az306r5ab60~
+Rustic Roadhouse|1552 Carnelian Ln|0asv06nm8p60~
+Hacienda Cleaners|101 E Vineyard Ave|0arq06kbcm60~
+Christ Church|1040 Florence Rd|0b0206pf4g60~
+Anthony's Liquors & Foods|855 E Stanley Blvd|0awr06rp2d60~
+Home Pros Kitchen & Bath|2583 Orvieto Ct|0aw106kx3a60~
+Granada Southern Baptist Church|945 Concannon Blvd|0axb06mz4g60
+Cricket Wireless (Inside Gamestop)|1418 1st St|0ayr06s3du60
+Break Free Fitness International|101 E Vineyard Ave|0arn06kc9t60~
+Livermore Smoke Shop|863 E Stanley Blvd|0awr06rrkr60~
+Patroni Jewelers|1601 Railroad Ave|0azh06spc160~
+Livermore Arcade Shopping Center|1480 1st St|0az206s8fb60~
+Holm Ranch, Livermore, Ca||0axn06r6e460~
+Luxe Custom Wine Cellars & Wine Racks|849 E Stanley Blvd|0awr06roju60~
+Sprint Store - Closed|1518 1st St|0az206sidu60~
+ROIC-Granada Shopping Center (Livermore, CA)|1951 Holmes St|0ay606n67l60
+Network Software Services, Inc.|849 E Stanley Blvd|0awr06rnbn60

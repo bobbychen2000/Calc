@@ -1,0 +1,260 @@
+Target|2161 Monterey Hwy|0aam03w562af
+San Jose Public Library|921 S 1st St|0a6j0411csaf
+Cezar Chavez Park|194 S Market St|0a40043vfaaf
+Pre College MESA SJSU|1 Washington Sq|0a6h044f4saf
+dd's Discounts|2171 Monterey Highway|0abc03wc62af
+U.S. Bank|1099 Lincoln Ave|0a0r03x91qaf
+Rubenstein Supply|1939 Monterey Rd|0a9p03wilsaf
+76|602 W San Carlos St|0a0x041m94af
+Rotten Robbie|1061 Lincoln Ave|0a0e03xo94af
+SusieCakes|1109 Lincoln Ave|0a0t03x51laf
+Philz Coffee|1115 Lincoln Ave|0a0u03x44raf
+Willow Glen Branch Library|1157 Minnesota Ave|0a1303vpcsaf
+Peet's Coffee|1140 Lincoln Ave|0a1003x14raf
+Round Table Pizza|1175 Lincoln Ave|0a1003wvfyaf
+Baskin-Robbins|1060 Willow St|0a1403xbbaaf
+Bank of America|1245 Lincoln Ave|0a1703wh1qaf
+Icicles|1275 Lincoln Ave|0a1e03wdbaaf
+Chevron|395 Barack Obama Blvd|0a14041c94af
+City National Bank|1 S Almaden Blvd|0a2g04471paf
+Starbucks|1396 Lincoln Ave|0a1v03vx4raf
+Pizza My Heart|1390 Lincoln Ave|0a1t03vyfyaf
+Nick the Greek|1399 Lincoln Ave|0a1s03vx9maf
+iJAVA Cafe|387 Delmas Ave|0a2l04259xaf
+Fremont Bank|160 W Santa Clara St|0a32044h1qaf
+Chipotle Mexican Grill|1 S Market St|0a35044ndoaf
+Safeway|1489 Bird Ave|0a3o03wk9oaf
+Power Market|545 W Alma Ave|0a4x03xh94af
+Nirvana Soul Coffee|315 S 1st St|0a4q043k4raf
+Philz Coffee|118 Paseo de San Antonio|0a5b04494raf
+La Victoria Taqueria|140 E San Carlos St|0a5g043ydoaf
+Pizza My Heart|117 E San Carlos St|0a5d0440fyaf
+Wienerschnitzel|935 S 1st St|0a6q040z7yaf
+Carnitas El Rincón|148 W Alma Ave|0a7m03ywdoaf
+Carnitas El Rincon|84 Keyes St|0a7m040ldoaf
+Chevron|288 E. Virginia Street|0a7x042c94af
+Chipotle Mexican Grill|1566 Monterey Rd|0a9103yxdoaf
+The Habit Burger Grill|1510 Monterey Rd|0a9203z03caf
+Starbucks|1430 Monterey Road 20|0a8t03z54raf
+Chevron|1418 Monterey Rd|0a8o03za94af
+Wendy's|1405 Monterey Rd|0a8b03zc7yaf
+The Home Depot|2181 Monterey Hwy|0a9z03vpa0af
+Poki Bowl|81 Curtner Ave|0aay03vqg3af
+Wingstop|121 Curtner Ave|0aat03vi47af
+IHOP|101 Curtner Ave|0ab103vh31af
+The Boiling Crab|71 Curtner Ave|0ab203vmi2af
+Applebee's|51 Curtner Ave|0abd03vn0eaf
+McDonald's|2191 Monterey Highway|0abe03w77yaf
+El Pollo Loco|2131 Monterey Rd|0ab703we7yaf
+Panda Express|2131 Monterey Hwy|0ab803wd7yaf
+Shell|2180 Monterey Hwy|0abx03w194af
+Panera Bread|2199 Monterey Road|0abp03vy1laf
+Cold Stone Creamery|1 Curtner Ave|0abo03vubaaf
+Chase Bank|2199 Monterey Rd|0abn03vz1paf
+Straw Hat Pizza|1510 Monterey Rd|0a9403yzfyaf
+Starbucks|175 Curtner Ave|0aap03w24raf
+Horseshoe Park|Horseshoe Park|0a2r040efaaf
+Almaden Lake Park|S Market St @ Park Ave|0a3m044ffaaf
+La Michoacana Plus|201 Willow St|0a5z0405baaf
+La Costa Taqueria|1289 S 1st St|0a7y03zqdoaf
+Five Guys|121 Curtner Ave|0aau03vg7yaf
+Pizza Hut Express|2161 Monterey Rd|0aam03w6fyaf
+L&L Hawaiian Barbecue|1 Curtner Ave|0abl03vua2af
+Thai Spice|1102 Bird Ave|0a2f03xyklaf
+Original Joe's|301 S 1st St|0a4p043lbuaf
+Fuller Park|575 Fuller Ave|0a1t03zwfaaf~
+CVS Pharmacy|1285 Lincoln Ave|0a1d03w9fqaf
+Lee's Sandwiches|88 E. San Carlos St|0a58043u7yaf
+Gong Cha|140 Paseo De San Antonio|0a5904483700
+TK Noodle|261 E William St|0a6w043mlkaf
+Ono Hawaiian BBQ|1510 Monterey Rd|0a9503yza2af
+San Jose State University|1 Washington Sq|0a6d044o4saf
+Christmas in The Park|1300 Senter Rd|0abo041ufaaf
+Le Boulanger|1351 Lincoln Ave|0a1k03w11laf
+U.S. Bank|99 Almaden Blvd|0a2p043w1qaf
+Chevron|545 W ALMA AVENUE|0a4w03xi94af
+Valero Energy|827 S 1st St|0a6a041e94af
+City Park|820 Auzerais Ave|0a03040rfaaf
+San Jose Fire Museum|1661 Senter Rd|0abv03zve9af
+Popeyes Louisiana Kitchen|1578 Monterey Hwy|0a9c03yp47af
+Walmart Neighborhood Market|1450 Monterey Rd|0a9303ze9oaf
+Fifth Third Bank|1191 Lincoln Ave|0a1103ws1paf
+Fifth Third Bank|1289 S Park Victoria Dr|0a26044f1p6o
+Mojo Burger|1411 Bird Ave|0a3e03wr3caf
+Pinnacles National Park|Pinnacles National Park|0a4a03wzfaaf
+Gilroy Gardens|369 W Virginia St|0a3h040hfaaf
+Rosario's Tacos|889 S Almaden Ave|0a5k040odoaf
+Discovery Meadow|180 Woz Way|0a39042lfaaf
+Plaza De Cesar Chavez|Plaza de Cesar Chavez|0a3z043ufaaf
+Lincoln Law School of San Jose|384 S Second St|0a59043h4saf
+Stanford University.||0a4s043z4saf
+Camera 12 Cinemas|201 S 2nd St|0a4n0440e7af
+Ritz San Jose|400 S 1st St|0a540436e7af
+ZENSHI Handcrafted Sushi|1489 Bird Ave|0a3p03wjk1af
+Garden Theater Plaza|1165 Lincoln Ave|0a0x03wxe7af
+Arena Green West|Barack Obama Blvd|0a170440faaf
+Monopoly in the Park|330 W San Carlos St|0a30042rfaaf
+Cafe Dolce Sicilia|1165 Lincoln Ave|0a0w03wwbuaf
+Hilton San Jose|300 S Almaden Blvd|0a3p0430b4af
+San Jose Marriott|301 S Market St|0a4d043cb4af
+The Westin San Jose|302 South Market Street|0a4i043hb4af
+Willow Street Wood-Fired Pizza|1072 Willow St|0a1003x9fyaf
+O'Donnell Garden Park|249-225 E William St|0a6v043jfaaf
+Locanda Ischia|1346 Lincoln Ave|0a1s03w3buaf
+Il Fornaio San Jose|302 S Market St|0a4i043hbuaf
+Metro Balderas 1|688 S Almaden Ave|0a53041ldoaf
+Burger Bar|1101 S 1st St|0a7b040e3caf
+Famous Dave's|61 Curtner Ave|0ab403vi1uaf
+SJSU Lurie College of Education|One Washington Street|0a6k04484saf
+Subway|199 Union St|0a59041b7yaf
+Walmart Supercenter|777 Story Rd|0ac4043i9oaf
+Los Tigres del Norte|99 Almaden Blvd|0a2c043zkmaf
+IMAX Dome Theater|201 S Market St|0a3w043oe7af
+The Tech Interactive|201 S Market St|0a3v043ohwaf
+BODY WORLDS Decoded|201 S Market St|0a3u043ne9af
+Robotics sjsu|199 S 7th St|0a6e044d4saf
+Plant Shopping Center|1 Curtner Ave|0aas03vpihaf
+Elite Pro Equipment|2125 Monterey Rd|0aaw03wglsaf
+Mi Rancho Market|494 Auzerais Ave|0a1z041n9oaf
+La Casita Chilanga|163 Willow St|0a660409doaf
+Banda Burrito|1390 South First St|0a8e03zkdoaf
+Cvs Pharmacy|2161 Monterey Hwy|0aan03w2fqaf
+Rancho San Antonio Open Space Preserve|22500 Cristo Rey Drive|0a6g03wkfaaf~
+Aqui Cal-Mex|1145 Lincoln Ave|0a0v03x0kjaf
+Jack in the Box|1075 Willow St|0a0y03xc7yaf
+Comerica Bank|1191 Lincoln Ave|0a1003wr1paf
+Wells Fargo|1250 Lincoln Ave|0a1f03wj1qaf
+Ume Tea|1228 Lincoln Ave|0a1c03wn37af
+Comerica Bank|333 W Santa Clara St|0a26044e1paf
+Walgreens Pharmacy|1130 Bird Ave|0a2n03xyfqaf
+Columbia Bank|225 W Santa Clara St|0a2q044g1qaf
+Boston Private|60 S Market St|0a3u044m1paf
+Wells Fargo Bank|50 W SAN FERNANDO ST|0a43044d1qaf
+EggHead Sando Café|80 S 1st St|0a42044j31af
+Jack in the Box|148 E San Carlos St|0a5g043z7yaf
+Arteaga's Food Center|204 Willow St|0a6104039oaf
+Oportun|201 Willow St|0a5y0406fqaf
+Super Taqueria|480 S 10th St|0a7x0447doaf
+Jack in the Box|1490 Monterey Rd|0a8x03yy7yaf
+Denny's Restaurant|1390 South First St|0a8e03zkh6af
+BP America|545 W Alma Ave|0a4w03xi94af~
+Fuller Park|Delmas Ave|0a3f0401faaf~
+Park|161 Patterson St|0a6z042bfaaf~
+Evergreen Valley College|89 Post St|0a3j044j4saf
+The Halal Guys|81 Curtner Ave|0aaz03vp7yaf
+Tapioca Express|81 Curtner Ave|0aax03vr37af
+Smart & Final|2152 Monterey Hwy|0abn03w69oaf
+Starbrite Market|893 Delmas Ave|0a3003zo9oaf
+P.F. Chang's China Bistro|98 S 2nd St|0a4g044m4daf
+Social Policy|200 S 1st St|0a4j0441h6af
+Downtown San Jose Fountains|170 S Market St|0a40043ufaaf
+Starbucks|150 S 1st St|0a4g04484raf
+Brenda Lopez Memorial Plaza|98 Oak St|0a6e040xfaaf
+Village Market|380 S 9th St|0a7d044k9oaf
+The Burger Den|1390 South First St|0a7b040eh6af
+Club Pilates|1318 Lincoln Ave|0a1p03w7fxaf
+Golden 1 Credit Union|2 Pierce Ave|0a5g042h5haf
+PetSmart|185 Curtner Ave|0aah03v8fnaf
+El Halal Amigos|1100 Lincoln Ave|0a0x03x69xaf
+Taiwan Restaurant|1306 Lincoln Ave|0a1l03w8kdaf
+Con Sabor A México|500 W San Carlos St|0a1j041xkaaf
+Bridge Bank|55 S Almaden Blvd|0a2j04411qaf
+Metro Balderas|799 S 1st St|0a66041ldoaf
+Rubio's Coastal Grill|81 Curtner Ave|0aav03vpdoaf
+Bill's Cafe|1115 Willow St|0a0n03x768af
+BevMo|1133 Lincoln Ave|0a0t03x0cxaf
+Noah's New York Bagels|1140 Lincoln Ave|0a1003x21jaf
+Vitality Bowls|1167 Lincoln Ave|0a1003wxiwaf
+Orangetheory Fitness|1331 Lincoln Ave|0a1j03w69taf
+Yogurtland|125 E San Carlos St|0a5h04428yaf
+El Torito Azteca Food Truck|717 S 1st St|0a5z041sdoaf
+ExtraMile|1418 Monterey Rd|0a8n03za55af
+DCP El Camino Middle School|1402 Monterey Rd|0a8i03zgdqaf
+Big 5 Sporting Goods|1472 Monterey Rd|0a9803z6jhaf
+Mattress Firm|189 Curtner Ave|0aaj03v5deaf
+Best Buy|181 Curtner Ave|0aae03vc76af
+Jamba|91 Curtner Ave|0aar03vniwaf
+Krispy Kreme|121 Curtner Ave|0aat03vh6laf
+Purple Onion Cafe|1167 Lincoln Ave|0a0y03ww31af
+Kyle’s Smog|1192 S 6th St|0a8y040sihaf
+Flower Flour|896 Willow St|0a1y03xp1laf
+Wells Fargo|121 Park Center Plz|0a3s043s1qaf
+Japanese Friendship Garden|1300 Senter Rd|0abz040s2taf
+Crepevine Restaurants|1100 Lincoln Ave|0a0y03x5f8af
+Jamba|1140 Lincoln Ave|0a1003x3iwaf
+Planet Fitness|1462 Monterey Rd|0a9803za9taf
+Erik's DeliCafe|81 Curtner Ave|0aax03vr5yaf
+Barre3|1395 Lincoln Ave|0a1s03vx9taf
+S & S Market|502 S 10th St|0a8104429oaf
+Signature Inn San Jose|1215 S 1st St|0a4x042pb4af
+Citibank|1221 Lincoln Ave|0a1603wm1qaf
+Nirvana Soul Coffee|233 W Santa Clara St|0a2i044g4rdy
+Fast Pizza Delivery|860 Willow St|0a2703xqfyaf
+Pizza My Heart|790 Bird Ave|0a1t03zpfyaf
+Hotel California|345 Park Ave|0a2n043hb4af
+Union Bank|99 Almaden Blvd|0a2n043v1paf
+First Citizens Bank|60 S Market St|0a3j044g1qaf
+Peet's Coffee & Tea|150 W San Carlos St|0a3t042w4raf
+Texaco|545 W Alma Ave|0a4w03xi94af
+U.S. Bank Branch|1 Washington Sq|0a6d044o1qaf
+Gulf|827 S 1st St|0a6b041e94af
+Happy Hollow Park & Zoo|748 Story Rd|0ac00423maaf
+Burger King|2170 Monterey Hwy|0abt03w5h6af
+Erik's DeliCafe|1 S Market St|0a39044mhtaf
+The Wash Stop Laundry|1120 Bird Ave|0a2l03y1claf
+Hotel St. Claire|302 S Market St|0a4f043ib4af
+Andy's Cafe|701 Vine St|0a4p04164raf
+Ross Dress for Less|11 Curtner Ave|0abc03vy6baf
+The Table|1110 Willow St|0a0r03x70eaf
+Sushi Arashi|1181 Lincoln Ave|0a1103wuk1af
+Western Alliance Bank|55 Almaden Blvd|0a2j04401paf
+Angkor Chef|86 S 1st St|0a43044k3laf
+Toast Cafe & Grill|1411 Bird Ave|0a3e03ws31af
+Bibo's NY Pizza|1431 Bird Ave|0a3g03wqfyaf
+Vietnoms|387 S 1st St|0a4w043blkaf
+Union Market|750 S Almaden Ave|0a59041b9oaf
+Academic Coffee|499 S Second St|0a5j042z4raf
+Mariscos San Juan|348 Willow St|0a5403zli2af
+Trine's Cafe|995 S 1st St|0a6y040qdoaf
+Spartan Taco Truck|447 E William St|0a7u0443kaaf
+Phở Công Lý|460 E William St|0a830443lkaf
+Bui Phong Bakery|370 Keyes St|0a9c041e1laf
+Pho Tau Bay|454 Keyes St|0a9v041mlkaf
+KBM-Hogue|160 W Santa Clara St|0a32044h92af
+Willow Glen Village|1411-1489 Bird Ave|0a3m03wnihaf
+Mumbai Local|98 S 2nd St|0a4g044mbgaf
+Meriwest Credit Union|100 W Santa Clara St|0a4l044h1qaf
+Greyhound Bus|1 Washington Sq|0a6d044o3eaf
+SJSU Student Wellness Center|One Washington Square|0a6c044k4saf
+Poor House Bistro|317 W St John St|0a1l044o3kaf
+Mendoza's Restaurant|245 Willow St|0a5t0402doaf
+Footwear etc.|1177 Lincoln Ave|0a1003wuieaf
+GNC|91 Curtner Ave|0aar03vnlmaf
+Summit Bicycles|111 Curtner Ave|0aap03vj2haf
+United States Postal Service|1165 Lincoln Ave|0a0v03wwgeaf
+United States Postal Service|200 S Third St|0a550447geaf
+Copita Tequileria y Comida|1098 Lincoln Ave|0a0u03xcdoaf
+Cali Spartan Mexican Kitchen|515 S 10th St|0a7z043zdoaf
+Firenza Pizza|1510 Monterey Rd|0a9103yyfyaf
+Botika Ltc|1939 Monterey Hwy|0a9x03wkfqaf
+San Jose Fire Museum|201 N Market St|0a3t043ne9af~
+The Plant Sitter|860 S 1st St|0a6j041d0yaf
+Ike's Love & Sandwiches|91 Curtner Ave|0aau03vohtaf
+Off Broadway Shoe Warehouse|21 Curtner Ave|0aba03vwieaf
+Municipal Rose Garden|1300 Senter Rd|0abu04280xaf
+SJSU Geology Department|1 Washington Sq|0a64043x4saf
+La Carne Asada|58 S 1st St|0a40044odoaf
+San Jose Trail Network|200 E Santa Clara St|0a3j042bfaaf~
+International College|300 S 1st St|0a4u043m4saf~
+Peer Connections|1 Washington Sq|0a6904494saf~
+Joe West Mailroom|375 S 9th St|0a7b044e4saf~
+Great Wall Chinese Restaurant|1455 Bird Ave|0a3j03wm4daf
+Scott's Chowder House|111 W St John St|0a1c044ji2af
+Flagstar Private Bank|111 W St. John St|0a1c044j1qaf
+Fox California Theatre Company|970 S 2nd St|0a740413e7af
+The Plant Sitter|605 S 1st St|0a5n042aeoaf
+El Rancho|1401 Almaden Rd|0a7003yfkaaf
+Aldea Home & Baby|1123 Lincoln Ave|0a0t03x3apaf
+The Wash Stop Laundry|1011 Lincoln Ave|0a0003y7claf
+EZ Coin-Op Laundromat|1492 Almaden Rd|0a7703ycclaf
+DBA SAN CARLOS 76|602 W SAN CARLOS ST|0a0y041l94af

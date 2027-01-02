@@ -1,0 +1,900 @@
+Canton Restaurant|250 90th St|05md06vk4d2t
+Strizzi's Restaurant|2740 Mowry Ave|09ef05tmbu4g
+Max's Restaurant|1535 Landess Ave|0a7e04r8826o
+Strizzi's Restaurant|2205 First St|0b1m06svbu60
+Matsuyama Restaurant|14870 CA-4|0c6r08etk134
+Max's Restaurant|1155 El Camino Real|05vp06m382bw
+Shalimar Restaurant|532 Jones St|062m07lzbga5
+Matsuyama Restaurant|4755 Quail Lakes Dr|0eci095ibyc4
+Pakwan Restaurant|1140 Ocean Ave|05r8074jbga5
+Maria's Restaurant|27973 Leidig Ct|08rc06fvdo4w
+Pakwan Restaurant|3182 16th St|05zm07g1bga5
+Pakwan Restaurant|41068 Fremont Blvd|09ku05n8bg4g
+Los Panchos Restaurant|232 Golf Club Rd|08qb091gdo8h
+Los Panchos Restaurant|480 San Ramon Valley Blvd|09ah07v0do2v
+Hunan Restaurant|4804 Clayton Rd|09ey08y74d2i
+New China Restaurant|1457 W Yosemite Ave|0f4j07p94d6a
+Lazy Dog Restaurant & Bar|3100 Newpark Mall|097l05ln0e7i
+BJ's Restaurant & Brewhouse|3531 N. Freeway Blvd|0d3q0e76fy9r
+Restaurant Depot|1275 Vine St|0d9e0dva9o9r
+Celia's Mexican Restaurant|3190 Campus Dr|06q205nodoal
+Celia's Mexican Restaurant|201 El Camino Real|063p06b6doa2
+Ben Tre Restaurant|219 El Camino Real|068y066elk6n
+Jack's Restaurant and Bar|1050 Admiral Ct|060l06fo0ea2
+Celia's Mexican Restaurant|3740 El Camino Real|088o04rkdo84
+Rose Garden Restaurant|15754 E 14th St|08b906yd4dai
+Jack's Restaurant and Bar|1502 Saratoga Ave|09cn03te4vaf
+Jalisco Restaurant|618 Main St|0b4200vjdoda
+BJ's Restaurant & Brewhouse|925 Blossom Hill Road|0ab603hb1taf
+Lazy Dog Restaurant & Bar|4805 Hacienda Dr|0a4m06z60e37
+My Thai Restaurant|1230 4th St|0562091yklaq
+Celia's Mexican Restaurant|1 Vivian St|05bw08z0doaq
+BJ's Restaurant & Brewhouse|334 Coddingtown Center|03ml0cso1tbb
+Alborz Restaurant|1829 Mt Diablo Blvd|08r608gsfkd7
+Jack's Restaurant and Bar|60 Crescent Dr|08sb08u80e8h
+Lazy Dog Restaurant & Bar|1961 Diamond Blvd|08tv090a0e2i
+Luna Restaurant|2118 Willow Pass Rd|08zy092sbu2i
+Shogun Japanese Restaurant|7610 Pacific Ave b4|0ehx09emk1c4
+BJ's Restaurant & Brewhouse|9237 Laguna Springs Drive|0dw60cis1t3n
+BJ's Restaurant & Brewhouse|1689 Arden Way|0do90dwefy9r
+Jack's Restaurant and Bar|1029 Newpark Mall|098q05lp0e7i
+Lazy Dog Restaurant & Bar|2208 Bridgepointe Pkwy|072p05v90eal
+Alice's Restaurant|17288 Skyline Blvd|077n04iz4v90
+BJ's Restaurant & Brewhouse|385 Sun Valley Mall|08s6090q1t2i
+Restaurant|1848 Washington Blvd|09qi05n0h64g
+Ben Tre Restaurant|2650 Ocean Ave|05lp076ylka5
+China Palace Restaurant|7089 Redwood Blvd|04vn0a0y4d7p
+Mexico Lindo Restaurant|11 Race St|09xr043hdoaf
+BJ's Restaurant & Brewhouse|2770 Naglee Rd|0dev07du0ecm
+Alborz Restaurant|2142 Center St|0779089cfk13
+Ensenada Restaurant SF|4448 Mission St|05ww075dasa5
+HL Peninsula Restaurant|608 Dubuque Ave|064t06m64dbw
+Pho Pasteur Restaurant|31860 Alvarado Blvd|08pv063mlkcv
+Casa Mayah Restaurant|294 Turk St|062d07l1doa5
+Eat Sushi Restaurant|1516 Folsom St|062807hyk1a5
+Nam Yuen Restaurant|742 Washington St|064l07oh4da5
+Shadowbrook Restaurant|1750 Wharf Rd|09lm01ci0e1y
+Tomisushi Restaurant|4336 Moorpark Ave|09fe03z6k1af
+Straits Restaurant|333 Santana Row|09nq040x10af
+El Michoacano Restaurant|1296 San Juan Rd|0dq400evdo53
+Casa de Restaurant|9820 Pacheco Pass Hwy|0e0u01gb0e53
+Pedro's Restaurant & Cantina|3935 Freedom Cir|09hg04iidob3
+Sala Thai Restaurant|3241 Walnut Ave|09f105sikl4g
+Tony's Restaurant|1690 Story Rd|0agw045wh6af
+Toast Restaurant|5800 Nave Dr|055509r00e7p
+El Chalan Restaurant|3748 San Pablo Dam Rd|06tp08zifm3k
+Camille Restaurant|2507 Hearst Ave|079708ap4d13
+Luigi's Restaurant|1000 Hopper Ave|03k90cyhbubb
+Kafal Restaurant|535 Ross St|03qc0co2ehbb
+Chapala Mexican Restaurant|3850 Balfour Rd Q|0bim08ofdo1c
+Lumberjacks Restaurant|3113 W Benjamin Holt Dr|0e8y09as0ec4
+Super Taco Mexican Restaurant|7131 Franklin Blvd|0dfh0d3ido9r
+Zocalo Restaurant|1801 Capitol Ave|0d8p0doudo9r
+La Canastas Restaurant|48 W Blossom Way|08el06redo4w
+Kapari Restaurant|668 Sacramento St|065307o2l5a5
+Greens Restaurant|Building A|05xb07rnlea5
+Viet House Restaurant|966 Gravenstein Hwy S|02y50ca5lkbj
+Golden Bowl Restaurant|249 E Louise Ave|0epy07ta4d5t
+Mí Mexico Restaurant|9 W Beach St|0b4v00umdoda
+Tai Pan Restaurant|1031 County Hwy G21|0am703uy67af
+Enssaro Ethiopian Restaurant|357-A Grand Ave|07aa07s87j7r
+Yen Ching Restaurant|1110 W Kettleman Ln|0era0a534d63
+Denny's Restaurant|2401 Lanai Ave|0aku040ch6af
+A&w Restaurant|37123 Fremont Blvd|096g05uy7y4g
+Denny's Restaurant|612 Contra Costa Blvd|08rb092bh68h
+Denny's Restaurant|7400 Brentwood Blvd|0blv08v5h61c
+Denny's Restaurant|15237 Thornton Road|0dxl0a5vh663
+Canton Restaurant|4923 47th Ave|0dj20d784d9r
+Shalimar Restaurant|3654 N Freeway Blvd|0d4v0e6lbg9r
+Denny's Restaurant|300 Bercut Drive|0d3e0duxh69r
+Denny's Restaurant|1322 Howe Ave|0drv0dt5h69r
+Denny's Restaurant|3520 Auburn Blvd|0e120e6dh69r
+Denny's Restaurant|1135 S. Main St|0fao07teh66a
+Denny's Restaurant|5033 S Hwy 99 E Frontage Rd|0fbk07vfh6c4
+Denny's Restaurant|2920 S. Norfolk|072305r3h6al
+La Hacienda Restaurant|1377 Laurel St|07bw05dpdoa3
+Denny's Restaurant|1201 Broadway|07lp05arh690
+Denny's Restaurant|10 Airport Blvd|064106k5h6bw
+Denny's Restaurant|1803 Marina Blvd|07y9070hh6ai
+Denny's Restaurant|15015 Freedom Ave|08av070eh6ai
+Denny's Restaurant|25010 Hesperian Blvd|08g906ioh64w
+Denny's Restaurant|30163 Industrial Parkway Southwest|08r1068hh64w
+Hong Kong Restaurant|4100 Dyer St|08q606364dcv
+Peking Restaurant|1375 Noriega St|05kg07d0h6a5
+Denny's Restaurant|1515 Ocean St|092n01ffh6b5
+Denny's Restaurant|910 Saratoga Ave|09fq03xsh6af
+Denny's Restaurant|1140 Hillsdale Ave|0a6t03nuh6af
+Denny's Restaurant|1390 South First St|0a8e03zkh6af
+Denny's Restaurant|1015 Blossom Hill Rd|0a9503h9h6af
+Denny's Restaurant|8425 San Ysidro Ave|0cm101q2h64m
+Denny's Restaurant|814 Ahwanee Ave|091m04llh6c9
+Denny's Restaurant|5280 Mowry Ave|099a05nrh64g
+Denny's Restaurant|333 S. Abbott|09x604tsh66o
+Strizzi's Restaurant|649 Main St|0a7z06nkbu8i
+Mayflower Restaurant|4086 Grafton St|0aaj06z44d37
+Denny's Restaurant|5331 Hopyard Road|09zs06y0h68i
+Shalimar Restaurant|7410 Amador Valley Blvd|09td070nf537
+A&w Restaurant|2290 W Grant Line Rd|0dfn07cw7ycm
+Denny's Restaurant|2526 San Pablo Dam Road|06pm08wwh6ao
+Denny's Restaurant|11344 San Pablo Ave|06tt08nhh63h
+Denny's Restaurant|1776 Powell St|06z5080hh63t
+Matsuyama Restaurant|939 Front St|04un0a2oby7p
+Denny's Restaurant|250 Fairgrounds Dr|07hc0a7uh6cy
+Denny's Restaurant|115 Baker Ave|03qt0cigh6bb
+Denny's Restaurant|4986 Petaluma Blvd|04360bc2h68d
+Denny's Restaurant|1313 Willow Pass Rd|08us090rh62i
+Peking Restaurant|3073 Travis Blvd|08qm0b8y4d3y
+La Hacienda Restaurant|303 E 10th St|0a5x09h0do8g
+Denny's Restaurant|2670 W. March Lane|0ec4094yh6c4
+Denny's Restaurant|4747 Pacific Ave|0ejz097bh6c4
+Denny's Restaurant|8707 Elk Grove Blvd|0e1f0cf2h63n
+Denny's Restaurant|7900 College Town Dr|0dt80djih69r
+Peking Restaurant|9529 Folsom Blvd|0ec70dnzh69r
+Denny's Restaurant|2474 Sunrise Blvd|0ew40e01h68v
+Denny's Restaurant|3950 Waterloo Rd|0f2c095eh6c4
+The View Restaurant|9000 S Gale Ridge Rd|09rr07hs0ear
+Canton Restaurant|900 41st Ave|09j5019t4db5
+A&w Restaurant|1395 Stanwood Dr|0a3u03g47yaf
+Peking Restaurant|92 E 2nd St|0by602jj4d71
+Denny's Restaurant|1745 El Camino Real|09lb049kh6b3
+Denny's Restaurant|2077 N 1st St|09vt04fbh6af
+A&w Restaurant|6797 Village Pkwy|09um06zv7y37
+Denny's Restaurant|3718 N Tracy Blvd|0dmc07foh6cm
+Saigon Restaurant|2437 Naglee Rd|0ddh07dflkcm
+La Hacienda Restaurant|2045 MacArthur Blvd|07ku07pzdo7r
+A&w Restaurant|635 Contra Costa Blvd|08rn09227y8h
+Denny's Restaurant|1701 E. Monte Vista Ave|09kn0c4hh6cx
+Denny's Restaurant|642 West Charter Way|0eow08rrh6c4
+A&w Restaurant|2330 Longport Ct|0d9g0cje7y3n
+A&w Restaurant|8335 Elk Grove Florin Rd|0e410crs7y9r
+A&w Restaurant|812 Westacre Rd|0cvl0dqd7ydf
+Canton Restaurant|224 Mt Hermon Rd|091o01wy4dbh
+Denny's Restaurant|2201 S Bascom Avenue|09s803q9h61u
+Denny's Restaurant|875 Cochrane Rd|0bx402puh671
+Denny's Restaurant|Joe's Truck Plaza 4415 Howard R|0exy05p8h6dh
+Peking Restaurant|4510 Las Positas Rd|0b8b06y71060
+Denny's Restaurant|7401 Elsie Ave|0dr60cx7h69r
+Denny's Restaurant|1055 C St|0eo80b7qh64l
+Kim's Restaurant|1008 J St|0d650dqhlk9r
+A&W Restaurant|3030 Capitol Ave|0ddf0dnj3c9r
+A&w Restaurant|10399 Folsom Blvd|0emt0dsz7y8v
+Maria's Restaurant|1452 Cary Ave|06vd05y4hsal
+Isla Restaurant|448 San Mateo Ave|063506cl82a2
+Hunan Restaurant|17383 Hesperian Blvd|08at06r44daj
+Nena's Restaurant|2208 S B St|0f0908qwdoc4
+Francesco's Restaurant|8520 Pardee Dr|07pm076f0e7r
+Rosita's Restaurant|10555 International Blvd|07z2078sdo7r
+Pappas Restaurant|1654 E 2nd St|083k09p19m12
+King's Restaurant|1500 W Capitol Ave|0cwg0dqo4ddf
+Max's Restaurant|309 Gellert Blvd|05nb06p5102t
+Hong Kong Restaurant|3691 El Camino Real|088g04rsau84
+A&w Restaurant|2120 41st Ave|09j701dt7y1y
+A&W Restaurant|15555 San Pablo Ave|06nv096p7y96
+Hong Kong BBQ Restaurant|2728 San Bruno Ave|0658075j4da5
+Hobee's Restaurant|1101 Shoreway Rd|077005lv310x
+Pacific Restaurant|6356 Mission St|05ow06zi4d2t
+Beijing Restaurant|1801 Alemany Blvd|05vv074k4da5
+Cheung Hing Restaurant|245 El Camino Real|068v066g4d6n
+Nena's Restaurant|3459 Mission St|05zz079jhsa5
+Los Panchos Restaurant|3206 Mission St|060m07alhsa5
+Tsing Tao Restaurant|3107 Clement St|05gh07ko4da5
+Anh Hong Restaurant|3123 Clement St|05gf07knlka5
+Taiwan Restaurant|445 Clement St|05oe07l0kda5
+Tsing Tao Restaurant|1117 Fillmore St|05x907k64da5
+Chutney Restaurant|511 Jones St|062j07lwf5a5
+Guadalajara Restaurant|1001 Fruitvale Ave|07i907izdo7r
+Taiwan Restaurant|1306 Lincoln Ave|0a1l03w8kdaf
+Anh Hong Restaurant|1818 Tully Rd|0amf040zlkaf
+Isla Restaurant|5720 Mowry School Rd|09bf05ka827i
+Beijing Restaurant|1460 Halford Ave|099d048z4db3
+Hobee's Restaurant|261 N 2nd St|0a36046631af
+Mendoza's Restaurant|2122 McKee Rd|0ae604cedoaf
+China House Restaurant|1971 San Pablo Ave|06zq09ag4d8f
+Yeti Restaurant|190 Farmers Ln|03ya0cqgehbb
+Yeti Restaurant|14301 Arnold Dr|057o0bzsbg4o
+Isla Restaurant|2118 Mount Diablo St|08zi093fi22i
+China House Restaurant|513 Main St|09cv0c0g4dcx
+Yeti Restaurant|234 E St|0b9a0dgheh2x
+Moxie Restaurant|2028 H St|0dad0dq00e9r
+Thai House Restaurant|527 Munroe St|0dvi0dp5kl9r
+A&w Restaurant|950 El Camino Real|067e06837y6n
+A&w Restaurant|2187 Merced St|07xo070h7yai
+A&W Restaurant|138 Jackson St|08la06mh3c4w
+Shalimar Restaurant|1409 Polk St|060h07mybga5
+Peking Restaurant|16135 Monterey St|0c0502f9h671
+A&W Restaurant|701 E Washington St|04dd0b4d3c8d
+A&w Restaurant|2150 Redwood St|07fg0a7e7ycy
+A&w Restaurant|4660 Clayton Rd|09dm08yo7y2i
+A&w Restaurant|150 E Louise Ave|0eps07sy7y5t
+A&W Restaurant|134 E Dr Martin Luther King Jr Blv|0ery08sb7yc4
+A&W Restaurant|1601 Del Paso Blvd|0dg20dy17y9r
+A&w Restaurant|2312 Arden Way|0dt70dut7y9r
+A&w Restaurant|4219 Marconi Ave|0e5f0e107y9r
+A&w Restaurant|4450 E Waterloo Rd|0f37095w7yc4
+Jack's Restaurant & Bar|1750 S El Camino Real|06u905sn0eal
+La Estrellita Restaurant|2205 Middlefield Rd|07kw0591do90
+Olive Garden Italian Restaurant|24688 Hesperian Blvd|08fq06jibu4w
+Los Carnalitos Restaurant|30200 Industrial Pkwy SW|08re068ndo4w
+Kiki Japanese Restaurant|1269 9th Ave|05nr07fzbya5
+New Delhi Restaurant & Bar|160 Ellis St|063q07lqbga5
+Osha Thai Restaurant and Bar|4 Embarcadero Ctr|067807ockla5
+Old City Hall Restaurant|7400 Monterey Rd|0cl601li0e4m
+Lazy Dog Restaurant and Bar|5305 Almaden Expy|0a7p03i00eaf
+Olive Garden Italian Restaurant|39145 Farwell Dr|099j05n5bu4g
+Olive Garden Italian Restaurant|1350 Great Mall Dr|0a2804q9bu6o
+Annapurna Restaurant and Bar|948 Clay St|074v07qgeh7r
+Olive Garden Italian Restaurant|6430 Redwood Dr|03qm0bxzbu9g
+Osha Thai Restaurant Napa|1142 Main St|071t0bkukl7f
+Olive Garden Italian Restaurant|2671 W March Ln|0ebz095bbuc4
+Louie's Chinese Restaurant|3538 Manthey Rd E5|0eq108kk4dc4
+Tokyo Steak House Restaurant|3521 N Freeway Blvd|0d3l0e7gby9r
+Orchid Thai Restaurant & Bar|1609 16th St|0d7j0dnzkl9r
+Carmelita's Mexican Restaurant|4071 Howard St|0evz0e70do3v
+Oriental Restaurant|1782 Shattuck Ave|076m08anf713
+JR. Grill Restaurant|22184 State Highway 299 E|05ry0788h60w
+Cafe Brix Restaurant|4120 Saint Helena Hwy|06qn0bx3h67f
+A&w Restaurant|5884 Monterey Rd|0coe01f37y4m
+Shalimar Restaurant|3325 Walnut Ave|09eu05sebg4g
+Kabila Sweets and Restaurant|3064 El Camino Real|09eb0497bgb3
+Kabuki Japanese Restaurant|17 Petaluma Blvd N|04bl0b25k18d
+Lemonade Restaurant|781 Mission St|065807lka3a5
+Shan Restaurant|20007 Stevens Creek Blvd|092v041c4d2s
+Cheung Hing Restaurant|1235 E Calaveras Blvd|0a5304wp676o
+Thai House Restaurant|254 Rose Ave|099c07wckl2v
+A&W Restaurant|2996 Telegraph Ave|0797085g3c13
+Sol Food Restaurant||055b092ackaq
+The Restaurant at CIA Copia|500 1st St|073h0blh0e7f
+Sushi Q Japanese Restaurant|8325 Elk Grove Florin Rd|0e470crvk13n
+Thai House Restaurant|1742 El Camino Real|07iv058hkl90
+Juanita’s Restaurant|280 Hegenberger Rd|07qd077ado7r
+Cheung Hing Restaurant|2339 Noriega St|05hi07cw4da5
+Shan Restaurant|4140 N 1st St|09m804rdbgaf
+Lyons Restaurant|10 Airport Blvd|064206k6h6bw
+Mayflower Restaurant|6255 Geary Blvd|05i407k8i2a5
+Lyons Restaurant|4233 Moorpark Ave|09fs03zm0eaf
+Kim's Restaurant|814 S Bascom Ave|09sg03yflkaf
+Mayflower Restaurant|34348 Alvarado Niles Rd|092x063167cv
+Matsuyama Restaurant|835 S Tracy Blvd|0dm4074rk1cm
+Saigon Restaurant|326 Frank H Ogawa Plz|075u07relk7r
+Lyon’s Restaurant|980 Admiral Callaghan Ln|07jx0aaq0ecy
+Canton Restaurant|719 Main St|087i09e94d6d
+Shanghai Restaurant|565 5th St W|05n10bic4dbs
+A&W Restaurant|6371 Lone Tree Way|0bb708yk7y1c
+Kim's Restaurant|1304 E Hammer Ln|0eov09f2h6c4
+Thai Curry Restaurant & Bar|96 McAllister St|062h07kjkla5
+Kobe Japanese Restaurant|2086 El Camino Real|09jj048sk1b3
+Mateo Pizza Restaurant|851 N San Mateo Dr|06nc05zpfyal
+El Palmar Restaurant|757 Lincoln Ave|057z090jdoaq
+The Q Restaurant & Bar|1313 Main St|071h0bl31u7f
+China Garden Restaurant|8610 Brentwood Blvd G|0bn508p14d1c
+Siam Thai Restaurant|17120 Monterey Rd|0bya02iskl71
+Yat Sing Restaurant|38 Woodside Plz|07hq052p4d90
+Won Kok Restaurant|700 Monterey Blvd|05rz076t4da5
+Peking Wok Restaurant|4920 3rd St|068n077e4da5
+La Fiesta Restaurant|240 Villa St|08p304kcdo77
+Kendejah Restaurant|197 Pelton Center Way|082d074a04ai
+El Taquito Restaurant|215 W Winton Ave|08ip06mldo4w
+El Taquito Restaurant|22354 Mission Blvd|08lc06qvdo4w
+Marnee Thai Restaurant|2225 Irving St|05jh07flkla5
+Marnee Thai Restaurant|1243 9th Ave|05nr07g3kla5
+Ebisu Restaurant|1283 9th Ave|05nr07fwbya5
+Henry's Hunan Restaurant|1708 Church St|05ys07a24da5
+Thailand Restaurant|438 Castro St|05wh07f8kla5
+Samila Thai Restaurant|2415 Clement St|05ik07krkla5
+Pagan Restaurant|3199 Clement St|05gb07kn3da5
+Garibaldis Restaurant|347 Presidio Ave|05t507mkdja5
+Thai Spice Restaurant|1730 Polk St|060e07nskla5
+Bamboo Restaurant|1441 Polk St|060h07n24da5
+Henry's Hunan Restaurant|110 Natoma St|066g07m64da5
+Obelisco Restaurant|3411 E 12th St|07j407j0do7r
+Yee's Restaurant|1131 Grant Ave|064a07p14da5
+Chinatown Restaurant|744 Washington St|064l07oh4da5
+Z & Y Restaurant|655 Jackson St|064j07oo4da5
+El Faro Restaurant|82 1st St|066t07mzdoa5
+Shogun Japanese Restaurant|1123 Pacific Ave|092601bwbyb5
+Sushi Boat Restaurant|1600 Saratoga Ave|09ci03spk1af
+El Amigo Restaurant|7058 Santa Teresa Blvd|0azz03aodoaf
+Phuong Nam Restaurant|2268 Senter Rd|0aff03xwlkaf
+New Sam Kee Restaurant|1942 Aborn Rd|0apv03xr4daf
+Shah Restaurant|962 W El Camino Real|08w904eobgc9
+Simply Thai Restaurant|6295 Jarvis Ave|08uw05s6kl7i
+Mexico Lindo Restaurant|33306 Alvarado Niles Rd|08yg0642docv
+Thai Taste Restaurant|3151 Crow Canyon Pl|09i407jpklar
+Lahori Restaurant|1202 E Santa Clara St|0aac04829xaf
+El Grullo Restaurant|41 S Jackson Ave|0agz04axdoaf
+Ma's Restaurant|1715 Lundy Ave|0a4l04ja4daf
+Todai Restaurant|2249 Stoneridge Mall Rd|09tb06wgh68i
+India Palace Restaurant|707 Redwood Highway Frontage Rd su|059r08fqbg6m
+Fukusuke Restaurant|578 Magnolia Ave|055508rzby5s
+Scoma's Restaurant|1965 Al Scoma Way|061407sai2a5
+Sol Food Restaurant|151 Petaluma Blvd S|04cd0b21gr8d
+Royal Thai Restaurant|610 3rd St|058i091eklaq
+BJ's Restaurant & Brewhouse|5800 Northgate Dr|052609ai32aq
+Asmara Restaurant|5020 Telegraph Ave|078j08007j7r
+Gregoire Restaurant|2109 Cedar St|076q08bm8w13
+Celia's Mexican Restaurant|1841 Euclid Ave|079208atdo13
+Shogun Japanese Restaurant|1531 Farmers Ln|03xr0cm5bybb
+Farm Restaurant + Bar|4048 Sonoma Hwy|06oy0b8abu7f
+Lotus Thai Restaurant|115 Hartz Ave|098i07wkkl2v
+Mehran Restaurant|3841 Railroad Ave|0a2s09a5bg8g
+Casa Flores Restaurant|1032 E Hammer Ln|0eo409erdoc4
+Stagecoach Restaurant|4365 Florin Rd|0dgd0d38j69r
+Vallejo's Restaurant|1900 4th St|0d2l0docdo9r
+The Kitchen Restaurant|915 Broadway|0d3w0dm40e9r
+Hong Kong Restaurant|7301 Stockton Blvd|0dok0d224d9r
+Mings Restaurant|436 San Mateo Ave|063506ch4da2
+Tai Wu Restaurant|300 CA-82|068q066r676n
+Great Wall Restaurant|15048 Farnsworth St|083c06vg4dai
+Elements Restaurant|6471 Almaden Expy|0abw038l8waf
+Rose Garden Restaurant|33348 Alvarado Niles Rd|08ym064610cv
+The Q Restaurant & Bar|1313 Main St|06vx0br70e7f
+Bon Mua Restaurant|6835 Stockton Blvd|0dna0d4qlk9r
+Mexico Lindo Restaurant|1415 Foxworthy Ave|0a3d03o4doaf
+China Garden Restaurant|1536 Railroad Ave|0az106su4d60
+China Garden Restaurant|429 Stony Point Rd|03iu0cla4dbb
+Kam's restaurant|3620 Balboa St|05f207j37ya5
+Amys Restaurant|500 W Napa St|05n50bix0ebs
+Miyako Japanese Restaurant|321 San Felipe Rd|0dvn00gxby53
+New Canton Restaurant|1160 Laurel St|07b505ea12a3
+Sunset Restaurant|1 Chaminade Ln|09du01jd39b5
+Khanh's Restaurant|150 E Hamilton Ave|09o003t7lk1u
+Golden China Restaurant|1866 Main St|0ayj00x14dda
+Lahori Restaurant|2565 N 1st St|09te04igh6af
+Alioto's Restaurant|8 Fishermans Wharf|061s07sai2a5
+Chinatown Restaurant|157 Kentucky St|04az0b2o4d8d
+Obelisco Restaurant|3407 Lakeshore Ave|07du07sydo7r
+Yan's Restaurant|1 Orinda Way|07tq08c2h67z
+Himalayan Restaurant|810 McClelland Dr|02yq0dhmbgdk
+Maya Restaurant|101 E Napa St|05qi0bidckbs
+Manna Restaurant|622 3rd St|0b9d0dgmce2x
+Pete's Restaurant & BrewHouse|881 Lifestyle St|0f7p07km326a
+Juanita's Restaurant|85 N B St|06qp05xndoal
+Pacific Restaurant|250 90th St|05me06vl4d2t
+Pacific Restaurant|337 Jones St|062m07lfh6a5
+Oriental Restaurant|1063 Market St|063107kg12a5
+Shan Restaurant|474 3rd St|067707kmbga5
+China House Restaurant|2328 Santa Clara Ave|07e107g54d07
+Juanita's Restaurant|1324 Park St|07do07fkdo07
+Fortune Restaurant|2708 Fruitvale Ave|07k907n7107r
+Hobee's Restaurant|21267 Stevens Creek Blvd|08w3041e0e2s
+Mendoza's Restaurant|245 Willow St|0a5t0402doaf
+Mendoza's Restaurant|5272 Monterey Rd|0aqi03jvdoaf
+Chutney Restaurant|3352 Mowry Ave|09dj05t0bg4g
+Hunan Restaurant|4068 San Pablo Dam Rd|06v708zv4d3k
+Fortune Restaurant|940 Webster St|076707pw127r
+Restaurant|2045 MacArthur Blvd|07kt07pyh67r
+New China Restaurant|2265 Cleveland Ave|03mw0ctg4dbb
+New China Restaurant|138 Calistoga Rd|04830cut4dbb
+Carrows Restaurant|2716 W March Ln|0ebb094v0ec4
+Nena's Restaurant|1064 Waterloo Rd|0evn090cdoc4
+Oriental Restaurant|4005 Manzanita Ave|0efw0e6c4d1z
+Mirage Restaurant|1361 Fulton Ave|0dvn0du3h69r
+Sun King Chinese Restaurant|1903 E Fremont St|0ewh08yq4dc4
+Las Adelitas Restaurant|4149 Foothill Blvd|07m307j1do7r
+Gordon Biersch Brewery Restaurant|1701 Airport Blvd|09uy04ca32af
+Zielo's Restaurant & Lounge|30 S El Dorado St|0eqq08w0h6c4
+Tai Wu Restaurant|1080 Foster City Blvd|079z05tc1248
+San Miguel Restaurant|3520 20th St|060t07edh6a5
+India Palace Restaurant|1740 Fillmore St|05x007lubga5
+Henry's Hunan Restaurant|1016 Bryant St|064507i2b6a5
+Abc Chinese Restaurant|219 Mount Hermon Rd|091r01vy4dbh
+Golden China Restaurant|16965 Monterey Rd|0bya02hx4d71
+Bon Mua Restaurant|1937 Tully Rd|0amp041ylkaf
+Szechwan Restaurant|79 Orinda Way|07rx08di4d7z
+Bamboo Garden Restaurant|1155 Arnold Dr|08h2097w4d6d
+Golden China Restaurant|100 W Turner Rd|0ev80adp4d63
+Pete's Restaurant & Brewhouse|2475 Elk Grove Blvd|0da60cf1fy3n
+Shiki Japanese Restaurant|1040 Park Pl|070d05qtbyal
+Favorite Indian Restaurant|24052 Mission Blvd|08n706p1bg4w
+Enjoy Vegetarian Restaurant|839 Kearny St|064s07onlea5
+The Funny Farm Restaurant|3245 Stevens Creek Blvd|09m2041ih6af
+China Palace Restaurant|688 Barber Ln|09wo04s04d6o
+Jade Garden Chinese Restaurant|3381 Old California Way|06w10bqe4d7f
+Golden China Restaurant|1612 Ocean Ave|05pq074v4da5
+Kendejah Restaurant|197 Pelton Center Way|081c077clyai
+Reina's Restaurant|9102 International Blvd|07x107bohs7r
+Thailand Restaurant|5800 Nave Dr|055509r0kl7p
+Royal Thai Restaurant|414 Ferry St|087909epkl6d
+New India Restaurant|1170 Arnold Dr|08h3097hbg6d
+Great Wall Restaurant|3500 Golden Gate Way|08cz08f74d5m
+Mexico Lindo Restaurant|9030 Graton Rd|02jx0cmkdo4r
+Mexico City Restaurant|4770 Franklin Blvd|0dbh0dd4h69r
+Sunflower Vietnamese Restaurant|288 Connecticut St|066v07felka5
+Lazy Dog Restaurant & Bar|19359 Stevens Creek Blvd|096y041f952s
+Dynasty Chinese Seafood Restaurant|1001 Story Rd|0ada043x4daf
+Enjoy Vegetarian Restaurant|754 Kirkham St|05n007erlea5
+China Palace Restaurant|65 W Main Ave|0bwy02jn1071
+Dynasty Chinese Restaurant|2401 Waterman Blvd|08um0bcu4d3y
+Cilantro's Mexican Restaurant|4160 Northgate Blvd|0db50e8jdo9r
+Russian Renaissance Restaurant|5241 Geary Blvd|05l507kahia5
+Cornerstone Restaurant|2326 J St|0db70dp50e9r
+Shiki Japanese Restaurant|1332 W Hillsdale Blvd|06qe05nwbyal
+Great Wall Chinese Restaurant|1455 Bird Ave|0a3j03wm4daf
+Vedas Indian Restaurant|3037 Hopyard Road|0a2206rkf78i
+Dynasty Chinese Restaurant|6555 Hunter Dr|03sc0bx84d9g
+Cilantro's Mexican Restaurant|705 J St|0d500dqudo9r
+Las Panchitas Restaurant|226 Leland Ln|0a5409c5h68g
+El Patio Restaurant|3193 Mission St|060r07apdoa5
+Ming's Restaurant|1550 Tiburon Blvd|05pf08ap4d10
+Bamboo Garden Restaurant|100 Tabor Ave|09030bb61u3y
+India Gate Restaurant|1905 Capitol Ave|0d950doqbg9r
+Sunflower Vietnamese Restaurant|3111 16th St|060307g0lka5
+Kirin Chinese Restaurant|485 Castro St|08my04k1h677
+Kirin Chinese Restaurant|1767 Solano Ave|073c08f54d13
+Los Lagos Mexican Restaurant|4126 Monterey Hwy|0aj503p1doaf
+Station 1 Restaurant|2991 Woodside Rd|07b504uq0edp
+Waterfront Restaurant|1 Uccelli Blvd|07j605el0e90
+Asmara Restaurant|1537 Ocean Ave|05pw074ph6a5
+Ongpin Restaurant|1012 Geneva Ave|05vc072912a5
+Ongpin Restaurant|73 Camaritas Ave|05vy06ld82bw
+Mandarin Restaurant|465 Broadway|0680066th66n
+Yat Sing Restaurant|3770 Florence St|07tl058kh690
+Sunset Restaurant|1243 Noriega St|05kt07d00ea5
+San Miguel Restaurant|3263 Mission St|060i07aecka5
+Samila Thai Restaurant|5336 Geary Blvd|05kw07kdkla5
+Voodoo Love Restaurant|1710 Mission St|060k07hd3ka5
+Boto Restaurant & Bar|1853 Union St|05xy07p530a5
+Fénix Restaurant|1077 Mission St|063d07k3doa5
+Las Brisas Restaurant|4729 International Blvd|07mr07hih67r
+Ebisu Restaurant|336 Kearny St|065507nc4da5
+Tam's Restaurant|2403 Mission St|08vx018o4db5
+Ma's Restaurant|10885 N Wolfe Rd|094y044u4d2s
+Sushi Boat Restaurant|2855 Stevens Creek Blvd|09o1041vk1b3
+Mexico City Restaurant|1616 Almaden Rd|0a7503x1doaf
+El Grullo Restaurant|1210 Story Rd|0aea0441doaf
+Todai Restaurant|2200 Eastridge Loop|0ap80420h6af
+My Tho Restaurant|39127 Cedar Blvd|097k05kxlk7i
+Mehran Restaurant|1855 El Camino Real|09l1049jbgb3
+El Patio Restaurant|1635 Alum Rock Ave|0act049adoaf
+Chef P's Restaurant|1535 Landess Ave|0a7o04rb4d6o
+Panda Restaurant|30 W Angela St|0a7w06mn4d8i
+Sonia's Restaurant|2321 N Tracy Blvd|0dlz07cvdocm
+My Thai Restaurant|721 E Blithedale Ave|057608i7kl6m
+Jason's Restaurant|300 Drakes Landing Rd|059b08tjh64s
+Jason's Restaurant|783 Andersen Dr|05bn08y6buaq
+Reina's Restaurant|1025 13th St|06i208utck96
+El Palmar Restaurant|1108 Grant Ave|04ul0a3cdo7p
+Grégoire Restaurant|4001 Piedmont Ave|07ay07wy8w7r
+King Tsin Restaurant|1699 Solano Ave|072v08f54d13
+Baan Thai Restaurant|99 Orinda Way|07rt08dkkl7z
+Duck Club Restaurant|3287 MT Diablo Blvd|08ha08gk0e5m
+Duck Club Restaurant|103 Highway 1|01af0bpk0e18
+Himalayan Restaurant|1280 Healdsburg Ave|02j10e38ac4y
+Lotus Thai Restaurant|109 Plaza St|02jk0dz5h64y
+Alice's Restaurant|101 S Main St|02wj0ccyh6bj
+ABC Chinese Restaurant|3579 Industrial Dr|03kz0cy04dbb
+Thai Taste Restaurant|170 Farmers Ln|03yh0cqsklbb
+Baan Thai Restaurant|424 Larkfield Center|03gx0d4lklbb
+Bugambilias Restaurant|739 Texas St|08xd0b6khs3y
+Yen King Restaurant|1327 E Monte Vista Ave|09gy0c1v4dcx
+King Tsin Restaurant|1040 W Kettleman Ln|0erv0a534d63
+Nines Restaurant|1000 Summerset Dr|0bfs0anp0e9a
+Bugambilias Restaurant|7242 Franklin Blvd|0df40d2mdo9r
+Simply Thai Restaurant|8465 Elk Grove Blvd|0dye0cfmh63n
+Cornerstone Restaurant|8511 Elk Grove Blvd|0dzg0cf5h63n
+524 Mexican Restaurant|524 12th St|0d7a0drodo9r
+New Canton Restaurant|2523 Broadway|0d9y0dki4d9r
+Thai Spice Restaurant|2721 Broadway|0dao0dk9kl9r
+524 Mexican Restaurant|2377 Northgate Blvd|0db30dyqdo9r
+El Amigo Restaurant|5722 Folsom Blvd|0dlr0dk3h69r
+Shogun Japanese Restaurant|1042 Marina Blvd|080r071ph6ai
+China Garden Restaurant|213 W Winton Ave|08iq06ml4d4w
+Bamboo Garden Restaurant|3744 Capitola Rd|09i301c74db5
+Bamboo Garden Restaurant|711 Town and Country|090p04g4h6c9
+Coco's Bakery Restaurant|1206 Oakmead Pkwy|09am04iw0ec9
+Celia's Mexican Restaurant|2040 4th St|06y1088ado13
+India Palace Restaurant|3740 Mt Diablo Blvd|088f08eobg5m
+Celias mexican restaurant|3666 Mt Diablo Blvd|089r08exkj5m
+Coco's Bakery Restaurant|4391 Treat Blvd|09au08yr0e2i
+Petes Restaurant & Brewhouse|2709 Hillcrest Ave|0axn097xh60j
+Pete's Restaurant & Brewhouse|800 J Lofts|0d5h0dqnh69r
+Pete's Restaurant & Brewhouse|2001 J St|0d9w0dpkfy9r
+Chutney Restaurant|1589 W El Camino Ave|0d510dzsbg9r
+Mingalaba Restaurant|1213 Burlingame Ave|06l3060d3d1l
+Sharp Park Restaurant|2600 Francisco Blvd|05hk06d60e81
+La Costa Restaurant|5300 Mission St|05ua0722doa5
+JC Bruno Restaurant|741 San Mateo Ave|063106ed8wa2
+Sumo Japanese Restaurant|355 State St|08cm04gtk166
+Yummy Restaurant|1160 W Tennyson Rd|08o006ep4d4w
+Uncle Yu Restaurant|30059 Industrial Pkwy SW|08qd069n4dcv
+ZZAN Korean Restaurant|643 Post St|062r07mdcea5
+Soma Restaurant & Bar|85 5th St|064e07l1bua5
+Amber India Restaurant|25 Yerba Buena Ln|064y07ltbga5
+Oda Restaurant|1500 Owens St|067e07h4h6a5
+Tamee Thai Restaurant|1930 Main St|070i07k6kl07
+Longhouse Restaurant|8195 Monterey Rd|0cjo01ob4v4m
+R-HaaN Thai Restaurant|46535 Mission Blvd|09t605cckl4g
+Sousa's Restaurant|1614 Alum Rock Ave|0acn0494gdaf
+Boda Restaurant Inc.|2868 Story Rd|0aml049ph6af
+La Grullensa Restaurant|1020 Story Rd D|0ak904afdoaf
+Asiana Restaurant|775 E Capitol Ave|0a4a04oy106o
+Marche Restaurant|23 Ross Common Box 1331|04z308yc7k9j
+Restaurant Picco|320 Magnolia Ave|054k08r0bu5s
+Pier Market Seafood Restaurant|39 Pier|063a07shi2a5
+Enssaro Ethiopian Restaurant|5897 College Ave|07b9082u7j7r
+Dinucci's Restaurant|14485 Valley Ford Rd|02410bprbud0
+RO Restaurant & Lounge|6480 Washington St|06hp0ccb10dr
+Lucky Star Restaurant|1140 Meadow Ln|08y608xs4d2i
+Mr Taco's Restaurant|2600 Plaza Ct|0add0cpldo35
+Tiki Grill Restaurant|12988 W McDonald Rd|0dbh093k0ec4
+Pitt's Stop Restaurant|6610 Martin Luther King Jr Blvd|0ddx0d69319r
+Yue Huang Restaurant|3860 Truxel Rd|0d320e6o4d9r
+Marina's Restaurant|2267 Northgate Blvd|0daw0dybdo9r
+Cassidys Family Restaurant|5090 Folsom Blvd|0djs0dkyh69r
+Mezza Luna Restaurant|459 Prospect Way|05i405fubu4v
+Tres Amigos Restaurant|270 Cabrillo Hwy S|05wn054lh64v
+Barracuda Japanese Restaurant|347 Primrose Rd|06kf0608by1l
+Trapeze Restaurant|266 Lorton Ave|06lb060ebu1l
+Saigon City Restaurant|418 E 3rd Ave|06s605wwlkal
+Avenida Restaurant|201 E 3rd Ave|06rl05wj82al
+Hotaru Japanese Restaurant|33 E 3rd Ave|06qx05w3byal
+Oceanic Restaurant|2507 S El Camino Real|06wl05qr4dal
+Fernando's Mexican Restaurant|63 37th Ave|06z705ntdoal
+Emelina's Peruvian Restaurant|1065 Holly St|078z05h1fma3
+King Chuan Restaurant|1188 San Carlos Ave|078r05gb4da3
+Joy Restaurant|1489 Beach Park Blvd|07bq05w2kd48
+Ben Franks Restaurant|491 El Camino Real|07eo05bw7y90
+Bolare Restaurant|761 Hickey Blvd|05kc06nbbu81
+Ledu Restaurant|749 Hickey Blvd|05kb06n93d81
+Ocean Thai Restaurant|2545 Ocean Ave|05ly076qkla5
+Al Fin Restaurant|7398 Mission St|05nv06v6ck2t
+Mekeni Restaurant|6339 Mission St|05p306zi822t
+Ming Kee Restaurant|1548 Ocean Ave|05pt074u4da5
+Little Hunan Restaurant|6127 Mission St|05qc06zz4d2t
+Maple SF Restaurant|5820 Mission St|05ru070k4da5
+Do Eat Restaurant|4543 Mission St|05wr07534da5
+Honduras Restaurant|4423 Mission St|05x6075kasa5
+Gunter's Restaurant|1057 El Camino Real|05wa06lp0ebw
+El Zocalo Restaurant|1633 El Camino Real|05s006ohhsbw
+Chef Wang's Restaurant|1320 El Camino Real|0666068s4d6n
+Akagi Restaurant|713 Camino Plz|061n06dvbya2
+Thai Nakorn Restaurant|464 San Mateo Ave|063506cqkla2
+Hubei Restaurant|1055 El Camino Real|066u067xf76n
+Thai Stick Restaurant|301 El Camino Real|068o066mkl6n
+Taste Restaurant|250 Gateway Blvd|065v06loi2bw
+San Marcos Restaurant|98 Leland Ave|064p071cdoa5
+Marthita's Restaurant|1401 Egbert Ave|0687074adoa5
+City Lunch Restaurant|2101 Ingalls St|069v07560ea5
+Thaiphoon restaurant|543 Emerson St|080d04yykl84
+INDO Restaurant & Lounge|3295 El Camino Real|087b04sibj84
+Aroma Restaurant 831|9600 CA-9|08jp028g0e11
+Broma Restaurant|1625 N Shoreline Blvd|08nq04rdj877
+La Fontaine Restaurant|186 Castro St|08ne04l18w77
+Kendy's Restaurant|707 Continental Circle|08rd04foh677
+FEY Restaurant|1368 El Camino Real|07tf05244d6j
+Trellis Restaurant|1077 El Camino Real|07um051hbu6j
+El Portal Restaurant|2028 Lewelling Blvd|082506sadoai
+Tamarine Restaurant|546 University Ave|081b0509lk84
+Peking Garden Restaurant|15950 Hesperian Blvd|08a506sk4daj
+La Casita Restaurant|320 A St|08it06pcdo4w
+Rigatoni's Restaurant|20680 Rustic Dr|08nq06wubu22
+JP's Family Restaurant|3600 Castro Valley Blvd|08p806wq0e22
+Hong Kong Seafood Restaurant|661 W Tennyson Rd|08qc06fai24w
+Three Star Restaurant|2515 Noriega St|05h107cv67a5
+Loving Hut Vegan Restaurant|524 Irving St|05oj07fvlea5
+Kezar Bar & Restaurant|900 Cole St|05sd07gah6a5
+Firefly Restaurant|4288 24th St|05vm07c70ea5
+El Toreador Restaurant|50 W Portal Ave|05nq0797doa5
+NOVY Restaurant|4000 24th St|05xb07cb9ma5
+Paprika restaurant|3324 24th St|060x07cjb7a5
+Loltun Restaurant|2471 Mission St|061107e0doa5
+Gola Restaurant SF|819 Valencia St|060c07emdja5
+El Salvador Restaurant|2278 Mission St|060u07euhsa5
+El Capricho Restaurant|2022 Mission St|060q07fydoa5
+Aramex Restaurant|2020 Mission St|060q07fyh6a5
+Martha's Restaurant|2034 Mission St|060q07fwasa5
+Punjab Restaurant|2838 24th St|063q07cq4da5
+Elsy's Restaurant|2893 Mission St|061507c4hsa5
+Suriya Thai Restaurant|1432 Valencia St|060h07bvh6a5
+Bac Lieu Restaurant|3216 Mission St|060l07aklka5
+Hakka Restaurant|4401 Cabrillo St|05cs07id4da5
+Tasty Restaurant|5530 Geary Blvd|05ka07kd3ia5
+Kabuto Restaurant|5121 Geary Blvd|05lk07kck1a5
+Kim Son Restaurant|3614 Balboa St|05f307j2lka5
+Minami Restaurant|1900 Clement St|05k307kwh6a5
+Mandalay Restaurant|4348 California St|05od07lo3da5
+Tanuki Restaurant|4419 California St|05o607libya5
+Thai Time Restaurant|315 8th Ave|05np07kxkla5
+Magic Flute Restaurant|3673 Sacramento St|05rh07m8bua5
+Troya Restaurant|2125 Fillmore St|05wr07mudja5
+Yuubi Japanese Restaurant|501 Balboa St|05od07jfbya5
+Indian Oven Restaurant|233 Fillmore St|05xr07hxbga5
+Osakaya Restaurant|1737 Post St|05xr07lpbya5
+Sanppo Restaurant|1702 Post St|05xv07lsbya5
+San Wang Restaurant|1682 Post St|05y207lt4da5
+An Japanese Restaurant|22 Buchanan|05y507lok1a5
+Crustacean Restaurant|1475 Polk St|060f07n3lka5
+Wayo Sushi Restaurant|1407 Van Ness Ave|060207mnk1a5
+Larkin Restaurant|607 Larkin St|061b07l74da5
+Louder Restaurant|620 O'Farrell St|062007lskla5
+Tonton Restaurant|422 Geary St|063c07m8bya5
+Heist Restaurant|678 Post St|062l07mf0ea5
+Ichido Restaurant|50 Apparel Way|065d0796bya5
+JT Restaurant|953 Mission St|064407kq82a5
+MKT Restaurant and Bar|757 Market St|065107m10ea5
+Las Isletas Restaurant|4508 3rd St|068z078adoa5
+Soo Fong Restaurant|3801 3rd St|069u079o4da5
+Shirasoni Japanese Restaurant|2660 5th St|073u07m8by07
+Amarin Thai Restaurant|1332 Park St|07dv07fih607
+Jin Sing Restaurant|2068 35th Ave|07l307lc4d7r
+Los Olivos Restaurant|3010 Foothill Blvd|07jb07lehs7r
+Sabra Grill Restaurant|419 Grant Ave|064n07n9cfa5
+New Fortune Restaurant|815 Stockton St|064107ny4da5
+G&y Bakery Restaurant|881 Clay St|064307o34ra5
+The Garden Restaurant|716 Kearny St|064y07oc4da5
+Sam Wo Restaurant|713 Clay St|064t07o74da5
+City View Restaurant|33 Walter U Lum Pl|064l07od67a5
+Grant Place Restaurant|737 Washington St|064i07og4da5
+Bow Hon Restaurant|850 Grant Ave|064h07oe4da5
+Trestle Restaurant|531 Jackson St|064z07oq0ea5
+Town Hall Restaurant|342 Howard St|067o07mx0ea5
+Tijuana Restaurant|1308 International Blvd|07cr07mzdo7r
+Avanti Restaurant|1917 Mission St|08xf019dbub5
+Laili Restaurant|101 Cooper St|092201co03b5
+Shun Feng Restaurant|420 River St|091901ek67b5
+Fusion Fare Restaurant|1003 Cedar St|091k01co4db5
+Oswald Restaurant|121 Soquel Ave|092f01c50eb5
+Evarista's Comal restaurant|21245 E Cliff Dr|09bc019o0eb5
+El Jardin Restaurant|655 Capitola Rd|09bm01dwdob5
+Dar Restaurant and Bar|11 College Ave|09ep038wdj68
+Kamakura Japanese Restaurant|135 N Santa Cruz Ave|09e603a7by68
+Carpo's Restaurant|2400 Porter St|09lc01f40ebu
+Dharma's Restaurant|4250 Capitola Rd|09jx01c6le1y
+Dynasty Restaurant|3601 Portola Dr|09hw019h4db5
+Trestles Restaurant|316 Capitola Ave|09mi01c8h61y
+Nutrition Restaurant|10935 N Wolfe Rd|0957044v672s
+Lock Chun Restaurant|4495 Stevens Creek Blvd|09el041h4db3
+Soong Soong Restaurant|3680 Stevens Creek Blvd|09iy04164daf
+May Flower Restaurant|1080 Saratoga Ave|09fj03wl4daf
+Yas Restaurant|1138 Saratoga Ave|09f903w1fkaf
+Dan Izakaya Restaurant|1306 Saratoga Ave|09ev03v0byaf
+Negeen Restaurant|801 W Hamilton Ave|09ji03thfk1u
+Naschmarkt Restaurant|384 E Campbell Ave|09p603ra181u
+Inka’s Restaurant|700 S Winchester Blvd|09nd03yyh6af
+Sanderlings Restaurant|1 Seascape Resort Dr|0a7f015vi20l
+SukhoThai Restaurant|1433 Main St|0azv00w0klda
+La Hacienda Mexican Restaurant|1160 1st St|0cee01n9do4m
+Cielito Lindo Restaurant|7460 Monterey Rd|0cl401lodo4m
+El Epazote Restaurant|35 5th St|0dw600eado53
+Paines Restaurant|421 East St|0dvr00eh0e53
+Puerto Azul Restaurant|1072 Lincoln Ave|0a0l03xqdoaf
+Dac Phuc Restaurant|198 W Santa Clara St|0a2v044hlkaf
+Sa By Thai Restaurant|62 W Santa Clara St|0a3i044sklaf
+Elyse Restaurant|96 S 1st St|0a45044k8waf
+Fountain Restaurant|170 S Market St|0a480443h6af
+Habana Cuba Restaurant|387 S 1st St|0a4w043a5jaf
+Reyhan Restaurant|1625 Almaden Rd|0a6z03wsfkaf
+La Hacienda Mexican Restaurant|16825 Condit Rd|0c3t02jrdo71
+Vietasia Restaurant|1295 E Dunne Ave|0c4a02kqh671
+Pho Teresa Restaurant|6171 Santa Teresa Blvd|0arh03ddh6af
+Oros Thai Restaurant|6177 Santa Teresa Blvd|0arh03d7klaf
+Thai Grata Restaurant|846 Blossom Hill Rd|0acy03h0klaf
+China Station Restaurant|80 Senter Rd|0ajo03oq4daf
+Catracho Restaurant|4278 Senter Rd|0amh03pgasaf
+Duyen Dang Restaurant|2268 Senter Rd|0afg03xtlkaf
+Green Lotus Restaurant|1143 Story Rd|0ads0441lkaf
+Rong Biển Restaurant|1111 Story Rd|0ada0443lkaf
+La Grullensa Restaurant|1020 Story Rd|0adm043mdoaf
+Los Arcos Restaurant|1705 Tully Rd|0alp0418doaf
+Nha Trang Restaurant|1820 Tully Rd|0am70417lkaf
+Nam Vang Restaurant|2477 Alvin Ave|0alb04063laf
+Quan Hue Restaurant|1818 Tully Rd|0amf0410lkaf
+Hue Restaurant Inc|3005 Silver Creek Rd|0ap403xjlkaf
+Miyuki Japanese Restaurant|1815 E Capitol Expy|0aq103xubyaf
+Thien Long Restaurant|3005 Silver Creek Rd|0ap203x9lkaf
+UlavacharU Indian Restaurant|685 E El Camino Real|093204bnbgc9
+Emelina’s Peruvian Restaurant|100 S Murphy Ave|091304gefmc9
+Metro City Restaurant & Bar|151 S Murphy Ave|090z04g70ec9
+Chandni Restaurant|5748 Mowry School Rd|09bn05k8bg7i
+ANANTARA Restaurant|43852 Pacific Commons Blvd|09hs05eubg4g
+Metro City Restaurant & Bar|919 E Duane Ave|098804jn1tc9
+Barn Thai Restaurant|921 E Duane Ave|098904jnklc9
+Merit Vegan Restaurant|548 Lawrence Expy|09ap04iilec9
+Obok Restaurant|3072 El Camino Real|09eb0499ceb3
+Iraklis Restaurant|2165 El Camino Real|09jt049ldjb3
+Restaurant Gish|1998 Homestead Rd|09kq046xceb3
+Habibi Restaurant|3906 Washington Blvd|09l005nhh64g
+Last Chance Restaurant|3400 De La Cruz Blvd|09p404ig0eb3
+Tramy's Restaurant|5729 Jarvis Ave|08vu05t7h67i
+Jade Palace Restaurant|36601 Newark Blvd|08zv05pa4d7i
+China Best Restaurant|University Plaza|08vs06lpf74w
+Bismillah Restaurant|37415 Fremont Blvd|097n05ugf54g
+Gaters Restaurant|3846 Mowry Ave|09d405s69x4g
+Miga Korean Restaurant|39033 State St|09dc05sece4g
+Papillon Restaurant|37296 Mission Blvd|09ey060f8w4g
+Banana Leaf Restaurant|182 Ranch Dr|09vk04uhd86o
+Danbi Korean Restaurant|1092 N 1st St|09zp04agceaf
+Karimi Restaurant|1086 N First St|09zr04aebgaf
+Hunan Taste Restaurant|998 N 4th St|0a0r04an4daf
+Kaita Restaurant|215 Jackson St|0a2s048kbyaf
+Mar y Sol Restaurant|1179 E Santa Clara St|0aa70482doaf
+El Naranjo Restaurant|1640 Story Rd|0agj045oh6af
+Nếm Restaurant|175 S Capitol Ave|0ajh04bilkaf
+Da Thanh Restaurant|403 N Capitol Ave|0ag404ewlkaf
+Lai Rai Restaurant|974 Lundy Ave|0a8w04falkaf
+La Bodega Restaurant|1030 N 10th St|0a2904bsdoaf
+Jade China Restaurant|2524 Berryessa Rd|0acp04j64daf
+Pho Dao Restaurant|1631 N Capitol Ave|0a8i04lmlkaf
+Thanh Huong Restaurant|2050 N Capitol Ave|0a4w04oglkaf
+El Caminito Mexican Restaurant|1175 Catalina Dr|0aya06nmdo60
+Pho Saigon Restaurant|4555 Hopyard Rd C5|0a0f06v0lk8i
+Lanna Thai Restaurant|2270 Las Positas Rd|0b0d06xnkl60
+Magellan's Restaurant|15 E 6th St|0doz077q0ecm
+Los Potros Restaurant|508 E 11th St B|0dr90790docm
+Harmony Restaurant|800 Redwood Highway|05a608gv676m
+Angelino Restaurant|621 Bridgeway|05ka084ybubg
+Dalida Restaurant|101 Montgomery St|05po07psdja5
+Isa Restaurant|3324 Steiner St|05vr07pt8wa5
+Capurro's Restaurant|498 Jefferson St|060m07ryi2a5
+North Beach Restaurant|1512 Stockton St|063s07pqbua5
+Estia Restaurant|1224 Grant Ave|064a07pch6a5
+Jin Ye Restaurant|152 Washington Ave|06a708oz4d96
+Hotel Mac Restaurant|10 Cottage Ave|06af08p5b496
+Anh Restaurant & Bar|1950 Esplanade Dr|06js08lslk96
+El Sitio Restaurant|1811 23rd St|06kp08xhdoao
+La Chona Restaurant|1848 23rd St|06kx08xmdoao
+Huong Tra Restaurant|12221 San Pablo Ave|06r308r6lk96
+H&J's Restaurant|10841 San Pablo Ave|06ux08ll3196
+Kathmandu Restaurant|1410 Solano Ave|071208ezeh0a
+Kabana Restaurant|1025 University Ave|06zx088ybg13
+Bijou Restaurant|190 Kentucky St|04b20b2qh68d
+Everest Indian Restaurant|56 E Washington St|04bw0b2nbg8d
+Grazie Restaurant|823 Grant Ave|04vp0a32bu7p
+Panchitos Restaurant|667 Del Ganado Rd|04xn09d9doaq
+Moana Restaurant Group|835 Fifth Ave|057h091zh6aq
+The Club Restaurant|350 Smith Ranch Rd|058709eth6aq
+Kaliente Restaurant|3803 San Pablo Dam Rd|06ty08zmhs3k
+nib's Restaurant|3112 Market St|074n07vt317r
+Shewhat Restaurant|6101 Shattuck Ave|077k082r7j7r
+Lula Restaurant|2805 Telegraph Ave|076y07uo7j7r
+Dan Sung Sa Restaurant|2775 Telegraph Ave|076x07ukce7r
+Selam Restaurant|2786 Martin Luther King Jr Way|076007us7j7r
+Vien Huong Restaurant|712 Franklin St|075l07pllk7r
+Pho King RESTAURANT|207 E 18th St|07aw07pqlk7r
+Yang Chow Restaurant|3211 Grand Ave|07ci07t44d7r
+Kotobuki Japanese Restaurant|6111 La Salle Ave|07mx07x5by7r
+Kotobuki Japanese Restaurant|3920 Piedmont Ave|07as07wqh67r
+Abyssinia Restaurant|5239 Telegraph Ave|078d080gh67r
+Ethiopia Restaurant|2955 Telegraph Ave|079a085k7j13
+Mount Everest Restaurant|2598 Telegraph Ave|079f087deh13
+Chang Luong Restaurant|2517 Durant Ave|079l088p4d13
+Julia's Restaurant|2315 Durant Ave 2nd floor|078c088j8w13
+Chengdu Style Restaurant|2600 Bancroft Way|07a1088x4d13
+Dalian Restaurant|1674 Shattuck Ave|076k08b64d13
+El Talpense Mexican Restaurant|1841 Euclid Ave|079308ardo13
+El Sol Restaurant|224 Pacific Ave|076v09j3do9f
+Matsuri Restaurant|480 Redwood St|07940a7mbycy
+Serika Restaurant|2 Orinda Theatre Square|07un08bnk17z
+Kimono Japanese Restaurant|1654 E 2nd St|083k09p2by12
+Sandoval's Restaurant|640 First St|081b09n4do12
+Postino Restaurant|3565 Mount Diablo Blvd|08bn08f6bu5m
+El Talpense Mexican Restaurant|3576 Mt Diablo Blvd|08bn08fbdo5m
+T'zunun Restaurant|2618 Pleasant Hill Rd|08ko08wudo8h
+Wence's Restaurant|1922 Oak Park Blvd|08ok08r1i28h
+The Wurst Restaurant|22 Matheson St|02jd0dyt0e4y
+Union Hotel Restaurant|280 Mission Blvd|042k0csnbubb
+The Twins Restaurant|572 E Cotati Ave|03vn0bsk0e2m
+Everest Restaurant|572 E Cotati Ave A|03vm0bsjeh2m
+Lynn's Thai Restaurant|8492 Gravenstein Hwy|03qc0btekl2m
+Jacob's Restaurant|1266 Broadway|05pp0benbubs
+LaSalette Restaurant|452 1st St E|05qp0bimgdbs
+Sonoma Eats Restaurant|561 5th St W|05n20biedobs
+Everest Indian Restaurant|104 Calistoga Rd|04880cusbgbb
+Lucy Restaurant & Bar|6526 Yount St|06h70cdb0edr
+Cupa Restaurant|4195 Solano Ave|06rp0bukh67f
+Compline Restaurant|1300 1st St|07190bkah67f
+El Pitayo Mexican Restaurant|2982 Rockville Rd|08o90b6jdo3y
+Sweet T's Restaurant + Bar|9098 Brooks Rd S|03160dik1udk
+Ka Restaurant|594 Larkfield Ctr|03gi0d4ph6bb
+Fleetwood Restaurant|1880 Lincoln Ave|04t80dsfbu1s
+Soo Yuan Restaurant|1354 Lincoln Ave|04sh0dpy4d1s
+Gatehouse Restaurant|2555 Main St|05iz0d880ebz
+El Rancho Restaurant|1450 Monument Blvd|08wx08vzdo2i
+Esin Restaurant & Bar|750 Camino Ramon|09bx07sj0e2v
+Thai Thani restaurant|2892 Ygnacio Valley Rd|094q08pa10d7
+Fiore Restaurant|5100 Clayton Rd|09ig08wmbu2i
+Viet Palace Restaurant|1317 Buchanan Rd|0a8e098zlk8g
+China City Restaurant|2757 Lone Tree Wy|0ar1097x4d0j
+Jarritos Restaurant|1746 N Texas St|08zy0ba4do3y
+Casa Agave Restaurant|731 Texas St|08xi0b6jdo3y
+Sisig Restaurant|303 Lawler Center Dr|094c0b4n82c8
+La Finca Restaurant|706 Port Chicago Hwy|09k709j5do0v
+El Huasteco Restaurant|3835 Railroad Ave|0a2u09a9kj8g
+Latitude Restaurant|175 Bioletti Way|0b500det392x
+Hunan Bar & Restaurant|207 D St|0b8w0dg94d2x
+El Camino Restaurant|6611 Brentwood Blvd|0blo08yado1c
+Shirasoni Japanese Restaurant|3249 W Hammer Ln|0e7p09fdbyc4
+Towne House Restaurant|2505 W Turner Rd|0elt0ae40e63
+Thai Spices Restaurant|2401 W Turner Rd|0em60advkl63
+Nona's Restaurant|1110 W Kettleman Ln|0ero0a53bu63
+Brody's Restaurant|8140 Freeport Blvd|0d3p0ctb1u9r
+Top Choice Restaurant|6540 Stockton Blvd|0dm90d66gx9r
+South Villa Restaurant|7223 55th St|0dkm0d2s129r
+El Ronco Restaurant|6666 Stockton Blvd|0dmh0d5wdo9r
+Sunrise Chinese Restaurant|4689 Mack Rd|0div0cxd4d9r
+StreetZlan Restaurant|9080 Laguna Main St|0dcg0ck3h63n
+Agave Restaurant|3311 Power Inn Rd|0dts0dgldo9r
+Super Taco Mexican Restaurant|8325 Elk Grove Florin Rd|0e480crvdo9r
+Maydoon Restaurant|1501 16th St|0d7m0do6fk9r
+La Islita Restaurant|2990 Northgate Blvd|0db30e1ddo9r
+Abyssinia Ethiopian Restaurant|1346 Fulton Ave|0dvp0dt97j9r
+Plan B Restaurant|555 La Sierra Dr|0e0z0dp68w9r
+Doma Korean Restaurant|9521 Folsom Blvd|0ec30dnpce9r
+Jade Garden Chinese Restaurant|9185 Kiefer Blvd|0e7l0dhl4d9r
+Palm City Chinese Restaurant|1328 Linda Mar Shopping Ctr|05d8064m4d81
+Sunrise Restaurant|542 Lakeside Dr|09bc04im4dc9
+Silver Lake Seafood Restaurant|2291 S El Camino Real|06w505r54dal
+Toa Yuen Restaurant|3170 Campus Dr|06q305nt4dal
+Thai Power Restaurant|6057 Mission St|05qq0702kl2t
+Lai Lai Restaurant|334 Broadway|068g066k4d6n
+NAR Restaurant|286 W El Camino Real|08nl04i11g77
+Frannie's Restaurant|219 Harder Rd|08oi06jx4d4w
+Restaurant Eiji|317 Sanchez St|05xo07ftbya5
+Delfina Restaurant|3621 18th St|05zh07f2bua5
+Sun Rise Restaurant|3126 24th St|062507clcka5
+Thanh Ky Restaurant|659 E 12th St|07ay07o1lk7r
+Khao Thai Restaurant|18562 Prospect Rd|09ag03snklbf
+Las Cazuelas Restaurant|55 Race St|09xs043bdoaf
+MYTH Restaurant|152 Post St|0a3a044b9maf
+Chacho's Restaurant|87 E San Fernando St|0a4k044odoaf
+Ngoc Suong Restaurant|1054 Story Rd|0adl043mh6af
+SúperClub Restaurant|29237 Mission Blvd|08v806fblk4w
+Thai Cafe Restaurant|692 Barber Ln|09wq04s2kl6o
+D-D Delight Restaurant|1645 Flickinger Ave|0a6v04k110af
+China Paradise Restaurant|4580 Dublin Blvd|0a6706zg4d37
+R'Noh Thai Restaurant|1000 Magnolia Ave|051o08ulkl5s
+V-Pot Restaurant|917 San Pablo Ave|06yg08eof70a
+Yet Wah Restaurant|1238 4th St|0561091y10aq
+Thai Kitchen Restaurant|3425 Broadway|07at0akikl0e
+Maggie's Restaurant|700 Benicia Rd|07i309zk0ecy
+Toyo Restaurant|3082 Marlow Rd|03gs0cut10bb
+Sky Dragon Restaurant|2770 Stony Point Rd|03jk0cep4dbb
+Market Restaurant|1347 Main St|05mv0d5k0ebz
+Ozora Sushi Restaurant|785 Oak Grove Rd|092h08ruk12i
+Kumruenthai Restaurant|1500 Oliver Rd|08qo0b9fkl3y
+Yen Du Restaurant|702 Porter Ave|0eie09av4dc4
+Bayon Restaurant|2233 Grand Canal Blvd|0eed09573lc4
+Darya Restaurant|4128 El Camino Ave|0e510dyp039r
+Green Olives Restaurant|3155 Zinfandel Dr|0erv0drzdj8v
+Little Hunan Restaurant|120 De Anza Blvd|06nu05kb4dal
+FG RESTAURANT|2561 El Camino Real|07l305718w90
+J & A Restaurant|5712 Mission St|05se070s4da5
+101 Restaurant & Bar|125 Terminal Ct|064506iw31bw
+Golden Moon Restaurant|2511 Geneva Ave|061g0705102t
+Moon Indian Restaurant|600 W Harder Rd|08kc06jabg4w
+Eric's Restaurant|1500 Church St|05yp07b04da5
+Mau Restaurant|665 Valencia St|060907fah6a5
+Wan Kee Restaurant|2152 Mission St|060s07fd4da5
+New Oyaji Restaurant|3123 Clement St|05gf07kmbya5
+Tycoon Thai Restaurant|620 Ofarrell St|062107lskla5
+B Restaurant & Bar|720 Howard St|065r07li0ea5
+Pescatore Restaurant|57 Jack London Aly|067v07krh6a5
+East Ocean Seafood Restaurant|1713 Webster St|074f07jb6707
+Kam Lok Restaurant|834 Washington St|064907og4da5
+San Sun Restaurant|848 Washington St|064807of4da5
+Golden King Restaurant|757 Clay St|064m07o7lka5
+Sai's Restaurant|505 Washington St|065p07ollka5
+Crow's Nest Restaurant|2218 E Cliff Dr|098y019di2b5
+The Cats Restaurant|17533 Santa Cruz Hwy|09cm036y1u68
+Manresa Restaurant|320 Village Ln|09en03aqh668
+Wine Cellar Restaurant|50 University Ave|09eh039m0e68
+Asa Restaurant|57 Los Gatos-Saratoga Rd|09h403ah0e68
+Pino Alto Restaurant|6500 Soquel Dr|09t801gc0e0l
+Golden Palace Restaurant|1146 S De Anza Blvd|090h03w24daf
+New Port Restaurant|1686 S Wolfe Rd|095f045k4dc9
+El Michoacano Restaurant|6966 Chestnut St|0co501jydo4m
+Mezcal Restaurant|25 W San Fernando St|0a3z044edoaf
+Odeum Restaurant|17500 Depot St|0by102jtdj71
+Enjoy Seoul Restaurant|979 Story Rd|0acx043p10af
+The Bistro Restaurant|The Villages Pkwy|0b5h03s5h6af
+Seto Restaurant|511 Borregas Ave|092504jgbyc9
+Papaya Thai Restaurant|6066 Mowry Ave|097e05kxkl7i
+Pho Nguyen Restaurant|275 W Calaveras Blvd|09y104ublk6o
+Checo's Restaurant|674 N 13th St|0a4n04a1doaf
+Fausto's Restaurant|988 S King Rd|0ago046bdoaf
+ASJ Restaurant 食為天|1698 Hostetter Rd|0a5p04j9kdaf
+Sai's T Restaurant|961 Bluebell Dr|0b9r06zglk60
+Emma's Restaurant|817 Francisco Blvd W|05bi08yh4daq
+Franciscan Crab Restaurant|43 Fishermans Wharf|062507sbi2a5
+Daimo Chinese Restaurant|3288 Pierce St|06vl08hd4d96
+Rickey's Restaurant|250 Entrada Dr|053309sth67p

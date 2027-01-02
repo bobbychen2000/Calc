@@ -1,0 +1,261 @@
+Marshalls|1664 Commercial Way|09ec01fv62b5
+Taco Bell|2730 41st Ave|09j601fp7ybu
+Round Table Pizza|2690 41st Ave|09j601fjfybu
+Shell|2700 Soquel Ave|09c901ff94b5
+Safeway|2720 41st Ave|09ji01fp9obu
+76|4860 Soquel Dr|09lv01ge94bu
+Plumbed Elegance|1658 Soquel Dr|09ei01gfa0b5
+Tortilla Shack|1505 Commercial Wy|09dq01g4dob5
+Beach High School|3635 Sevilla Dr|09m401i3aabu
+76|1500 Soquel Dr|09dn01g694b5
+Sunrise Cafe|4718 Soquel Dr|09lc01g33ibu
+Starbucks|2740 41st Ave|09j501fy4rbu
+Panda Express|2740 41st Ave|09j701fx4dbu
+Redwood Square|2600 41st Ave|09j901g1ihbu
+Winkle Farm County Park|3201 Winkle Ave|09g201h0fab5
+Staples|2460 17th Avenue|09ej01ffeqb5
+Heart of Soquel County Park|4740 Soquel Dr|09lf01gafabu
+Erik's DeliCafe|1664 Soquel Dr|09em01gg5yb5
+REI|1662 Commercial Way|09eb01g1jhb5
+Best Buy|2650 41st Ave|09jk01fi76bu
+Fuji Sushi|4610 Soquel Dr|09kz01g5k1bu
+Pamf SZ 3031 N Main MF|3031 N Main St|09lw01gmb0bu
+Wells Fargo Bank|1975 Soquel Dr|09f301gj1pb5
+DoubleTime|4860 Soquel Dr|09lt01gg94bu
+Porter Memorial Library|3050 Porter St|09l801gjcsbu
+Silver Spur|2650 Soquel Dr|09h301g568b5
+Starbucks Coffee Company|1520 Soquel Dr|09dt01ga4rb5
+Tortilla Flats|4616 Soquel Dr|09l001g6dobu
+Sawasdee Thai Cuisine|5050 Soquel Dr|09mf01g4klbu
+Golden Buddha|4610 Soquel Dr|09kz01g44dbu
+Sunset Restaurant|1 Chaminade Ln|09du01jd39b5
+The Coffee House|1700 Commercial Way|09en01g84rb5
+Play It Again Sports|4770 Soquel Dr|09lk01gdjhbu
+Mancini's Sleepworld|2647 41st Ave|09iz01fg92bu
+Upper Crust Pizza & Pasta|2501 Soquel Dr|09gc01gbbub5
+Lions Park||09lr01fqfabu
+Santa Cruz Neurology|1661 Soquel Dr|09eb01gob0b5~
+Main Street Airport Express|3491 N Main St|09lr01hu09bu
+Tara Redwood School|4746 Soquel Dr|09m801gl77bu
+Dignity Health – Dominican Hospital|1555 Soquel Dr|09ds01gob0b5
+Ugly Mug CoffeeHouse|4640 Soquel Dr|09l401g84rbu
+Little Tampico|2605 S Main St|09lr01fgdobu
+El Chipotle Taqueria|4724 Soquel Dr|09ld01gbdobu
+Discretion Brewing|2703 41st Ave|09iu01fl32bu
+Independent Electric|2801 Research Park Dr|09i301fha0bu
+Drew's Used Tools|3022 Winkle Ave|09gd01gfa0b5
+HOME|3101 N Main St|09lw01go0ebu
+Santa Cruz Inn|2950 Soquel Ave|09dd01frb4b5
+Sutter Maternity & Surgery Center Of Santa Cruz|2900 Chanticleer Ave|09fl01g6b0b5
+Pretty Good Advice|3070 Porter St|09l801gnlebu
+Ocean Honda|3801 Soquel Dr|09il01g71bbu
+Jazzland Espresso Bar|1555 Soquel Dr|09ds01goh6b5
+Golden Fu Wah|4610 Soquel Dr|09kz01g5iibu
+Tampico Restuarant Inc|2605 S Main St|09lq01fhh6bu
+Big Creek Lumber|2801 Soquel Ave|09ci01fsd5b5
+Dairy Queen|1855 41st Ave|09bn01fxba1y~
+Dominican Medical Foundation|1595 Soquel Dr|09e501gmb0b5~
+The Great Pumpkin Patch|2831 Daubenbiss Ave|09kt01g6fabu~
+LymeX|1527 Commercial Wy|09dy01g3eob5
+Cafetal|2525 Soquel Dr|09gg01gc4rb5
+Masala Chai Co|2827 S Rodeo Gulch Rd|09hl01fs4pbu
+Sugar Bakery|2750 41st Ave|09ja01g11lbu
+Village Kitchen|2800 S Rodeo Gulch Rd|09hw01fp7ybu
+Tiedemann Nurseries|4707 Cherryvale Ave|09mw01lweobu
+Pottery Planet Santa Cruz|2600 Soquel Ave|09bz01ff9zb5
+El Chino Mexican Restaurant|2525 Soquel Dr|09gf01gcdob5
+Quik Stop|3204 Porter St|09lb01gx55bu
+Ming's Palace Restaurant|4720 Soquel Dr|09lc01ga4dbu
+Soquel Elementary School|2700 Porter St|09lc01fn77bu
+Shadow Brook Restaurant|3545 Soquel Dr|09i201g50ebu
+Stanford Prenatal Clinic|1777 Dominican Way|09ek01h2b0b5~
+7-Eleven|1875 Soquel Dr|09ey01gk55b5
+Subway|2740 41st Ave|09j601fxhtbu
+Santa Cruz Gardens Elementary|8005 Winkle Ave|09fi01km77b5
+OneSource Distributors|2801 RESEARCH Park Dr|09i201fh75bu
+Domin Santa Cruz Hospital Medical Library|1555 Soquel Dr|09dt01gqb0b5
+The UPS Store|4041 SOQUEL DR|09j001g4ibbu
+Public Storage|2325 Soquel Dr|09fw01gei7b5
+Firefly Coffee House|1700 Commercial Way|09el01g64rb5~
+Taqueria La Cabana|3070 Porter St|09lc01gndobu~
+Babies"R"Us|1660 Commercial Way|09ed01g61hb5
+Toys"R"Us|1660 Commercial Way|09ee01g21hb5
+Curves|2724 Soquel Ave|09cb01fh9tb5
+Ceviches y Agachiles el Monito|2890 Soquel Ave|09d101fli2b5
+Folger + Burt Architectural|4635 W Walnut St|09l201fpa0bu
+Café Aroma||09l301g23ib5
+Surf City Sandwich|4101 Soquel Dr B1|09j301g5htbu
+LiLiKoi|4624 Soquel Dr|09l201g58jbu
+Extra Space Storage|2900 Soquel Ave|09d601fmi7b5
+The Jerk House|2525 Soquel Dr|09gf01gb3xb5~
+1st Capital Bank|3110 Mission Dr|09es01gk1pb5~
+Ruben's Tacos|1815 Soquel Dr|09eu01gmdob5~
+Good Dogs|2890 Soquel Ave|09d001fnb2b5~
+The Garden Sanctuary|3070 Prather Ln|09fx01gnb4b5~
+Gioconda|3101 Main St|09lv01gobubu~
+Theo's Restaurant|3101 N Main St|09lx01ggh6bu~
+Soquel - 41st Ave|2690 41st Ave|09j201fhfybu
+Optical Department|1667 Dominican Wy|09ej01h17ob5
+Intoxalock Ignition Interlock|2825 A Mattison Lane|09gw01fihmb5
+Smart Start Ignition Interlock|2825 Mattison Ln|09h201fi4mb5
+Miracle-ear Hearing Aid Center|3601 Caldwell Dr|09i001fya6bu
+Capitola Reef|4843 Rivervale Dr|09nn01ot7vbu
+Union Grove Music|1574 Soquel Dr|09dy01gaedb5
+Santa Cruz Gymnastics|2750 Soquel Ave|09ch01ff9ub5
+Emerald Bay Apartments|2500 Soquel Dr|09gi01g4d1b5
+Aldo's Bakery & Cafe|4628 Soquel Dr|09l301g5htbu
+Mel's Market|2425 Soquel Dr|09g601gb55b5
+Attilia's Antiques|2630 Soquel Dr|09gy01g20jb5
+Sir Froggy's Pub|4771 Soquel Dr|09lj01gfjjbu
+Center Street Antiques|3010 Center St|09mb01gf0jbu
+The Wellstone Retreat|858 Amigo Rd|09l201g629bu~
+Strive Fitness|4061 Soquel Dr|09j101g89tbu
+Grey Bears|2710 Chanticleer Ave|09fh01fsi5b5
+CrossFit West Santa Cruz|3065 Carriker Ln|09i301ga9tbu
+Main Street Garden & Cafe|3101 Main St|09ls01go0ebu~
+Maritime Electronics|2855 Soquel Ave|09cr01fv76b5
+Cali Couture Boutique|4600 Soquel Dr|09ky01g534bu
+The View Restaurant & Bar (at Chaminade Resort & Spa)|1 Chaminade Ln|09df01ij0eb5
+The Bagelry - Soquel|4763 Soquel Dr|09lf01ge1jbu
+Loot|3011 N Main St|09lv01gk0jbu
+Santa Cruz Flavors|1515 Commercial Way|09du01g53rb5
+Moe's Alley|1535 Commercial Wy|09e301g4ecb5
+Jelli Beanz|2555 Soquel Dr|09gj01gd4ab5
+Power Market|2700 Soquel Ave|09c901ff8zb5~
+Great Gas|4860 Soquel Dr|09lu01gf8zbu~
+Avalon Visions|2815 Porter St|09l501fy8jbu
+California Ocean Adventures|1720 Commercial Way|09en01g86eb5
+Beauty Bea|2636 17th Ave|09el01fx9vb5
+Appi Pool & Spa|1527 Commercial Way|09dz01g1b3b5
+Blue Trailhead|3552 Paul Sweet Rd|09dx01jmabb5
+Santa Cruz Archers|141 Brookwood Dr|09ci01hfjib5
+CrossFit UP|2724 Soquel Ave|09cc01ff9tb5
+Yeshe Jackson Fine Art|3075 Salisbury Dr|09cy01ge0tb5
+Mission Tile|2751 Chanticleer Ave|09f801fzkqb5
+Surfside Pool and Spa|2636 17th Ave|09ez01g8k3b5
+Fancy Flowers|2425 Soquel Dr|09g701ge8hb5
+Santa Cruz Flea Market|2260 Soquel Dr|09fx01fl8eb5
+Bill's Bike Repair|2630 Soquel Dr Lot OVER|09gx01g12hb5
+CortControl|3055 Stanley Ave|09gp01gglmb5
+Plasco Inc|2829 S Rodeo Gulch Rd|09hl01fsg0bu
+Crawford Antiques|4401 Soquel Dr|09k801g80jbu
+Strictly Mission|4620 Soquel Dr|09l201g60jbu
+Cruse Fitness Training|4845 Soquel Dr|09lr01gj9tbu
+Salvage Hut|3011 N Main St|09lx01gki5bu
+Traders Emporium|4940 Soquel Dr|09m601gd0jbu
+After Effects|4920 Soquel Dr|09m201gd0jbu
+The Multi Shoppe|2940 S Main St|09lz01gdi4bu
+Cyclepath Outfitters|3100 Porter St|09l901gq2hbu
+Crossfit Ready|2703 41st Ave|09iy01fk9tbu
+Couch Potato|3131 Soquel Dr|09hw01g992bu
+Trick or Treat Studios|3085 Carriker Ln|09i101gd5bbu
+Everett Family Farm|2111 Soquel San Jose Rd|09ni01nm7sbu
+Cherryvale Art Farm|4900 Cherryvale Ave|09nf01mp0vbu
+Edward & Sons Antiques|5025 Soquel Dr|09mf01ga0jbu
+Therapeutic Healthcare Collective|5011 Soquel Dr|09mf01gcfqbu
+Sheepskin Outlet|5020 Soquel Dr|09md01g64mbu
+SC41 Furniture & Mattresses|2701 41st Ave|09iy01fj92bu
+La Labranza Ranch|1230 Soquel San Jose Rd|09mb01kq7sbu
+Garden Liquors and Deli|1815 Soquel Dr|09ev01gl5yb5
+KindPeoples Weed Dispensary|3600 Soquel Ave|09e701fn3rb5
+Woodland Senior Apartments|3050 Dover Dr|09h901gbafb5
+Star of Siam - Soquel Village|3005 Porter St|09l501geklbu
+Soquel Quality Meat Market|4623 Soquel Dr|09kz01g83gbu
+JJ's Saloon and Social Club|4714 Soquel Dr|09lb01gajjbu
+StorageMart|3711 Soquel Drive|09if01g3i7bu
+Pet Pals Discount Pet Supplies|3660 Soquel Dr|09ic01fufnbu
+Escondido Campground|Indians Road|09m101g43nbu
+Navy Federal Credit Union|2750 41st Ave|09j801g15hbu~
+Fox Fitness|4061 Soquel Dr|09iy01g89tbu
+Santa Cruz Running Company|1664 Soquel Dr|09el01ggjhb5
+El Nido Home And Retreats|2460 17th Ave PMB 1044|09ek01ff7xb5
+D J's Secondhand Furniture|1527 Commercial Way|09dy01g40jb5
+Redo Consign & Redesign|1523 Commercial Way|09dy01g692b5
+Palace Business Solutions|2606 Chanticleer Ave|09fd01fleqb5
+General Feed & Seed Co Inc|1900 Commercial Way|09ez01gaczb5
+The Body Shop Fitness Studio|4641 Soquel Dr|09l301ga9tbu
+The Vintage Pick & Art Studio|4900 Soquel Dr|09m001gf0jbu
+Zack Olsen's Drum Studio|2910 S Main St|09lz01g9ebbu
+Santa Cruz Piano Teacher|3110 Porter St|09l801grebbu
+Robert Azensky Fine Art|3140 Porter St|09l901gv0tbu
+HealthCMi Acupuncture CEUs|4041 Soquel Dr|09iz01g56zbu
+Beverly's Fabric and Crafts|100 Cotton Ln|09jg01fz7pbu
+California Radiographics Inc|3335 Soquel Dr|09hz01gbdibu
+Soquel Nursery Growers, Inc.|3645 N Main St|09ml01iveobu
+Cigar Palace|2732 41st Ave|09j801fqkrbu
+Tamy's Flower Connection|1720 Commercial Way|09eo01g68jb5
+Vinted Go Parcel Shop|2940 South Main Street|09lz01gdidbu
+Santa Cruz High Performance Tennis Academy|1 Chaminade Ln|09dk01j9kib5
+United States Postal Service|4768 Soquel Dr|09li01gbibbu
+Santa Cruz Community Credit Union|2750 41st Ave|09j901g15hbu
+Digger's|2825 Mattison Ln|09gw01fieob5~
+Academy of Martial Arts|1570 Soquel Dr|09dy01gcdbb5
+Chaucer's Mead|3535 Main St|09ly01i6m3bu~
+Small Box Fitness|124 Katherine Ln|09fn01ld9tb5~
+Shop With Diana|3050 Dover Dr|09hb01gb4mb5~
+Home Away|4901 Soquel Dr|09m101gi2lbu~
+Wonderland Toys|19B Rancho Del Mar|09j001g8kt0l~
+Santa Cruz Tennis Academy|1 chaminade Lane|09dp01m5kib5
+The Studio|2800 S Rodeo Gulch Rd|09hn01fp5wbu
+Soquel Mattress & Bedding Store|2647 41st Avenue|09iz01fgdebu
+Samaya's Eco-Flooring|3155 Porter St|09l401gw3ybu
+Monterey Bay Designs|2825 S Rodeo Gulch Rd|09hl01fs5obu~
+Blue Pacific Clothing Company|79 Little Creek Rd|09lp01kd7xbu
+Sunnyside pumpkin patch|2831 Daubenbiss Ave|09ku01g1gkbu
+Seascape Beach||09e001fm25b5~
+Harbor High Baseball Field|300 LA Fonda Ave|09bn01fp1xb5~
+Dominican Plaza Pharmacy|1595 Soquel Dr|09e501gm6rb5~
+Greybears Exercise Room|2710 Chanticleer Ave|09fb01fq9tb5~
+Siempre Fit Cross Training|2825 Mattison Ln|09gw01fi9tb5~
+Skye's Pet & House Sitting|4610 W Walnut St|09kz01flfnbu~
+Grove Medical Equipment|2805 Porter St|09l601fxdibu~
+Digger's Product Development|1721 Old San Jose Rd|09m501mjeybu~
+Soquel Conference Center|1931 Old San Jose Rd|09mh01ns3nbu~
+Claudio França Brazilian Jiu-Jitsu Santa Cruz|1658 Soquel Dr|09ei01ggdbb5
+Stewart's Floral, Inc.|1658 Soquel Dr|09ef01gf8jb5
+WorkSpace Office Furniture|1505 Commercial Way|09dq01g4igb5
+Pathways Dojo|2724 Soquel Ave|09cb01fgdbb5
+Elaine's Dance Studio|2525 Soquel Dr|09gf01gc5wb5
+Foursquare Church|4525 Soquel Dr|09kr01g84gbu
+Soquel Parent Education Nursery School|397 Soquel San Jose Rd|09l401hfggbu
+Sanford's Martial Arts|4626 Soquel Dr|09l201g7dbbu
+Brian W Curtis Antiques & Fine Arts|4618 Soquel Dr|09l201g50jbu
+Bay Briar Shoppe|3015 Porter St|09l601ghkrbu
+Discovery Preschool and Family Center|2800 Porter St|09l801fxggbu
+Auntie Tillie's Antiques & Vintage|2800 S Rodeo Gulch Rd|09hy01fs0jb5
+Sutters Fort Self Storage|2636 17th Ave|09en01fui7b5
+Pacific Coast Self Storage|2632 17th Ave|09em01fti7b5
+Santa Cruz Mountain Tops|2890 Soquel Ave|09d101fk3rb5~
+North Coast Coffee Roasting Company|2901 Research Park Dr|09i201fp4rbu~
+Interior Vision Flooring & Design|2800 Daubenbiss Ave|09ky01fx3ybu
+Crumbl Cookies - Capitola|2750 41st Ave|09j901g165bu
+D'Anna's Deli||09l401g15ybu~
+Agape Dance Academy|2800 S Rodeo Gulch Road|09hx01fp5wbu~
+Cars & Coffee Soquel, CA|2740 41st Ave|09ja01fy0xbu
+All Pure Water/The Water Store|3020 Prather Ln|09fu01ggjab5
+Capitola Carpets And More|2557 Soquel Dr|09gm01g93yb5
+Santa Cruz Ballet Theatre|2800 S Rodeo Gulch Rd|09hr01fq5wbu
+Lola's 24/7 Fitness Gym|4061 Soquel Dr|09iy01g79tbu
+Communication Service Co|3333 Soquel Dr|09i001g2bnbu
+Dignity Health Medical Group - Dominican|1667 Dominican Way|09ek01gzfpb5
+Friend In Cheeses Jam|2901 Research Park Dr|09i201fpjabu~
+Soquel Village Antiques|4700 Soquel Dr|09l101g90jbu~
+Ultra Painting|2638 17th Ave|09ew01fv3ab5~
+Chaminade Spa - Gym|1 Chaminade Ln|09dj01j59tb5~
+Karen's Kustoms and Konsignments|1900 Commercial Way|09ez01g81sb5~
+Big Foot Catering|2260 Soquel Dr|09fx01fk8pb5~
+Emozioni Pasticceria & Rosticceria|2841 Porter St|09l001g565bu~
+A Taste Of Soquel|4951 Soquel Dr|09m401gh4gbu~
+Congregational Church of Soquel|4951 Soquel Dr|09m701gg4gbu
+Adorable French Bakery - Bistro At Vinocruz|4901 Soquel Dr|09m101gi2lbu
+Hilltop Church|3605 Hilltop Rd|09ju01iu4gbu~
+Bay Plumbing Supply and Showroom|2776 Soquel Ave|09ck01fi3ab5
+Soquel Bilingual Seventh-day Adventist Church|2501 Porter St|09l501ff4gbu
+San Lorenzo Pro Lumber Yard|3720 Soquel Dr|09ii01ft3abu~
+Bracesox The Original, Inc.|2825 Porter St|09l301g1dibu~
+The Studio: School Of Classical Ballet|2800 S Rodeo Gulch Rd|09hr01fqfjbu~
+Pacific Institute of Defensive Tactics|4626 Soquel Dr|09l301g5dbbu~
+Dominican Santa Cruz Hospital Heliport||09e801gya7b5~
+Santa Cruz Short Stop / Uhaul|2871 Soquel Ave|09cr01fsjub5~
+Prime Landscape Services, Inc.|5940 Soquel Avenue|09mk01iu3abu~
+Zinnanti Surgical Design Group, Inc.|3540 Soquel Ave|09dw01fnh4b5~

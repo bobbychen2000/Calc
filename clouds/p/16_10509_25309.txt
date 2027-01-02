@@ -1,0 +1,82 @@
+Downtown Berkeley Farmers' Market|1947 Center St|075y08987t13
+Pacific Standard|2055 Center St|076l089b2b13
+La Botella Republic|2055 Center St|076n089am313
+ConnectEd Studios|2150 Shattuck Ave|076q08987213
+Berkeley Underground|2284 Shattuck Ave|076w088l5v13
+Habitot Children's Museum|2065 Kittredge St|076v088u0x13
+Berkeley Go Club|2161 Shattuck Ave|0770089a6z13
+The Optician|2115 Allston Way|077408947o13
+Used Computer Store|2277 Shattuck Ave|0773088p7613
+Berkeley Central Apartments|2055 Center St|076i089baf13
+Verizon|2209 Shattuck Ave|07720890du13
+Berkeley International Office|2150 Shattuck Ave|076q08996z13
+Polyglottist Language Academy|2161 Shattuck Ave 234 235|0771089ach13
+CVS Pharmacy|2187 Shattuck Ave|07710895ig13
+FedEx Office Print & Ship Center|2201 Shattuck Ave|076z0891ib13
+Berkeley Housing Authority|1947 Center St|075y08979l13
+BCC Resting Area||076e089b3j13~
+Cafe Panini|2115 Allston Way|07720895ht13~
+Yummy House|2109 Milvia St|0766089d8p13
+Berkeley Finance Department|2180 Milvia St|07630893kf13
+The Opportunity Institute|2001 Center St|0769089a7113
+Berkeley Park Apartments|2025 Durant Ave|076m088aaf13
+Paul's Shoe Repair Service|2281 Shattuck Ave|076y088oie13
+S Y Academy Inc|2150 Shattuck Ave|076q08987113
+Veterans Memorial Building|1931 Center St|075s0897dy13~
+Douglas Parking|1936 Addison St|076h088nfb13
+Pacific Lutheran Theological Seminary|2000 Center St|07690898jb13
+University of California, Bancroft Library, ARL|General Libr|07660897cs13
+Beckett's Irish Pub & Restaurant|2271 Shattuck Ave|076z088qh613
+International Computer Science Institute|1947 Center St|076008994s13~
+Delirama Jr.|2055 Center St|076l089b5y13~
+Chez Gourley|2025 Durant Ave|076l088ed3du~
+Tea Fever|2202 Shattuck Ave|076w0890kg13~
+The Original|2240 Shattuck Ave|076w088u6813~
+Berkeley Luggage|2221 Shattuck Ave|0771088y7vdu~
+Headshots360|2161 Shattuck Ave|0772089a3m13~
+Grub-N-Go|2109 Allston Way|07720893ht13~
+Thalassa|2367 Shattuck Ave|07740887g913~
+Yume Mori|2319 Shattuck Ave|0772088hkg13~
+Mansfield Music||0768088ueb13
+Berkeley Rent Board|2000 Center St|076908999l13
+Library Gardens|2020 Kittredge St|076e088qfb13
+Berkeley Wireless Research Center|2108 Allston Way|077108907213
+Mechanics Bank - Berkeley Branch|2301 Shattuck Ave|076z088i1q13
+The Spot|2175 Shattuck Ave|07710898ie13~
+Ennor's Restaurant Building|2130 Center St|0775089caf13~
+University Of California - Berekely|2000 Center St|076508974s13~
+Berkeley- Center Street|2025 Center Street|076c089afb13
+Florence Schwimley Little Theater|Allston Way|075t088wec13
+MSCI Barra|2100 Milvia St|0761089d5813
+Projectvision|2081 Center St|076p089cbn13
+Nokia Research Center|2075 Allston Way|076p08935813
+Learn Persian Farsi Language Lessons|2029 Durant Ave|076o088bch13
+Center Street Parking Garage|2025 Center St|076d089dfc13
+Norcal Action Sports Inc|2175 Shattuck Ave|07710898jm13~
+Allston Way Parking Garage|2061 Allston Way|076l0892fb13
+Berkeley City Auditor|2180 Milvia St|07630893kf13~
+Topos Institute|2140 Shattuck Ave|076p089ch413~
+Uc Berkeley Academic Talent Development Program|2121 Berkeley Way|076h088v7113~
+Mangalam Center|2018 Allston Way|076h088z3813
+City of Berkeley Public Works Department|1947 Center St|075z089a9l13
+Health Research For Action|2140 Shattuck Ave|076p089ch413~
+Center Street Garage|2025 Center St|076d089dfb13
+Mayer Laboratories|1950 Addison St|075u089ddi13~
+Berkeley Cars|2140 Shattuck Ave|076v089a1b13~
+Gaia Arts Center|2120 Allston Way|07760891fj13~
+JJ Rooter & Plumbing|2000 Allston Way|076c088u3a13~
+Berkeley Permit Services Center|1947 Center St|075z08979l13
+Berkeley Civic Arts Crdntr|2180 Milvia St|076308939l13
+Standard Parking|2020 Kittredge St|076i088mfb13~
+Sierra Pacific Synod - ELCA|2000 Center St|076908974g13
+Berkeley City College Annex|2070 Allston Way|076q088w3o13~
+UC Berkeley Parking & Transportation|2150 Kittredge St|0777088v3o13
+Berkeley City Manager|2180 Milvia St|076308939l13~
+Berkeley Polling Location|2286 Shattuck Ave|076u088l9l13~
+Bicycle-friendly Berkeley Coalition|2160 Shattuck Ave|076r08962h13~
+AC Transit stop #55555 (6, 18, 51B, 79, F, 800, 851)|Shattuck Ave|076t08933e13~
+City Of Berkeley: Human Resources Department|2180 Milvia St|076308939l13~
+Office Of Vital Statistics - City Of Berkeley|1947 Center St|076008999l13
+Berkeley Procurement Department|2180 Milvia St|076308939l13~
+Berkeley Business License Department|1947 Center St|076008999l13~
+City Of Berkeley Public Health Division|1947 Center St|076008999l13~

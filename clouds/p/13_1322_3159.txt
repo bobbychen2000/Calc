@@ -1,0 +1,260 @@
+Shell|3737 Railroad Ave|0a2x09ax948g
+La Superior Mercados|2941 Railroad Ave|0a3l09bv9o8g
+Bank of America|2501 Railroad Ave|0a3m09cl1q8g
+ARCO|1190 E Leland Rd|0a9009bk948g
+Shell|2253 Loveridge Rd|0a9d09bp948g
+Walmart|2203 Loveridge Rd|0a9x09bv9o8g
+Pizza Guys|4001 Railroad Ave|0a2h099qfy8g
+Starbucks|1315 Buchanan Rd|0a8g098u4r8g
+Chevron|3702 Railroad Ave|0a2w09b8948g
+Little Caesars Pizza|176 Atlantic Ave|0a3l09befy8g
+Foods Co|300 Atlantic Ave|0a4e09bb9o8g
+McDonald's|460 Atlantic Ave|0a4l09bk7y8g
+Starbucks|2285 Railroad Ave|0a3t09d04r8g
+California Burrito|2175 Railroad Ave|0a3w09dddo8g
+La Pinata|95 Bliss Ave|0a4k09dmdo8g
+Wingstop|2108 Railroad Ave|0a3t09du7y8g
+Starbucks|999 Center Drive|0a4209eh4r8g
+Cardenas Markets|2100 Railroad Ave|0a3j09dt9o8g
+Panda Express|2120 Railroad Ave|0a3q09do7y8g
+Baskin-Robbins|2130 Railroad Avenue|0a3j09dhba8g
+Burger King|2162 Railroad Ave|0a3m09db7y8g
+Mechanics Bank|695 Railroad Ave|0a5m09hs1q8g
+Wendy's|2243 Loveridge Road|0a9e09bu7y8g
+Taco Bell|2111 Loveridge Rd|0a9n09c77y8g
+Popeyes|1283 E Leland Rd|0a9k09bm7y8g
+McDonald's|2203 Loveridge Rd|0a9x09bw7y8g
+Chevron|1235 California Avenue|0a9q09d2948g
+Mountain Mike's Pizza|378 Atlantic Ave|0a4k09bffy8g
+Domino's Pizza|2931 Harbor St|0a5109bnfy8g
+IHOP|2290 Loveridge Rd|0a9209br318g
+Sonic Drive In|1400 North Park Boulevard|0aaw09cn7y8g
+Krispy Krunchy Chicken|1235 California Ave|0a9l09d37y8g
+Asian Express|184 Atlantic Ave|0a3m09bd108g
+Chevron|1005 RAILROAD AVENUE|0a5a09h0948g
+Highlands Park|Highlands Park|0a6d098bfa8g
+Pittsburg City Park|E 17th St and Railroad Ave|0a4109flfa8g
+Pittsburg Community Theatre|250 School St|0a5p09etkm8g
+La Michoacana Plus|2965 Railroad Ave|0a3e09bqba8g
+Exxon & Mobil Stations|2971 Railroad Ave|0a3b09bo948g
+Pizza Hut|2110 Railroad Ave|0a3u09drh68g
+Valero|1001 Railroad Ave|0a5b09gy948g
+Golden Star Market|44 W 10th St|0a4q09h99o8g
+Nation's Giant Hamburgers|3789 Railroad Ave|0a2u09an3c8g
+Starbucks Coffee Company|1269 California Ave|0a9z09d24r8g
+Little Free Library|200 E Leland Rd|0a4c09cbcs8g
+Pittsburg Library|80 Power Ave|0a3m09eics8g
+Los Medanos College Library|E Leland Rd|0abz09b4cs8g
+Grocery store|782 Longview Avenue|0a7z09ffih8g
+El Buen Gusto Salvadoreño|136 E Leland Rd|0a3x09ckhs8g
+Zeta Pharmacy|361 E Leland Rd|0a4z09cmfq8g
+Riverside High School|1025 Black Diamond St|0a4v09h2aa8g
+Child Study Center|Child Study Center|0abt09b34s8g
+Round Table Pizza|1331 Buchanan Rd|0a8i098yfy8g
+Bmo Bank N.a Branches|2900 Railroad Ave|0a3609bw1p8g
+Wells Fargo|3001 Railroad Ave|0a3a09bh1q8g
+Yummy Hawaiian BBQ|160 Atlantic Ave|0a3g09bf1u8g
+Walgreens Pharmacy|2901 Railroad Ave|0a3h09c0fq8g
+Kfc|2155 Railroad Ave|0a4509df478g
+Taqueria Las Palmas|1390 Railroad Ave|0a4j09fjdo8g
+La Hacienda Restaurant|303 E 10th St|0a5x09h0do8g
+La Raza Market|134 E 10th St|0a5d09h19o8g
+Starbread Bakery|2931 Harbor St|0a4z09bn1l8g
+Jack in the Box|1213 California Ave|0a9c09cx7y8g
+Jack in the Box|2135 Railroad Ave|0a3x09dl7y8g
+PhilHouse|2100 N Park Blvd|0ac009ch828g
+Krispy Krunchy Chicken|1996 Harbor St|0a6209eb478g
+Speedway|2971 Railroad Ave|0a3c09bn558g
+KinderCare|150 E Leland Rd|0a3v09cfgg8g
+ampm|1190 E Leland Rd|0a9209bi558g
+Hampton Inn & Suites Pittsburg|1201 California Ave|0a9h09d4b48g
+Pupusa Time|1335 Buchanan Rd|0a8g0993hs8g
+Dollar Tree|2951 Railroad Ave|0a3k09bq6b8g
+Jamba|2110 Railroad Ave|0a3s09dtiw8g
+Shoe Palace|2110 Railroad Ave|0a3s09dsie8g
+Togo's Sandwiches|2130 Railroad Ave|0a3j09diht8g
+Planet Fitness|2240 Loveridge Rd|0a9209bw9t8g
+GameStop|2137 LOVERIDGE RD|0a9t09c8lj8g
+Subway|2121 Loveridge Rd|0a9r09c9ht8g
+Buchana Park Pittsburg Ca|4149 Harbor St|0a4b0994fa8g
+ARMSCO INC|2150 RAILRD AVE|0a3n09dg948g
+Pizza Express|4202 Buchanan Ct|0a63098pfy8g
+Wells Fargo Bank|1369 Buchanan Rd|0a8p09971q8g
+Food Source|1375 Buchanan Rd|0a8r09939o8g
+Taco Truck|3702 Railroad Ave|0a2x09b6do8g
+Oportun|2100 Railroad Ave|0a4309e6fq8g
+76|2150 Railroad Ave|0a3n09dh948g
+Chase Bank|2136 Railroad Ave|0a3i09dh1p8g
+Winter Chevrolet Stadium|60 Civic Ave|0a4409fb1y8g
+Dad's BBQ|785 Railroad Ave|0a5g09hl1u8g
+Pardon My Cheesesteak|2290 Loveridge Rd|0a9809bqh68g
+i-Tea|2121 Loveridge Rd|0a9r09c9378g
+Speed Clean Laundry|2907 Railroad Ave|0a3n09c1cl8g
+Subway|139 Atlantic Ave|0a3g09boht8g
+dd's DISCOUNTS|2000 N Park Blvd|0abx09cj6b8g
+Fiya Spice Caribbean|1343 Buchanan Rd|0a8i09923x8g
+Mehran Restaurant|3841 Railroad Ave|0a2s09a5bg8g
+Pho Lee Hoa Phat|140 E Leland Rd|0a4009cklk8g
+Parkside Market|202 Davi Ave|0a3809fb9o8g
+Freddy B's Bbq|785 Railroad Ave|0a5g09hkh68g
+Taqueria Los Gallos Express|266 Diane Ave|0a8q09dbdo8g
+Long John Silver's|2155 Railroad Ave|0a3y09dfi28g
+Chicago's Pizza With A Twist|2961 Railroad Ave|0a3j09bmfy8g
+Blue Saigon|2243 Railroad Ave|0a3u09d2108g
+Gladstone Medical Park||0aa609b4b08g
+Island Pacific Seafood Market|2100 N Park Blvd|0ac009ci9o8g
+Cost Rite Furniture|2931 Railroad Ave|0a3m09by928g
+Quick-Tag|2203 Loveridge Rd|0a9y09bufn8g
+Black Diamond Park Pittsburg|Black Diamond Park Pittsburg|0a4t09hafa8g
+United States Postal Service|296 Atlantic Ave|0a4809bbge8g
+Sunshine Cafe|2227 Railroad Ave|0a3r09d23i8g
+Papa John's Pizza|1315 Buchanan Rd|0a8g098sfy8g
+BP|E Leland Rd 1190|0a8j09br948g
+Las Panchitas Restaurant|226 Leland Ln|0a5409c5h68g
+Speed Clean Laundry|3330 Loveridge Rd|0a8g09a1cl8g
+El Matador|95 Bliss Ave|0a4l09dn0e8g
+Pittsburg Park Pittsburg|Pittsburg Park Pittsburg|0a2q09e8fa8g
+Sweet A's|1325 Buchanan Rd|0a8g098z3i8g
+Viet Palace Restaurant|1317 Buchanan Rd|0a8e098zlk8g
+Mayu's Cakes & Bakery|1315 Buchanan Rd|0a8g098u1l8g
+El Huasteco Restaurant|3835 Railroad Ave|0a2u09a9kj8g
+Lutong Bahay|3811 Railroad Ave|0a2r09ah828g
+Ramentica|3817 Railroad Ave|0a2s09afgx8g
+Taqueria Mr.delisios|3702 Railroad Ave|0a2w09b5ka8g
+Pittsburg Ace Hardware|125 E Leland Rd|0a4009cra08g
+Carnitas Tijuana|2193 Railroad Ave|0a3u09dado8g
+Big Mop Market|2265 Railroad Ave|0a4009d19o8g
+Espinoza Auto Experts|540 Garcia Ave|0a4h09cyh68g
+Taco & Co.|1005 Center Dr|0a3n09eldo8g
+La Aurora Market|290 W 10th St|0a3w09hg9o8g
+Taqueria Oaxaqueña|1390 Railroad Ave|0a4k09fjdo8g
+Steeltown Coffee & Tea|695 Railroad Ave|0a5k09hs4r8g
+Las Panchitas|1270 E Leland Rd|0a9809bhdo8g
+Little J's|3350 Loveridge Rd|0a8h09a13c8g
+Just Crack'N|1291 E Leland Rd|0a9q09bl3k8g
+Jade House|2931 Harbor St|0a4z09bn4d8g
+El Buen Gusto Salvadoreno|260 Diane Ave|0a8p09dchs8g
+E & G Chinese Cuisine|2141 Loveridge Rd|0a9v09c84d8g
+Masala House|2171 Loveridge Rd|0a9y09c5bg8g
+United States Postal Service|835 Railroad Ave|0a5h09hfge8g
+Abdul's Market|525 E 12th St|0a6y09g39o8g
+Bonami French Bakery|380 E 10th St|0a6909gs1l8g
+Ube Area Bakery|2229 Railroad Ave|0a3v09d41l8g
+Fire Wings - Pittsburg|196 Atlantic Ave|0a3q09bd478g
+East Leland Court|2563 E Leland Rd|0ac409c0d18g
+Courtyard by Marriott Antioch Pittsburg|1001 Center Dr|0a3u09ehb48g
+Fresenius Kidney Care Pittsburg|2155 Loveridge Rd|0a9x09c7b08g~
+Hawaiian Drive Inn|149 Atlantic Ave|0a3l09boh68g~
+Papa Murphy's|2931 Harbor St|0a4y09bofy8g~
+Family Market|263 Diane Ave|0a8u09db9o8g~
+Aladino's Pizza|1441 E Leland Rd|0aaf09bpfy8g~
+Quiznos|1269 California Ave|0a9y09d2bu8g~
+Rocky's Kitchen|1005 Center Dr|0a3n09el4r8g
+El Patron Mexican Grill|625 California Ave|0a7609dldo8g
+7-Eleven|2971 Railroad Ave|0a3809bp558g
+Bits and Bites Bakery|255 Sierra Dr|0a3d099i1l8g
+K.K.Cafe|3817 Railroad Ave|0a2s09af108g
+Tacos El Cuate|3801 Railroad Ave|0a2t09ajka8g
+Mr. Jalapeño Food Truck|3739 Railroad Ave|0a3109avdo8g
+Birrieria El Puente|3748 Railroad Ave|0a2s09axdo8g
+Musica Alegre|186 Atlantic Ave|0a3n09be9o8g
+Granberg International|1051 Los Medanos St|0a5r09gsa08g
+La Sierra|295 E 10th St|0a5s09h0h68g
+Yessy's Pizza & More|134 E 10th St|0a5d09h0hs8g
+El Patron Mexican Grill|301 Central Ave|0a5309gdka8g
+Happy Burger|3350 Loveridge Rd|0a8g09a3h68g
+Bonfare Market|4102 Railroad Ave|0a28099g558g
+Ahualulco Panaderia Bakery|3712 Railroad Ave|0a2v09b31l8g
+Mosaic Apartments|1128 E Leland Rd|0a8609bmaf8g
+Stoneman Elementary School|2929 Loveridge Rd|0a9209ah778g
+7-Eleven|2253 Loveridge Rd|0a9e09br558g
+Subway|1343 Buchanan Rd|0a8i0993ht8g
+Uncle Wang Chinese Restaurant|3821 Railroad Ave|0a2r09ae4d8g
+Mi Salvador Restaurante|2909 Railroad Ave|0a3n09c0hs8g
+Ebony Beauty Supply|194 Atlantic Ave|0a3q09bd9v8g
+Circle K|2150 Railroad Ave|0a3o09dh558g
+Marina Vista Elementary School|50 E 8th St|0a5809hj778g
+La Flor De Mexico Bakery|755 Railroad Ave|0a5i09ho1l8g
+Pittsburg Five Star Burger|2941 Harbor St|0a4w09bi3c8g
+Peppertree Apartments|300 Peppertree Way|0a9009a5af8g
+Lighthouse Cafe|690 Railroad Ave|0a5g09huh68g~
+New York Pizza Plus|2075 E Leland Rd|0ab709bq1u8g~
+Viva Mexico|149 Atlantic Ave|0a3m09bndo8g
+7-Eleven|3300 Loveridge Rd|0a8h09a2558g
+Creative Arts Building|250 School St|0a5q09et0x8g
+Lunahuana Peruvian Restaurant|2931 Harbor St|0a5109bmfm8g
+popshop925|2223 Railroad Ave|0a3t09d49b8g
+Aldas Kitchen and Bakery|2229 Railroad Ave|0a3w09d4828g
+Pittsburg's Groceries For Less|263 Diane Ave|0a8t09dc9o8g
+Boost Mobile|2120 Railroad Ave Pittsburg|0a3q09dndu8g
+Public Storage|1275 California Ave|0aa509d1i78g
+Bigz Boba|2075 E Leland Rd|0ab309bp378g
+Viva Mexico Grill & Cantina|1335 Buchanan Rd|0a8j098wdo8g
+T-Mobile|410 Atlantic Ave|0a4f09bjdu8g
+Cricket Wireless|376 Atlantic Ave|0a4i09bedu8g
+Metro by T-Mobile|260 Atlantic Ave|0a4609b9du8g
+Pittsburg Adult Education|1151 Stoneman Ave|0a7m09auhv8g
+Metro by T-Mobile|2145 Loveridge Rd|0a9v09c7du8g
+Express Fish & Chicken|2181 Loveridge Rd|0a9w09c3i28g
+Total Wireless|2931 Harbor St|0a4z09bodu8g
+Cielo Supermarket|1375 Buchanan Rd|0a8s09939o8g~
+Antojitos Jalisco|418 Atlantic Ave|0a4f09bjdo8g~
+Golden Bakery|2229 Railroad Ave|0a3v09d31l8g~
+Tacos El Guerrerito|2931 Harbor St|0a4z09boh68g~
+Cafe Lujan|271 Kingsberry Pl|0a0j09a7fy8g
+Samurai X Sushi & Teryaki|2171 Loveridge Rd|0a9x09c5k18g
+Rent-A-Center|144 Atlantic Ave|0a3e09bfli8g
+Bravos Pizza and Restaurant|2961 Railroad Ave|0a3g09bp0e8g
+Payless ShoeSource|410 Atlantic Ave|0a4f09bmie8g
+Cartridge World|2120 Railroad Ave|0a3v09dmeq8g
+Super Taco Mexican Food To Go|2175 Railroad Ave|0a3y09dddo8g
+All Star Tamales Catering|510 Garcia Ave|0a4509db1l8g
+The Studio|329 E Leland Rd|0a4m09cnec8g
+Waltzing Matilija Nursery|375 Central Ave|0a5y09g6eo8g
+Wonder Bread Bakery Outlet|555 California Ave|0a6v09dm1l8g
+Cost Rite Furniture|541 Bliss Ave|0a5k09d8928g
+Healthy Families Market|1270 E Leland Rd|0a9b09bh9o8g
+Tokyo Ramen & Hawaiian BBQ|2171 Loveridge Rd|0a9y09c5by8g
+Golden Star Gas Station|901 E 14th St|0a8h09eu948g
+Staples|2000 N Park Blvd|0abx09cheq8g
+Papa Murphy's Take 'N' Bake Pizza|1315 Buchanan Rd|0a8c098tfy8g
+Todo Loco Mexican Antojitos|1269 California Ave|0a9z09d3do8g
+Self-Help Federal Credit Union|2110 Railroad Ave|0a3x09ds5h8g
+Fox Creek Apartments|3225 Harbor St|0a5r09b6af8g
+El Salvadoreño Restaurant|196 Atlantic Ave|0a3l09bedo8g
+Juarez Mexican Restaurant|3811 Railroad Ave|0a2p09addo8g~
+Home2 Suites by Hilton Pittsburg|2200 Loveridge Road|0a9409c1b48g
+Al's Donuts|2241 Railroad Ave|0a3t09d26l8g
+Pittsburg|2000 N Park Blvd|0abx09chk78g
+Metro by T-Mobile|1000 Power Ave|0a0e09f0du8g
+The Floor Store|Bliss Ave|0a7309cw3a8g
+El Chico (Seafood and Burrito)|149 Atlantic Ave|0a3k09bmdo8g
+El Pueblo Projects|875 El Pueblo Ave|0a8n09dxaf8g
+Security Public Storage|521 Harbor Ct|0a6c09dci78g
+Goodview Chinese Restaurant|2909 Railroad Ave|0a3f09c04d8g
+green|1321 Buchanan Rd|0a8g098u2r8g~
+Zaep Mekong|3817 Railroad Ave|0a2s09afkl8g~
+Crossroads Restaurant|3745 Railroad Ave|0a3209aph68g~
+Citybachi|3725 Railroad Ave|0a3409ayh68g~
+Panaderia Ocotlan|3712 Railroad Ave|0a2u09b31l8g~
+O.T.'s Barbecue Sauces|315 E Leland Rd|0a4f09b99o8g~
+Punkins Restaurant|140 E Leland Rd|0a3y09cjh68g~
+Taqueria Picante|2221 Railroad Ave|0a3v09d3do8g~
+Lady J's Soul Food|2227 Railroad Ave|0a3u09d3j68g~
+Chef J's Pizza SHACK|2227 Railroad Ave|0a3u09d3fy8g~
+Tacos Galicia|295 E Leland Rd|0a4f09clka8g~
+Tumeric Cafe|1005 Center Drive|0a3n09ek3i8g~
+Truly Tea|102 Railroad Ln|0a3q09dn378g~
+El Buen Gusto Salvadoreño 2|4285 Century Blvd|0a5e09h5hs8g~
+El Salvadoreno Restaurant|690 Railroad Ave|0a5f09huh68g~
+Pitt's Pig|785 Railroad Ave|0a5h09hm1u8g~
+Ristorante Venticello|745 Railroad Ave|0a5j09hnbu8g~
+Little High Coffee|363 California Ave|0a5g09dx4r8g~
+House of Wings|2941 Harbor St|0a4x09bih68g~
+Brooklyn’s Lunch Box|2173 Martin Way|0a7f09csh68g~
+Katana hibachi express|2141 Loveridge Rd|0a9w09c8h68g~
+Cold Stone Creamery|2271 W Leland Rd|0a3409cu5m8g
+Fort Knox Self Storage|3865 Railroad Ave|0a2z09aai78g
+Intoxalock Ignition Interlock|625 California Ave|0a7409dhhm8g
+Pineda's Bar|673 Cumberland St|0a5s09hrjj8g
+Portofino Apartments|500 Loveridge Cir|0a8u09b8af8g

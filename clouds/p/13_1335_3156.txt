@@ -1,0 +1,209 @@
+Target|2355 W Kettleman Ln Lodi|0ems0a5y6263
+Walmart Supercenter|1601 S Lower Sacramento Rd|0el00a4u6263
+Marshalls|2429 W Kettleman Ln|0eme0a5z6263
+Auntie Anne's|1600 Westgate Drive|0el20a4x7y63
+U.S. Bank|2449 W Kettleman Ln|0em60a601q63
+Starbucks|2375 W Kettleman Ln|0emu0a5x4r63
+In-N-Out Burger|2625 W Kettleman Ln|0elj0a5j3c63
+Dutch Bros Coffee|2602 W Kettleman Ln|0elj0a5a4r63
+McDonald's|1613 Lower Sacramento Road|0elt0a4s7y63
+Panera Bread|2533 W Kettleman Ln|0elr0a5l1l63
+The Habit Burger Grill|1401 S Lower Sacramento Rd|0els0a5c3c63
+Speedway|2448 W Kettleman Ln|0em50a5a9463
+Chase Bank|2445 W Kettleman Ln|0em50a5l1q63
+Applebee's Grill + Bar|2442 W Kettleman Ln|0em80a5b1t63
+Taco Bell|2380 W Kettleman Ln|0emp0a5a7y63
+Raising Cane's|2370 West Kettleman Lane|0emv0a597y63
+GK Mongolian BBQ|2314 W Kettleman Ln|0en10a561u63
+Little Caesars Pizza|1420 W Kettleman Ln|0eqi0a5bfy63
+Round Table Pizza|2715 W Kettleman Ln|0el80a5kfy63
+Chipotle Mexican Grill|2310 Tienda Dr|0en20a5rdo63
+Fire Wings|1379 S Lower Sacramento Rd|0eln0a5u4763
+KFC|2712 W. Kettleman Lane|0el70a5b7y63
+Papa Murphy's|2309 West Kettleman Lane|0en20a5lfy63
+Ono Hawaiian BBQ|1401 S Lower Sacramento Rd|0elr0a591u63
+Safeway|2449 W Kettleman Ln|0em70a609o63
+F&M Bank|1387 S Lower Sacramento Rd|0elq0a5n1q63
+Shell|2448 West Kettleman Lane|0em40a5c9463
+Exxon & Mobil Stations|2500 W Lodi Ave|0elr0a9d9463
+ZENSHI Handcrafted Sushi|2449 W Kettleman Ln|0em70a62k163
+Century Meadows Park|1833 Lexington Dr|0epd0a22fa63
+Walmart Lodi|2350 W Kettleman Ln|0emv0a4r9o63
+Farmer Boys|2312 W Kettleman Ln|0en20a5b3c63
+Central Valley Community Bank|1901 W Kettleman Ln|0eor0a5i1q63
+Grape Bowl Stadium|3 S Pacific Ave|0eq10aaajq63
+It's Just Wings|2745 W. Kettleman Lane|0ekz0a5l4863
+7-Eleven|2448 West Kettleman Lane|0em50a5a9463
+Chili's Grill & Bar|2745 W. Kettleman Lane|0ekz0a5lh663
+Panda Express|2624 W Kettleman Ln|0elf0a5a7y63
+Food 4 Less|2430 W Kettleman Ln|0em70a519o63
+Cvs Pharmacy|2355 W Kettleman Ln|0emu0a60fq63
+Community West Bank|1901 W Kettleman Ln|0eor0a5k1p63
+Jack in the Box|2425 Kettleman Ln|0emf0a5h7y63
+Rubio's Coastal Grill|1515 S Lower Sacramento Rd|0elo0a50do63
+Lodi Memorial Hospital West|800 S Lower Sacramento Rd|0em30a7ob063
+Juice It Up!|2533 W Kettleman Ln|0elr0a5miw63
+BevMo|2418 W Kettleman Ln|0emh0a5acx63
+Hobby Lobby|2350 W Kettleman Ln|0emy0a4p0y63
+La Petite Academy|1910 W Kettleman Ln|0eox0a5bgg63
+Jamba|2624 W Kettleman Ln|0elc0a5aiw63
+Buffalo Wild Wings|1537 S Lower Sacramento Rd|0elu0a4zjj63
+Pick Up Stix|1379 S Lower Sacramento Rd|0elr0a5v1263
+Henry A. Glaves Junior Park|2206 Oxford Way|0emz0aacfa63
+Cheese Steak Shop|2314 W Kettleman Ln|0en20a53h663
+BAC Community Bank|1610 W Kettleman Ln|0epr0a5a1q63
+Citizens Business Bank|1540 W Kettleman Ln|0epz0a581p63
+Burlington|2422 W Kettleman Ln Lodi|0emf0a4z6b63
+Black Bear Diner|2347 W Kettleman Ln|0emp0a5j6863
+See's Candies|2624 W Kettleman Ln|0ele0a5a3q63
+Jersey Mike's Subs|369 S Lower Sacramento Rd|0elq0a8wht63
+Sunset Sweets|2414 W Kettleman Ln|0eml0a4wba63
+Dragon Palace|2314 W Kettleman Ln|0en20a544d63
+Batteries Plus|369 S Lower Sacramento Rd|0elv0a90cu63
+Big 5 Sporting Goods|2411 W Kettleman Ln|0emj0a5ljh63
+Five Below|2350 W Kettleman Ln|0emq0a4r6b63
+Petco|2350 W Kettleman Ln|0ems0a4qfn63
+Sally Beauty|2314 W. Kettleman Lane|0en20a549v63
+Nothing Bundt Cakes|2630 W Lodi Ave|0el40a986563
+Stanton Optical|1401 S Lower Sacramento Rd|0els0a5a7o63
+Speedway|2500 W Lodi Ave|0elq0a9d9463
+Menchie's Frozen Yogurt|2624 W Kettleman Ln|0eld0a598y63
+ASAP Fitness|315 S Lower Sacramento Rd B|0elf0a939t63
+San Joaquin Kidney Clinic|801 S Ham Ln|0eqs0a80b063
+Club Pilates|2630 W Lodi Ave|0elb0a9dfx63
+Sushi Komachi|307 S Lower Sacramento Rd|0elf0a9dk163
+Ocean Crab|2414 W Kettleman Ln|0eml0a4wi263
+Oz Sushi & Grill|2414 W Kettleman Ln|0eml0a4wf763
+Ace Hardware|211 N Ham Lane|0el50a8ta063~
+Taco Del Mar|2533 W Kettleman Ln|0elq0a5jh663~
+Dickey's Barbecue Pit|1379 S Lower Sacramento Rd|0elr0a5v1u63~
+Lodi high swimming and diving|3 S Pacific Ave|0eq00aa9aa63~
+Central State Credit Union|363 S Lower Sacramento Rd|0elr0a905h63
+Vista Oaks Charter School|315 S Lower Sacramento Rd|0elf0a90gj63
+Party City|2415 West Kettleman Lane|0eml0a5yfd63
+Pizza Takeout & Delivery||0en30a5l7y00
+Walter J. Katnich Community Day|13451 N Extension Rd|0ekk0a18aa63
+Jim Elliot Christian High School|2695 W Vine St|0el70a7paa63
+Sweet Lab Boba Tea & Desserts|1401 S Lower Sacramento Rd|0elt0a5a3763
+GNC|2314 W Kettleman Ln|0en20a54lm63
+Vinewood Elementary School|1600 W Tokay St|0epg0a8d7763
+Party City|2350 W Kettleman Ln|0emv0a4wfd63
+Ellerth E Larson Elementary|2375 Giannoni Way|0enb0a277763
+Strings Italian Cafe Lodi|2314 W Kettleman Ln|0en10a57bu63
+Shi Ra Soni 2 Japanese Seafood|1420 W Kettleman Ln|0eqr0a5ck163
+Carter’s Pet Mart Lodi|1379 S Lower Sacramento Rd|0els0a5ufn63
+Subway|1601 S Lower Sacramento|0el60a4jht63
+El Maguey Mexican Grill|2533 W Kettleman Ln|0elr0a5mdo63
+Sunwest Chevron ExtraMile|2758 W Kettleman Ln|0eku0a5c5563
+The UPS Store|2715 W Kettleman Ln|0el80a5kib63
+T-Mobile|2602 W Kettleman Ln|0elk0a5adu63
+AT&T|2439 W Kettleman Ln|0em50a5mdu63
+Gk Bbq Restaurants Six Inc|2314 W Kettleman Ln|0en20a55h663
+Vista Oaks Charter School|1812 W Kettleman Ln|0epa0a5b7763~
+Staples|2415 West Kettleman Lane|0eml0a5xig63
+Me-n-Eds Pizzeria|2414 W Kettleman Ln|0emk0a4xfy63~
+Coco's Bakery Restaurant|2347 W Kettleman Lane|0emo0a5j1l63~
+Ed Debenedetti Park|N Lower Sacramento Rd|0em10a2pfa63~
+Lodi Independent School|13451 N Extension Rd|0ekl0a187763
+Valley Robotics Academy|13451 N Extension Rd|0eko0a19dq63
+Deli Delicious|2602 W Kettleman Lane|0elk0a5bht63
+Quiznos|2441 W Kettleman Ln|0em30a5kht63
+HearUSA|363 South Lower Sacramento Road|0elr0a92a663
+Payless ShoeSource|2309 W Kettleman Ln|0en30a5k7v63
+Lowe's Home Improvement|1389 S Lower Sacramento Rd|0el30a5zaq63
+Walmart Vision & Glasses|1601 S Lower Sacramento Rd|0el70a4s7o63
+Lodi Christian School|751 S Lower Sacramento Rd|0ell0a83gj63
+Walmart Bakery|1601 S Lower Sacramento Rd|0el70a4s1l63~
+Lodi Memorial Hospital Ob Clinic|2415 W Vine St|0emf0a7ob063~
+The Dancer Handbook|2715 W Kettleman Ln|0el70a5k2r63~
+Taqueria La Nueva Vallarta|1537 S Lower Sacramento Rd|0elt0a4vka63~
+Falafel Corner Lodi|2432 W Kettleman Ln|0em80a557y63~
+Tea Flora Tea Bouti|1420 W Kettleman Ln|0eqn0a5a3763~
+Henderson Middle School|13451 N Extension Rd|0ekl0a18dq63
+Lodi - W. Kettleman Ln|2312 W. Kettleman Ln|0emg0a5c7y63
+Claire's Walmart|1601 Lower Sacramento Rd|0el80a4p7v63
+VCMS Lodi|205 S Allen Dr|0en50a9uhv63
+Vinewood Park|Vinewood Park|0eoz0a836i63
+Lodi Unified School District|13451 Extension Rd|0ekl0a15hv63
+The Benjamin|2525 Century Blvd|0elr0a3maf63
+Vinewood Preschool|1900 W Vine St|0eou0a7agg63
+Sand Creek Apartments|1701 S Mills Ave|0eo70a49af63
+House of Five|2624 Petal Way|0elf0a3p9t63
+Adventist Health Lodi Memorial Pharmacy|2415 W Vine St|0eme0a7nfq63
+Lodi Liquor|1420 W Kettleman Ln|0eqg0a5acx63
+Lodi Senior Elementary School|945 S Ham Ln|0eqq0a737763
+Calvary Church|2301 W Lodi Ave|0en40a9j4g63
+Oh My Yogurt|2314 W Kettleman Ln|0en10a558y63
+Mikami Vineyards|845 W Sargent Rd|0egi0a9vm563
+Lodi Dog Park|946 Virginia Ave|0ep70a7r6i63
+Zion Homeschool Co-op|101 S Ham Ln|0eqr0aa8hv63
+Subway|5553 Van Buren Blvd|0ehb0a6bht9c~
+West Coast Sourdough|2602 W Kettleman Ln|0elk0a5bht63~
+USA Gasoline|2500 W Lodi Ave|0elq0a9h8z63~
+Crossfit|315 S Lower Sacramento Rd|0elc0a949t63~
+Lodi, CA (West Kettleman)|2602 Kettleman Ln|0elk0a594r63
+Independence|13451 Extension Rd|0eko0a19hv63
+Now and Zen Yoga Studio|369 S Lower Sacramento Rd|0elw0a8q9t63
+Vineyard Christian Middle School|2301 W Lodi Ave|0en30a9r7763
+Affordafloor|2414 W Kettleman Ln|0eml0a5e8g63
+Cranes Landing|2245 Tienda Dr|0en70a5xaf63
+Mokelumne Federal Credit Union|2310 Tienda Dr|0en10a5q5h63
+Fountains Apartments|1516 Sylvan Way|0eno0a4xaf63
+Cafecito lounge (Lodi)|1420 W Kettleman Ln|0eqn0a5c4r63
+Public Storage|2650 W Lodi Ave|0el30a94i763
+Verizon|1515 S Lower Sacramento Rd|0elo0a50du63
+Walmart Photo Center|1601 S Lower Sacramento Rd|0el70a4s3m63~
+Lakeview Apartment Homes|1511 S Mills Ave|0eo50a4zaf63
+Zion Lutheran Church|105 S Ham Ln|0eql0aa84g63
+Fresh Cleaners at Lodi|307 S Lower Sacramento Rd|0elf0a9b6s63
+FedEx Office Print & Ship Center|1601 S Lower Sacramento Rd|0el10a4r5d63
+Indian Curry & Grill   Lodi|1515 S Lower Sacramento Rd|0eln0a50bg63
+Raley's|311 S Lower Sacramento Rd|0elc0a96ig63
+College Muscle|1920 Tienda Dr|0eoz0a5oju63
+The Church of Jesus Christ of Latter-day Saints|1510 W Century Blvd|0eq60a3a4g63
+Fourjays Restaurant Group, Inc|2314 W Kettleman Ln|0en20a55h663
+West Coast Vegetable Co Inc|1420 S Mills Ave|0eov0a57gk63
+d'pietra gallery+studio|2715 W Kettleman Ln|0el60a5jc963
+Securcare Self Storage|2650 W Lodi Ave|0el30a94i763
+Temple Baptist Church|801 S Lower Sacramento Rd|0el50a7i4g63
+Charlotte Tilbury|1423 S Lower Sacramento Road|0ely0a55ig63
+Northwestern Mutual|2208 Cabrillo Cir|0enh0a8u5863
+Northwestern Mutual|1806 W Kettleman Ln|0ep60a555863
+Belle's Lodi Flower Shop|1420 W Kettleman Ln|0eqm0a5a8j63
+GracePoint Church|801 S Lower Sacramento Rd|0ele0a804g63
+UPS Alliance Shipping Partner|2415 W Kettleman Lane|0emi0a5zlg63
+Social Security Administration|2122 W Kettleman Ln|0enz0a5c9l63
+Church Of God 7th Day|2100 Tienda Dr|0eod0a5l4g63
+Corner Pub|13430 N Lower Sacramento Rd|0els0a171s63~
+Swirl'd Ice Cream And Shave Ice|2414 W Kettleman Ln|0emj0a4yba63~
+Phantom Fireworks Tent|2418 W Kettleman Ln|0emi0a5a8563~
+Wolverine World Wide|2411 W Kettleman Ln|0emj0a5kie63~
+ST Candy Co.|2223 Cochran Rd|0enc0a866563~
+Martinizing|307 South Lower Sacramento Road|0ele0a9b6s63
+Remedy Church|801 S Lower Sacramento Rd|0eln0a7r4g63
+JG Academy Lodi|2413 W Kettleman Ln|0en30a55db63
+St. Peter Lutheran Church and School|50 S Lower Sacramento Rd|0em20aa9h263
+Crumbl - Lodi|2624 W Kettleman Ln|0ele0a596563
+Twin Arbors Fitness Express|369 S Lower Sacramento Rd|0elq0a8w9t63~
+A Polished Ride Detailing|1910 Windy Tree Ln|0eps0a3le263~
+Grace Presbyterian Church|10 N Mills Ave|0eom0aao4g63
+Jim Enterprises Inc.|2020 W Kettleman Ln|0eoc0a5b7163~
+Sonshine Ministries|1826 W Kettleman Ln|0eos0a557063~
+St Peter Lutheran Church|2400 Oxford Way|0emb0aaj4g63
+American Cancer Society Discovery Shop/Lodi|2414 W Kettleman Ln|0emk0a4xi563
+In & Out Smart Repair|2533 W Kettleman Ln|0els0a5mdu63~
+Ronnie legacy Corporation|2715 W Kettleman Ln|0el90a5l2863
+Vinewood Community Church|1900 W Vine St|0eou0a7a4g63
+Merino Computer Concepts|1822 W Kettleman Ln|0ep20a5ebn63
+Emanuel Lutheran Church|1540 W Lodi Ave|0eq20a9a4g63
+Van Ruiten Winery|2715 W Kettleman Ln|0el80a5jm563~
+Hi-Def Plumbing Co.|322 Wood Dr|0eo50a973a63~
+Barth Fencing|1936 Wyndham Way|0eov0a233a63~
+Sandoval Construction|1432 W Tokay St|0eqc0a8e3a63~
+Zion Reformed Church|105 S Ham Ln|0eqq0aa74g63~
+Lodi Church Of Christ|1420 W Kettleman Ln|0eqm0a5a4g63~
+Episcopal Church of Saint John the Baptist|1055 S Lower Sacramento Rd|0elp0a724g63
+Now and Zen Yoga Studio||0ep10a57m963~
+Lodi Purchasing|1331 S Ham Ln|0eqq0a5y9l63~
+Lodi Avenue Baptist Church||0en40a9r4g63~
+Beth Hallel Messianic Fellowship|1900 W Vine St|0eou0a7ac263~

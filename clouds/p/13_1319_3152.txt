@@ -1,0 +1,260 @@
+Ross|135 Sunset Ave|093y0b5g62c8
+Chase Bank|1845 N Texas St|08zp0bao1q3y
+Wells Fargo|183 Sunset Ave|093r0b5p1qc8
+ARCO|299 Marina Blvd|090r0b5g94c8
+Little Caesars Pizza|100 E Tabor Ave|09010bb5fy3y
+Carl's Jr.|2380 N Texas St|08zz0bcy7y3y
+KFC|2263 N. Texas Street|08zr0bcb7y3y
+Wendy's|2045 N Texas St|08zs0bbl7y3y
+Mountain Mike's Pizza|1819 N Texas St|08zh0bacfy3y
+CVS Pharmacy|300 Travis Blvd|08zc0b99fq3y
+IHOP|1601 N Texas St|08zr0b96313y
+Pizza Guys|1731 N Texas St|08zs0b9vfy3y
+Ohana Hawaiian BBQ|1240 Anderson Dr|09450b4ua2c8
+Burger King|1260 Anderson Dr|09410b4u7yc8
+Starbucks|193 Sunset Ave Sunset Center|093r0b5s4rc8
+Mountain Mike's Pizza|173 Sunset Ave|093s0b5jfyc8
+Taco Bell|107 Sunset Ave|093s0b5a7yc8
+McDonald's|109 Sunset Center|093s0b557yc8
+Dunkin'|282 Sunset Ave|093k0b5i4rc8
+Round Table Pizza|288 Sunset Ave|093e0b5bfyc8
+Taco Bell|2334 North Texas Street|08zy0bcp7y3y
+McDonald's|2212 No Texas St|08zy0bc47y3y
+Long John Silver's|2263 N Texas St|08zr0bcb7y3y
+Chicken Express|2285 N Texas St|08zs0bck7y3y
+Chicken Express|1240 Anderson Dr|09430b4x7yc8
+Baskin-Robbins|282 Sunset Ave|093k0b5jbac8
+ARCO|2329 N Texas St|08zt0bco943y
+Chevron|1600 N Texas Street|08zx0b95943y
+Chevron|113 Sunset Ave|094d0b5594c8
+Sinclair Gas Station|200 Sunset Ave|093i0b5894c8
+Popeyes Louisiana Kitchen|1210 Anderson Dr|09490b4s7yc8
+Starbucks Coffee Company|1600 N Texas St|09000b954r3y
+Adalberto's Mexican Food|2370 N Texas St|08zz0bcudo3y
+Quail Glen Park|810 Harrier Dr|09am0b6gfac8
+Chevron|2035 N. TEXAS ST|08zn0bbi943y
+Samuel Goepp Park|810 Harrier Dr|09ai0b6ifac8
+Suisun City Library|601 Pintail Dr|096k0b6icsc8
+Quality Inn|2170 N Texas St|08zy0bbwb43y
+JJ Fish and Chicken|1791 N Texas St|08zh0ba17y3y
+Jack in the Box|1980 N Texas St|08zv0bb17y3y
+Panda Express|402 Lawler Center Drive|094j0b4u4dc8
+Bonfare Market|890 E Travis Blvd|093l0b9c943y
+Jack in the Box|499 Grizzly Island Rd|093q0b4t7yc8
+Raley's|270 Sunset Avenue|093a0b5p9oc8
+Mc Coy Creek Park|Anderson Dr|09610b4cfac8
+Krispy Krunchy Chicken|517 Marina Center|08zq0b5b47c8
+US Bank|270 Sunset Ave|09330b5q1qc8
+ampm|2329 N Texas St|08zr0bco553y
+Black Bear Diner|111 Sunset Ave|09440b5568c8
+Mexico Meat Market|1950 N Texas St|09040bao9o3y
+Papa Murphy's|2350 N Texas St|08zy0bcsfy3y
+ampm|299 Marina Blvd|090s0b5d55c8
+Grocery Outlet|200 Travis Blvd|08zm0b9d6b3y
+Travis Credit Union|131 Sunset Ave A1|09400b5g5hc8
+Dollar Tree|250 Sunset Avenue|09340b566bc8
+Tractor Supply Co.|71 Sunset Ave|094y0b58fnc8
+FoodMaxx|1833 N Texas St|08zg0bai9o3y
+Pardon My Cheesesteak|1601 N Texas St|08zv0b96h63y
+Magical Holiday Moments|2132 Calder Pl|098b0bbw0g3y
+76|115 Sunset Ave|094j0b5594c8
+Rite Aid|135 Sunset Ave|09420b5nfqc8
+KFC|173 Sunset Ave|093p0b5j48c8
+Subway|2147 N Texas St|08zq0bbxht3y
+Tractor Supply Co.|71 Sunset Ave|094d0b4bfnc8
+7-Eleven|115 Sunset Ave|094k0b5455c8
+Tsunami sushi|2281 N Texas St|08zq0bcjk13y
+Holy Spirit School|1050 N Texas St|09050b7sh23y
+Taqueria El Tejaban|890 E Travis Blvd|093j0b99do3y
+Hernandez Meat Market|870 E Travis Blvd|093i0b979o3y
+China Stix|870 E Travis Blvd|093i0b9b4d3y
+Popeyes Louisiana Kitchen|2322 East Alaska Avenue|09060bco473y
+Fish on Fire|320 Lawler Center Dr|094j0b4mbyc8
+Eastbay Equities Inc|2045 N Texas St|08zn0bboh63y
+Flatlands Tabor Park|1088 E Tabor Ave|095q0bb4fa3y~
+BP|Marina Blvd 299|090n0b5c94c8
+BP|N Texas St 2329|08zv0bcn943y
+Baskin-Robbins|1200 Anderson Dr|097s0b4gbac8
+Bamboo Garden Restaurant|100 Tabor Ave|09030bb61u3y
+Momo Sushi|2281 N Texas St|08zq0bcjk13y
+Tokyo House|870 E Travis Blvd|093h0b99k13y
+Fisherman's Warehouse|2300 N Texas St|09020bckb83y
+Wok N Roll|100 E Tabor Ave|09020bb5h63y
+La Guagua|309 Marina Ctr|08zp0b4xckc8
+Sunflower Bakery|301 Marina Ctr|08zl0b4y1lc8
+Marina Pizza|507 Marina Ctr|08zm0b4xfyc7
+London Fish and Chips|108 Sunset Ave|093k0b5bh6c7
+Chicago's Pizza With A Twist|870 E Travis Blvd|093h0b96fy3y
+A+ Laundromat|123 E Travis Blvd|09020b90cl3y
+Suisun Ace Hardware|250 Sunset Ave|09340b5aa0c8
+Dover Elementary School|301 E Alaska Ave|090y0bco773y
+Super La Favorita Meat Market|1950 N Texas St|09030ban9o3y
+Pho Saigon #1|1972 N Texas St|09040baxlk3y
+Diamond Shamrock|2395 N Texas St|08zr0bcy943y
+Tacos Estilo Mexico|1990 N Texas St|08zx0bb0do3y
+Your Town's Cafe|1720 N Texas St|08zx0b9w0e3y
+Jarritos Restaurant|1746 N Texas St|08zy0ba4do3y
+Suisun Seafood Center|303 Lawler Center Dr|094b0b4o9oc8
+Sisig Restaurant|303 Lawler Center Dr|094c0b4n82c8
+Pho Lee Hoa Phat 7|870 E Travis Blvd|093j0b96lk3y
+Taquería Ruiz|131 Sunset Ave|093z0b5jdoc8
+New York Pizza Express|2159 N Texas St|08zo0bbzfy3y
+Valentina’s|2155 N Texas St|08zm0bbydo3y
+Jimbabwe|118 E Tennessee St|09030b7m473y
+3J's Asian Market|311 Marina Ctr|08zp0b4z9oc8
+Clocktower Pizza|870 E Travis Blvd|093h0b99h63y
+Dynasty Chinese Restaurant|254 Sunset Ave|09330b5d4dc8
+Down A Rabbit Hole|41 Main St|08zs0b6q7xdl
+Carnitas Ramirez|431 E Tabor Ave|091b0bb0h63y
+La Costa Azul|1972 N Texas St A|09030bawdo3y
+El Azteca Restaurant|1731 N Texas St|08zl0b9wdo3y
+Munni Food Inc|1601 N Texas St|08zq0b96h63y
+Cafe Warao|401 Marina Ctr|08zq0b503ic8
+Indian Star Pizza|121 Sunset Ave|09400b5afyc8
+La Placita Market|141 Sunset Ave|09400b5qdnc8
+Maria's Taco and Bar|288-G Sunset Ave|093e0b59doc8
+Sukhothai Cuisine|258 Sunset Ave|09310b5iklc8
+Blue Devils Bingo Hall|601 Marina Ctr|08zj0b4y0xc8
+Golden Phoenix|254 Sunset Ave|093o0b6eh6c8
+Fluffl Bakery & Cafe|1731 N Texas St B1|08zo0b9w1l3y
+La Cabaña|2190 N Texas St|08zw0bc0do3y~
+Baskin-Robbins|2121 N Texas St|08zq0bbsba3y~
+Food 4 Less|1883 N Texas St|08zg0bam9o3y~
+Carnitas El Rincon|1785 N Texas St|08zj0ba0h63y~
+Loard’s Ice Cream|173 Sunset Ave|093t0b5jbac7~
+Del Taco|282 Sunset Ave|093k0b5j7yc7~
+Perko's Cafe|870 E Travis Blvd|093i0b974r3y~
+Moctezuma|300 Travis Blvd|08zc0b99do3y
+Benicia Grill Ii|2390 N Texas St|09010bd0h63y
+Alliance GAS Station|2395 N Texas St|08zq0bd0943y
+Miko's Japanese Cuisine|1785 N Texas St|08zk0b9zk13y
+Sam's Teriyaki|1657 N Texas St|08zr0b9ice3y
+Tacos Lidia|1907 N Texas St|08zp0baxka3y
+Habaneros Fresh Mex|1127 N Texas St|08zt0b80do3y
+Star Gas & Liquor|1369 N Texas St|08zp0b8n943y
+Taqueria Los Altenos|1127 N Texas St|08zr0b81do3y
+Cj Fusion|201 Travis Blvd|08zl0b8z103y
+Gordos Tamales|428 Donaldson Ct|099m0b4ddoc8
+Fat Boy's|1240 Anderson Dr|09440b4vh6c7
+7o7 Nutrition|121 Sunset Ave|09440b59a3c8
+Taquitos La Bombonera|870 E Travis Blvd|093i0b99do3y
+M Cars|1350 N Texas St|09020b8p1b3y
+Donut Wheel|2277 N Texas St|08zr0bce6l3y
+Los Molcajetes Taqueria|1661 N Texas St|08zq0b9kdo3y
+Ned's Pizza & Wings|1240 Anderson Dr|09440b4wfyc8
+Budget Inn|2259 N Texas St|08zr0bc8e03y
+ExtraMile|1600 N Texas St|08zv0b96553y
+Dave's Giant Hamburgers|1055 N Texas St|08zq0b7x3c3y
+True Symmetry Brewing Company|315 Marina Ctr|08zq0b4z32c8
+Suisun Elementary School|725 Golden Eye Way|09630b6c77c8
+ExtraMile|113 Sunset Ctr|094b0b5855c8
+Cheese Steak Shop|284 Sunset Ave|093k0b59htc8
+Green Papaya|307 Marina Center|08zm0b4xklc7~
+7-Eleven|1518 Phoenix Dr|09330b90553y
+Papa Murphy's Take 'N' Bake Pizza|131-D Sunset Ave|093s0b56fyc8
+International House of Pancakes|1601 N Texas St|08zr0b96313y
+Mandarin Restaurant & Lounge|219 Texas St|08zh0b6h4d3y
+In-Shape Fitness|125 Sunset Ave|09400b5r9tc8
+Golden Phoenix Restaurant Inc|254 Sunset Ave|09320b5ch6c8
+7-Eleven|206 E Tabor Ave|090d0bb6553y
+Hot Stone Korean Kitchen|2190 N Texas St|08zx0bbzce3y
+Every Little Thing Jamaican|503 Marina Ctr|08zr0b58bwc8
+Mongolian Bar-B-Q Golden Grill|121a Sunset Ave|09450b59dwc8
+7-Eleven|801 Sunset Ave|093r0b6o55c8
+S&L Thai Restaurant|1767 N Texas St|08zq0ba1kl3y
+Neighborhood Kitchen 小厨大梁|100 E Tabor Ave|09030bb64d3y
+The Fire Pit Restaurant|2190 N Texas St|08zy0bbzh63y
+Sahil Minhas Restaurant Inc|2159 N Texas St|08zo0bbyh63y
+Subway|121 Sunset Ave|093z0b5ghtc8
+Yo Sushi   Japanese Food|1430 N Texas St|08zw0b8rk13y
+Reggae Rasta styles|2395 N Texas St|08zo0bczh63y~
+Giovanni's Pizzeria|1731 N Texas St|08zp0b9rfy3y~
+Maverick Crepes N More|284 Sunset Ave|09390b6j0ec7~
+Rainbow Shops|1819 N Texas St|08zf0baa4m3y
+Rod-Sap Thai Lao Kitchen|1767 N Texas St|08zq0b9zkl3y
+Claybank Deli & Bagels #2|1721 N Texas St|08zp0b9qh63y
+Family Dollar|1902 N Texas St|08zu0bac6b3y
+Prime Time Nutrition|1726 N Texas St|08zz0ba1gk3y
+Lynn's Entree's and Catering|607 Marina Ctr|08zm0b4xh6c7
+Mid-Valley Deli & Catering|1820 Walters Ct|09b20bcbh63y
+USPS|325 Merganser Dr|094e0b5mgec8
+Flyers|200 Sunset Ave|093k0b578zc7
+Las Diablitas taco shop|200 Sunset Ave|093i0b57kac8
+Head Start|840 E Travis Blvd|09370b93gg3y
+Laundry Center|1948 N Texas St|09010bancl3y
+J & R Autos Sales|1306 N Texas St|08zy0b8e1b3y
+Birchwood Apartments|1890 Dover Ave|092h0bataf3y
+Fairfield Suisun Unified School District|900 E Travis Blvd|093o0b96773y
+SKreamZ|250 Travis Blvd|08zf0b940g3y~
+Taqueria Cali-Plus|2026 N Texas St|08zz0bbbdo3y
+Maverick Crepes N More|284 Sunset Ave|093j0b5bjjc8
+La Bodeguita|1972 N Texas St|09040baz3q3y
+Launder Land|870 E Travis Blvd|093k0b9acl3y
+Jumpity Bumpity Fairfield|250 Travis Blvd|08zl0b9cjf3y
+Metro by T-Mobile|2023 N Texas St|08zs0bbcdu3y
+Metro by T-Mobile|131 Sunset Ave|09400b5hduc8
+The UPS Store|131 Sunset Ave|09400b5jibc8
+Pacific Rice Kitchen|2190 N Texas St|08zy0bbzh63y~
+La Mangonada Plus|1914 N Texas St|08zl0b9wba3y~
+Pizza Hill|1791 N Texas St|08zl0b9zfy3y~
+Mi Hacienda|1661 N Texas St|08zr0b9jdo3y~
+Tacos El Puli|1721 N Texas St|08zq0b9qdo3y~
+Tandoor|1926 N Texas St|08zw0bau9x3y~
+Taste of Chicago|1926 N Texas St|08zy0bagb23y~
+Shays Halal Treats|1545 N Texas St|08zq0b901l3y~
+Lumpia|1127 N Texas St|08zp0b81393y~
+Babes's Ihaw-Ihaw|307 Marina Ctr|08zo0b4yh6c7~
+Fatsoz Kitchen|95 Alder St|08zb0b56h6c7~
+Cakes By Teal|Seagull Dr|09ar0b5r1lc7~
+Jack Douthit Plumbing|605 Railroad Ave|096u0ba5a0c7~
+Ashria|1210 Anderson Dr|09490b4ui2c7~
+1933 Kitchen & Bar|360 Lawler Center Dr|094k0b4m0ec7~
+AJ's Cafe|274 Sunset Ave|093f0b5n3ic7~
+Grace Community Church|1000 Bluejay Dr|099o0b714gc8
+Saddle Point Systems|110 Railroad Ave|090s0b6veqc8
+San Marco Apartments|400 San Marco St|09110ba4af3y
+Outdoor Cover Warehouse|1654 N Texas St|09020b9c023y
+Intoxalock Ignition Interlock|1648 N. Texas Street|08zx0b9fhm3y
+Marina Bait and Tackle|507 Marina Ctr|08zq0b58b8c8
+Summit Church|1685 Sunset Ave|093l0b9n4y3y
+Avery Park Apartments|2000 Clay Bank Rd|097d0bb1af3y
+Sunset Coin Laundry|121 Sunset Ave|09430b59clc8
+Sunset Fluff N Fold|121 Sunset Ave C|09420b59clc8
+The Henley|313 Sandy Ln|093v0b71afc8
+International Market|1736 N Texas St|09000ba09o3y~
+A Plus Laundromat|123 E Travis Blvd|09020b90cl3y
+Blue Sky Apartments|320 E Tabor Ave|090r0bbaaf3y
+Magnolia Terrace|319 E Tabor Ave|090p0baxaf3y
+Santa Ana Apartments|2101 Santa Ana Dr|090b0bbsaf3y
+Andy's Pawn Shop|2385 N Texas St|08zt0bcvfg3y
+Opportunity House Thrift Store|1819 N Texas St|08zi0ba9i53y
+C&J Beauty Supply|1773 N Texas St|08zn0ba19v3y
+Ms Joy African and Caribbean Market|1922 N Texas St|08zw0baj9o3y
+Premier Pawn & Jewelry|1962 N Texas St|08zy0batfg3y
+George's Liquor|1744 N Texas St|08zw0ba4cx3y
+Lucky Jelly Donuts|760 N Texas St|08zv0b736l3y
+Qual-ed|211 Marina Ctr|08zp0b526zc8
+EZ Driving School|219 Texas St|08zi0b6h6p3y
+Major Market|1901 Grande Cir|096x0baz553y
+STIIIZY Suisun City|521 Railroad Avenue|096g0ba13rc8
+The Lawler Apartments|1120 McCoy Creek Way|094u0b4jafc8
+Groves at East Tabor|855 E Tabor Ave|093i0bapaf3y
+Fairglenn Apartments|930 E Tabor Ave|093x0bb2af3y
+Suisun Wine & Spirits|141 Sunset Ave|09420b5rcxc8
+Sunset Donuts|141 Sunset Ave|093z0b5r6lc8
+Dover Park Apartments|713 E Travis Blvd|092r0b8xaf3y
+Bella Vita||08zx0bajbu3y~
+Appliance Parts||08zd0b52a0c8
+Sunset Wash and Dry|121 Sunset Ave|09400b57clc8
+In-Shape: Suisun City|125 Sunset Ave|093p0b5d9tc8
+Travis Amc Passenger Terminal|400 Burgan Blvd|090u0b4c07cn~
+Super 8 by Wyndham Fairfield Napa Valley Area|2170 N Texas St|09000bbxb43y
+Lounge 707|1721 N Texas St|08zp0b9qd33y
+Tolenas Academy of Music and Media|4500 Tolenas Rd|099y0ba9773y
+Levain Bread Co.|320 Lawler Center Dr Suit|094j0b4mhtc8
+La Michoacana Ice Cream Of Orange Iii|1914 N Texas St|08zm0b9xh63y
+Lopez Floors Inc.|1881 Walters Ct|09b80bc78g3y
+Warrior Tribe Fitness|743 E Tabor Ave|092z0bav9t3y
+Reliable Auto Sales|1701 N Texas St|08zq0b9m1b3y
+Tanari Hospitality|2188 Cormorant Dr|096w0bc2293y
+Enterprise Car Sales|1512 N Texas St|08zz0b8x1b3y~

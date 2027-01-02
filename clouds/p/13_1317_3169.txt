@@ -1,0 +1,260 @@
+Costco|22330 Hathaway Ave|08gx06oxls4w
+Smart & Final Extra!|1094 Sueirro St|08d106nbls4w
+Target|19661 Hesperian Blvd|08br06on624w
+JCPenney|340 Southland Mall|08hc06ke624w
+Macy's|800 Southland Mall|08gc06k5624w
+The Home Depot|21787 Hesperian Blvd|08ci06nsa04w
+Popeyes|17555 Hesperian Blvd|08aw06qw7yaj
+CVS Pharmacy|19661 Hesperian Blvd|08by06onfq4w
+Starbucks|19661 Hesperian Blvd|08cd06oi4r4w
+Mobil|391 West A Street|08fp06or944w
+Cinnabon|One Southland Drive|08gz06kh1l4w
+Grill City|24536 Hesperian Blvd|08fs06jv1u4w
+Lucky Supermarkets|22555 Mission Blvd|08ll06q69o4w
+Starbucks|22288 Foothill Blvd|08m606s74r4w
+KFC|17630 Hesperian Blvd|08b806qp7yaj
+McDonald's|18708 Hesperian Blvd|08bs06pv7y4w
+Wingstop|19641 Hesperian Blvd|08c406ox474w
+Metro Taquero|1199 W A St|08c906ofdo4w
+Ono Hawaiian BBQ|20493 Hesperian Blvd|08cd06oja24w
+House of Pho|20500 Hesperian Blvd|08cp06oflk4w
+Burger King|950 W A St|08cu06of7y4w
+Cardenas Markets|20812 Hesperian Blvd|08d106o49o4w
+McDonald's|355 W A St|08fv06os7y4w
+Metro Taquero|310 W A St|08g606oldo4w
+Auntie Anne's|267 Southland Mall Drive|08h906kh1l4w
+Chase|24333 Southland Dr|08ga06kx1q4w
+Panda Express|24387 Southland Dr|08gc06kt4d4w
+Panera Bread|24133 Southland Drive|08g206l51l4w
+Red Ribbon Bakeshop|24536 Hesperian Blvd|08fu06jw1l4w
+Chevron|24350 HESPERIAN BLVD|08fa06k8944w
+Harbor Freight Tools|24022 Hesperian Blvd|08ex06kra04w
+Taco Bell|215 West Jackson Street|08kc06kw7y4w
+Starbucks|245 West Jackson|08k306kn4r4w
+Baskin-Robbins|247 W Jackson St|08k206kmba4w
+Round Table Pizza|24703 Amador St|08k106l6fy4w
+Chevron|486 A Street|08jm06pp944w
+La Pinata|904 Rose St|08jq06s7do4w
+Peet's Coffee|878 B St|08ly06q94r4w
+Panda Express|783 A Street|08ln06qf7y4w
+Starbucks|799 A St|08lp06qg4r4w
+IHOP|22222 Foothill Blvd|08lm06sl314w
+Taco Bell|21600 Foothill Blvd|08kp06t97y4w
+Chevron|21501 Foothill Blvd|08ka06td944w
+Wingstop|1093 B St|08ms06qq474w
+Round Table Pizza|22457 Foothill Blvd|08md06rbfy4w
+Wienerschnitzel|1010 A St|08m306qt7y4w
+Domino's|22525 Main Street|08m506qnfy4w
+Metro Taquero|1063 B St|08mp06qndo4w
+Pizza Hut|22859 Mission Blvd Alameda|08mp06pgfy4w
+Wendy's|23969 Mission Blvd|08mz06p37y4w
+McDonald's|23989 Watkins St|08mt06ox7y4w
+Little Caesars Pizza|17900 Hesperian Blvd|08bf06qhfyaj
+CVS Pharmacy|243 W Jackson St|08k006krfq4w
+Five Guys|19621 Hesperian Blvd|08c306oz3c4w
+Applebee's|24041 Southland Dr|08fz06lc0e4w
+Jollibee|24536 Hesperian Blvd|08fr06jv824w
+Starbucks|23948 Hesperian Blvd|08eo06la4r4w
+Dunkin'|268 Jackson St|08lh06n24r4w
+La Quinta Inn & Suites|20777 Hesperian Blvd|08ck06o6b44w
+Sears|660 W Winton Ave|08ge06ll624w
+Domino's|22962 Clawiter|08c006khfy4w
+The Habit Burger Grill|22257 Foothill Blvd|08lp06sa3c4w
+Chipotle Mexican Grill|22263 Foothill Blvd|08lq06s9do4w
+Food Court|Southland Mall|08h806khh64w
+Bank of the West|17833 Hesperian Blvd|08b606qj1paj
+Exxon & Mobil Stations|207 A St|08ii06p3944w
+Safeway|22280 Foothill Blvd|08m506se9o4w
+App Jet Center Hayward|21889 Skywest Dr|08cq06mt094w
+ARCO|17601 Hesperian Blvd|08b106qr94aj
+Valero|525 W A St|08eo06on944w
+Burger King|16 Southland Mall|08h706kf7y4w
+Chevron|138 JACKSON ST|08l806mh944w
+Lee's Sandwiches|24788 Amador St|08kb06l5lk4w
+Dunn-Edwards Paints|22470 Foothill Blvd|08mo06r9a04w
+Famous Dave's Barbecue|790 W Winton Ave|08fp06l91u4w
+Fifth Third Bank|1301 E 14th St|08lw06q81pai
+Bank of the West|1058 B St|08mk06qp1p4w
+Shell|22810 Foothill Blvd|08n306pu944w
+App Jet Center Hayward|19990 Skywest Dr|08bx06obb04w
+Jackson Square|249 W Jackson St|08k506krih4w
+Meridian.aero|1 Tuskegee Airmen Dr|08bw06lf094w
+Via Toledo Park|18651 Via Toledo|08ct06rofaaj
+Lake Elizabeth Fremont|Lake Elizabeth Fremont|08ku06klfa4w
+Hayward Public Library|888 C St|08m606pzcs4w
+Ima's Union City|31866 Alvarado Blvd|08fu06jw82cv
+ZENSHI Handcrafted Sushi|22280 Foothill Blvd|08m506sek14w
+Cinemark Century Southland Mall|256 Southland Mall|08h006kee74w
+Birchfield Park|24438 Santa Clara St|08ia06lrfa4w
+Mervyns|22301 Foothill Blvd|08lt06rw624w
+Gong Cha Hayward|20513 Hesperian Blvd|08ce06oi374w
+Fire Wings Hayward|24703 Amador St|08k306l6474w
+La Canastas Restaurant|48 W Blossom Way|08el06redo4w
+Grocery Outlet|15590 Hesperian Blvd|08bt06pl9oaj
+Pressed Juicery|1025 A St|08m906qu7y4w
+Raja Indian Cuisine|1275 W Winton Ave|08dc06l2bg4w
+Arteagas Food Center|236 A St|08ii06p89o4w
+Union Bank|805 B St|08lz06q31p4w
+Tacos El Gordo|792 B St|08lm06q3h64w
+Jack in the Box|1490 W Winton Ave|08c006ky7y4w
+Jack in the Box|17550 Hesperian Blvd|08b206qx7yaj
+Taqueria El Mezcal|18502 Hesperian Blvd|08bo06q1doaj
+PhilHouse|19691 Hesperian Blvd|08by06oi824w
+La Casita Chilanga|21101 Mission Blvd|08ia06t7do4w
+Bmo Bank N.a Branches|24299 Southland Dr|08g306l31p4w
+Wells Fargo|950 Southland Dr|08fm06kd1p4w
+Hawaiian Drive Inn|24251 Hesperian Blvd|08es06kda24w
+Valero|138 Jackson St|08l806mi944w
+Krispy Krunchy Chicken|210 W Jackson St|08kj06ks474w
+Safeway|231 W Jackson St|08k006kt9o4w
+Tasty Szechuan|766 A St|08la06qc4d4w
+Comerica Bank|858 B St|08lx06q71q4w
+The Gurkha Kitchen|855 B St|08lw06q7h64w
+Cinemark Century At Hayward|1069 B St|08mr06qne74w
+Wells Fargo|1172 A St|08mv06rg1p4w
+New York Pizza|1086 A St|08mf06r2fy4w
+Bmo Bank N.a Branches|1058 B St|08mk06qp1p4w
+US Bank|987 B St|08mb06qf1q4w
+John F Kennedy Park|19499 Hesperian Blvd|08bq06p9fa4w~
+Quickly|17940 Hesperian Blvd|08be06qh12aj
+U.S. Bank|22268 Foothill Blvd|08lt06sh1q4w
+Pizza Hut Express|1069 B Street|08mp06qpfy4w
+Mrs. Fields Cookies|347 Southland Mall|08gw06kf7y4w
+Sharetea|24351 Southland Dr|08g806kv374w
+Los Compadres|944 C St|08md06q3do4w
+Carter's|19681 Hesperian Blvd|08bz06ok4a4w
+GameStop|1159 W A St|08cd06ohlj4w
+Speedway|207 A St|08ig06p2554w
+Work World|646 Southland Dr|08gu06k9ie4w
+H&M|One Southland Mall Space 324|08gx06ka4m4w
+Kids Foot Locker|384 Southland Mall|08h006khie4w
+Shiekh Shoes|335 Southland Mall|08gy06kiie4w
+Shoe Palace|1 Southland Mall|08h306kcie4w
+GameStop|350 Southland Mall|08h306kdlj4w
+Claire's|277 Southland Mall|08h606kj7v4w
+Spencer's|1 Southland Mall|08hi06k88j4w
+GNC|1 Southland Mall|08ha06kflm4w
+Estacion Mexico Bar & Grill|467 Jackson St|08m206nodo4w
+Togo's|798 Jackson St|08mm06p0ht4w
+Mission Pharmacy|22138 Mission Blvd|08ka06rqfq4w
+Buon Appetito|917 A St|08lw06qlbu4w
+Bmo Bank N.a Branches|17833 Hesperian Blvd|08b406qi1paj
+A&W Restaurant|138 Jackson St|08la06mh3c4w
+Home2 Suites by Hilton Hayward|22101 Hesperian Blvd|08dc06mtb44w
+The Cheese Steak Shop|19631 Hesperian Blvd|08c606oxht4w
+Jamba|19651 Hesperian Blvd|08c506owiw4w
+Dollar Tree|20800 Hesperian Blvd|08d106o96b4w
+Hobby Lobby|549 Southland Mall|08gk06kh0y4w
+Sizzler|24107 Hesperian Blvd|08er06kqjt4w
+Lee's Laundromat|24790 Amador St|08ke06l6cl4w
+Greyhound Bus|699 B St|08l306pv3e4w
+Erik's DeliCafe|871 B St|08ly06q7ht4w
+Subway|791 A Street|08lo06qfht4w
+ExtraMile|21501 Foothill Blvd|08ka06td554w
+Quiznos|22312 Foothill Blvd|08m906s2ht4w
+Provident Credit Union|22302 Foothill Blvd|08m806s45h4w
+Dollar Tree|22487 Foothill Blvd|08mf06r86b4w
+Big 5 Sporting Goods|22400 Foothill Blvd|08mk06rdjh4w
+Krispy Krunchy Chicken|23990 Hesperian Blvd|08es06l4474w
+TOGO's Sandwiches|21190 Hesperian Blvd|08cx06o2ht4w
+Goodwill|20806 Hesperian Blvd|08d106o7i54w
+Surf City Squeeze|1 Southland Mall Spc 072|08gt06kciw4w
+City Sports Club|24500 Hesperian Blvd|08fk06k49t4w
+Buffalo Wild Wings|24542 Hesperian Blvd. Southland Ma|08fd06k4jj4w
+Eko Coffee Bar and Tea House|1075 B St|08ms06qn4r4w
+Jackson Square|Amador & Jackson|08jl06npih4w~
+BP|Jackson St 365|08lx06nb944w
+Planet Fitness|214 B Southland Mall|08hd06kn9t4w
+City Sports Club|22327 Foothill Blvd|08lv06rt9t4w
+Oportun|17854 Hesperian Blvd|08b606qnfqaj
+Hong Kong Cafe|17850 Hesperian Blvd|08bc06qj4daj
+76|18501 Hesperian Blvd|08bi06py94aj
+Valero|20450 Hesperian Blvd|08cm06ol944w
+Oportun|20812 Hesperian Blvd|08cr06o4fq4w
+East Bay Arts High School|20450 Royal Ave|08df06piaa4w
+76|700 W A St|08ds06oh944w
+Krispy Krunchy Chicken|391 W A St|08fr06oo474w
+Castro Valley Park Lake Chabot|Castro Valley Park Lake Chabot|08ik06rqfa4w
+Dairy Queen|349 Southland Mall|08gx06kiba4w
+TK Noodle|303 Southland Mall|08gx06ki124w
+Naan 'N' Curry|11 Southland Mall|08h606kibg4w
+Elephant Bar|24177 Southland Dr|08fv06l40e4w
+Valero|23990 Hesperian Blvd|08es06l3944w
+Kasper's Hot Dogs|24020 Hesperian Blvd|08ex06kub24w
+Mariscos Sinaloa|467 Jackson St|08m206nodo4w
+ARCO|365 Jackson St|08lu06na944w
+76|390 W Jackson St|08k306k0944w
+Teriyaki Madness|24703 Amador St|08k206l7by4w
+La Salsa|792 B St|08lm06q4do4w
+76|898 A St|08lk06qk944w
+Hippies Brew|21988 Foothill Blvd|08lf06sp4r4w
+Walgreens|21463 Foothill Blvd|08k206tffq4w
+76|22810 Foothill Blvd|08n306pu944w
+Charleys Cheesesteaks|17 Southland Mall|08h906keht4w
+Chuck E. Cheese|24039 Hesperian Blvd|08eg06kq0n4w
+Taqueria Mar Y Tierra|754 W A St|08dm06oido4w
+Grand Petroleum|138 Jackson St|08l806mi944w
+dd's DISCOUNTS|24055 Hesperian Blvd|08ek06kn6b4w
+Island Pacific Seafood Market|19691 Hesperian Blvd|08by06oh9o4w
+Veggie Lee|1169 W A St|08cc06ohle4w
+El Taquito Restaurant|215 W Winton Ave|08ip06mldo4w
+The Seafood Grill|18 Southland Mall|08h806kfi24w
+Los Pericos Taqueria|24369 Southland Dr|08g706kvdo4w
+Mercado California|22624 Blackwood Ave|08ez06n09o4w
+Naked Fish|24703 Amador St|08k206l6k14w
+Express Pizza|505 A St|08jy06pofy4w
+El Taquito Restaurant|22354 Mission Blvd|08lc06qvdo4w
+Aama's Kitchen|22556 Foothill Blvd|08mt06qyeh4w
+Mujiri|22530 Main St|08m806qpk14w
+Bon Mange|1007 B St|08mg06qg374w
+Los Planes De Renderos|22841 Mission Blvd|08mn06phhs4w
+Kansai|954 B St|08m406qfk14w
+Frostie Rolls|925 B St|08m506qbba4w
+Arteaga's Food Center|226 Jackson St|08lb06mq9o4w
+Ross Dress for Less|1 Southland Mall|08h906ks6b4w
+Sansei|19 Southland Mall|08hb06kdk14w
+Sunset Park & Field||08iy06qwfa4w
+The Seafood Grill|18 Southland Mall|08g706lddo4w
+Mariscos|754 W A St|08dm06ohi24w
+Sammy's Kitchen|210 W Jackson St|08kj06ks314w
+Rickshaw Express|151 W Jackson St|08kf06l14d4w
+Champs Sports|586 Southland Mall|08gp06k7jh4w
+The Children's Place|618 Southland Mall|08go06k84a4w
+Torrid|1 Southland Mall Spc 56|08gr06kbm64w
+Foot Locker|312 Southland Mall|08h006kiie4w
+Victoria's Secret|1 Southland Mall Space 314|08h206kbcw4w
+Ramos Furniture|22401 Foothill Blvd|08m706rj924w
+London Fish And Chips|18890 Hesperian Blvd|08bx06ps874w
+Tandoori Paradise|225 W Winton Ave|08ij06mkh64w
+Yo Bowl|1 Southland Mall|08h606keba4w
+Poke Don|24381 Southland Dr|08gb06ktg34w
+The Cupcake Shoppe|22521 Main St|08m306qn1l4w
+United States Postal Service|822 C St|08m106pvge4w
+Yosemite National Park||08f206ojfa4w~
+Los Hermanos|70 W Jackson St|08kt06lcdo4w
+Moler Barber College|22425 Main St|08lv06qv5a4w
+Cycle Gear|22249 Mission Blvd|08kr06r8e24w
+Best Burger|251 A St|08in06p63c4w
+Sunset High School|21000 Princeton St|08hz06q8aa4w~
+Go Light Bariatrics|352 Apricot Cir|08j406oxb04w~
+Lee's Import|25220 Cypress Ave|08lg06k9ls4w~
+The Hayward High "H"|City Center Drive|08mg06srfa4w~
+BP|Hesperian Blvd|08b206qr94aj
+Oportun|1 Southland Mall|08f506ka1q4w
+Starbucks|23948 Hesperian Blvd|08kf06qo4r4w
+SEI 35341|700 W A ST|08ds06og944w
+DAAC HAYWARD 92|390 W JACKSON ST|08lu06nh944w
+AASIM CORP|898 A STREET|08lk06qj944w
+DBA FOOTHILL|22810 FOOTHILL BLVD|08n306pu944w
+Sushi Valley|17852 Hesperian Blvd|08be06qjk1aj
+Chef Ming|1169 W A St|08cd06oh4d4w
+La Cocina|19950 Hesperian Blvd|08cf06ozdo4w
+Fiesta Mexicana|225 W Winton Ave|08il06mido4w
+illegal burgers|545 Southland Mall|08gl06kl3c4w
+Tapsilog Express|22554 Foothill Blvd|08mt06qyh64w
+A Romo's Kitchen|1025 A St|08m906qth64w
+China Garden Restaurant|213 W Winton Ave|08iq06ml4d4w
+California Bank & Trust|785 Southland Dr|08fy06ko1q4w
+John Muir Elementary School|24823 Soto Rd|08m706ly774w
+Los Platanares|19510 Hesperian Blvd|08c406pbhs4w
+El Triunfo Pizzeria|499 W A St|08es06oofy4w

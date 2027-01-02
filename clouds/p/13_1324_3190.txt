@@ -1,0 +1,309 @@
+Target|1415 Main St Watsonville|0b0100vy62da
+Platt Electric Supply|2 Hangar Way|0ava0109lsda
+Panda Express|20 Ohlone Pkwy Space|0az000wb4dda
+U.S. Bank|2010 Freedom Blvd|0azo012v1q4d
+Shell|1830 Freedom Blvd|0b0f011i94da
+El Pollo Loco|1401 North Main Street|0b0d00wbdoda
+McDonald's|1459 Main St|0azn00wg7yda
+Chevron|1851 Main St|0aya00wm94da
+Round Table Pizza|1975 Main St|0axs00wtfyda
+Starbucks|1992 Main St|0axq00x14rda
+Applebee's|1105 S. Green Valley Road|0awz00w90eda
+Baskin-Robbins|1097 S. Green Valley Rd|0ax100wkbada
+Taco Bell|14 Green Valley Rd|0b0j011m7y4d
+Carl's Jr.|1901 Freedom Blvd|0b05011j7y4d
+Exxon & Mobil Stations|1902 Freedom Blvd|0b0a011n944d
+Harbor Freight Tools|1060 S Green Valley Rd|0axh00wka0da
+The Home Depot|355 S Green Valley Rd|0az4010sa0da
+Wingstop|1483 Main Street|0az800w547da
+Freedom Branch Library|2021 Freedom Blvd|0az0012ccs4d
+Straw Hat Pizza|2026 Freedom Blvd|0aza012hfy4d
+Safeway|2010 Freedom Blvd|0azo012w9o4d
+Pizza Hut|1058 S Green Valley Rd|0axf00ws7yda
+Papa John's Pizza|1051 S Green Valley Rd|0awz00wu7yda
+Sherwin-Williams|110 Airport Blvd|0ayt0128a04d
+Chevron|1902 FREEDOM BLVD|0b09011n94da
+Starbucks|2024 Freedom Blvd|0az9012f4r4d
+Fifth Third Bank|1998 Main St|0axk00x11pda
+ZENSHI Handcrafted Sushi|2010 Freedom Blvd|0azo012wk14d
+Specialized Helicopters|150 Aviation Way|0avj010w09da
+Monsbey College|6 Hangar Way|0av901044sda
+CineLux Green Valley Cinema|1125 S Green Valley Rd|0awr00wde7da
+Comerica Bank|1998 Main St|0axl00x21pda
+Jack in the Box|1085 S Green Valley Rd|0ax700wj7yda
+Monterey Bay Cardiac and Vascular Center|73 Penny Ln|0ayl010hb0da
+GameStop|1441 Main St|0azu00wdljda
+Staples|1445 Main Street|0azo00w2eqda
+Comfort Inn Watsonville|112 Airport Blvd|0ayq0123b4da
+Pho Kitchen|1983 Main St|0axw00wolkda
+Nob Hill Foods|1912 Main Street|0ayb00x49oda
+Motel 6|125 Silver Leaf Dr|0awp00w7e0da
+Sally Beauty|1417 Main Street|0azv00w39vda
+Ross Dress for Less|1455 Main St|0azj00w36bda
+Foodmaxx|1465 Main St|0azd00w46bda
+Erik's DeliCafe|1074 S Green Valley Rd|0ax900wi5yda
+Big 5 Sporting Goods|1083 S Green Valley Rd|0awy00wojhda
+Dollar Tree|1075 S Green Valley Road|0awx00wq6bda
+Launderland Coin-Op|1077 S Green Valley Rd|0awx00wrclda
+Subway|1964 Freedom Blvd|0azh012aht4d
+Subway|1063 S Green Valley Rd|0aww00wvhtda
+Fed Ex Terminal|165 Technology Dr|0avh00y8ihda
+La Michoacana Autentica|1862 Main St|0ayk00x0bada
+Crunch Fitness|1986 Freedom Blvd|0azi012j9tda
+Del Taco|1401 Main St|0b0d00wb7yda
+Cvs Pharmacy|1415 Main St|0b0200vwfqda
+Wells Fargo Bank|1055 S Green Valley Rd|0ax000wv1qda
+Apapacho Ice Cream Shop|1862 Main St|0ayi00x0bada
+Michoacán A Pedir de Boca USA|1862 Main St|0ayj00x0h6da
+Pleasure Pizza|1984 Main St|0axs00x9h6da
+Goodwill|1986 Main Street|0axr00x9i5da
+Starbucks Coffee Company|1415 Main St|0b0100w14rda
+Golden China Restaurant|1866 Main St|0ayj00x14dda
+GNC|1427 Main St|0azv00w3lmda
+Mattress Firm|20 Ohlone Pkwy|0az000wadeda
+Togo's|1985 Main St|0axp00wshtda
+Fit Republic|25 Penny Ln|0ayv00zy9tda
+Bay Federal Credit Union|1481 Main St|0az900w95hda
+Zameen At The Hangar|45 Aviation Way|0avh011hh6da
+Honeylux Coffee|45 Aviation Way|0avh011h4rda
+Boulangerie Solignac|125 Hangar Way|0avo00yp1lda
+Honeylux Coffee|45 Aviation Way|0aww01154rda
+Corralitos Pizza|1061 S Green Valley Rd|0ax100wrfyda
+Pizza Lovers|1437 Main St|0azv00w6fyda
+LabCorp|440 Airport Blvd|0awb010ylsda~
+El Michoacano|1998 Freedom Blvd|0azi012jdo4d
+Freedom Bakery|125 Hangar Way|0avo00yp1lda
+Starlight Elementary|225 Hammer Dr|0b0h00xs77da
+Cilantros|1934 Main St|0ay100wydoda
+SukhoThai Restaurant|1433 Main St|0azv00w0klda
+Green Valley Grill|40 Penny Ln|0az30105buda
+The Farm House|11 Green Valley Rd|0b0d011p314d
+Speedway|1902 Freedom Blvd|0b08011m55da
+Monument Lumber|2111 Freedom Blvd|0aye012hd54d
+Holiday Inn Express & Suites Watsonville|1855 Main St|0ay900wfb4da
+Fidel's Mexican Food|301 Airport Blvd|0axj0118do4d
+Yogurtland Watsonville|1487 Main St|0az700w68yda
+Cold Stone Creamery|1487 Main St|0azd00wobada~
+Dental Art and History Museum|36 Aspen Way|0ayo01080uda~
+Monterey Bay Pony Club Riding Center|451 Eucalyptus Dr|0asb00zh0gda
+La Michoacana Auténtica Ice Cream Parlor & Fruits|1862 Main St|0ayj00wtbada
+Party City|1445 Main Street|0azp00vzfdda
+Brothers Market|202 Buena Vista Dr|0aw701379o4d
+Kelly's Books|1838 Main St|0ayj00x02rda
+Roc's Cupcakes|1982 Main St|0ay300x61lda
+Tran noodle|1983 Main St|0axr00wslkda
+Piara Pizza|1058 S Green Valley Rd|0axh00wkfyda
+La Condesa Market|1079 S Green Valley Rd|0awz00wo9oda
+Duncan Holbert School|140 Herman Ave|0ax200yr77da
+Calabasas Elementary School|202 Calabasas Rd|0auq013x77da
+Hugo's Pizzeria|1984 Main St|0axq00x9fyda
+Specialty Garden Supply|7 Hangar Way|0avh0103eoda
+CVS Pharmacy|1966 Main St|0ay000x855da
+Imura Japanese Restaurant|1994 Main St|0axm00x6byda
+California Grill and Bar|40 Penny Ln|0az301070eda
+ExtraMile|1902 Freedom Blvd|0b09011n554d
+Wooden Nickel Bar & Grill|1819 Freedom Blvd|0b0c011e1t4d
+Cilantro's Mexican Restaurant|1934 Main St|0ay600x2doda
+Subway|1487 Main St|0az300w3htda
+Panadería Y Frutería Michoacán|1982 Main St|0axm00x51lda
+Watsonville City Biblioteca|2021 Freedom Blvd|0az1012ccs4d~
+Halloween City|1079 S Green Valley Rd|0ax600wz5bda
+RadioShack|1990 Freedom Blvd Cres|0az2012f764d
+Golden Sheaf Bread Company|125 Hangar Way|0avo00yp1lda
+7-Eleven|455 Airport Blvd|0awj010m55da
+La Buena Taqueria And More|1425 Main St|0azt00w2doda
+Dave's Gourmet Seafood|120 Aviation Way|0avz011bjada
+Santa Cruz Cider Company|65 Hangar Way|0avm00zf32da
+7-Eleven|1461 Main Street|0azd00wf55da
+Big Lots|1986 Freedom Blvd|0azi012j6b4d
+AT&T|1439 Main Street|0azv00wdduda
+Sushi Garden - Watsonville|1441 Main St|0azt00wbk1da
+Don Roberto Jewelers|1443 Main St|0azs00wbc1da
+Watsonville Prep School|201 Brewington Ave|0azf011a77da
+The UPS Store|1961 MAIN ST|0axy00x6ibda
+Zameen At The Hangar|45 Aviation Way|0awu0114djda~
+Orchard Supply Hardware|1060 S. Green Valley Road|0axi00wla0da~
+Coco's Bakery Restaurant|1051 S Green Valley Rd|0awx00wq1lda~
+Golden Gate Bell|14 Green Valley Rd|0b0j011mh64d~
+The Slough Brewing Collective|65 Hangar Way|0avl00zf32da
+Juanito's Tacos y Churros|444 Airport Blvd|0awb010sdoda
+Curves|1058 S Green Valley Rd|0axe00ws9tda
+Dale's Liquors & Grocery|2139 Freedom Blvd|0ay4012u9o4d
+Quik Stop|2140 Freedom Blvd|0ay6012y55da
+California Grill Restaurant|1970 Freedom Blvd|0azi012jh64d
+Sprint Store|1990 Freedom Blvd|0azr012m764d
+Social Security Administration|180 Westgate Dr|0auu00y6j0da
+H&S Energy - Extra Mile|1851 Main St|0ayb00wo94da
+United States Postal Service|2004 Freedom Blvd|0azs012sge4d
+T-Mobile|1419 Main St Box 5|0azw00w4duda
+Cricket Wireless|1487 Main St|0az500w5duda
+Verizon|1051 S Green Valley Rd|0ax800wududa
+Verizon Business Services|1051 S Green Valley Rd|0ax800wududa
+Last Stop|1078 Buena Vista Dr|0aov00zo9oda~
+Lost Empire Herbs|195 Aviation Way|0avv010jfqda~
+Mugnaini Imports|11 Hangar Way|0avl00zzh6da~
+Tacos Al Fuego|45 Aviation Way|0awv0116doda~
+Uma Wan|1433 Main St|0azt00w4i2da~
+Tacos El Frijolito|1058 S Green Valley Rd|0axg00wskada~
+Big Bear Bottled Water|34 Roache Rd|0az0011t9o4d~
+Payless ShoeSource|1970-1974 Main St|0axu00x87vda
+Emergency Room, Watsonville Hospital||0auy00z2b0da
+Watsonville - Main St|1975 Main St|0axl00wyfyda
+Pacific AG Pak|50 Aviation Way|0awv011af1da
+Happy Garden Chinese Restaurant|1980 Freedom Blvd|0azf012d4d4d
+Mr Z's Crepes and Teas|45 Aviation Way|0awt0116f8da
+Freedom U-save Liquor|1823 Freedom Blvd|0b09011ecx4d
+Nordic Naturals|111 Jennings Way|0au3011flmda
+Bagel Cafe and Bakery|1830 Main St|0ayh00wy1jda
+The Wishbone Pet Company|1994 Freedom Blvd|0azn012ofn4d
+H.A. Rider & Sons|2482 Freedom Blvd|0avh015j2hda
+Top Donuts|1892 Main St|0ayh00x26lda
+Woody's at Watsonville Airport|100 Aviation Way|0aw8011a0eda
+CrossFit Watsonville|57 Hangar Way|0avg00zi9tda
+Freedom Centre Laundry|1962 Freedom Blvd|0azi012aclda
+Hidden Fortress Coffee Roasting|125 Hangar Way|0avn00yp4rda
+Hotel El Panamá|1051 S Green Valley Rd|0ax900wub4da~
+Beer Mule Bottle Shop + Pour House|45 Aviation Way|0avh011h2cda
+Easy Racers Inc|10 Hangar Way|0av901012hda
+Mystic Fish Creations|135 Aviation Way|0aw0010ud1da
+Mark Hoover Training|135 Aviation Way|0aw0010ulnda
+Watsonville Wetlands-Struve Slough|Misty Glade Ln|0axq00wafada~
+Pratt Agriculture|130 Hangar Way|0avi00ytf0da
+Buena Vista Brewing Company|65 Hangar Way|0avl00zf32da~
+Slice Project at The Hangar|45 Aviation Way|0awr0116fyda~
+Surf City Squeeze|1425 Main St|0azt00w4iwda~
+Tabacchis Family Coffey Shoppe|11 Green Valley Rd|0b0d011q0e4d~
+Jacksons Food Stores|1902 Freedom Blvd|0b0a011m554d~
+See's Candies Seasonal Pop Up Shop|1878 Main Street|0ayi00x23qda
+American Sporthorse|1177 Buena Vista Dr|0apy00yf7fda
+Growing Social|35 Larkin Valley Rd|0asf00zvjbda
+Pacific Golf Centers|101 Ranport Rd|0asy00yi6oda
+Whiskey Hill Farms|371 Calabasas Rd|0arz01577sda
+Sundance Berry Farms|150 Aviation Way|0avg011h7sda
+Strawberry Aviation|150 Aviation Way|0avg011h8fda
+Csc Labs|180 Westgate Dr|0auu00y67oda
+Nomi Fabrics Inc|26 Hangar Way|0ava00zvapda
+Roudon Smith Winery & Tasting Room|18 Hangar Way|0av900zxh6da
+Skydive Santa Cruz|160 Aviation Way|0avi010visda
+Water Street Stereo|125 Hangar Way|0avn00yp15da
+Integrity Wines|135 Aviation Way|0avt010vm5da
+Disc Golf Association|73 Hangar Way|0avm00zejhda
+Save on Crafts|25 Hangar Way|0avk00zu0yda
+United Flight Services|120 Aviation Way|0avt01188fda
+Expoimaging Inc|121 Aviation Way|0aw201123mda
+Jim Booth Swim School|123 Anna St|0aww00ytk3da
+La Michoacana Plus Ice Cream & Pizza|1437 Main St|0azt00w1bada
+Quiznos Sub Sandwiches|1487 Main St|0az500w5htda
+Pilates Glow Studio|1962 Main St|0ay100x5fxda
+Cork In Bottle Liqour|1990 Main St|0axq00x0cxda
+Little Trends|1052 S Green Valley Rd|0axh00wl4ada
+America Fresh Inc|62 Herman Ct|0axd00z8gkda
+Bay Brand Beverages|22 Roache Rd|0az6011w8m4d
+Doughnut Basket|2022 Freedom Blvd|0az9012o6lda
+Pajaro Vista|1955 Pajaro Ln|0b02012qafda
+Crystal Laundromat|1922 Freedom Blvd|0b01011sclda
+Garden Hill Apartments|31 Lassen Way|0azv00ycafda
+Extra Space Storage|70 Nielson St|0auu00zri7da
+Rivas Bees|353 Briarwood Dr|0at201467sda
+Brokaw Nursery|34 Hangar Way|0av900zsgkda
+Hopethrift|1060 S Green Valley Rd|0axh00wli5da
+RC Fam|7 Hangar Way|0avi01039tda
+Watsonville Fireworks|1485 Main St|0azi00wl85da
+ARTT Paint Supplies|240 Airport Blvd|0axn011haq4d
+Don Beto. Comida Mexicana.|30 Bent Tree Ct|0awk00wlckda~
+Santa Cruz Golf Academy|101 Ranport Rd|0at300yo9kda
+StorageMart|6 Westgate Drive|0avq00xmi7da
+Tri County Trophy & Engraving|444 Airport Blvd|0awd010ql2da
+Church of Christ|198 Holm Rd|0awa00y04gda
+Boost Mobile|1431 Main St|0azt00w1duda
+T-Mobile|1897 Main St|0ay600wpduda
+EVgo|1912 Main St|0ay600x27lda
+Pure Water Of Watsonville|1954 Main St|0ay400x32uda
+Sunny Meadows Apartments|220 Ross Ave|0axk00zyafda
+Diamond Wireless|2002 Freedom Blvd|0az7012cdu4d
+Paloma Del Mar Senior Apt|2030 Pajaro Ln|0b0d012lafda
+Diamond Technology Institute|112 Diamond Dr|0b0f00ydjbda
+Pacific Arts Complex|135 Aviation Way|0avx010v5wda
+Wargin Wines|11 Hangar Way|0avl0100m5da~
+Emdr Institute|54 Penny Ln|0az0010b71da
+Lewis Sterling F Watsonville Community Hospital|75 Nielson St|0auq00z5b0da~
+Watsonville Fire Station No. 2|370 Airport Blvd|0awv011083da
+The Church of Jesus Christ of Latter-day Saints|255 Holm Rd|0aw800xk4gda
+Decolores Flores|116 Calabasas Rd|0avh013r8hda~
+Winemakers Studio|18 Hangar Way|0ava00zym5da~
+Sports Lab|65 Hangar Way|0avh00zfm9da~
+Fathom Distillery|9 Hangar Way|0avj00zz6cda~
+Freedom Rose House|2313 Freedom Blvd|0awg013z29da~
+Fresh Konnexion|1431 Main St|0azt00w4dkda~
+Jose's Cantina|1934 Main St|0ay300wz1sda~
+Welcome To Watsonville|Main Street|0ax900wvdyda~
+Spa Fitness Center|25 Penny Ln|0ayv00zy9tda~
+Jerry's Donuts|2022 Freedom|0azk012i1jda~
+crossroad fabrics|80 Airport Blvd|0az7012t0y4d~
+Vidales Handyman|109 Whitney Dr|0ayz011caq4d~
+Vitalbulk|294 Anna St|0avn00z358da
+831 Motors|1999 Freedom Blvd|0azg0125lb4d
+Chilangolandia|1813 Freedom Blvd|0b0e011b8p4d
+Watsonville Community Hospital Emergency Department|75 Nielson St|0auz00z17ada
+Green Valley Church|376 S Green Valley Rd|0azp010i4gda
+Azzie's Storage|34 Roache Rd|0az0011si74d
+Eathos Foods|275 Westgate Dr|0aty00yq8xda~
+Abcon Products|195 Aviation Way|0avw010kf1da~
+AAA Mini Storage|20 Westgate Dr|0avm00xni7da
+Beer Mule Bottle Shop and Pour House|45 Aviation Way|0awt01162bda
+Shalom Cleaners|1896 Main St|0ayl00wz6sda
+Body Zone Health & Fitness Club|1810 Main St|0aym00wz9tda
+Smart smoke shop|2137 Freedom Blvd|0ay6012ukr4d
+Sutter Health Watsonville Center Urgent Care|550 S Green Valley Rd|0ayr00ywlada
+Ranch Milk Market - Mexican Taqueria & Grocery|1 Green Valley Rd|0b03011hdo4d
+Pacific Ag Pak|50 Aviation Way|0avg011hf1da~
+American Hat Makers|125 Aviation Way|0aw30112igda
+Carol’s Flowers and Gifts|108 Ridgeview Dr|0b0b00x98hda~
+Home Showplace & Consignment|1878 Main St|0ayj00wzi5da~
+BMW of Santa Cruz County|1875 Main St|0ay400wl1bda~
+Castro Adobe State Historic Park|184 Old Adobe Rd|0ape014nilda
+Superior Foods|275 Westgate Dr|0aty00yq58da
+TOTLCOM|65 Hangar Way|0avf00zfbnda
+Eyasco Inc|125 Hangar Way|0avn00yp58da
+Smith & Vandiver|480 Airport Blvd|0aw4010q28da
+Jiu Jitsu Therapy|25 Hangar Way|0avk00zudbda
+Mechanics Bank - Watsonville Branch|1915 Main St|0ay000wl1qda
+Landmark Missionary Baptist|2151 Freedom Blvd|0axy012z1r4d
+Functional Fitness Training Center|50 Penny Ln|0ayw01099tda
+Vaal Rothman, M.d.|550 S Green Valley Rd|0ayr00yw7bda
+Guerrilla Underground Performance|80 Airport Blvd|0az7012r9t4d
+Freedom taekwondo|80 Airport Blvd|0az7012rdbda
+Vista Verde Early Education Center|1936 Freedom Blvd|0azv011xggda
+Ritual Ride Cycle Studio|45 Aviation Way|0avh011h9tda~
+Margins Winery|2487 Freedom Blvd|0auh014qm5da~
+Linda Truong|75 Nielson St|0auq00z57bda~
+A-1 Carpet Cleaning|80 Jeanette Way|0avv00zd3yda
+The Gamer's Den|1921 Main St|0axu00wlahda~
+Customer Constructions|Brennan St|0b0f01033ada~
+ClickAway Computer Repair + IT Support|2002 Freedom Blvd|0azb012l764d
+Watsonville Flea Market||0auw00w48eda
+Elegance Hardwood Floors|135 Aviation Way|0avt010v3yda
+Rainbow Carpets & Floors|416 Airport Blvd|0awk010v3yda
+Castillo's Shotokan Karate-Do|1810 Main St|0aym00x1dbda
+Freedom Community Church|311 Airport Blvd|0axd01124gda
+Kingdom Hall of Jehovah's Witnesses|480 S Green Valley Rd|0ayz00zkc0da
+Santa Cruz Thrill Center|150 Aviation Way|0avg011hafda~
+City of Watsonville||0aus00zg9lda
+Will's Avocados|34 Hangar Way|0av900zsgkda~
+Pinnacle Healthcare|99 Airport Blvd|0az6012jla4d~
+Continental Sales Company of America|180 Westgate Dr|0auv00y47oda~
+Airtec Service|175 Aviation Way|0avw010n3ada~
+Wild Rose Art Supplies & Framing|1929 Main St|0axw00wl0yda~
+Illusion Smoke Shop|1435 Main St|0azu00w4krda~
+West Coast Sport Aircraft|170 Aviation Way|0avg011h06da~
+Ocean Air Flight Services|170 Aviation Way|0avg011h06da~
+T-mobile|1990 Freedom Blvd|0azi012jdu4d~
+Island Stone & Tile||0avj00z33ada
+Anbar Self Storage Moving Center|44 Ross Ave|0awo010oi74d
+Watsonville Seventh-day Adventist Church|700 S Green Valley Rd|0ay300y24gda
+Cornerstone United Pentecostal Church|302 Carey Ave|0azm011nfida
+Iglesia De Cristo Nuevo Renacer|311 Airport Blvd|0axd01124gda
+Roger's Family Diner - Watsonville|11 Green Valley Rd|0b0e011p68da~
+Watsonville Appliance Repair Pros|2276 Freedom Blvd|0axj00z90kda~
+Food Maxx 486 (Watsonville, CA)|1465 Main St|0aze00w77lda
+Pajaro Valley Housing Corporation|125 Pajaro Cir|0b0a01359l4d~

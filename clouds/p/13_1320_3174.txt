@@ -1,0 +1,260 @@
+Target|43950 Pacific Commons Blvd|09i705ex624g
+Costco|43621 Pacific Commons Blvd|09gt05exls4g
+TJ Maxx|43519 Boscell Road|09i805fx624g
+Starbucks|5605 Auto Mall Pkwy|09fz05fm4r4g
+CVS Pharmacy|43950 Pacific Commons Blvd|09i605ewfq4g
+Citibank|43804 Christy St|09hy05fm1q4g
+Kohl's|43782 Christy St|09ii05fh624g
+Wingstop|43448 Boscell Rd|09g705fe474g
+Panda Express|43384 Boscell Road SPACE|09g505fh4d4g
+Chipotle Mexican Grill|5565 Auto Mall Pkwy|09g405fodo4g
+Cold Stone Creamery|43562 Christy Street|09i405fwba4g
+Five Guys|43518 Christy Street|09hu05fx7y4g
+Shell|5515 Auto Mall Pkwy|09gz05g1944g
+Wendy's|5535 Auto Mall Pkwy|09gt05fz7y4g
+85C Bakery Cafe|43368 Boscell Rd|09g805fg1l4g
+Gen Korean BBQ House|43476 Boscell Road M6|09g805fdce4g
+In-N-Out Burger|43349 Pacific Commons Blvd|09gk05fm3c4g
+Panera Bread|43317 Christy Street|09h405ft1l4g
+The Habit Burger Grill|43830 Pacific Commons Blvd|09hn05ex3c4g
+The Kebab Shop|43834 Pacific Commons Blvd|09ho05ew6k4g
+Starbucks|43950 Pacific Commons Blvd|09hg05f14r4g
+Ono Hawaiian BBQ|43811 Pacific Commons Blvd|09hi05eva24g
+McDonald's|4101 Cushing Pky|09ne05by7y4g
+Chick-fil-A|5539 Auto Mall Pkwy|09gp05fx7y4g
+Blaze Pizza|43831 Pacific Commons Blvd|09hm05evfy4g
+Dish N Dash|43514 Christy St|09ht05fzdp4g
+The Halal Guys|5338 Curie St|09ht05f79x4g
+Chevron|43601 S. Grimmer Blvd|09jl05gt944g
+Cinemark Century at Pacific Commons and XD|43917 Pacific Commons Blvd|09hd05efe74g
+Ohana Hawaiian Barbecue|43566 Christy St|09i505fu1u4g
+Haidilao Hot Pot|43349 Boscell Rd|09fv05fb4d4g
+Bundoo Khan|43405 Christy St|09ha05fuf54g
+Market Broiler Fremont|43406 Christy St|09hk05g2i24g
+Bob's Foam Factory|4055 Pestana Pl|09n405fmls4g
+Zeefoods|44755 S Grimmer Blvd|09n405ezls4g
+Shang Cafe Fremont|43749 Boscell Rd|09gm05ei3i4g
+Ume Tea|43743 Boscell Rd|09gl05el374g
+i-Tea|43421 Christy St|09hc05fv374g
+KoJa Kitchen|43845 Pacific Commons Blvd|09ho05et104g
+Guanatos tacos|44540 S Grimmer Blvd|09ml05f2do4g
+Old Navy|43540 Christy St|09i005fx4m4g
+Sleep Number|43838 Pacific Commons Blvd|09hp05ewde4g
+Dog Haus|43456 Boscell Rd|09g705fe3c4g
+Five Below|43732 Christy St|09ij05fr6b4g
+Mattress Firm|5318 Curie St|09hv05f8de4g
+Total Wine & More|43484 Boscell Rd|09gb05fbcx4g
+Men's Wearhouse|43805 Pacific Commons Blvd|09hi05ewdk4g
+Coca-Cola Freestyle|5539 Auto Mall Pkwy|09gs05fyh64g
+Sunfish Poke Bar|5625 Auto Mall Pkwy|09fx05fog34g
+Firehouse Subs|43344 Boscell Rd|09g905fhht4g
+Cinemark Century at Pacific Commons and XD|43917 Pacific Commons Blvd|09e605g7e74g
+GMC|5939 Auto Mall Parkway|09f605fd1b4g
+Chase Bank|43333 Christy St|09h805fv1q4g
+Pick Up Stix|43337 Christy St|09hd05fv4d4g
+Meet Fresh|43337 Boscell Rd|09fx05fb654g
+Nordstrom Rack|43706 Christy St|09ij05fv6b4g
+Burlington|43756 Christy St|09ij05fn6b4g
+T.J. Maxx|43519 Boscell Road|09ga05etap4g
+In And Out|43349 Pacific Commons Blvd|09gj05fm0e4g~
+Milkcow|5625 Auto Mall Pkwy|09fx05foba4g
+Red Hot Chilli Pepper|43321 Boscell Rd|09fz05f9104g
+Premier Pizza|43514 Christy St|09hv05fzfy4g
+Claim Jumper|43330 Pacific Commons Blvd|09gr05fmi24g
+Mancini's Sleepworld|43479 Boscell Rd|09fz05f0924g
+Hyundai|43690 Auto Mall Circle|09fk05eb1b4g
+Plant B|43456 Boscell Rd|09g905fb3c4g
+Fremont Chevrolet|5850 Cushing Pkwy|09f305eu1b4g
+Happy Fish Swim School|4831 Davenport Pl|09j905gjk24g
+DSW Designer Shoe Warehouse|43530 Christy St|09hw05fwie4g
+太平洋廣場 Fremont Pacific Plaza|43611 Boscell Rd|09gm05elih4g
+Fremont Toyota|5851 Cushing Pkwy|09fx05eq1b4g
+Lowe's Home Improvement|43612 Pacific Commons Blvd|09hh05feaq4g
+Fremont Auto Mall|43804 Christy St|09hv05fl1p4g
+The Impossible Shop|43456 Boscell Rd|09gb05ff3c4g
+Simply Thai|43844 Pacific Commons Blvd|09hq05evkl4g
+Brian Black Tea|43982 Pacific Commons Blvd|09hx05eq374g
+Local Bistro|43683 Boscell Rd|09gh05em104g
+West Coast Sourdough|5589 Auto Mall Pkwy|09g105fmht4g
+Tea Daily Cafe|43773 Boscell Rd|09gg05ek124g
+Pearl Bay|43635 Boscell Rd|09gf05en4d4g
+Cafe Mei 美而美|43761 Boscell Rd|09go05ei3i4g
+ANANTARA Restaurant|43852 Pacific Commons Blvd|09hs05eubg4g
+Zhang Fei Hotpot|43844 Pacific Commons Blvd|09hq05eu4d4g
+Shanghai Food|44276 Fremont Blvd|09nn05g94d4g
+Diamond Bakery|45300 Industrial Pl|09nb05dh1l4g
+Qamaria Yemeni Coffee Co.|4193 Cushing Pkwy|09n505bw4r4g
+Teo Chow Noodle Shack|4165 Cushing Pkwy|09n805bz4d4g
+Pacific Commons Linear Park Trail Start|6657 Auto Mall Pkwy|09dg05dtfa4g
+General Pot|43767 Boscell Rd|09gp05eh4d4g
+Porsche Fremont|5740 Cushing Pkwy|09g005ea1b4g
+Premier Subaru of Fremont|5601 Cushing Pkwy|09gt05e11b4g
+Little Hotpot Inc|43829 Boscell Rd|09gx05eth64g
+China Sourcing Inc|44555 S Grimmer Blvd|09mh05eu9o4g
+Lexus of Fremont|5600 Cushing Pkwy|09gm05dl1b4g
+Super Cue Cafe|43743 Boscell Rd|09gn05ej374g
+Tapioca Express|43421 Christy St|09hb05ft3i4g~
+Acura of Fremont|5700 Cushing Pkwy|09gh05dt1b4g
+CarMax|44100 Christy St|09ip05ey1ba5
+HomeGoods|43519 Boscell Road|09i805fxap4g
+Hello Tasty|5515 Auto Mall Pkwy|09gy05g2fy4g
+Asian Pearl|43635 Boscell Rd|09gg05eo674g
+A La Shanghai|43767 Boscell Rd|09gk05ej4d4g
+Food Talk Cafe|43755 Boscell Rd|09gn05ej4d4g
+Kinder's Fremont|43761 Boscell Rd|09go05ei1u4g
+Pancheros|43852 Pacific Commons Blvd|09hr05evdo4g
+Tiranga Cafe|4169 Cushing Pkwy|09n605bzbg4g
+Qochon|4169 Cushing Pkwy|09n905bylk4g
+Ashley Store|43435 Boscell Rd|09fv05f3924g
+Toys"R"Us|43756 Christy St|09ij05fokt4g
+Jamba|43570 Christy St|09i605fviw4g
+Tamper Room Cafe & Gallery|43737 Boscell Rd|09gl05ej3i4g
+Toro Sushi Stone Grill and Bar|43785 Boscell Rd|09gr05efby4g
+Rangoli Flavors Of India|43852 Pacific Commons Blvd|09hs05eubg4g
+Krispy Kreme|43835 Pacific Commons Blvd|09hm05et6l4g
+DICK'S Sporting Goods|43923 Pacific Commons Blvd|09hp05eoey4g
+Los Jarochos Grill Food Truck|43601 S Grimmer Blvd|09jl05gsdo4g
+24 Hour Fitness|4500 Auto Mall Parkway|09ky05h19t4g
+Taqueria Las Vegas and Bar|45401 Fremont Blvd|09nk05dfdo4g
+Chicha San Chen 吃茶三千|43731 Boscell Rd|09gm05ek374g~
+ABC Chicken|43725 Boscell Rd|09gl05ek474g~
+Korean Cuisine Bob Sang|4185 Cushing Pkwy|09n405bxce4g
+Crumbl|43839 Pacific Commons Blvd|09hm05et654g
+Party America|43732 Christy St|09ig05ftfd4g
+Isla Filipino Restaurant|Interstate 880|09n805cxh64g
+Mercedes-Benz of Fremont|5760 Cushing Pkwy|09fu05eh1b4g
+Public Storage|4444 Enterprise St|09kl05f7i74g
+T-Mobile|43813 Pacific Commons Blvd|09hj05ewdu4g
+Unitek College Fremont Campus|4670 Auto Mall Pkwy|09jz05gzep4g
+CarMax|44100 Christy St|09jp05eylb4g
+Harrington Industrial Plastics|4840 Davenport Pl|09jg05gdg04g
+HiroNori|43779 Boscell Rd|09gp05ehgx4g~
+Beer Bear Grill|43779 Boscell Rd|09gp05eg4d4g~
+Zingsters|4169 Cushing Parkway|09n705c0474g~
+Bsp Fueling Station|42400 Boyce Rd|09ed05g1944g
+Bennigan's of Fremont|43968 Pacific Commons Blvd|09hu05eqbs4g
+Warby Parker Fremont at Target|43950 Pacific Commons Blvd|09i505ev7o4g
+SEPHORA|43550 Christy St|09i205fw284g
+Du Xiao Yue|4161 Cushing Pkwy|09nb05bzkd4g
+USA Green Hydroponics|45461 Fremont Blvd|09nl05dbeo4g
+Applebee's Grill + Bar|43349 Boscell Rd|09fu05fcjj4g
+Tillys|43732 Christy St|09ik05fs4a4g
+Game Stop|43558 Christy St|09i105fflj4g
+dressbarn|43816 Pacific Commons Blvd|09hg05fdm64g
+The Vitamin Shoppe|43425 Christy St|09he05fulm4g
+Airgas Store|4567 Enterprise St|09kh05fnlx4g
+Kelly-Moore Paints|4640 Auto Mall Pkwy|09ka05h3ao4g
+Loop Neighborhood Market|5515 Auto Mall Pkwy|09gy05g2554g
+Freewheel Brewing Company|44536 S Grimmer Blvd|09mg05f4324g~
+Sno-Crave Tea House|43773 Boscell Rd|09gp05ehkg4g
+Verizon Business Services|43502 Christy St|09ht05g1du4g
+Joann Fabric And Crafts|43435 Boscell Rd|09g305ew7p4g
+United States Postal Service|4260 Business Center Dr|09md05foge4g
+Schwans|5120 Brandin Ct|09ix05f59o4g~
+Tony's Pizza Service|5120 Brandin Ct|09iy05f5fy4g~
+IndoCulinair|43220 Christy St|09hk05gi9o4g~
+Indo Culinair En Markt|43102 Christy St|09h405gc9o4g~
+Tacos Chidos|5515 Auto Mall Pkwy|09gy05g4do4g~
+Christy Garden Cafe|5525 Auto Mall Pkwy|09gt05fyh64g~
+Spicy Town|43683 Boscell Rd|09gi05en124g~
+Hakka Cuisine|43755 Boscell Rd|09gn05ej4d4g~
+Fujiwara Tofu Bistro|43773 Boscell Rd|09gp05egby4g~
+Congee King|43773 Boscell Rd|09gp05eg4d4g~
+SOJO Ramen|43779 Boscell Rd|09gq05eggx4g~
+Little Hot Pot|43817 Boscell Rd|09gr05ej4d4g~
+Hotpot Bros|43829 Boscell Rd|09gu05ek124g~
+Nice 2 Meet U 那年遇见|43829 Boscell Rd|09gt05ek124g~
+Sake2Me Sushi|43337 Christy St|09h905fvk14g~
+Dakhni Paan|43405 Christy St|09hc05fxh64g~
+La Humadera|44356 S Grimmer Blvd|09lw05f9ka4g~
+Sushi Tango|4193 Cushing Pkwy|09n405bwk14g~
+Korean Kitchen|4185 Cushing Pkwy|09n505bzce4g~
+Sante Fe Mexican Grill|4169 Cushing Pkwy|09n605bzdo4g~
+Best Asian Bistro|4161 Cushing Pkwy|09n905c03s4g~
+Que Rico Grill|4169 Cushing Pkwy|09n805c0do4g~
+Asian Pantry of Fine Foods|43829 Boscell Rd|09gt05ek4d4g
+Bowl Of Heaven|43986 Pacific Commons Blvd|09hw05eriw4g
+Cartridge Cartel|43134 Christy St|09h705gilj4g
+Bigger Better Games|43012 Christy St|09go05gfkt4g
+Technology Credit Union|43848 Pacific Commons Blvd|09hq05et5h4g
+Happy Birdie Badminton|43921 Boscell Rd|09gz05ebjg4g
+Atacom|43921 Boscell Rd|09gz05eb534g
+Kitchen Tune-Up|45260 Industrial Dr|09nd05dlc94g
+The Fremont Auto Mall|5600 Cushing Pkwy|09g005e81b4g
+Fremont Cadillac|5939 Auto Mall Pkwy|09f605fc1b4g
+Bay Aerials Gymnastics|4883 Davenport Pl|09j705gg9u4g
+ILM Academy|42412 Albrae St|09h605h1h24g
+BMW of Fremont|5720 Cushing Pkwy|09g705e61b4g
+Crossfit Jigsaw|42514 Albrae St|09hh05gw9t4g
+Pacific West Gymnastics|42656 Albrae St|09hb05gw9u4g
+Ichibox|43725 Boscell Rd|09gj05ejc64g
+Fire Station 7|43600 S Grimmer Blvd|09jv05gs834g
+Falaknuma Indian Arabian Restaurant & Catering|4161 Cushing Pkwy|09n905bzbg4g
+Tesla Training Center|45201 Fremont Blvd|09nj05dzjb4g
+DasBrew, Inc.|44356 S Grimmer Blvd|09lx05f8324g
+Fremont Scion|5851 Cushing Pkwy|09g005ep1b4g
+Fremont MakerSpace|4450 Enterprise St|09kf05f8hv4g
+Blendz|5851 Cushing Pkwy|09fk05f03i4g~
+Retro Fix 89|43134 Christy St|09h705gilj4g
+Northern California Jass Restaurant Inc|43344 Boscell Rd|09g805feh64g
+Sunlight Decor|42445 Christy St|09fj05h0ca4g
+Rnn Cleaning Svc|43232 Christy St|09h405gcd14g
+Vm Kitchen Bath|43184 Christy St|09gx05gdaq4g
+Kidtopia|4620 Auto Mall Pkwy|09k905h50x4g
+Computer Pro|4456 Technology Dr|09l305fv534g
+Trophy Towne|45450 Industrial Pl|09na05dfl24g
+Vance Floors|45461 Fremont Blvd|09nk05d98g4g
+Homewood Suites by Hilton Fremont, CA|43151 Christy Street|09gs05g7b44g
+Arise Church|42828 Albrae St|09gp05go4g4g
+FUSD District Office|4210 Technology Dr|09lx05gn9l4g
+Miniso|43485 Boscell Rd|09g205ez9b4g~
+OshKosh B'gosh|43960 Pacific Commons Blvd|09hy05et4a4g~
+Staples|43484 Boscell Rd|09gd05f1eq4g~
+Quiznos Sub|43522 Christy St|09hn05fqht4g~
+Crossfit|3800 Kearney Street|09kw05h19t4g~
+Maple Chinese Restaurant|4169 Cushing Pkwy|09n605bz4d4g~
+King Vietnamese Restaurant|4161 Cushing Pkwy|09na05bulk4g~
+Mas Fuego - Fremont|43968 Pacific Commons Blvd|09hu05esdo4g
+Steaking|43755 Boscell Rd|09gn05ehjt4g
+Fremont, CA - Pacific Commons|43831 Pacific Commons Blvd|09hk05eufy4g
+Fremont Sprinter Vans|5760 Cushing Pkwy|09ft05ef1b4g
+Roth Metal Flake|5660 Boscell Cmn|09fm05g9f34g
+The Saddle Rack|42011 Boscell Rd|09ed05gp5v4g
+Rec Van|5070 Brandin Ct|09j605f51b4g
+KUBE yoga|43210 Christy St|09hg05gjm94g
+Better Everyday|42514 Albrae St|09hl05gv9t4g
+Pak Mail Center|43046 Christy St|09gr05gad74g
+Bay Frames|43060 Christy St|09go05gh8u4g
+Props & Pop Inc|43080 Christy St|09go05ghap4g
+Mistral Solutions Inc.|43092 Christy St|09go05gg764g
+ArtX|43008 Christy St Suit - 1|09gm05gf0t4g
+Bvc Systems Inc|43064 Christy St|09gm05gh534g
+Success Chess School|43036 Christy St|09gx05gchv4g
+Shoreview Chess|43034 Christy St|09gv05gg6z4g
+B Anu Designs|43160 Christy St|09gu05gd4m4g
+iRaceCenter|43464 Boscell Rd|09gc05f20n4g
+United Badminton Club|43901 Boscell Rd|09gz05eb9t4g
+Unitek EMT|4580 Auto Mall Pkwy|09ka05gw5f4g
+Sync IT Learning|Sync IT Learning|09kc05gu514g
+Adco|4396 Enterprise Pl|09lm05em794g
+D & H Components|4432 Enterprise St|09ku05ey764g
+VANPROS|4432 Enterprise St|09ku05ex1b4g
+Alwan Auto Group|44790 S Grimmer Blvd|09np05fb1b4g
+AutoMotiv Inc.|44790 S Grimmer Blvd|09np05fb1b4g
+Jay's Auto Sales|44790 S Grimmer Blvd|09np05fb1b4g
+Higear Motors|4128 Business Center Dr A|09mx05gy1b4g
+Mission X-ray|45459 Industrial Pl|09n205d5di4g
+Ab Supply|45461 Fremont Blvd|09nk05d9f34g
+AutoNation Honda Fremont|5780 Cushing Pkwy|09fd05ep1b4g
+Gew Hardwood Flooring Inc|44711 S Grimmer Blvd|09mx05ex8g4g
+Good Nite Inn Fremont San Jose|4135 Cushing Pkwy|09n505c6e04g
+Audi Fremont Service Center|43191 Boscell Rd|09fn05fl1b4g
+Bath & Body Works|43824 Pacific Commons Blvd|09ho05f0284g
+Fremont Unified School District|4210 Technology Dr|09lx05gmgp4g
+Awa Dvd|5015 Brandin Ct|09j105fpea4g
+U-save Kitchen & Bath|45200 Industrial Dr|09n105doc94g
+Cfi Enclosure Usa|4543 Enterprise St|09ki05fia04g~
+Which Wich? Superior Sandwiches|43839 Pacific Commons Blvd|09hm05etht4g
+The Blockchain University|4580 Auto Mall Pkwy|09kb05gw714g
+Office Depot Distribution Business Services Division|6700 Auto Mall Pkwy|09eo05efeq4g
+Quanta Computer USA|45225 Northport Ct|09lx05cy764g

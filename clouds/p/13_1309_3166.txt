@@ -1,0 +1,260 @@
+Target|2675 Geary Blvd|05t707kt62a5
+Hall of Flowers.|1199 9th Ave|05mk07h4faa5
+UCSF Spine Center|400 Parnassus Ave|05qe07fub0a5
+Seward Street Slides|70 Corwin St|05v507e1faa5
+AMC Kabuki 8|1881 Post St|05x607lle7a5
+Alamo Square Bark|Hayes and Steiner|05wk07j7faa5
+Pacific Catch|1200 9th Ave|05nu07gai2a5
+Cole Hardware|956 Cole St|05sf07g3a0a5
+Super Duper Burgers|2304 Market St|05wv07fs3ca5
+Chase Home Lending|301 Clement St|05ow07l11qa5
+Ace Hardware|1949 Post St|05wv07lla0a5
+Citibank|4455 Geary Blvd|05nk07kf1qa5
+Sherwin-Williams|4733 Geary Blvd|05mp07kea0a5
+Street Taco|1607 Haight St|05sm07hckaa5
+Shell|601 Lincoln Way|05ob07ga94a5
+Gordo Taqueria|1239 9th Ave|05nr07g4doa5
+Little Sweet|1253 9th Ave|05nq07g137a5
+Panda Express|500 Parnassus Ave|05q007fn4da5
+Ace Hardware|956 Cole St|05se07g3a0a5
+Philz Coffee|549 Castro St|05wj07ep4ra5
+Bank of America|501 Castro St|05wj07ev1qa5
+Walgreens|2262 Market St|05x807g4fqa5
+Peet's Coffee|5201 Geary Blvd|05lc07kb4ra5
+East West Bank|498 Clement St|05oc07l31qa5
+Sloat Garden Center|327 3rd Ave|05p507kyeoa5
+Exxon|3898 California St|05pv07lv94a5
+Starbucks|3595 California St|05rg07lx4ra5
+Roam Artisan Burgers|1923 Fillmore St|05wv07md3ca5
+Peet's Coffee|3419 California St|05s707m34ra5
+Proposition Chicken|3465 California St|05s007m247a5
+SusieCakes|3509 California St|05rv07m11la5
+Books Inc|3515 California St|05ru07m12ra5
+Super Duper Burgers|3401 California St|05sb07m13ca5
+Starbucks|1750 Divisadero St|05v607lv4ra5
+Sweet Maple|2101 Sutter St|05wh07lt31a5
+Marufuku Ramen|1581 Webster St|05xc07lobya5
+Popeyes|1426 Fillmore St|05x907l37ya5
+Loving Cup|608 Divisadero St|05vr07ixfya5
+Souvla|531 Divisadero St|05vp07ip9ma5
+School of Nursing Cowell Hall|University Center|05s207j44sa5
+CVS Pharmacy|2675 Geary Blvd|05t907krfqa5
+Chase Bank|3301 Geary Blvd|05r407km1qa5
+CVS Pharmacy|3600 Geary Blvd|05q307kofqa5
+Rooster & Rice|1 Stanyan St|05qk07kkkla5
+Chevron|3675 Geary Blvd|05pz07ki94a5
+Burger King|3900 Geary Boulevard|05p807kl3ca5
+Taco Bell|4150 Geary Blvd|05oe07kk7ya5
+Lou's Cafe|5017 Geary Blvd|05lv07kd3ia5
+North Beach Pizza|800 Stanyan St|05ri07gpfya5
+Ben & Jerry's|1480 Haight St|05t807hhbaa5
+DragonEats|1671 Haight St|05sb07hblka5
+Wells Fargo|1726 Haight St|05s507hc1pa5
+Peet's Coffee|310 Broderick St|05vf07ie4ra5
+ARCO|1175 Fell St|05vv07ik94a5
+The Little Chihuahua|292 Divisadero St|05vx07i0doa5
+Souvenir Coffee Co.|262 Divisadero St|05vy07hw4ra5
+McDonald's|1100 Fillmore St|05xe07k77ya5
+Dinosaurs Sandwiches|2275 Market St|05xc07fwlka5
+Cafe Reveille|201 Steiner St|05xc07hq4ra5
+Bank of the West|801 Clement St|05nf07kz1pa5
+Smart & Final|350 Seventh Avenue|05o407ku9oa5
+Seniore's Pizza|559 Divisadero St|05vp07isfya5
+Chipotle Mexican Grill|2675 Geary Blvd|05td07ksdoa5
+Subway|2675 Geary Blvd E-103|05th07kq7ya5
+Cafe de Casa|3985 17th St|05wl07fc3ia5
+I'a Poke|1515 Fillmore St|05x307l7g3a5
+Bi-Rite Market|550 Divisadero St|05vt07is9oa5
+Sightglass Coffee|301 Divisadero St|05vu07i34ra5
+Billy Goat Hill Park|30 Castro St|05w907h1faa5
+Cafe Europa|4318 California St|05oh07lo6wa5
+Udon Mugizo|1581 Webster St|05xb07lmbya5
+Hall of Flowers.|1199 9th Ave|05nn07ggfaa5
+Caffe Central|530 Parnassus Ave|05pu07fm4ra5
+Starbucks|2675 Geary Blvd|05t707ks4ra5
+Shell|3035 Geary Blvd|05rt07ko94a5
+Whole Foods Market|690 Stanyan St|05rk07ha9oa5
+Chevron|1698 Fell St|05tj07ic94a5
+Shell|1070 Oak St|05vx07ie94a5
+St. Anne School|1320 14th Ave|05md07fl77a5
+Pasquale's Pizzeria|700 Irving St|05o107fubua5
+Coyote Ridge Trail|Coyote Ridge Trail|05w007kwfaa5
+Hot Cookie|407 Castro St|05wh07fc1la5
+B. Patisserie|2821 California St|05uv07mf1la5
+Beque BBQ Grill|1581 Webster St|05xc07ln1ua5
+Jane The Bakery|1881 Geary Blvd|05wp07l91la5
+Primo Pizza|1064 Divisadero St|05vh07k4fya5
+Popeyes Louisiana Kitchen|599 Divisadero St|05vo07it7ya5
+Boudin Bakery|399 10th Ave|05n507kj1la5
+Sushi Bistro|452 Balboa St|05oj07jhk1a5
+Slice House by Tony Gemignani|1535 Haight St|05t007hefya5
+Escape From New York Pizza|1737 Haight St|05ry07hafya5
+Wholesome Bakery|299 Divisadero St|05vu07i11la5
+Squat & Gobble Cafe|1428 Haight St|05th07hj3ia5
+St Mary Phillipa Health Center|2235 Hayes St|05rj07i8b0a5
+Pepin Productions|1510 Eddy St|05x507kokma5
+The Castro Theatre|429 Castro St|05wl07f8e7a5
+UCSF Headache Center|2330 Post St|05v007lhb0a5
+Japanese Tea Garden|75 Hagiwara Tea Garden Dr|05mp07hh2ta5
+Grandview Park|15th Avenue and Noriega|05m507dafaa5
+Problem Library|1288 15th Ave|05m007fscsa5
+Pioneer Log Cabin|2 Stow Lake Dr|05lf07hqfaa5
+Internet Archive|300 Funston Ave|05mc07kvcsa5
+7 Adams|1963 Sutter St|05x607ly62a5
+USF School of Law|2130 Fulton St|05rn07is4sa5
+Gleeson Library|2130 Fulton St|05rt07j8csa5
+The Fromm Institute|2130 Fulton St|05rl07ja4sa5
+Holt Labor Library|4444 Geary Blvd|05nk07kkcsa5
+Shakespeare Garden|335 Martin Luther King Jr Dr|05nn07h42ta5
+Park Branch Library|1833 Page St|05s207hicsa5
+Panhandle Playground|Panhandle|05sx07i0faa5
+Rocky Outcrop Park|Rocky Outcrop|05ma07d4faa5
+Zief Law Library|2195 Fulton St|05rs07iucsa5
+Rossi Field|2 Willard St N|05qh07jpfaa5
+Gloden Gate Park San Francisco|501 Stanyan St|05ra07hqfaa5
+Mount Sutro Summit|Mount Sutro Summit|05qc07e7faa5
+Interior Green Belt|200 Belgrave Ave|05rt07ekfaa5
+Kaiser Labor And Delivery|2425 Geary Blvd|05ua07kxb0a5
+Lands End Sutro Baths|Lands End Sutro Baths|05uw07isfaa5
+USF Lone Mountain|2820 Turk Blvd|05rr07k04sa5
+Janis Tree|Golden Gate Park|05qy07hlfaa5
+JFK Promenade|John F Kennedy Dr|05pk07hwfaa5
+Academy Store|55 Music Concourse Dr|05np07hghwa5
+The Panhandle|Stanyan St & Fell St|05t607i4faa5
+El Balazo|1654 Haight St|05sh07hedoa5
+Bella Pizza|4124 Geary Blvd|05oi07kkfya5
+Alamo Square Park|Hayes and Steiner|05wk07j7faa5
+Cajun House|308 5th Ave|05on07kzi2a5
+UCSF Pulmonary Practice at Mount Zion|2330 Post St|05v107lhb0a5
+Boba Guys Fillmore|1522 Fillmore St|05x607la37a5
+Golden Gate State Park|650 Stanyan St|05rd07hffaa5
+Reliance Market|699 Castro St|05wn07e29oa5
+Heroic Italian|572 Castro St|05wi07embua5
+Blind Butcher|4058 18th St|05wr07ez0ea5
+La Tortilla|495 Castro St|05wj07ezdoa5
+Starbelly|3583 16th St|05x607ft0ea5
+Jin Pot Shabu House|5158 Geary Blvd|05le07kfbya5
+Boba Guys NOPA|836 Divisadero St|05vn07ji37a5
+Wake Cup|1476 Haight St|05t907hh4ra5
+Spark Arts|4229 18th St|05w107eue9a5
+Fuchsia Dell|Conservatory Dr|05qg07ibfaa5
+Tadaima Inner Sunset|1248 9th Ave|05nu07g23ia5
+Native Burger|3420 Geary Blvd|05qn07kn3ca5
+Kentfield Hospital San Francisco|450 Stanyan St 6th Floor|05ra07imb0a5
+Barnes & Noble|3515 California Street|05ru07m02ra5
+San Francisco Medical Center|2425 Geary Blvd|05u707kyb0a5
+UCSF Acute Care Center|450 Parnassus Ave|05qe07frb0a5
+UCSF Epilepsy Center|400 Parnassus Ave|05qb07fsb0a5
+Ucsf Operating Rooms|505 Parnassus Ave|05q607flb0a5
+Tank Hill Park|Twin Peaks Blvd|05sz07enfaa5
+Cole Valley Dog Park|86 Carl St|05si07gcfaa5
+Peixotto Playground|2475 15th St|05vs07g9faa5
+Collingwood Dog Park|119 Diamond St|05w407elfaa5
+Color Fountain Park|1474 Fillmore St|05wz07kyfaa5
+USFtv|2130 Fulton St|05sb07j84sa5
+UCSF Medical Center|3330 Geary Blvd|05qw07kqb0a5
+Box Brothers|4644 Geary Blvd|05my07kgiha5
+Pioneer East Meadow|569 John F Kennedy Dr|05m407hufaa5
+Tusher African Hall|55 Music Concourse Dr|05nw07hiaga5
+Diamond Supply Co.|1560 Haight St|05sw07hflsa5
+Adah's Garden Stairway|Buena Vista East|05vc07hhfaa5
+Central Haight Market|1301 Haight St|05u107hj9oa5
+Wells Fargo Bank|557 Castro St|05wm07eo1pa5
+Bank of America|600 Clement St|05o007l41qa5
+Walgreens Pharmacy|1899 Fillmore St|05wv07m4fqa5
+Jewish Community Library|1835 Ellis St|05w207kmcsa5
+Lucky|1750 Fulton St|05tj07j59oa5
+Bon Appetit|2130 Fulton St|05sd07j4h6a5
+U.s. Bank Branch|3550 Geary Blvd|05qc07kn1pa5
+CVS Beauty|445 Castro St|05wk07f5fqa5~
+Starbucks|744 Irving St|05nw07fv4ra5
+Arizmendi Bakery|1331 9th Ave|05ns07fm1la5
+Super Duper Burgers|737 Irving St|05nw07fr3ca5
+Wells Fargo Bank|725 Irving St|05nz07fr1qa5
+Street Taco|712 Irving St|05nz07fukaa5
+Hahn's Hibachi|535 Irving St|05oj07ftcea5
+Cafe Bellini|500 Parnassus Ave|05py07fm3ia5
+Garden for the Environment|1590 7th Ave|05ok07effaa5
+Peet's Coffee & Tea|919 Cole St|05sd07g84ra5
+Saturn Street Steps and Park|5 Saturn St|05uz07fffaa5
+Seward Park Concrete Slides|70 Corwin St|05v407e1faa5
+Starbucks|4094 18th St|05wl07ex4ra5
+Walgreens|498 Castro St|05wg07ezfqa5
+Peet's Coffee|2257 Market St|05xd07g04ra5
+Dumpling House|335 Noe St|05x407fn4da5
+Mamahuhu|517 Clement St|05o807l04da5
+Bank of the Orient|317 6th Ave|05ob07kw1qa5
+Tea Hut|2815 California St|05uw07mg37a5
+Wells Fargo Bank|3431 California St|05s707m11pa5
+Charles Schwab|3478 California St|05rx07m51qa5
+Panda Express|3519 California St|05rt07ly4da5
+Walgreens|1363 Divisadero St|05v807kufqa5
+Sugar Bowl Bakery|2238 Geary Blvd|05uw07l61la5
+Starbucks|1501 Fillmore St Fillmore & O'Farr|05x407l74ra5
+Panda Express|1480 Fillmore St|05x707l44da5
+Scott's Chowder House|1325 Fillmore St|05wz07koi2a5
+El Rancho Grande|855 Divisadero St|05vj07jkdoa5
+Usf School Of Education|2350 Turk Blvd|05sr07jv4sa5
+Royal Ground Coffee|3101 Geary Blvd|05rp07kn3ia5
+Little Sweet|3836 Geary Blvd|05pd07kl37a5
+Nizario's Pizza|3840 Geary Blvd|05pd07klfya5
+Wells Fargo|3624 Geary Blvd|05q107kn1pa5
+KFC|4150 Geary Boulevard|05oe07kk47a5
+76|4850 Geary Blvd|05mc07kh94a5
+Jack in the Box|4649 Geary Blvd|05n107kf7ya5
+WFM Coffee Bar|690 Stanyan St|05rc07hb9oa5
+El Rancho Grande|1654 Haight St|05sh07hedoa5
+76|443 Divisadero St|05vq07ii94a5
+Sunrise Market|688 Haight St|05wx07i09oa5
+Hamilton Park|2155 Post St|05w007lgfaa5~
+Full House Picnic Site|Full House Picnic Site|05wy07j5faa5
+Tartine Inner Sunset|1226 9th Ave|05ns07g61la5
+City College of San Francisco EMS Program|1860 Hayes St|05t407ik4sa5
+UCSF Mt Zion|2354 Post St|05v107lgb0a5~
+Subway|500 Parnassus Ave|05q207fm7ya5
+Corbin Street Steps Park|28-78 Corbin Stairs|05ub07f6faa5
+Koja Kitchen|309 6th Ave|05oa07kz10a5
+Extreme Pizza|1730 Fillmore St|05x307ltfya5
+Round Table Pizza|3567 Geary Blvd|05qa07kjfya5
+Richmond Branch Library|351 9th Avenue|05na07kqcsa5
+Golden Gate Park Panhandle|Golden Gate Park Panhandle|05sn07i2faa5
+San Francisco Fire CU|3201 California Street|05t807m91pa5
+Gus's|1530 Haight St|05t007hh9oa5
+Patxi's Pizza|822 Irving St|05no07fufya5
+UCSF Faculty Alumni House|745 Parnassus Ave|05p407fc4sa5
+Mt. Sutro Open Space Preserve|Mt. Sutro Open Space Preserve|05rn07f5faa5
+First Republic Bank|3533 California St|05rr07lz1qa5
+The Tree At Laurel And Euclid|Laurel St|05sn07lkfaa5
+Conservatory of Flowers|Conservatory of Flowers|05pi07i6faa5
+Golden Gate Park Roller Rink|Fulton St & 6th Ave|05oj07iifaa5
+San Francisco Japanese Gardens|Japanese Tea Garden|05my07hkfaa5
+University of California San Francisco|45 Castro St|05wc07h44sa5
+Little Free Library|836 Clayton St|05t907fucsa5~
+Department of Biology||05rx07jb4sa5
+City Surgical Center|2299 Post St|05vc07ldb0a5
+USF Community Garden|2350 Turk Blvd|05sp07jn4sa5
+川香园 Sichuan 1860|1115 Clement St|05mg07kx4da5
+Hong Kong Lounge II|3300 Geary Blvd|05r407kq67a5
+San Francisco Marathon|4501 Geary Blvd|05nf07kf94a5
+Milk Tea Lab|839 Irving St|05nl07fq37a5
+Round Table Pizza|5160 Geary Blvd|05lg07kgfya5
+2299 Post Medical Center|2299 Post St|05vb07ldb0a5
+Ritual Coffee Roasters|1300 Haight St|05u307hn4ra5
+San Francisco Buena Vista Park|449 Buena Vista Ave E|05uz07h5faa5
+Rumble Boxing|2240 Market St|05xc07g72wa5
+A Runner's Mind|3575 Sacramento St|05rx07mbjha5
+Mattress Firm|3100 Geary Blvd|05ro07ksdea5
+Caché|1235 9th Ave|05no07g48wa5
+Perilla|836 Irving St|05nl07ftlka5
+Dumpling Kitchen|544 Castro St|05wg07ep4da5
+Kasa Indian Eatery|4001 18th St|05x207exbga5
+Pizzalicious|417 Castro St|05wj07fafya5
+La Mediterranee|288 Noe St|05wz07fxdja5
+Venus Cafe|700 Clement St|05no07l13ia5
+Taiwan Restaurant|445 Clement St|05oe07l0kda5
+Pasta Supply Co|236 Clement St|05p207l4bua5
+Arsicault Bakery|397 Arguello Blvd|05pr07l61la5
+Compton's Coffee House|1910 Fillmore St|05wx07ma4ra5
+Royal Market|1401 Baker St|05u807lc9oa5
+Tsing Tao Restaurant|1117 Fillmore St|05x907k64da5
+Little Star Pizza|846 Divisadero St|05vo07jjfya5

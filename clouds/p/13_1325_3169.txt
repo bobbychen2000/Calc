@@ -1,0 +1,398 @@
+U.S. Bank|2125 Second St|0b1g06sl1q60
+Strizzi's Restaurant|2205 First St|0b1m06svbu60
+Peet's Coffee|152 S Livermore Ave|0b1t06sy4r60
+Nick The Greek|2190 First St|0b1g06sx9m60
+Sultan's Kebab|2491 First St|0b2506td6k60
+Rotten Robbie|4186 East Ave|0b7u06sh9460
+Round Table Pizza|4098 East Ave|0b7m06sify60
+Wienerschnitzel|323 S Livermore Ave|0b2806sm7y60
+Sauced BBQ & Spirits|2300 1st St|0b1u06t81u60
+Livermore Public Library|1188 S Livermore Ave|0b5k06qrcs60
+Pizza Hut|282 S L St|0b1406sdfy60
+Robertson Park|1100 Arroyo Rd|0b1q06q6fa60
+Slice House by Tony Gemignani|1948 First St|0b0o06sofy60
+Tequila's Taqueria|160 S Livermore Ave|0b1u06sydo60
+Livermore 13 Cinema|2490 First St|0b2206tfe760
+Handel's Homemade Ice Cream|1912 First Street|0b0o06sqba60
+Lizzie Fountain Park|First Street and S Livermore Ave|0b1l06t0fa60
+Bankhead Plaza|2400 1st St|0b1p06tefa60
+The Bourbon Pear|2062 First St|0b1406suj660
+Locanda Wine Bar|2293 First St|0b1v06t2bu60
+Chevron|2205 RAILROAD AVENUE|0b1i06te9460
+Vineyard High School|1401 Almond Ave|0b9b06rnaa60
+Quest Science Center|Quest Plaza|0b1606tahw60
+The Daily Grind|1188 S Livermore Ave|0b5l06qr3i60
+Almond Park & Playground|1479 Almond Ave|0b9d06rbfa60
+Bothwell Park & Playground|2450 8th St|0b3306rpfa60
+Sushi Zone|4094 East Ave|0b7k06sjk160
+Uncle Yu's|39 S Livermore Ave|0b1i06t44d60
+Arroyo Mocho Trail|Arroyo Mocho Trail|0b2e06q3fa60
+Plucked Chicken & Beer|2062 1st St|0b1506ssh660
+Pinot's Palette|153 S L St|0b0w06sk0v60
+China Villa|4022 East Ave|0b7d06sof760
+Advantage Laundry|148 S L St|0b0z06sncl60
+Livermore Heritage Guild|2155 Third St|0b1l06seag60
+First Republic Bank|211 S J St|0b1m06sn1q60
+Mike's Cafe|2118 1st St|0b1906sv0e60
+BMO Bank|2484 2nd St|0b2806tc1p60
+Chardonnay Shopping Center|4010 East Ave|0b7g06snih60
+Vitality Bowls|2175 First St|0b1g06suiw60
+Sansar Indian Cuisine|2220 First St|0b1j06sybg60
+The Breakfast Club at Midtown|1960 First St|0b0r06sr3160
+Kokolo Donburi|2495 First St|0b2606teby60
+Livermore Public Library|1188 S Livermore Ave|0b4d06r6cs60~
+Towne Center Books|2375 Railroad Ave|0b1t06ti2r60
+Dandy Dogs|4086 East Ave|0b7n06sm0e60
+Loards Ice Cream Candy|2187 1st St|0b1h06suba60
+Saigon Cafe|2011 Second St|0b1106silk60
+Clay Oven|2417 1st St|0b2206tbbg60
+Therapy Stores|2200 First St|0b1h06sx8j60
+Panama Bay Coffee Co.|2115 First St|0b1a06sr4r60
+Star Anise|2470 First St|0b2006tdkl60
+United States Postal Service|220 S Livermore Ave|0b2006svge60
+Mr. Pickle's Sandwich Shop|385 S Livermore Ave|0b2e06sjht60
+Downtown Livermore Flagpole|Downtown Livermore Flagpole|0b1m06t0fa60
+Mill square|S. Livermore|0b1r06t1fa60~
+U.S. Bank|2125 2nd St|0b2k06th1q60
+The Yin Yin|2083 First St|0b1606sr4d60
+Calamari Bistro & Bar|2020 First St|0b0z06ssi260
+Cake Delight|147 N Livermore Ave|0b1606th1l60
+Monica's Livermore|2074 Second St|0b1806sm0e60
+Mornings on First|2086 First St|0b1706sv3i60
+Bruno's Italian Cuisine|2133 First St|0b1c06stbu60
+Tacos Livermore|2181 First St|0b1i06stdo60
+Demitri's Taverna|2235 First St|0b1q06sx9m60
+Roppongi Sushi|2206 1st St|0b1i06sxk160
+Simply Fondue|2300 First St|0b1q06t58l60
+Range Life|2160 Railroad Ave|0b1706te0e60
+Cured Fish Bar|136 Maple St|0b2c06tgi260
+Maple Street Eatery|112 Maple St|0b2a06tg1t60
+Story Coffee|124 Maple St|0b2b06tg4r60
+Livermore High School Stadium Parking|392 Church St|0b3506t9aa60
+St. Michael School|345 Church St|0b3006t97760
+Terra Mia|4040 East Ave|0b7e06snbu60
+Casa Mexico|4076 East Ave|0b7n06spdo60
+Loard's Ice Cream and Candy|1875 Second St|0b0k06scba60
+T4 Livermore|4010 East Ave|0b7b06sn3760
+KIN PHED|4086 East Ave|0b7m06slkl60
+Emil Villas Hickory Pit|3064 Pacific Ave|0b4e06rm1u60
+Patisserie By Simone|2958 Pacific Ave|0b4c06rl1l60
+Joya Livermore|1923 Second St|0b0r06sdfx60
+Homegrown Hops Brewing|3000 Mines Rd|0bbo06nv3260
+Kawa Sushi|2180 3rd St|0b1m06skk160
+Rosetta Roasting|206 S J St|0b1q06so4r60
+Rustin & Michelle Inc|2327 1st St|0b1y06t4h660
+Rpp Sporting Inc|2470 1st St|0b1x06tdh660
+Robert Livermore Park||0b2206svfa60~
+Bothwell Recreation Center|2466 8th St|0b3806rmfa60~
+wetzels pretzels|2774 Livermore Outlets Dr Spc 116|0b0w06sy0e60~
+KFC|50 S L St|0b0v06sx7y60~
+Livermore Historic Train Depot|20 N L St|0b0u06t1kz60~
+Lv Fusion Eatery|174 S K St|0b1c06solk60
+Livermore 286 Petroleum Inc|286 South Livermore Ave|0b2506ss9460
+Lids|2760 Paragon Outlets Drive SP748|0b1s06sz4m60
+Sammy Sushi|3016 Pacific Ave|0b4f06rlk160
+Spanky's Dog House|174 S K St|0b1b06sp0e60
+Boba & More|174 S K St|0b1b06sp3760
+Yamato|2041 1st St|0b1106spby60
+Lo's China Bistro|2059 1st St|0b1506sq4d60
+El Charro Taqueria|2020 1st St|0b1006ssdo60
+Falafel N Gyro Kabab House|2130 1st St|0b1a06svdj60
+Roya Afghan Cuisine|2020 1st St|0b0x06sr0360
+Fratello's|2124 Railroad Ave|0b1206tdbu60
+Livermore Saw & Mower|2345 Third St|0b2b06sreo60
+Livermore Area Recreation and Parks District|3500 Robertson Park Rd|0b6806owfa60
+Elite Shutters and Shadings|2277 Third St|0b2306skcv60
+Lemongrass Thai Restaurant|2216 First St|0b1j06sxkl60
+Wingen Bakery & Restaurant|50 S Livermore Ave|0b1l06t51l60
+Little India Restaurant & Bar|2417 1st St|0b2206tbbg60
+The Press an Artisan Cafe|2470 First St|0b2106te3i60
+Prime Asia Hotel|2130 1st St|0b1b06swb460
+Pedego Electric Bikes|4590 Tesla Rd|0b9m06or2h60
+Livermore Flagpole|First St &|0b1q06szaf60
+Main Street Designs|2196 First St|0b1h06sx8j60
+7-Eleven|1880 4th St|0b0p06s15560
+East Bay Community Services|1401 Almond Ave|0b9f06rh9o60
+Donut Wheel|2017 First St|0b0y06so6l60
+Livermore's Big Apple Pizza|184 S K St|0b1b06sofy60
+Town Hall Management Group|2339 1st St|0b1y06t5h660
+Tri Valley Haven Thrift Store|116 N L St|0b0o06tai560
+Shepherd's Gate New Life Store|4014 East Ave|0b7c06sni560
+Heritage Bank Of Commerce|1987 1st St|0b0t06sm1p60~
+Primrose Bakery|154 S J St|0b1n06st1l60~
+Zachary's Chicago Pizza|2470 First St|0b1y06tdfy60~
+Railroad Cafe|2041 Railroad Ave|0b0x06tch660~
+Li CHA Tea|4010 East Ave|0b7c06so3760~
+Aama's Kitchen|4022 East Ave|0b7c06snh660~
+Curves|153 S L St|0b0v06sj9t60
+Marathon|286 S Livermore Ave|0b2506ss8z60
+Creative Healing Center|129 S Livermore Ave|0b1s06sw2r60
+Sweet Creations by Liat Avivi|2300 First St|0b1s06t61l60
+Magoos Pizza Restaurant|364 S Livermore Ave|0b2g06soh660
+The Arbors|3550 Pacific Ave|0b5d06rnaf60
+Crazy Empanadas|4186 East Ave|0b7w06sih660~
+Adams Safety Training|4444 East Ave|0b9a06t15f60
+Dumont Creamery & Café Livermore|2375 Railroad Ave|0b1u06thba60
+Fernando's Grill and Cantina|2124 Railroad Ave|0b1206tddo60
+Rusty's Bar & Grill|2327 1st St|0b1w06t50e60
+Valley Furniture|2193 First St|0b1i06sv9260
+Building Kidz of Livermore|3820 East Ave|0b5g06sigg60
+The Olive Oil Pantry|2053 First St|0b1406sqja60
+Tiffany's Dance Academy|4046 East Ave|0b7h06so5w60
+Discount Liquor|212 S L St|0b1206sgcx60
+Nick-n-Willy's Pizza|1745 Tahoe Ct|0b0p06l2fy60~
+Dan Good Cookies|2958 Pacific Ave|0b4a06rm1l60~
+YakiniQ|2180 3rd St|0b1m06skce60~
+Milano Joe's|2020 1st St|0b1006ssbu60~
+Cloud 9 Pizza|2062 1st St|0b1406sufy60~
+Mario's Links 'N' Hops|2175 1st St|0b1h06sub260~
+Maggio's|2181 1st St|0b1h06subu60~
+TEAZENTEA Livermore|2187 1st St|0b1h06su3760~
+Bay Area BBQ Islands|144 S J St|0b1o06st9o60~
+Elsy's Taqueria|2130 1st St|0b1c06swdo60~
+Slanging Dough Pizza|21 S Livermore Ave|0b1b06tcfy60~
+The Backyard Bayou|2491 1St Street|0b2606td3k60~
+Word on the Street Books|2044 First St|0b1206st2r60
+Del Valle Lake||0b7406picg60
+Mitchell Katz Winery|2481 Buena Vista Ave|0bak06oxm560
+Omni Fight Club|1959 2nd St|0b0w06se9t60
+Way Up Art and Frame|1912 Second St|0b0o06sg0y60
+Spring Garden Florist|101 N Livermore Ave|0b1806tg8h60
+Ehrenberg Cellars|5143 Tesla Rd|0bc206o2m560
+The Learning Tree Preschool|4161 East Ave|0b7w06sagg60
+Livermore Downtown Sunday Farmers Market|206 S J St|0b1k06se7t60
+FIX FITNESS|220 South Livermore Avenue|0b2106su8d60
+Storyland School|2475 4th St|0b2n06slgg60
+Donut Wheel|845 Kingsbury Dr|0b0x06qs6l60
+こばやし 本店||0b2406ssby60
+Livermore Playschool|5261 East Ave|0bb806s9gg60
+The Oak Door|3062 Pacific Ave|0b4q06ri4o60
+Bingo4CHEF|3070 Pacific Ave|0b4o06rk2i60
+Livermore Butcher Shop|282 S L St|0b1206sc3g60
+Blossom Laundromat|148 S L St|0b1006sncl60
+V & E Club|2071 First St|0b1606sr6d60
+First Street Alehouse|2106 First St|0b1806su9560
+Salon Tivoli|2219 1st St|0b1p06sw5960
+The Black Cat|2241 First St|0b1q06swke60
+Livermorium Plaza|2259 First St|0b1r06t1go60
+Sons Of Liberty Alehouse|2327 1st St|0b1y06t49560
+Hops and Sessions|2339 First St|0b1w06t69560
+Tap 25|25 S Livermore Ave|0b1d06tb2b60
+Railroad Saloon|2128 Railroad Ave|0b1406td6d60
+Hidalgo Little Market|106 N K St|0b1006tfja60
+The Good Time Tavern|125 N Livermore Ave|0b1a06th6d60
+The Cheese Parlor|158 Maple St|0b2c06tg4560
+El Charro Mexican Food and Cantina|186 Maple St|0b2c06tedo60
+Vineyard Apartments|5107 Norma Way|0bbq06slaf60
+Verace Gelato and Cafe|174 S K St|0b1b06sp9760
+L Campo|2059 First St|0b1506spke60
+Livermore Skatepark|3800 Pacific Ave|0b6k06rbil60
+Nightcaps At Rosetta|206 S J St|0b1p06so1s60
+The Fat Pigeon|2223 First St|0b1n06sv4o60
+Blacksmith Square|25 S Livermore Ave|0b1d06tbgo60
+Centennial Light Bulb|4550 East Ave|0b9o06siaf60
+Arco|286 S Livermore Ave|0b2706st9460~
+Tiny Tikes Playschool|2155 3rd St|0b1m06sdgg60
+The Tikeasy at Rosetta|206 S J St|0b1r06sp4o60
+Los Caporales Taqueria 1st. Street|2118 First St|0b1a06sudo60
+Ofelia’s Kitchen|850 Hillcrest Ave|0b7c06spht60
+Valley Dance Theatre|2247 2nd St|0b1v06sp5w60
+Livermore Disc Golf|1717 S Livermore Ave|0b6s06po6a60
+Stockmen's Club|56 S Livermore Ave|0b1m06t71s60
+Bothwell Arts Center|2466 8th St|0b3506rp0t60
+Martial Arts America|1861 2nd St|0b0l06sbjh60~
+Central Gas|286 S Livermore Ave|0b2506ss8z60~
+Chuan Yang Chinese Restaurant|2206 1st St|0b1h06szh660~
+DareDevil Dogs Livermore|56 South Livermore Avenue|0b1m06t5h660~
+PB08 Indian Bistro & Bar|2417 1st St|0b2306tbbg60~
+Harvest Christmas Tree Lot|First St|0b2d06tfeo60~
+Fast & Easy Mart|3670 East Ave|0b5406sida60~
+Simply Trees|2788 S Livermore Ave|0b6j06pv4h60
+Bikram Yoga Livermore|1923 2nd St|0b0o06sfm960
+Livermore - East Avenue|4098 East Avenue|0b7q06sefy60
+Porter Cattle Company|3461 Mines Rd|0bce06m57s60
+Quail Garden|813 S J St|0b2b06r8d160
+Sweetheart Bridal|1919 2nd St|0b0u06sd3460
+In Your Space|1981 1st St|0b0s06sm9260
+Double Barrel Wine Bar|2086 1st St|0b1606svm360
+Smooches Pooches|2074 1st St|0b1506sufn60
+Lappert's Ice Cream in Livermore|2130 First St|0b1a06svba60
+Van's Health Foods|2148 1st St|0b1e06sua560
+French Dips & More|2181 1st St|0b1i06stht60
+Picket Fences|144 S K St|0b1b06ssi560
+1st Treat Yogurt|2127 First St|0b1c06ss8y60
+Robot Garden|2324 2nd St|0b1w06sz6z60
+Mozart Einstein and Me|2156 1st St|0b1d06syea60
+The Holiday|2323 First St|0b1v06t38j60
+The Banks Vault|56 S Livermore Ave|0b1m06t41s60
+Artistic Table|56 S Livermore Ave|0b1m06t4m560
+Sanctuary Ultra Lounge|2369 1st St|0b1z06tad360
+The Last Word|2470 1st St|0b1x06td9560
+Bride's Corral|150 N L St|0b0m06tg3460
+Gerard'z Honeybees|158 Maple St|0b2d06tfat60
+Partyland|136 Maple St|0b2d06tg9b60
+Islamic Center of Livermore|379 S Livermore Ave|0b2b06sih260
+Vietnamese Sandwiches and Noodles|4084 East Ave|0b7m06smlk60
+The Last Mile Ranch|678 Hayes Ave|0b8206sud160
+Lone Dove Wines|5143 Tesla Rd|0bc106oam560
+The Singing Winemaker|5143 Tesla Rd|0bc006o8m560
+Our Savior Lutheran School|1385 S Livermore Ave|0b5y06q3gj60
+Livermore Police Department|1110 S Livermore Ave|0b5706r0g460
+Baughman's Western Outfitters|2029 First St|0b1206sp4m60
+Up Town Girls Boutique & Salon|2145 1st St|0b1e06ssm660
+The Livermore Beer Garden|84 S Livermore Ave|0b1n06t32c60~
+Cellar 13 Winery|2400 Arroyo Rd|0b2106lgm560
+The Steam House Coffee & Kava Bar|1935 2nd St|0b0v06se4r60
+Ravenswood Historic Site|2647 Arroyo Rd|0b1706ksaf60
+Livermore Valley Tennis Club|2000 Arroyo Rd|0b2506mz9t60
+Open Strings Music Studio|726 South Livermore Avenue|0b3g06ryeb60
+Choice Liquor and Craft Beer|212 S L St|0b1206sfcx60
+Casa Orozco - Livermore|325 S L St|0b0z06s7do60
+The Riata Diner & Tavern|190 S J St|0b1o06sr6860
+Dragonfly Yoga and Wellness|171 S J St|0b1l06ssm960
+First Street Wine Company|2211 First St|0b1m06swm360
+Fantasy Books and Games|2247 First St|0b1s06sx4w60
+Legacy at Livermore Apartments|57 S L St|0b0p06staf60
+Rebel Kitchen and Libations|2369 First St|0b2006t99560
+Blacksmith Wines & Provisions|25 S Livermore Ave|0b1b06tcgo60
+Raja Liquor Wine and Spirits|4068 East Ave|0b7j06spcx60
+The Venue|2293 1st St|0b1v06t1d360~
+Concannon Vineyard|4590 Tesla Rd|0b9p06ovm560
+Robert Livermore Aquatic Center|491 Loyola Way|0b9l06t3k360
+Arbor Vista Senior Apartments|1300 S Livermore Ave|0b6006qkaf60
+Vineyard Village Apartments|3700 Pacific Ave|0b6006rnaf60
+Pho Saigon Landess Milpitas|680 S I St|0b2k06rqlk60~
+Madison Vineyards|3150 Reed Ave|0b5006kym560
+Robeks Fresh Juices and Smoothies|2300 First St Suit 116|0b1s06t7iw60
+Livermore Valley Adult Educ|1401 Almond Ave|0b9e06rj6z60
+Livermore Pleasanton Fire Station 6|4550 East Ave|0b9r06sj8360
+Livermore Valley Wine Co.|2481 Buena Vista Ave|0bam06owcx60
+Beer Baron Whiskey Bar & Kitchen|2223 1st St|0b1o06sw2b60
+Sunken Gardens Skate Park|3800 Pacific Ave|0b6f06r9il60
+Cedar Grove Community Church|2021 College Ave|0b1x06qp4g60
+Navy Federal Credit Union|1880 4th St|0b0q06s25h60~
+Meadowlark Dairy|2287 Second St|0b1y06sp5u60~
+Murphy’s Paw|2044 1st St|0b1406sufn60~
+La Original Paleteria Y Neveria|124 Maple St|0b2d06tgba60~
+Entropy Cellars|2720 Marina Ave|0b5n06lym560
+Sunset Christian School|2200 Arroyo Rd|0b1u06moh260
+Livermore Valley Stadium|3000 Robertson Park Rd|0b4c06pb7f60
+Livermore Economic Development|1052 S Livermore Ave|0b5506r2ks60
+Livermore-Dublin Jazzercise|522 S L St|0b1d06rv9t60
+Livermore Fusion Soccer Club|1976 4th St|0b1206s4ix60
+Valley Care Thrift Shop|1911 2nd St|0b0q06sdi560
+Livermore Valley Florist|224 S J St|0b1p06sn8j60
+Chelsea's Hair & Nail Salon|160 S K St|0b1b06sp5960
+Art Space Gallery & Framing|133 S Livermore Ave|0b1r06sz8u60
+Proctor's Custom Framing|2200 1st St|0b1i06sw8u60
+Sunrise Mountain Sports|2184 First St|0b1f06swjh60
+Livermore Oddfellows Lodge 219|2160 1st St|0b1d06swd060
+It Is Vapor Express Livermore|2316 4th St|0b2806sh5560
+Livermore Joe's Double Barrel BBQ|2552 2nd St|0b2d06tfh660
+Vinted Go Parcel Shop|189 North K Street|0b0r06thid60
+Mozart, Earhart and Me|2156 First St|0b1e06sw8j60
+Vanité Wines|5143 Tesla Rd|0bc106o2m560
+Frame and Design by Anna|2222 Second St|0b1q06st0y60
+Copper Top Ovens Pizza|2155 3rd St|0b1n06sdfy60~
+Comedy Uncorked|1356 S Livermore Ave|0b6p06ql4u60~
+The Wild Vine|2187 1st St|0b1i06std360~
+St Michael Church|345 Church St|0b2z06t84g60
+Villarreal A Studio|1207 Killarney St|0b1h06p11s60~
+Caldeira Estate|3615 Caldeira Dr|0b6i06o0m560~
+Scardinas Delicatessen and Catering|4084 East Ave|0b7i06sfh660~
+Raja Liquors|3040 Pacific Ave|0b4k06rmcx60~
+Kali Kouture|1883 2nd St|0b0m06sbm660~
+Tommie's Deli|2152 2nd St|0b1h06sp5y60~
+Green Soap Bath Shoppe|2080 1st St|0b1506sv5960~
+Pura Vida Cocina Latina & Sangria Bar|2241 1st St|0b1p06suck60~
+Steven Kent on 2nd|209 McLeod St|0b2606t1m360~
+Etro USA|2830 Livermore Outlets Dr|0b1u06sy6b60~
+Angle Petroleum|2008 1st St|0b0y06st8z60~
+Valley Gas & Food Mart|2008 1st St|0b0x06st8z60~
+Luna Tea Co.|21 S Livermore Ave|0b1b06tckg60~
+Bar Quiote|112 Maple St|0b2d06tg4o60~
+Carneceria La Aurora Mexican Market|4014 East Ave|0b7e06so9o60~
+Bluebirds Chocolate|743 Jefferson Ave|0b8d06t84e60~
+Bits Bytes And Pixels|1911 2nd St|0b0q06sc7160~
+Good Shepherd Lutheran Church|486 S J St|0b2006s6d660
+First Presbyterian Church|2020 5th St|0b1d06s04g60
+Livermore City Clerk|1052 S Livermore Ave|0b5u06r09l60
+Robert Livermore Community Center|4444 East Ave|0b9406sm4y60
+Ernie Rodrigues Softball Fields|1505 S Livermore Ave|0b6j06pm0x60
+Sandia Laboratory Federal Credit Union|39 S Livermore Ave|0b1g06t35h60
+Aviation - Rooftop Bar And Kitchen|2470 1st St|0b1y06tc3c60
+New Mally’s Sushi, Teriyaki, And Sandwich Deli|385 S Livermore Ave|0b2d06sih660
+Bothwell's Downtown Art Studios|62 S L St|0b0w06st0t60
+J Street Pilates|171 S J St|0b1k06srfx60~
+Livermore City Manager|1052 S Livermore Ave|0b5u06r09l60
+The Cave Downtown|186 S K St|0b1c06spkr60
+Org Metrics|291 McLeod St|0b2b06sv5860
+Livermore Area Recreation and Park District - LARPD|4444 East Ave|0b9506snjf60
+Almost Famous Wine Lounge|2271 S Livermore Ave|0b8j06okm360~
+city of livermore civic center|South Livermore|0b4p06qz4y60~
+Hair Designs by Michelle|411 S L St|0b1306s15960~
+GUE ZIP - The Korean Place|2041 1st St|0b1306sqce60~
+The Little & Brave Boutique|2044 1st St|0b1106st4a60~
+Credit Repair Livermore|1607 Frederica Rd|0b1p06sw5h60~
+Honeycomb Cocktail Lounge|2321 First St|0b1w06t2j960~
+Mario's Steak and Chop House|186 Maple St|0b2d06tfjt60~
+Valley Self Storage|3006 Gardella Plz|0b8w06rji760
+3 Steves Winery|21 S Livermore Ave|0b1c06tcm560~
+Pedego Electric Bikes Livermore|1911-A Second St|0b0q06sc8m60
+Underdog Wine Bar and Restaurant|4590 Tesla Rd|0b9g06oam360
+Livermore Risk Manager|1052 S Livermore Ave|0b5u06r09l60
+Livermore Art Association & Gallery|2155 Third St|0b1k06se0t60
+Smart Start Creative Learning Center|2020 5th St|0b1c06s4gg60
+Hundal Foods Inc|1813 4th St|0b0l06rv5860
+Caratti Jewelers|2056 First St|0b1306stc160
+Merle Norman Cosmetic Studio & Blush Clothing Boutique|166 S J St|0b1p06ssm660
+Masonic Lodge Mosaic 218 F & A M|119 S Livermore Ave|0b1s06sw0n60
+Fiddle Town|2156 First St|0b1e06sw9l60
+Main Street Design Antiques and Collectibles|59 S L St|0b0q06su0j60
+Sweet Hope Naturals|21 S Livermore Ave|0b1b06tb2860
+Islamic Center of Livermore|3820 East Ave|0b5f06skee60
+Twinkle Star Dance|4046 East Ave|0b7h06sp5w60
+Livermore Centennial Lightbulb||0b9q06siaf60
+Carpet One Of Livermore|1917 First St|0b0l06sk3y60
+Asbury United Methodist Church|4743 East Ave|0bah06sb4g60
+Alpha Martial Arts Taekwondo|1919 2nd St|0b0q06sfdb60
+Bess Platt Center|1401 Almond Ave|0b9f06rhgg60~
+Ruhaani Fellowship Church|1385 S Livermore Ave|0b6106q34g60
+Johnny Fly - Livermore, CA|156 S J St|0b1n06ss7o60
+Arthur Murray Dance Studio Livermore|1947 Second St|0b0v06sc5w60
+Livermore Maintenance Services|3500 Robertson Park Rd|0b6906ox9l60
+Livermore Housing Division|1052 S Livermore Ave|0b5u06r09l60
+Livermore Human Resources|1052 S Livermore Ave|0b5u06r09l60
+Livermore Planning Division|1052 S Livermore Ave|0b5u06r09l60
+St Michael Parish Livermore|458 Maple St|0b3406syhd60
+Sunset Community Church|2200 Arroyo Rd|0b1x06mp4g60
+Tri-Valley Church of Christ|4481 East Ave|0b9f06s84g60
+United Christian Church|1886 College Ave|0b1306qy4g60
+Livermore School of Dance|1988 Second St|0b0v06sh5w60
+Elite Self Defense Academy|2247 Second St|0b1v06sqdb60
+Jujitsu Yoshin Jitsu Kai|119 N Livermore Ave|0b1906tgdb60
+Livermore School of Karate|4444 East Ave|0b9306sndb60
+Livermore Finance Department|1052 S Livermore Ave|0b5u06r0kf60~
+Livermore Veterans Hall||0b1c06rv4y60
+Pilates At Lvtc|2000 Arroyo Rd|0b2806n0fx60~
+Video Street|3050 Pacific Ave|0b4k06rlli60~
+Gorgeous Bits|150 N L St|0b0q06tbao60~
+Covet Boutique|25 S Livermore Ave|0b1d06tam660~
+Robert Livermore Community Center Tennis Courts|4444 East Ave|0b9j06sqki60~
+Jack Kavanagh Wines and Spirits|2335 Grosvenor Heights Ct|0b0x06m2m360~
+It's All About Dancing|2466 8th St|0b3a06rl5w60~
+Paintlosophy|Livermore|0b1v06t13a60~
+The Highlands Weed Dispensary And Delivery|7000 Tesla Rd|0b3506t83r60~
+Azotea - Cocina & Cocktail Club|2470 1st St|0b1w06tc4o60
+Robertson Park - North Meadow Dog Park|Robertson Park Rd|0b5e06pj6i60
+Livermore Sewer Services Department|1052 S Livermore Ave|0b5u06r09l60
+City Of Livermore Business License|1052 S Livermore Ave|0b5u06r09l60
+Board & Brush Creative Studio - Livermore|2321 1st St|0b1v06t37m60
+Nottingham Cellars - Livermore Winery And Wine Tasting|21 S Livermore Ave|0b1b06tbm560
+Public Works Department|3500 Robertson Park Rd|0b6b06ox9l60~
+Livermore Multi Service Center|3311 Pacific Ave|0b4z06r79l60~
+Livermore Building Division|1052 S Livermore Ave|0b5u06r09l60~
+Assembly Of God|2200 Arroyo Rd|0b2406mr4g60~
+Cosmo Wireless|136 S L St|0b0y06sndu60~
+East Ave. Cleaners: Dry cleaning/Laundry/Alteration|4074 East Ave|0b7m06sp6s60
+Livermore Neighborhood Preservation|1052 S Livermore Ave|0b5u06r09l60~

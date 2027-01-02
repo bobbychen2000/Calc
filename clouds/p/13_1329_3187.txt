@@ -1,0 +1,320 @@
+Quality Inn and Suites|8430 Murray Ave|0cl501pub44m
+The Home Depot|8850 San Ysidro Ave|0clu01rma04m
+Rotten Robbie|390 Leavesley Rd|0cky01pe944m
+ARCO|400 Leavesley Rd|0cl701pf944m
+Burger King|450 Leavesley Rd|0clb01ph3c4m
+Applebee's|8200 Arroyo Circle|0cn201ph0e4m
+In-N-Out Burger|641 Leavesley Rd|0cmd01q63c4m
+McDonald's|8390 Arroyo Circle|0cmw01q47y4m
+TK Noodle|8660 San Ysidro Ave|0clp01r3gx4m
+Chevron|401 Leavesley Rd|0cl101pm944m
+Cold Stone Creamery|681 Leavesley Road|0cmk01qmba4m
+Moon Valley Nurseries|520 Rucker Ave|0cht01xzeo4m
+Sherwin-Williams|8589 Monterey Rd|0cj501pea04m
+Valero|300 LEAVESLEY RD|0ckh01p8944m
+Chevys Fresh Mex|8440 Murray Ave|0cky01ptkj4m
+Auntie Anne's|681 Leavesley Road|0cmi01qo1l4m
+Ginger Cafe|8657 San Ysidro Ave|0clg01qu124m
+Gilroy Skatepark|495 Mantelli Dr|0cgk01pxfa4m
+Wetzel's Pretzels|8375 Arroyo Cir|0cmh01px7y4m
+Comfort Inn Gilroy|8435 San Ysidro Ave|0clw01q5b44m
+Good Neighbor Pharmacy|9460 No Name Uno|0ckf01u2fq4m
+Banda Burrito|8425 San Ysidro Ave|0cm101q2do4m
+Denny's Restaurant|8425 San Ysidro Ave|0cm101q2h64m
+76|601 Leavesley Rd|0cm901q3944m
+St. Louise Regional Hospital|9400 No Name Uno|0ckc01ttb04m
+Fresh Choice|8697 San Ysidro Ave|0clg01qv394m
+The Burger Den|8425 San Ysidro Ave|0cm101q2h64m
+LOFT Outlet|8375 Arroyo Cir|0cmq01prm64m
+Shoe Palace|8155 Arroyo Cir A-013|0cml01p9ie4m
+Banana Republic|681 Leavesley Rd|0cmc01qu4m4m
+Express Factory Outlet|681 Leavesley Road|0cm601qt4m4m
+H&M|681 Leavesley Rd|0cm101qo4m4m
+Abercrombie & Fitch|681 Leavesley Road|0cm401qh4m4m
+Columbia Factory Store|681 Leavesley Road|0cm201qh4m4m
+Vans|681 Leavesley Rd|0cmi01qoez4m
+Lululemon|681 Leavesley Road|0cmn01qhjm4m
+Nike Factory Store|8225 Arroyo Cir|0cmb01pcez4m
+Lucky Brand|8325 Arroyo Cir|0cmc01pm4m4m
+Puma|8325 Arroyo Cir|0cmf01prjm4m
+True Religion|8325 Arroyo Cir|0cmg01pu4m4m
+Calvin Klein|8375 Arroyo Circle|0cmj01pz4m4m
+Zumiez|8375 Arroyo Cir A049|0cmn01pu4m4m
+Levi's Outlet Store|8375 Arroyo Cir|0cmo01ps4m4m
+Aéropostale|8375 Arroyo Cir A054|0cmr01po4m4m
+Michael Kors Outlet|8155 Arroyo Cir|0cmm01p9ez4m
+Kate Spade Outlet|8300 Arroyo Cir|0cn901pqez4m
+Tommy Hilfiger|8300 Arroyo Cir|0cnk01pa4m4m
+OshKosh B'gosh|8300 Arroyo Cir|0cnd01p84a4m
+Carter's|8300 Arroyo Cir|0cnd01pj4a4m
+Erik's DeliCafe|8300 Arroyo Cir|0cnj01pdht4m
+Gold's Gym|8795 San Ysidro Ave|0cl501re9t4m
+Garlic Shoppe-Outlet|8650 San Ysidro Ave|0clv01r49o4m
+COACH Outlet|8325 Arroyo Cir Spc B043|0cmh01pv4m4m
+Old Navy|681 Leavesley Road|0cmm01q04m4m
+adidas|8300 Arroyo Circle|0cn301pyez4m
+U.S. Polo Assn.|681 Leavesley Rd|0cna01p8ez4m
+SC Fuels|8847 Monterey Rd|0cim01qk944m
+Fit Republic|8540 Church St|0cik01pj9t4m
+Black Bear Diner|395 Leavesley Rd|0ckt01pk684m
+King Eggroll|8610 San Ysidro Ave|0clu01qu4d4m
+ExtraMile|401 Leavesley Rd|0cl101pm554m
+ampm|400 Leavesley Rd|0cl601ph554m
+Oakley|8325 Arroyo Cir|0cmd01pnjh4m
+Crocs|8325 Arroyo Cir|0cme01psie4m
+Janie and Jack|8300 Arroyo Cir|0cna01po4a4m
+GUESS Factory|8300 Arroyo Cir|0cnd01pj4m4m
+Care Access|9460 No Name Uno|0ckh01u5df4m
+Mancini's Sleepworld|8767 San Ysidro Ave|0clb01r7924m
+Timberland Outlet|681 Leavesley Rd|0cmi01qoez4m
+Medical Pavilion Pharmacy|9460 No Name Uno|0ckg01u2fq4m
+Quick-N-Easy Market|8429 Murray Ave|0ckt01pp7t4m
+SKECHERS Factory Outlet|8325 Arroyo Cir|0cmd01poez4m
+Clarks Bostonian Outlet|8325 Arroyo Cir|0cmf01ptie4m
+New Balance Factory Store|8375 Arroyo Cir|0cmn01puie4m
+Johnston & Murphy|8300 Arroyo Cir|0cnf01phie4m
+Valley Fitness|8540 Church St|0cij01pk9t4m
+Lane Bryant Outlet|8375 Arroyo Cir|0cmp01phm64m
+ASICS Outlet|681 Leavesley Rd|0cm201qljh4m
+Calendar Club and Go! Games|8555 San Ysidro Ave|0cln01qh2r4m
+GrowBIGogh|320 Kishimura Dr|0cjn01qxeo4m
+Kawahara Nursery|270 Rucker Ave|0cgc01xheo4m
+ECCO Outlet|8375 Arroyo Cir|0cmq01pqie4m
+Ann Taylor Factory Store|8375 Arroyo Cir|0cmq01qcm64m
+Best Western Plus Forest Park Inn|375 Leavesley Rd|0ckk01pjb44m
+GAP OUTLET|8555 San Ysidro Ave|0clu01qc4m4m
+West Coast Rubber Recycling|105 Leavesley Rd|0cjs01peh64m
+Joe Allen|193 Leavesley Rd|0cjy01pah64m
+Ariat Outlet|8300 Arroyo Cir|0cn001q0ez4m
+Ice Factory|8155 Arroyo Cir|0cmh01p6ba4m
+Star Tea|8650 San Ysidro Ave|0clt01r4374m
+Starbucks|8375 Arroyo Cir|0cmh01py4r4m~
+Taco Bell|8000-8198 Kern Ave|0ceq01si7y4m~
+Gilroy Primary Care Clinic|9360 N Name Uno|0ckt01thb04m~
+Taqueria El Encanto Oaxaqueño|8655 Monterey Rd|0cip01ptdo4m
+Victoria's Secret|681 Leavesley Rd Space 325|0cmm01q04m4m
+Party City|8840 San Ysidro Ave|0cm001refd4m
+Tacos Ameca #2|9305 Monterey Rd|0chk01sedo4m
+All Tropical Palms|595 Buena Vista Ave|0cj001vzeo4m
+Hacienda Cafe & Grill|8610 San Ysidro Ave|0clu01qu314m
+Rod Kelley Elementary School|8755 Kern Ave|0cei01pa774m
+Circle K|300 Leavesley Rd|0ckh01p8554m
+Sunglass Hut|681 Leavesley Rd|0cmm01pxjx4m
+Gilroy Dog Park|400 Mantelli Dr|0chr01pn6i4m
+Econo Lodge|360 Leavesley Rd|0ckp01pbh54m
+Eddie Bauer Outlet|8325 Arroyo Circle|0cmj01pvjm4m
+Lacoste|8300 Arroyo Circle|0cnc01pn4m4m
+Budget Motel|8897 Monterey Rd|0ci901qse04m
+Ashley Store|8777 San Ysidro Ave|0cl801ra924m
+Sas Shoes|8555 San Ysidro Ave|0clr01qhie4m
+BOSS|8300 Arroyo Cir|0cnb01pm4m4m
+Steve Madden|8155 Arroyo Circle|0cmv01puie4m
+Manzi's Venezuelan Cuisine|681 Leavesley Rd|0cmm01pxlh4m
+Journeys|8375 Arroyo Cir|0cmq01pqie4m
+Under Armour|8300 Arroyo Cir|0cnc01pl4m4m
+Staples|8840 San Ysidro Ave|0clx01reig4m
+Claire's|681 Leavesley Rd|0cml01qjc14m
+Fitness Evolution|8540 Church St|0cil01pj9t4m
+7-Eleven|370 Leavesley Rd|0ckt01pc554m
+Pacsun|8155 Arroyo Cir|0cmh01p64m4m
+Bath & Body Works|8300-110 Arroyo Cir|0cn801pr284m
+AT&T|8647 San Ysidro Ave|0clg01qtdu4m
+Gohan AYCE Buffet|8697 San Ysidro Ave|0clc01qth64m~
+Aldo Outlet|681 Leavesley Rd C260|0cmj01qo7v4m
+The BBQ Doctors|6700 Brem Ln|0cff01xn1u4m
+Gymboree|8300 Arroyo Cir|0cnf01pm4a4m
+Kelly-Moore Paints|8565 Monterey St|0cj401paao4m
+Dunn-Edwards Paints|8565 Monterey St|0cj401paf34m
+Zip Thru Express Car Wash|401 Leavesley Rd|0cl201po944m
+Cotton On|681 Leavesley Rd|0cmn01pc4m4m
+Dkny|681 Leavesley Rd|0cmm01pxdk4m
+Brooks Brothers|8155 Arroyo Circle|0cmv01puk74m
+francesca's|8300 Arroyo Circle|0cn601puk74m
+Lids|8300 Arroyo Circle Space 330|0cn801psa14m
+Justice|8300 Arroyo Cir|0cna01pl4a4m
+rue21|8300 Arroyo Circle|0cnf01pmk74m
+Oishii Nippon Project US|250 Nagareda Dr|0cjg01q5eo4m
+Gilroy Unified School Dist|9300 Wren Ave|0cfz01rv774m
+Sears Hometown Store|8797 San Ysidro Ave|0cl601rn764m
+Erik's DeliCafé|681 Leavesley Rd|0cmh01qsht4m
+J.Crew Factory|681 Leavesley Road|0cm801quk74m
+Toys"R"Us|8555 San Ysidro Ave Spc 130|0cln01qhkt4m
+Reebok|8555 San Ysidro Ave|0clh01qodk4m
+dressbarn|681 Leavesley Rd Spc 150|0cmc01qmm64m
+Stride Rite|681 Leavesley Rd|0cmg01qnie4m
+Vitamin World|681 Leavesley Rd|0cmg01qnlm4m
+New York & Company|681 Leavesley Rd|0cmg01qnm64m
+Disney Store|681 Leavesley Rd|0cmp01q5ez4m
+Famous Footwear|681 Leavesley Rd|0cmn01q3ie4m
+Nautica|681 Leavesley Rd|0cmm01px4m4m
+The Cosmetics Company Store|8375 Arroyo Cir|0cmh01py594m
+White House Black Market|681 Leavesley Rd|0cmg01qnm64m
+Levi's Stadium||0cem01r28r4m~
+Converse Factory Store|8300 Arroyo Cir|0cn901ppie4m
+Happy Hearts Preschool|8985 Monterey Rd|0ci401r6gg4m
+Solaris|681 Leavesley Rd|0cmg01qnjx4m
+Billabong Retail|681 Leavesley Rd|0cmm01px624m~
+Extra Space Storage|8585 Forest St|0cjj01pxi74m
+Iglesia Universal|8395 Forest St|0cka01p54g4m
+Perfumania|8375 Arroyo Cir|0cmm01pw284m
+Polo Ralph Lauren Factory Store|681 Leavesley Rd|0cn501puez4m
+Extra Space Storage|8900 Murray Ave|0ck801rni74m
+U.S. Polo Assn. Outlet|8300 Arroyo Cir|0cne01plez4m
+Birrieria Coalcoman|8440 Murray Ave|0ckx01puh64m~
+El Compa|681 Leavesley Rd|0cml01pwka4m~
+9Round Fitness|1321 1st St|0ce901pl9t4m
+Toys"R"Us|8225 Arroyo Circle|0cmw01pgkt4m
+Custom Creations|8518 Church St|0cis01pd794m
+Elie Tahari|8155 Arroyo Cir|0cmh01p6dk4m
+G.h. Bass & Co.|681 Leavesley Rd|0cmm01pxie4m
+Volcom|681 Leavesley Rd|0cmm01pxm64m
+UPS Authorized Shipping Outlet|8833 MONTEREY Rd|0chy01qe5d4m
+Miracle-ear Hearing Aid Center|8650 San Ysidro Ave|0cls01r5a64m
+Hanesbrands|8155 Arroyo Cir|0cmv01pu4m4m
+BOSS Outlet|681 Leavesley Rd|0cm601qt4m4m
+Gilroy Inn|611 Leavesley Rd|0cm901q9e04m
+Champions at Rod Kelley Elementary|8755 Kern Ave|0cen01pb774m
+Las Animas Park - Veterans Park|Mantelli Dr|0ch201pqfa4m
+Park View Apartments|181 Pierce St|0cia01psaf4m
+CUSTOM TEEZ GILROY|8300 Arroyo Circle|0cnd01pl4m4m
+Heat Wave Visual|8840 Forest St|0cjh01qv7o4m
+Paul's Liquor & Market|9305 Monterey Rd|0chk01se554m
+Gilroy Farmers Supply|10015 Monterey Hwy|0cg501v8fn4m
+Lover's Outlet|8660 San Ysidro Ave|0clq01r3cw4m
+Wilsons Leather|681 Leavesley Rd|0cmm01pxcq4m
+Izod|681 Leavesley Rd|0cmm01pxdk4m
+Tiny Tots Preschool And Dayca|8531 Church St|0cic01pd774m
+Data Welder|9200 Marcella Ave|0cob01ublx4m
+Le Creuset Outlet Store|8325 Arroyo Circle|0cmc01poca4m
+Splendid Foot|8650 San Ysidro Ave|0clv01r4m64m
+Bmv Hotels Lp|375 Leavesley Rd|0ckm01pkd14m
+CrossFit Gilroy|8840 Muraoka Dr|0cj501ql9t4m
+Fox|681 Leavesley Rd|0cmm01pxjm4m
+BCBGMAXAZRIA|8325 Arroyo Cir|0cmp01pwm64m~
+Culichi's Urban Kitchen|8155 Arroyo Cir|0cmp01pak14m~
+Beck's Shoes|6800 Arroyo Circle|0cnf01pfie4m~
+Gymboree|8300 Arroyo Cir|0clw01q8ez4m~
+The Gilroy Pizza Company|681 Leavesley Rd|0cm301qgfy4m~
+Pandora|8375 Arroyo Circle|0cmh01pyc14m
+Gilroy||0ckh01re9t00
+eRock School|753 Carla Way|0cg101pheb4m
+KB Used Auto Sales|8655-B|0cit01pt1b4m
+Lopez Produce Market|8655 Monterey Rd|0cit01pugk4m
+QuickWhipChargers|105 Leavesley Rd|0cjq01pfca4m
+Crabtree And Evelyn|8300 Arroyo Cir|0cnc01pl594m
+Ebisu Collections|8300 Arroyo Cir B240|0cne01plah4m
+Go Kids CDC|885 Moro Dr|0cdm01qogg4m
+Gilroy Black Garlic|250 Nagareda Dr|0cje01q5ja4m
+USA Sports|8840 Muraoka Dr|0cj501qk9t4m
+Expressions Floral|8880 Muraoka Dr|0cj101qu8j4m
+Campbell Auto Finance|8915 Monterey Rd|0ci701qx1b4m
+Champions at Antonio Del Buono Elementary|9300 Wren Ave|0cg001s2774m
+Davis Poultry Farms|155 Santa Clara Ave|0cf701yagf4m
+Borello Family Farms|8990 Marcella Ave|0coi01ty7s4m
+Chico's Off The|8555 San Ysidro Ave|0clp01qgm64m
+Solstice Sunglass Boutique|681 Leavesley Rd|0cmj01qo7v4m
+Jelly Belly|681 Leavesley Rd|0cml01qj3q4m
+The Children's Place Outlet|8300 Arroyo Circle|0cnf01pmk74m
+Sobrato Transitional|9345 Monterey Rd|0ch701skaf4m
+Las Animas Park Tennis Courts|8550 Wren Ave|0cgq01piki4m
+Days Inn by Wyndham Gilroy|8292 Murray Ave|0cld01pdh54m
+Lilly Gardens Apartments|8800 Lilly Ave|0cie01q6af4m
+Super 8 by Wyndham Gilroy|8435 San Ysidro Ave|0clv01q5h54m
+Cole Haan|681 Leavesley Rd Spc C345|0cm801qtie4m~
+California Fresh|8697 San Ysidro Ave|0cld01quhq4m~
+Go Sports!|681 Leavesley Rd|0cmm01pxjm4m
+Collectables N Stuff|681 Leavesley Rd|0cmm01pxkt4m
+Gilroy Park Apartments|9250 Wren Ave|0cgh01reaf4m
+Saks Fifth Avenue Off 5th|681 Leavesley Rd|0cmg01qnk74m
+Club 21 Gilroy|8620 San Ysidro Ave|0clw01qw1s4m
+Competitive PROformance|160 Pierce St|0cio01pl244m
+United Gasoline|300 Leavesley Rd|0ckh01p88z4m~
+The Fragrance Outlet|8300 Arroyo Cir|0cnb01pn594m~
+Ariat Work Shop|8225 Arroyo Circle|0cma01pd4m4m
+D&M Trucks inc|95 Las Animas Ave|0cie01rz1b4m
+Fossil Outlet Store|8555 San Ysidro Ave|0clv01ql7v4m
+Emergency Medical Training|8541 Wayland Ct|0cgj01pcln4m
+Parkside Manor Apartments|8587 Church St|0ci501pmaf4m
+The Hot Tub Wherehouse-Gilroy|8501 Church St|0cin01p6jh4m
+Cal Silk Screen Printing|8505 Church St|0cij01p74m4m
+KAY Outlet|8375 Arroyo Circle|0cmq01pqc14m
+CLEAR VIEW HOLIDAY LIGHTS|321 Kishimura Dr|0cjj01r3am4m
+Tiny Tots Preschool & Daycare|8985 Monterey Rd|0ci401r7gg4m
+Harvest Park Apartments|31 Cohansey Ave|0ch001t6af4m
+Artist’s Garden Oasis AGO|10095 Monterey Rd|0cg001vf0x4m
+Foothill Medical Clinic|9460 No Name Uno|0ckj01u34y4m
+Tapioca Express - Gilroy|8650 San Ysidro Ave|0clu01r5124m
+EVgo|681 Leavesley Rd|0cm301qd7l4m
+Never Drop Supply|8833 Monterey Rd|0cij01qg7w4m
+Harvey Bear Ranch , Mendoza entrance.||0ckr01rhfa4m
+A’ous Home|8851 Muraoka Dr|0civ01qka04m~
+Riad Ennakhil - Hotel & Spa|8697 San Ysidro Ave|0cle01qvb44m
+Shoe Pavillion|8375 Arroyo Cir|0cmf01pwie4m~
+Jones New York Woman|8325-40 Arroyo Cir|0cmq01pqm64m~
+Kasper|8375 Arroyo Cir|0cmq01ppm64m~
+Simple Auto Sales|8787 Monterey St|0cin01q21b4m~
+CaliCraftDesignsShop|645 Buena Vista Ave|0cja01w00y4m~
+Gilroy Family Fitness|8795 San Ysidro Ave|0cl401rdm94m~
+OshKosh B'gosh Gilroy Premium Outlets|8300 Arroyo Circle|0cmz01pi4m4m
+Gilroy Mattress & Bedding Store|8767 SAN YSIDRO AVE|0clc01r8de4m
+UPS Alliance Shipping Partner|8840 San Ysidro Ave|0cm101rclg4m
+Jared Vault|8325 Arroyo Circle|0cmc01poc14m
+Save Our Skin Inc|193 Leavesley Rd|0cjy01pahm4m~
+Power Equipment Co|8284 Murray Ave|0clg01p5cp4m~
+Jayla’s Styles|8155 Arroyo Cir|0cmh01p6m64m~
+Jari Electrode Supply|380 Tomkins Ct|0cjn01rndi4m~
+Baycity Furniture|8630 San Ysidro Ave|0cm001r2924m~
+VIVE Church South Valley|1523 Parkmoor Ave|0cg201yl4g4m
+Green Rush Smoke Shop|8620 San Ysidro Ave|0cm101r1kr4m
+Garlic City Lights|8630 San Ysidro Ave|0cm801r5gb4m~
+New Hope Community Church|8886 Muraoka Dr|0ciy01qv4g4m
+Solstice Sunglasses|681 Leavesley Rd|0cmm01pxez4m~
+Sports Fever|681 Leavesley Rd|0cmm01pxjh4m~
+Carter's|8555 San Ysidro Ave|0clr01qhie4m~
+PANDORA Jewelry|8325 Arroyo Circle|0cml01ppc14m~
+Alllways and forever art|475 Vickery Ave|0cf201sl3m4m~
+Leavesley Mini Storage|195 Leavesley Rd|0cjy01pai74m
+Trophies Plaques & Personlized Gifts|8843 Monterey Rd|0cik01qil24m
+South County Rockery|281 Yamane Dr|0cja01r23a4m
+Manantial De Vida|370 A Tomkins Ct|0cjg01rl4g4m
+Global Cancer Research Institute|9460 No Name Uno|0cki01u5df4m
+Gilroy Self Storage Depot|9080 San Ysidro Ave|0ckv01sci74m
+Centro Cristiano Jerusalen|8531 Church St|0cid01pd4g4m
+Apostolic Christ Tabernacle|370 Tomkins Ct|0cjg01ri4g4m
+Cornology Extraordinary Popcorn|681 Leavesley Rd|0cmm01pxgc4m
+Carter's Babies & Kids|681 Leavesley Rd|0cmm01pxie4m~
+Tommy Hilfiger Kids|681 Leavesley Rd|0cmm01px4a4m~
+Merry Cherry Fruit Stand||0cn101q9gk4m~
+St Louise Regional Hospital Heliport|9400 N NAME UNO|0ckg01tga74m
+Cloudz Smoke Shop|8395 Forest St|0ck901p5kr4m~
+ClearView Retractable Screens Bay Area|321 Kishimura Dr|0cjj01r3aq4m
+Gilroy Apostolic Assembly|8601 Church St|0chx01pt4g4m
+Kingdom Hall of Jehovah's Witnesses|8530 Forest St|0ck801q04g4m
+Bobcat of the Bay Gilroy|8899 Murray Ave|0ck201r03a4m
+U Pick Orchards (Ranch 2)|8990 Marcella Ave|0coi01tw7s4m
+Bonessa Bros Rv|8595 Monterey St|0cis01pkgz4m~
+All Natural|8325 Arroyo Cir|0cmh01p9jv4m~
+Catherines Plus Sizes|8375 Arroyo Cir|0cmh01pym64m~
+Jones York|681 Leavesley Rd|0cmm01pxm64m~
+Ecko Unltd|681 Leavesley Rd|0cmm01pxdk4m~
+Ashworth|681 Leavesley Rd|0cmm01pxjm4m~
+Coach Men's|681 Leavesley Rd|0cmm01pxez4m~
+American Furniture|8797 San Ysidro Ave|0cl901r7924m~
+Adam Auto Sales|8787 Monterey St|0cin01q0lb4m~
+Corningware, Corelle & more|8375-58 Arroyo Cir|0cmr01pkca4m~
+El Paso RV Storage|9685 Monterey Rd|0cgo01tmfb4m~
+Motel 6 Gilroy Ca - Outlet Center|611 Leavesley Rd|0cma01q8b44m~
+Toy World - Gilroy|681 Leavesley Rd|0cmm01pxkt4m~
+Floors Direct Carpet One Floor & Home|8585 Monterey Rd|0cj401pd3y4m
+Timex|EVgo|0cmd01quc14m~
+Leather By Michael Lawrence|8155 Arroyo Cir|0cmh01p6cq4m~
+Hush Puppy Factory Direct|8375 Arroyo Cir|0cmh01pyez4m~
+Go Calendars & Games Outlet|681 Leavesley Rd|0cmm01pxez4m~
+LeBlanc RV and Mini Storage|535 Las Animas Ave|0cjl01t0ju4m~
+Luxury Beauty Store|8325 Arroyo Cir|0cmh01p9284m~
+Samsonite Company Store - Gilroy Premium Outlets|8300 Arroyo Circle|0cnf01pm7v4m
+Tacos El Chato|8955 Monterey Rd|0ci901r18p4m~
+State of California National Guard-Army|8490 Wren Ave|0cgb01pa9l4m
+Della Maggiore Stone|105 Leavesley Rd|0cjs01pe3a4m~
+El Meño - Tacos.Sushi.Mariscos|8655 Monterey Rd|0ciu01pt8p4m~
+CHP Scale and Inspection Facility in Gilroy, CA.||0ciu01uqg44m

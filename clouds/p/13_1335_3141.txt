@@ -1,0 +1,394 @@
+Starbucks|4005 Manzanita Avenue|0efo0e6d4r1z
+Round Table Pizza|4005 Manzanita Ave|0efg0e6pfy1z
+U.S. Bank|4040 Manzanita Ave|0egf0e6k1p1z
+Jensen Botanical Gardens|8520 Fair Oaks Blvd|0emj0e5z2t1z
+ARCO|4101 Manzanita Ave|0efw0e6w941z
+Mountain Mike's Pizza|4141 Manzanita Ave|0efw0e7afy1z
+Jimboy's Tacos|7401 Fair Oaks Blvd|0efu0e5vka1z
+California Burrito|7429 Fair Oaks Blvd|0eg20e65do1z
+Wingstop|7423 Fair Oaks Blvd|0eft0e65471z
+Taco Bell|4041 Manzanita Avenue|0efw0e6p7y1z
+Starbucks|6908 Fair Oaks Blvd|0eg40e3a4r1z
+Burger King|7201 Fair Oaks Boulevard|0efs0e4w3c1z
+Wells Fargo|7225 Fair Oaks Blvd|0eft0e561q1z
+La Bou Bakery and Cafe|7250 Fair Oaks Blvd|0eg30e571l1z
+McDonald's|7329 Fair Oaks Blvd|0eft0e5m7y1z
+MED7 Urgent Care Center|4156 Manzanita Ave|0eg60e76b01z
+Harbor Freight Tools|7241 Fair Oaks Blvd|0efk0e57a01z
+Baskin-Robbins|4005 Manzanita Ave|0efn0e6pba1z
+Smart & Final Extra!|7223 Fair Oaks Blvd|0efk0e539o1z
+Chick-fil-A|7411 Fair Oaks Blvd|0eft0e647y1z
+Papa Murphy's|6470 Fair Oaks Blvd|0efz0e1afy1z
+Dutch Bros Coffee|4625 Manzanita Ave|0efy0e9k4r1z
+Safeway|4040 Manzanita Ave|0egg0e6l9o1z
+Pizza Hut|4100 Manzanita Ave|0eg60e6th61z
+Chevron|4700 Manzanita Ave|0eg50e9q941z
+Clay Banks|2000-2074 El Manto Dr|0eqn0e29fa8v
+ZENSHI Handcrafted Sushi|4040 Manzanita Ave|0egi0e6lk11z
+Ariana Gyros & Kabobs|7336 Fair Oaks Blvd|0eg40e5ldj1z
+Safeway Fuel Station|4040 Manzanita Ave|0eg50e6i941z
+ExtraMile|4700 Manzanita Ave|0eg30e9q941z
+Dunkin'|4131 Manzanita Ave|0eg00e734r1z
+Bmo Bank N.a Branches|4001 Manzanita Ave|0efw0e6i1p1z
+Tugboat Fish & Chips|7601 Fair Oaks Blvd|0egp0e6b871z
+Jack in the Box|5845 Marconi Ave|0efb0e0s7y1z
+Rossmoor Bar River Access|1903-1901 Rossmoor Dr|0enc0e2qfa8v
+Tokyo Express|4005 Manzanita Ave|0eft0e6cby1z
+Round Table Pizza|4400 San Juan Ave|0eq90e88fy3v
+Strings Italian Cafe|4104 Manzanita Ave|0eg70e6sbu1z
+Carmichael Canine Corral|5750 Grant Ave|0efg0e3cfa1z
+MrBeast Burger|7423 Fair Oaks Blvd|0efp0e643c1z
+Golden 1 Credit Union|4005 Manzanita Ave|0efr0e6q5h1z
+Orangetheory Fitness|4005 Manzanita Ave|0efe0e6q9t1z
+Sutter Park|Sutter Ave|0emy0e54fa1z~
+Foodmaxx|4708 Manzanita Ave|0egm0e9u6b1z
+Subway|4005 Manzanita Ave|0efn0e6pht1z
+Dollar Tree|4005 Manzanita Ave|0efd0e6e6b1z
+Jamba|7423 Fair Oaks Blvd|0efr0e66iw1z
+Save Mart|4708 Manzanita Ave|0egk0e9u9o1z
+BurgerIM|7423 Fair Oaks Blvd|0efq0e663c1z
+TOGO'S Sandwiches|4100 Manzanita Ave|0eg40e6sht1z
+Noah's New York Bagels|7423 Fair Oaks Blvd|0efv0e651j1z
+Jack's Urban Eats|4005 Manzanita Ave|0efv0e6cht1z
+Incredible Pets|4005 Manzanita Ave|0efd0e6pfn1z
+El Dorado Savings Bank|4701 Manzanita Ave|0eg00e9q1p1z
+Sunoco|5740 WINDING Way|0efd0e9g941z
+Valero|5740 Winding Way|0efe0e9f941z
+Caffino|4140 Manzanita Ave|0eg80e70h61z
+Ace Hardware|4005 Manzanita Ave|0eff0e69a01z
+Citibank|4005 Manzanita Ave|0efv0e6c1q1z
+Chase Bank|6908 Fair Oaks Blvd|0eg50e3b1q1z
+Bank of America|6705 Fair Oaks Blvd|0efq0e2a1p1z
+Valero|4625 San Juan Ave|0epx0e9l943v
+76|4625 San Juan Ave|0eq00e9k943v
+Burger Shack|4545 Manzanita Ave|0efx0e94ba1z
+Oriental Restaurant|4005 Manzanita Ave|0efw0e6c4d1z
+ampm|4101 Manzanita Ave|0efv0e6x551z
+Shogun Sushi|7330 Fair Oaks Blvd|0eg50e5fk11z
+United States Postal Service|6929 Fair Oaks Blvd|0efq0e3kge1z
+Carmichael Village|4005 Manzanita Ave|0efm0e6jih1z~
+La Sierra Skate Park|5325 Engle Rd|0eet0e66fa1z~
+BP|Manzanita Ave 4101|0eg00e6w941z
+SEI 37982|4625 SAN JUAN AVE|0epx0e9l943v
+Farmers Wife|5701 Winding Way|0eez0e9f7t1z
+Deterding Elementary|6000 Stanley Ave|0egr0e24771z
+Lido Cafe and Bakery|7907 Fair Oaks Blvd|0ein0e6d3i1z
+Fast Cat Coffee|7901 Fair Oaks Blvd|0eim0e694r1z
+Carmichael Elementary|6141 Sutter Ave|0ehb0e5k771z
+Cantina Azteca|6400 Fair Oaks Blvd|0efy0e0tdo1z
+Takieng Thai Cuisine|4400 San Juan Ave|0eq80e87kl3v
+Halal West Pizza|4100 Manzanita Ave|0eg50e6sfy1z
+Ariana Carmichael|7336 Fair Oaks Blvd|0eg30e5l031z
+Royal Cuisine|4132 Manzanita Ave|0eg90e709x1z
+Khorasan Kabob & Gyro|4141 Manzanita Ave|0eft0e74dj1z
+Bel Air Pharmacy|4005 Manzanita Avenue|0efa0e6ifq1z
+Yianni's Bar & Grill|6628 Fair Oaks Blvd|0efz0e1y1t1z
+Fresh And Tasty Treats|4005 Manzanita Ave|0eff0e69h61z
+El Chacuaco Taqueria|7739 Fair Oaks Blvd|0ehq0e6bdo1z
+Oasis Hookah Lounge|7336 Fair Oaks Blvd|0eg40e5ldj1z
+San Juan Rapids|American River Trail|0eqs0e4gfa3v~
+Oh Bento|6745 Fair Oaks Blvd|0efr0e2p3c1z
+Bank of America|4708 Manzanita Ave|0egj0e9u1p1z~
+Wendy's|4625 Manzanita Ave|0eg30e9e7y1z~
+Raley's Supermarkets|4005 Manzanita Ave|0efb0e6j9o1z~
+Dairy Queen|4713 San Juan Ave|0epw0e9uba3v~
+Goodwill|6328 Fair Oaks Blvd|0efx0e3ki51z
+Pizza Takeout & Delivery||0efz0e1a7y00
+Dairy Heaven|4545 Manzanita Ave|0efx0e947y1z
+Pasquales|7600 Fair Oaks Blvd|0egq0e66h61z
+What A Pizza|7630 Fair Oaks Blvd|0eh10e65fy1z
+Palette Cakes|7901 Fair Oaks Blvd|0eim0e6a1l1z
+Boulevard Coffee|7901 Fair Oaks Blvd|0eim0e6a4r1z
+D'Miller's Famous BBQ|7305 Fair Oaks Blvd|0efs0e5e1u1z
+Lapis Grill|5743 Marconi Ave|0eff0e0v031z
+Neroe’s Bakery|6451 Fair Oaks Blvd|0efr0e171l1z
+Roma's Pizza And Pasta|6530 Fair Oaks Blvd|0efy0e1ify1z
+Mariscos Taqueria|4713 San Juan Ave|0epv0e9udo3v
+Tacos by Tijuana|7405 Winding Way|0eq60e8ldo3v
+Public Storage|6536 Fair Oaks Blvd|0eg60e1g151z
+John Barrett Middle School|4243 Barrett Rd|0ek00e7vdq1z
+In-Shape Fitness|7941 Fair Oaks Blvd|0ej50e6f9t1z
+Subway|4712 Manzanita Ave|0eg70e9sht1z
+American River Parkway||0eo50e2ffa8v~
+Carmichael Farmer's Market|5750 Grant Ave|0efd0e477t1z
+Halal Bitez Gyro and Kabob|7250 Fair Oaks Blvd|0eg30e54dp1z
+Cricket Kitchen|4005 Manzanita Ave|0efj0e6ifn1z
+Volkswaffle International|4140 Manzanita Ave|0eg40e702e1z
+Phở House & Akira Sushi|6436 Fair Oaks Blvd|0eg50e13lk1z
+Metro by T-Mobile|4102 Manzanita Ave|0eg60e6sdu1z
+Goodwill Sacramento Valley and Northern Nevada|4126 Manzanita Ave|0eg60e6wi51z
+The UPS Store|6650 FAIR OAKS BLVD|0efy0e26ib1z
+Sunshine Laundry|4132 Manzanita Ave|0eg70e71cl1z
+Smart Mart|8994 Fair Oaks Blvd|0eq00e5zcx1z
+Khurasan Market|4141 Manzanita Ave|0eft0e769o1z
+Los Gordos Mexican Grill|4713 San Juan Ave|0epw0e9udo3v
+Learning Jungle Lincoln|7231 Lincoln Ave|0eot0e76gg1z
+Parkwood Apartments|6930 Fair Oaks Blvd|0eg30e3xaf1z
+Becker Music Academy|6711 Winding Way|0eln0e9qeb3v
+DQ Hawaiian BBQ|7423 Fair Oaks Blvd|0efp0e65h61z~
+Lalos Restaurant|6745 Fair Oaks Blvd|0efr0e2odo1z~
+Adalberto's Mexican Restaurant|7400 Fair Oaks Blvd|0eg20e5sdo1z
+Kelly-Moore Paints|4555 Manzanita Ave|0efu0e98f31z
+RadioShack|4100 Manzanita Ave|0eg70e6t761z
+Rite Aid|4010 Manzanita Ave|0egh0e6b551z
+Big Lots|7241 Fair Oaks Blvd|0efm0e546b1z
+99 Cents Only Stores|6431 Fair Oaks Blvd|0efi0e10551z
+Maritime Seafood and Grill|6440 Fair Oaks Blvd|0efy0e14i21z
+Subway|6426 Fair Oaks Blvd|0efx0e10ht1z
+Love At First Bite Cafe|7405 Winding Way|0eq70e8k3i3v
+Pasquale's Italian Pizzeria|9045 Fair Oaks Blvd|0epw0e67fy1z
+Tim's Music|6818 Fair Oaks Blvd|0eg00e2xed1z
+Hillcrest Apartments|8327 Fair Oaks Blvd|0eli0e6eaf1z
+Flori-culture Tropical Nursery|7619 Fair Oaks Blvd|0egx0e6deo1z
+Intoxalock Ignition Interlock|7609 Fair Oaks Blvd|0egr0e6bhm1z
+Ancil Hoffman. Effie Yeaw||0ehf0e3ffa1z
+San Juan Center|9045 Fair Oaks Blvd|0epw0e67ih1z~
+Discovery Learning Center|4444 San Juan Ave|0eq30e8ugg3v
+Richards Donuts|4703 Manzanita Ave|0eg00e9r6l1z
+Johnny Chaings|4625 Winding Way|0efz0e9k129r~
+Manzanita Place Shopping Center|4100-4120 Manzanita Ave|0eg90e6sih1z~
+T.M Noodle|4110 Manzanita Ave|0eg90e6t121z~
+Pho A&J|4005 Manzanita Ave|0efj0e6i4d1z~
+Cafe Capri|7600 Fair Oaks Blvd|0egu0e67h61z~
+Stage 76 Kitchen & Bar|7600 Fair Oaks Blvd|0egq0e650e1z~
+Tacos mi Abuelo|7718 Fair Oaks Blvd|0ehm0e64do1z~
+Cake Castle Bakery|7907B Fair Oaks Blvd|0eip0e6c1l1z~
+Marianas Taqueria|7836 Fair Oaks Blvd|0eie0e62h61z~
+EL Chacuaco Taco Truck|6780 Fair Oaks Blvd|0efy0e2tka1z~
+Coffee Break Cafe|6828 Fair Oaks Blvd|0eg10e31h61z~
+Wave Fish & Chips|6745 Fair Oaks Blvd|0efr0e2p871z~
+A One BBQ & Grill|6745 Fair Oaks Blvd|0efs0e2nh61z~
+Baklava & Coffee|Carmichael Park Rd|0efb0e413i1z~
+Metro Pizza Buffet|7310 Fair Oaks Blvd|0eg40e5dfy1z~
+Milano Gourmet Pizza|7250 Fair Oaks Blvd|0eg40e55fy1z~
+The Chubby Cupboard|7305 Fair Oaks Blvd|0efs0e5e9o1z~
+Nature’s Goodness|6426 Fair Oaks|0efx0e0zba1z~
+Taj Bar & Grill|6400 Fair Oaks Blvd|0efy0e0sbg1z~
+Caliberto's|4713 San Juan Ave|0epw0e9udo3v~
+Bellini's Pizza|9045 Fair Oaks Blvd|0epu0e68fy1z~
+Sultan International Market|4132 Manzanita Ave|0eg70e6y9o1z
+StretchLab|4005 Manzanita Ave|0eff0e6i9t1z
+Oasis Mediterranean Restaurant|7336 FAIR OAKS Blvd|0eg40e5lh61z
+Rockyaad Jamaican Restaurant|7609 Fair Oaks Blvd A|0egr0e6abw1z
+Blue Sky Chinese Restaurant|7323 Fair Oaks Blvd|0efv0e5i4d1z
+Teammates|4705 Manzanita Ave|0eg00e9tah1z
+Action Driving School|4119 Wayside Ln|0egu0e6w6p1z
+Planet of The Vapes|7330 Fair Oaks Blvd|0eg50e5hiu1z
+Carbon Health Urgent Care|4156 Manzanita Ave|0eg50e757a1z
+Stereo City Pros|7609 Fair Oaks Blvd|0egr0e6b3u1z
+Scotty’s Double Deuce|7630 Fair Oaks Blvd|0eh20e646d1z
+The Laundry Company|6450 Fair Oaks Blvd|0eg50e17cl1z
+Fliptastic|6404 Fair Oaks Blvd|0eg20e0u9u1z
+ACAI Studios & Gallery|7425 Winding Way|0eqc0e8g0t3v
+Time Out Tavern|7630 Fair Oaks Blvd|0eh10e65gm1z
+Sana Market and bakery|6451 Fair Oaks Blvd|0efq0e17ja1z
+Popular Universe|5802 Robertson Ave|0efl0e1q4w1z
+Fair Oaks Mini Market|8240 Fair Oaks Blvd|0el20e63551z
+Family Donuts & Deli|9045 Fair Oaks Blvd|0epu0e666l1z
+Blacktop Training|7627 Fair Oaks Blvd|0eh00e6c9t1z
+Carmichael Post Office|6929 Fair Oaks Blvd|0eft0e3lge1z
+Crossroads Church|7100 Fair Oaks Blvd|0eg80e4e4g1z
+Oasis916|7336 Fair Oaks Blvd|0eg60e5mav1z
+H & H Medical|5814 Robertson Ave|0efn0e1ldi1z
+El Manto Access - American River Parkway|2090 El Manto Dr|0eqo0e27fa8v
+Garage Door Repair Carmichael|7032 Fair Oaks Blvd|0eg70e42a01z~
+Falling Prices|6456 Fair Oaks Blvd|0eg10e1aez1z~
+Valero|8240 Fair Oaks Blvd|0el00e638z1z~
+Hagen's Original Orange Freeze|7405 Winding Way|0eq60e8k0e3v~
+Smart Start Ignition Interlock|7609 Fair Oaks Blvd|0egr0e694m1z
+Pushkin's Bakery|4132 Manzanita Ave|0eg80e701l1z~
+New Rice Bowl and Boba Milk Tea Express|7416 Fair Oaks Blvd|0eg40e5v4d1z
+Carmichael, CA (Manzanita Ave)|4625 Manzanita Ave|0efz0e9j4r1z
+Carmichael - Manzanita Ave|4005 Manzanita Ave|0eg00e6afy1z
+Sacramento Violins|4703 Manzanita Ave|0efz0e9sed1z
+Nature's Lab School|6201 Winding Way|0eif0e9qgg1z
+Golf Fitness Solutions|4444 Manzanita Ave|0eg70e8o9t1z
+Knuckles Fitness|4444 Manzanita Ave|0eg70e8o9t1z
+VR TacticaL Gear|4128 Manzanita Ave|0eg80e6xkt1z
+786 Clothes|4141 Manzanita Ave|0eft0e764m1z
+Cake Castle Bakery and Supplies|7630 Fair Oaks Blvd|0eh00e641l1z
+Joy Flower Shop|7630 Fair Oaks Blvd|0eh10e638j1z
+Armour Fitness|3928 California Ave|0ei00e60ji1z
+Sacramento Luxury Auto|7801 Fair Oaks Blvd|0ei00e6a1b1z
+Ochoa's Fitness|7739 Fair Oaks Blvd|0ehq0e6bjf1z
+Haute House Couture|7736 Fair Oaks Blvd|0ehr0e67341z
+Fair Oaks Liquor Barn|7820 Fair Oaks Blvd|0ei70e65cx1z
+Urban Flex Fitness|6219 Ross Ave|0ei80e629t1z
+M&O Yard|3135 Sutter Ave|0eh50e5s6z1z
+Kaia FIT Carmichael|6810 Fair Oaks Blvd|0efx0e2z2s1z
+Help Resale|7200 Fair Oaks Blvd|0eg40e4teq1z
+Copier Outlet|7200 Fair Oaks Blvd|0eg40e4teq1z
+Terrace Apartments|7154 Fair Oaks Blvd|0ega0e4paf1z
+Quinn's Gym|5917 Sutter Ave|0eg50e5c9t1z
+Triple Cue Billiards|7630 Fair Oaks Blvd|0egl0e5mjh1z
+Brooks Tile|5938 Don Way|0egh0e5u8g1z
+Kay Bee Liquor|7313 Fair Oaks Blvd|0efw0e5gcx1z
+Des Moulin Apartments|5727 Sutter Ave|0ef30e5eaf1z
+Sana Furniture|6443 Fair Oaks Blvd|0efs0e15921z
+Upscale Thrift Shop|6634 Fair Oaks Blvd|0eg00e21i51z
+Urban Flex & Flow|6442 Fair Oaks Blvd|0eg40e15m91z
+Yards of Fabric|6456 Fair Oaks Blvd|0eg50e187p1z
+MVP Sports Unlimited|6456 Fair Oaks Blvd|0eg10e1aji1z
+Jayne's Bottle Shop|6445 Fair Oaks Blvd|0efs0e15551z
+Kidology|6426 Fair Oaks Blvd|0efz0e0zkt1z
+Carmichael Optical|6410 Fair Oaks Blvd|0efx0e0v7o1z
+Cottage Girls|5912 Palm Dr|0eg00e0p0j1z
+Frilly Fillies|3800 Fair Hill Rd|0eqo0e4wa13v
+Windgate Apartments|8670 Fair Oaks Blvd|0enk0e62af1z
+Becker Guitar Studio|6711 Winding Way|0elp0e9peb3v
+OAK LIQUOR & CRAFT|6725 Winding Way|0elt0e9m2d3v
+General Technologies|4400 San Juan Ave|0eq90e86di3v
+Frank's Pro Shop|4400 San Juan Ave|0eq90e86jh3v
+Koraf|8924 Fair Oaks Blvd|0epd0e61aq1z
+Fairwood Apartments|8893 Fair Oaks Blvd|0ep60e6baf1z
+Kaia FIT Fair Oaks|9045 Fair Oaks Blvd|0epv0e682s1z
+Carmichael Bottle Shop|8994 Fair Oaks Blvd|0epz0e61cx1z
+Leslie's|4005 Manzanita Ave|0efk0e6qig1z
+Public Storage|7640 Fair Oaks Blvd|0egx0e61i71z
+Referral Driving School|5713 Marconi Ave|0ef10e116p1z
+Magnolia Antiques and Home|6468 Fair Oaks Blvd|0efz0e1a0j1z
+Babetta's Yarn and Gifts|4400 San Juan Ave|0eqd0e870y3v
+Nisar International Market|7220 Fair Oaks Blvd|0eg40e509o1z~
+Halal Bitez Gyro & Kabob|7250 Fair Oaks Blvd|0efp0e199x1z~
+Carmichael Furniture Outlet|5845 Windmill Way|0efu0e9e921z
+Manzanita Woods Apartments|4200 Manzanita Ave|0ega0e7eaf1z
+Fair Game Retro Video Games|8214 Fair Oaks Blvd|0ekq0e63lj1z
+Carmichael Springs Apartments|3930 Hollister Ave|0enu0e61af1z
+Carmichael Elks Lodge #2103|5631 Cypress Ave|0een0e73gi1z
+Valley Airless Systems Inc|4021-1 California Ave|0ehq0e6hf31z
+Messenger Publisher Group|7144 Fair Oaks Blvd|0efy0e4mei1z
+Sip and Game|6428 Fair Oaks Blvd|0eg00e100n1z
+Nhdf Child Development Ctr|6201 Winding Way|0eig0e9sd11z
+Vons Chicken   Carmichael|5825 Gibbons Dr|0efr0e5wce1z
+Underground Training Academy|6810 Fair Oaks Blvd|0eg40e2t9t1z
+Levy Estate Services|4119 Wayside Ln|0egu0e6yju1z
+Elim Trinity Church|4050 Manzanita Ave|0egf0e6r4g1z
+Yerevan - Bar and Restaurant|7600 Fair Oaks Blvd|0egq0e650s1z
+Taste of Homemade Delicatessen|6428 Fair Oaks Blvd|0efz0e0y5y1z
+The Church of Jesus Christ of Latter-day Saints|4125 San Juan Ave|0epw0e6t4g3v
+Palm Street Pub & Grill|6416 Fair Oaks Blvd|0eg50e0zjj1z
+Wreckless Blenders Wine|6365 Palm Dr|0ej10e12m51z
+American River||0em60e26h91z
+Carmichael Honda Motorsports|7829 Fair Oaks Blvd|0ei70e6b1b1z
+Sutter Court Apartments|5930 Sutter Ave|0egg0e56af1z
+Teammates|4141 Manzanita Ave|0efx0e77ah1z~
+فروشگاه انترنتی||0efv0e769o9r~
+Navy Federal Credit Union|4005 Manzanita Ave|0efr0e6c5h1z~
+Super Sac Auto|10796 Coloma RD|0eg00e3n1b8v~
+Puff Smoke Shop|7250 Fair Oaks Blvd|0eg50e56iu1z~
+Pool Table Pros|5709 Marconi Ave|0ef10e0vg81z
+Crestview North Apartments|4494 Mary Lynn Ln|0egv0e93af1z
+Western Feed and Pet Supply|5935 Don Way|0egg0e5yfn1z
+Angel Arms Learning Center|3850 California Ave|0ei00e5ogg1z
+ELO Athletics Boxing Center|6804 Fair Oaks Blvd|0eg00e2t2w1z
+Sutter Place Apartments|5801 Sutter Ave|0ef70e5faf1z
+Hill Grove Creek Apartments|8633 Fair Oaks Blvd|0eng0e68af1z
+Awesome Arrangements|6329 New Salem Ct|0eiw0e728j1z
+Vinted Go Parcel Shop|4141 Manzanita Ave|0efw0e7aid1z
+Kovar's Satori Academy of Martial Arts|7520 Fair Oaks Blvd|0ege0e66db1z
+LegendaryTcg|4150 Manzanita Ave|0eg80e739b1z
+Church of God 7th Day|6641 Grant Ave|0eku0e464g1z
+Rainbow Foods|6650 Fair Oaks Blvd|0efy0e269o1z~
+Marconi Clark Apartments|5700 Marconi Ave|0eey0e0paf1z
+Zuda Yoga Roseville|6015 Fairway Dr|0ef50e9l9t9e~
+Granite's Original Grill & Deli|4141 Manzanita Ave|0efv0e76b21z~
+Unleash the Beast|5628 Cypress Ave|0eeo0e6sfn1z~
+Johnny's Club 53|7630 Fair Oaks Blvd|0eh20e644o1z~
+Print Nerd|4021 California Ave|0ehp0e6j9b1z~
+Happy Camper|4049 Leos Ln|0ehb0e6mgz1z~
+Garcia Sims Racing|7846 Fair Oaks Blvd|0eih0e64gt1z~
+Live Wire|6920 Fair Oaks Blvd|0eg20e2f761z~
+Bombshell Brownies|6745 Fair Oaks Blvd|0efr0e2o651z~
+Second chance|7154 Fair Oaks Blvd|0ega0e4pfn1z~
+Hensley's Restorations|5938 Don Way|0egl0e5s921z~
+H.N.H Wheelchair Sales|7330 Fair Oaks Blvd|0eg50e5hdi1z~
+Yo Mommas Favorite Vap|7330 Fair Oaks Blvd|0eg20e5jiu1z~
+Rewind Clothing|5809 Marconi Ave|0efn0e0u4m1z~
+Prom & Bridal Outlet|6609 Fair Oaks Blvd|0eft0e1x4m1z~
+Mari's Thrift store|6719 Winding Way|0elp0e9qi53v~
+Magnolia Place Apartments|8200 Fair Oaks Blvd|0ekk0e5waf1z
+American River||0eqm0e28h98v
+Carmichael Park Apartments|6930 Fair Oaks Blvd|0efz0e3jaf1z
+Fast N Easy Auto Sales|7823 Fair Oaks Blvd|0ei70e68lb1z
+The Sac Metro Church|6201 Winding Way|0eif0e9q4g1z
+Sofastarz By Sherrie Swass Interiors|4119 Wayside Ln|0egt0e6w921z
+Sacramento Italian Cultural Society|6821 Fair Oaks Blvd|0efk0e30ch1z
+Eternal Sensations|4451 Manzanita Ave|0efs0e8p3p1z~
+Royal Coast Empire|7614 Fair Oaks Blvd|0egs0e65791z~
+Swifty Stitches|9045 Fair Oaks Blvd|0epw0e677p1z~
+The Terrace at Fair Oaks|5820 Sutter Ave|0ef80e55af1z
+California Family Fitness: Carmichael|7941 Fair Oaks Blvd|0ej30e6c9t1z
+Kovars, Inc.|7520 Fair Oaks Blvd|0ege0e65ji1z
+Saint John the Evangelist School|5701 Locust Ave|0ef20e81hv1z
+Carmichael Box Shop|4005 Manzanita Ave|0efs0e6dib1z
+River's Edge Apartments At Fair Oaks|8740 Fair Oaks Blvd|0eo80e61af1z
+La Bou|7250 Fair Oaks Blvd|0efp0e19ht1z~
+Carmichael Park Off Leash Dog Park|7001 Fair Oaks Blvd|0efb0e3m6i1z
+Crave Generation|7100 Fair Oaks Blvd|0eg80e4e4g1z
+Robinson's Taekwondo|5733 Marconi Ave|0efy0e84db1z~
+Km Dance Arts Studio|4615 Manzanita Ave|0efy0e9h5w1z
+California Institute of Jewelry Training|5805 Windmill Way|0efn0e9c3f1z
+Hp Shotokan|4150 Manzanita Ave|0eg70e76db1z
+Baam e Dunia Restaurant   رستورانت بام دنیا|4110 Manzanita Ave|0eg80e6s031z
+Judi's Cleaners|4005 Manzanita Ave|0efb0e6qcm1z
+Indigo Boutique|7614 Fair Oaks Blvd|0egu0e64c11z
+The Satori Alliance|7520 Fair Oaks Blvd|0egg0e64db1z
+Adventist Alliance|7732 Fair Oaks Blvd|0ehq0e674g1z
+Joan Marie, CMP|5921 Stanley Ave|0eg60e2cm91z
+Frank's Jewelry Shop|7319 Fair Oaks Blvd|0efv0e5ic11z
+Canal Medical Supplies and Oxygen|6650 Fair Oaks Blvd|0efy0e26di1z
+California Boxing and MMA Fitness Gym|6422 Fair Oaks Blvd|0eg50e139t1z
+Super Brothers Plumbing & HVAC Fair Oaks|7449 Tierra Way|0eqk0e938g3v
+David's Loans and Jewelry Inc|7800 Fair Oaks Blvd|0ehz0e68c11z
+William B. Pond (Arden Pond)|William B. Pond|0ehh0e2ah91z
+Whisper Color Quilts||0eg30e3n7p1z~
+Organic Cleaners|7250 Fair Oaks Blvd|0eg20e546s1z~
+All Seasons Cleaners|6705 Winding Way|0eln0e9q6s3v~
+Sacramento Nazarene Church|5824 Gibbons Dr|0efg0e5n4g1z
+Cricket Wireless Authorized Retailer|4114 Manzanita Ave|0egb0e6tdu1z
+Frith & Bradshaw Jewelers|3933 California Ave|0ehv0e61c11z
+Vibe Aerial Arts & Dance|4021 California Ave|0ehv0e6e5w1z
+Fair Oaks Family Taekwondo|7909 Fair Oaks Blvd|0eip0e6cdb1z
+Carmichael Church of Christ|6044 Sutter Ave|0eh60e574g1z
+Carmichael Baptist Church|3210 California Ave|0ehv0e2d1r1z
+Jesus Lord Mission Ministries|6828 Fair Oaks Blvd|0eg00e324g1z
+Electromaze Air Filters|5936 Don Way|0egj0e5s0k1z
+ISA International SMOKE SHOP|5801 Marconi Ave|0efj0e0skr1z
+Iglesia Vision Celestial|5816 Robertson Ave|0efn0e1m4g1z
+Missionary Gospel Church|4148 San Juan Ave|0eq40e6y4g3v
+Sunburst Landscape Services|7401 Heidi Ct|0eq50e5y3a3v
+Cypress Avenue Baptist Church|5709 Cypress Ave|0ef00e6y4g1z
+Krav Maga Kickboxing||0egd0e66db1z
+Carmichael Furniture|6443 Fair Oaks Blvd|0efq0e14921z~
+Rockstarr Meal Prep|4140 Manzanita Ave|0eg40e708p1z~
+P&M Electronics|4141 Manzanita Ave|0efs0e76du1z~
+Alterations Express|4005 Manzanita Ave|0efi0e6g6s1z~
+Carmichael Chamber of Commerce|6825 Fair Oaks Blvd|0efr0e329l1z~
+Premier Granite Design|3841 Dell Rd|0eot0e563a1z~
+Carmichael California Stake|4125 San Juan Ave|0epv0e6r4g3v
+California Department of Water Resources|6449 Perrin Way|0ejf0e9e9l1z
+King,s smoke|4132 Manzanita Ave|0eg70e6zkr1z
+Carmichael Presbyterian Preschool|5645 Marconi Ave|0ees0e0y4g1z
+Sacramento Metro Fire District Station 108|6701 Winding Way|0elj0e9q833v~
+House Of Prayer Christian Fellowship|8220 Fair Oaks Blvd|0eku0e644g1z
+First Baptist Church of Fair Oaks|4401 San Juan Ave|0epq0e8e1r3v
+Faith Lutheran Church and Preschool|4000 San Juan Ave|0eqb0e6c4g3v
+Saint George and Saint Demiana Coptic Orthodox Church|6811 Fair Oaks Blvd|0eft0e2w4g1z
+Grant Park, Carmichael, California||0egm0e3zfa1z~
+ProMax Appliance Repair|5925 Rampart Dr|0egy0e9g3a1z~
+Dan James Fit/Back to New|5830 Robertson Ave|0efn0e1j9t1z~
+Sacramento Center For Spiritual Living|5840 Winding Way|0efs0e9kfz1z
+Saint John the Evangelist Catholic Church|5751 Locust Ave|0eff0e7whd1z
+Arthur Murray Dance Studio Carmichael|4141 Manzanita Ave|0efv0e795w1z
+Sacramento Ukrainian SDA Church|5748 North Ave|0efh0e2n4g1z
+Way of The Lord Church Sacramento|7100 Fair Oaks Blvd|0eg20e4f4g1z
+North Central California Presbytery|5645 Marconi Ave|0ees0e104g1z
+Puff Smoke Shop|7250 Fair Oaks Blvd|0efp0e19kr1z~
+Dependable Air Duct & Dryer Vent Cleaning INC.||0efy0e3xaq8v~
+Stylish Rugs & Carpets - قالین و فرش فروشی شیک|4120 Manzanita Ave|0egd0e6shf1z
+National Human Development Foundation|6201 Winding Way|0eig0e9s4y1z~
+El Chacuaco|7739 Fair Oaks Blvd|0ehq0e6b8p1z~
+Carmichael Appliance Repair Pros|4044-4046 Wayside Ln|0efq0e4n0k1z~
+St Behnam Syriac Church of Sacramento|6811 Fair Oaks Blvd|0eft0e2w4g1z~
+Resurrection Life Of Jesus Church|8341 Fair Oaks Blvd|0eln0e694g1z~
+Carmichael Academy - Family Taekwondo|5733 Marconi Ave|0efb0e0vdb1z

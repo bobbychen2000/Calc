@@ -1,0 +1,354 @@
+Chevron|2413 A Street|0ard0999940j
+Taco Bell|1706 A St|0ar409ar7y0j
+Wendy's|1809 A St|0arb09al7y0j
+Little Caesars Pizza|417 E 18th St|0atp09asfy0j
+Wienerschnitzel|200 E 18th St|0ast09am7y0j
+Antioch Library|501 W 18th St|0ape09ancs0j
+Jacobsen Park|1412 Jacobsen St|0awl09bvfa0j
+Waldie Plaza|206 G St|0aop09e7fa0j
+La Sierra Taqueria|901 H St|0aor09cmdo0j
+Amtrak|999 I St|0aoi09chkz0j~
+Los 3 Amigos|1123 E 18th St|0awo09akdo0j
+The Red Caboose|210 Fulton Shipyard Rd|0ary09dv0e0j
+Jack in the Box|2505 A St|0ara09967y0j
+Rite Aid|20 E 18th St|0ari09apfq0j
+Valero|1801 Hillcrest Ave|0awg09ad940j
+Starbucks|1896 A St|0ar809af4r0j
+Exxon & Mobil Stations|2310 A St|0ar5099i940j~
+Guadalajara Taqueria|607 W 2nd St|0aoz09e0do0j
+Dollar General|20 W 10th St|0aqz09ci6b0j
+Dairy Queen Grill & Chill|607 E 18th St|0aub09ar7y0j
+Aladino's Pizza|1324 Sunset Dr|0awg098jfy0j
+Los Mexicanos Market|1725 Cavallo Rd|0atu09au9o0j
+Antioch–Pittsburg station|999 I St|0aoi09chkz0j
+Citibank|47 E 18th St|0ars09ap1q0j
+Lucky|111 E 18th St|0asn09at9o0j
+Quickly|212 E 18th St|0asx09an370j
+Fosters Freeze|400 E 18th St|0ath09am3c0j
+Speed Clean Laundry|317 E 18th St|0atc09arcl0j
+La Plazuela|400 G St|0aoz09dmdo0j
+Bridgehead Cafe|2415 E 18th St|0b0a09at3i0j
+Krispy Krunchy Chicken|1911 D St|0aq709ah7y0j
+Antioch City Park||0aqx09cafa0j
+Oliver Fish House|900 A St|0ar509cjj60j
+Los Caporales Taqueria|1645 A St|0arn09aydo0j
+Chrome Coffee|625 W 4th St|0aot09dm4r0j
+Oliver Fish House|1828 A St|0aqr09ahi20j
+Miller's Cafe|7 W 20th St|0ar409a83i0j
+Taquería Los Mexicanos|1725 Cavallo Rd|0atu09audo0j
+Antioch Rivertown Theatre|66 Lake Dr E|0avc09bhkm0j
+Monica’s Riverview|1 I St|0aol09efi20j
+Chef Jeff's|740 W 2nd St|0aoi09e23c0j
+Sweets on Second|619 W 2nd St|0aox09e0ba0j
+Taqueria Adame|1600 G St|0ap109b6do0j
+Joe's Liquor and Foods|1911 D St|0aq609ag9o0j
+Antioch Food Center|111 E 18th St|0ash09aw9o0j
+Burger Time|400 E 18th St|0ath09ap7y0j
+Antioch Ace Hardware|501 Sunset Dr|0au8098za00j
+Tony's Beer Garden|809 W 2nd St|0aoc09e02c0j
+Boba Wings|212 E 18th St|0asx09am120j
+Antioch Produce|1625 A St|0arh09aw9o0j
+South North Dragon|1611 A St|0are09b24d0j
+Nk Gas|1800 A St|0ar509am940j
+Juarez Mexican Restaurant|1806 A St|0ar009ando0j
+Buford's Bbq|625 W 2nd St|0aox09dz1u0j
+Antojitos El Gordo|1903 D St|0aq609ajdo0j
+JJ Pizza|1139 E 18th St|0awo09akfy0j
+Kitchen Make Overs|401 Sunset Dr|0au20992h60j
+Taco Tone|740 W 2nd St|0aoj09e3do0j
+Khanna Petro Inc|1911 D St|0aq709ahh60j
+Mike's Pastry Shop|1872 A St|0aqz09af1l0j
+M.a.s. Restaurants Inc|2415 E 18th St|0b0a09ath60j
+Little Manuel's|1509 A St|0arc09b8do0j
+El Grullense|2024 A St|0ar409a2ka0j~
+Rocketship Delta Prep|1700 Cavallo Rd|0atq09axgp0j
+7-Eleven|2310 A St|0ar6099i550j
+The Wallace Arms|422 W 2nd St|0api09e2h60j
+Canton City|212 G St|0ap109dw4d0j
+Pueblo Nuevo|740 W 2nd St|0aok09e3do0j
+Burgers Plus|740 W 2nd St|0aoi09e23c0j
+Dass Sweets & Catering|309 H St|0aos09dpbg0j
+Rivertown Sweets|615 W 2nd St|0aoy09dy1l0j
+Sawaddee Thai Cuisine|1884 A St|0ar209afi20j
+Delta Medical Pharmacy|1888 A St|0ar509agfq0j
+Tony's Bar and Grill|1635 A St|0arm09ay1t0j
+BesameMucho|Inside of Antioch Food Center|0asg09aw1l0j
+Taipei Restaurant|1721 Alhambra Dr|0auo09ar4d0j
+Chop Chop Restaurant|1115 E 18th St|0awl09ak4d0j
+Delta Villa Estates|1900 Strasbourg Ln|0az809a5b40j
+Holy Rosary Catholic School|21 E 15th St|0ari09bf770j
+Speedway Express|2310 A St|0ar5099i550j
+Solid Rock Cafe Antioch|422 W 2nd St|0apg09e2h60j
+Aracely's Restaurant & Market|1903 D St|0aq409akdo0j
+Launderland|1657 A St|0arp09axcl0j
+Dutch Pride Gas and Food|507 E 18th St|0atu09as940j
+Antioch La Princesa Market|1721 Alhambra Drive|0auo09as9o0j
+La Cascada Panaderia y Botanas|1127 E 18th St|0awn09aj1l0j
+Downtown Antioch||0ap109e2e70j
+Tacos El Asador|2413 A St|0arc099aka0j~
+Rajpal|2413 A St|0ara099b940j
+Cornerstone Christian School|1745 E 18th St|0ayo09aw770j
+Marsh Elementary School|2304 G St|0aok099d770j
+7-Eleven|1101 East 18th St|0awg09aj550j
+Gas Of America|1800 A St|0ar509am940j
+Jin Ku Business Corporation|1611 A St|0arb09ayh60j
+Metro by T-Mobile|1852 A St|0aqw09agdu0j
+Sno Shack|40 W 10th St|0ar209ceba0j
+Bridgehead Cafe|e 18 th st|0aot09bg0e0j~
+PG&E|2111 Hillcrest Ave|0awg099g7d0j
+La Cheim School|55 E 18th St|0arw09as770j~
+Plates Eclectic Cuisine|422 W 2nd St|0apg09e2bu0j
+Campbell's Bakery & Cafe|211 G St|0ap509dw4r0j
+Clavo & Canela Cocina-Café|310 G St|0ap009dqh60j
+Grocery Outlet|1818 A St|0aqt09ai6b0j
+Lakeshore Apartments|600 Wilbur Ave|0auj09ciaf0j
+Sierra School Of Antioch|1310 August Way|0ask09baaa0j~
+Cielo Supermarket|1818 A St|0aqv09akja0j
+Cricket Wireless|2010 A St|0ar509a7du0j
+Southern Cafe|400 G St|0ap009dl0e0j~
+riverview lodge|1 I St|0aom09efh60j~
+Camila's Cafe|740 W 2nd St|0aol09e23c0j~
+Issarap|740 W 2nd St|0aol09e47y0j~
+Coffee Mill|101 Waldie Plz|0aor09e64r0j~
+Sabor 5 Estrellas|625 W 2nd St|0aow09dzh60j~
+Cafecito Lounge|625 W 4th St|0aot09dl4r0j~
+Bella's Pizza & Pasta|1828 A St|0ar609aify0j~
+Femi's Market|1524 A St|0ar809b69o0j~
+Pollos al buen sason|1111 Evergreen Ave|0ash09arh60j~
+Danielita's|212 E 18th St|0asx09anh60j~
+El Porton Axul|317 E 18th St|0atc09arbu0j~
+Sears|Somersville Towne Ctr|0apg099kap0j
+Poleng's Cafe and Restaurant|1884 A St|0ar209ag820j
+RadioShack|2655 Somerville Rd|0ara09ap760j
+Crown Trophy|401 Sunset Dr|0au0098xl20j
+United States Postal Service|420 W 4th St|0aph09dpge0j
+Bases Loaded|400 G St|0ap009dljj0j
+Advanced Instruments|15 W 18th St|0ar309ana60j
+Malu Fitness|8 Walter Way|0ar209a29t0j
+Mr Pickles Sandwich Shop|1710 A St|0ar509atht0j
+Shaklee Distributor|805 Autumn Ln|0avf09adlm0j
+Antioch City Hall|200 H St|0aop09dyks0j
+Imagination Academy|2032 Hillcrest Ave|0aw5099qgg0j
+Tease Southern Kitchen & Catering|211 G St|0ap309dxj60j
+The Pour Up Wine Bar|1 I St|0aom09eem30j
+Johnny's Market|622 W 9th St|0aor09co5y0j
+Antioch Library - Contra Costa County Library|501 W 18th St|0ape09ancs0j
+Solar Swim & Gym|111 W 15th St|0aqk09be9t0j
+Double Trouble Boxing|1908 A St|0ar709ac2w0j
+Lou's Place|701 A St|0ar709d06d0j
+Mariscos y Antojitos Las Plebes seafood|900 A St|0ar509cmdo0j
+Sam's Liquor & Grocery|2 Wilbur Ave|0arb09cp550j
+Oakridge Apartments|420 Grangnelli Ave|0atq09c3af0j
+Romi's Liquor and Food|418 E 18th St|0atp09an550j
+Economy Inn||0au009ale00j
+New Hope Community Church|509 G St|0ap309dc4g0j
+Diablo View Florist|1925 D St|0aq209ab8j0j
+Gamepod Combat Airsoft|520 W 2nd St|0apa09e2jh0j
+Sylvia's Florist|101 H St|0aop09b68j0j
+Project Second Chance - Contra Costa County Library|501 W 18th St|0ape09ancs0j
+Celia's Mexican Restaurant - Antioch|523 W 10th St|0ap409cfdo0j
+Antioch Church Family|55 E 18th St|0arx09as4g0j
+Rivertown|420 W 4th St|0aph09dpge0j
+Rick's On Second|619 W 2nd St|0aox09e0ht0j
+Polar Bear Business Solutions|1941 Garden Ct|0av1099uh60j~
+Antioch Farmers' Market|308 I St|0aod09dq7t0j~
+Didi Coco's Southern Comfort|1115 E 18th St|0awl09akj60j~
+Soccer Star|1880 A St|0ar509ahjh0j
+ClothWorks|2730 W Tregallas Rd|0aqk098hm60j
+Battle on Sunset|331 Sunset Dr|0au109929t0j
+Golden State CrossFit|331 Sunset Dr|0aty09919t0j
+Kids Clubs|800 Gary Ave|0aux099dgg0j
+Bikes 4 Life|1344 Sunset Dr|0awg098k2h0j
+PokeRecyclers|806 W 3rd St|0aod09dv9b0j
+East County Muscle|505 W 2nd St|0apb09dz9t0j
+Willow Park Mercantile|205 G St|0ap309dz0j0j
+G St. Mercantile|205 G St|0ap409dy920j
+Lux Event Rentals|307 G St|0ap509dqfd0j
+urban jumble|307 G St|0ap509ds0j0j
+JJ Aquarium|210 G St|0aoz09dw0l0j
+The Craft And Gather|204 G St|0ap009dyfd0j
+Antioch Armory|625 W 3rd St|0aor09ds9r0j
+Abuelita's House Pastries & Peruvian Food|615 W 2nd St|0aoy09e0fm0j
+Kidz N Kare Preschool|720 I St b|0aof09cwgg0j
+4JAYS Video Games|519 W 4th St|0ap509dllj0j
+Smart 99¢ plus|1820 A St|0aqq09ah6b0j
+Jenny's Bridal|13 W 18th St|0aqx09an340j
+Homesite Services|100 W 20th St|0aqx09acaq0j
+Abc Rendezvous|101 Walter Way|0aqy09a34o0j
+Tux Of Class|43 E 18th St|0ari09al340j
+Paula's Family Florist|1412 A St|0ar609bg8j0j
+Hugo's Place|22 W 10th St|0aqu09ch1s0j
+Antioch Executive Inn|515 E 18th St|0au209are00j
+Suntrek Solar|721 E 18th St|0auy09as7d0j
+Spectrum Center Antioch|820 Gary Ave|0av4099chv0j
+Public Storage|601 Sunset Dr|0auh0990i70j
+TNT Smoothie & Juice Bar|208 G St|0ap109dxiw0j
+Antioch Coin & Jewelry Pawn|1912 A St|0ar709abfg0j
+Antioch Bayview Apartments|137 Wilbur Ave|0asc09craf0j
+Hillcrest Liquor & Food|1107 E 18th St|0awl09aj550j
+Apna Bazaar|101 Railroad Ave|0aqv099y550j~
+Off The Charts|300 G Street|0ap009dt3r0j~
+Sylvia's Florist|101 Waldie Plz|0aos09e58h0j~
+Sylvia's Florist|2008 A St|0ar409a98h0j~
+Central Self Storage|2100 A St|0aqo099zju0j
+OneSource Supply Solutions|2190 Wilber Lane|0az809c6750j
+Antioch Unified School District|510 G St|0aoz09ddhv0j
+Brandon Deshawn Home|205 G St|0ap309dy920j
+La Michoacana Plus Antioch,ca|1896 A St|0ar609afba0j
+Antioch Fire District|315 W 10th St|0apw09cd830j
+Antioch Youth Sports Complex|511 Wilbur Ave|0ayd09bujf0j
+Navy Federal Credit Union|415 E 18th St|0ato09as5h0j~
+Little Lulu's Preschool|2725 Minta Ln|0aom098k6z0j
+Ava's Favorite Temptation|224 Lawton St|0aqd099tja0j
+Rivertown Treasure Chest|306 G St|0ap109dr0j0j
+The Four Seasonings Steakhouse|304 G St|0ap109drjt0j
+Fin-Tastik Tropical Fish|210 G St|0ap009dw0l0j
+Feral Unicorn Snack Emporium|718 W 2nd St|0aoj09e33q0j
+Fiesta Mexicana Party Supply|1653 A St|0ark09axfd0j
+Delta Shoes & Orthotics|1504 A St|0ar409bbev0j
+A & B Creative Trophies|19 W 6th St|0aqw09d7l20j
+Little Angels Country School|1816 Hillcrest Ave|0aw509abgg0j
+Sin Limites Fitness Club|1139 E 18th St|0awq09ah9t0j
+United Arts Sporting Goods|1550 Viera Ave|0b0f09bqjh0j
+United States Postal Service|2730 W Tregallas Rd|0aqi098hib0j
+Genesis Church|1800 Woodland Dr|0atd09an4g0j
+Cardio Hula|1360 Sunset Dr|0awj098k9t0j
+Vinted Go Parcel Shop|1324 Sunset Drive|0awi098jid0j
+Vinted Go Parcel Shop|204 G Street|0ap009dyid0j
+Vinted Go Parcel Shop|1820 A Street|0aqq09ahid0j
+Zarina Petroleum|1801 Hillcrest Ave|0awg09ad940j~
+A's Mini Market & More and حلال ماركة|101 Railroad Ave|0ar1099z9o0j~
+Rema Collections|418 W 2nd St|0ap709e37x0j~
+Nature's Bounty Cafe|211 G St|0ap309dx5y0j~
+Nuce Nuce Deli|101 Waldie Plz|0aor09e75y0j~
+Team Salguera|1860 A St|0aqx09ag2x0j~
+Inka Palace Peruvian Restaurant|1635 A St|0arl09ayfm0j~
+Russell's Ultimate Sin Cheesecake Company|1635 A St|0ar509b0h60j~
+Princess Bridal|1407 A St|0ard09bf340j~
+Hops And Grapes|22 West 10th Street 94509 United S|0aqu09ci1s0j~
+Schwinn City Bike Shop|814 A St|0ar309co2h0j~
+Taqueria La Parrilla Mexican Food and Barbeque|900 A St|0ar509cjdo0j~
+Antioch Youth Sports Complex|Wilbur Ave|0awu09ca1x0j~
+Bridgehead Cycles|2415 E 18th St|0b0a09ase20j~
+Diann's Embroidery& Graphics|514 W 4th St|0apa09dp790j
+Iglesia Ancla De La Fe|604 W Madill St|0aom099o4g0j
+Progressive Fitness Training Center|1368 Sunset Dr|0awi098j9t0j
+Remixpies|740 W 2nd St|0aoj09e3650j~
+Royal Elite Rolling Video Games|420 W 4th St|0aqn09dlh60j~
+Reach Church|11 Texas St|0ar009964g0j
+Melody's Dance Studio|112 Railroad Ave|0aqq09a25w0j
+Cornejo's Appliance #2|801 A St|0arb09cs0k0j
+Iglesia Generaciones|201 E 18th St|0asq09as4g0j
+The Light Ministries|415 W 6th St|0apj09d74g0j
+Amayas Indoor|210 I St|0aof09dx9t0j~
+Nia Nexus||0apm09e27x0j
+Iglesia Ni Cristo Locale of Antioch|512 Texas St|0apb09984g0j
+Holy Angels Books & Religious Articles & Apparel|702 W 2nd|0aoo09e22q0j
+Grow It Yourself Gardens|401 Sunset Dr|0au20991ah0j~
+Roof Maintenance near me|2310 Bates Ave|0aqb09dc1s2i~
+Credit Repair Antioch CA|Antioch|0ar409ar5h0j~
+Yee! Urban Apparel & Accessories L.l.c.|2730 W Tregallas Rd|0aqi098h4m0j
+Rare Breed Urban Apparel & Accessories|2730 W Tregallas Rd|0aqj098i4m0j
+Equipping the Saints Bible School|2400 A St|0ar6099dh20j
+East Bay Furniture and Appliance Warehouse|401 Sunset Dr|0au4098z920j
+The Jumpy Company|401 Sunset Dr|0au20992ig0j
+The Landing Place|620 E Tregallas Rd|0auc098j4g0j
+Eastside Church Of Christ|1020 E Tregallas Rd|0av9098c4g0j
+Bay Area Exotic|418 W 2nd St|0apm09e3ig0j
+American Trophies Awards and Engraving|516 W 3rd St|0ap809dvl20j
+The Walk-In Closet Clothing Boutique|505 W 2nd St|0apb09e0m60j
+Iglesia Peniel Antioch|516 W 2nd St|0ap609e34g0j
+Antioch Community Federal Credit Union|301 G St|0ap409ds5h0j
+Studio B Dance Company|314 G St|0ap109dq5w0j
+Delta Ballet Academy|300 G St|0aoz09ds5w0j
+Elite Dance|304 G St|0aoz09dv5w0j
+Event First Aid & Safety Services|201 G St|0ap209e0860j
+RAW Elegance|200 G St|0ap209e0ig0j
+The Ship|611 W 3rd St|0aox09dt4g0j
+Stained Glass Instruction & Design|613 W 9th St|0aox09cm0y0j
+Restored Life Church|912 G St|0ap109cifi0j
+Delta Mobile Repair and Accessories|11 W 18th St|0aqx09an760j
+New Game Taekwondo|1890 A St|0ar309agdb0j
+The Church Of God-holy|1700 A St|0ar509at4g0j
+Alondra's Appliance|1516 A St|0ar509b80k0j
+Good Start Immigration Services|1407 A St|0arc09bgbd0j
+Congregation Bnai Torah|301 E 13th St|0at609byc20j
+Black Diamond Lines Model Railroad Club|425 Fulton Shipyard Rd|0atb09dm0x0j
+Unwind & Discover Your Inner Light Yoga & Meditation|708 W 2nd St|0aom09e3m90j
+Antioch City Water Department|200 H St|0aoo09dt9l0j
+Salvation Army Antioch|620 E Tregallas Rd|0auf098k4g0j
+Drama Factory|213 F St|0apg09dxfj0j~
+RCCG Jesus House Antioch|2013 C St|0aqj09a44g0j
+Most Holy Rosary Church|1313 A St|0arb09bnhd0j
+Portuguese Hall - Antioch CA|111 W 10th St|0aqm09cdaf0j
+Holy Rosary Music Ministry|1313 A St|0ara09bnhd0j~
+Fabulous Finds|1706 A St|0ar409ar7w0j~
+Antioch Unified School District Maintenance Yard|701 W 18th St|0aoi09an9l0j
+A Storage City Self Storage|2100 A St|0ar7099ti70j
+Roca Eterna Ministries|913 Sunset Dr|0auz098x4g0j~
+U-Haul Neighborhood Dealer|1205 Sunset Dr|0awf098rju0j~
+Antioch Medical & Hospital Supply Inc.|601 W 2nd St|0ap009e0di0j
+Holy Rosary Church Antioch Youth|18 E 13th St|0arh09bshd0j
+Delta Bay Community Church|913 Sunset Dr|0auy098v4g0j
+First Missionary Baptist Church|640 E Tregallas Rd|0aum098k1r0j
+Dance It Up Performing Arts|1362 Sunset Dr|0awk098j5w0j
+Kingdom Hall of Jehovah's Witnesses|1111 Sunset Dr|0avq098v4g0j
+Building The Cross Ministry|300 H St|0aon09dt4g0j
+Antioch Chamber of Commerce|640 W 2nd St|0aos09e4580j
+Stewart Molander Appliances|808 G St|0ap009cq0k0j
+Islamic Center of East Bay|314 W 19th St|0apy09amee0j
+Delta Vacuum & Sewing Center|1868 A St|0ar309al0k0j
+Langston Memorial Church|2000 A St|0ar409a84g0j
+Drain Doctors and Plumbers|909 Almond St|0ark09cl3a0j
+St Anna's Episcopal Church|301 E 13th St|0at509bx4g0j
+Nick Rodriguez Community Center|213 F St|0apf09dv4y0j
+Praise Chapel Pittsburg|2400 A St|0ar5099d4g0j
+Marine Lien Sale Services|420 W 4th St|0aqn09dld90j~
+Bayside grillz|516 W 2nd St|0ap609e3c10j
+Ministerios Renacer Antioch CA|2400 A St|0ar5099d4g0j
+Grace Worship Center Church|2000 A St|0ar509a94g0j
+Cutting Edge Lawn Mower & Power Equipment|401 Sunset Dr|0au20992a00j~
+Candy Bouquet|516 W 2nd St|0ap609e33q0j~
+Abc Gifts And Awards|19 W 6th St|0aqw09d7l20j~
+Evike Outpost Antioch|1400 W 4th St|0aqn09dl0a0j~
+Gamepod Combat Zone|1400 W 4th St|0aqn09dl0a0j~
+Paul Concrete|500 Texas St|0aph09983a0j~
+Keep U Neat Cleaners|2028 A St|0ar509a0cm0j~
+Holy Angels Books & Religious Articles|702 W 2nd St|0aom09e39b0j~
+My lake house|81 S Lake Dr|0avt09b04g0j~
+Antioch Kajukenbo||0apd09dodb0j
+True Faith Community Baptist Church|1700 A St|0ar609au1r0j
+Rr Ministries|512 W 2nd St|0ap809e34g0j~
+Abounding Grace Network|101 W 9th St|0aqr09cmfi0j
+Securespace Self Storage Antioch|2100 A St|0ar1099xi70j
+Grace for Antioch|101 W 9th St|0aqq09clfi0j~
+Cornerstone Christian Center|640 E Tregallas Rd|0aul098i4g0j~
+Antioch Appliance Repair|1509 A St|0arb09b80k0j~
+St. George's Episcopal Church|301 E 13th St|0at509by4g0j~
+Agape International Church and Ministries|605 W Madill St|0aom099k4g0j
+Victory Outreach Church Of Antioch|2400 A St|0ar4099c4g0j
+West Coast Self-storage Antioch|815 Sunset Dr|0aut098ti70j
+Anglican Church of The Resurrection Antioch California|509 W 2nd St|0ap909dz0h0j
+Iglesia Biblica Bautista Antioquia|518 W 6th St|0ap609d94g0j
+Arise And Shine In Christ Ministries International|1904 A St|0ar509ac4g0j
+Tafoya Window Coverings|401 Sunset Dr|0au20992m20j~
+Iciar_usa Antioch, CA|604 W Madill St|0aom099p4g0j
+Hope City Church|315 G St|0ap509do4g0j~
+2000 A Street||0ar609aa4g0j
+Abounding Grace United Pentecostal Church|101 W 9th St|0aqq09cmfi0j
+Contra Costa County Employment And Human Services|1650 Cavallo Rd|0atn09b89l0j~
+Higher Ground Pentecostal Assembly||0auz098vfi0j
+True Faith Community Baptist Church|514 W 2nd St|0ap709e11r0j~
+Antioch Capital Improvements|200 H St|0aor09dz9l0j~
+Antioch Building Division|200 H St|0aor09dz9l0j~
+Pentecostal Holiness Church|11 Texas St|0ar009944g0j~
+M & L Doors|2400 Devpar Ct|0ave098t3a0j~
+Elise Beauty Supply|214 G St|0ap009dv280j~
+Mau Loa Ohana Hula & Tahitian Dance Studio|1360 Sunset Drive|0awi098n5w0j~
+Iglesia La Luz Del Mundo Antioch|1824 D St|0aq109an4g0j~
+Antioch Dunes National Wildlife Refuge - Stamm Unit||0aun09dheg0j
+First Congregational Church (UCC) of Antioch|620 E Tregallas Rd|0aue098i4g0j
+Golden Hills Community Church - Antioch Campus|1800 Woodland Dr|0atb09al4g0j
+The Da Dance Center   Antioch|520 W 3rd St|0ap809dw5w0j~
+Central Antioch, California||0ara09aq9l0j~
+Pentecostal Missionary Church of Christ (4th Watch)|913 Sunset Dr|0auz098v4g0j~

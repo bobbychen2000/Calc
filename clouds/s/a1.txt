@@ -1,0 +1,34 @@
+A16|5356 College Ave|07bk080qbu7r
+A16|2355 Chestnut St|05uj07prbua5
+A16|821 Coombs St|071t0bjxbu7f
+A16 La Pala|1 Ferry|067y07ohfya5
+Gate A11||0699069r076n
+A1 MARKETPLACE|7261 STOCKTON BLVD|0dog0d28949r
+A1 Groceries|143A E Virginia St|0a72041z9oaf
+A1 Pho|2089 E 14th St|0840073dh6ai
+A1 AG Farmers Market|10910 S Manthey Rd|0esp08607t5t
+A1 Foods|9336 La Riviera Dr|0e7b0dlfbg9r
+A16 FOG Fair at Fort Mason|2 Marina Blvd|05xd07roh6a5
+A1 Laundromat|900 Market St|073207qocl7r
+A1 Laundromat|8275 Florin Rd|0dw00d3ccl9r
+A1A Hauling and Junk Removal|850 E Cotati Ave|03wt0bt5c42m
+A16 Pizzeria|Oakland Airport|07lc0712fy7r~
+A1 Antojitos|913 Thackeray Ln|0agm046uh6af~
+A1 Market|1420 Encinal Ave|078o07hf5507
+A1 Liquors|7174 Regional St|09r706z4cx37
+A1 Auto Wreckers|200 Hillsdale Ave|0agj03py1baf
+A1 Party Rentals & Events|2529 Broadway St|07go05ak3490
+A1-Cabinetry|550 Charcot Ave|09xq04i992af~
+A1 Party Rentals|7373 Village Pkwy|09tt0719fd37~
+a1 liquor|Center Ave|08qr094tcx80~
+A1 Auto Wholesale|3303 Fulton Ave|0aty0ccf1b9r~
+A1 Plus Smoke Shop|1707 W San Carlos St|09v1041kkraf
+A1 Motor Group|345 Saratoga Ave|09hc0410lbaf
+A1 Cleaners|870 E Travis Blvd|093i0b9a6s3y
+A1 Carz|3812 Florin Rd|0den0d31lb9r
+A1 Auto Deals|721 N B St|0d6n0dtwlb9r
+A1 Liquor And Food Mart, Inc|3860 Lake Arrowhead Ave|08sg062bcx4g
+Legacy Fields - Fields A1-A5|4901 N Tracy Blvd|0dlf07i9jfcm
+A1 Opticals|3000 Danville Blvd|0901084f7o09~
+A1-Repair|218 Warren Dr|09vi0btv0kcx~
+A1 SON APPLIANCE & AIRCONDITION REPAIR|33514 University Dr|091l065j0kcv

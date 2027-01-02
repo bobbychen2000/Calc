@@ -1,0 +1,241 @@
+World Market|1910 W El Camino Real|08p204mtap77
+Park Balluchi|288 Castro St|08n704kpbg77
+Buffalo|292 Castro St|08n604kn3c77
+Stomach|288 Castro St|08n504kobg77
+Maharaja Indian Cuisine|236 Castro St|08n904kvbg77
+Kappo Nami Nami|240 Castro St|08na04ktby77
+Shezan|216 Castro St|08na04kxbg77
+Gyros House|212 Castro St|08nb04kxdj77
+Bangkok Spoon|702 Villa St|08np04kwkl77
+QBB|216 Castro St|08nc04kw1u77
+191 Restaurant & Bar|191 Castro St|08ng04kz0e77
+Ephesus|185 Castro St|08nj04kzl577
+HoneyCreek|124 Castro St|08ni04l84d77
+Xanh|110 Castro St|08ni04l9lk77
+Hunan Chili|102 Castro St|08nk04la4d77
+Shell Shock Restaurant|124 Castro St|08nj04l7i277
+Bay Biryanis|698 W Dana St|08nl04kjbg77
+Tina's Kusina|698 W Dana St|08nl04kj1277
+Niji Sushi|743 W Dana St|08nc04kik177
+Jl Produce|311 Moffett Blvd|08o804m19o77
+Bento Teriyaki|225 E Middlefield Rd|08sa04lrby77
+Ricky's Pure Water|205 E Middlefield Rd|08s804lt9o77
+Superhot Hot Pot & Korean BBQ|210 Hope St|08nn04ku4d77
+7-Eleven|276 N Whisman Rd|08sn04lr5577
+Vida Tapas Y Cocteles|110 Castro St|08nh04l9j877
+Kakaroto Japanese Restaurant|743 W Dana St|08nc04kik177
+Queen House Chinese Restaurant|273 Castro St|08na04kqkd77
+Mantra India Restaurant & Bar|288 Castro St|08n604kobg77
+Big Bites Vietnamese Eatery|570 N Shoreline Blvd|08nc04nglk77
+Ristorante Don Giovanni|235 Castro St|08nd04kubu77
+Vaso Azzurro Restaurant|108 Castro St|08nj04labu77
+Monte Vista Apartments|245 Bush St|08o904kfaf77
+Mountain View Farmers' Market|600 W Evelyn Ave|08ol04kv7t77
+Landels Elementary School|115 W Dana St|08pj04jg7777
+Cafe|236 Castro St|08n904kv3i77~
+Kobe Pho & Grill|110 Castro St|08nj04l9lk77~
+3 Kingdoms Hot Pot|134 Castro St|08ng04l74d77
+Subway|701 W Evelyn Ave|08nt04l2ht77
+Verde Tea Cafe|852 Villa St|08n904l13777
+Fire Works Ceramics|483 Hope St|08n504ju0y77
+Dana Street Roasting Company|744 W Dana St|08nd04kk4r77
+Gummy Fruit Dessert Inc|841 Villa St|08n804kzh677
+Srasa Kitchen|Castro St|08n604ko1277~
+Midtown Cafe|260 Castro St|08n704ks3i77~
+Shogun Restaurant|841 Villa St|08n904kzh677~
+Milktopia|738 Villa St|08nm04kw3777~
+Fiesta del Mar|198 Castro St|08nd04l2do77~
+Kitty Noodle House|174 Castro St|08nf04l3gx77~
+Midnight Kitchen|176 Castro St|08ng04l3h677~
+Crawfish Bros|124 Castro St|08ni04l8i277~
+Taqueria La Bamba|152 Castro St|08nh04l5do77~
+Tacos Autlense|260 Moffett Blvd|08ny04lydo77~
+Chef Zhao Bistro|400 Moffett Blvd|08oj04mj4d77~
+La Marea of the Sea|456 W Evelyn Ave|08op04ku7t77~
+Villa Tea|740 Villa St|08nk04ky3777
+Shalimar Sizzle|246 Castro St|08n804kubg77
+Red Rock Coffee|201 Castro St|08ng04kw4r77
+Rocket Fizz|298 Castro St|08n604kn3q77
+Next Level Board Game Cafe|888 Villa St|08n704l43i77
+Bushido Izakaya Restaurant|156 Castro St|08nf04l5k177
+TAQUERIA RINCON SABROSO|311 Moffett Blvd|08o904m1ka77
+Oakwood Hotel Mountain View|555 W Middlefield Rd|08pd04mgb477
+Bloomsgiving|301 Castro St|08n904kj8h77
+Szechuan Garden Restaurant|124 Castro St|08nh04l84d77~
+California Mochi|570 N Shoreline Blvd|08n704nc6577
+Yoga Belly|275 Moffett Blvd|08o304lym977
+Totoro|841 Villa St|08n904l0ce77
+Moffett Central|327 Moffett Blvd|08og04m4ih77~
+Tea Era|271 Castro St|08nb04kp3777~
+Cafe Yulong|743 W Dana St|08nc04ki4d77~
+Dawat Indian Cuisine|288 Castro St|08n704kqbg77~
+Temptations|288 Castro St|08n604kobg77~
+Ramen House Ryowa|859 Villa St|08n704l0gx77~
+Izzo|246 Castro St|08n704kt1277~
+J Love|236 Castro St|08n904kv3c77~
+Chef Liu|236 Castro St|08n904ku4d77~
+Umai|236 Castro St|08na04kvk177~
+Pitabite|212 Castro St|08nc04kxdj77~
+Pizzeria & More|212 Castro St|08nb04kyfy77~
+Bellyfull|570 N Shoreline Blvd|08n904nelk77~
+Alice's Smokehouse|570 N Shoreline Blvd|08n904ne1u77~
+Verde Tea Kitchen|210 Hope St|08nn04kt3777~
+T. Castle|738 Villa St|08nl04kw3777~
+B'Zu Cafe|186 Castro St|08ne04l1dj77~
+Kobe Curry|180 Castro St|08ne04l2by77~
+King of Krung Siam|194 Castro St|08nf04l0kl77~
+Shinya Shokudo|174 Castro St|08nf04l3by77~
+Zucca|186 Castro St|08nf04l1dj77~
+3Ta|156 Castro St|08ng04l71277~
+Mamaya|146 Castro St|08ng04l51277~
+Fish With You 鱼你在一起|156 Castro St|08ng04l44d77~
+Super Mifen 兰亭序|124 Castro St|08ni04l7gx77~
+Monsoon Cuisine of India|110 Castro St|08nh04labg77~
+E Tea Cafe|135 Castro St|08nk04l31l77~
+East Street Tacos|124 Castro St|08nk04l71277~
+Bloom & Vine|110 Castro Street|08nj04l94d77~
+Tandoori Junction|698 W Dana Street|08nl04kjbg77~
+View High School|655 W Evelyn Ave|08nx04l07777~
+Yellow Ginger Cuisine|311 Moffett Blvd|08o704m1h677~
+Cafe Baklava Medeterrainian Grill|341 Castro St|08n404kgdj77
+The Wonder Years Preschool|462 Stierlin Rd|08nh04mxgg77
+City Of Flowers|215 Moffett Blvd|08nz04lo8h77
+MVLA Adult School|333 Moffett Blvd|08oi04mahv77
+I’l Portale Italian Restaurant by Los Portales|430 Moffett Blvd|08on04mkbu77
+eaves Creekside|151 Calderon Ave|08pp04jqd177
+Clocktower Coffee Roasting Company|205 E Middlefield Rd|08s804lv4r77
+Bookbuyers Online|317 Castro St|08n804kjlc77~
+Transform Fitness Studio|319 Castro St|08n504kifx77
+Steins Beer Garden & Restaurant|895 Villa St|08n404kz0e77
+Regal Bagel Cafe|570 N Shoreline Blvd|08n904nd1j77
+Savvy Cellar Wine Bar|750 W Evelyn Ave|08np04lam377
+Seasons Noodles & Dumplings Garden|702 Villa St|08np04kvh677
+Molly Magees|241 Castro St|08nc04ktbr77
+St. Stephen's Green|223 Castro St|08nd04kvgm77
+Alberto's Night Club|736 W Dana St|08nf04kk5v77
+Crave Yoga|257A Moffett Blvd|08o204ltm977
+Cypress Point Lakes|505 Cypress Point Dr|08p604m5d177
+Desk Depot|89 Pioneer Way|08r004ji9277
+Slater School Park|220 N Whisman Rd|08s804l3ji77
+Roger's Deli & Donuts|209 E Middlefield Rd|08sk04lw5y77
+E and W Natural Way|762 W Dana St|08nb04kklm77
+MadeBy Maker Studio|279 Castro St|08nb04kn0y77
+Happy Birds Daycare|1295 Mountain Shadows Dr|08n704nwhv77
+Bailey Plaza Liquors|570 N Shoreline Blvd|08nb04ngcx77
+Nakayoshi Gakko|575 N Shoreline Blvd|08nx04n5ln77
+Sousa's Wine & Liquors|400 Moffett Blvd|08od04mgcx77
+Madera Apartments|455 W Evelyn Ave|08ou04kkaf77
+Jane's Beer Store|720 Villa St|08no04kw2d77
+Cafe 86 - Mt View|738 Villa St|08nm04kx3i77
+Daves Laundromat|235 E Middlefield Rd|08s904lucl77
+Pasta Q Trattoria Italiana|160 Castro St|08ng04l4bu77~
+Livongo Health|150 W Evelyn Ave|08pf04kl2j77
+Mountain View Bakery N Cafe|301 Castro St|08n804kjh677~
+La Chapala Mexican Restaurant|570 N Shoreline Blvd|08n904nddo77~
+HalalStreet Xinjiang Cuisine|174 Castro St|08nf04l3m877~
+Kapp's Pizza Bar and Grill|191 Castro St|08ng04kzfy77~
+Barracuda Japanese Cuisine|124 Castro St|08nj04l8k177~
+Nori Nori Craft Handrolls|124 Castro St|08nh04l8k177~
+Bellafresca Wholesale Foods|47 Easy St|08ql04kj7t77~
+Opal Social Club|251 Castro St|08nd04kr5v77
+Slater Special Education Preschool|220 N Whisman Rd|08s704ky7777
+KiwiCo Pop-Up Shop|285 Castro St|08nb04knkt77
+Boutique 4|279 Castro St|08na04ko7x77
+Le Plonc Wine Bar|331 Castro St|08n404khm377
+Bailey Coin Wash|570 N Shoreline Blvd|08n504ndcl77
+Institute of Voice|278 Hope St|08nh04kmfj77
+Eddy's Shooting Sports|400 Moffett Blvd|08of04mi9r77
+Shenandoah Square|928 Mariner Dr|08pj04n9d177
+Bay Area Arabic School|310 Easy St|08qq04mnch77
+Middlefield Meadows|121 Flynn Ave|08rz04mdd177
+Cloud Flowers|188 Sherland Ave|08sm04mqd177
+Igm Biosciences|325 E Middlefield Rd|08sv04lp2j77
+Village Lake Apartments|777 W Middlefield Rd|08o504nicl77
+Smash Gyms Mountain View|223 Moffett Blvd|08ny04lp9t77
+Stevens Creek Trail||08qj04m8ji77
+Palo Alto Bridge Center|432 Stierlin Rd|08ne04mt3577
+Historic Adobe Building|157 Moffett Blvd|08nw04lkaf77
+Moffett Mobile Home Park|440 Moffett Blvd|08oe04mphj77
+Tyrella Garden Apartments|449 Tyrella Ave|08rq04nbaf77
+Mountain View Fire Station 4|229 N Whisman Rd|08sj04l18377
+Hotel El Arroyo|483 Hope St|08n704jtb477~
+Colorful Stitches Embroidery|Dorchester Dr|08sm04nj7977
+Global Beads Inc|345 Castro St|08n604kelj77
+Shoreline Village Apartments|505 Central Ave|08ok04lraf77
+Underdog Pharmaceuticals, Inc|110 Pioneer Way|08ql04jjh677
+TokTok Beauty|275 Castro St|08nc04ko5977~
+Ox 9 Lanzhou Handpulled Noodles|216 Castro St|08nb04kwgx77~
+Meat House|701 W Evelyn Ave|08nr04l33g77~
+Navy Federal Credit Union|276 N Whisman Rd|08sm04lr5h77~
+Mountain View Kendo Dojo|575 N Shoreline Blvd|08nx04n59t77
+IFES Society of Mt.View|432 Stierlin Rd|08nd04mtec77
+Mountain View Art Frame Studio|257 Castro St|08nd04kr0y77
+Willowgate Community Gardens|Andsbury Ave|08oy04l90x77
+Yew Chung International School|199 E Middlefield Rd|08s304lv6z77
+EVgo|199 E Middlefield Rd|08s304m17l77
+Giants Liquor and Services|235 E Middlefield Rd|08sb04lycx77
+Social Security Administration|701 N Shoreline Blvd|08nu04nt9l77
+United States Postal Service|211 Hope St|08nq04kqib77
+WeFashion Sample Sale|275 Castro St|08nb04kp4m77~
+Moment Mountain View|293 Castro St|08na04km9b77~
+B&Y Smoke & Gift Shop|361 Castro St|08n404kciu77~
+Cijjo|246 Castro St|08n904ktke77~
+Inaba Gifts|257 Castro St|08nd04kr9b77~
+Butterflies|257 Castro St|08nd04kr4a77~
+Makkee Dessert|134 Castro St|08nh04l76577~
+Chop & Pub|124 Castro St|08nh04l81s77~
+Fast Mini Mart|327 Moffett Blvd|08oh04m45577~
+Red Park Playground|Bubb Park|08r804mcg177~
+Monte Carlo Niteclub & Restaurant|228 Castro St|08na04kv5v77
+Zanbato|711 N Shoreline Blvd|08nw04nvbn77
+Bright Horizons at North Mountain View|462 Stierlin Rd|08nf04mxgg77
+Confluent|899 W Evelyn Ave|08nd04lcbn77
+Gelato Classico Italian Ice Cream|241 Castro St|08nc04ks9777
+Happy Lamb Hot Pot   Mountain View|102 Castro St|08nj04lbh677
+eaves Mountain View at Middlefield|555 W Middlefield Rd|08ps04maaf77
+Mountain View-whisman School District|115 W Dana St|08ph04je7777~
+Rootstock Wine Bar - Mountain View|331 Castro St|08n504kgm377
+Arimo|888 Villa St|08n604l4bn77
+Paolo Mejia Fine Art and Design|257 Castro St|08nd04kp0t77
+A-Team Health And Fitness|580 S Murphy Ave|08n804ku9tc9~
+Lan Ting Xu (Joyous Cuisine)|124 Castro St|08ni04l84d77~
+Wagon Wheel Historic Site|82 E. Middlefield Rd|08sk04m0af77~
+The Fireplace Element|345 Castro St|08n604ke0k77
+Aera Technology|707 California St|08n604k3bn77
+Mr. Cake + Indian Bakery and Eatery/|570 N Shoreline Blvd|08n904nd1l77
+Double Rainbow Gourmet Ice Cream & Dessert Cafe|135 Castro St|08nm04l46577
+Velocity Software Inc|196 Castro St|08nd04l1bn77
+Jiff Inc|215 Castro St|08nf04kvbn77
+Workato|215 Castro St|08nf04kvbn77
+Frank Conrad's Music Instruction|278 Hope St|08ne04kqed77
+Humu|100 View St|08o004kvbn77
+Baywash Corporation|327 Moffett Blvd|08og04m4cm77
+Farmx|67 E Evelyn Ave|08qj04jx5877
+Qokka|340 E Middlefield Rd|08t604lybn77
+Mountain View Buddhist Temple|575 N Shoreline Blvd|08nv04n73877
+Kingdom Hall of Jehovah's Witnesses|120 Pioneer Way|08qm04je4g77
+Afuri Ramen+dumpling - Mountain View|124 Castro St|08nh04l7gx77
+Polaris Wireless|301 N Whisman Rd|08sx04lzdu77
+Copier Usa|284 Moffett Blvd|08o004m0eq77~
+Los Gatos Research|67 E Evelyn Ave|08qj04jxh477~
+Peninsula Muslim Association|361 Villa St|08os04k5ee77
+Mountain View Public Works|231 N Whisman Rd|08sy04l59l77
+Windows & Beyond, Inc.|633 W Dana St|08nr04kdm277
+Midori Kai Boutique|575 N Shoreline Blvd|08nx04n58177~
+Gold Star Cleaners|400 Moffett Blvd|08of04mjcm77~
+Stevens Creek Trail Bridge over Moffett Blvd|Stevens Creek Trail|08q104nh3577~
+Stevens Creek Trail Bridge Over Central Expy|Stevens Creek Trail|08q204kh3577~
+Sierra Pools "Custom Built Swimming Pools and Spas"|485 Easy St|08rf04n4k377~
+Sunshine Gardens Apartments, Mountain View|131 W Dana St|08pb04joaf77
+Mervyn's / Umai Sushi Restaurant & Lounge|236 Castro St|08n704kv6d77
+CENTRL, Inc|257 Castro St|08nb04ksbn77
+Open Source Robotics Foundation|170 S Whisman Rd|08r904j9bn77
+Teen Dance Company|223 Moffett Blvd|08nz04lo5w77~
+Balloon Man at MV Farmers Market||08ol04kq0y77~
+Peninsula Church In Christ|596 Mercy St|08nh04jo4g77~
+Mountain View Parks Division|231 N Whisman Rd|08t604l09l77~
+Cellmania|82 Pioneer Way|08qp04jqdu77~
+Coin-op|235 E Middlefield Rd|08s904lucm77~
+Ycis Early Childhood Education Campus (preschool & Tk)|199 E Middlefield Rd|08s304lvgg77~
+Flight and Guidance Simulation Laboratory (N-243)|NASA Ames Research Center|08st04mj9l6s~
+Downtown Mountain View, Mountain View||08nb04kte477~

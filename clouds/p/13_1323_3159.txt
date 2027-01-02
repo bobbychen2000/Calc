@@ -1,0 +1,260 @@
+ABC Supply Co. Inc.|2701 Verne Roberts Cir|0ah409cals0j
+Burlington|4105 Century Blvd|0ah109bo628g
+Maya Cinemas Pittsburg|4085 Century Blvd|0agk09boe78g
+Macy's|2500 Somersville Rd|0aha099y620j
+Target|4301 Century Blvd|0ahm09bh628g
+ARCO|2610 Contra Loma Blvd|0amp098x940j
+The Home Depot|2300 N Park Blvd|0acg09cja08g
+Chase Home Lending|3206 Delta Fair Blvd|0ahw09a41q0j
+Shell|1915 Auto Center Dr|0aje09b1940j
+Domino's|2333 B Buchanan Road|0ahp098ufy0j
+Chevron|3201 Delta Fair Blvd|0ahu099z940j
+Starbucks|2504 Somersville Rd|0ahs099v4r0j
+Mountain Mike's Pizza|2509 Somersville Rd|0ahx099ofy0j
+Little Caesars Pizza|2904 Delta Fair Blvd|0aiu099hfy0j
+Pizza Hut|2713 Contra Loma Blvd Contra Costa|0amr098jfy0j
+Skipolini's Pizza|901 Fitzuren Rd|0anz098pfy0j
+Red Lobster|4095 Century Blvd|0ago09bgi28g
+Olive Garden|4195 Century Blvd|0ah509b9bu8g
+Taco Bell|4470 Century Blvd|0aig09az7y8g
+El Pollo Loco|4444 Century Blvd|0ai909ay7y8g
+Wingstop|4406 Century Blvd|0ahz09ay478g
+Chase Bank|3206 Delta Fair Blvd|0ahx09a41q0j
+In-N-Out Burger|4550 Delta Gateway Blvd|0air09at3c8g
+Carl's Jr.|4595 Century Blvd|0aiq09b67y8g
+The Habit Burger Grill|2430 Mahogany Way|0aj309ah3c0j
+McDonald's|2424 Mahogany Way|0aja09ad7y0j
+Panda Express|1953 Auto Center Dr|0aj909au4d0j
+Burger King|2440 Mahogany Way|0aj209ap7y0j
+Chick-fil-A|4717 Century Blvd|0aj209b37y8g
+Dunkin'|4701 Century Boulevard|0aj009b34r8g
+California Burrito|2404 Mahogany Way|0ajj09acdo0j
+ARCO|1800 W 10th St|0akq09cv940j
+Panera Bread|4326 Century Blvd|0agz09b41l8g
+Costco Gas Station|2201 Verne Roberts Cir|0ai109c2940j
+Harbor Freight Tools|4403 Century Blvd|0ai309bha08g
+Baskin-Robbins|4493 Century Blvd Century Plaza Sh|0aih09b5ba8g
+WinCo Foods|2400 N Park Blvd|0acv09ch9o8g
+Marshalls|2638 Somersville Rd|0agz099h620j
+Smart & Final|2638 Somersville Road|0agw099h9o0j
+Little Caesars|2904 Delta Fair Blvd|0aii099ify0j
+Speedway|1915 Auto Center Dr|0aje09b1940j
+Lowe's Home Improvement|1951 Auto Center Dr|0ajo09at9z0j
+76|2701 Contra Loma Blvd|0amt098p940j
+Days Inn and Suites|1605 Auto Center Dr|0akd09c2b40j
+La Bonita Market|1068 Sycamore Dr|0an809ah9o0j
+JCPenney|2500 Somersville Rd|0ahk099p620j~
+Taqueria Salsa|3612 Delta Fair Blvd|0ago09amdo0j
+CED Antioch|2655 Verne Roberts Cir|0ahc09c6ls0j
+Bank of America|2519 Somersville Rd|0ahm099k1q0j
+Valero|2101 SOMERSVILLE RD|0ahz099u940j
+Harbor Freight|4403 Century Blvd|0ai509bja08g
+Banda Burrito|2006 Somersville Rd|0ai309a8do0j
+Wells Fargo Bank|2601 Somersville Rd|0ahh099e1q0j
+Bmo Bank N.a Branches|2507 Somersville Rd|0ahz099r1p0j
+Chili's Grill & Bar|4330 Century Blvd|0aha09b3h68g
+Ramen 101|4241 Century Blvd|0ahg09bjby8g
+The Burger Den|2006 Somersville Rd|0ai309abh60j
+Del Taco|4490 Delta Gateway Blvd|0aih09av7y8g
+Starbucks|2410 Mahogany Way|0ajf09ac4r0j
+JJ Fish and Chicken|1080 Sycamore Dr|0an809ajh60j
+Fallas|2602 Somersville Rd|0ah0099u620j~
+Krispy Krunchy Chicken|1008 Fitzuren Road|0an2098w470j
+Ramada by Wyndham Antioch|2436 Mahogany Way|0aiv09akb00j
+Charleys Philly Steaks|2556 Somersville Rd Spc 62|0ah309a0460j
+ampm|2610 Contra Loma Blvd|0amr098z550j
+Ramos Furniture|2150 N Park Blvd|0ac509ci928g
+Togo's Sandwiches|4485 Century Blvd|0aie09b4ht8g
+ExtraMile|2701 Contra Loma Blvd|0amp098p940j
+Contra Loma Estates Park|Mahogany Way|0alx099tfa0j
+Pizza Guys|1100 Sycamore Dr|0an509ajfy0j
+Subway|3110 Buchanan Road|0agk098wht0j
+Grocery Outlet|3160 Buchanan Rd|0afw09916b0j
+Dollar Tree|4211 Century Blvd|0ahd09bk6b8g
+Xfinity Store|4571 Century Blvd|0ais09bekh8g
+Sally Beauty|4551 Century Blvd|0air09bd9v8g
+Mancini's Sleepworld|4535 Century Blvd|0aip09bd928g
+Work World|4407 Century Blvd|0ai809bf4m8g
+Jamba|4402 Century Blvd|0ahz09ayiw8g
+ampm|1800 W 10th St|0aks09cx550j
+PetSmart|4655 Century Blvd|0aj609bbfn8g
+Sbarro|2550 Somersville Rd|0ahe099ify0j
+It's Just Wings|4330 Century Blvd|0ahb09b5488g
+Cvs Pharmacy|4301 Century Blvd|0aho09bjfq8g
+MOD Pizza|4310 Century Blvd|0agx09ba7y8g
+Carrows|2430 Mahogany Way|0aj209ah0e0j
+KFC|2410 Mahogany Way|0ajh09af470j
+Azteca Mexican|2400 Sycamore Dr|0ajz09b2do0j
+Guadalajara Taqueria|607 W 2nd St|0anm09e5do0j
+Ross Dress for Less|4607 Century Blvd|0aiw09bc6b8g
+Tacos El Guerrerito|2715 Contra Loma Blvd|0amt098kdo0j
+Freddy B's BBQ|1899-1805 W 10th St|0akm09cr1u0j
+Subway|3020 Delta Fair Blvd|0aig0991ht0j
+Pho Vietnam|3676 Delta Fair Blvd|0agi09amlk0j
+Big House Beans|1925 Verne Roberts Cir|0ajc09bq4r0j
+Kaiser Delta Square Pharmacy|3670 Delta Fair Blvd|0agn09aqfq0j
+Baskin-Robbins|4493 Century Blvd|0afz09bjba8g
+KAL PARTNERSHIP|2101 SOMERSVILLE RD|0ai1099u940j
+Round Table|2509 Somersville Rd|0ahw099qfy0j
+Las Fodongas|3005 Delta Fair Blvd|0ai60994do0j
+Empress Garden|2303 Buchanan Rd|0ai7098s4d0j
+Saigon Bistro|4285 Century Blvd|0ahc09b80e8g
+Okawa|2327 Buchanan Rd|0ahu098vby0j
+Double Dragon|2621 Somersville Rd|0aha09984d0j
+Go Vegan|2940 Delta Fair Blvd|0ain099cle0j
+Bites of India|4399 Century Blvd|0ai309b3bg8g
+Hazel's Drive In|1820 W 10th St|0aki09cv3c0j
+Los Tres Reyes|992 Fitzuren Rd|0an5098wdo0j
+Encore Homeschool|820 W 2nd St|0ao509e6770j
+All Star Hyundai|3950 Century Ct|0ag509bb1b8g
+Pmpc Group Inc|3160 Buchanan Rd|0afv09919o0j
+Los Medanos Bookstore|2700 East Leland Road Student Unio|0ac509au008g
+Dave's Liquors|1008 Fitzuren Rd|0an2098wcx0j
+Delta Chevrolet|3750 Century Ct|0afb09bi1b8g
+Winter Honda|3850 Century Ct|0afr09bh1b8g
+Las Tarascas|992 Fitzuren Rd|0an4098wdo0j~
+Leonardi's Pizza|2400 N Park Blvd|0acv09chfy8g~
+Krispy Kreme|4444 Century Blvd|0ado09bzh68g~
+Costco Pharmacy|2201 Verne Roberts Cir|0aim09btfq0j~
+A&W|2410 Mahogany Way|0aje09ah7y0j~
+Sharetea|4705 Century Blvd|0aj209b2378g~
+Veer Da Dhaba|2376 Buchanan Rd|0ahm0998en0j
+MAC Cosmetics|2500 Sommersville Rd|0ahe099h590j
+RASOEE INDIAN KITCHEN|2335 Buchanan Rd|0aho098tbg0j
+Taqueria la buchanan|2335 Buchanan Rd|0aho098tdo0j
+La Fiesta|2550 Somersville Rd|0ah0099uh60j
+Asia Kitchen|2730 Delta Fair Blvd|0aid09954d0j
+Chomping Grounds|3103 Delta Fair Blvd|0ai5099q3i0j
+El Calabozo Taqueria|2547 San Jose Dr|0aii099mdo0j
+Antioch Quickly|2547 San Jose Dr|0aig099mh60j
+Stella's Soul Kitchen|2715 Contra Loma Blvd|0ams098jj60j
+Taqueria Alegria|North Park Plaza|0ach09cido8g
+Bateman|1409 Auto Center Dr|0akg09c89o0j
+Magic pumpkin patch|1201 W 10th St|0amm09ca7t0j
+Panaderia El Pueblo II|1024 W 10th St|0ang09ch1l0j
+Antioch Historical Society Museum|1500 W 4th St|0ali09dwag0j
+Foot Locker|2550 Somersville Rd|0ah0099uie0j
+Pick of the Patch Pumpkins & ABC Tree Farms|4650 Delta Fair Blvd|0ado09bieo0j
+Mario's Kitchen|3040 Delta Fair Blvd|0aig0991bu0j
+Shiekh Shoes|2550 Somersville Rd|0ah0099uie0j
+24 Hour Fitness|2520 Somersville Road|0aha099o9t0j
+Panadería Guatemalteca Gloria|2896 Delta Fair Blvd|0aij099i1l0j
+Kabul Restaurant and Market|2521 San Jose Dr|0aii099n030j
+Miravalle Mexican Restaurant|3010 Delta Fair Blvd|0aig0993do0j
+Outback Steakhouse|4350 Century Blvd|0ahq09ayjt8g
+Payless ShoeSource|4225 Century Blvd|0ahg09bk7v8g
+The Cheese Steak Shop|4581 Century Blvd|0ais09beht0j
+Five Below|4505 Century Blvd|0aih09bk6b8g
+The Spot|1108 Sycamore Dr|0an209ai550j
+Bevbox|907 W 10th St|0ao009cd550j
+Smith's Landing Seafood Grill|1 Marina Plaza|0ana09evi20j
+Lyon's|2009 Somersville Rd|0ai6099xh60j~
+New York Pizza Plus|2404 Mahogany Way|0ajk09abfy0j~
+Sears|Somersville Towne Ctr|0agz099uap0j
+7-Eleven|2301 Buchanan Rd|0ai9098t550j
+7-Eleven|2707 Contra Loma Blvd|0amt098l550j
+rue21|4181 Century Blvd|0ahb09bo648g
+Mattress By Appointment|2550 Somersville Rd|0agz099ude0j
+Cajun Crack'n Pittsburg|4330 Century Blvd|0aha09b33k8g
+7-Eleven|4600 Century Blvd|0ait09ax558g
+Las Brumas Salvadorian Food|913 W 10th St|0anx09cehs0j
+The UPS Store|4322 Century Blvd|0agz09b5ib8g
+Verizon|4255 Century Blvd|0ahh09bjdu8g
+America's Best Contacts & Eyeglasses|4411 Century Blvd|0ai909bf7o8g
+Metro by T-Mobile|4410 Century Blvd|0ahy09axdu8g
+Launderette|911 W 10th St|0anz09cgcl0j
+Manjeet Singh Enterprises Inc|2556 Somersville Rd|0ah1099wh60j
+Boulding Enterprise Inc|1803 W 10th St|0akn09cq9o0j
+1st Northern California Credit Union|4261 Century Blvd|0ahi09bj5h8g
+Cricket Wireless|4165 Century Blvd|0ah809bldu8g
+T-Mobile|4524 Century Blvd|0aio09b0du8g
+Antioch Adult Education|820 W 2nd St|0ao809e36z0j
+Reflections Book Store|2655 Somersville Rd|0ah609902r0j
+Antojitos Jalisco|3040 Delta Fair Blvd|0aii099ido0j~
+Taqueria Corral|2715 Contra Loma Blvd|0ams098jdo0j~
+Tuna House|4285 Century Blvd|0ahb09b8by8g~
+Og Tacos|1201 W 10th St|0amw09bldo0j~
+Frosty King|1080 Sycamore Dr|0an609ak3c0j~
+Boutique fashion.VH||0aiq099qh60j
+Antioch Sports Legends|1500 W 4th St|0alj09dvag0j~
+Surf City Squeeze|2556 Somersville Rd|0ah1099wiw0j
+El Buen Gusto Salvadoreño 2|4285 Century Blvd|0ahd09b8hs8g
+Antioch community center|2400 Sycamore Dr|0ajz09b5b00j~
+Avenue|2651 Somersville Rd|0ah30995m60j
+Zumiez|2602 Somersville Rd|0agu099qie0j
+Forever 21|2550 Somersville Rd|0ah4099w7v0j
+Champs Sports|2550 Somersville Rd|0ah0099ujh0j
+Hibbett Sports|2550 Somersville Rd|0ah0099uie0j
+Journeys|2550 Somersville Rd|0ah0099uie0j
+American One|2550 Somersville Rd|0ah0099um60j
+Pizza Amigos Franchising Inc|2550 Somersville Rd Spc 56-57|0ah0099uh60j
+GNC|2550 Somersville Rd|0ah0099xlm0j
+The Children's Place|2556 Somersville Rd|0ah309a04a0j
+Bath & Body Works|2550 Somersville Rd|0ah2099s3p0j
+Fresh N Fitted|2550 Somersville Rd|0ah1099r4m0j
+99 Cents Only Stores|2515 Somersville Rd|0ai5099f6b0j
+Chevron|2701 Contra Loma Blvd|0amt098o8z0j
+Kelly-Moore Paints|1014 Fitzuren Rd|0an0098wao0j
+Vista Paint|1014 Fitzuren Rd|0an0098rf30j
+Ll Flooring|2685 E Leland Rd|0act09bt8g8g
+ABC Tree Farms|4650 Delta Fair Blvd|0adl09bi7s0j
+Miracle-Ear|2600 Somersville Rd|0agp09a7a60j
+Sprint Store|4297 Century Blvd|0ahf09b6768g
+See's Candies|4175 Century Blvd|0ah109b99b8g
+Leslie's Pool Supplies|4517 Century Blvd|0ail09bbb38g
+Toys"R"Us|4505 Century Blvd|0aig09bfkt8g
+Best Buy|4405 Century Blvd|0ai309bd768g
+Jacksons Food Stores|1915 Auto Center Dr|0ajn09b1550j
+Americas Best Value Inn|1500 W 10th St|0alx09coe00j
+california ice cream|1201 W 10th St|0amw09blba0j
+Costco Optical|2201 Verne Roberts Cir|0aix09br7o0j
+Comfort Inn|2436 Mahogany Way|0ait09ajh50j
+Delta View Apartments|3915 Delta Fair Blvd Apartment A-5|0afz099raf0j
+Victoria's Secret & PINK|2556 Somersville Road|0agy099vcw0j
+Malu Fitness|2520 Somersville Rd|0ahb099n9t0j
+Antioch Flea Market|1201 W 10th St|0an509c88e0j
+Juarez Mexican Restaurant|3010 Delta Fair Blvd|0aio099cdo0j~
+Halloween Outlet|4505 Century Blvd|0aih09b45b8g
+T-Mobile at Costco|2201 Verne Roberts Cir|0aj109brdu0j
+Village West Apartments|1461 Aster Dr|0alh09c9af0j
+Los Originales Tacos de Birria|1201 W 10th St|0amz09bkdo0j
+China Won|2896 Delta Fair Blvd|0aii099i4d0j~
+Poyito's Cafe|3103 Delta Fair Blvd|0ai5099qh60j~
+Queen Egg Roll|2896 Delta Fair Blvd|0ait099f4d0j~
+Al's Hamburger|2309 Buchanan Rd|0ai6098t3c0j~
+La Valecita Sweets|1014 Fitzuren Rd|0an0098wh60j~
+Riva Bar and Grille|992 Fitzuren Rd|0an5098vbu0j~
+Vietnam Noodle House|3668 Delta Fair Blvd|0agp09aih60j~
+El Tomate Market|2540 Sycamore Dr|0ajr09b99o0j~
+Able Hearth & Home|1874 Verne Roberts Cir|0ajl09c4a00j~
+Taste Of Detroit|2404 Mahogany Way|0ajk09abj60j~
+Bob Sang Korean BBQ|2404 Mahogany Way|0ajk09abce0j~
+Laowaiian Restaurant|1803 W 10th St|0akp09csi20j~
+Matchmaker Restaurant|10th st|0anz09cdh60j~
+The Burger Dude|1022 W 4th St|0anh09dq3c0j~
+S L Creation Co|4521 Century Blvd|0air099f4m0j
+YC Auto Group|2695 E Leland Rd|0ad909bn1b8g
+Joann Fabric And Crafts|4699 Century Blvd|0ajc09ba5g8g
+Antioch Flea Market|1201 W 10th St|0amq09aw8e0j
+Mira Vista Hills|2201 San Jose Dr|0ajh099naf0j
+La Zamorana Market|1024 W 10th St|0af409cp9o0j~
+Spirit Halloween|2520 Somersville Rd|0aha099o5b0j
+Hudson Townhouse Manor|3421 Hudson Ct|0afv099eaf0j
+Hardcore Gym|2920 Delta Fair Blvd|0aip099i9t0j
+Elder Winds|2100 Buchanan Rd|0aj40999af0j
+Empress Garden Chinese Restaurant|2303 Buchanan Rd|0ai7098t4d0j
+Buchanan Gardens|1600 Buchanan Rd|0akq099maf0j
+Casa Blanca Apartments|1000 Claudia Ct|0ano0998af0j
+Bizi Mart|3912 Delta Fair Blvd|0afz09accx0j
+Delta Bowl|3300 Delta Fair Blvd|0ahs09ae2v0j
+Delta Dispensary|2101 W 10th St|0ajm09co3r0j
+Antioch Nissan|1831 Auto Center Dr|0ajz09bi1b0j
+Delta Pines Apartments|2301 Sycamore Dr|0ak309apaf0j
+Riverstone Apartments|2200 Sycamore Dr|0aky09ayaf0j
+Somersville Pet Supply|2643 Somersville Rd|0ah70993fn0j
+Winter Chevrolet|3750 Century Ct|0af809bj1b8g
+Antioch Little League Fields|1201 W 10th St|0an809ccfa0j~
+Peter Piper Donuts|2719 Contra Loma Blvd|0amr098j6l0j
+MONSAM Portable Sinks|2685 Pittsburg Antioch Hwy|0afv09cmaq0j
+La Gordis taqueria|2540 Sycamore Dr|0ajp09b7iw0j
+Antioch Chrysler Jeep Dodge RAM Service Center|1810 Auto Center Dr|0aju09bw1b0j

@@ -1,0 +1,260 @@
+Target|2059 Cadenasso Dr Fairfield|08q70b5t623y
+Kaiser Permanente|1550 Gateway Blvd|08tq0bajb03y
+JCPenney|1330 Travis Blvd|08v20b9k623y
+IPM Medical Group Inc.|1125 Missouri St|08w10b66b03y
+The Home Depot|2121 Cadenasso Dr|08pv0b5za03y
+Chevron|1247 W Texas St|08vk0b6j943y
+U.S. Bank|1307 Travis Blvd|08ve0b8x1q3y
+Raising Cane's|1360 Travis Blvd|08um0b957y3y
+Wingstop|1630 Gateway Blvd|08t10b9i473y
+Panda Express|1630 Gateway Blvd|08t10b9i7y3y
+Mary's Pizza Shack|1500 Oliver Rd|08q90b9hfy3y
+Starbread|340 Travis Blvd|08z10b951l3y
+Wells Fargo|601 Jackson St|08wv0b6b1q3y
+Dutch Bros Coffee|1420 W. Texas St|08ul0b6o4r3y
+Starbucks|1450 Travis Boulevard Solano Mall|08ud0b964r3y
+Cinnabon|1350 Travis Blvd|08uf0b9m1l3y
+Round Table Pizza|2401 Waterman Blvd|08ub0bcwfy3y
+Panera Bread|1630 Gateway Blvd|08t10b9g1l3y
+Cold Stone Creamery|1586 Gateway Blvd|08t50ba1ba3y
+Five Guys|1570 Gateway Blvd|08ta0ba73c3y
+Mimi's Cafe|1650 Gateway Blvd|08tb0b9g313y
+Bag O' Crab|1501 Travis Blvd|08tg0b973k3y
+Chick-fil-A|1750 Travis Blvd|08sq0b997y3y
+Chevys|1730 Travis Blvd|08sw0b99do3y
+Harbor Freight Tools|1615 Holiday Ln|08su0bada03y
+In-N-Out Burger|1364 Holiday Ln|08rd0b8t3c3y
+Peet's Coffee|1380 Holiday Ln|08rd0b904r3y
+Starbucks|1200 Oliver Rd 100|08qv0b824r3y
+Baskin-Robbins|3069 Travis Blvd|08ql0b8xba3y
+Huckleberry's|3101 Travis Blvd B|08qk0b90313y
+McDonald's|699 Beck Ave|08qq0b6i7y3y
+Taco Bell|3070 Travis Blvd|08qp0b977y3y
+Dutch Bros Coffee|3066 Travis Blvd|08qs0b964r3y
+Barnes & Noble|1600 Gateway Blvd|08sy0b9s2r3y
+Chipotle Mexican Grill|1586 Gateway Blvd|08t40ba0do3y
+Auntie Anne's|1350 Travis Blvd|08uh0b9m1l3y
+Kiki's Chicken Place|1350 Travis Blvd|08u60b9oh63y
+Little Caesars Pizza|1690 W Texas St|08t10b6nfy3y
+Veterans Memorial Park|2050 Fairfield Ave|08ws0bbkfa3y
+The Habit Burger Grill|1320 Travis Blvd|08vc0b9i3c3y
+Taqueria La Mexicana|1215 Texas St|08vo0b6kdo3y
+Foodmaxx|1955 W Texas St|08rf0b699o3y
+Regal Edwards Fairfield|1549 Gateway Blvd|08tp0b9qe73y
+Domino's|3083 Travis Blvd|08qp0b8wfy3y
+Sakura Sushi|2401 Waterman Blvd|08uk0bd2k13y
+Safeway|2401 Waterman Dr|08um0bcs9o3y
+Wetzel's Pretzels|1350 Travis Blvd|08ue0b9l1l3y
+Starbucks|2401 Waterman Blvd|08ul0bcv4r3y
+Red Lobster|1525 Travis Blvd|08tb0b94i23y
+Sinclair Gas Station|1530 W Texas St|08to0b6n943y
+Sherwin-Williams|1448 W Texas St|08ua0b6na03y
+Falafel Corner|3089 Travis Blvd|08qs0b8xdj3y
+Nation's Giant Hamburgers|1955 W Texas St|08rf0b6h3c3y
+Ohana Hawaiian Barbecue|1305 Gateway Blvd|08vc0ban1u3y
+Johnny Carino's|1640 Gateway Blvd|08t00b9dbu3y
+Taco Bell|1350 Travis Blvd|08uu0b9o7y3y
+Popeyes Louisiana Kitchen|3201 Hartford Avenue|08qm0b7z7y3y
+Famous Dave's Barbecue|1640 Gateway Blvd|08t40b9d1u3y
+Starbucks Coffee Company|2059 Cadenasso Dr|08q60b5w4r3y
+McNaughton Park|754 Great Jones St|08vr0b6tfa3y
+La Cabana De Suisun|325 Main St|08y10b4gdoc8
+Hoku Hawaiian BBQ|3035 Travis Blvd|08qr0b8s1u3y
+Chevron|327 TEXAS STREET|08yw0b6h943y
+Good Neighbor Pharmacy|1330 Gateway Boulevard|08uz0balfq3y
+Chevron|2390 MAGELLAN ROAD|08q40b6f943y
+Fairfield Lights|1724 Arguello Ct|08sd0bat623y
+76|1400 W Texas St|08up0b6n943y
+Burger King|1475 Holiday Ln|08ro0b9eh63y
+Banda Burrito|1360 Holiday Lane|08rd0b8odo3y
+The Meltdown|1360 Holiday Lane|08r70b8ih63y
+Fairfield Civic Center Library|1150 Kentucky St|08w00b7bcs3y
+Jollibee|1450 Travis Blvd|08uc0b95473y
+Panda Express|1350 Travis Blvd|08uf0b9h7y3y
+Subway|1350 Travis Blvd|08uf0b9h7y3y
+Wells Fargo Bank|2401 Waterman Blvd|08um0bcu1p3y
+Mankas Neighborhood Park|2800 Owens St|08rv0bblfa3y
+Raley's|3001 Travis Boulevard|08r00b8v9o3y
+Bmo Bank N.a Branches|1300 Oliver Rd|08qq0b8f1p3y
+Peking Restaurant|3073 Travis Blvd|08qm0b8y4d3y
+Cvs Pharmacy|2059 Cadenasso Dr|08q70b5tfq3y
+McDonald's|3080 Travis Blvd|08qm0b983c3y
+Sears Portrait Studio|1420 Travis Blvd|08uk0b9f623y
+NorthBay Health Neuroscience & Spine|1860 Pennsylvania Ave|08vm0ba3b03y
+Uncle Sharkii Poke Bar|1350 Travis Blvd|08uf0b9h7y3y
+McDonald's|1330 Travis Boulevard|08uw0b9q7y3y
+Hot Dog on a Stick|1350 Travis Blvd|08u20b9m7y3y
+Denny's|2980 Travis Blvd|08rb0b93313y
+Western Railway Museum|604 Empire St|08xz0b6xe93y
+West Texas Street Park|W Texas St|08s30b64fa3y
+Starbucks|700 Texas St|08xn0b6k4r3y
+China Palace|715 Jackson St|08wx0b6o4d3y
+Jack in the Box|1965 W Texas St|08rr0b6k7y3y
+Dumpling House|700 Texas St|08xn0b6m4d3y
+Krispy Krunchy Chicken|1400 West Texas St|08un0b6q473y
+Extended Stay America|1019 Oliver Rd|08q20b7bi83y
+Victoria's Secret|1350 Travis Blvd|08ud0b9jcw3y
+Hollister Co.|1350 Travis Blvd|08uf0b994m3y
+Windsor|1350 Travis Blvd|08uh0b9lm63y
+Dick's Sporting Goods|1451 Gateway Boulevard Solano Town|08ug0b9tjh3y
+Red Wing|1350 Gateway Blvd A4|08um0baqie3y
+Sally Beauty|1350 Gateway Blvd|08un0bao9v3y
+BoxLunch|1350 Travis Blvd|08ul0b9m8j3y
+H&M|1350 Travis Blvd|08un0b9n4m3y
+Shoe Palace|1350 Travis Blvd|08uq0b9pie3y
+Men's Wearhouse|1350 Travis Blvd|08ut0b9ldk3y
+Work World|1350 Gateway Blvd|08uq0baol83y
+Zumiez|1350 Travis Blvd|08uc0b9o4m3y
+Jamba|1450 Travis Blvd|08ub0b95iw3y
+Best Buy|1547 Gateway Blvd|08tr0b9p763y
+GameStop|1630 Gateway Blvd|08t10b9jlj3y
+Mattress Firm|1595 Holiday Ln|08sj0ba1de3y
+CosmoProf|1595 Holiday Lane|08sm0ba59v3y
+Hilton Garden Inn Fairfield|2200 Gateway Court|08sv0b9kb43y
+Motel 6|1473 Holiday Ln|08ra0b9de03y
+76|2990 Travis Blvd|08rd0b97943y
+Honda|2499 Auto Mall Pkwy|08nm0b5h1b3y
+85°C Bakery Cafe-Fairfield|1305 Gateway Blvd e1|08vc0bao1l3y
+Ross Dress for Less|1300 Gateway Blvd|08v90baf6b3y
+Michaels|Gateway Plaza|08v90bap0y3y
+Travis Credit Union|1340 Gateway Blvd|08ux0bai5h3y
+Sportsman's Warehouse|1590 Gateway Blvd|08t10b9wjh3y
+PetSmart|1580 Gateway Blvd|08t60ba3fn3y
+BevMo|1545 Holiday Ln|08s70b9ocx3y
+TOGO'S Sandwiches|1380 Holiday Ln|08rd0b8zht3y
+Cenario's Pizza of Fairfield|1955 W Texas St|08rg0b6gfy3y
+Anytime Fitness|1955 W Texas St|08rd0b619t3y
+Chuck E. Cheese|1027 Oliver Rd|08qa0b7f0n3y
+Dollar Tree|3060 Travis Blvd|08qs0b9f6b3y
+Northbay hospital|B Gale Wilson Blvd|08vh0b9vb03y
+Sourdough and Co|1320 Travis Blvd|08vb0b9hht3y
+Dave & Buster's|1420 Travis Blvd|08up0b9g0n3y
+Subway|2401C Waterman Blvd|08uj0bd2ht3y
+Bank of the West|800 Jefferson St|08xr0b6z1q3y~
+Tabor Park|1000 Webster St|08wp0b7jfa3y~
+Hop Hing's Kitchen|1343 Oliver Rd|08qe0b8n4d3y
+BP|Travis Blvd 3000|08r90b93943y
+Petco|1320 Gateway Blvd|08v10basfn3y
+Spirit Halloween|1547 Gateway Boulevard|08tr0b9mfd3y
+Crunch Fitness|1500 Oliver Rd|08qf0b9i9t3y
+Pacifica Pizza|203 Main St|08xz0b4vfyc7
+Solano County Law Library|600 Union Ave|08y90b6dcs3y
+SKreamZ Haunted Attractions|1795 Pennsylvania Ave|08vc0ba50g3y
+ExtraMile|1247 W Texas St|08vl0b6l943y
+Quickly|1350 Travis Blvd|08ud0b9m373y
+Mrs. Fields|1350 Travis Blvd|08uv0b9i1l3y
+Tugboat Fish and Chips|1350 Travis Blvd|08ux0b95i23y
+Panda Express|1350 Travis Blvd|08ut0baq7y3y
+Togo's|1350 Gateway Blvd|08up0bahfy3y
+Strings Italian Cafe|2401 Waterman Blvd|08um0bcubu3y
+76|1740 Texas St|08sk0b6n943y
+Kwik Serv|1051 Oliver Rd|08qn0b7t943y
+Umpqua Bank|1411 Oliver Rd|08qf0b901q3y
+First Northern Bank|1455 Oliver Rd|08q80b971q3y
+Trader Joe's|1350 Gateway Blvd|08uj0baoja3y
+Staples|1250 Oliver Road|08qw0b86eq3y
+Joy of Eating Cafe|535 Solano St|08yb0b3j3ic8
+Noodle House|1305 Gateway Blvd|08vd0ba74d3y
+Edwards Theatres Circuit|1549 Gateway Blvd|08tu0b9re73y
+Pop Mart|1350 Travis Blvd|08u60b9okt00
+Subway|1513 W Texas St|08tu0b6jht3y
+Goodwill|1500 Oliver Rd|08qo0b9fi53y
+Starbucks Coffee Company|2980 Travis Blvd|08rl0b9a4r3y
+Bank Of Stockton|2407 Waterman Blvd|08uc0bcz1q3y
+Charleys Cheesesteaks|1350 Travis Blvd|08ue0b9lht3y
+Hobby Lobby|1400 Gateway Blvd|08ua0bal0y3y
+Million Thai|825 Texas St|08x40b6ikl3y
+Kinder's Meats-deli-bbq|1363 Oliver Rd|08qb0b8u1u3y
+Saxbys Coffee|1350 Travis Blvd|08ut0b954r3y
+Journeys|1350 Travis Blvd|08uf0b9l4m3y
+Build-A-Bear Workshop|1350 Travis Blvd|08ud0b9pkt3y
+American One|1350 Travis Blvd|08ul0b9o4m3y
+Fresh N Fitted|1350 Travis Blvd|08us0b9ndk3y
+Big 5 Sporting Goods|1320 Gateway Blvd|08v00barjh3y
+GNC|1570 Gateway Blvd|08t90ba9lm3y
+5.11 Tactical|1595 Holiday Ln|08se0b9vjh3y
+Golden 1 Credit Union|1380 Holiday Ln D|08rd0b8z5h3y
+Walgreens|1955 W Texas St|08rf0b6dlm3y
+99 Cents Only Stores|609 Beck Ave|08qq0b696b3y
+Fairfield Westfield Mall||08u70b9oih3y
+Thai Market|321 Texas St|08z80b6i9o3y
+Famous Creations|811 Texas St|08x20b6h1l3y
+Taco Express|1730 W Texas St|08sr0b6oka3y
+United States Postal Service|600 Kentucky St|08y00b7age3y
+The Original Mels Diner|1501 Travis Blvd|08tg0b96683y
+Dynasty Chinese Restaurant|2401 Waterman Blvd|08um0bcu4d3y
+Woodcreek Park|1470 Astoria Dr|08on0b8zfa3y~
+Taqueria Tepa|501 Main St|08y00b41doc8
+AT&T|2059 Cadenasso Dr|08q50b5t1q3y
+WEST TEXAS CK|1740 W TEXAS ST|08sj0b6p943y
+Travis Blvd|3066 Travis Blvd|08qs0b964r3y
+Bugambilias Restaurant|739 Texas St|08xd0b6khs3y
+Taqueria Mexico|811 Texas St|08x80b6hdo3y
+Alejandro's Taqueria|936 Texas St|08wp0b6ldo3y
+Marina Pizza|1324 W Texas St|08v60b6ofy3y
+Masala|1350 Travis Blvd|08u20b9pbg3y
+West Coast Nutrition|1690 W Texas St|08t20b6p3i3y
+Mike Day Memorial Park||08yz0b3wfac8
+Sabor-Mex Kitchen|900 W Texas St|08wx0b6mdo3y
+Asian Mart|1311 Oliver Rd|08qh0b8e9o3y
+Plus 82 Korean BBQ|1350 Travis Blvd|08uu0b9oce3y
+El Pitayo Mexican Restaurant|2982 Rockville Rd|08o90b6jdo3y
+Monsoon Burger|321 Texas St|08za0b6i3c3y
+Casa Agave Restaurant|731 Texas St|08xi0b6jdo3y
+Evelyn's Pizza|704 Texas St|08xm0b6lbu3y
+The Maple Bar Cafe|314 Spring St|08xw0b4r31c8
+Hibachi Grill and Buffet|1315 Gateway Blvd|08v60bar393y
+Taqueria Mi Mezcal|1350 Travis Blvd|08ud0b9mdo3y
+Mama Por Dios|1740 Travis Blvd|08so0b96do3y
+The Garden Grille & Bar|2200 Gateway Ct|08sv0b9mi23y
+SaiGon Nho|740 Texas St|08xh0b6llk3y
+La Dona|1444 W Texas St|08uc0b6pdo3y
+Favela's Fusion|1500 Oliver Rd|08q70b9ido3y
+Kumruenthai Restaurant|1500 Oliver Rd|08qo0b9fkl3y
+El Caracol Mexican Restaurant|900 Texas St|08wv0b6mdo3y
+Frank and Yuen's|1955 W Texas St|08r20b614d3y
+World Champion Cards|932 Texas St|08wq0b6mah3y
+Kumon Math and Reading Center|Geri - Towne Mall|08qt0b8whv3y
+Guadalajara Fruit Bar|West Texas St|08x70b6ido3y
+Stella's Cookie Dough|302 Spring St|08xx0b4q1lc8
+El Templo Del Taco|501 Main St|08y00b42doc8
+Fairfield Taqueria|1247 Texas St|08vl0b6hdo3y
+Common Grounds Coffeehouse|1350 Travis Blvd|08ty0b9p4r3y
+Hampton Inn and Suites Suisun City Waterfront|2 Harbor Center|08yg0b4kb4c8
+Courtyard by Marriott Fairfield Napa Valley Area|1350 Holiday Ln|08r60b8ib43y
+The Coffee Bar|740 Texas St|08xh0b6m4r3y
+Access Adventure|1001 Texas St|08wi0b6h9o3y
+Pikul Thai Bistro|1305 Gateway Blvd|08vc0bankl3y
+Gourmet Fun Food Inc|1350 Travis Blvd|08ud0b9mh63y
+Juicy Fruits & More|1350 Travis Blvd|08ui0b9mdo3y
+Thakur Inc|730 5th St|08sj0b6s9o3y
+Holiday Inn Express and Suites Suisun City|355 Civic Center Blvd|08yp0b4kb4c8
+Hana Japanese Restaurant|340 E Travis Blvd|08z00b96by3y
+Llamas Grill Tacos|1801 Woolner Ave|08so0b5ah63y
+Picklr Fairfield|1574 Gateway Blvd|08t60ba7jf3y
+El Tejaban|1386 Travis Blvd|08uf0b9ldo3y~
+Butter Pecan Bakeshop|846 Texas St|08x00b6m1l3y~
+Olive Garden|1300 Gateway Blvd|08va0baebu3y~
+Saigon Restaurant|1303 W Texas St|08vb0b6ih63y~
+Chick-Fil-A|1516 Solano Mall|08uh0b907y3y~
+Pretzel Time|1350 Travis Blvd|08us0b9j7y3y~
+Sports cards Collectibles|1350 Travis Blvd|08v00b9qih3y~
+Sarhaddi Pharmaceutical|1330 Gateway Blvd|08uy0basls3y~
+Fuddruckers|1740 Travis Blvd|08so0b953c3y~
+Seniore's Pizza|1345 Oliver Rd|08qd0b8nfy3y~
+Columbia Bank|1411 Oliver Rd|08q50b941p3y~
+Starbucks|1500 Oliver Rd|08q60b9g4r3y~
+Jelly Belly Cafe|1 Jelly Belly Ln|08nf0b3r3i3y
+Pampas Brazilian Steakhouse|1350 Travis Blvd|08tz0b9r303y
+Charleys Philly Steaks|1350 Travis Blvd. Sp. FC-1|08uf0b9lht3y
+El Tapatio Cafe|2982 Rockville Rd|08o70b6kdo3y
+Oaxaca Cuisine|995 Oliver Rd|08pl0b6wdo3y
+Beyond Tea|305 Marina Ctr|08yr0b4h37c8
+Sullivan middle school|2195 Union Ave|08xg0bbp773y
+Koong Jyun|740 Texas St|08xi0b6mce3y
+Cookie's Cafe|735 Texas St|08xh0b6i3i3y
+Chianti Osteria|314 Spring St|08xz0b4rbuc7
+Ayemi's Poke & Deli|700 Main St|08y30b3ig3c8
+Rosannas European Delights|1119 Texas St|08w30b6i1l3y
+El Pitayo Mexican Restaurant|620 Jackson St|08x10b6edo3y
+Miko's Japanese Cuisine|900 Texas St|08ww0b6mk13y

@@ -1,0 +1,260 @@
+Target|15555 E 14th St|08a506xw62ai
+Kohl's|15555 E 14th St|08ab06y362ai
+Rexel|2955 Merced St|07yz06ydlsai
+Carrington College|15555 E 14th St|08af06xw4sai
+Marshalls|1245 Marina Blvd|080c071062ai
+Macy's|15555 E 14th St|08aj06y662ai
+Alameda Health System|13855 E 14th St|085g071gb0ai
+Kindred Hospital|2800 Benedict Dr|0892072hb0ai
+Chase Bank|699 Lewelling Blvd|087a06uz1pai
+ARCO|712 Lewelling Blvd|086n06u594ai
+Mountain Mike's Pizza|699 Lewelling Blvd|087306v3fyai
+Lucky Supermarkets|1300 Fairmont Dr|089k06yz9oai
+Speedway|14880 E 14th St|089406zx94ai
+Shell|1784 150 Th Ave|08ap070k94ai
+U.S. Bank|15399 E 14th St|08a706yx1qai
+La Salsa|1207 Marina Blvd|08050718doai
+Panda Express|1271 Marina Blvd|07zz070v7yai
+Starbucks|1209 Marina Boulevard|080707184rai
+Fosters Freeze|2601 Alvarado St|081z07107yai
+Papa Johns|2198 E. 14th St|084j0734fyai
+Popeyes|13808 E 14th St|086007267yai
+Ono Hawaiian BBQ|13808 E 14th St|085z0725a2ai
+Starbucks|13808 E 14th St. Palma Plaza|085y07254rai
+Metro Taquero|13775 E 14th St|085n0726doai
+Taqueria Guadalajara|14327 E 14th St|08730713doai
+Papa Murphy's|699 Lewelling Blvd|087d06udfyai
+Chevron|15201 Washington Ave|086m06um94ai
+CVS Pharmacy|699 Lewelling Blvd|086x06umfqai
+Happy Lemon|699 Lewelling Blvd|087306um37ai
+Pizza Guys|15253 Hesperian Blvd|089506xbfyai
+Taco Bell|15501 Hesperian Blvd|089106v47yai
+In-N-Out Burger|15575 Hesperian Blvd|088x06ue3cai
+McDonald's|14823 E 14th St|088e07077yai
+Pizza Hut|15099 Hesperian Blvd. Alameda|089106yqfyai
+Burger King|15050 E 14th St|089r06zi7yai
+Wingstop|15555 E 14th St|08a406y047ai
+Taco Bell|797 Marina Blvd|081m071w7yai
+Nothing Bundt Cakes|699 Lewelling Blvd|087f06uu1lai
+McDonald's|130 Greenhouse Marketplace|086v06ut7yai
+Taco Bell|15016 E 14th Street|089m06zj7yai
+Five Guys|1299 Marina Boulevard|07zm070t3cai
+Chipotle Mexican Grill|1232 Fairmont Dr|089g06yn7yai
+Kmart|250 Floresta Blvd|085v06y462ai
+Sunglass Hut At Macy's|15555 E 14th St|08a406y062ai
+CityHealth Urgent Care|13690 E 14th St|085g072ib0ai
+88 Seafood Supermarket|14869 E 14th St|088w06zp9oai
+Starbucks|15600 Hesperian Blvd|089b06ud4raj
+Chevron|14880 E 14th STREET|089206zx94ai
+Safeway|699 Lewelling Blvd|086x06v09oai
+Chevron|2180 Orchard Avenue|080x071r94ai
+Sherwin-Williams|1033 Montague St|081e070va0ai
+ARCO|15135 Hesperian Blvd|089606y194ai
+Exxon|15018 Hesperian Blvd|089906zd94ai
+Starbucks|15555 E. 14th St Bayfair Center|08ac06yt4rai
+Pak 'N Save Foods|555 Floresta Blvd|085k06yt9oai
+Outdoor Supply Hardware|300 Floresta Blvd|085l06y8a0ai
+Chicago Pizza|14278 E 14th St|086z071efyai
+Manor Branch Library|1241 Manor Blvd|082x06vmcsai
+Historic BAL Theatre|14808 E 14th St|088f070fe7ai
+Moana Hawaiian BBQ|14966 E 14th St|089f06zr1uai
+Continental Western Corporation|2950 Merced St|07ze06yblsai
+Joe's Pho Original|15070 Hesperian Blvd|089d06yzlkai
+Pacific Rec Complex|Teagarden St|080v070gfaai
+88 Manor Market|15056 Farnsworth St|083906vd9oai
+In and Out|15575 Hesperian Blvd|088x06ue3cai
+South Branch Library|14799 E 14th St|0884070fcsai
+Market Village|15555 E 14th St|08ag06ysihai
+Banda Burrito|15015 Freedom Ave|08av070edoai
+It's Just Wings|15555 E 14th St|08ag06yr48ai
+Loards Ice Cream|2000 Wayne Ave|0800071rbaai
+Quickly|15000 Farnsworth St|083a06vj37ai
+Bmo Bank N.a Branches|15075 Farnsworth St|083506vd1pai
+Little Caesars Pizza|13808 E 14th St|085z0725fyai
+Walgreens|1456 136th Ave|0866072bfqai
+Supermercado Mi Tierra|14340 E 14th St|087807179oai
+76|15199 Washington Ave|086l06ur94ai
+Walgreens Pharmacy|15500 Washington Ave|086x06u3fqai
+Tacos El Gordo|15420 Hesperian Blvd|089a06vtdoai
+Kfc|15179 Hesperian Blvd|089406xx47ai
+Jack in the Box|15025 Hesperian Blvd|089606z97yai
+Denny's Restaurant|15015 Freedom Ave|08av070eh6ai
+Panda Express|15555 E 14th St|08a406y04dai
+Round Table Pizza|15255 E 14th St|08a006z2fyai
+Jack in the Box|780 Marina Blvd|081j071z7yai
+Loard’s Ice Cream|699 Lewelling Blvd|087a06v0baai
+Jack in the Box|699 Lewelling Blvd|086w06ub7yai
+Kasper's Hot Dogs|15251 Hesperian Blvd|089406xfb2ai
+Gap Factory|1259 Marina Blvd|0805070x4mai
+TOGO'S Sandwiches|1299 Marina Blvd|07zm070shtai
+Foodmaxx|699 Lewelling Blvd|087s06ul6bai
+GNC|699 Lewelling Blvd|087706v1lmai
+Michaels Stores|Fashion Faire Place|089e06ye0yai
+Michaels|Fashion Faire Place|089f06ye0yai
+Sally Beauty|15100 Hesperian Blvd|089l06y79vai
+Patelco Credit Union|15100 Hesperian Blvd|089m06yf5hai
+Kids Foot Locker|15100 Hesperian Blvd|089p06yaieai
+Western Career College|15555 E 14th St|08af06xx4sai~
+Taqueria El Gordo|579 Floresta Blvd|085d06yfdoai
+Harry's Hofbrau|14900 E 14th St|089d06zv9aai
+Joy Sushi|15555 E 14th St|08a306y0k1ai
+Chili's Grill & Bar|15555 E 14th St|08ag06yrh6ai
+Eileen Fisher|1237 Marina Blvd|07zo0711m6ai
+Men's Wearhouse|1239 Marina Blvd|07zh070udkai
+GUESS Factory|1257 Marina Blvd|0807070z4mai
+Living Spaces|250 Floresta Blvd|085z06y392ai
+Valero|14798 Washington Ave|086p06wz7dai
+Dollar Tree|14801 Washington Ave|086i06ws6bai
+PetSmart|15555 E 14th St|089l06xpfnai
+Grocery Outlet|15590 Hesperian Blvd|089f06uh6baj
+Big 5 Sporting Goods|15556 Hesperian Blvd|089a06umjhaj
+Subway|15555 Hesperian Blvd|088v06unhtai
+DXL Big + Tall|15099 Hesperian Blvd|089006yodkai
+Mattress Firm|15099 Hesperian Blvd|088z06ypdeai
+BevMo|15100 Hesperian Blvd|089q06ybcxai
+Exxon & Mobil Stations|14880 E 14th St|089406zx94ai~
+Jamba|15555 E 14th St|08ae06yiiwai
+Banana Republic|1295 Marina Blvd|07zo070s4mai
+Crunch Fitness|177 Lewelling Blvd|08ad06uj9taj
+Beck's Shoes|15596 Hesperian Blvd|089f06ueieaj
+Red Wing Shoes|699 Lewelling Blvd|087206v3ieai
+Books Inc.|2483 Washington Ave|083y071l2rai
+Sushi Go Go|14410 Washington Ave|086h06y8k1ai
+Straw Hat Pizza|14680 Washington Ave|087106xffyai
+Kasper's Hot Dogs|699 Lewelling Blvd|086z06uob2ai
+Hippies Brew|699 Lewelling Blvd|087006v54rai
+Bobo Drinks|699 Lewelling Blvd|087606uz37ai
+Shell|14880 E 14th St|089406zx94ai
+Grocery Outlet|2179 E 14th St|084c07346bai
+7-Eleven|15101 Hesperian Blvd|089506yf55ai
+Nordstrom Rack|1285 Marina Blvd|07zs070r6bai
+Subway|13808 E 14th St B|085z0727htai
+7-Eleven|13792 E 14th St|085u072955ai
+dd's DISCOUNTS|561 Floresta Blvd|085g06yo6bai
+Ross Dress for Less|15100 Hesperian Blvd|089f06y76bai
+Kaisen Don|1042 Marina Blvd|080r071pbyai
+New York Pizza & Pasta|2150 Washington Ave|083e072tfyai
+Economy Market|1179 Manor Blvd|083c06vo9oai
+Porky's Pizza Palace|1221 Manor Blvd|083006vmfyai
+Woodroe Woods School|750 Fargo Ave|085q06ul77ai
+Pistahan|967 Manor Blvd|084g06vt82ai
+Paramount Piroshki|735 Fremont Ave|084a06za1lai
+Hawaiian POKE|579 Floresta Blvd|085b06yhg3ai
+China Cook|14400 Washington Ave|086b06yf4dai
+Hawaiian Grill Express|699 Lewelling Blvd|087806v0a2ai
+Tapsilog Express|14843 Washington Ave|086g06ww82ai
+Cinco TacoBar|15100 Hesperian Blvd|089n06y9doai
+Great Wall Restaurant|15048 Farnsworth St|083c06vg4dai
+Hay Tea|15251 Hesperian Blvd|089606xe37ai
+Western States Oil|2709 Teagarden St|081006zv94ai
+Hong Kong Express|1356 Fairmont Dr|089v06yx4dai
+Food court|Marina Square|0807071912ai
+ExtraMile|2180 Orchard Ave|080w071s55ai
+TAP Plastics|3011 Alvarado St|082p06ztg0ai
+Rocket|15199 Washington Ave|086m06ur55ai
+Quick-Tag|15555 Hesperian Blvd|088u06utfnai
+Subway|14972 East 14th St|089g06zphtai
+Hydro Garden Delight|2781 Teagarden St|081d06zib9ai
+Boba Panda|15000 Farnsworth St|083c06vg37ai
+Amazon San Leandro|fairway|080206zdlsai~
+Chevys Fresh Mex|15555 E 14th St 106|08ao06y3doai
+Claws And Craws|967 Manor Blvd|084g06vti2ai
+SKECHERS|1221 Marina Blvd|07zx0716ieai
+Ann Taylor Factory Store|1235 Marina Blvd|07zv0714m6ai
+The Original Mels Diner|15011 Hesperian Blvd|089606zi68ai
+Rock Quarry Chronicles|14251 E 14th St|086t071cagai~
+ROCKET 5443|15199 WASHINGTON AVE|086l06ur94ai
+ROCKET 5431|44 LEWELLING BLVD|08au06u894aj
+Oat Cuisine|2978 Teagarden St|082006zeeuai
+Urban Ka-re House|699 Lewelling Blvd|087206ulh6ai
+Swamp|15555 E 14th St|08a806xq12ai
+Loving Tea|1338 Fairmont Dr|089w06yx4rai
+Shogun Japanese Restaurant|1042 Marina Blvd|080r071ph6ai
+Orchard Supply Hardware|300 Floresta Blvd|085l06yaa0ai
+Starbucks Coffee Company|699 Lewelling Boulevard|086x06u64rai
+Naan-n-Pasta|1865 Orchard Ave|0809072hbuai
+Medical Arts Pharmacy|13847 E 14th St|085u071zfqai
+Best BBQ Chinese Food|180 Greenhouse Marketplace|087806v04dai
+Lakeshore Learning Store|1144 Montague Ave|0810070l73ai
+Curtain Call Performing Arts|14808 E 14th St|088f070gkmai
+Bakery Street Inc|1465 Factor Ave|080n06yz1lai
+Spar Sausage Co|688 Williams St|081507339oai
+Apparel Source Wholesale Distributor|2993 Teagarden St|081v06z7lsai
+Saigon House|15001 Farnsworth St|083006vjlkai
+Mama Lupe's Cocina|15033 Farnsworth St|083006vhdoai
+Chinese Bakery & Deli|981A Manor Blvd|084d06vs1lai
+Poke Kitchen|13515 E 14th St|085d072gg3ai
+Neveria Guadalajara|14359 E 14th St|08770711baai
+Smoothie & Wings|14278 E 14th St|0874071d37ai
+Vallarta|14366 E 14th St|087c0715doai
+Fat Fish|14701 E 14th St|0882070jbyai
+Jin Gege|699 Lewelling Blvd|087g06uj4dai
+Canton Express|14799 Washington Ave|086i06x47yai
+Minami Sushi|699 Lewelling Blvd|086u06uxk1ai
+Fusion Delight|699 Lewelling Blvd|087206ul4dai
+Northern Chalet|14966 E 14th St|089f06zq12ai
+Bayfair Gas And Mart|15008 E 14th St|089i06zm94ai
+Tito's|15508 E 14th St|08ao06yudoai
+Fresh And Natural|2500 Merced St|07zg06zr3jai
+Red Apple Kitchen|14799 Washington Ave|086j06x4fyai
+Istanbul Kitchen|15555 E 14th St|08a306y1l5ai
+Smart Foodservice|171 Lewelling Blvd|08ai06uc55aj
+Santos Spice Products|1188 Montague St|080x070j9oai
+i18 Asian Cuisine|1042 Marina Blvd|080r071p10ai
+Dao Artisan Noodle|15032 Farnsworth St|083c06vg4dai
+Super Burger|14988 Farnsworth St|083706vq3cai
+Rock & Roll Sushi|579 Floresta Blvd|085d06yek1ai
+KingKong DimSum万豪酒家|14736 E 14th St|0885070m67ai
+Sunko Gas & Propane|14794 Washington Ave|086s06x494ai
+SuperiorGas|14610 Washington Ave|086j06y094ai
+Ramen101|699 Lewelling Blvd|087806v1byai
+Parekoy Lutong Pinoy|14807 E 14th St|088a070d82ai
+United States Postal Service|14500 E 14th St|087q070xgeai
+DSW Designer Shoe Warehouse|15555 E 14th St|08aq06yeieai
+Williams Street Market|1011 Williams St|0809072k9oai
+Allie Daddy's BBQ|15032 Farnsworth St|083c06vh1uai
+Manor Point Kitchen|15052 Farnsworth St|083b06vf4dai
+Ga Hing|983 Manor Blvd|084b06vt4dai
+Donut Design|14799 Washington Ave|086i06x4h6ai
+Sunbridge Healthcare|14766 Washington Ave|086t06xeb0ai~
+San Leandro Nissan|1152 Marina Blvd|0806071j1bai
+Champions at James Madison Elementary School|14751 Juniper St|080p06wq77ai
+The Ford Store San Leandro|1111 Marina Blvd|080m071b1bai
+The Ford Store San Leandro|467 Marina Blvd|082p07241bai
+Shan's Cafe|2700 Merced St|07ze06yyh6ai
+Ddc 华电器材|2999 Miller St|080206ysa0ai
+A&a Bay Area Inc|1011 Williams St|0807072i9oai
+China Kitchen Express|13780 E 14th St|085s07294dai
+Jp Seoul Tofu House|14393 Washington Ave|085y06yoceai
+Beijing Bowl|14400 Washington Ave|086a06ye4dai
+Sharetea San Leandro|699 Lewelling Blvd|087i06uk37ai
+Roti Indian Cuisine|15099 Hesperian Blvd|089306yobgai
+Angry Ramen|15555 E 14th St|08a406y0gxai
+Nike Clearance Store|1275 Marina Blvd|07zx070tezai
+Ace Hardware of San Leandro|699 Lewelling Blvd|087s06uk6hai
+Sun Laundry|15253 Hesperian Blvd|089306x9clai
+Orbit skate & Boutique|15206 E 14th St|08a306z7imai
+Oakland Coliseum||086606x7jqai~
+Duckface|699 Lewelling Blvd|087506uy37ai
+Chase Bank|192 Washington Ave|082z06ve1pai~
+Little Caesars Pizza|250 Floresta Blvd. Duns|086006y5fyai~
+Taco Bell|15550 Via Granada|08ao06u9kaaj~
+Taco Bell|15099 Hesperian Blvd|088z06yq7yai~
+Del Taco|15025 Hesperian Blvd|089a06z4kaai~
+Carrows|15011 Hesperian Blvd|089506zih6ai~
+海记Hometown Kitchen|971 Manor Blvd|084f06vt4dai
+Kismat Indian Cuisine|15099 Hesperian Blvd|089006yqbgai
+San Leandro Honda|1302 Marina Blvd|07zr071g1bai
+Pizza Takeout & Delivery||087e06ud7y00
+Yuyis Tacos|Teagarden St|080l070wkaai
+Marina Valero|1088 Marina Blvd|080c071j94ai
+Naan Soju Bang|1865 Orchard Ave|080a072hbuai
+Supermercado Plaza|1011 Williams St|0807072i9oai
+Taqueria La Laguna|1011 Williams St|0807072idoai
+Modern Aqua|2962 Teagarden St|081w06zfeoai
+In A Nutshell|753 Montague Ave|082a071c1lai
+Indian Pizza & Curry|2150 Washington Ave|083d072th6ai
+Viet Kitchen|967 Manor Blvd|084g06vsh6ai
+Mon Cafe|971 Manor Blvd|084g06vt3iai
+El Sazon Cafe|971 Manor Blvd|084g06vt3iai
+Ernie's Sea Food|13775 E 14th St|085o0725i2ai

@@ -1,0 +1,799 @@
+Chipotle Mexican Grill|2314 S Shore Center|07bu07dldo07
+Chipotle Mexican Grill|785 Oak Grove Rd|092a08rxdo2i
+Chipotle Mexican Grill|135 S El Camino Real|06a1065bdo6n
+Chipotle Mexican Grill|1050 Park Pl|070e05qudoal
+Chipotle Mexican Grill|2019 Chess Dr|073d05vudoal
+Chipotle Mexican Grill|224 Redwood Shores Pkwy|07bd05khdo90
+Chipotle Mexican Grill|1135 Industrial Rd|07cx05f2doa3
+Chipotle Mexican Grill|1523 Sloat Blvd|05h807727ya5
+Chipotle Mexican Grill|3251 20th Ave Spc OP183|05l0075odoa5
+Chipotle Mexican Grill|213 Westlake Center|05jb06yfdo2t
+Chipotle Mexican Grill|2675 El Camino Real|085k04tbdo84
+Chipotle Mexican Grill|1039 El Monte Ave|08j304k2do77
+Chipotle Mexican Grill|1505 E 14th St|082l074idoai
+Chipotle Mexican Grill|3369 Castro Valley Blvd|08o006wqdo22
+Chipotle Mexican Grill|30920 Dyer St|08q5066wdocv
+Chipotle Mexican Grill|121 4th St|065707le7ya5
+Chipotle Mexican Grill|2610 5th St|073807lxdo07
+Chipotle Mexican Grill|8460 Edgewater Dr|07qh078kdo7r
+Chipotle Mexican Grill|211 Sutter St|065407mx7ya5
+Chipotle Mexican Grill|400 Howard St|067b07mp7ya5
+Chipotle Mexican Grill|50 California St|066w07o77ya5
+Chipotle Mexican Grill|640 Blossom Hill Rd|09jf03cwdo68
+Chipotle Mexican Grill|2007 Camden Ave|09s903kedoaf
+Chipotle Mexican Grill|10385 S De Anza Blvd|090803zpdo2s
+Chipotle Mexican Grill|20688 Homestead Rd|08z80459do2s
+Chipotle Mexican Grill|369 S Winchester Blvd|09n4040ydoaf
+Chipotle Mexican Grill|1645 Saratoga Ave|09bs03sxdoaf
+Chipotle Mexican Grill|975 The Alameda|09yq043sdoaf
+Chipotle Mexican Grill|1075 Main St|0b1l00w3doda
+Chipotle Mexican Grill|6955 Camino Arroyo Dr|0cps01kddo4m
+Chipotle Mexican Grill|1 S Market St|0a35044ndoaf
+Chipotle Mexican Grill|1110 Blossom Hill Rd|0a7o03gydoaf
+Chipotle Mexican Grill|1566 Monterey Rd|0a9103yxdoaf
+Chipotle Mexican Grill|775 Cochrane Rd|0bwu02pkdo71
+Chipotle Mexican Grill|5670 Cottle Rd|0as303gndoaf
+Chipotle Mexican Grill|2990 E Capitol Expy|0apk043kdoaf
+Chipotle Mexican Grill|324 W El Camino Real|08zb04dqdoc9
+Chipotle Mexican Grill|5565 Auto Mall Pkwy|09g405fodo4g
+Chipotle Mexican Grill|4180 N First St|09lv04r7doaf
+Chipotle Mexican Grill|3952 Rivermark Plaza|09o904l8dob3
+Chipotle Mexican Grill|34883 Newark Blvd|08v205sodo7i
+Chipotle Mexican Grill|2760 Mowry Ave|09ef05tldo4g
+Chipotle Mexican Grill|2421 San Ramon Valley Blvd|09ff07iwdoar
+Chipotle Mexican Grill|132 Sunset Dr|09jq07f5doar
+Chipotle Mexican Grill|540 Newhall Dr|09uy048ydoaf
+Chipotle Mexican Grill|6654 Koll Center Pkwy|0a1o06mldo8i
+Chipotle Mexican Grill|361 N Capitol Ave|0age04eodoaf
+Chipotle Mexican Grill|1095 E Brokaw Rd|0a2004hzdoaf
+Chipotle Mexican Grill|5240 Dublin Blvd|0a3n06zkdo37
+Chipotle Mexican Grill|7020 Amador Plaza Rd|09t106zqdo37
+Chipotle Mexican Grill|3238 Livermore Outlets Dr|0agf06xldo60
+Chipotle Mexican Grill|2512 Naglee Rd|0ddz07dfdocm
+Chipotle Mexican Grill|9901 San Pablo Ave|06xe08hcdo3h
+Chipotle Mexican Grill|5761 Christie Ave|06zd07zxdo3t
+Chipotle Mexican Grill|401 Kenilworth Dr|04fb0b50do8d
+Chipotle Mexican Grill|128 Vintage Way|04yv09yrdo7p
+Chipotle Mexican Grill|5800 Northgate Dr|052709afdoaq
+Chipotle Mexican Grill|2696 Pinole Valley Rd|071v0986do8f
+Chipotle Mexican Grill|4200 Klose Way|06t70956do96
+Chipotle Mexican Grill|2225 Shattuck Ave|0770088xdo13
+Chipotle Mexican Grill|1302 Broadway|075z07qsdo7r
+Chipotle Mexican Grill|3271 Lakeshore Ave|07dd07srdo7r
+Chipotle Mexican Grill|3017 Broadway|078g07v3do7r
+Chipotle Mexican Grill|2311 Telegraph Ave|079e088sdo13
+Chipotle Mexican Grill|1195 Admiral Callaghan Ln|07ln0abddocy
+Chipotle Mexican Grill|1061 Arnold Dr|08fx097vdo6d
+Chipotle Mexican Grill|3518 Mount Diablo Blvd|08cj08fndo5m
+Chipotle Mexican Grill|2182 Santa Rosa Ave|03rf0chfdobb
+Chipotle Mexican Grill|336A Coddingtown Center|03mi0csndobb
+Chipotle Mexican Grill|6325 Commerce Blvd|03s30bxsdo9g
+Chipotle Mexican Grill|1715 Trancas St|06wb0bqkdo7f
+Chipotle Mexican Grill|304 Soscol Ave|07550bgrdo7f
+Chipotle Mexican Grill|1158 Locust St|08sd08gcdod7
+Chipotle Mexican Grill|60 Crescent Dr|08s608uado8h
+Chipotle Mexican Grill|552 Contra Costa Blvd|08qp093cdo8h
+Chipotle Mexican Grill|2002 Salvio St|08zg092wdo2i
+Chipotle Mexican Grill|33 Railroad Ave|098807w8do2v
+Chipotle Mexican Grill|5434 Ygnacio Valley Rd|09kt08vgdo2i
+Chipotle Mexican Grill|5401 Lone Tree Wy|0b7408yldo1c
+Chipotle Mexican Grill|851 Davis St|09d70bxwdocx
+Chipotle Mexican Grill|1620 E Monte Vista Ave|09jr0c3adocx
+Chipotle Mexican Grill|2100 N 1st St|0amu0cuydo35
+Chipotle Mexican Grill|227 E St|0b960dghdo2x
+Chipotle Mexican Grill|10710 Trinity Pkwy|0e3209ocdoc4
+Chipotle Mexican Grill|4940 Pacific Ave|0ek3097udoc4
+Chipotle Mexican Grill|16542 Golden Valley Pkwy|0enr07tedo5t
+Chipotle Mexican Grill|1205 E Hammer Ln|0eom09f9doc4
+Chipotle Mexican Grill|8124 Delta Shores Cir S|0d6d0cuido9r
+Chipotle Mexican Grill|4730 Elk Grove Blvd|0di90cerdo3n
+Chipotle Mexican Grill|7440 Laguna Blvd|0drn0civdo3n
+Chipotle Mexican Grill|7450 Elk Grove Blvd|0dr90ceddo3n
+Chipotle Mexican Grill|3830 Truxel Rd|0d2v0e6rdo9r
+Chipotle Mexican Grill|775 Ikea Ct|0cqf0dt8dodf
+Chipotle Mexican Grill|1601 Broadway|0d6h0dlddo9r
+Chipotle Mexican Grill|5738 Folsom Blvd|0dls0dk9do9r
+Chipotle Mexican Grill|2795 Fulton Ave|0dvg0e0cdo9r
+Chipotle Mexican Grill|3302 Arden Way|0dzs0duudo9r
+Chipotle Mexican Grill|2517 Fair Oaks Blvd|0dv30dp8do9r
+Chipotle Mexican Grill|2878 Zinfandel Dr|0eqy0dugdo8v
+Chipotle Mexican Grill|861 Middlefield Rd|07hr05agdo90
+Chipotle Mexican Grill|190A El Camino Real|05zg06i17ybw
+Chipotle Mexican Grill|180 El Camino Real|07yb04z4do84
+Chipotle Mexican Grill|2400 Charleston Rd|08ii04sqdo77
+Chipotle Mexican Grill|550 River St|091701eqdob5
+Chipotle Mexican Grill|1815 S Bascom Ave|09s803sddo1u
+Chipotle Mexican Grill|246 Great Mall Dr|0a1z04qgdo6o
+Chipotle Mexican Grill|18011 W. Grant Line Rd|0cve07e77y76
+Chipotle Mexican Grill|345 3rd St|059s090xdoaq
+Chipotle Mexican Grill|1586 Gateway Blvd|08t40ba0do3y
+Chipotle Mexican Grill|2310 Tienda Dr|0en20a5rdo63
+Chipotle Mexican Grill|4001 Freeport Blvd|0d6d0desdo9r
+Chipotle Mexican Grill|1831 Capitol Ave|0d910dosdo9r
+Chipotle Mexican Grill|1729 Howe Ave|0drl0dv9do9r
+Chipotle Mexican Grill|990 Serramonte Blvd|05ob06q0do2g
+Chipotle Mexican Grill|1232 Fairmont Dr|089g06yn7yai
+Chipotle Mexican Grill|365 Toni Stone Xing|069e07iw7ya5
+Chipotle Mexican Grill|1955 41st Ave|09iq01dgdo1y
+Chipotle Mexican Grill|2002 El Camino Real c|09kd049cdob3
+Chipotle Mexican Grill|4691 1st St|0b9306xqdo60
+Chipotle Mexican Grill|1050 Gilman St|06z208budo13
+Chipotle Mexican Grill|270 W. Atherton Drive|0fac07jx7y6a
+Chipotle Mexican Grill|22263 Foothill Blvd|08lq06s9do4w
+Chipotle Mexican Grill|2675 Geary Blvd|05td07ksdoa5
+Chipotle Mexican Grill|3249 Coronado Pl|09gf04hddob3
+Chipotle Mexican Grill|44029 Osgood Rd|09pu05hjdo4g
+Chipotle Mexican Grill|7580 Brentwood Blvd|0blu08u5do1c
+Chipotle Mexican Grill|990 Laurel Rd|0bgv09547y7t
+Chipotle Mexican Grill|743 Carolyn Weston Blvd|0eon08kudoc4
+Chipotle Mexican Grill|2650 Arena Blvd|0cyd0e7udo9r
+Chipotle Mexican Grill|2350 Sunrise Blvd|0ewe0e0rdo8v
+Chipotle Mexican Grill|4001 Sunrise Blvd|0f3q0dkndo8v
+Chipotle Mexican Grill|2601 Reynolds Ranch Pkwy|0ewz0a1edo63
+Pelayo's Mexican Food|1160 E Monte Vista Ave|09gb0c1gdocx
+Chipotle Mexican Grill|2155 Town Center Plz|0cth0di7dodf
+Chipotle Mexican Grill|615 David J Stern Walk|0d4o0dqndo9r
+Celia's Mexican Restaurant|3190 Campus Dr|06q205nodoal
+Celia's Mexican Restaurant|201 El Camino Real|063p06b6doa2
+Celia's Mexican Restaurant|3740 El Camino Real|088o04rkdo84
+Celia's Mexican Restaurant|1 Vivian St|05bw08z0doaq
+El Forastero Mexican Food|522 N Wilson Way|0evb08ymdoc4
+El Forastero Méxican Food|7235 Stockton Blvd|0do90d2pdo9r
+El Forastero Mexican Food|8949 Folsom Blvd|0e4e0djudo9r
+Chipotle Mexican Grill|2100 Portola Ave|0b0906vp7y60
+Araujo's Mexican Grill|3070 Senter Rd|0ajb03tidoaf
+Chipotle Mexican Grill|4823 Chiles Rd|0bmg0dig7y2x
+Pelayo's Mexican Food|5055 Business Center Dr|08630axedo3y
+El Forastero Mexican Food|5116 Fair Oaks Blvd|0ebe0duzdo1z
+El Forastero Mexican Food|306 W Yosemite Ave|0faa07p0do6a
+Adalberto's Mexican Food|2370 N Texas St|08zz0bcudo3y
+Adalberto's Mexican Food|3243 W Hammer Ln|0e7t09fedoc4
+Carolina's Mexican Food|3840 Franklin Blvd|0dax0dfddo9r
+Super Taco Mexican Restaurants|4720 Laguna Blvd|0di60cisdo3n
+Salsa Mexican Grill|1680 Willow Pass Rd|08xt091odo2i
+Chapala Mexican Restaurant|3850 Balfour Rd Q|0bim08ofdo1c
+Super Taco Mexican Restaurant|7131 Franklin Blvd|0dfh0d3ido9r
+Ernesto's Mexican Food|1901 16th St|0d770dn4do9r
+Alberto's Mexican Food|24 W Yokuts Ave|0emb098zdoc4
+El Rancheros Mexican Food|10399 Folsom Blvd|0emt0dt0do8v
+Carolina's Mexican Food|906 J St|0d5r0dqldo9r
+Adalberto's Mexican Food|2202 Sunrise Blvd|0ewv0e297y8v
+Chipotle Mexican Grill|46690 Mission Blvd|09tl05bz7y4g
+Chipotle Mexican Grill|2038 Ellis Town Dr|0dh306yl7ycm
+Chipotle Mexican Grill|4059 Lone Tree Way|0atc09247y0j
+The Mexican Museum|Fort Mason Center|05xs07rb0ua5
+Una Mas Mexican Grill|2559 N 1st St|09tf04ifdoaf
+Una Mas Mexican Grill|1040 Grant Rd|08og04gxh677
+Una Mas Mexican Grill|1 Market St|067x07nydoa5
+Una Mas Mexican Grill|548 Lawrence Expy|09an04ihdoc9
+El Rancheros Mexican Food|4015 Lake Rd|0cib0do8dodf
+Una Más Mexican Grill|1200 Crossman Ave 110|096c04oqdoc9
+Chipotle Mexican Grill|1751 N 1st St|09wh04em7yaf
+Jalisco Méxican Food|1721 International Blvd|07dw07m9do7r
+Qdoba Mexican Grill|461 SkyMaster Circle Travis AFB|09n50bc5do3y
+Azteca Mexican|802 4th St|057s091r9oaq
+Lucy’s Mexican Grill|2591 S Bascom Ave|09rp03o4do1u
+Jalisco Mexican Food|525 E Campbell Ave|09pv03rhdo1u
+Lucy's Mexican Grill|615 Blossom Hill Rd|0ah403hadoaf
+QDOBA Mexican Eats|1815 - B Ygnacio Valley Road|08yx08me7yd7
+Una Mas Mexican Grill|461 S Milpitas Blvd|0a1z04tnh66o
+La Mesa- A Mexican Kitchen|329 Lincoln Center|0ehl09cpdoc4
+Carmelita's Mexican Restaurant|4071 Howard St|0evz0e70do3v
+LuLu's Authentic Mexican Food|3539 Alameda de las Pulgas|07p604vndo6j
+Chipotle Mexican Grill|126 New Montgomery St|066607m87ya5
+Azteca Mexican|3263 International Blvd|07iu07jddo7r
+Chipotle Mexican Grill|925 Blossom Hill Rd|0abv03hp7yaf
+Una Mas Mexican Grill|90 Great Oaks Blvd|0ayr03cgdoaf
+Azteca Mexican|39332 Wilford St|09c405pch64g
+Azteca Mexican|392 W Larch Rd|0dnf07ftdocm
+Azteca Mexican|2400 Sycamore Dr|0ajz09b2do0j
+Azteca Mexican|1201 N Center St|0epa08zhdoc4
+Azteca Mexican|165 Otto Cir|0da80d6fck9r
+Los Reyes Mexican Food|3355 Willow Pass Rd|09m409gqdo8g
+Vallarta Mexican Food|245 E Louise Ave|0epy07tado5t
+Guapas Mexican Grill|101 Oyster Point Blvd|067106nndobw
+Tulum Mexican Kitchen|929 Story Rd|0acn043mdoaf
+Araujo's Mexican Grill|1501 Berryessa Rd|0a6y04egdoaf
+Celia's Mexican Restaurant|1841 Euclid Ave|079208atdo13
+El Papucho Mexican Food|1745 W San Carlos St|09uo041idoaf
+Pepe's Mexican Grill|1335 San Pablo Ave|06zb08bwdo13
+Mariachi Mexican Grill|2054 Treat Blvd B|08y308pudod7
+Jalisco Mexican Food|1800 Mendocino Ave|03q50csfdobb
+QDOBA Mexican Eats|6000 J St|0dod0dm87y9r
+La Cabaña Mexican Grill|1516 Grant Ave|04t80a3mbu7p
+Cali Spartan Mexican Kitchen|515 S 10th St|0a7z043zdoaf
+Cali Spartan Mexican Kitchen|1008 Blossom Hill Rd H|0a9n03gwdoaf
+Andale Mexican Kitchen|225 E Channel St|0er108wwh6c4
+Paquitas Mexican Grill|49 Bicentennial Cir|0du60di2do9r
+El Forastero   Méxican Food|850 El Camino Ave|0dix0dz2do9r
+Cilantro's Mexican Restaurant|4160 Northgate Blvd|0db50e8jdo9r
+Mariachi Mexican Grill|6660 Alhambra Ave|08j508xxdo6d
+Cactus Mexican Dining|18961 N Lower Sacramento Rd|0enm0agddodn
+Cilantro's Mexican Restaurant|705 J St|0d500dqudo9r
+Chipotle Mexican Grill|336A Coddingtown Ctr|03i60cp07ybb
+Los Lagos Mexican Restaurant|4126 Monterey Hwy|0aj503p1doaf
+Titos Mexican Food|1305 S Bascom Ave|09s603v8doaf
+Los Reyes Mexican Food|4591 Fruitridge Road|0dhd0db9do9r
+Rafa's Mexican Food|7401 Sheldon Rd|0dr70cn5do3n
+524 Mexican Restaurant|524 12th St|0d7a0drodo9r
+524 Mexican Restaurant|2377 Northgate Blvd|0db30dyqdo9r
+Celia's Mexican Restaurant|2040 4th St|06y1088ado13
+Celias mexican restaurant|3666 Mt Diablo Blvd|089r08exkj5m
+Acapulco Gardens Mexican Food|311 E Weber Ave|0erc08wpdoc4
+Toledo's Mexican Market|9059 Bruceville Rd|0dr60ckado3n
+Fernando's Mexican Restaurant|63 37th Ave|06z705ntdoal
+Coyote's Mexican Cafe|1003 1/2 Alameda de las Pulgas|06zs05hodo0x
+El Faro's Mexican Food|435 El Camino Real|05ya06j5dobw
+El Jacal Mexican Grill|800 Cortland Ave|0627078sdoa5
+Colibri Mexican Bistro|50 Moraga Ave|05pt07p2doa5
+Papalote Mexican Grill|1777 Fulton St|05tg07j1doa5
+La Hacienda Mexican Restaurant|1160 1st St|0cee01n9do4m
+La Hacienda Mexican Restaurant|16825 Condit Rd|0c3t02jrdo71
+Corazon Mexican Food|1255 S Mary Ave|08v4049tdoc9
+Mango's Mexican Grill|1860 The Alameda|09v20466doaf
+El Caminito Mexican Restaurant|1175 Catalina Dr|0aya06nmdo60
+La Lupita Mexican Eatery|2167 Meeker Ave|06km08n8do96
+El Talpense Mexican Restaurant|1841 Euclid Ave|079308ardo13
+Maya Mexican Grill|74 Moraga Way|07v408bhdo7z
+Mi Sazon Mexican Grill|4455 Central Way|089r0aymdo3y
+El Talpense Mexican Restaurant|3576 Mt Diablo Blvd|08bn08fbdo5m
+Mi Ranchito Mexican Cuisine|90 Mark West Springs Rd|03hg0d3adobb
+Jalapeno Mexican Grill|1630 Sebastopol Rd|03ke0ck0dobb
+Tlahco Mexican Grill|1800 Mendocino Ave|03q50csgdobb
+Frida's Mexican Grill|1533 Trancas St|06x20bqrdo7f
+El Pitayo Mexican Restaurant|2982 Rockville Rd|08o90b6jdo3y
+El Faro Mexican Foods|2280 Monument Blvd|08ze08xqdo2i
+Los Pinos Mexican Food|3375 Port Chicago Hwy|090c097pdo2i
+La Chata Mexican Grill|5415 Clayton Rd|09li08w0do2d
+Vientos Mexican Grill|7600 Greenhaven Dr|0czd0cz3do9r
+Homeros Mexican Food|7465 Rush River Dr|0cux0d0edo9r
+Oscar's Very Mexican Food|3061 Freeport Blvd|0d770dhsdo9r
+Jando's Mexican Food|4591 Fruitridge Rd|0dhe0db8do9r
+Super Taco Mexican Restaurants|6200 Mack Rd|0dno0cwxdo9r
+Super Taco Mexican Restaurant|8325 Elk Grove Florin Rd|0e480crvdo9r
+Nenas Mexican Cuisine|232 Jibboom St|0d2q0duldo9r
+Cariño Mexican Cuisine|729 J St|0d580dqpdo9r
+Oscar's Very Mexican Food|1350 Harbor Blvd A|0cqm0do3dodf
+Kico's Mexican Food|2324 Arden Way|0dte0duudo9r
+Rivas Mexican Grill 16|9007 Folsom Blvd|0e4x0dk4h69r
+Mexican Hotdogs|2770 Story Rd|0alz049bdoaf~
+Mexican Heritage Plaza|39500 Stevenson Pl|09la05v1do4g
+Agave Mexican Bistro|194 Castro St|08nc04l0do77
+LUNA Mexican Kitchen|1875 S Bascom Ave|09rv03rudo1u
+Rojas Mexican Food|540 Martin Ave|09ow04dbdob3
+Pasilla Mexican Grill|359 Kearny St|065307ngdoa5
+3 Hermanos Mexican Grill|387 S 1st St|0a4w043adoaf
+3 Hermanos Mexican Grill|199 Willow St|0a630408kaaf
+Ceci's Mexican Food|695 Harbour Way|06h708tbdo96
+El Roy's Mexican Grill|210 Edith St|04d80b3xdo8d
+El Jarro Mexican Cafe|3563 Mount Diablo Blvd|08bp08f8do5m
+El Caracol Mexican Restaurant|900 Texas St|08wv0b6mdo3y
+Don Luis Méxican Restaurant|5940 CA-99|0ezk09ewdoc4
+Juarez Mexican Restaurant|1806 A St|0ar009ando0j
+Carolina's Mexican Food|6653 Valley Hi Dr|0dob0cwgdo9r
+Luis Jr's Mexican Food|900 2nd St|0d350drmkj9r
+Alisios Mexican Cocina|550 Oak Grove Ave|07u6051xdo6j
+Otaez Mexican Restaurant|3872 International Blvd|07ki07ipdo7r
+El Mejor Mexican Deli|3859 Seven Trees Blvd|0ajl03qcdoaf
+Ochoa's Mexican Restaurant|777 Gravenstein Hwy S|02xw0cb2dobj
+Ochoa's Mexican Restaurant|3080 Marlow Rd|03h10cusdobb
+Favela's Mexican Grill|3334 N Texas St B|09000bhmdo3y
+Baldo's Mexican Food|936 Merchant St|09a10by3docx
+El Caracol Mexican Restaurant|3081 Alamo Dr|09m70buwdocx
+Vasquez Mexican Food|620 E Main St|09db0c0bdocx
+La Villa Mexican Restaurant|6111 Bethel Island Rd|0c1209d6do15
+La Bamba Mexican Food|326 E Kettleman Ln|0ex80a5jdo63
+Adalbertacos Mexican Food|2474 Florin Rd|0da50d2zdo9r
+Adalbertacos Mexican Food|1829 22nd St|0d9e0dmn7y9r
+Brianna's Mexican Food|9783 Lincoln Village Dr|0eet0dlhdo8v
+Fidel's Mexican Food|301 Airport Blvd|0axj0118do4d
+Taqueria Mexican Grill|1359 Locust St|08s408h3h6d7
+Mexican Burritos|1500 Monument Blvd|08xd08w2do2i
+Orale Mexican Grill|3421 Deer Valley Rd|0ax8096hh60j
+Fello's Mexican Food|1160 N Main St|0fay07tfdo6a
+La Tapatia Mexican Cuisine and Catering|536 Main St|087509dydo6d
+Maya Traditional Mexican Cuisine|455 Bercut Dr|0d3q0dvrdo9r
+California Burritos Mexican Food|1300 Fulton Ave|0dvo0dszdo9r
+Adalberto's Méxican Food Restaurant|3421 Bradshaw Rd|0edx0dl9do9r
+Favela's Mexican|2040 Harbison Dr|09ji0c2cdocx
+Chipotle Mexican Grill|232 Ofarrell St|063u07m1doa5~
+Una Mas Mexican Grill|4360 Stevens Creek Blvd|09f30414doaf~
+Azteca Mexican|1700 Montgomery St|064x07r8h6a5~
+Una Mas Mexican Grill|1901 J St|0d9l0dpmdo9r~
+El Patron Mexican Grill|625 California Ave|0a7609dldo8g
+Fresh Mexican Churros|6154 Florin Rd|0dmj0d32do9r
+Toledo's Mexican Market|1341 Fulton Ave|0dve0dt9do9r
+Casa Azteca Mexican Restaurant & Bar|20 N Abel St|09ym04vjdo6o
+Nikko's Mexican Grill|408 El Camino Real|07eh05bwdo90
+Olivas Mexican food|400 Littlefield Ave|068206k2dobw
+Zapata Mexican Grill|4150 18th St|05w807eydoa5
+Cactus Fresh Mexican Grill|2312 Market St|05wx07fth6a5
+Chilango Mexican Food|235 Church St|05y907gmdoa5
+Maya Mexican Restaurant|3115 Scotts Valley Dr|092k01vsdobh
+Vivas Mexican Food|1201 Soquel Ave|096f01dydob5
+Alicia's Mexican Restaurant|14408 Union Ave|09sn03jpdoaf
+R Mexican Food|601 McCray St|0dwu00dzdo53
+Plaza Inn Mexican food|1182 Lincoln Ave|0a1703wvdoaf
+Agave Mexican Grill|17 S 4th St|0a4n0458doaf
+Don Jose Mexican Food|3303 San Felipe Rd|0av503yn7yaf
+Cactus Fresh Mexican Grill|2785 El Camino Real|09fp049mdob3
+Ben's Mexican|2120 Walsh Ave|09jw04e4dob3
+El Amigo Mexican Grill|2323 The Alameda|09rr047bdob3
+Melyna’s Mexican Food|527 N Livermore Ave|0b0o06ulka60
+La Villa Mexican Restaurant|57 E 11th St|0dp60793docm
+Jalapenos Mexican Food|4650 E 2nd St|088h09vwdo12
+Lencho's Mexican Food|623 Factory Stores Dr|06xb0bj8do7f
+La Salsa Fresh Mexican Grill|3003 Oak Rd|08ta08pmdod7
+Avalos Mexican Food|2395 Monument Blvd|08zj08y4do2i
+El Pitayo Mexican Restaurant|620 Jackson St|08x10b6edo3y
+El Patron Mexican Grill|301 Central Ave|0a5309gdka8g
+El Patron Mexican Food|506 Main St|09cu0c0ddocx
+Amigos Mexican Food|705 Harbor Pointe Pl|0coz0dtpdodf
+El Nopal Mexican Grill|1119 21st St|0da10dowka9r
+Ranchito Mexican & salvadorian food|1049 Cochrane Rd|0by102r1do71
+Elena's Mexican Restaurant|255 W Portal Ave|05n9078ndoa5
+Don Ramon's Mexican Restaurant|225 11th St|062107i9h6a5
+Orale Baja Mexican Restaurant|1750 S Winchester Blvd|09nc03sodo1u
+Chelino's Mexican Restaurant|1079 4th St|03tf0cozdobb
+Jaliscos Mexican Restaurant|3899 Main St|0bix0981do7t
+Jimmy's Peruvian & Mexican|3032 Auburn Blvd|0dy00e54fm9r
+Andale Mexican Kitchen|6 N Santa Cruz Ave|09dw039hdo68
+Margaritas Mexican Restaurant|2098 Broadway St|07hz05aqdo90
+El Cerrito Mexican Restaurant|325 Sharon Park Dr|07qf04t7do6j
+Lisa's Mexican Restaurant|6582 Mission St|05op06yydo2t
+The Mexican Restaurant & Bar|19950 Hesperian Blvd|08cc06ozdo4w
+Don Jose's Mexican Restaurant|3430 Village Dr|08ny06x3do22
+Tommy's Mexican Restaurant|5929 Geary Blvd|05j507k8doa5
+Maria’s Mexican kitchen|3118 35th Ave|07ob07n7h67r
+El Chino Mexican Restaurant|2525 Soquel Dr|09gf01gcdob5
+La Catrina Mexican Grill|449 San Benito St|0dvg00eddo53
+Zapata's Mexican Bar & Grill|549 W Julian St|0a05044tdoaf
+Señor Villa's Mexican Cantina|549 W Julian St|0a05044tdoaf
+Hacienda Mexican Kitchen|1616 Almaden Rd|0a7303x1doaf
+Castillo's Mexican Restaurant|5639 Cottle Rd|0ark03h6doaf
+ASI Mexican Fusion Bistro|6239 Santa Teresa Blvd|0asg03da9xaf
+Cal Eats Fresh Mexican Grill|39700 Cedar Blvd|09a905kfdo7i
+Lucinda's Mexican Take Out|930 Redwood Highway Frontage Rd|05a808hsdo6m
+Los Hermanos Mexican Food|2026 Chestnut St|05vy07q0doa5
+Los Cerros Mexican Grill|4241 Valley View Rd|07060936do3k
+Dalia’s Mexican Restaurant|1950 Broadway St|07bb0abrdocy
+Aliberto's Jr Fresh Mexican|991 Redwood St|07ba0a79docy
+Aliberto's Mexican Food|1980 Columbus Pkwy|07se09v9do12
+Mi Casita Mexican Cuisine|3210 Pacheco Blvd|08en09codo6d
+El Charro Mexican Dining|3339 Mt Diablo Blvd|08gb08g8do5m
+El Coronel Mexican Restaurant|1015 Gravenstein Highway South|02ys0c9odobj
+El Patio Mexican Restaurant|425 Stony Point Rd|03iw0cl9dobb
+Del Valle Mexican Restaurant|2000 Sebastopol Rd|03ja0cjvdobb
+Cancun Mexican Restaurant|443 Dutton Ave|03nk0cl6dobb
+Pepe's Mexican Restaurant|1510 Sebastopol Rd|03kr0ck6dobb
+Aguila Real Mexican Food|966 N Dutton Ave|03mu0coadobb
+Juanita's Mexican Restaurant|2227 Mendocino Ave|03pz0ctldobb
+Cascabel Mexican Bar & Grill|909 Village Ct|03yt0codh6bb
+La Hacienda Mexican Grill|561 5th St W|05n20bieh6bs
+Compadres Mexican Bar & Grill|6539 Washington St|06ge0cd4h6dr
+El Aguila Mexican Cuisine|1300 Contra Costa Blvd|08sh08xydo8h
+Miravalle Mexican Restaurant|3010 Delta Fair Blvd|0aig0993do0j
+El Machete Mexican Grill|4045 Lone Tree Wy|0asn092rdo0j
+Gordito's Mexican Restaurant|1025 Oliver Rd|08qa0b7gdo3y
+MAYA’S Authentic Mexican Food|237 D St|0b8u0dgido2x
+El Patio Fresh Mexican Grill|200 E St|0b9b0dgado2x
+Los Charros Mexican Restaurant|2579 Main St|0bcc098hdo7t
+Fondita Mexican Restaurant|2708 Country Club Blvd|0eds08z6doc4
+La Palma Mexican Cuisine|2301 Pacific Ave|0enk091jdoc4
+Angelo's Mexican Restaurant|28 N School St|0ev60aaxdo63
+Casa Flores Mexican Restaurant|400 E Kettleman Ln|0exh0a5bdo63
+OMG Cocina Mexican Restaurant|1500 7th St|0d3y0dpgdo9r
+Thirtyfour Méxican Cantina|1100 O St|0d5s0dosdo9r
+El Palmar Mexican Restaurant|2452 Mission Ave|0e8k0dypdo1z
+Tato's Mexican Grill & Cantina|897 Lifestyle St|0f7m07kldo6a
+Doña Maria Mexican Restaurant|2605 Homestead Rd|09gv0460dob3~
+Lucy’s Mexican Grill|1687 Branham Ln|09yo03htdoaf~
+Rojas Mexican Food|6011 E Gish Rd|0a54045oh6af~
+Rojas Mexican Food|660 E Gish Rd|0a2104e1doaf~
+Pelayo's Mexican Food|1985 Beck Avenue|08r10b68do3y~
+Cilantro's Mexican Restaurant|1934 Main St|0ay600x2doda
+Golondrinas Mexican Grill|4171 MacArthur Blvd|07qt07mmdo7r
+Panapolis Mexican Bakery|784 N 13th St|0a4704ao1laf
+El Rey Mexican Bar and Grill|940 7th St|04sr0a3ado7p
+Juice Joint Mexican Deli|332 Frank H. Ogawa Plaza|075w07rgdo7r
+Gio y Los Magos Mexican Grill|100 Sebastopol Rd|03ov0ckydobb
+Don Quixote's Mexican Grill|2648 Watt Ave|0e100dzsdo9r
+Dahlia Mexican Grill|164 S B. St|06rg05wvdoal
+Spanishtown Mexican Restaurant|515 Church St|05xm0547do4v
+Estrellita Mexican Bistro|971 N San Antonio Rd|08do04mmdo66
+Monarca Mexican Restaurant|21439 Foothill Blvd|08k106tkdo4w
+Manuel's Mexican Restaurant|261 Center Ave|09xu01cedo0l
+Mi Gusto Es Mexican Restaurant|433 1st St|0cii01ncdo4m
+Angelou's Mexican Grill|78 S 1st St|0a42044kdoaf
+Los Twins Mexican Grill|1199 S 1st St|0a7g0407doaf
+Los Molcajetes Mexican Food|1034 First St|081y09nydo12
+El Tarasco Mexican Food|7235 Healdsburg Ave|02v20cdvdobj
+Solorio’s Mexican Restaurant|711 Stony Point Rd|03j70ckidobb
+Salsa Verde Mexican Cuisine|970 Detroit Ave|091u08vvdo2i
+Miguel's Mexican Dining|7555 Pacific Ave|0eh709eadoc4
+El Tapatío Mexican Restaurant|3521 Truxel Rd|0d360e63do9r
+Aldanberto's Mexican Food|5104 Marconi Ave|0eb40e0rdo1z
+Puerto Vallarta Mexican Restaurant|1473 Lincoln Ave|04sm0dqgdo1s
+Celia's Mexican Restaurant Sacramento|9584 Micron Ave|0ecn0dlskj9r
+Rosa's Jabali Mexican Seafood|2801 Folsom St|062f07cki2a5
+Qué Chulada Mexican Restaurant|5850 Geary Blvd|05jd07kcdoa5
+Mimosas Mexican Kitchen|4660 Pearl Ave|0aau03kx0eaf
+Casa Teresa Mexican Restaurant|6039 Snell Ave|0ak103dqdoaf
+El Patio Mexican Birrieria|693 N 13th St|0a4h04a4doaf
+Toma Mexican Restaurant|3318 Steiner St|05vr07psdoa5
+Meson Azteca Mexican Cuisine|2237 Morello Avenue|08n108yodo8h
+La Palapa Mexican Restaurant|590 Lewis Rd|03qn0ctidobb
+Su Casa Mexican Restaurant|108 Calistoga Rd|04880cutdobb
+Pacheco's Mexican Grill|5830 Pacheco Blvd|08qg094rdo6d
+Nena's Mexican Restaurant|445 W Weber Ave|0eof08w6doc4
+El Maguey Mexican Grill|2533 W Kettleman Ln|0elr0a5mdo63
+Don Jose's Market & Mexican|2196 E Main St|0eyw08ww9oc4
+Hilda's Mexican Restaurant|2359 Waterloo Rd|0exp092mdoc4
+Rabesa Mexican Products|1545 E Miner Ave|0evr08y19oc4
+Davila's Mexican Restaurant|6653 Valley Hi Dr|0dob0cwgdo9r
+La Garnacha Mexican Food|2101 16th St|0d6x0dmhdo9r
+Baldo's Mexican Restaurant|1960 Concord Ave|08yg0924do2i
+Jesus Mexican Restaurant|16715C Monterey Rd|0bz102h7do71
+Gonzalez Mexican Restaurant|12955 San Pablo Ave|06p308uxh696
+Carrillo's Tacos Mexican Food|2995 Monument Blvd|090c090mdo2i
+Maguey Mexican Restaurant|3168 Danville Blvd|090i0840do09
+Taco House Mexican Grill|5066 West Ln|0eqo099fdoc4
+Jalisco Fresh Mexican Grill|1831 S St|0d870dmyh69r
+Los Gordos Mexican Grill|4713 San Juan Ave|0epw0e9udo3v
+Los Comales Mexican Grill Inc|1110 N Main St|0fay07t7h66a
+La Esquina Mexican food|551 N Santa Cruz Ave|09f703chdo68
+Andalé Mexican Restaurant|near Gate G91|068r06b5doa5~
+Andale Mexican Restaurant|209 University Ave|080504z4do84~
+Guapa's Mexican Grill|515 El Camino Real|07vr050hdo6j~
+Celia’s Mexican Restaurant|25010 Hesperian Blvd|08g906indo4w~
+Corazon Mexican|3601 Lawton St|05dz07dpdoa5~
+Celia's Mexican Restaurant|4019 Judah St|05d007eqdoa5~
+Andalé Mexican Restaurant|845 Market St|064g07lhdoa5~
+El Forastero Mexican Food|2222 San Ramon Valley Blvd|09fe07kldoar~
+Celia's Mexican Restaurant|411 Hartz Ave|099g07vodo2v~
+El Forastero Mexican Food|1718 E Hammer Ln|0ej309f37yc4~
+Cactus Mexican Dining|908 C St|0eo60b7ldo4l~
+Rafa's Mexican Food|2620–2634 Truxel Rd|0d4v0dzpdo9r~
+Vallarta Mexican Food|2201 Northgate Blvd|0das0dy2h69r~
+Tulum Mexican Kitchen|1020 N Main St|0fb907suh66a~
+On The Border Mexican Grill & Cantina|4940 Dublin Blvd|0a5106zqdo37
+On The Border Mexican Grill & Cantina|3521 Truxel Rd|0d3d0e66do9r
+Lago Mexican Grill|134 14th St|078307q7h67r
+Victoria's Mexican Restaurant|757 1st St|0cgy01nkdo4m
+Cilantro's Mexican Grill|9304 Elk Grove Blvd|0e970cevdo3n
+Adalberto's Mexican Restaurant|7400 Fair Oaks Blvd|0eg20e5sdo1z
+Shak Mexican Grill|2521 Durant Ave|079n088sdo13
+SAVI Mexican Grill|8234 Laguna Blvd|0dvh0cilh63n
+Del Oro Taqueria Mexican Grill|127 W 25th Ave|06vy05qjdoal
+Coyotes Mexican Cantina|1037 Laurel St|07as05eodoa3
+Estrada's Mexican Restaurant|7440 Mission St|05o006uk3x2t
+Nueve Mexican Bar & Grill|851 Cherry Ave|05yy06dmdoa2
+Monte Alban Mexican Food|110 Linden Ave|063a06l2dobw
+Glori’s Mexican Restaurant|21849 Mission Blvd|08ju06s0do4w
+Mi Zacatecas Mexican Food|9896 MacArthur Blvd|081o07b7do7r
+Consuelo Mexican Bistro|377 Santana Row|09nd040mdoaf
+Mavericks Mexican Grill|1111 Meridian Ave|09x803vwdoaf
+Chacho's Mexican Restaurant|18 S Almaden Ave|0a2y044fdoaf
+Tia Juanita's Mexican Food|1302 S 1st St|0a8503ztdoaf
+Acapulco Mexican Restaurant|1299 Lawrence Expy|09as048fdob3
+Casa Robles Mexican Restaurant|3839 Washington Blvd|09l505nmh64g
+Los Cabos Mexican Restaurant|3283 Walnut Ave|09eu05sedo4g
+Casa Grande Mexican Restaurant|30 W 11th St|0dok078zh6cm
+Isabela's Mexican Food Truck|4491 W Durham Ferry Rd|0e6t06oydocm
+El Campesino Mexican Grill|232 23rd St|06ky08r8kj96
+Genesis Mexican Restaurant|12545 San Pablo Ave|06q508t1do96
+Karina's Mexican Bakery|827 Petaluma Blvd N|04a90b531l8d
+Chely's Mexican Restaurant|1030 Tennessee St|07d50a3wdocy
+Los Arcos Mexican Restaurant|1207 Pomona St|07jd09nudo2r
+Alvarez Mexican Restaurant|443 Dutton Ave|03nj0cl5dobb
+La Doña Mexican Cuisine & Bar|458 B St|03q50co3dobb
+El Palomar Mexican Food|623 4th St|03r90cntdobb
+Ranch House Mexican Restaurant|875 W Napa St|05li0bith6bs
+La Fogata Mexican Bar & Grill|1315 N Main St|08sj08gwdod7
+Super Taco Mexican Food To Go|2175 Railroad Ave|0a3y09dddo8g
+La Mexicana Mexican Store|106 Main St|09hh0da39odl
+El Toro Bravo Mexican Kitchen|237 D St|0b8t0dgido2x
+Mr Taco Mexican Grill Inc|3032 Waterloo Rd|0f05093zdoc4
+Rosalinda's Mexican Restaurant|1299 Florin Rd|0d1a0d38do9r
+Mi Pueblo Mexican Grill|8140 Freeport Blvd|0d3o0ctbdo9r
+El Rancho Mexican Restaurant|6201 Franklin Blvd|0dd60d81do9r
+Zacatecas Mexican Restaurant|10400 Twin Cities Rd|0elj0bhudo4l
+Cruz Family Mexican Grill|11255 Sunrise Gold Cir|0exd0dw0do8v
+Taqueria Manteca Mexican Grill|275 W Louise Ave|0fa607t9do6a
+La Fogata - Mexican Restaurant|109 Union St|0b5y00u0doda
+Todo Loco Mexican Antojitos|1269 California Ave|0a9z09d3do8g
+La Victoria's Mexican Cocina|22800 Mission Blvd|08mo06pldo4w
+Chapala Mexican Restaurant|810 Tennant Station|0c1y02f6do71
+Cali Spartan Mexican Kitchen|4848 San Felipe Road|0b0q03v1doaf~
+Juarez Mexican Restaurant|3010 Delta Fair Blvd|0aio099cdo0j~
+Juarez Mexican Restaurant|3811 Railroad Ave|0a2p09addo8g~
+Anita's Mexican Restaurant|1036 S Center St|0er608t8doc4
+Chipotle Mexican Grill||0d1r0dysdo9r~
+Don Perico Mexican Restaurant|1025 1st St|071r0bkgdo7f
+Gabriel & Daniel's Mexican Grill|250 Anza Blvd|06i4063vdo1l
+Mexican Heritage Plaza|1700 Alum Rock Ave|0adq049k5kaf
+Mama Yola's Mexican Cuisine|2108 E Mariposa Rd|0f3q08s6h6c4
+Gabriel & Daniel's Mexican Grill|250 Anza Blvd|06jb063gdo1l
+Fernando's Mexican Restaurant|348 St Mary St|0a7s06nldo8i~
+Chalupa Fresh Mexican Grill|3101 Zinfandel Dr|0ers0dsmdo8v
+Tortas Mexican Food|350 Blomquist St|07ln05chh690~
+Hillside Mexican Grill|245 Hillside Blvd|063u06nrdobw~
+Otaez Mexican Restaurant|3872 International Blvd|07mg0717do7r~
+El Caminito Mexican Restaurant|510 E El Camino Real|08rz04g6doc9~
+United Mexican Food|2251 Washington Ave|083e072hh6ai~
+La Vina Mexican Food|226 Jackson St|08la06mrh64w~
+Mexican Grill|641 Irving St|05o607frdoa5~
+Cilantro Mexican Grill|1035 Geary St|060l07lrdoa5~
+Maya Mexican Restaurant|303 2nd St|067a07lmdoa5~
+Sombrero Mexican Cafe|9101 International Blvd|07wy07bmdo7r~
+Mexican Kitchen|1719 Mission St|08xv019tdob5~
+Cazuelas Mexican Food|18804 Cox Ave|099e03p9dobf~
+G's Mexican Tacos|120 Salinas Rd|0b7800s37y9k~
+Angeles Mexican Food|7990 Monterey St|0clc01lfdo4m~
+El Viejon MEXICAN FOOD|147 E Santa Clara St|0a4f045edoaf~
+Mi Casa Mexican Deli|520 Tennant Ave|0c3102frdo71~
+Gourmet Mexican Deli|6177 Santa Teresa Blvd|0ap603dsdoaf~
+Los Portales Mexican T|3161 Senter Rd|0ajl03ssdoaf~
+Marcos Mexican Deli|3859 7 Trees Blvd|0ajl03qbh6af~
+Rene's Mexican Bread|3025 Rossmore Way|0atn03zv1laf~
+Savor Mexican Food|305 N Fair Oaks Ave|094504hqdoc9~
+Mor Mex Mexican Grill|2215 Tasman Dr|09jh04oxdob3~
+Sante Fe Mexican Grill|4169 Cushing Pkwy|09n605bzdo4g~
+La Lupita Mexican Eatery|2040 Redwood Hwy|05ad08rxka5f~
+Mamita's Mexican Grill|358 Beach St|062407rvdoa5~
+Syma's Mexican Grill|1019 San Pablo Ave|06ys08dlfk0a~
+Tati's Mexican Food|1252 W Grand Ave|072f07u6do7r~
+Fresco Mexican Grill|2177 Shattuck Ave|07700895do13~
+Criollos Mexican Grill|308 14th St|076y07qph67r~
+Cami’s Mexican Food|1894 University Ave|075e089k7y13~
+Baldo's Mexican Restaurant|991 Redwood St|07bb0a79docy~
+Mi Ranchito Mexican Cuisine|620 5th St|03r40cnxdobb~
+El Gallo Mexican Food|7981 Old Redwood Hwy|03se0bsmdo2m~
+Patron Mexican Grill|1372 Locust St|08s808h6dod7~
+LA Salsa Fresh Mexican Grill|1255 Willow Pass Rd|0agq091rdo2i~
+Rosie's Mexican Food|706 Port Chicago Hwy|09k609j6do0v~
+Acapulco Mexican Grill|1040 E Monte Vista Ave|09f80c13h6cx~
+Los Altos Mexican Food|7800 Batavia Rd|0ack0cojdo35~
+Mexican Taqueria Fran|183 N 1st St|0amk0cpbdo35~
+Ortega Mexican Foods|14870 Highway 4|0c6p08eydo34~
+Baja Fresh Mexican Grill|5350 Pacific Ave|0eji0995doc4~
+Acapulco Gardens Mexican Food|317 E Dr Martin Luther King Jr Blv|0esj08sldoc4~
+LTF Mexican Grill|631 N Center St|0epn08xydoc4~
+Alicia's Mexican Restaurant|114 W Pine St|0euy0aakdo63~
+Fuego Mexican Grill|123 W Elm St|0ev00ab0do63~
+Porfis Mexican Food|910 S Cherokee Ln|0eyv0a7fh663~
+Sinaloa Mexican Food|3520 Stockton Blvd|0dhm0dg0h69r~
+Sol Mexican Restaurant|4720 Elk Grove Blvd|0di90ceodo3n~
+The Mexican Taco Shop|8251 Bruceville Rd|0drb0csqdo9r~
+Grajedas Mexican Grill|9175 Union Park Way|0e6x0c9fdo3n~
+Mexican Cultural Center|1010 8th St|0d580dqpdo9r~
+Ancho Mexican Grill|980 9th St|0d5l0dqqdo9r~
+Panzon Mexican Grill|1125 11th St|0d690dpvdo9r~
+Luis Jr.'s Mexican Food|2901 K St|0dd30dokdo9r~
+Luiss Mexican Food|1218 Alhambra Blvd|0ddh0dnodo9r~
+Baja Fresh Mexican Grill|2100 Arden Way|0drm0dumdo9r~
+Cafe Rio Mexican Grill|1600 Ethan Way|0dqp0dufdo9r~
+Cabaña Mexican Grille|4340 S Highway 99|0f8c08lgdoc4~
+El Dorado Mexican Grill|175 Fairgrounds Dr|04dy0b4zdo8d
+Cristalito Mexican Food|2400 Mendocino Ave|03pp0cuah6bb
+Hola Mexican Restaurant & Cantina|1015 Alameda de Las Pulgas|06zx05hpdo0x
+Andale Mexican Restaurant|780 S Airport Blvd|066e06g41sa5
+Los Jarritos Mexican Restaurant|901 S Van Ness Ave|061k07eadoa5
+Los Molcajetes Mobil Mexican Food|1702 Tuolumne St|07fg0a7edocy
+Mama Lupita's Seafood and Mexican Cocina|2095 N Capitol Ave|0a4i04ojdoaf
+Todo Loco Mexican Antojitos|3375 Port Chicago Hwy|090e097tdo2i~
+Lamas Peruvian and Mexican Cuisine|270 Capistrano Rd|05is05fock4v
+Jalapenos Mexican Kitchen & Grill|3251 20th Ave|05ku075uh6a5
+Los Molcajetes Mexican Restaurant|22154 Redwood Rd|08oz06u5do22
+El Rinconcito Authentic Mexican Food|191 San Felipe Rd|0dvw00gjdo53
+El Charro Mexican Food and Cantina|186 Maple St|0b2c06tedo60
+Las Cabañas Mexican Grill & Taqueria|1916 Martin Luther King Jr Way|075f08a0do13
+Elvia's Sazon Mexican Street Food|400 Georgia St|07a40a1idocy
+Las Cazuelas Mexican Restaurant|3577 Industrial Dr|03kz0cxydobb
+Cielito Lindo Mexican Restaurant|52 Mission Cir|04200csodobb
+Los Altos Mexican Bar And Grill|301 Main St|08xz0b4mdoc8
+Murillo's Mexican Food- Monte Vista|1591 E Monte Vista Ave|09j20c2qdocx
+La Fuente Mexican Restaurant & Blue Iguana Bar|642 1st St|0bm908qkdo1c
+El Pazcifico Mexican Grill & Cantina|114 W Pine St|0eux0aaldo63
+La Rosa Blanca Mexican Restaurant|2813 Fulton Ave|0dvi0e0ndo9r
+Viva Burrito Mexican Food|1130 E March Ln|0eq3099rdoc4
+Maza Mexican Restaurant Marisqueria|782 N 13th St|0a4904andoaf
+El Guanaco Mexican & Salvadorean Restaurant|2950 Middlefield Rd|07nj0579hs90
+El Dorado Modern Mexican & Cantina|4814 Dublin Blvd|0a5y06yrdo37
+CASA FLORES MEXICAN RESTAURANTS|2503 Tracy Blvd|0dlw07dadocm
+Jalapeños Mexican Food Restaurant|5201 Sonoma Blvd|07ak0agfdocy
+Irma's Place Mexican Restaurant|524 E Weber Ave|0es608wpdoc4
+Gondo Fusion Mexican Cuban Restaurant|2790 Stockton Blvd|0dgj0di2h69r
+Alonzo's Mexican & American Food|5709 Stockton Blvd|0dkq0dajdo9r
+Carlitos' Way Mexican Fresh Food|8908 Elder Creek Rd|0e420d72do9r
+Una Mas Mexican Grill|21250 Stevens Creek Blvd|08wv0408do2s~
+Acapulco Gardens Mexican Restaurant|1650 S El Dorado St|0es008rgdoc4
+Autentico Express Mexican Restaurant|5691 Stockton Blvd|0dkk0dapdo9r
+Cabritos Mexican Bistro|72 S 1st St|0a43044ndoaf~
+G &amp A Fernandez Mexican Restaurant Inc|5872 Pacheco Blvd|08qf094kh680
+Baldo's Original Mexican Restaurant|1730 W Texas St|08sn0b6odo3y
+Azul Mexican Food and Tequila Bar|1050 20th St|0d9p0dpedo9r
+Celia's Mexican Restaurant - Antioch|523 W 10th St|0ap409cfdo0j
+Tortillas Mexican Grill|360 Adrian Rd|06b9066cdo6n~
+Casa Gomez Mexican Restaurant|8451 Elk Grove Blvd|0dy60cf3ck3n~
+Nacho's Fresh Mexican Grill|742 Polhemus Rd|06n505k3ckal~
+Guacamole Mexican Grill|Terminal 3|069t06bjdoa5~
+El Mezcal Mexican Bistro|319 Baden Ave|063106ladobw~
+La Chapala Mexican Restaurant|570 N Shoreline Blvd|08n904nddo77~
+El Dorado Mexican Restaurant|386 Winton Ave|08ln06nsdo4w~
+Panchos Mexican Restaurant|2788 Castro Valley Blvd|08lv06wodo22~
+Los Compradores Mexican Food|1197 A St|08n006rddo4w~
+Quixote's Mexican Grill|406 Dewey Blvd|05pr07b3doa5~
+Chava's Mexican Restaurant|3248 18th St|061s07fadoa5~
+El Frijolito Mexican Kitchen|4828 Geary Blvd|05mf07khdoa5~
+Herbert's Mexican Grill|161 Powell St|063y07lxdoa5~
+Rubio's Fresh Mexican Grill|865 Market St|064407lfdoa5~
+Caliente Mexican Restaurant|9101 International Blvd|07wy07bmdo7r~
+Vivas Organic Mexican Food|200 McLaughlin Dr|08uh01jmdob5~
+Mexican Cuisine Los Toños|1305 S Winchester Blvd|09mp03v5h6af~
+Flamingo Mexican Resturant|1142 Saratoga Ave|09f903vydoaf~
+Luna Mexican Restaurant|1495 The Alameda|09ww044bdoaf~
+Hector's Mexican Bakery|2233 E Lake Ave|0b8k011ndoda~
+Pre-Hispanic Mexican Cuisine|30 E Third St|0by202j5do71~
+Las Palmas Mexican Food|411 Vineyard Town Ctr|0c0i02eedo71~
+Las Palmas Fine Mexican Dining|16825 Condit Riad|0c3s02jrdo71~
+Catalina’s Mexican Restaurant|480 Blossom Hill Rd|0ajq03gzdoaf~
+Tacos La Choca Mexican Food|1751 E Capitol Expy|0aph03xidoaf~
+Mamacitas! Mexican Grill|153 E Fremont Ave|090n049jdoc9~
+El Rey de Reyes Mexican Food|35766 Fremont Blvd|092q05x8do4g~
+Las Fuentes Mexican Grill|265 W Calaveras Blvd|09y304ubdo6o~
+Renato's Mexican Restaurant|175 S Capitol Ave|0ajj04bgckaf~
+Cilantro Fresh Mexican Grill|1025 N Vasco Rd|0be6071ndo60~
+Sam's Fresh Mexican Grill|1822 Redwood Hwy|05ac08pwh62l~
+Playa Azul Marisco Mexican|180 Bellam Blvd|05dt08yldoaq~
+Del Campo Mexican Foods|1847 Rumrill Blvd|06i408y5doao~
+Burrito ranchero Mexican food|1300 W Grand Ave|071x07u7kj7r~
+Velasco's Mexican Catering|501 Lakeville Cir|04b20b2qck8d~
+L’Gusto Fusion Mexican Grill|2521 Durant Ave|079o088qdo13~
+Los Berto's Mexican Food|991 Redwood St|07ba0a79docy~
+Mi Tierra Mexican Restaurant|2000 Sebastopol Rd|03j90cjudobb~
+La Plaza Mexican Restaurant|2930 Santa Rosa Ave|03r90cdxdobb~
+La Bufa Mexican Restaurant|703 4th St|03ri0cnzdobb~
+Daisy's Mexican Restaurant|572 E Cotati Ave|03vd0bshh62m~
+La Hoya Mexican Restaurant|5979 Commerce Blvd|03rj0bz5do9g~
+Rancheros Mexican Restaurant|2200 Petaluma Blvd N|04970b8kdo8d~
+Valencia Mexican Restaurant|177 N McDowell Blvd|04et0b6tdo8d~
+Tapalpa Catering Mexican Food|1599 Solano Way|08ul099udo2i~
+Izcalli Mexican Cuisine|1665 Willow Pass Rd|08x9091udo2i~
+Unamas Fresh Mexican Grill|2068 Salvio St|08zn092ydo2i~
+El Azteca Mexican Restaurant|288 Sunset Ave|093f0b59doc7~
+LOS PATRONES MEXICAN FOOD|3821 Railroad Ave|0a2s09afdo8g~
+Maria's Mexican Restaurant|1145 Pitt School Rd|0ahd0cs5do35~
+Las Palmas Mexican Restaurant|1068 Sycamore Dr|0an709aido0j~
+Atzinba Honestyle Mexican Food|8905 Davis Rd|0eew09i2h6c4~
+Lupe's Mexican Restaurant|3558 W Hammer Ln|0e6u09f7doc4~
+Camino Real Mexican Restaurant|20 N California St|0es408wjdoc4~
+I Love Alberto's Mexican Food|825 E Main St|0etd08wqdoc4~
+Elisco's Fresh Mexican Grill|125 Bridge Pl|0eqp08wqh6c4~
+Suzy's Fine Mexican Food|120 W Harding Way|0eon0904doc4~
+Las Minas Mexican Taqueria|2503 Waterloo Rd|0eye0932doc4~
+La Candelaria Mexican Restaura|2151 E Main St|0eyt08wzh6c4~
+La Fiesta Mexican Restaurant|6438 Elvas Ave|0dof0djudo9r~
+Inolvidable Mexican Cuisine|6955 Stockton Blvd|0dns0d3sdo9r~
+Nachos Taqueria Mexican Cuisin|9121 Kiefer Blvd|0e6s0dhddo9r~
+El Meson del Sol Mexican Grill|8325 Elk Grove Florin Rd|0e460crudo9r~
+Rudy's Mexican Restaurant|602 Myrtle Ave|0ctz0dvddodf~
+La Canasta Mexican Grill|3397 Watt Ave|0e0k0e3ido9r~
+Vientos Mexican Grill & Bar|2916 Pasatiempo Ln|0dw10e1gdo9r~
+Dos Mundos Mexican Cafe|2440 Fulton Ave|0dvq0dysh69r~
+Pescado's Mexican Restaurant|2610 Fair Oaks Blvd|0dvr0doqdo9r~
+Vallarta Mexican Restaurant|9545 Folsom Blvd|0ecl0dnzdo9r~
+Los Gallof Mexican Restaurant|504 W Yosemite Ave|0f9g07p1h66a~
+Don Pico's Mexican Bistro & Cevicheria|461 El Camino Real|062t06cedoa2
+The Dispatcher- Mexican Indian Fusion Food Truck|1717 Middle Harbor Rd|06wt07oxdo7r
+Casa De Meza Mexican Restaurant|4949 Stevenson Blvd|09dx05mndo4g
+Carlos Goldstein's Mexican Restaurant|1150 Murphy Ave|0a2h04hskjaf
+Pancho Villa’s Mexican Restaurant & Bar|1625 Sir Francis Drake Blvd|04rl095lh63w
+Don Ramon AMF Authentic Mexican Food|400 Georgia St|07a30a1hdocy
+Barbacoa Wood-Fired Mexican Grill|2 Theatre Sq Spc 132|07ug08bkdo7z
+Cancun Mexican Restaurant and Cantina|961 Gravenstein Ave|02ye0ca5dobj
+Guacamole Authentic Mexican Grill|790 Oak Grove Rd|092m08s9do2i
+Arroyo's Larry Original Mexican Cafe|9303 Thornton Rd|0ecw09ivh6c4
+Plaza Del Sol Mexican Restaurant & Cantina|8523 Elk Grove Blvd|0dze0cf8do3n
+Deliciozo Thai & Mexican Bistro|7119 Elk Grove Blvd|0dqo0cf4kl3n
+Mr. Moro Colombian & Mexican Grill|2248 W Capitol Ave|0ct50dqgh6dg
+Sancho's Mariscos & Mexican Food|2026 Broadway|0d850dktdo9r
+La Islita mexican seafood Restaurant|2236 Northgate Blvd|0db40dy8do9r
+Three Sisters Mexican Restaurant|5100 Folsom Blvd|0djx0dky319r
+Lucia's Fresh Mexican Grill & Cuisine|4200 Norwood Ave|0dge0e8cdo9r
+Diana's   Mexican Restaurant|8430 Old Redwood Hwy|032y0dgddodk
+Los Compadres   Mexican|221 N Wilson Way|0evh08xpkac4
+La Moreñita - Mexican Food|526-598 E Lodi Ave|0eyg0a9nh663
+El Puerto Restaurant   Mexican|10851 Folsom Blvd|0eso0dw3do8v
+Guelaguetza Mexican food|660 E Gish Rd|0a2004e9doaf~
+Qdoba Mexican Eats|1815B Ygnacio Valley Rd|095y08pd8md7~
+Titos Mexican Food|326 Commercial St|0a1c04bqdoaf~
+9 1 6 Mexican Restaurant & Sports Bar|7042 Folsom Blvd|0dq70dimdo9r
+Sombrero Taquería   Mexican|678 N Wilson Way|0evg08z6doc4
+Viris Mexican Food and Bar|6201 Franklin Blvd|0dde0d83h69r~
+Torres Mexican Food, Inc|8887 Folsom Blvd|0e3f0djdh69r
+El NiDO Mexican Restaurant & Catering|107 Town and Country Dr A|099w07tvdo2v
+El Toro Bravo - Mexican Food|123 Monterey Ave|09n101bvdo1y
+Hola Mexican Restaurant & Cantina|1448 Burlingame Ave|06kd05zxdo1l~
+Margarita's Mexican Food||03ry0bxgdo9g
+DON LUIS MEXICAN RESTAURANT|5940 N ST RT 99 E|0ezo09or1sc4
+Delicias Juquilita Mexican Food|4809 Alum Rock Ave|0amc04f2doaf
+Alebrijes Mexican Bistro|10 W Oak St|0eva0aa82l63
+Mexican American Hall Of Fame|2770 Fruitridge Rd|0dab0db1ji9r
+Los Jarritos   Mexican Restaurant|2509 Broadway|0d9t0dkhdo9r
+Los Altos Taqueria Mexican Inc|2105 Old Middlefield Way|08jh04qmdo77~
+On The Border Mexican Grill & Cantina|260 Ranch Dr|09vs04v41s6o
+La Perla Mexican Deli|338 Nevin Ave|06fq08rs5y96
+Mexican Cultural Center|1010 8th St|0d4j0dosdo9r~
+The Mexican Museum - El Museo Mexicano||066107m5e9a5
+Mexican Fruit Stand|249 W Jackson St|08k106kmgk4w~
+Carmen's Taqueria Authentic Mexican Food|1505 S Winchester Blvd|09n303tyj8af~
+Mangos Mexican and Colombian Food|597 S Murphy Ave|090104dzh6c9~
+MexCal on Wheel Traditional Mexican Food Truck|2025 El Camino Real|09k3049mh6b3~
+MexCal Traditional Mexican Food|1795 Scott Blvd|09kp04a9dob3~
+Ancestros Mexican Bar and Grill|39200 Fremont Blvd|09dm05rpdo4g~
+7 1/2 Mexican Grill|2160 Story Rd|0aj8047fdoaf~
+Mariscos Y TACOS ANA'S Mexican FOOD|1925 Alum Rock Ave|0aei04a87yaf~
+Los Reyes Taqueria & Mexican Foods|100 Dempsey Rd|0a5304w8do6o~
+Carneceria La Aurora Mexican Market|4014 East Ave|0b7e06so9o60~
+El Castillo Cafe Mexican Restaurant|600 Central|0dox077pdocm~
+Taqueria Mexican Grill De Marin|1001 Sir Francis Drake Blvd|051408x1do5f~
+Food truck las Cumbrez Mexican food|3930 Alhambra Ave|088j0980h66d~
+Diaz Catering Mexican Food Truck|1691 Hwy 116 N|02qd0cicdobj~
+Pepe's Mexican Restaurant & Taqueria|1512 Sebastopol Rd|03j90cjudobb~
+La Ultima New Mexican Restaurant|455 Hartz Ave|099o07vjdo2v~
+La Plaza Mexican Restaurant and Cantina|2370 Buchanan Rd|0ahs0996do0j~
+La Huasteca Mexican Grocery Store|3819 Railroad Ave|0a2s09agh68g~
+Taqueria La Parrilla Mexican Food and Barbeque|900 A St|0ar509cjdo0j~
+La Favorita Fresh Mexican Churros Cart|5940 Florin Rd|0dm10d30do9r~
+El Sabor De Mi Tierra Colombian & Mexican Food|2248 W Capitol Ave|0ct50dqg4tdf~
+Xochimilco Mexican Restaurant & Grille|520 Capitol Mall|0d400dpxdo9r~
+Pupusería el chivazo salvadorian and mexican food|2682 Northgate Blvd|0db30dzrh69r~
+LUNA Mexican Kitchen - San Jose|1495 The Alameda|09wv044cdoaf
+Ranch Milk Market - Mexican Taqueria & Grocery|1 Green Valley Rd|0b03011hdo4d
+Vargas Mexican Market and Taqueria|5201 Sonoma Blvd|07aq0ag6jacy
+De Colores   Méxican Restaurant & Bar|14725 S Harlan Rd|0er407xmdo5t
+El Palenque Taquería - Authentic Mexican Food|15 N Kingston St|06tb05z7doal
+Las Guitarras - Mexican Restaurant & Seafood|1017 Reichert Ave|04w00a37do7p
+Mr. Burrito Guanáco - Mexican & Salvadorian|1208 Sacramento Ave|0cvq0dtadodf
+Tacos Mil Delicias -Food Truck - Livermore Authentic mexican|1870 First St|0b0c06sndo60
+Calavera Mexican Kitchen|1 Airport Dr|07lv071ldo7r~
+Brisa & Sol Mexican Restaurant|17865 Monterey St|0bw702kwi271~
+La Tapatia Méxican Restaurant and Cantina   Concord|1802 Willow Pass Rd|08yh0922do2i
+Orale Orale Mexican Restaurant - New Ownership|5601 Lone Tree Way|0b8008yjh61c
+Mexican Heritage Center and Gallery|111 S Sutter St|0erq08w30tc4
+Los Grullenses Restaurant   Mexican|1270 San Juan Rd|0dqh00exdo53
+The Coconut Grove Mexican Grill & Bar|905 Lincoln Rd E|07g00adj1scy
+Tacos El Pelon   Mexican Food Truck|2040 E Harding Way|0ew9091ekac4
+Tortilla Flats - Mexican Home Cooking & Breakfast|646 CA-12|0bly0ai0do9a
+Taqueria Caribe - Mexican Restaurant, San Jose, CA|461 Blossom Hill Rd|0ak503hidoaf
+San Marcos Restaurant   Mexican|436 W Harder Rd|08kr06jado4w
+Mexican Consulate|302 Enzo Dr|0axs03h558af
+Cielito Lindo Mexican Restaurant and Bar|195 E Taylor St|0a2604921saf
+Jacky's - Mexican Restaurant & Bar|127 N 1st St|0amk0cp7do35
+Carnitas el Bajio - Michoacán-Inspired Mexican|720 W 8th St|0eok08otdoc4
+Taqueria La Popular - California Mexican Street Food|9180 Kiefer Blvd B|0e7g0dh8do9r
+Taquería Santa Cruz Express - California-Style Mexican|905 C St|0eo30b7udo4l
+Corazon Mexican|1298 Valencia St|060d07ci8pa5~
+Paquita's Mexican Grill|49 Bicentennial Cir|0de50e708p9r
+Tarasco Corazón de Plata - Michoacán & Zacatecas Mexican|140 E Harding Way|0eps090cdoc4
+Los Molcajetes Mobil Mexican Food|1313 N Texas St|08zs0b8g8p3y
+Californi Ana’s Mexican Food Truck|7916 N El Dorado St|0ejm09f98pc4
+Mexican Street Food|3460 Castro Valley Blvd|08oo06wv8p22~
+Speedy’s Mexican Food|2690 El Portal Dr|06ns08z08pao~
+Jalapeño Mexican Grill - Piner Rd|1720 Piner Rd|03j30cvndobb~
+Don Pepes Mexican Market Taqueria|2181 Loveridge Rd|0a9w09c3da8g~
+El Corral Western Wear & Mexican Accessories|233 E Alpine Ave|0eoj09404mc4~
+El Herradero Mexican Restaurant, Sacramento|2386 Fruitridge Rd|0d8q0db0h69r~
+El Forastero Mexican Food - Waterloo Rd|4410 E Waterloo Rd|0f2x095rdoc4~
+La Fiesta Meat Market - Mexican Carnicería & Cocina|9746 Elk Grove Florin Rd|0e3t0cdija3n
+Azucar Candies - Mexican Imports and Party Store|7860 Brentwood Blvd|0blz08t63q1c
+Maria’s Mexican Food Truck|3130 35th Ave|07oe07na8p7r~
+The Mexican Hot Dog Man|Capitol Avenue and McKee Road|0ah304ee8paf~
+La Zamorana Mexican Food|1597 Freedom Blvd|0b1a010k8pda~
+Mexican Food Coronado||07kl057p8p90~
+The Mexican Laundry||06fl0ce78pdr~
+Tonantzin Mexican Cuisine||060507jq8pa5~
+Cardona's Authentic Mexican Cuisine|Mission St|067l07h28pa5~
+olimpos fresh churros & mexican hot chocolate booth|200 S Market St|0a47043m8paf~
+Las Catrinas Mexican Food|1951 Auto Center Dr|0ajo09ao8p0j~

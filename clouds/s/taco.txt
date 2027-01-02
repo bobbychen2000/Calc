@@ -1,0 +1,606 @@
+Taco Bell|465 El Camino Real|05y906j97ybw
+Street Taco|1607 Haight St|05sm07hckaa5
+Taco Bell|233 Mount Hermon Rd|091h01w77ybh
+Taco Bell|3177 Jefferson Street|06yc0bps7y7f
+Taco Bell|7814 Brentwood Blvd|0blw08tf7y1c
+Taco Bell|500 E 4th Ave|06sk05wr7yal
+Taco Bell|1975 S El Camino Real|06v905ry7yal
+Taco Bell|1131 Triton Dr|076205w47y48
+Taco Bell|259 El Camino Real|077q05hl7ya3
+Taco Bell|2693 El Camino Real|07lh056q7y90
+Taco Bell|7255 Mission St|05o806vz7y2t
+Taco Bell|210 El Camino Real|0691066k7y6n
+Taco Bell|910 E. Charleston Road|08hb04sp7y84
+Taco Bell|975 North Shoreline Blvd|08nr04oz7y77
+Taco Bell|1701 E Bayshore Rd|087705337y3d
+Taco Bell|15501 Hesperian Blvd|089106v47yai
+Taco Bell|215 West Jackson Street|08kc06kw7y4w
+Taco Bell|21600 Foothill Blvd|08kp06t97y4w
+Taco Bell|20925 Redwood Rd|08op06wc7y22
+Taco Bell|32002 Alvarado|08qd063a7ycv
+Taco Bell|4150 Geary Blvd|05oe07kk7ya5
+Taco Bell|710 Third Street|068907ju7ya5
+Street Taco|980 16th St|067b07gidoa5
+Taco Bell|1900 Webster St|074j07ju7y07
+Taco Bell|6900 Bancroft Ave|07vm07gx7y7r
+Taco Bell|630 Hegenberger Rd|07qz07b07y7r
+Taco Bell|3535 35th Avenue|07ph07o17y7r
+Taco Bell|802 Pacific Ave|092h01b27yb5
+Taco Bell|2730 41st Ave|09j601fp7ybu
+Taco Bell|1450 Camden Ave|09p203m27y1u
+Taco Bell|3690 Stevens Creek Blvd|09it041a7yaf
+Taco Bell|5389 Prospect Rd|09a603t27yaf
+Taco Bell|1298 Winchester Blvd|09nb03ve7yaf
+Taco Bell|840 S Bascom Ave|09se03y77yaf
+Taco Bell|995 First Street|0cet01nf7y4m
+Taco Bell|380 East 10th St|0cnb01jx7y4m
+Taco Bell|40 San Felipe Road|0dvf00fx7y53
+Taco Bell|5431 Camden Ave|09zz03e77yaf
+Taco Bell|1370 Blossom Hill Road|0a4e03fl7yaf
+Taco Bell|2284 Monterey Road|0ace03vi7yaf
+Taco Bell|925 Blossom Hill Road|0abo03hc7yaf
+Taco Bell|16900 Monterey Rd|0byr02i57y71
+Taco Bell|17000 Condit Road|0c4202kl7y71
+Taco Bell|170 Bernal Rd|0azn03ar7yaf
+Taco Bell|5538 Monterey Hwy|0atf03i07yaf
+Taco Bell|535 W Capitol Expressway|0aeb03ny7yaf
+Taco Bell|720 Story Road|0acj042v7yaf
+Taco Bell|2779 Aborn Rd|0auv03yu7yaf
+Taco Bell|811 Kifer Road|095m04fw7yc9
+Taco Bell|485 North Mathilda Ave|090p04jo7yc9
+Taco Bell|40660 Grimmer Blvd|09io05o37y4g
+Taco Bell|1109 Tasman Drive|09an04nt7yc9
+Taco Bell|2600 Homestead Rd|09gx045t7yb3
+Taco Bell|1680 El Camino Real|09lq049e7yb3
+Taco Bell|2555 The Alameda|09r8047h7yb3
+Taco Bell|5684 Thornton Ave|091u05pr7y7i
+Taco Bell|34525 Alvarado Niles Road|093f062m7ycv
+Taco Bell|81 Ranch Dr|09v704ud7y6o
+Taco Bell|774 S Main St|0a0204s67y6o
+Taco Bell|2770 Alum Rock Ave|0aje04ca7yaf
+Taco Bell|Unit 1 2471 Berryessa Road|0abn04it7yaf
+Taco Bell|1365 S Park Victoria|0a7v04rh7y6o
+Taco Bell|6030 Johnson Dr|09yo06y67y8i
+Taco Bell|985 East Stanley Blvd|0ax506rx7y60
+Taco Bell|6005 Preston Avenue|0bek06zr7y60
+Taco Bell|2320 Tracy Blvd|0dmb07cv7ycm
+Taco Bell|2880 W Grant Line RD|0dcu07cw7ycm
+Taco Bell|1968 Daniels Street|0f1c07lx7y6a
+Taco Bell|915 S. Tracy Blvd|0dm7074j7ycm
+Taco Bell|2300 Barrett Ave|06kw08s67y96
+Taco Bell|40 San Pablo Towne Ctr|06pa08wu7yao
+Taco Bell|635 San Pablo Ave|06y108fw7y0a
+Taco Bell|930 Seventh Street|04ss0a337y7p
+Taco Bell|180 Rowland Blvd|04z309zh7y7p
+Taco Bell|1561 Fitzgerald Dr|06x709737y8f
+Taco Bell|2255 Telegraph Avenue|076h07t77y7r
+Taco Bell|410 Moraga Rd|08as086b7y70
+Taco Bell|1541 Sycamore Avenue|076009c77y50
+Taco Bell|408 Napa Junction Rd|07aq0aos7y0e
+Taco Bell|3600 Sonoma Blvd|07aj0a7l7ycy
+Taco Bell|2033 Solano Avenue|07gw0a2h7ycy
+Taco Bell|700 Military West|07yx09pn7y12
+Taco Bell|4475 Central Way|089l0ayo7y3y
+Taco Bell|1130 Arnold Dr|08gn097j7y6d
+Taco Bell|860 Gravenstein Hwy North|02rv0cf07ybj
+Taco Bell|771 Stony Point Rd|03j90ck27ybb
+Taco Bell|2000 Santa Rosa Ave|03r80chi7ybb
+Taco Bell|1416 Farmers Ln|03yf0cm17ybb
+Taco Bell|1700 E Cotati Ave|04120bul7y9g
+Taco Bell|5000 Redwood Dr|03r50c2n7y9g
+Taco Bell|155 Soscol Ave|07500bfj7y7f
+Taco Bell|8900 Brooks Rd|031c0dho7ydk
+Taco Bell|2400 N. Main St|08r708l97yd7
+Taco Bell|500 Contra Costa Blvd|08ql09457y8h
+Taco Bell|1700 Contra Costa Blvd|08sp08wc7y8h
+Taco Bell|1221 Concord Ave|08tt09417y2i
+Taco Bell|1698 Monument Blvd|08xr08wm7y2i
+Taco Bell|2475 Olivera Rd|090h09837y2i
+Taco Bell|444 Front Street|09ag07v87y2v
+Taco Bell|4674 Clayton Road|09dy08yj7y2i
+Taco Bell|4346 Lone Tree Way|0axd09067y0j
+Taco Bell|3445 Deer Valley Rd|0ax009647y0j
+Taco Bell|5941 Lone Tree Way|0b8v08y67y1c
+Taco Bell|3070 Travis Blvd|08qp0b977y3y
+Taco Bell|107 Sunset Ave|093s0b5a7yc8
+Taco Bell|1001 Willow Pass Court|099i09dh7y2i
+Taco Bell|2713 Willow Pass Road|09pj09gp7y8g
+Taco Bell|2111 Loveridge Rd|0a9n09c77y8g
+Taco Bell|2010 Nut Tree Road|09mp0byz7ycx
+Taco Bell|1120 Leisure Town Rd|09rl0c8c7ycx
+Taco Bell|1481 East Monte Vista Ave|09i60c2c7ycx
+Taco Bell|1420 Ary Lane|0ah70csf7y35
+Taco Bell|425 G Street|0b9j0dh97y2x
+Taco Bell|4470 Century Blvd|0aig09az7y8g
+Taco Bell|1706 A St|0ar409ar7y0j
+Taco Bell|2407 West March Lane|0edd095d7yc4
+Taco Bell|3507 W Hammer Lane|0e6w09fe7yc4
+Taco Bell|532 W Hammer Lane|0eih09f37yc4
+Taco Bell|16905 S Harlan Rd|0eph07so7y5t
+Taco Bell|45 E Harding Way|0epd090c7yc4
+Taco Bell|864 W Charter Way|0enw08ri7yc4
+Taco Bell|2380 W Kettleman Ln|0emp0a5a7y63
+Taco Bell|5115 West Lane|0eq509a57yc4
+Taco Bell|3714 East Hammer Lane|0ewk09f47yc4
+Taco Bell|627 N Wilson Way|0ev508yv7yc4
+Taco Bell|4811 Chiles Road|0bmd0did7y2x
+Taco Bell|356 Florin Rd|0csb0d6j7y9r
+Taco Bell|5641 Freeport Blvd|0d4x0dal7y9r
+Taco Bell|5550 Martin Luther King Blvd|0ddx0db87y9r
+Taco Bell|5919 Stockton Blvd|0dkz0d9m7y9r
+Taco Bell|4244 Florin Rd|0dgg0d317y9r
+Taco Bell|4651 Mack Rd|0dir0cx87y9r
+Taco Bell|6704 Laguna Blvd|0doz0ciu7y3n
+Taco Bell|8750 Elk Grove Blvd|0e1r0ceu7y3n
+Taco Bell|7310 W. Stockton Blvd|0dr70crr7y9r
+Taco Bell|8170 Gerber Rd|0dug0cz27y9r
+Taco Bell|8071 Elk Grove Florin Rd|0e3z0cue7y9r
+Taco Bell|1069 C St|0eox0b7s7y4l
+Taco Bell|850 Harbor Blvd|0cql0dpt7ydf
+Taco Bell|776 Ikea Court|0cq40dth7ydf
+Taco Bell|900 K Street|0d5l0dqado9r
+Taco Bell|2246 Lake Washington Blvd|0ct50dk57ydf
+Taco Bell|2431 Broadway|0d9l0dkj7y9r
+Taco Bell|3820 Northgate Blvd|0day0e667y9r
+Taco Bell|5625 Folsom Blvd|0dln0dkf7y9r
+Taco Bell|1689 Arden Way|0do10dwk7y9r
+Taco Bell|2434 Del Paso Blvd|0diy0dzd7y9r
+Taco Bell|2525 Marconi Ave|0dv40e147y9r
+Taco Bell|1300 Howe Ave|0dru0dt07y9r
+Taco Bell|7590 La Riviera Drive|0dt60djw7y9r
+Taco Bell|3411 Bradshaw Rd|0edv0dlb7y9r
+Taco Bell|1801 Watt Ave|0e0k0dvd7y9r
+Taco Bell|4318 Marconi Ave|0e660e0t7y9r
+Taco Bell|4041 Manzanita Avenue|0efw0e6p7y1z
+Taco Bell|11230 Sun Center Dr|0ex60dvd7y8v
+Taco Bell|2891 Zinfandel Dr|0er80due7y8v
+Taco Bell|201 Northgate Dr|0fad07v07y6a
+Taco Bell|421 E Yosemite Ave|0fc907p47y6a
+Taco Bell|4327 East Highway 88|0f2j095q7yc4
+Taco Bell|120 San Mateo Rd|05x3055p7y4v
+Taco Bell|1103 Veterans Blvd|07j205bq7y90
+Taco Bell|797 Marina Blvd|081m071w7yai
+Taco Bell|15016 E 14th Street|089m06zj7yai
+Taco Bell|30075 Industrial Pkwy|08qm069d7ycv
+Taco Bell|1405 Mission Street|08yk01ai7yb5
+Taco Bell|14 Green Valley Rd|0b0j011m7y4d
+Taco Bell|211 S 9th Street|0a6c04507yaf
+Taco Bell|991 W El Camino Real|08w504ev7yc9
+Taco Bell|37236 Fremont Blvd|096x05uw7y4g
+Taco Bell|7123 Village Pkwy|09tt070n7y37
+Taco Bell|3890 Fallon Rd|0aen06zk7y37
+Taco Bell|11575 San Pablo Avenue|06su08oi7y3h
+Taco Bell|406 East Washington Street|04cs0b3g7y8d
+Taco Bell|6035 Telegraph Road|078r082v7y7r
+Taco Bell|1835 Mendocino Ave|03px0csk7ybb
+Taco Bell|19025 Sonoma Hwy|05l90blc7ybs
+Taco Bell|2334 North Texas Street|08zy0bcp7y3y
+Taco Bell|2000 Alamo Drive|09ho0bue7ycx
+Taco Bell|10061 Bruceville Road|0dro0caq7y3n
+Taco Bell|8170 Sheldon Rd|0duc0cmw7y3n
+Taco Bell|1580 W El Camino Ave|0d4y0dzedo9r
+Taco Bell|4343 Sunrise Blvd|0eve0e8c7y3v
+Taco Bell|5025 S Highway 99|0f9q08ig7yc4
+Taco Bell|12220 Tributary Lane|0fac0e4s7y8v
+Taco Bell|5200 Coast Highway|05df065g7y81
+Street Taco|83 9th St|062207j9kaa5
+Taco Bell|39199 Cedar Blvd|098005ku7y7i
+Taco Bell|31077 Mission Boulevard|08zb06bp7y4w
+Taco Bell|Suite 6 2415 San Ramon Valley Blvd|09f307iu7yar
+Taco Bell|609 Horning Street|0a3704c17yaf
+Taco Bell|4210 Rosewood Dr|0a8706xc7y8i
+Taco Bell|977 Merchant Street|099y0bxr7ycx
+Taco Bell|1919 Cosumnes River Blvd|0d7b0cuz7y9r
+Taco Bell|19 Market St|0a37044v7yaf
+Taco Bell|18585 Skipper Lane|0bvs02ol7y71
+Del Taco|151 Peabody Rd|09g30bz47ycx
+Taco Bell|703 Matsumoto Lane|09ln0dd17ydl
+Taco Bell|1364 Business Park Dr|0ezy0a5v7y63
+Taco Bell|10550 Twin Cities Road|0enu0bi37y4l
+Super Taco|8990 Grant Line Rd|0enl0cl6do3n
+Taco Bell|333 Jefferson Street|061a07rv7ya5
+Taco Bell|2528 Durant Ave|079r088n7y13
+El Gran Taco Loco|4591 Mission St|05wm074wdoa5
+Taco Bell|2815 Geneva Ave|062706zx7y2t
+Taco Bell|950 W El Camino Real|08lj04j1h677
+Del Taco|6160 Jarvis Ave|08vi05s67y7i
+Taco Bell|2849 Ygnacio Valley Rd|094m08opdod7
+Del Taco|9152 Kiefer Blvd|0e770dh9do9r
+Mas Taco Bar|3535 Fair Oaks Blvd|0e160dozka9r
+Taco Bell|1350 Travis Blvd|08uu0b9o7y3y
+Del Taco|4601 Watt Ave|0e0m0e9g7y7m
+Mas Taco Bar|1800 15th St|0d6r0dnlka9r
+Super Taco Mexican Restaurants|4720 Laguna Blvd|0di60cisdo3n
+Sacred Taco|1875 Union St|05xv07p5kaa5
+Super Taco Mexican Restaurant|7131 Franklin Blvd|0dfh0d3ido9r
+El gran taco|40 Calle del Monte|05jw0bo3dobs
+Taco Bell|5990 East 2nd Street|08dq09x67y12
+Street Taco|712 Irving St|05nz07fukaa5
+Taco Bell|46690 Mission Blvd|09tk05bzka4g
+Del Taco|201 Pittman Road|089u0aym7y3y
+Taco Bell|1429 Fulton Rd|03bg0crnkabb
+Taco Bell|923 Hopper Avenue|03kj0cypkabb
+Taco Bell|3160-D Danville Blvd|090f0845ka09
+Taco Bell|2061 Walters Rd|09cn0bb9ka3y
+Del Taco|4490 Delta Gateway Blvd|0aih09av7y8g
+Taco Bell|2015 Main St|0bbc09ajka7t
+Del Taco|817 West Hammer Lane|0ehn09fa7yc4
+Taco Bell|608 W Lodi Ave|0esw0a9dka63
+Del Taco|5900 Florin Rd|0dlx0d327y9r
+Del Taco|8230 Calvine Rd|0duw0cru7y9r
+Del Taco|7519 Laguna Blvd|0dru0cj47y3n
+Del Taco|3531 Truxel Rd|0d3e0e5y7y9r
+Del Taco|841 Harbor Blvd|0cqt0dpy7ydf
+Del Taco|3027 K St|0ddp0do97y9r
+Del Taco|2200 Arden Way|0drw0duu7y9r
+El Taco de Oro|5220 N First St|09gh04txdo0d
+Taco Bell|39080 Argonaut Way 1308|09c205qz7y4g
+Taco Bell|5524-A Springdale Ave|09u306w5ka8i
+Taco Bell|1102 N International Parkway|0cvw0791kacm
+Los Cuates Taco Truck|4075 Irvington Ave|09kd05n3ka4g
+Taco Bell|974 Admiral Callaghan Ln|07jk0aal7ycy
+Taco Bravo|1950 S Bascom Ave|09sf03rjdo1u
+Fiesta Taco|1989 Santa Rita Rd|0a7r06s3do8i
+Taco Exxpress|1661 Watt Ave|0e0l0dupdo9r
+Taco Bell|535 Oceana Blvd|05h306jk7y81
+Taco Bell|600 Showers Dr|08f104mx7y77
+Taco Del Mar|570 Showers Dr|08el04nado77
+Del Taco|711 Market St|065607m7doa5
+Taco Bell|1610 Jerrold Ave|0695078x7ya5
+Del Taco|451 Hegenberger Rd|07qi078f7y7r
+Taco Del Mar|163 2nd St|066l07mbdoa5
+Taco Del Mar|6006 LA Madrona Dr|093101todobh
+Taco Bell|1404 Soquel Ave|097i01ed7yb5
+Taco Bell|10710 S De Anza Blvd|090e03yfka2s
+Del Taco|1401 Main St|0b0d00wb7yda
+Taco Bell|5350 Great America Parkway|09ff04pdkab3
+Taco Truck|915 W Cutting Blvd|06c308oxka96
+Taco Bell|3501 Mt. Diablo Blvd|08cy08fdka5m
+Taco Bell|111 Healdsburg Ave|02jz0dxgka4y
+Taco Truck|3702 Railroad Ave|0a2x09b6do8g
+Taco Bell|240 Nut Tree Rd|09m50c3ckacx
+Taco Bell|4327 Estate Dr|0e6o09ih7yc4
+Del Taco|1649 Research Park Dr|0bbw0dfedo2x
+Sonoma Taco Shop|210 Northgate One|051d09bidoaq
+Taco Exxpress|6368 Power Inn Rd|0dtd0d7d7y9r
+Karlitas Taco Place|512 Woodside Rd|07j8056bdo90
+El Taco Loco|3274 24th St|061907cjdoa5
+Spartan Taco Truck|447 E William St|0a7u0443kaaf
+Taco Cantina|255 Pier 39|063e07sjdoa5
+taco feliz|1060 N Wilson Way|0ev60903kac4
+Don Rafa's Taco Shop|1248 E Miner Ave|0eup08xnkac4
+Taco Twist|8359 Elk Grove Florin Rd|0e4b0crb7y9r
+Street Meet Taco Truck|777 Mariposa St|068n07frkaa5
+El Grullo Taco Truck|1421 27th Ave|07h107kldo7r
+Super Taco|40798 Fremont Blvd|09jq05o7do4g
+Super Taco|205 Port Chicago Hwy|09kf09hcka0v
+Street Meet Taco Truck|428 11th St|062w07hekaa5
+Mi Virgencita Taco Truck|16400 San Pablo Ave|06rq0994kaao
+Mr Taco|3930 Decoto Rd|090p05y4do4g
+El Grullense Taco Truck|1331 S Wilson Way|0ewm08tadoc4
+Street Meet Taco Truck|2380 San Bruno Ave|064l0773h6a5
+El Gran Taco Loco|3306 Mission St|060d07a7kaa5
+Fiesta Taco|250 Golden Gate Ave|062507kskaa5
+El Taco Loco|5099 W Eight Mile Rd|0e2909pfkac4
+Taco Express|1730 W Texas St|08sr0b6oka3y
+Taco Bell|5L Serramonte Ctr|05kb06sndo2t
+El Taco Oaxaco|Diesel St|07fc07j5do7r
+Taco Bell|3291 Truxel Rd|0d4g0e397y9r
+El Taco Oaxaco|4717 Foothill Blvd|07ng07i8ka7r
+Karlita's Taco Place|1415 N 4th St|09z604cjdoaf
+Sonoma Taco Shop|953 Lakeville St|04fw0b2uh68d
+Taco Sagrado|2484 W 3rd St|03bh0cmwlebb
+El Fogon Taco Shop|6576 OAKMONT Dr|04l60cnyh6bb
+Taco Feliz|630 C St|0ena0b7jka4l
+Laredo Taco Company|3311 W El Camino Ave|0cvr0e01h69r
+Taco Coma|900 81st Ave|07te07c8h67r
+Chiki's Taco|855 3rd St|057a091ddoaq
+TJ Taco Jalisco|457 Military E|084c09nlka12
+Taco Autlense|1014 N El Dorado St|0ept08z0kac4
+Ruddy's Taco Truck|899 El Camino Real|061806eokaa2
+Taco Los Altos|737 Cortland Ave|0622078udoa5
+Taco Primo|2301 Fillmore St|05wo07nbdoa5
+Death By Taco|301 King St|068007j2doa5
+Mi Grullense Taco Truck|2925 International Blvd|07hs07jvka7r
+El Tio Juan Taco Truck|4078 Foothill Blvd|07lt07jbka7r
+The Real Taco|1204 Mission St|08yy01b27yb5
+Las Palmas Taco Bar|55 Front St|092e019kdob5
+Pupusa taco mix|1876 Curtner Ave|09us03o4ckaf
+Loteria Taco Bar|87 N San Pedro St|0a2q0452doaf
+Senor Taco Taqueria|1375 Blossom Hill Rd|0a4203fjdoaf
+Taco De Oro Taco Truck|1265 Lawrence Station Rd|09ag04obkac9
+Joe's Taco Lounge|382 Miller Ave|054508gsdo6m
+Kito's Taco Shop|60 Corte Madera Ave|055v08p2do2l
+Salsalito Taco Shop|1115 Bridgeway|05ip0865kabg
+Taco Jane's|21 Tamalpais Ave|04ws092ldoa0
+El Yucateco Taco Truck|540 Irwin St|058f08zmkaaq
+Rico Rico Taco|3205 Lakeshore Ave|07d107smdo7r
+The Tipsy Taco|505 Mendocino Ave|03qg0co8h6bb
+Gourmet Taco Shop|19235 Sonoma Hwy|05l50bkhdobs
+Taco & Co.|1005 Center Dr|0a3n09eldo8g
+Jimboys Taco|7235 Stockton Blvd|0do90d2sh69r
+Super Taco Mexican Restaurants|6200 Mack Rd|0dno0cwxdo9r
+Bravos Taco Shop|7894 Florin Rd|0dt00d32do9r
+Super Taco Mexican Restaurant|8325 Elk Grove Florin Rd|0e480crvdo9r
+Salsas Taco Bar|1710 Brommer St|09dp01bhdob5
+El Ranchito Taco Truck|1860 El Camino Real|06ag065aka1l
+Taco Juanito|1571 Industrial Pkwy W|08rf06bcdo4w
+Mr. Taco Man|203 E 4th Ave|06rt05wckjal
+El Norteño Taco Truck|801 Bryant St|065g07izkaa5
+Orale Taco Truck|2240-A Alum Rock Ave|0agh04avdoaf
+Taqueria Super Taco|2770 Stony Point Rd|03jk0cejdobb
+El Templo Del Taco|501 Main St|08y00b42doc8
+El Taco Factory|6660 Lone Tree Way|0bch08ysdo1c
+La Paloma Taco Truck|2850 N California St|0epz093gkac4
+La Unica taco truck|6707 Sampson Rd|0ewn09evkac4
+Delicias Taco Truck|6919 Stockton Blvd|0dni0d4cka9r
+Mora Taco Truck|601 Mission Bay Blvd N|068m07hqdoa5
+Taco Boys|2312 Market St|05wu07fqdoa5
+16th St. Taco Inc|980 16th St|067c07gi9oa5
+El Taco Zamorano grill|4032 Foothill Blvd|07lp07jhdo7r
+Guerneville Taco Truck|16405 CA-116|01j90d4qka4u
+Maria's Taco and Bar|288-G Sunset Ave|093e0b59doc8
+Taco Tone|740 W 2nd St|0aoj09e3do0j
+Julian's taco shop|2217 Marconi Ave|0ds10e159o9r
+Taco Lovin|1525 Pine St|060g07mtdoa5
+Los Grullenses Taco Truck|636 23rd St|06kv08t2do96
+Maria's Taco Truck|6220 Fruitridge Rd|0dn80db3ka9r
+Taco Bell|1088 Shell Blvd|077v05s57y48~
+El Taco De Oro|2855 Middlefield Rd|07n7057nh690~
+Taco Bell|5L Serramonte Ctr|05mq06qg7y2t~
+Taco Bell|851 Cherry Ave|05z706do7ya2~
+Taco Bell|3850 El Camino Real|088u04rhka84~
+Taco Bell|1443 E 14th St|082f074l7yai~
+Taco Bell|15550 Via Granada|08ao06u9kaaj~
+Taco Bell|15099 Hesperian Blvd|088z06yq7yai~
+Del Taco|15025 Hesperian Blvd|089a06z4kaai~
+Taco Bell|18502 Hesperian Blvd|08e306qtkaaj~
+Taco Bell|390 W Tennyson Rd|08r106fc7y4w~
+Taco Bell|1900 Irving St|05kh07fn7ya5~
+Street Taco|126 New Montgomery St|066507m7doa5~
+Taco Del Mar|1770 Hillsdale Ave|09x003l2doaf~
+Taco Bell|70 S San Tomas Aquino Rd|09fw03qmdo1u~
+Del Taco|771 W Hamilton Ave|09jo03tf7y1u~
+Taco Del Mar|5353 Almaden Expy|0a7v03hkkaaf~
+Taco Bell|8000-8198 Kern Ave|0ceq01si7y4m~
+Taco Bell|3610 El Camino Real|09a104997yb3~
+Taco Del Mar|4029 Mowry Ave|09ce05rwka4g~
+Taco Bell|3898 Fallon Rd|09pi072ph637~
+Taco Bell|1900 Driscoll Rd|09o105q27y4g~
+Taco Del Mar|4999 Stanley Blvd|0a9406oika8i~
+Taco Del Mar|2251 W Grant Line Rd|0dg207d7docm~
+Taco Bell|11965 San Pablo Ave|06rp08q47y3h~
+Taco Del Mar|3100 Lakeville Hwy|04mt0b27ka8d~
+Taco Truck|300-498 Filbert St|072607qbdo7r~
+Taco Truck|14TH Ave|07a307pido7r~
+Taco Bell|286 Sun Valley Mall|08s309087y2i~
+Taco Bell|5400 Ygnacio Valley Rd|09l508vs7y2i~
+Del Taco|282 Sunset Ave|093k0b5j7yc7~
+Taco Del Mar|201 E Dorset Dr|0amp0cvodo35~
+Taco Del Mar|3101 Balfour Rd|0bec08opdo1c~
+Del Taco|10506 Trinity Pkwy|0e2z09nv7yc4~
+Taco Del Mar|2533 W Kettleman Ln|0elq0a5jh663~
+Taco Bell|9146 Harbour Point Dr|0d9f0cjm7y3n~
+Taco truck|8945 Grant Line Rd|0eoc0clmh63n~
+Taco Del Mar|715 Harbor Pointe Pl|0cou0dsqdodf~
+Taco Del Mar|4160 Northgate Blvd|0db10e94do9r~
+Taco Bell|5116 Fair Oaks Blvd|0ebf0duz7y1z~
+El Fogon Taco Shop|623 4th St|03w50dezh6bb
+Taco Daddy's|621 Las Juntas St|087v09egdo6d
+El Taco Ranchero|920 Commercial St|08hi04sydo84
+Rico Mac Taco Taqueria|25125 Santa Clara St|08k406jgdo4w
+Taco Rico|525 7th St|065307ilh6a5
+Los Compadres Taco Truck|1536 23rd Ave|07g807lkka7r
+El Taco Zamorano|4800 International Blvd|07n507hgdo7r
+The Crazy Taco|8820 International Blvd|07wr07c4do7r
+La Tortilla Taco Truck|745 85th Ave|07t407b7ka7r
+Cha Cho's Taco|266 E Campbell Ave|09oj03r9do1u
+Rock n' Taco|131 W Santa Clara St|0a34044qh6af
+Los Toluca Taco Truck|811 E Arques Ave|096904hhdoc9
+Mr. Taco Express|1315 E Julian St|0a9r049okaaf
+Royal Taco|1469 Landess Ave|0a7c04r1do6o
+Taco Romo's|905 Bluebell Dr|0b9i06zgka60
+The Taco Panzon|2198 Campbell St|070i07uldo7r
+T J Taco Jalisco|700 Broadway|07cc0a4zdocy
+Taco Max|2101 W College Ave|03ge0cp4dobb
+El Milagro Taco Truck|1212 Petaluma Hill Rd|03sb0cjtkabb
+TipTop Taco|10007 Main St|04470bk6h68b
+Taco Addiction|835 Lincoln Ave|070w0bn7do7f
+La Casa Del Taco|904 Enterprise Way|075m0b9bka7f
+Taco Patrol|6750 Brentwood Blvd|0blu08xuka1c
+Limonense Taco Truck|1790 W Charter Way|0ekc08qmkac4
+Las Perlas Taco Truck|218 N Cherokee Ln|0eys0abeka63
+Taco Tuesdays|715 Harbor Pointe Pl|0cp10dtidodf
+Loco Taco|2215 Del Paso Blvd|0di30dyzdo9r
+Los Viejones Taco Truck 1|236 Ocean St|094l01bgkab5
+Don Rafas Taco Shop|3530 N Wilson Way|0exr096tdoc4
+Taco Bravo|5469 Snell Ave|0ak903i5doaf~
+Taco Bravo|43472 Grimmer Blvd|09ji05hddo4g~
+Taco Bar on Wheels|1300 E San Antonio St|0abm0479kjaf
+La Chilanguita Taco Truck|590 Saratoga Ave|09g703zdkaaf
+El Taco Grande Restaurant|425 Center St|02jh0dzmdo4y
+El Fogon Taco Shop Santa Rosa|623 4th St|03r70cntdobb
+Taco Fresco Burgers and Fries|8168 Florin Rd|0duf0d31do9r
+El Taco De Oro|112 E El Camino Real|090m04d9doc9~
+Fiesta Taco|4949 Stevenson Blvd|09e105mqh64g~
+Taco Loco|217 Southwest Blvd|03sz0bumdo9g~
+Taco Exxpress|4601 Freeport Blvd|0d5y0ddlka9r~
+Taco Loco|2326 J St|0db70dp3ka9r~
+Vallarta's Taco Bar|3033 24th St|062p07cmdoa5
+Nena's Taco|7030 Brentwood Blvd|0blv08wj7y1c
+The Happy Taco Taqueria|184 San Mateo Rd|05xi055mdo4v
+La Penca Azul Taco Truck|720 High St|07kd07h0do7r
+Un Taco Mas|21001 San Ramon Valley Blvd|09p0074fdoar
+El Taco Magico|501 Main St|08xy0b40doc8
+Taco House Mexican Grill|5066 West Ln|0eqo099fdoc4
+El Taco Feliz|13320 Depot St|0c9q0279doak
+Martha's Taco Truck|3 Market St|072d07psdo7r
+Taco Exxpress #7|9146 Harbour Point Dr|0d9e0cjmdo3n
+La Jefa Taco Truck|531 Bay Shore Blvd|064e078udoa5~
+Taco Cantina|497 Reynolds Cir|09yi04eidoaf~
+Taco Sagrado|2484 W 3rd St|03eg0cmvldbb~
+Mr Taco|819 Davis St|09dc0by9h6cx~
+Taco Express|3264 W Hammer Ln|0e7s09f5doc4~
+North Border Taco|5308 Pacific Ave|0ejz0991h6c4~
+La Piedad Taco Truck|16201 S Harlan Rd|0epf07toh65t~
+Laredo Taco Company|3251 Sunrise Blvd|0exm0drzh68v~
+Las Diablitas taco shop|200 Sunset Ave|093i0b57kac8
+Super Taco Mexican Food To Go|2175 Railroad Ave|0a3y09dddo8g
+Mr Taco Mexican Grill Inc|3032 Waterloo Rd|0f05093zdoc4
+Tacos Los Reyes Taco Truck|2300 Edison Ave|0dt90e2gdo9r
+Taco Libre|55 Cambon Dr|05lp0730doa5~
+Emma's Taco House|1617 Sacramento Ave|0ct40dtfdodf~
+El Rico Taco|1660 Broadway St|07ka05avdo90~
+El Taco De Oro MH|3215 Middlefield Rd|07op056odo6j~
+El Super Taco Man|476 Victory Ave|061706jndobw~
+El Mini Taco|1915 W El Camino Real|08id04kodo77~
+Tao of Taco|190 Jefferson Dr|07y00596ka6j~
+Americo taco truck|3152 Depot Rd|08b506gudo4w~
+Elia's Taco Truck|15702 E 14th St|08b706ygdoai~
+El Taco|16240 Foothill Blvd|08ew06ykh6ai~
+Estelita taco truck #1|26978 Hesperian Blvd|08i706fjdo4w~
+Metro Taco|29950 Huntwood|08th06cdka4w~
+Taco Bar at The Market|1355 Market St|061k07jakaa5~
+Vip Taco|1243 33rd Ave|07iv07jbka7r~
+Taco Grill|3340 E 12th St|07j107j6do7r~
+Taco Fino Express|1508 Park St|07e907g8do07~
+Mr. Taco Paula's Food|9401 International Blvd|07xd07b1b27r~
+Taco Guapo|126 Sutter St|065h07n2kaa5~
+Fat Taco|525 Howard St|067707medoa5~
+Taco Taco|301 Sacramento St|066i07o5kaa5~
+Snap Taco|1108 Pacific Ave|092c01bukab5~
+Taco El Porkys|14000 Blossom Hill Rd|09xe03d2ka68~
+Wahoo's Fish Taco|19626 Stevens Creek Blvd|094e0413ka2s~
+Taco El Molcajete|5722 Malpas Dr|0a0103c07yaf~
+Taco Annex|387 S 1st St|0a4u0439kaaf~
+Taco Bar|7675 Thornton Ave|08xr05mjdo7i~
+Taco Maker|1551 California Cir|09vb0517ka6o~
+Mio Taco|1670 Rogers Ave|09zs04eqdoaf~
+El Taco Chido|Wooster Ave|0a9r049kdoaf~
+Pleasanton Taco Stand|3684–3856 Santa Rita Rd|0a7e06wrka8i~
+Taco John's|1284 W 11th St|0dkd078xkacm~
+Broadway Taco|464 Broadway St|064v07pbkaa5~
+Taco Zone|800 Carlson Blvd|06ox08nlh696~
+Paloma's Taco Truck|1052 1st St|04uw0a3qdo7p~
+El Trompudo Taco Shop|3580 San Pablo Dam Rd|06sq08z5do3k~
+El Torero Taco Truck|2901 San Pablo Ave|074j07v7ka7r~
+The Dunkin Taco|5516 San Pablo Ave|0731080ih67r~
+Taco Ensenada Truck|600 Solano Ave|07cf0a05docy~
+La Fogata Taco Truck|15045 River Rd|01o50d82do4u~
+Los Plebes Taco Truck|3829 Santa Rosa Ave|03r30c8bdobb~
+El Roy's Taco Truck|1569 Sebastopol Rd|03kl0ckadobb~
+Taco Acapulco|2962 Jefferson St|06yp0boxdo7f~
+MexiNica Taco Truck|2949 Stone Valley Road|09cr0822h609~
+Taco Acapulco #2|4530 Clayton Rd|09cw08yvdo2i~
+El Taco Man|4669 Clayton Rd|09e308yzdo2i~
+Las Maris Taco Truck|6404 Pacific Ave|0eif09bq7yc4~
+Gallo's Taco Truck|2203 Grand Canal Blvd|0ee60959doc4~
+Taco La Bonita|Monte Diablo Ave|0eex08xbh6c4~
+Mr. Alex Taco Truck|429 E March Ln|0enc0997doc4~
+Taco-licioso|1045 Indiana St|0en70afxdodn~
+Senor Taco|1730 N Wilson Way|0eug091udoc4~
+Taco Garcia|6220 Fruitridge Rd|0dn70db4do9r~
+Robertito's Taco Shop|6353 Stockton Blvd|0dm60d77h69r~
+The Mexican Taco Shop|8251 Bruceville Rd|0drb0csqdo9r~
+West Coast Taco Bar|8791 Elk Grove Blvd|0e2j0cf6ka3n~
+taco real|114 N Lincoln Way|0enm0b8cka4l~
+Antojo Street Taco Bar|1535 N St|0d7s0doska9r~
+Random Taco Truck|2104 El Camino Ave|0dr80dyydo9r~
+EL Chacuaco Taco Truck|6780 Fair Oaks Blvd|0efy0e2tka1z~
+Taco gomez|4220 E Fremont St|0f4h091h7yc4~
+La Gitana (Taco Truck)|1102 Tubbs Ln|04kr0dswka1s
+Tacos La San Marqueña Taco Truck|1975 Webster St|077e07s2ka7r
+Fluffy's kitchen taco truck|675 El Camino Real|061u06dskaa2~
+Las Delicias De Toñita Taco Truck|300 S 1st St|0a50043qkaaf
+Taco Rouge|1500 Broadway|060407opd3a5
+Taco Bell|2471 Berryessa Rd|0a6g04dd7yaf~
+El Pollo y El Pollito Taco Truck|5599 Snell Ave|0ak703hgkaaf
+24th & Mission Taco House|International Terminal|069306aqkaa5~
+Barrera’s Taqueria Taco Truck|801 1/2 Linden Ave|063v06mxdobw~
+El Emperador Taco Truck|23RD Ave|07fv07iedo7r~
+Frontera Grill Taco Truck 2|14395 Big Basin Way|090d03jodobf~
+Chula Puebla Taco Truck|320 Crescent Village Cir|09sg04nkdoaf~
+Taco Truck-Who Knows The Name|1700 Virginia Ave|0afp047cdoaf~
+La Hacienda Real Taco Truck|2480-2432 Montana St|07le07pcdo7r~
+Taco Palace of Antioch Li|2404 Mahogany Way|0aj809ajh60j~
+Los Gorditos Muniz Taco Shop|1562 S El Dorado St|0erw08rsdoc4~
+El Chilaquil Taco Truck|4510 Pell Dr|0dc80e9ph69r~
+El Señor del Monte Taco Truck|739 Arden Way|0di50dxwh69r~
+El Patron Burrito Y Taco Shop|2330 Arden Way|0dti0dush69r~
+Taco Twist|740 Texas St|08xh0b6mdo3y~
+Rio Vista Taco Truck|409 State Highway 12|0bn30ahv7y9a~
+Wahoo's Fish Taco - Sacramento|1820 L St|0d910dp6do9r
+El Burrito Loco Taco Truck|6835 Vía del Oro|0ay903c18paf
+El Gran Taco Loco|600 Monterey Blvd|05sk076u8pa5
+Taco Loco|3923 S B St|0f1n08lm8pc4
+El Grullo Taco Truck|10199 9849 Bigge St|07ry075v8p7r
+Los Carnalitos (Taco Truck)|2901 S Norfolk St|072a05r8kaal
+Taco Tuesday|4307 Telegraph Ave|078007yn3k7r~
+Taquizas jalisco Taco para eventos|1133 Mello St|083h056ddo3d~
+Taqueria Rubios Inco Taco Truck|449 Hegenberger Rd|07qi0788do7r~
+El Grullense Taco Truck|6900 West Ln|0epn09dl8pc4
+MORA TACO TRUCK|17 St Potrero Hl|065w07fz8pa5
+El Grullense Taco Truck|1328 S Hunter St|0es208sj8pc4
+El Tarasco Taco Truck|7711 Thornton Rd|0eh009es8pc4
+Taco Negris|37726 Niles Blvd|09fx05zp8p4g
+Taco Truck|Concar Drive|06tq05t68pal~
+Taco Truck|Thorton Ave|096h05vs8p4g~
+El Taco De Oro|1177 Great Mall Dr|0a0s04qy8p6o~
+The Taco Lady - Margarita|1494 Cathay Dr|0ajk045ndoaf~
+The Bay's Taco Truck - Emeryville|1250 67th St|0710083jka3t
+Taco Truck Loma Linda|2509 Bayshore Blvd|0654070t8pa5
+Tony's Taco Truck|2955 Merced St|07z306yf8pai
+El Salto Taco Truck|2525 Springs Rd|07mt0a2o8pcy
+Origenes Taco Truck|2005 Redwood Rd|06v90bqf8p7f
+La Tropical Taco Truck|N Pershing Ave|0ehx095n8pc4
+El Grullo Taco Truck|1001 Bigge St|07s9074k8p7r~
+Arteaga's Taco Truck|37531 Dusterberry Way|096w05t48p4g
+Leo's Taco Truck|1990 S El Camino Real|06v605rw8pal~
+Leo's Taco Truck|1234 Great Highway|05by07cn8pa5~
+La Jefa Taco Truck|601 Mission Bay Blvd N|065y07na8pa5~
+Spartan Taco Truck|447 E William St|0a6e043c8paf~
+El Grullense Taco Truck|34044 Fremont Blvd|08wq06008p4g~
+La Gitana Taco Truck|1102 Tubbs Ln at Hwy 128|045j0e8w8p1s~
+La Piedad Taco Truck|2600 Northgate Blvd|0dgd0e4q8p9r~
+North Border Taco|** Moving Target **|0e140e578p9r~
+Spicy Burrito Taco Truck|1953 Auto Center Dr|0aj809av8p0j
+El Taco De Oro Rm|5210 N 1st St|09gk04tw8p0d
+the_taco_house2021|20 Menker St|0b4x00ti8pda
+Taco Knockdown|1425 Folsom St|062l07i481a5~
+Lady Gomitas Taco Truck|70 Pullman Way|0af903sb8paf
+Chow Down Special Taco Truck|Alameda|06vb07mb8p07
+Tacontento Taco Truck|Woodside Road And Middlefield|07l0059v8p90~
+El Buen Gusto Del Taco|Lane Ave|08mh04ie8p77~
+La India Taco Truck|27403 Industrial Blvd|08ft06dg8p4w~
+Taco Gonzalez #2|21863 Foothill Blvd|08l406sr8p4w~
+Fritas Taco Truck|1900 Folsom St|061t07gk8pa5~
+Street Meat Taco|500 Minnesota St|067p07ke8pa5~
+Los Compadres Taco Truck|2nd st|067a07lr8pa5~
+The Taco House|115 Cliff St|093p019p8pb5~
+Alviso Taco Truck|N 1st St|09gk04s48paf~
+El Taco De Oro Truck|5208 First St|09ih04rw8paf~
+Estelita Taco Truck|43411 Grimmer Blvd|09ou05e78p4g~
+Wyss Taco Truck|2731 N 1st St|09ye04gc8paf~
+La Flor De Jalisco (Taco Truck)|2409 Macdonald Ave|06l808rhdo96~
+El Manatial Taco Truck|2959 San Pablo Ave|071p084k8p13~
+The Taco Panzon Truck|Campbell St|072g07tr8p7r~
+Mi Grullense Taco Truck|30th Ave|0732085p8p7r~
+Monterroso Taco Truck|Market Street|076o07t78p7r~
+Taco mixes|1598 Fairgrounds Dr|07g80adg8pcy~
+Taco Truck El Duende|8606 Thornton Rd|0eev09hh8pc4~
+Taco Truck El Grullito|8010 Holman Rd|0f6u09hg8pc4~
+Skyline's Secret Taco Truck|Next to the Skyline Gym|064906el8pa2~
+La Barca Jalisco Taco Truck|310 Oyster Point Blvd|06ap06oq8pbw~
+El Taco Zamorano Catering|4800 International Blvd|07n607hg8p7r~
+Antojitos Mexicanos Taco Truck|Ortega Ave|093f04lv8p77~
+Mexico Tipico Taco Truck|40648 Fremont Blvd|09jf05of8p4g~
+La Guadalupana Taco Truck|Canal Blvd|06e508ma8p96~
+Door De Jalisco Taco Truck|319 21st St|06k508rm8pdc~
+Tacos Juanita's Taco Truck|1990 Broadway St|07bc0acg8pcy~
+Ortega's West Taco Truck|4205 W Capitol Ave|0cla0do88pdf~
+Los Grullenses Taco Truck||06y408f38pao~
+San Jose Taco Festival Of Innovation|1650 Senter Rd|0acj040e81af~
+Taco The Town|531 Broadway|05q10bia8pbs~
+TacoMania (Taco Truck)|2915 Monterey Hwy|09vq03kl8paf~
+Mi Virgencita Taqueria Taco Truck|3363 San Pablo Dam Rd|06r108z48pao~
+West Sac Beer, Wine & Taco District||0cs30dml2bdf~

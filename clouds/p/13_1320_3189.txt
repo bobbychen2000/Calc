@@ -1,0 +1,260 @@
+Kohl's|1855 41st Ave|09ii01d4621y
+Macy's|1865 41st Ave|09i101d1621y
+Target|1825 41st Ave Capitola|09i001cm621y
+CineLux Capitola|1475 41st Ave|09ij01bre71y
+Bed Bath & Beyond|3555 Clares St|09hu01dm621y
+23rd Ave Beach Santa Cruz|23rd Ave|09e6018efab5
+CVS Pharmacy|809 Bay Ave|09lg01e7fq1y
+Wells Fargo|1700 41st Ave|09j701cd1q1y
+Shell|1649 41 St Ave|09j001c5941y
+Bank of America|4055 Capitola Rd|09iz01ce1q1y
+Starbucks|21620 E. Cliff Drive|09cj01944rb5
+Wingstop|3555 Clares Street|09hq01dn7y1y
+Peet's Coffee|819 Bay Ave|09lj01ec4r1y
+McDonald's|1760 41st Ave|09jf01cp7y1y
+Verve Coffee Roasters|816 41st Ave|09j4019l4rb5
+Chase|1990 41 St Ave|09j701di1q1y
+Burger King|2001 41st Ave|09iy01dm3c1y
+IHOP|1549 41st Ave|09iy01bz311y
+Nothing Bundt Cakes|3555 Clares St|09i601dm1l1y
+Olive Garden|3400 Clares St|09hx01debu1y
+Pizza My Heart|209 Esplanade|09mn01btfy1y
+Domino's Pizza|3555 Clares St|09hi01dafy1y
+CVS|1750 41st Ave|09jf01cifq1y
+Baskin-Robbins|1601 41st Ave|09iq01c1ba1y
+Mountain Mike's Pizza|3715 Portola Dr|09ia019ifyb5
+The Home Depot|2600 41st Avenue|09jk01f9a0bu
+KFC|2120 41st Avenue|09j601dt7y1y
+Starbucks|1955 41st Avenue Space A-1|09iq01di4r1y
+Chipotle Mexican Grill|1955 41st Ave|09iq01dgdo1y
+Little Caesars Pizza|1701 Portola Dr|09cr0199fyb5
+Chevron|1650 41st Ave|09j501c6941y
+Wetzel's Pretzels|1855 41st Avenue|09i501cu7y1y
+The Penny Ice Creamery|820 41st Ave|09j5019nbab5
+Betty Burgers|1000 41st Ave|09j301a53cb5
+Pleasure Pizza|4000 Portola Dr|09j1019bfyb5
+Chevron|2680 SOQUEL AVE|09c401fe94b5
+Pizza My Heart|2180 41st Ave|09j701e8fy1y
+ARCO|705 Capitola Rd|09bs01du94b5
+Valero Energy|1701 Capitola Rd|09ed01cy94b5
+Chevron|836 Bay Avenue|09le01eq941y
+Bank of the West|3820 Capitola Rd|09ig01c81p1y
+CVS Pharmacy|1825 41st Ave|09i101cmfq1y
+Outdoor Supply Hardware|1601 41st Ave|09in01c3a01y
+Fifth Third Bank|1960 41st Ave|09j601d91p1y
+Hestwood County Park|1230 Harper St|09cr01cgfab5
+Felt Street Skatepark|1805 Felt St|09dw01aafab5
+BeWell IV|1200 41st Ave|09ja01azb01y
+35th Ave Beach|23499 E Cliff Dr|09hl017sfab5
+Floral County Park|656 38th Ave|09ig018wfab5
+Shadowbrook Restaurant|1750 Wharf Rd|09lm01ci0e1y
+Zameen At The Point|851 41st Ave|09j2019ndjb5
+Margaritaville|231 Esplanade|09mj01bxdo1y
+23rd Ave Beach Santa Cruz|23rd Ave|09fy016wfab5
+Mark Allen Coaching|226 Anchorage Ave|09gn017qkmb5
+Begonia Plaza|1240 41st Ave|09j601b6ih1y
+Wharf To Wharf Race|2121 41st Ave|09j001drfa1y
+Santa Cruz Special|1855 41st Ave|09i801cyih1y
+Whole Medicine|1595 38th Ave|09ic01c0b01y
+76|1701 Cpitola Rd|09e601cw94b5
+U.s. Bank Branch|601 Bay Ave|09m701dn1p1y
+Comerica Bank|1960 41st Ave|09j601d91p1y
+21st Avenue Beach|1054 41st Ave|09j501ahfab5
+Jose Avenue County Park|1435 Jose Ave|09bu01crfab5
+Capitola Branch Library|2005 Wharf Rd|09kz01dncs1y
+Union Bank|601 Bay Ave|09m701dn1p1y
+Valero|2501 S Main St|09lc01f894bu
+Taqueria Vallarta|893 41st Ave|09j3019pkab5
+76|2195 41st Ave|09j001e9941y
+Bmo Bank N.a Branches|3820 Capitola Rd|09ih01c71p1y
+Thai Basil|210 Monterey Ave|09n401c4kl1y
+Nob Hill Foods|809 Bay Avenue|09lm01e59o1y
+Canton Restaurant|900 41st Ave|09j5019t4db5
+Asian Express|1955 41st Ave|09iq01dhlk1y
+A&w Restaurant|2120 41st Ave|09j701dt7y1y
+Chili's Grill & Bar|1855 41st Avenue|09io01cwh61y
+Big 5 Sporting Goods|1600 41st Ave|09j801c1jh1y
+Dollar Tree|1950 41st Ave|09j801d66b1y
+Mattress Firm|2100 41st Ave|09j401dmde1y
+Hot Topic|1855 41st Ave|09i801cv4m1y
+Coffeetopia|1443 Capitola Rd|09di01d24rb5
+Cat & Cloud Coffee|3600 Portola Dr|09hv019d4rb5
+Tacos Moreno|1601 41st Ave|09in01c6do1y
+Coffeetopia|3701 Portola Dr|09i3019h4rb5
+Pleasure Point Beach Capitola|Pleasure Point Beach Capitola|09el017xfab5
+Brommer Street County Park|1451 30th Ave|09go01bgfab5
+Dollar Tree|21515 E Cliff Dr|09c9019o6bb5
+Michaels Stores|Brown Ranch Marketplace|09hm01dm0y1y
+BevMo!|1820 41st Ave|09jf01cscx1y
+Grocery Outlet|1210 41st Avenue|09jg01b26b1y
+Main Street Bagels|1475 41st Ave|09iz01bq1j1y
+Men's Wearhouse|2145 41st Ave|09iz01dzdk1y
+SalonCentric|2001 40th Ave|09in01dm9v1y
+Ulta Beauty|1855 41st Avenue|09im01d19v1y
+Ross Dress for Less|1955 41st Ave|09ij01df6b1y
+Journeys|1855 41st Ave|09if01cwie1y
+Sante Adairius Rustic Ales|103 Kennedy Dr|09nc01ex321y
+Dairy Queen Grill and Chill|816 Bay Ave|09ls01eb7y1y
+Erik's DeliCafe|1475 41st Ave|09iz01bqht1y
+Togo's Sandwiches|1955 41st Ave|09iq01dght1y
+Wasabi Sushi|3555 Clares St|09hq01dmk11y
+O'Neill|23610 E Cliff Dr|09hx017sfab5~
+Extra Mile|2680 Soquel Ave|09c401fd55b5
+Santa Cruz County Bank|819 Bay Ave|09ll01ec1q1y
+Charles Schwab|2407 Porter St|09l801f21qbu
+Market Cocina|1710 41st Ave|09jg01cfka1y
+Genji|1710 41st Ave|09jg01cek11y
+King's Plaza Shopping Center|1601 41st Ave|09iz01bwih1y
+Citibank|1995 41st Ave|09ix01dh1q1y
+Lucky|1475 41st Ave|09iq01bw9o1y
+It's Just Wings|1855 41st Avenue|09io01cw481y
+Barnes & Noble|1855 41st Ave|09il01d62r1y
+Round Table Pizza|3715 Portola Dr|09i5019hfyb5
+Beck's Shoes|1855 41st Ave|09i601cyie1y
+Jamba|3555 Clares St|09hx01doiw1y
+Starbucks Coffee Company|809 Bay Ave|09lm01e84r1y
+Goodwill Central Coast|1550 41st Ave|09j901bxi51y
+Trader Joe's|3555 Clares St|09hk01deja1y
+Whole Foods Market|1710 41st Ave|09jf01cfja1y
+Los Pericos Market|21400 E Cliff Dr|09bn019fdob5
+Peoples Coffee|1200 17th Ave|09dv01bj4rb5
+Kings Paint and Paper|1220 41st Ave|09jb01b4a01y
+Naka Sushi|1200 41st Ave|09j901azk11y
+Kaito|830 41st Ave|09j4019j12b5
+Quality Market|300 Capitola Ave|09mo01c59o1y
+Polar Bear Ice Cream|104 Stockton Ave|09ml01bzba1y
+Avenue Cafe|427 Capitola Ave|09m501cn3i1y
+Kaito|1855 41st Ave|09im01d0k11y
+See's Candies|1601 41st Ave|09iq01c63q1y
+Live Oak Elementary School|1916 Capitola Rd|09ek01cq77b5
+CosmoProf|4150 Capitola Rd|09je01c19v1y
+Orangetheory Fitness|1501 41st Ave|09ik01by9t1y
+LensCrafters|1855 41st Ave|09ih01cq7o1y
+Vans|1855 41st Ave J01|09i901ct4m1y
+Bay Federal Credit Union|3333 Clares St|09hn01d25h1y
+Amazon Returns Kohl's|1855 41st Ave|09il01d0ls1y~
+Roux Dat Cajun Creole|3555 Clares St|09hu01dm3k1y
+Sushi Garden|820 Bay Ave|09lr01egk11y
+IronHorse Home|3825 Clares St|09ih01do921y
+Santa Cruz CA Showroom|1230 Thompson Ave|09hh01axa0b5
+SOQUEL GAS AND FOOD|2501 S MAIN ST|09lc01f994bu
+Soquel CA Home Center|2435 41st Ave|09ix01eya0bu
+Taqueria Michoacan|21401 E Cliff Dr|09bo019jdob5
+Flashbird|830 41st Ave|09j5019q47b5
+Naka Sushi|1200 41st Ave|09j2019ok11y
+Sorabol|1855 41st Ave|09i101ctce1y
+West Coast Community Bank|819 Bay Ave|09li01ee1q1y
+Chinese Gourmet Express|1855 41st Ave|09j501d44d1y
+Orchard Supply Hardware|1601 41st Ave|09io01c3a01y
+Starbucks Coffee Company|1825 41st Ave|09i001cn4r1y
+Bamboo Garden Restaurant|3744 Capitola Rd|09i301c74db5
+New Leaf Community Markets|1210 41st Ave|09je01b0a41y
+Beckmann's Old World Bakery|1053 17th Ave|09cv01bf1lb5
+Lauden Pharmacy|1820 41st Ave|09jf01cufq1y
+Frenchy's Adult Store|3960 Portola Dr|09iy019c2rb5
+Capitola Hotel|210 Esplanade|09mn01bwb41y
+Sandcastle Cafe|110 Stockton Ave|09mm01by4r1y
+Nashville Fire Chicken|1855 41st Ave|09i101cv471y
+Lago di Como|21490 E Cliff Dr|09bs019dbub5
+El Jardin Restaurant|655 Capitola Rd|09bm01dwdob5
+Live Oak Supermarket|1668 Capitola Rd|09dx01cu9ob5
+Green Acres Elementary|966 Bostwick Ln|09cv01f477b5
+Aloha Island Grille|1700 Portola Dr|09cq0197a2b5
+Sunny Cove Retreat|295 Geoffroy Dr|09c5018rb4b5
+Santa Cruz Library-Live Oak Branch|2380 Portola Dr|09er0198csb5
+Casa Rosita's|2608 Portola Dr|09g6019bdob5
+Taqueria Tepeque|3555 Clares St|09hq01dmdo1y
+The Point Market|23040 E Cliff Dr|09gz01799ob5
+Jade Street Park Community Center|4400 Jade St|09kk01b2fa1y
+Buzzo Pizza|2510 S Main St|09lj01f2fybu
+Village Host Pizza & Grill|819 Bay Ave|09li01edfy1y
+Carpo's Restaurant|2400 Porter St|09lc01f40ebu
+Dharma's Restaurant|4250 Capitola Rd|09jx01c6le1y
+Chill Out Cafe|860 41st Ave|09j5019p31b5
+Michés and Ceviches|743 41st Ave|09j20196i2b5
+Cafe Cruz|2621 41st Ave|09iz01fe0ebu
+Suda|3910 Portola Dr|09ip019c0eb5
+Taqueria Hernandez|3790 Portola Dr|09ia019dh6b5
+Dynasty Restaurant|3601 Portola Dr|09hw019h4db5
+Zelda's on the Beach|203 Esplanade|09mp01bri21y
+My Thai Beach|207 Esplanade|09mn01bskl1y
+Bay Bar & Grill|209 Esplanade|09mm01bs1t1y
+Paradise Beach Grille|215 Esplanade|09ml01bui21y
+Mr Toots Coffeehouse|231 Esplanade|09mj01bw4r1y
+Trestles Restaurant|316 Capitola Ave|09mi01c8h61y
+Capitola Tap House|401 Capitola Ave|09ma01cb321y
+Mijo's Taqueria|200 Monterey Ave|09n401c0do1y
+Surf City Coffee|2551 S Rodeo Gulch Rd|09hk01f44qbu
+Salsas Taco Bar|1710 Brommer St|09dp01bhdob5
+The Sand Bar Capitola|211 Esplanade|09mm01bt1t1y
+26th Ave Beach|22798 E Cliff Dr|09fi017cfab5~
+Cole's Bar-B-Q|2590 Portola Dr|09g7019d1ub5
+Hernandez Market|3790 Portola Dr|09ic019d9ob5
+Mr. Kebab and falafel|201 Esplanade|09mr01bs7r1y
+Drink La Vie|101 Kennedy Dr|09nd01ewh61y
+Rip Curl|753 41st Ave|09j20199jyb5
+El Rosal Bakery|21513 E Cliff Dr|09c9019l1lb5
+Capitola Beach Suites|5000 Cliff Dr|09m601bqb41y
+Sapporo Ramen|1200 41st Ave|09j901azgx1y
+Chinese Village|3780 Capitola Rd|09i801c34db5
+The Daily Grind Coffee|115 San Jose Ave|09mq01bx4r1y
+BrewTopia|115 San Jose Ave|09mo01bx2c1y
+Best Western Plus Capitola By-The-Sea Inn & Suites|1435 41st Ave|09iz01bkb41y
+Capitola City Hall|420 Capitola Ave|09mb01ciks1y
+East Cliff||09d1018s25b5
+Z Ma Inc|705 Capitola Rd|09bt01duh6b5
+New Bohemia Brewing Co.|1030 41st Ave|09j501aa32b5
+Blue Lava Café|2121 41st Ave|09iy01dr3i1y
+Village East|1855 41st Ave|09im01d0h61y
+Left Coast Sausage Worx|107 San Jose Ave|09mr01bub21y
+Capitola Jjj Group Inc|231 Esplanade|09mj01bvh61y
+Pleasure Pizza East Side Eatery|800 41st Ave|09j4019kfyb5
+Santa Cruz Subaru|4100 Auto Plaza Dr|09jg01ei1b1y
+21st Avenue Beach|881 41st Ave|09dh018n25b5
+Sweet Pea's Cafe & Catering|2121 41st Ave|09iw01dvh61y
+Tacos Moreno 3|201 Esplanade|09mr01brdo1y
+Yogurtland Capitola|1955 41st Ave|09iq01dg8y1y
+Ace Hardware|1214 Soquel Ave|09c501bpa0b5~
+Little Caesars Pizza|1440 41st Ave|09j701bpfy1y~
+Cinnabon|1855 41st Ave|09j301d07y1y~
+Straw Hat Pizza|4000 Auto Plaza Dr|09ja01edfy1y~
+Carl's Jr.|1855 41st Ave|09io01cs7y1y~
+Hot Dog on a Stick|1855 41st Ave|09i301cu7y1y~
+Sbarro|1855 41st Ave|09i001cufy1y~
+Chick-fil-A|18542 MacArthur Blvd|09mt01dx7y5a~
+Camellia Tea Room|911 Capitola Ave|09ml01eq4r1y
+Señor Chilaquiles|2623 41st Ave|09iv01fedobu
+Stagnaro Charter Boats|1718 Brommer St|09dr01bg8ab5
+Castaways|3623 Portola Dr|09i0019ikpb5
+Party City|2460 17th Avenue|09el01fefdb5
+Emozioni|21490 E Cliff Dr|09bs019ebub5
+Live Oak American|1200 17th Ave|09dp01bl94b5
+The Bay School|5400 Soquel Ave|09fc01f077b5
+Far West Nursery|2669 Mattison Ln|09gg01eteob5
+Capitola Nursery|3116 Gross Rd|09hf01djeo1y
+Zizzo's Coffeehouse|3555 Clares St|09hu01dn4r1y
+Paula's|3500 Portola Dr|09hk019d31b5
+Hayes European|3301 Portola Dr|09h5019jh6b5
+The Fishlady|2510 Main St|09lg01f3i2bu
+Ruyi Dim Sum|1200 41st Ave|09j901az671y
+Pink Godzilla|830 41st Ave|09j4019nk1b5
+Two Birds Books|881 41st Ave|09j1019s2rb5
+Cliff Cafe|815 41st Ave|09j1019hh6b5
+Amazon Juices|1066 41st Ave|09j501an301y
+Tony & Alba's Pizza & Pasta|1501 41st Ave|09ii01btfy1y
+iCrave|1601 41st Ave|09in01c0h61y
+Coffee Conspiracy|1855 41st Ave|09ip01ct4r1y
+Sherri's Cookies|1855 41st Ave|09in01cv1l1y
+East West Pizza Co.|1855 41st Ave|09ij01cwfy1y
+Casa Moreno|1855 41st Ave|09ii01czh61y
+Pizza Pizzeria Plus|1855 41st Ave|09i901cwfy1y
+Off The Block|115 San Jose Ave|09mp01bwba1y
+Sea Side Coffee|115 San Jose Ave|09mp01by3i1y
+Santa Cruz Poke|115 San Jose Ave|09mn01bxh61y
+Fog Bank|211 Esplanade|09mm01bth61y
+Bouchees|110 Stockton Ave|09ml01bz1l1y
+Stockton Bridge Grille|231 Esplanade|09mj01bwdj1y
+Calypso's Cove|311 Capitola Ave|09mi01c53i1y
+Just Cake|712 Capitola Ave|09mg01dw1l1y
+Buzen Foods|509 Bay Ave|09mf01dh7y1y
+Casa Birria|509 Bay Ave|09mf01djdo1y

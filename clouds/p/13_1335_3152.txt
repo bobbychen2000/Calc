@@ -1,0 +1,252 @@
+Sacramento Public Library|1000 Caroline Ave|0eoy0b74cs4l
+Greer Basin|136 Fumasi Dr|0eid0b7rfa4l
+Ace Hardware|1067 C St|0eox0b80a04l
+Pizza Guys|640 Carol Dr|0eng0bc1fy4l
+McDonald's|324 Pine St|0ep90b7l7y4l
+Dutch Bros Coffee|325 Pine St|0epf0b7m4r4l
+Starbucks|1200 C St|0eoo0b7j4r4l
+Taco Bell|1069 C St|0eox0b7s7y4l
+Round Table Pizza|1067 C St|0ep30b7vfy4l
+CVS Pharmacy|1063 C St|0eos0b7wfq4l
+Carl's Jr.|1065 C Street|0eop0b7q7y4l
+Domino's|1000 C Street|0eoa0b7jfy4l
+Little Caesars Pizza|905 C St|0eo30b7pfy4l
+Meadowview Park|1128 Meadow View Dr|0eku0b4afa4l
+The Hangout|12 N School Street|0eo40b7sh64l
+Save Mart|1059 C St|0eoe0b7x9o4l
+Banner Bank|701 C St|0ene0b7q1q4l
+Mobil|700 C Street|0eng0b7n944l
+Hunan House|1067 C St|0ep50b7w4d4l
+Tacos Romero|114 N Lincoln Way|0enn0b8cka4l
+Roundstone Park|950 Roundstone Dr|0eqg0bc6fa4l
+Walker Community Park|13665 Sargent Ave|0eh40b9mfa4l
+GALT GAS AND FOOD|627 N. LINCOLN WAY|0en70bbp944l
+Lions Oak Park|245 Oak Ave|0emf0b97fa4l
+Warrior Gymnasium|145 N Lincoln Way|0enx0b8raa4l
+Baja Fresh|952 Simmerhorn Rd|0eoc0baado4l
+Banda Burrito|1055 C St|0eo70b7qdo4l
+Wells Fargo Bank|602 C St|0en40b7j1p4l
+ARCO|702 N Lincoln Way|0emz0bbv944l
+Krispy Krunchy Chicken|952 Simmerhorn Road|0eo90baa474l
+Denny's Restaurant|1055 C St|0eo80b7qh64l
+Cake it Away|669 Arnett Way|0eqf0bcv1l4l
+Tequileros Galt|640 Carol Dr|0enf0bc0do4l
+Family Dollar|104 N Lincoln Way|0enj0b866b4l
+Valley Oaks Elementary School|21 C St|0ekv0b7a774l
+Jamba Juice|952 Simmerhorn Rd|0eoc0ba9iw4l
+Chevron|955 Simmerhorn Road|0eoo0ba8554l
+Subway|1067 C St|0ep00b7tht4l
+Valero|627 N Lincoln Way|0en90bbo944l
+76|952 Simmerhorn Rd|0eoc0ba9944l
+Union Bank|1059 C St|0eof0b7y1q4l
+Las Islitas|908 C St|0eo50b7kdo4l
+Amigos Market|229 S Lincoln Way|0enl0b7x9o4l
+Burger King|526 Fairway Dr|0eq10b6wh64l
+7-Eleven|301 Pine St|0epc0b7q554l
+Pizza Palace|227 S Lincoln Way|0enm0b7wfy4l
+ExtraMile|955 Simmerhorn Rd|0eoq0bab554l
+Stagehands Children's Theatre|410 Civic Dr|0ep00b7ikm4l
+River Rock Brewery|608 N Lincoln Way|0en50bbh324l
+Veterans Field|900 Caroline Ave|0enz0b6xfa4l~
+Pine St|325 Pine ST|0epf0b7n4r4l
+RR MS OILS INC|700 C STREET|0eng0b7n944l
+Squeeze Inn|545 Industrial Dr|0els0bbq3c4l
+Papa's Pizzeria|908 C St|0eo60b7lfy4l
+La Quinta|1000 C St|0eo90b7jdo4l
+Taco Feliz|630 C St|0ena0b7jka4l
+La Flor De Dahlia|1067 C St|0ep30b7u3i4l
+Galt Food Center|814 A St|0env0b829o4l
+El Socio|922 Simmerhorn Rd|0eo50bajh64l
+Galt China Express|1061 C St|0eoy0b80f74l
+Stratton's Pizzeria|330 S Lincoln Way|0eng0b7ify4l
+Galt Adventist School|619 Myrtle St|0ems0b8q774l
+Dawg’s Cantina n Grill|299 Emerald Oak Dr|0ejx0b9i1t4l
+Pastosa By Lucia|545 Industrial Dr|0elt0bbrbu4l
+Cafe Latte Company|1000 C St|0eob0b7h4r4l
+Prime Nutrition|905 C St|0eo40b7q3i4l
+Aroma Panaderia|241 S Lincoln Way|0enl0b7u1l4l
+Spaans Cookie Co|456 C St|0emk0b7g1l4l
+Compadres Market|502 C St|0emo0b7h9o4l
+Best Western Galt Inn|620 N Lincoln Way|0en20bbme04l
+Galt - Marian O Lawrence Library|1000 Caroline Ave|0eox0b73cs4l
+Galt City Hall|380 Civic Dr|0ep00b7hks4l
+A&amp B Pizza Inc|640 Carol Dr|0enh0bc2h64l
+Full Moon Palace|1000 C St|0eob0b7i4d4l
+Lee Lowe Inc.|814 A St|0enr0b829o4l
+Something Sweet|440 C St|0emh0b7f1l4l
+Back Alley Brewhouse|215 4th St|0em70b7m2c4l
+Fumasi Oak Preserve|214 S Emerald Oak Dr|0ejs0b7bfa4l~
+Galt Sports Complex|1022 Caroline Ave|0ep10b6tjf4l
+Yan's Chinese Hot Food|814 A St|0enr0b824d4l
+Jade's Mower Shop|655 C St|0en70b7peo4l
+Bimbo Bakeries|85 Enterprise Ct|0el90bcg1l4l
+Philly Boys|640 Carol Dr|0enh0bc2h64l
+Indian Kitchen|952 Simmerhorn Rd|0eo90babbg4l
+Wholey Ravioli|1067 C St|0ep70b7wbu4l
+Old Town Diner|227 S Lincoln Way|0eno0b7x3c4l
+The Coffee Shop Bakery|239 4th St|0em90b7h4r4l
+The Meltdown|1055 C St|0en20bckht4l
+Galt Pharmacy|1000 C St|0eob0b7kfq4l
+Quik Stop|602 4th St|0emg0b6h554l
+Brewsters Kitchen & Cocktails|201 4th St|0em60b7o0e4l
+Yogurt Sundae|1067 C St|0eox0b7zba4l
+Fairsite Elementary School|902 Caroline Ave|0eny0b73774l
+Gora Aquatic Center|630 Chabolla Ave|0eoa0b6nk34l
+Metro by T-Mobile|239 S Lincoln Way|0enl0b7vdu4l
+Koala Bear Grill & Chill|1061 C St|0eok0b7za24l
+The Mix Up Mediterranean Table|415 1/2 C St|0emd0b7idj4l
+Cactus Mexican Dining|908 C St|0eo60b7ldo4l~
+River Rock Brewery|608 N Lincoln Way|0enn0b7p324l~
+Tacos Romero|321 A St|0ely0b86do4l~
+Ampm|702 N Lincoln Way|0emv0bbx554l
+Interstate More For Less|702 N Lincoln Way|0en00bbx9o4l
+Mama's Sushi & Teriyaki|1000 C St|0eoa0b7mk14l
+Valley Pharmacy Express|835 C St|0eny0b7qfq4l
+Jefe's Cantina Grill|227 S Lincoln Way|0eno0b7xdo4l
+United States Postal Service|600 N Lincoln Way|0en40bb9ge4l
+Fitness Pro|550 Industrial Dr|0ell0bbp9t4l
+Mr. Pickle's Sandwich Shop|955 Simmerhorn Rd|0eop0babht4l
+Galt Farmer's Market||0eos0b6q7t4l
+Neighbors Market & Spirits|952 Simmerhorn Rd|0eod0ba9554l
+T-Mobile|1067 C St|0eou0b7ydu4l
+StevieBoy Burgers|520 N Lincoln Way|0ena0bb13c4l~
+El Arcoiris Taqueria|520 N Lincoln Way|0en90bb2do4l~
+El Meson de la More|610 Chabolla Ave|0eo90b71do4l~
+taco real|114 N Lincoln Way|0enm0b8cka4l~
+Reyes Tacos|800 C St|0enm0b7mh64l~
+Galt Christian School|801 Church St|0enw0b5z774l~
+Heritage Senior Mobile Home Park|700 2nd St|0elr0b60fa4l~
+Huisman Auctions Inc.|908 C St|0eo50b7k144l
+Palm Garden Apartments|701 A St|0en70b86af4l
+Chevron Station Galt|301 Pine St|0epc0b7q554l
+The Galt Flea Market|610 Chabolla Ave|0eor0b6m8e4l
+Galt Furniture|835 C St|0enw0b7w924l
+Trailridge Apartments|409 N Lincoln Way|0enq0badaf4l
+Papas & Wings|803 C St|0enl0b7pjj4l
+Then Again Antiques|401 C St|0em90b7i0j4l
+4th Street Tavern|229 4th St|0em80b7k1s4l
+Vernon E Greer Elementary School|248 W A St|0ei30b7s774l
+The Galt Market|610 Chabolla Ave|0eom0b6n8e4l
+Galt Medical Center|150 N Lincoln Way|0enn0b8ndf4l
+Mobil|952 Simmerhorn Rd|0eoc0baa944l~
+Zestys|1067 C St|0ep30b7v8y4l
+Chabolla Skate Park|620 Chabolla Ave|0eo70b6uil4l
+Antojitos El Huequito y mas|231 S Lincoln Way|0enl0b7wba4l~
+La Fruta Loca Tacos y Mas|321 A St|0elx0b86i24l~
+Barsetti Vineyards|400 4th St|0emf0b6zm54l
+Velvet Grill (Galt)|400 4th St|0eme0b74684l
+S and L|140 Enterprise Ct|0ekp0bbykt4l
+Carson's Coatings|550 Industrial Dr|0ele0bbqg04l
+Express laundry mat|305 Pine St|0epc0b7qcl4l
+Pool Table Taxi|903 Glendale Ave|0epa0b69jh4l
+Veteran's Soccer Field|900 Caroline Ave|0eol0b75jf4l
+Galt Joint Union Elementary School District|1018 C St|0eog0b7i774l
+Jenz Dance Fitness|908 C St|0eo70b7j9t4l
+Galt Laundromat|225 Market St|0eo30b7scl4l
+Galt Shooting Sports|811 C St|0ent0b7q9r4l
+Esencia Boutique|206 Market St|0ent0b7v4m4l
+Jennifer & Co Boutique|218 S Lincoln Way|0enh0b7y7x4l
+Nlj Traders|665 C St|0ena0b7p4m4l
+Tipsy Cow|330 S Lincoln Way|0eni0b7i1s4l
+Galt's Gettin Place|329 S Lincoln Way|0enm0b7ji54l
+Galt Gators Swim Team|610 Chabolla Ave|0eo90b6zk34l
+Galt Head Start|615 2nd St|0elv0b68gg4l
+Galt Community Garden|402 3rd St|0elw0b6y0x4l
+Brewster House|206 5th St|0emf0b7paf4l
+Lone Tree Lumber|648 Fairway Dr|0eq70b6dd54l
+Galt City Police Department|455 Industrial Dr|0em60balg44l
+Chabolla Community Center|600 Chabolla Ave|0eoa0b714y4l
+Galt Place Senior Apartments|400 D St|0emh0b75af4l
+Mariscos Guamuchil   Seafood|800 C St|0enm0b7ndo4l
+Sacramento International Airport||0eow0bcz074l
+Estrellita Continuation High School|150 Camellia Way|0eoc0b8i774l
+Navy Federal Credit Union|301 Pine St|0epd0b7q5h4l~
+Bait and Booze Tackle Shop|545 Industrial Dr|0em00bbpb84l
+Galt Mini Mart & Liquor|640 Carol Dr|0enh0bbz554l
+Empire Village Apartments|254 Palin Ave|0en00b98af4l
+Littleton Community Center|410 Civic Dr|0eox0b7d4y4l
+Vintage Antiques & Uniques|811 C St|0ent0b7o0j4l
+Sheila's Country Rose Florist|835 C St|0eo30b7w8j4l
+Bargain Boutique Thrift Store|205 S Lincoln Way|0enm0b7zi54l
+Dry Creek U Save Liquor|630 C St|0enc0b7kcx4l
+Referee's Driving School|1015 S Lincoln Way|0eoj0b4w6p4l
+Cosumnes CSD Fire Station 45|229 5th St|0eml0b7n834l
+Valley Oaks Grange Hall|5th St & D St|0emq0b7a4y4l
+Happy Trails Learning Center|600 A St|0emw0b82gg4l
+US Storage Centers|315 A Street|0els0b84i74l
+New Hope Church|200 New Hope Rd|0ekq0b5u4g4l
+Galt Community Development|495 Industrial Dr|0em80baw9l4l
+Pure Form Pft Galt|835 C St|0eo10b7v9t4l~
+Galt Fitness Pro|550 Industrial Dr|0elj0bbo9t4l~
+Bidrl Galt|85 Enterprise Ct|0el70bcg144l~
+Market Street, San Francisco|500 Market St|0env0b7t9o9r~
+The Flower Stand|203 S Lincoln Way|0enn0b828h4l~
+Chilangas El Abuelo #2 Super Tortas|241 S Lincoln Way|0enm0b7wdo4l~
+The Gift Shop Galt|237 S Lincoln Way|0enl0b7v8h4l~
+The Color Wheel Galt|305 4th St|0emc0b7e5k4l~
+C Street Deli|239 4th St|0emb0b7h5y4l~
+Sierra Pool Service|529 D St|0emz0b7ck34l~
+Concord Trading Co.|680 Fairway Dr|0eqb0b6b2h4l~
+Chopping Block Deli|905 C St|0eo40b7t5y4l~
+Smashing Prices Discount Store|309 Pine St|0epd0b7p6b4l
+Guerrero's Boxing Gym||0ely0bbr2w4l
+Galt Self Storage|715 Spaans Dr|0emm0bb9i74l
+Galt Mini Storage|460 Industrial Dr|0elu0baqi74l
+Bayside in Galt|501 B St|0eml0b7v4g4l
+Galt District Chamber Of Commerce|400 4th St|0em40b7k424l
+Secured Self Storage|535 Industrial Dr|0elw0bbai74l
+Fitness Mama Health Club|545 Industrial Dr|0enm0b7w9t4l~
+Castillo Western Boutique|237 S Lincoln Way|0enl0b7v4m4l~
+Blue Dog Beverage|140 Enterprise Ct|0ekk0bbyja4l~
+The Dugout|545 Industrial Dr|0elv0bbojg4l~
+Galt 24 Hour Storage|575 Industrial Dr|0elh0bc1i74l
+Family Life Christian Church|85 Enterprise Ct|0el70bce4g4l
+Galt Church of Christ|330 N Lincoln Way|0enh0b9q4g4l
+Horizon Community Church|446 Fairway Dr|0epp0b7e4g4l
+Max Muscle Nutrition & Wellness|1067 C St|0eoz0b80lm4l
+Tobacco Man Galt|1067 C St|0ep60b7ykr4l
+Ramos Jewelers|1067 C St|0ep50b7wc14l
+Taquería Santa Cruz Express - California-Style Mexican|905 C St|0eo30b7udo4l
+La Michorcana Frescaleta||0enl0b7w654l
+World of No-Gi|232 S Lincoln Way|0enj0b7wdb4l
+Iglesia Rosa De Saron|120 7th St|0en70b814g4l
+Galt Bible Church|801 Church St|0env0b624g4l
+Galt Dance Center|611 B St|0emy0b7z5w4l
+The Gathering Place|501 B St|0emk0b7v4g4l
+Charles Gracie Jiu-jitsu Galt|1067 C St|0ep10b80db4l
+City of Galt, California|380 Civic Dr|0ep00b7i9l4l
+Fancy Donuts - C Street|1067 C St|0ep60b7x6l4l
+Penny_Dreadful_Popcorn|712 Church St|0enh0b68gb4l~
+My Stuff Storage And Rv|415 Pringle Ave|0em00bc3i74l
+Timely Merchandising Company|545 Industrial Dr|0elz0bbrig4l
+Real Life Church of Galt|550 Industrial Dr|0elj0bbq4g4l
+Highway 99 Self Storage|935 Simmerhorn Rd|0eol0baii74l
+First Steps Dance Academy|908 C St|0eo80b7k5w4l
+DeVaney's Fine Jewelry & Gems|811 C St|0ent0b7oc14l
+Calvary Life Tabernacle|446 3rd St|0elx0b6s4g4l
+Galt United Methodist Church|571 C St|0emw0b7o4g4l
+First Baptist Church of Galt|653 A St|0emw0b881r4l
+RiverCity Church Galt Campus|200 New Hope Rd|0ekp0b604g4l
+Galt Martial Arts Academy|213 S Lincoln Way|0enm0b80db4l
+GandZ wholesale|610 Chabolla Ave|0eoq0b70kt4l~
+El Corral|231 S Lincoln Way|0ei20baxdk4l~
+Parker Equestrians|9812 New Hope Rd|0ees0b5b7f4l~
+Iron Dragon Tactical School|232 S Lincoln Way|0eng0b7vdb4l
+Galt Appliance Care|609 Amador Ave|0enh0bc90k4l~
+L and S Appliance|309 Pine St|0epd0b7p0k4l~
+Marvin BMD Division|104 Industrial Ct|0ell0bb89l4l~
+Galt Seventh-day Adventist Church|619 Myrtle St|0ems0b8q4g4l
+AJ's Revolution Dance Studio|610 Chabolla Ave|0eob0b6y5w4l~
+Park View Terrace, Galt, California||0enu0b9xfa4l~
+Dry Creek Realty and Property Management|812 C St|0enu0b7j584l
+The Maple Tree Crystals and More|235 S Lincoln Way|0enl0b7vig4l
+Shepherd of the Valley Lutheran|604 E St|0enc0b704g4l
+City Of Galt Parks & Recreation Department|610 Chabolla Ave|0eo90b6z9l4l
+St Christopher's Catholic Church|950 S Lincoln Way|0eoc0b5ahd4l
+Galt Business Licenses|380 Civic Dr|0ep00b7i9l4l~
+Plaza Cleaners|1067 C St|0eox0b7zcm4l~
+Iron Dragon Tactical School Of Self Defense|232 S Lincoln Way|0enk0b8zi64l~
+God's Next Level Ministry Galt Campus|908 C St|0eo90b7j4g4l~
+St. Luke's Episcopal Church, Galt, California|200 3rd St|0elm0b7i4g4l
+Building Material Distributors, Inc.|225 Elm Ave|0elg0bad3a4l
+Central Galt, California||0emx0b9s9l4l~

@@ -1,0 +1,260 @@
+Mother|1023 K St|0d650dq6ld9r
+Music Circus|1419 H St|0d5d0dqxe79r
+Skip’s Fish & Chicken|915 K St|0d5t0dqc489r
+Jimboy's Tacos|405 K St|0d3x0dquka9r
+Sacramento Capital Park|1300 L St|0d7d0dpjfa9r
+Lotus Thai Cuisine|425 J St|0d410dr5kl9r
+Togo's|600 J St|0d4p0dqu7y9r
+Jade Garden|701 J St|0d510dqw129r
+Blimpie|1023 K St|0d600dq97y9r
+Golden Rice Bowl|919 K St|0d5r0dqd4d9r
+Popbar|405 K St|0d3u0dqrba9r
+Comerica Bank|455 Capitol Mall|0d3p0dq81q9r
+California State University|915 L St|0d5j0dq04s9r
+La Bou Bakery and Cafe|1122 11th St|0d660dpy1l9r
+Bank of America|1130 K St|0d6i0dq21q9r
+Toasted|1424 14th St|0d6x0dop0e9r
+Freshii|400 Q St|0d2x0dow0e9r
+Curry Up Now|1610 R St|0d7j0dnbbg9r
+Jimmy John's|1350 16th St|0d7u0dot7y9r
+Jamba Juice|615 David J Stern Walk|0d4l0dqniw9r
+Subway|731 J Street|0d5a0dqsht9r
+Sandbox VR|405 K St|0d3z0dqt0n9r
+Capitol Garage|1500 K St|0d7u0dpo0e9r
+Taiko Sushi|1021 K St|0d640dq8h69r
+Tipsy Putt|630 K St|0d4q0dqjds9r
+California State Library|914 Capitol Mall|0d5d0dphcs9r
+Capital park Rose Garden|Capital Park Rose Garden|0d7h0dp6fa9r
+California State Indian Museum|C/o Historic Sites - 802 N St|0d4t0dpge99r~
+Certified Farmers Market|Capitol Mall &|0d450dpz7t9r
+Oishii Sushi|1000 K St|0d600dq6k19r
+Hao Bao Dumplings|1021 K St|0d650dq74d9r
+Ella Dining Room & Bar|1131 K St|0d6m0dq30e9r
+Vallejo's Restaurant|1900 4th St|0d2l0docdo9r
+Thai Time|2030 10th St|0d4k0dn9kl9r
+Thai Canteen|1501 16th St Ste109|0d7n0do7kl9r
+Naked Lounge|1500 Q St|0d720dnt4r9r
+Grace Coffee Roasters|1215 K St|0d740dq04r9r
+Pinkberry|1716 15th St|0d6x0dns8y9r
+5 Tacos and Beers|1627 16th St|0d7h0dnudo9r
+Uc Davis Continuing And Professional Education|1 Capitol Mall|0d2l0dqk4s9r
+Title Boxing Club|1610 R St|0d7h0dnb2w9r
+The Philly|915 K St|0d5q0dqbh69r
+Chando's Cantina|730 K St|0d530dqedo9r
+Yummy Choice|1601 10th St|0d590donh69r
+Claim Jumper|1111 J St|0d6l0dqfi29r
+Wedbush Securities|455 Capitol Mall|0d3p0dq61q9r
+MAC Cosmetics|414 K Street|0d3t0dqm599r
+Lovesac|1610 R St|0d7f0dne929r
+Mike's Bikes|1411 I St|0d7u0dqf2h9r
+Estelle Bakery & Pâtisserie|615 David J Stern Walk|0d4j0dqq1l9r
+Fire & Crisp|1023 K St|0d650dq8479r
+Starbucks|1200 R St|0d5r0dnu4r9r
+Crest Cafe|1017 K St|0d640dq8dj9r
+Petra Greek|500 David J Stern Walk|0d4c0dqi9m9r
+The Pizza Press|405 K St|0d3t0dqxfy9r
+Coconut's Fish Cafe|1420 16th St|0d7m0dohi29r
+Sacramento Chinatown Mall|400 J St|0d3z0dqr0g9r
+California Street Tacos|2101 16th St|0d6x0dmhdo9r
+CardVault by Tom Brady|405 K St|0d3u0dqx9b9r
+Emma Ma|715 Merchant St|0d510dqnih9r~
+Museum of Illusion|405 K St|0d3x0dquhw9r~
+Capitol West Lawn|10th St|0d5q0dpofa9r~
+Rooftop Park|8th & O St|0d4k0dpdfa9r~
+The California Museum|1020 O St|0d5f0doye99r~
+CalPERS Mail Room|400 Q St|0d2o0doyih9r~
+Cilantro's Mexican Restaurant|705 J St|0d500dqudo9r
+Pardon My Cheesesteak|2941 Advantage Ln|0d5s0dqwh69r
+Umpqua Bank|1 Capitol Mall|0d5s0dqk1q9r
+Pressed|414 K St|0d3q0dqh379r
+Paragary's|1213 K St|0d6y0dq0h69r
+Ike's Love & Sandwiches|1420 16th St|0d7o0doiht9r
+HALAL BROTHER INC|300 WEST ST|0d1w0dnd94do
+Alejandros Taqueria|911 K St|0d5o0dqddo9r
+Wayside Noodles|828 J St|0d5m0dqmlk9r
+Power Bowl|980 9th St|0d5m0dqs4r9r
+LowBrau|500 David J Stern Walk|0d470dqib29r
+Nash & Proper|1023 K St|0d650dq7h69r
+Waffle Square|1825 10th St|0d4x0dnt0e9r
+Device Brewing Company|1610 R St|0d7f0dna329r
+Pete's Restaurant & Brewhouse|800 J Lofts|0d5h0dqnh69r
+Family Laundry|2110 16th St|0d6s0dmh299r
+Kimpton Sawyer Hotel|500 J St|0d4d0dqxb49r
+Mayahuel|1200 K St|0d6p0dpydo9r
+Thee Upper Crust Pizza|1200 K St|0d6y0dpx399r
+The Dragon House|1100 O St|0d5s0dot4d9r
+California Hospital Association|1215 K St|0d710dq1b09r
+California College|980 9th St|0d5m0dqs4s9r~
+Morton's The Steakhouse|621 Capitol Mall|0d4j0dq2jt9r
+California Bank of Commerce|500 Capitol Mall|0d320dq91p9r
+Cesar Chavez Plaza|910 I St|0d5x0dqrgo9r
+Immortal Cafe & Supply|1111 H St|0d6u0dr33i9r
+La Cosecha by Mayahuel|917 9th St|0d5s0dqsdo9r
+Bangkok 12 Thai|900 12th St|0d6v0dqmkl9r
+Cora Coffee|1201 J St|0d6u0dqb4r9r
+Empress Tavern|1013 K St|0d650dq90e9r
+Capital Books|1011 K St|0d610dq82r9r
+Shasta Hotel|1017 10th St|0d610dqcb49r
+Burnside Coffee Bar|902 K St|0d5m0dq94r9r
+Kodaiko Ramen & Bar|718 K St|0d4y0dqgby9r
+Tandoori Fire|1009 9th St|0d5q0dqkbg9r
+Cariño Mexican Cuisine|729 J St|0d580dqpdo9r
+Octopus Peru|980 9th St|0d5n0dqrfm9r
+4th Street Grille|400 L St|0d3j0dqg0e9r
+Terra Forte Coffee|1125 2nd St|0d2w0dqs4r9r
+Railroad Fish & Chips|1100 Front St|0d2j0dr3i29r
+Our Place Kitchen|1107 Firehouse Aly|0d2s0dr0h69r
+Steamers|101 K Street|0d2n0dr54r9r
+Frankie's Pizza|200 K St|0d2v0dqyfy9r
+Roots Coffee|428 J St|0d430dqy4r9r
+Willow|1006 4th St|0d3r0dr2bu9r
+Camden Spit & Larder|555 Capitol Mall|0d450dq4369r
+House Kitchen & Bar|555 Capitol Mall|0d400dq50e9r
+Frank Fat's|806 L St|0d540dq24d9r
+Prelude Kitchen & Bar|1117 11th St|0d680dpx0e9r
+Goodie Tuchews|1015 L St|0d5z0dpz1l9r
+Brasserie du Monde|1201 K St|0d6q0dq28w9r
+Sushi Paradise|1200 K St|0d6t0dpyk19r
+Chicory Coffee & Tea|1137 11th St|0d670dpu4r9r
+Barrio Downtown|1230 N St|0d6m0doy4r9r
+Kindred Seoul|1215 O St|0d680douce9r
+Ace's Gyro Shack|1603 10th St|0d590doldj9r
+Cafe Xocolatl|1607 10th St|0d580dok3i9r
+Gold Rush Grille|1500 11th St|0d5n0dou0e9r
+Bueno Cafe|400 T St|0d2j0do13i9r
+Camellia Coffee Roasters|1200 R St|0d5u0dnt4r9r
+Kinjo Hand Roll Bar|2026 16th St|0d6t0dmnk19r
+Eka Tea|2100 16th St|0d6t0dmj129r
+Osaka-Ya|2215 10th St|0d4g0dmpby9r
+Binchoyaki|2226 10th St|0d4b0dmnby9r
+Pho Ivy Ii|501 Broadway|0d2b0dmilk9r
+Chu Mai|1829 17th St|0d7m0dn4129r
+Beast + Bounty|1701 R St|0d7q0dne0e9r
+Maydoon Restaurant|1501 16th St|0d7m0do6fk9r
+Magpie Café|1601 16th St|0d7l0dnz0e9r
+Scorpio|1905 16th St|0d760dn34r9r
+Pizza Supreme Being|1425 14th St|0d6z0donfy9r
+Cafeteria 15L|1116 15th St|0d7q0dpj4v9r
+Crème Coffee|1011 7th St|0d4y0dqq4r9r
+Polanco Cantina|414 K St|0d410dqpdo9r
+Sapha Kafae|1331 O St|0d6w0don3i9r
+Twin Snakes Coffee|1104 R St|0d5h0dnw4r9r
+Elixir Bar & Grill|1815 10th St|0d500dnx1t9r
+Twisted Track Station|1201 R St|0d5s0dnx1t9r
+Bawk by Urban Roots|1409 R St|0d6n0dno479r
+Morgan's|1230 J St|0d700dq90e9r
+Asylum Night Club|1116 15th St|0d7o0dpkh69r
+8th Street Pizza|918 8th St|0d5c0dqxfy9r
+Zocolo Restaurant|19 Capitol Mall|0d2j0dqih69r
+Cafe Connection|1007 L St|0d5x0dpw3x9r
+Café Á Côté|1201 K St|0d6p0dq33i9r
+TableVine|1501 14th St|0d6y0doi0e9r
+Beers Books|712 R St|0d3z0do92r9r
+Ju Hachi|1730 S St|0d7u0dmyby9r
+Camp Cove|1401 O St B|0d6z0dom3i9r
+Iron Horse|1116 15th St|0d7p0dpkh69r
+Insight Coffee Roasters|1901 8th St|0d470dnw4r9r
+Sac Poke Bros|629 J St|0d4w0dqyk19r
+Vela Cafe|1000 I St|0d680dqqdj9r
+My Sister's Cafe|455 Capitol Mall|0d3q0dq83i9r
+Fanny Ann's Saloon|1023 2nd St|0d310dr31t9r
+Gino's Java|1500 7th St|0d450dpf4r9r
+Smic's Bar Sacramento|1200 K St|0d6s0dpy0e9r
+Lit Delhi|1129 11TH St|0d670dpvba9r
+Lam Kwong Market|2031 12th St|0d5d0dn0679r
+Aiona|1213 K St|0d700dpzdj9r
+Embassy Suites by Hilton Sacramento Riverfront Promenade|100 Capitol Mall|0d2b0dqcb49r
+Phenom|405 K St|0d410dqv7x9r
+A and Be Bridal Shop|723 S St|0d3y0do3349r
+Sheraton Grand Sacramento Hotel|1230 J St|0d720dq7b49r
+The Golden One|1108 O St|0d5w0dot1q9r~
+Assn Of Independent Ca College|1121 L St|0d6f0dpu4s9r~
+Jas Mart Inc|924 8th St|0d5c0dqz9o9r
+Feather Peak Inc|1200 K St|0d4n0dqeh69r
+Matthew Roberts|1007 7th St|0d500dqqh69r
+R&p Enterprises Inc|400 P St|0d2z0dp4h69r
+Scy&m Restaurant Group|216 O St|0d2h0dpnh69r
+Baker's Brew Cafe|621 Capitol Mall|0d4e0dq33i9r
+Hotel Berry|729 L St|0d4z0dq7b49r
+Spahr Cafe|1120 N St|0d600dowh69r
+Voluptuary Wine|1015 R St|0d560do4h69r
+Creamy's by Cayla Jordan|1119 R St|0d5k0do01l9r
+Bowl Of Dreams Inc.|1201 R St|0d5s0dnxh69r
+Signa Rare Plants|1101 T St|0d560dneeo9r
+Doughbot|2030 10th St|0d4i0dn91l9r
+Huki Lau Island Grill|1501 16th St|0d7m0do5h69r
+Echo & Rig|500 NW J St|0d4f0dqujt9r
+Sean Finnegan's Pub|1030 2nd St|0d2x0dr2br9r
+Social Nightclub|1000 K St|0d5y0dq55v9r
+Amourath 1819|1209 L St|0d6t0dpu4o9r
+Vines Cafe|1209 L St|0d6p0dps3i9r
+Taiwan Best Mart|2219 10th St|0d4e0dmokd9r
+El Fuego Express|1225 J St|0d720dqbdo9r
+Coin-Op Game Room|908 K St|0d5l0dq80n9r
+Hyatt Centric Downtown Sacramento|1122 7th St|0d4o0dqbb49r
+Wetzel's Pretzels|1689 Arden Way Spc L52|0d680dqs7y9r~
+Hot Dog Stand.|9th St & Capitol Ave|0d5a0dqsb29r~
+Sbarro|596 Downtown Plaza|0d3x0dqtfy9r~
+Quiznos|545 Downtown Plz|0d480dqo7y9r~
+La Bou Bakery and Cafe|519 L St|0d400dqeh69r~
+Shabu Shack|606 L St|0d4d0dq9by9r~
+Columbia Bank|1 Capitol Mall|0d2j0dqi1p9r~
+Death By Natural Causes|1115 Front St|0d2k0dqxe99r~
+The Pub|300 J St|0d3h0dqyb59r~
+Chase Bank|601 Capitol Mall|0d4a0dq31p9r~
+American River Bank|520 Capitol Mall|0d400dpw1p9r~
+Hong Kong Cafe|501 Broadway|0d2c0dmi4d9r~
+El Pollo Loco|4290 E 4th Street|0d260dnb7y9r~
+Baskin-Robbins|1501 16th St|0d7m0do4ba9r~
+La Bou|1355 J St|0d6z0dq11l9r~
+Golden Pacific Bank|980 9th St|0d7q0dqr1q9r
+Senor Burrito|700 I St|0d4y0dr4do9r
+Holy Slice|925 K St|0d5v0dqafy9r
+California State Capitol Museum|1315 10th St|0d600dpkag9r
+Capitol Park Inn|1300 T St|0d5x0dn4b49r
+Holiday Inn Sacramento Downtown Arena|300 J St|0d3i0dqxb49r
+Sacramento Capitol|1301 10th St|0d5l0dpeks9r
+Edible Arrangements|414 12th Street|0d5d0dqx9b9r
+Fleet Feet|2311 J Street|0d5w0dqwie9r
+Free People|1829 17th Street|0d7l0dn54m9r
+World Market|1821 Howe Avenue|0d7s0dopap9r
+Platypus Pizza Company|629 J St|0d4w0dqxfy9r
+Lei's Kitchen|701 J St|0d500dqv4d9r
+K Bohler Group|1111 H St|0d6t0dr3b49r
+King’s Med Food|906 J St|0d5r0dql7y9r
+There & Back Cafe|1020 11th St|0d6a0dq93i9r
+Bru Co. Taproom|902 K St|0d5l0dqah69r
+CORE Districts|1107 9th St|0d5k0dqa779r
+City Market|1128 7th St|0d4m0dqa9o9r
+Darling Aviary|712 K St|0d4v0dqh3c9r
+El Rey|723 K St|0d520dqika9r
+Takumi Izakaya Bar|826 J St|0d5j0dqmby9r
+La Bonne Soupe Cafe|980 9th St|0d5o0dqrj29r
+Kabul Kabob Cuisine|729 J St|0d5a0dquh69r
+Big Cheese Dog House|500 David J Stern Walk|0d4c0dqib29r
+Restaurant 55 Degrees|555 Capitol Mall|0d420dq88w9r
+Cafe 455|455 Capitol Mall|0d3m0dqah69r
+Happy Pita Cafe|1100 Front St|0d2i0dr39m9r
+Bali Kitchen|1100 Front St|0d2i0dr0bj9r
+Old Town Smokehouse|1100 Front St|0d2h0dr11u9r
+El Sazon De Uruapan|1028 2nd St Suit 201|0d2x0dr4do9r
+Cakes By Jeff The Chef|405 K St|0d3t0dqv1l9r
+Tandoorie Wok|403 J St|0d410dr5bg9r
+Chocolate Fish Coffee|400 P St|0d2k0dp34r9r
+Los Patios|1500 7th St|0d3y0dphdo9r
+Capitol Cafe|621 Capitol Mall|0d4f0dq23i9r
+Capitol Park Cafe|1119 9th St|0d5h0dq60e9r
+El Santo Cantina|1000 K St|0d5y0dq4do9r
+Asuka Sushi|1021 K St|0d640dq6k19r
+Pizza Rock Sacramento|1020 K St|0d640dq4fy9r
+Chevron Corporation|1201 K St|0d6r0dq3949r
+Broiler Steakhouse|1201 K St|0d6t0dq30e9r
+Harvest Bar|1200 K St|0d6q0dpz3i9r
+The Getaway Cafe|1416 9th St|0d510dpc3i9r
+Rhondavous|1516 9th St|0d4w0dp0h69r
+Wild Flour Cafe|1331 O St|0d6v0doo0e9r
+Gameday Grill|400 R St|0d2v0dok7y9r
+Hitomi Sushi|1201 R St|0d5t0dnxk19r
+Nido|1409 R St|0d6n0dnn3i9r
+South|2005 11th St|0d520dnbj69r
+Papered Iris Cafe|1515 S St|0d6y0dnb4r9r

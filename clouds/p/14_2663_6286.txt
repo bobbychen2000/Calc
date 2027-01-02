@@ -1,0 +1,260 @@
+Mother|2319 K St|0db00doyld9r
+Subway|2104 P Street|0d9g0dnjht9r
+Tupi Coffee|701 19th St|0d9s0dqi4r9r
+University of Sacramento|1531 I St|0d8f0dqc4s9r
+Java City|1800 Capitol Ave|0d8p0dor4r9r
+Peet's Coffee & Tea|1800 19th St|0d8b0dn64r9r
+Daphne's Greek Cafe|1831 S St|0d860dmy9m9r
+Friends of Sutters Fort|2701 L St|0dc40dobag9r
+Rite Aid|2801 K St|0dcq0dogfq9r
+Sutter Resource Library|2801 K St|0dcx0dogcs9r
+KFC|3030 Capitol Avenue|0dde0dng479r
+Round Table Pizza|2915 K St|0dd50docfy9r
+Java City|2901 K St|0dd50dog4r9r
+Peet's Coffee & Tea|3100 Folsom Blvd|0ddi0dne4r9r
+Green Grill|1020 16th St|0d870dprld9r
+Petra Greek|1122 16th St|0d830dpf9m9r
+Milka Coffee Roasters|1501 G St|0d8g0dqy4r9r
+Chando’s Cantina|805 15th St|0d8a0dqjdo9r
+WeDaShii|1010 18th St|0d8z0dpok19r
+Tank House BBQ & Bar|1925 J St|0d9q0dpm1u9r
+Golden Pacific Bank|1409 28th St|0dc90dnd1p9r
+Suzie Burger|2820 P St|0dc80dmq3c9r
+Mast Coffee|1430 28th St|0dc20dna4r9r
+Walgreens Specialty Pharmacy|1020 29th St|0dd00doffq9r
+Sushi Cafe|1221 Alhambra Blvd|0ddp0dnmk19r
+Jet's|1226 20th St|0d9f0dor0e9r
+Tres Hermanas|2416 K St|0dbb0dordo9r
+LowBrau|1050 20th St|0d9n0dpa9a9r
+Tiferet Coffee House|3020 H St|0ddy0dp1h69r
+Lulu's Kitchen|701 16th St|0d8s0dqq0e9r
+CosmoProf|1221 Alhambra Blvd|0ddm0dnl9v9r
+BBQ & Burgers|1119 21st St|0da10dox3c9r
+Sawasdee Thai Cuisine|1830 J St|0d9e0dplkl9r
+Café Bernardo Midtown|2726 Capitol Ave|0dca0dnu0e9r
+Crepeville|1730 L St|0d8q0dp1f89r
+Trek Bicycle|2419 K St|0dbg0dou2h9r
+Cornerstone Restaurant|2326 J St|0db70dp50e9r
+Ross Communications|1700 L St|0d8g0dp54s9r~
+19th & Q Park|1818 Q St|0d8b0dngfa9r~
+BP|J St 2838|0dcx0doo949r
+India Gate Restaurant|1905 Capitol Ave|0d950doqbg9r
+ROCKET 5436|3031 P ST|0dd00dmq949r
+Fort Sutter|1116 Alhambra Blvd|0ddm0dny1p9r
+Elk Grove Regional Park-Gate 3|3rd Ave|0dd40do4fa9r
+Super Pan|900 15th St|0d800dqbh69r
+Bacon & Butter|1119 21st St|0d8t0dot0e9r
+Cafe Au Lait|2107 P St|0d9g0dnmdj9r
+Burger Town|1930 K St|0d9l0dp63c9r
+Pete's Restaurant & Brewhouse|2001 J St|0d9w0dpkfy9r
+Field-n-Flame Midtown|1521 L St|0d7y0dpedj9r
+Tea Cup Cafe|1614 21st Street|0d990dnh4d9r
+Bombay Bar & Grill|1315 21st Street|0d9r0docbg9r
+Adamo's|2107 P St|0d9i0dnlbu9r
+Washington Elementary|520 18th St|0d9m0dr4779r
+Soku Ramen Bar|1221 Alhambra Blvd|0ddt0dnkby9r
+UC Davis Health Pavilion|1419 H St|0d860dqvkm9r
+The Original Mels Diner|3000 J St|0ddj0doh689r
+Public House Downtown|1132 16th St|0d810dpd329r
+Seoul St Midtown|1521 L St|0d800dpece9r
+Chef Burma|1020 16th St|0d860dpo3d9r
+Kitchen 15|1630 K St|0d8f0dphh69r
+Hamburger Patties|1630 J St|0d8l0dpr0e9r
+Sacrament Brewing|1616 J St|0d8h0dpt329r
+Goodside Coffee|1430 H St|0d840dqn4r9r
+Propagate|1700 I St|0d8x0dq0eo9r
+The Bread Store|1716 J St|0d8v0dpr1l9r
+Aioli Bodega Espanola|1800 L St|0d8u0dp3j89r
+The Shop Midtown|1720 J St|0d8y0dpp0e9r
+Sunny Side Breakfast|1221 19th St|0d950dot109r
+Old Tavern Bar & Grill|1510 20th St|0d910dnx1t9r
+Chita's Taquería|2019 Q St|0d930dnedo9r
+Journey to the Dumpling|1700 21st Street|0d960dn8679r
+Localis|2031 S St|0d8y0dmq0e9r
+Peace Market|1801 O St|0d8h0do89o9r
+Izakaya Daikoku|1831 S St|0d870dmyh69r
+Ryujin Ramen House|1831 S St|0d850dmyby9r
+Buddha Belly Burger|1901 S St|0d8c0dmyld9r
+Pocha House|1910 Q St|0d8n0dnece9r
+ZOE Coffee & Tacos|1829 22nd St|0d9g0dml4r9r
+Alaro Craft Brewery|2004 Capitol Ave|0d9h0doj329r
+I Love Teriyaki 3|1410 21st Street|0d9k0do4by9r
+N Street Cafe|2022 N St|0d9i0do73i9r
+Stonegrill and Bar|2110 L St|0da00dorh69r
+Midtown Lounge|1111 24th St|0db60doqh69r
+Der Biergarten|2332 K St|0db30dot2c9r
+Pizzasaurus Rex|2322 K St|0db00doufy9r
+The Flamingo House|2315 K St|0daz0dox1t9r
+Balance Coffee Shop|1004 24th St|0db70dp24r9r
+Lucky Cafe|1111 21st St|0da20dp03i9r
+Marilyn’s Pizza Slice|2011 J St|0d9z0dpify9r
+La Costa Cafe|701 19th St|0d9w0dqh3i9r
+Kin Thai Street Eatery|1050 20th St|0d9q0dphkl9r
+Midtown Farmers Market|1050 20th St|0d9p0dpd7t9r
+Veg Café & Bar|2431 J St|0dbm0dp4le9r
+Drunken Noodle Midtown|2502 J St|0dbq0dp0kl9r
+Ink Eats & Drinks|2730 N St|0dc50dnh0e9r
+Tandem Coffee & Wine|3100 Folsom Blvd|0ddi0dng3i9r
+Casa Lola|1132 16th St|0d810dpddo9r
+The Melting Pot|814 15th St|0d860dql8l9r
+Concept Coffee|1912 P St|0d8s0dnp4r9r
+The Portofino Room|1806 Capitol Ave|0d8p0doqbu9r
+Zanzibar Fair Trade|5450 Power Inn Rd|0d8s0dp58j9r
+Vegan Deadly Sins|900 15th St|0d810dqble9r
+Burgers and Brewhouse|1616 J St|0d8i0dpt3c9r
+Pazza Notte|1801 L St|0d8v0dp5bu9r
+Sibling by Pushkin's|1813 Capitol Ave|0d8v0dou319r
+Federalist PIZZA|2009 Matsui Alley|0d9h0doefy9r
+Niche Bread & Company|2319 K St|0db00dow1l9r
+J Street Hydrogarden|2321 J St|0db60dp7eo9r
+General|907 20th St|0d9z0dpr9o9r
+Paragary Bakery|2726 N St|0dc60dnh1l9r
+Tiferet by the Park|3020 H St|0ddy0dp14r9r
+Icing on the Cupcake|2416 J St|0dbi0dp25l9r
+Rice Bites|1020 16th St|0d870dpqkd9r
+Adalbertacos Mexican Food|1829 22nd St|0d9e0dmn7y9r
+O-Toro Midtown|2131 J St|0dai0dpdby9r
+Midtown Bakery|2301 J St|0day0dpa1l9r
+Mnb Foods Inc|1900 S St|0d8b0dmrh69r
+The Waterboy|2000 Capitol Ave|0d9f0dok0e9r
+Phyllis Napoles, M.d.|2800 L St|0dco0do0b09r
+Lyons Of California|3000 J St|0ddl0dogh69r
+Fieldwork Sacramento|1805 Capitol Ave|0d8s0dotgm9r
+Fleet Feet Sacramento|2311 J St|0db20dp8jh9r
+Birkenstock Midtown|2612 J St|0dc60dovie9r
+Love Laundry Midtown|2431 K St|0dbh0dotcl9r
+The Trade|2220 K St|0dan0dox4r9r
+Drip Espresso|1004 24th St|0db80dp24r9r
+D J Market|2331 I St|0dbd0dphja9r
+Juice It Up|1809 S St|0d7z0dmzh69r~
+Starbucks|1020 16th St|0d870dpq4r9r~
+Umai Savory Hot Dogs|1630 K St|0d8g0dphb29r~
+Pizza guys|Stockton Blvd|0d870dokfy9r~
+Timfa Christian University|1401 21st St|0d9p0do44s9r~
+Una Mas Mexican Grill|1901 J St|0d9l0dpmdo9r~
+Una Mas|2801 P St|0dc00dmxdo9r~
+United Business Bank|2815 J St|0dcz0doq1p9r~
+Pucci's Pharmacy|3257 Folsom Blvd|0dcv0dorfq9r
+Snug Jr|1521 L St|0d7x0dpf3c9r
+Big Stump Brew|1716 L St|0d8m0dp2329r
+Sacville Hot Chicken|1630 J St|0d8g0dpv479r
+Quality Inn Sacramento Convention Center|818 15th St|0d7z0dqfb49r
+The Mercantile Saloon|1928 L St|0d9g0dov969r
+Redlight Lounge|2326 J St|0db60dp25v9r
+Harlow's|2708 J St|0dci0dosec9r
+IHop|2015 K St|0d9w0dp9319r~
+Sky Bar Cafe|908 15th St|0d7z0dq90e9r
+Buddha Bowls and Rolls|801 14th St|0d7y0dqo109r
+Brew It Up|801 14th St|0d7z0dqp329r
+Infusion Cafe|1628 K St|0d8i0dpi4r9r
+Mansion Court|700 16th St Clarion Hotel|0d8f0dqph69r
+Eatuscany|1801 L St|0d910dp6bu9r
+Afr Mortgage|1722 J St|0d8y0dpp1p9r
+Bambi Vegan Tacos|1725 I St|0d940dq4ld9r
+Michelangelo's|1725 I St|0d940dq4bu9r
+Chic on Q|2013 Q St|0d910dne1u9r
+Capitol Dawg|1226 20th St|0d9f0dor0e9r
+Rubicon Brewing Co.|2004 Capitol Ave|0d9h0dok329r
+Alley Katz|2019 O St|0d9e0dnz0e9r
+El Nopal Mexican Grill|1119 21st St|0da10dowka9r
+Habanero Cava Latina|2115 J St|0dae0dphh69r
+Tamaya Sushi|2131 J St|0dal0dpbk19r
+Clubhouse 24|920 24th St|0dbb0dp7h69r
+Time Tested Books|1114 21st Street|0d9y0dp02r9r
+Hot Rod's Burgers|2007 K St|0d9s0dp83c9r
+Pizzeria Urbano|1050 20th St|0d9p0dpefy9r
+No Moo Foods|1930 K St|0d9l0dp7ld9r
+Market on 28th|1527 28th St|0dc10dmzk19r
+Gluten Free Specialty|2612 J St|0dc70dot9o9r
+Michael Abate, M.D.|1020 29th St|0dcz0dogb09r
+Zahid Iqbal, M.D.|1020 29th St|0dcz0dogb09r
+The Red Rabbit Kitchen And Bar|2718 J St|0dck0dop0e9r
+USPS Collection Point|1618 Alhambra Blvd|0dcx0dmgge9r
+State of California California State Railroad Museum|1526 H St|0d8f0dqhe99r
+T% Coffee + Tea|1809 S St|0d7z0dn1kg9r
+The Sandwich Spot|1630 18th St|0d830dnmht9r
+Dumpling King Asian Cuisine|1118 16th St|0d820dpg129r
+Saigon Alley Kitchen and Bar|1801 L St|0d900dp3lk9r
+Mulvaney's Building & Loan|1215 19th St|0d950dow0e9r
+Tuxedo Den|1800 Q St|0d860dng8t9r
+Zelda's Original Gourmet Pizza|1415 21st Street|0d9m0do2fy9r
+Seasons Coffee Roasters|2420 N St|0das0dns4r9r
+Midtown's Cantina Alley|2320 Jazz Alley|0db30dp0do9r
+At Ease Brewing Company|1825 I St|0d9h0dq0329r
+Chloé Cà Phê + Roastery|2521 Jazz Alley|0dbu0dov4r9r
+Chevron Station Sacramento|1031 30th St|0ddg0doa949r
+OBO' Italian Table & Bar|3145 Folsom Blvd|0ddr0dnfbu9r
+Taco Loco|2326 J St|0db70dp3ka9r~
+Tamarind|2502 J St|0dbr0dp0h69r~
+R Street Market|1802 19th St|0d8c0dn6h69r
+Pizza Cult|1517 21st St|0d9i0dnpfy9r
+Cathedral Bookshop|2620 Capitol Ave|0dbv0dnu2r9r
+Jacc|2701 K St|0dcd0dom4s9r~
+See's Candies|2220 J St|0dar0dp89b9r
+Paititi Peruvian Bistro|2001 J St|0d9v0dpkfm9r
+Tiny Lot Pizza and Grill|1121 Alhambra Blvd|0dds0dnzfy9r
+Italiani's|1801 L St|0d910dp6h69r
+SAFE Credit Union|2901 K St|0dd30dod5h9r
+Pardon My Cheesesteak|3001 N St|0dd20dnaht9r
+Sutter's Landing|C Street|0ddq0dqwfa9r~
+Arte sumac|2331 K St|0db40dox8j9r
+CLARA Auditorium|1425 24th St|0dar0dnp5k9r
+Kely's Crepes & Burgers|1829 22nd St K7|0d9e0dmn319r
+California Library Association|717 20th St|0da70dq8cs9r~
+The UPS Store|1809 S St|0d800dmzib9r
+Freestyle Clothing Exchange|1906 L St|0d990doyi49r
+The Depot|2001 K St|0d9q0dp9969r
+Mi Gusto Es|1801 L St|0d910dp6kj9r
+Frankenwaffle|1119 Alhambra Blvd|0dds0dnzh69r
+Sara Arbabian Dba The Rind|1801 L St|0d910dp6h69r
+Jalisco Fresh Mexican Grill|1831 S St|0d870dmyh69r
+The UPS Store|2111 J St|0dab0dpfib9r
+Sonoma State University||0dbo0do94s9r~
+Highwater|1910 Q St|0d8o0dnf0e9r~
+Ohana Poke Bar|1809 S St|0d830dmzi29r~
+Gami Burger|2301 K St|0dav0doz3c9r~
+Naija Cuisine|2700 L St|0dc70do3049r~
+East Village Bookshop|2500 J St|0dbp0doy2r9r~
+Pavan Sandhu|2901 K St|0dd40dog1p9r~
+Thrifty Ice Cream|1125 Alhambra Blvd|0ddu0dnvba9r~
+Plates Midtown|1725 L St|0d8q0dp53i9r
+The Grand|1600 L St|0d840dp94o9r
+Rublev Fish Delicacies|1829 22nd St|0d9i0dmmh69r
+Studio EFP|1015 25th St|0dbp0doz9t9r
+Flow State Coffee Roasters|611 16th St|0d8v0dqz4r9r
+OfficeMax|1707 J St|0d8r0dpweq9r
+Rite Aid|2101 S St|0d920dmn559r
+Sweetwater Restaurant & Bar|1901 S St|0d8c0dmxh69r
+Barry Cassidy Rare Books|2005 T St|0d8l0dmh2r9r
+Sticky Gator BBQ & Soul Food|2322 K St|0db00dot1u9r
+Skool Japanese Gastropub|2319 K St|0db00doxby9r
+Rite Aid|2211 F St|0db60dqj559r
+Law Office Of Glenn L Spitzer|2001 H St|0da60dq6h69r
+Nationwide Freezer Meats|1930 H St|0d9y0dq2h69r
+Hoptology Beer Lab + Kitchen|2001 J St|0d9x0dpk329r
+Amatoria Fine Art Books|1831 F St|0d9x0dqw2r9r
+Circle K|730 29th St|0ddd0dpd559r
+Blimpie|2731 K St|0dcl0dojht9r
+Mayflower Chinese Cuisine|3022 L St|0ddg0dns4d9r
+Andiamo Restaurant and Bar|3145 Folsom Blvd|0ddr0dngbu9r
+See's Candies Chocolate Shop|1710 R St|0d7w0dnb3q9r
+Shoppers Market|1400 G St|0d810dr0559r
+The Rooftop|1616 J St|0d8i0dpu4o9r
+American Inn|626 16th St|0d8o0dqye09r
+Henry's Lounge|2019 O St|0d9e0dnzjj9r
+Kasbah|2115 J St|0dae0dphav9r
+Relles Florist|2400 J St|0dbc0dp28j9r
+American Bottle Auctions|915 28th St|0dcw0dox0j9r
+Humani Pilates|2020 I St|0da50dprfx9r
+Moon Gaze Books|2108 N St|0d9p0do42r9r
+Zanzibar Trading Co|1315 Broadway|0d8s0dp58j9r
+Cafe Morocco|1221 Alhambra Blvd|0ddp0dnldj9r
+Carson Pass Sno-park|1725 23rd St|0da00dmvfa9r~
+Starlite Lounge|1517 21st St|0d9g0dnod39r
+AT&T Store|3100 Folsom Blvd|0ddi0dnfdu9r
+24K Chocolate Cafe|2331 K St|0db40dow4r9r~
+Firehouse Crawfish|1118 16th St|0d820dpgi29r~
+Red Beret Midtown||0d8z0dpqlk9r
+The Coconut Midtown|2502 J St|0dbp0dp0kl9r~
+Entree Express|1701 P St|0d7z0do1h69r~
+Kumi Sushi|1401 G St|0d820dr3k19r~

@@ -1,0 +1,260 @@
+Marshalls|39281 Fremont Hub|09d605qy624g
+Target|39201 Fremont Blvd|09dj05r2624g
+Central Park|Mowry Ave|09db05sqfa4g
+Niles Library|150 I St|09fe05zkcs4g
+Walnut Plaza|3115 Walnut Ave|09et05smih4g
+Big Cinemas Fremont 7|39160 Paseo Padre Pkwy|09f005the74g
+Cold Stone Creamery|39085 Fremont Hub|09cs05r4ba4g
+Chase|38980 Fremont Blvd|09cj05s31q4g
+Starbucks|39100 Argonaut Way|09c905r14r4g
+McDonald's|38860 Fremont Blvd|09cc05s57y4g
+Baskin-Robbins|3850 Mowry Ave Fremont Plaza Shopp|09d305s6ba4g
+Fremont Bank|39150 Fremont Blvd|09de05ru1p4g
+U.S. Bank Branch|39390 Fremont Blvd|09e505ra1p4g
+HSBC Bank|39410 Fremont Blvd|09ec05r51q4g
+Smart and Final|3171 Walnut Avenue|09er05sp9o4g
+U.S. Bank|39305 Paseo Padre Pkwy|09f305sx1q4g
+Peet's Coffee|2780 Mowry Ave|09ee05tk4r4g
+Chevron|39707 Paseo Padre Pkwy|09h805rt944g
+AC Transit Fremont Station|2000 Bart Way|09g305uhkz4g
+Boudin SF|3121 Mowry Ave|09dm05tl1l4g
+Nick The Greek|3141 Mowry Ave|09dn05tl9m4g
+Nothing Bundt Cakes|39052 Fremont Hub|09cs05rg1l4g
+Safeway|39100 Argonaut Way|09ca05r29o4g
+Pizza My Heart|39010 Argonaut|09c305r6fy4g
+Starbucks|3950 Mowry Ave|09cw05rz4r4g
+Bill's Cafe|39222 Fremont Blvd|09dh05rl314g
+Little Caesars Pizza|39490 Fremont Blvd|09er05r4fy4g
+The Port Of Peri Peri|3283 Walnut Ave|09et05se9x4g
+Cakes & Bakes|3143 Walnut Ave|09eu05ss1l4g
+Philz Coffee|39000 Paseo Padre Pkwy|09et05tc4r4g
+Strizzi's Restaurant|2740 Mowry Ave|09ef05tmbu4g
+Chipotle Mexican Grill|2760 Mowry Ave|09ef05tldo4g
+Panera Bread|2650 Mowry Avenue|09ec05tr1l4g
+ARCO|40077 Mission Blvd|09my05u6944g
+Central Park|Mowry Ave|09et05urfa4g
+CVS Pharmacy|4020 Fremont Hub|09cl05rkfq4g
+Starbucks|39201 Fremont Blvd|09dh05r14r4g
+Starbucks|39370 Civic Center Drive The Bento|09gl05t94r4g
+Bharat Bazar|3400 Mowry Ave|09di05sw9o4g
+Gateway Plaza|39200 Paseo Padre Pkwy|09f405tbih4g
+Tacos Sin Fronteras|4695 Thornton Ave|09n705u1ka4g
+Pour Decisions Craft|3530 Beacon Ave|09eo05sc3i4g
+Taqueria Extra|39494 Fremont Blvd|09et05r3do4g
+Propel Fuels|39707 Paseo Padre Pkwy|09h805rv944g
+Fremont Bank|40031 Mission Blvd|09mr05u81p4g
+Ohana Hawaiian Barbecue|100 Fremont Hub Courtyard|09ck05ria24g
+RAW Superfood Cafe|3768 Capitol Ave|09df05s4le4g
+Starbucks Coffee Company|39981 Mission Blvd|09mm05u14r4g
+Fifth Third Bank|600 Main St|09ev05ta1p8i
+Yalla Mediterranean|3141 Mowry Ave|09dn05tldj4g
+Vallejo Mill Park|299 Niles Canyon Rd|09hv060ffa4g
+Fremont VA Clinic|39199 Liberty St|09ec05seb04g
+Gateway Plaza|39172 Paseo Padre Pkwy|09gh05thih4g
+Fremont Dog Park|1740 Stevenson Blvd|09ig05t3fa4g
+Niles Canyon Railway|Niles Station|09fj05zwkz4g
+Fremont Main Library|2400 Stevenson Blvd|09hr05s8cs4g
+ZENSHI Handcrafted Sushi|39100 Argonaut Way|09c905r4k14g
+Hub Valero Car Wash|4004 Mowry Ave|09ck05rs944g
+Smoking Pig BBQ|3340 Mowry Ave|09dm05t21u4g
+Sala Thai Restaurant|3241 Walnut Ave|09f105sikl4g
+La Pinata Fremont|39136 Paseo Padre Pkwy|09eq05tkdo4g
+Dakshin Cafe|488 Mowry Ave|09h205x7bg4g
+Central Park|40000 Paseo Padre Pkwy|09je05szfa4g~
+Bikanervala Fremont|3860 Mowry Ave|09d605s5bg4g
+Good Neighbor Pharmacy|1999 Mowry Avenue|09ei05uofq4g
+Chevron|410 MOWRY AVE|09hc05xe944g
+Good Neighbor Pharmacy|668 Mowry Avenue|09gm05x0fq4g
+Fremont Plaza|3950 Mowry Ave|09cu05rwih4g
+Hastings Plaza|39055 Hastings St|09dx05syih4g
+KP Farmers Market|39400 Paseo Padre Pkwy|09ga05sv7t4g
+Bank of America|39300 Fremont Blvd|09dt05re1p4g
+Fremont Marathon|4190 Mowry Avenue|09c005r4944g
+The Everest Momo|39233 Fremont Blvd|09di05rdh64g
+Sliver Pizzeria|3658 Capitol Ave|09dm05safy4g
+The Kebab Shop|39350 Paseo Padre Pkwy|09ff05t1dj4g
+Raley's|39200 Paseo Padre Parkway|09f705te9o4g
+Charles Schwab|3161 Stevenson Blvd|09h105rn1q4g
+3rd Street Park|3rd Street Park|09em05yzfa4g
+Red Lobster|39401 Fremont Blvd|09e705qzi24g
+Sweet Tomatoes|39370 Paseo Padre Pkwy|09fh05t1394g
+Jack in the Box|40015 Mission Blvd|09mu05ua7y4g
+Niles Historic Rose Garden|36501 Niles Blvd|09br05znfa4g
+Chaat Cafe|3954 Mowry Ave|09cm05s07y4g
+Krispy Krunchy Chicken|4004 Mowry Ave|09ch05rt474g
+MOD Pizza|39010 Argonaut Way|09c305r67y4g
+Taco Bell|39080 Argonaut Way 1308|09c205qz7y4g
+Mountain Mike's Pizza|39415 Fremont Boulevard|09ej05qufy4g
+Comerica Bank|39008 Paseo Padre Pkwy|09eu05ta1q4g
+Alameda Creek|Alameda Creek|09cv05wlfa4g
+WFM Coffee Bar|3111 Mowry Ave|09dh05tp4r4g
+It's Just Wings|39131 Fremont Blvd|09d705rj484g
+Inchin's Bamboo Garden|39024 Paseo Padre Pkwy|09eo05tl124g
+Whole Foods Market|3111 Mowry Ave|09dh05tpja4g
+Michaels|39170 Argonaut Way|09cm05qv0y4g
+Five Below|39221 Fremont Hub|09d005r16b4g
+Mattress Firm|39166 Fremont Hub|09d505r8de4g
+Vitality Bowls|39258 Paseo Padre Pkwy|09f905t9iw4g
+Tai Pan Dim Sum|39486 Fremont Blvd|09er05r4674g
+Mikeys|37161 Niles Blvd|09e606009o4g
+Chili's Grill & Bar|39131 Fremont Blvd|09d705rjh64g
+U.s. Bank Branch|38980 Paseo Padre Pkwy|09el05tg1p4g
+Tule Ponds at Tyson Lagoon|1999 Walnut Ave|09ga05u0fa4g
+See's Candies|3151 Mowry Ave|09do05tk3q4g
+Lane Bryant|39045 Fremont Hub|09cn05r8m64g
+Site for Sore Eyes|101 Fremont Hub Courtyard|09ci05rg7o4g
+Ross Dress for Less|4112 Fremont Hub|09ch05re6b4g
+Old Navy|39251 Fremont Hub|09d305r24m4g
+Noah's New York Bagels|3958 Mowry Ave|09cx05rz1j4g
+BASIS Independent Fremont|3300 Kearney St|09g905rq774g
+Shalimar Restaurant|3325 Walnut Ave|09eu05sebg4g
+Jamba|3962 Mowry Ave|09cq05rziw4g
+Subway|39126 Argonaut Way|09ci05qyht4g
+Curry Pizza House Fremont Blvd|39070 Fremont Blvd|09cz05rxfy4g
+theCoderSchool|40085 Mission Blvd|09n005tv514g
+Posh Bagel|39124 Fremont Hub|09d005rc1j4g
+Pet Food Express|39010 Paseo Padre Pkwy|09el05tlfn4g
+Genji Sushi|3111 Mowry Ave|09dh05tp114g
+U.S. Bank|39100 Argonaut Way|09c905r11p4g
+Sprouts Farmers Market|3900 Mowry Ave|09d005s39o4g
+Elephant Bar|39233 Fremont Blvd|09dj05re0e4g
+namaste plaza|3269 Walnut Ave|09er05sg9o4g
+Union Bank|39305 Paseo Padre Pkwy|09f205sx1p4g
+Stevenson Row Shopping Center|Stevenson Blvd|09gx05rdih4g
+TD Ameritrade|3161 Stevenson Blvd|09h005rh1q4g
+El Torito|39550 Paseo Padre Pkwy|09gv05sado4g
+76|39925 Mission Blvd|09ml05ue944g
+Little Tree Montessori International School|39550 Paseo Padre Pkwy|09gt05s9774g
+Dollar Tree|3780 Mowry Ave|09d505s86b4g
+Khorasan Market|38731 Fremont Blvd|09br05s9114g
+California Bank & Trust|39315 Fremont Blvd|09dn05ra1q4g
+Chili Garden|3213 Walnut Ave|09em05slh64g
+Fremont station||09fs05ugkz4g
+Pho Mama|39030 Paseo Padre Pkwy|09eq05tllk4g
+Bronco Billy's Pizza Palace|37651 Niles Blvd|09fk05zpfy4g
+La Farfalla Bakery|39947 Mission Blvd|09mk05u61l4g
+Amia Bakery|39095 Fremont Hub|09ct05r41l4g
+Nation's|39180 Fremont Blvd|09dl05rv3c4g
+Chutney Restaurant|3352 Mowry Ave|09dj05t0bg4g
+Nature's Organic Ice Cream|37597 Niles Blvd|09fe05zqba4g
+Big 5 Sporting Goods|3820 Mowry Ave|09cz05s9jh4g
+Steve & Kate's Camp|3300 Kearney St|09ga05rp704g
+West Coast Farmers Market Association|37592 Niles Blvd|09fd05zu7t4g
+Saravanaa Bhavan|3720 Mowry Ave|09d605sij44g
+Eden Silk Road Cuisine|39144 Paseo Padre Pkwy|09eu05tk9x4g
+United States Postal Service|160 J St|09fq05zgge4g
+AC Transit Fremont Station|2000 Bart Way|09ip05u9kz4g~
+Nayong Filipino|3355 Country Dr|09ci05txh64g
+Ike's Love and Sandwiches|39154 Paseo Padre Pkwy|09ex05tght4g
+Mowry Medical Plaza|556 Mowry Ave|09gr05x2b04g~
+Admission Crew|39210 State St|09e805s84s4g~
+Cine Grand Fremont 7|39160 Paseo Pardee Parkway|09f305wbe74g~
+Niles Train Station|37260 Fremont Blvd|09fw05ykkz7k~
+Library Media Center|500 Walnut Ave|09ji05vics4g~
+BP|Mission Blvd|09my05u4944g
+Lotus Indian Express|39158 Paseo Padre Pkwy|09ez05thbg4g
+The Vine|37533 Niles Blvd|09f705zq0e4g
+The Original Pancake House|39222 Fremont Blvd|09dj05rl314g
+Din Ding Dumpling House|3768 J Capitol Ave|09dd05s04d4g
+Mowry Medical Pharmacy|1999 Mowry Ave|09ei05ulfq4g
+Niles Pharmacy|39400 Paseo Padre Pkwy|09g905srfq4g
+ExtraMile|39707 Paseo Padre Pkwy|09h805rt554g
+Capsmart Pharmacy|2557 Mowry Ave|09e005tzfq4g
+Chai Shai|39133 Fremont Hub Courtyard|09cv05r93i4g
+Pho Lan Noodles House|39060 Fremont Blvd|09cy05rxgx4g
+Gaters Restaurant|3846 Mowry Ave|09d405s69x4g
+Aniki's Sushi|3810 Mowry Ave|09d305s7k14g
+Miga Korean Restaurant|39033 State St|09dc05sece4g
+Chachago|39025 State St|09dc05sf374g
+Ristorante IL Porcino|3339 Walnut Ave|09ev05sebu4g
+Shinn Historical Park & Arboretum|1251 Peralta Blvd|09eu05wkfa4g
+Sushi Ken|39156 Paseo Padre Pkwy|09ez05tgh64g
+Konaseema Kitchen|39158 Paseo Padre Pkwy|09eu05taj44g
+Go Chaatzz|39150 Paseo Padre Pkwy|09eu05thbg4g
+State Bank of India|39148 Paseo Padre Pkwy|09et05tj1q4g
+Poki Run Fremont|2670 Mowry Ave|09ed05tqg34g
+Devout Coffee|37323 Niles Blvd|09ep05zx4r4g
+Papillon Restaurant|37296 Mission Blvd|09ey060f8w4g
+The Nile Cafe|121 I St|09fd05zo3i4g
+Federicos Grill|37804 Niles Blvd|09g205znbu4g
+Mowry Plaza Pharmacy|668 Mowry Ave|09gq05wwfq4g
+Pediatrics: Fremont Center: Palo Alto Medical Foundation|3200 Kearney St|09gk05rub04g
+BK's Bistro|3113 Stevenson Blvd|09gw05rj4d4g
+Keeku da Dhaba|39935 Mission Blvd|09mk05u8bg4g
+Osumo Poke & Tap Room|39957 Mission Blvd|09mg05u6g34g
+Phsical Therapy|39400 Paseo Padre Pkwy|09fs05t0b04g~
+Mexican Heritage Plaza|39500 Stevenson Pl|09la05v1do4g
+Fremont Central Park - Lake Elizabeth|Fremont Central Park Lake Elizabet|09jz05tyfa4g
+Bongo's|39407 Fremont Blvd|09ef05qvbg4g
+Tea-Rek’z|37390 Niles Blvd|09et05zx374g
+Ashley Wong Sweets|37825 Niles Blvd|09g505zk1l4g
+Delhi 6|39030 Argonaut Way|09c405r5h64g
+The Gokool|81 Fremont Hub Courtyard|09cw05r3f74g
+Falafel Etc|39200 Fremont Blvd|09dn05rqdp4g
+Khaatipeeti|101 Fremont Hub|09e505r8bg4g
+B Hole|Boulevard|09e405r5b44g
+Florence Bar|37349 Niles Blvd|09ep05zw1t4g
+Bun Bun Chinese Food 天惠居|39933 Mission Blvd|09mi05u94d4g
+Kaiser Fremont ICU||09g605t7b04g
+Manna Oriental Market|39051 State St|09de05se9o4g
+Sidhu Liquor & Grocery|3896 Walnut Ave|09ed05ra9o4g
+Honey'z Cake Nation|Essanay Pl|09gm05zm1l4g
+Steveshallmark.com|39180 Fremont Hub|09d505r78j4g
+The Bar Method Fremont|2698 Mowry Ave|09eh05tpfx4g
+Hephaistos Investments|39085 Fremont Hub|09cp05r5h64g
+Desi Dhaba Indian Cafe|39030 Argonaut Way|09c505r5h64g
+New Dream Pizza Inc|39415 Fremont Blvd|09ej05quh64g
+Dosa Planet Inc|39180 Paseo Padre Pkwy|09f305tdh64g
+Dosa Hut|39180 Paseo Padre Pkwy|09f305tdbg4g
+K D Financial|37161 Niles Blvd|09e705zyh64g
+Conquer Industries|37400 Niles Blvd|09ev05zyh64g
+CHOWRASTA|39370 Civic Center Dr|09gd05tebg4g
+Frontier Heritage|3171 Mowry Ave|09dq05tj344g
+Ramblewood Apartments|38800 Hastings St|09de05tlaf4g
+Yogurtland Fremont|4069 Mowry Ave|09cb05ru8y4g
+Body & Brain Yoga Tai Chi|39360 Fremont Blvd|09e405rem94g
+Central Park Softball Complex|1110 Stevenson Blvd|09kh05u7fa4g~
+Dragon BBQ Express|39486 Fremont Blvd|09er05r54d4g
+TECO Tea & Coffee Bar|39030 Paseo Padre Parkway|09ep05tk4r4g
+Lifescript Pharmacy|39039 Paseo Padre Pkwy|09e505t9fq4g
+Tacos Sin Fronteras #2|40093 Mission Blvd|09n205txdo4g
+Ernie Reyes West Coast World Martial Arts|39030 Paseo Padre Pkwy|09ex05th4s4g~
+Riverwalk Community Park|Cherry Blossom Court|09bw05wqfa4g~
+Taco Del Mar|4029 Mowry Ave|09ce05rwka4g~
+Kasper's Hot Dogs|39020 Argonaut Way|09c505r7b24g~
+Mega Mart|3900 Mowry Ave|09d005s19o4g~
+Bank of America|39141 Civic Center Dr|09ft05tg1p4g~
+Idly Express|39144 Paseo Padre Pkwy|09eq05u5j44g~
+Everbank|38990 Paseo Padre Parkway SuiteB|09en05tg1p4g~
+namaste plaza|39300-39346 Liberty St|09iy05u39o4g~
+Hub Petroleum|4004 Mowry Ave|09cl05rt944g
+Express Kabob Grill|3860 Mowry Ave|09d405s6h64g
+Steve's Hallmark Shop|39180 Fremont Hub|09d805r89b4g
+Cks Medical Group|2243 Mowry Ave|09dx05udfq4g
+Indian Chili|39030 Argonaut Way|09c505r5bg4g
+Hyderabad Pavilion|39030 Argonaut Way|09c505r5bg4g
+Bistro Viet House|181 Fremont Hub Courtyard|09cv05ralk4g
+Basquia Bakery|3900 Mowry Ave|09cz05s11l4g
+Milan Cuisine|3860 Mowry Ave|09d505s5bg4g
+UNO Pizzeria & Grill|3720 Mowry Ave|09d705shfy4g
+Banter Bookshop|3768 Capitol Ave|09df05s32r4g
+Keekuz|3400 Mowry Ave|09dj05svbg4g
+China Chili|39116 State St|09dv05sf124g
+Mr Biryani|3890 Walnut Ave|09eg05rcbg4g
+Indian Chatkhara|3395 Walnut Ave|09ex05sdbg4g
+DinDing Dumpling House|3213 Walnut Ave|09f805sl4d4g
+Miki Bistro|39156 Paseo Padre Pkwy|09ez05tfk14g
+Mantraah|39150 Paseo Padre Pkwy|09es05tkbg4g
+Just Falafel|39140 Paseo Padre Pkwy|09eu05tk7r4g
+Mediterranean Bite|39140 Paseo Padre Pkwy|09et05tjdj4g
+Taqueria El Urge|38003 Mission Blvd|09h805zkh64g
+Picnic Sandwich Bistro|39370 Civic Center Dr|09gc05td0e4g
+Kinnaree Restaurant|39620 Mission Blvd|09le05vch64g
+Fremont Frontier Motel|38416 Mission Blvd|09i805yob44g
+Jiangnan Delight|39933 Mission Blvd|09mj05u84d4g
+Silicaon Valley Medical Imaging|710 Mowry Ave|09gh05wsb04g
+Alameda County Library Foundation|2450 Stevenson Blvd|09hb05slcs4g
+Itech N Talk|39164 Paseo Padre Pkwy|09f605tnkh4g
+Party City|39210 Fremont Hub|09dc05r5fd4g
+7-Eleven|39925 Mission Blvd|09mk05ud554g
+John Gomes Elementary School|555 Lemos Ln|09nj05sn774g

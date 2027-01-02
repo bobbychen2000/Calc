@@ -1,0 +1,159 @@
+KFC|204 El Camino Real|07dv05ca7y90
+KFC|1610 Freedom Boulevard|0b16010t7yda
+KFC|7810 Brentwood Boulevard|0blv08tk7y1c
+KFC|659 Woodside Road|07j8055o7y90
+KFC|287 Westmoor Ave|05hm06t97y2t
+KFC|4285 Mission St|05xn07617ya5
+KFC|950 El Camino Real|067d067w7y6n
+KFC|199 Airport Boulevard|063t06l47ybw
+KFC|2815 Geneva Avenue|062806zx7y2t
+KFC|2187 Merced Street|07xl070f7yai
+KFC|17630 Hesperian Blvd|08b806qp7yaj
+KFC|3625 Castro Valley Blvd|08pc06wj7y22
+KFC|691 Eddy Street|060y07l27ya5
+KFC|2424 Encinal Avenue|07dn07f87y07
+KFC|7272 International Blvd|07ta07el7y7r
+KFC|3734 Macarthur Boulevard|07q407nk7y7r
+KFC|8080 Wren Ave|0cg701nl7y4m
+KFC|191 McCray Street|0dwd00f57y53
+KFC|626 Blossom Hill Road|0agr03h37yaf
+KFC|4162 Monterey Highway|0ajd03om7yaf
+KFC|2415 South King Road|0als040w7yaf
+KFC|3288 South White Road|0avd03yw7yaf
+KFC|340 West Maude Avenue|091404jo7yc9
+KFC|1065 East El Camino Real|098b049i7yc9
+KFC|1353 El Camino Real|09mw049s7yb3
+KFC|4961 Mowry Avenue|099v05ou7y4g
+KFC|73 South Main Street|09z604ux7y6o
+KFC|552 East Santa Clara Street|0a6z046f7yaf
+KFC|3098 McKee Road|0aj004fn7yaf
+KFC|6061 Northfront Road|0bea07117y60
+KFC|2290 W. Grant Line Road|0dfn07cx7ycm
+KFC|12319 San Pablo Avenue|06qw08rh7y96
+KFC|555 2nd St|058u09127yaq
+KFC|15555 San Pablo Ave|06nv096n7y96
+KFC|1544 Fitzgerald Dr|06xe096x7y8f
+KFC|401 Stony Point Road|03j50cle7ybb
+KFC|3205 Cleveland Avenue|03m90cwq7ybb
+KFC|6700 Commerce Boulevard|03rm0bwr7y9g
+KFC|6610 Hembree Lane|035v0dbq7ydk
+KFC|635 Contra Costa Boulevard|08rn09227y8h
+KFC|2751 Hillcrest Avenue|0axh097c7y0j
+KFC|2263 N. Texas Street|08zr0bcb7y3y
+KFC|980 Alamo Drive|09ao0bwh7ycx
+KFC|4455 Pacific Ave|0eke09637yc4
+KFC|134 East Charter Way|0erx08sc7yc4
+KFC|3519 East Hammer Lane|0evu09fc7yc4
+KFC|1617 Research Park Dr|0bbm0dfe7y2x
+KFC|1501 Meadowview Road|0d3z0cz37y9r
+KFC|6099 Stockton Boulevard|0dlf0d8q7y9r
+KFC|3820 Florin Road|0dey0d327y9r
+KFC|7821 Alta Valley Drive|0doz0cwt7y9r
+KFC|3791 Northgate Blvd|0daf0e6c7y9r
+KFC|2609 Charleston Road|08he04sn7y77
+KFC|1299 West Tennyson Road|08nd06f07y4w
+KFC|1150 Taraval Street|05kc079y7ya5
+KFC|3144 South Bascom Avenue|09px03lm7yaf
+KFC|250 North Bascom Avenue|09sa042k7yaf
+KFC|1695 Hollenbeck Road|08xk045t7yc9
+KFC|6797 Village Parkway|09uk06zu7y37
+KFC|2150 Redwood Street|07fj0a7d7ycy
+KFC|8579 Elk Grove Boulevard|0dzx0cf27y3n
+KFC|8335 Elk Grove Florin Rd|0e3z0crs7y9r
+KFC|10350 Twin Cities Rd|0ela0bhy7y4l
+KFC|812 Westacre Road|0cvn0dqc7ydf
+KFC|2312 Arden Way|0dta0dut7y9r
+KFC|4219 Marconi Ave|0e5g0e107y9r
+KFC|2120 41st Avenue|09j601dt7y1y
+KFC|2672 Cropley Avenue|0a6h04nq7yaf
+KFC|4501 San Pablo Avenue|073707zc7y3t
+KFC|2712 W. Kettleman Lane|0el70a5b7y63
+KFC|1005 Highway 12|0bkz0aic7y9a
+KFC|3551 Bradshaw Rd|0edv0dkb7y9r
+KFC|406 East Third Avenue|06s505wt7yal
+KFC|10520 S De Anza Blvd|090j03z87y2s
+KFC|7145 Redwood Boulevard|04v10a1m7y7p
+KFC|1170 Arnold Drive|08h3097i7y6d
+KFC|2160 Monument Boulevard|08z208xg7y2i
+Kfc|15179 Hesperian Blvd|089406xx47ai
+KFC|4150 Geary Boulevard|05oe07kk47a5
+KFC|1610 Jerrold Ave|0694078w7ya5
+Kfc|3400 Foothill Blvd|07k907l2477r
+Kfc|1805 Winchester Blvd|09n603sd471u
+Kfc|983 Meridian Ave|09x803x447af
+Kfc|2342 Story Rd|0ak1047z47af
+KFC|2800 Telegraph Ave|076z07uk487r
+Kfc|1300 Georgia St|07ed0a1f47cy
+Kfc|2249 Santa Rosa Ave|03r00ch547bb
+Kfc|295 Soscol Ave|074w0bgg477f
+Kfc|4660 Clayton Rd|09dm08yo472i
+Kfc|2155 Railroad Ave|0a4509df478g
+Kfc|150 E Louise Ave|0eps07sy475t
+KFC|7199 Mission Street|05oa06wa472t
+Kfc|14400 San Pablo Ave|06lp08zu47ao
+Kfc|696 W El Camino Real|08md04im4777
+KFC|32004 Alvarado Boulevard|08qg063847cv
+KFC|200 Duboce Avenue|05zc07hf47a5
+KFC|16150 Los Gatos Boulevard|09ji03cm4768
+KFC|150 Rancho Del Mar Shopping Ctr|09zd01d7480l
+KFC|1395 Stanwood Avenue|0a3v03g43caf
+KFC|6371 Lone Tree Way|0bb708yn3c1c
+KFC|1537 N. Wilson Way|0euf091b47c4
+KFC|2128 Sutterville Road|0d760dex479r
+KFC|4450 East Waterloo Rd|0f37095y3cc4
+KFC|5724-B Thornton Ave|091m05pn477i
+KFC|1803 Santa Rita Road|0a8606rp478i
+Kfc|2330 Longport Ct|0d9g0cje473n
+KFC|1088 Shell Blvd|078305s54748
+KFC|2040 Ocean Ave|05o5075b47a5
+KFC|1111 El Camino Real|05vy06lw47bw
+KFC|1900 Irving St|05kg07fn7ya5
+KFC|9825 East 14th Street|07y007a4477r
+KFC|955 Saratoga Ave|09fl03xi47af
+Kfc|5884 Monterey Rd|0coe01f3474m
+KFC|6171 Santa Teresa Boulevard|0ari03da47af
+Kfc|37123 Fremont Blvd|096g05uy474g
+Kfc|2020 San Ramon Valley Blvd|09f207ld47ar
+Kfc|190 Francisco Ln|09tm05bu474g
+KFC|1820 Alum Rock Ave|0ae6049v47af
+KFC|400 W 11th St|0dn7079147cm
+KFC|2101 Lombard St|05w507pq47a5
+KFC|10175 San Pablo Ave|06wu08im483h
+KFC|470 Lake Park Ave|07cl07sv477r
+KFC|155 Military W|082k09oa4812
+KFC|501 Main St|05p40d3w7y9x
+Kfc|3246 Jefferson St|06yc0bqf477f
+KFC|173 Sunset Ave|093p0b5j48c8
+KFC|2410 Mahogany Way|0ajh09af470j
+Kfc|3264 W Hammer Ln|0e7u09f647c4
+KFC|6248 Pacific Ave|0eim09beh6c4
+KFC|820 W Lodi Ave|0esc0a9e4763
+KFC|224 W Kettleman Ln|0eu60a5f4763
+Kfc|3580 Northgate Blvd|0db70e58479r
+KFC|3030 Capitol Avenue|0dde0dng479r
+KFC|1601 Del Paso Boulevard|0dg20dy13c9r
+Kfc|10399 Folsom Blvd|0emt0dsz478v
+KFC|31077 Mission Blvd|08zd06bp474w~
+KFC|701 E Washington St|04dg0b4d478d
+KFS School|3140 Balboa St|05gg07j577a5
+KFC - Kentucky Fried Chicken|1881 Geary Blvd|05wp07lc47a5
+KFC|3717 S El Camino Real|06x905tl47al~
+KFC|2305 El Camino Real|084o04ts7y84~
+KFC|1727 Webster St|074h07je7y07~
+KFC|95 Mount Hermon Rd|092c01vb47bh~
+KFC|5350 Great America Pkwy|09fg04pc47b3~
+KFC|2595 Homestead Rd|09h0046047b3~
+KFC|40860 Fremont Blvd|09k305o07y4g~
+KFC|50 S L St|0b0v06sx7y60~
+KFC|510 Miller Avenue|055908g1476m~
+KFC|3455 MT Diablo Blvd|08dv08fg475m~
+KFC|111 Healdsburg Ave|02jz0dxf474y~
+KFC|1275 S California Blvd|08rx08g27yd7~
+KFC|2081 Harbison Dr|09iz0c1p7ycx~
+KFC|2500 W A St|0ae20cpa7y35~
+KFC|8334 Gerber Rd|0dwk0cyy7y9r~
+KFC|8991 Folsom Blvd|0e4q0dk0479r~
+KFC|2202 Sunrise Blvd|0ewv0e29474q~
+Kfc|6035 Telegraph Ave|078r082v477r~
+Kraft Foods Dry Stockton Ca KFSTO|4512 Frontier Way|0fcj08kt9oc4
+KFC - Kentucky Fried Chicken|1618 Mission St|08xz01a747b5~

@@ -1,0 +1,263 @@
+Kaiser Emergency Services|6600 Bruceville Rd|0dpw0cvtb09r
+El Pollo Loco|4600 Mack Rd|0diy0cwzdo9r
+McDonald's|4731 Mack Rd|0diy0cx87y9r
+Taco Bell|4651 Mack Rd|0dir0cx87y9r
+Popeyes|4554 Mack Road|0dih0cwy7y9r
+Mountain Mike's Pizza|4623 Mack Rd|0din0cxcfy9r
+McDonald's|6370 Mack Rd|0do30cwy7y9r
+CVS|6401 Mack Rd|0dob0cx7fq9r
+L&L Hawaiian Barbecue|6301 Mack Rd|0dny0cx6a29r
+Carl's Jr.|6201 Mack Rd|0dnq0cx87y9r
+Starbucks|6200 Mack Rd|0dno0cwy4r9r
+Little Caesars Pizza|6100 Mack Rd|0dna0cwwfy9r
+Chowking|6051 Mack Rd C|0dne0cxh7y9r
+Red Ribbon Bakeshop|6051 Mack Rd|0dng0cxi1l9r
+KFC|7821 Alta Valley Drive|0doz0cwt7y9r
+Jollibee|6021 Mack Rd|0dn60cx7829r
+Kmart|6100 Mack Rd|0dnc0cwt629r
+Sam's Club|7660 Stockton Blvd|0dpe0cy9629r
+SF Supermarket|4562 Mack Rd|0dig0cwn9o9r
+Shell|6490 Mack Rd|0doc0cwz949r
+Grill City|6051 Mack Rd|0dnb0cxi829r
+Seafood City Supermarket|6051 Mack Rd|0dnd0cxj9o9r
+Ray's Chicken and Fish|7915 Bruceville Rd|0dot0cw8i29r
+Church's Chicken|6670 Valley Hi Dr|0dol0cwp479r
+Valley Hi Park|8185 Center Pkwy|0dod0ct9fa9r
+Kaiser Dan B Moore|6600 Bruceville Rd|0doy0cvwb09r
+Wood Park|6755 Bodine Cir|0dq00cutfa9r
+Valley Mack Plaza|6200 Mack Rd|0dnr0cwzih9r
+ShopSmart California|7660 Stockton Blvd|0dpa0cybih9r
+John Reith Park|Reith Park|0dlg0cr1fa9r
+76|6500 Mack Rd|0dol0cwz949r
+Starbread|6127 Mack Rd|0dnl0cxh1l9r
+Food 4 Less|4551 Mack Rd|0dig0cxd9o9r
+Rainbow Shops|6100 Mack Rd|0dnh0cwq4m9r
+Dollar Tree|6650 Valley Hi Drive|0doq0cwk6b9r
+Best Western Capital City Inn|15 Massie Ct|0dq10cxlb49r
+dd's DISCOUNTS|6100 Mack Rd|0dnd0cwu6b9r
+Big 5 Sporting Goods|6251 Mack Rd|0dny0cxejh9r
+ampm|6698 Mack Rd|0dor0cwx559r
+Subway|6200 Mack Rd|0dnq0cwxht9r
+CRC Theatre Department|8401 Center Pkwy|0dp60cr9km9r
+Planet Fitness|6051 Mack Rd|0dn90cxl9t9r
+CRC Health Services|8401 Center Pkwy|0dpw0cr84s9r
+Pizza Club|6427 Mack Rd|0dob0cxgfy9r
+Raley’s|4551 Mack Rd|0die0cx79o9r
+ARCO|4420 Mack Road|0dho0cwz949r
+Food Source|6366 Mack Rd|0do70cwp9o9r
+Denny's|6401 Mack Rd|0do90cx3319r
+Valerio's Tropical Bakeshop|6051 Mack Rd|0dnd0cxi1l9r
+Los Inmortales Taqueria|6670 Valley Hi Dr|0dol0cwodo9r
+Chaat of India|6157 Mack Rd|0dno0cxgbg9r
+Kaiser icu||0dpu0cvvb09r
+Rocket|6500 Mack Rd|0dom0cwy559r
+Big NeNes Cajun Spot|5200 Stockton Blvd|0dik0cxeh69r
+North Laguna Creek Park|6400 Jacinto Ave|0dny0cqvfa9r~
+SD Mart|6051 Mack Rd|0dnb0cxhih9r~
+Kaiser Medical Records|6600 Bruceville Rd|0dpr0cvyb09r~
+Mack|4501 Mack Road|0di30cx64r9r
+ROCKET 7968|6500 MACK ROAD|0dol0cwy949r
+Hydro City|7660 Stockton Blvd|0dpj0cyab99r
+India Jones|8401 Center Pkwy|0dog0cribg9r
+Louisiana Fried Chicken|5595 Mack Rd|0dlt0cxd479r
+Sf Hot Food|4562 Mack Rd|0dif0cwmh69r
+Sunrise Chinese Restaurant|4689 Mack Rd|0div0cxd4d9r
+Temple House|6278 Mack Rd|0dnr0cwo4d9r
+Super Taco Mexican Restaurants|6200 Mack Rd|0dno0cwxdo9r
+Spice of Life|6640 Valley Hi Dr B|0doo0cwgbg9r
+Chris'Shaved Ice|8631 Carlin Ave|0dmm0cozh69r
+The Repair Room|7000 Franklin Blvd|0dpg0cy9769r
+Taste of Angkor|4566 Mack Rd|0dik0cwo3l9r
+Carolina's Mexican Food|6653 Valley Hi Dr|0dob0cwgdo9r
+Cuco's Taqueria|4720 Mack Rd|0dj60cwudo9r
+Captain Fish and Chips|6676 Valley Hi Dr|0dom0cwr879r
+Laguna Park North Sacramento California|Laguna Park North Sacramento|0dm80cq9fa9r
+The Sac Brand Inc|6426 Mack Rd|0doc0cwph69r
+TM Meat Market|6181 Mack Rd|0dnr0cxf3g9r
+Wienerschnitzel|4554 Mack Rd|0dif0cwyb29r~
+Round Table Pizza|6350 Mack Rd|0do10cwpfy9r~
+Kaiser Permanente SSC Library|6600 Bruceville Rd|0dpo0cvwcs9r~
+Fortune Cookies|4689 Mack Rd|0div0cx54d9r
+Quickly Tea|4650 Mack Rd|0dir0cwr129r
+Jimboy's|6653 Valley HI Dr|0dob0cwgh69r
+Pho Ru|6115 Mack Rd|0dnk0cxilk9r
+Emy's Sari-sari Store|7909 Bruceville Rd|0dos0cw99o9r
+Walgreens|4495 Mack Rd|0dhr0cx96r9r
+ampm|4420 Mack Road|0dhl0cwy559r
+Union House Elementary School|7850 Deer Creek Dr|0dgi0cwk779r
+Las Palmas Bakery and Pupusas|6290 Mack Rd|0dnt0cwp1l9r
+Embarc Dispensary|6233 Mack Road|0dnv0cxf3r9r
+Crazy Fruit and Ice Cream|6427 Mack Rd|0doc0cxgba9r
+Herman Leimbach Elementary|8101 Grandstaff Dr|0dpk0ctz779r
+Ky Home & Garden|6100 Mack Rd|0dne0cwseo9r
+7-Eleven|5579 Mack Rd|0dlq0cxc559r
+7-Eleven|6591 Wyndham Dr|0doq0cvk559r
+Liquors|5575 Mack Rd|0dlv0cxacx9r
+Afghani Market & Restaurant|6321 Mack Rd|0do00cxf039r
+Shop For Magic Store|85 Kennelford Cir|0do70cu04m9r
+Davila's Mexican Restaurant|6653 Valley Hi Dr|0dob0cwgdo9r
+The Shrimp Lover Sacramento|6427 Mack Rd|0dob0cxfi29r
+Big Lots|6630 Valley Hi Dr|0dop0cwa6b9r
+King's Wigs and Beauty Supply|6100 Mack Rd|0dnh0cwpm09r
+Cafeteria|6600 Bruceville Rd|0dpp0cw03j9r~
+Royal Tasty Cuisine & catering|4720 Mack Rd|0dj50cwubg9r
+3 Mien Food To Go & Catering|4700 Mack Rd|0dj70cwylk9r
+Family Dollar|4500 Mack Rd|0dhw0cx26b9r
+Gift Shop|6600 Bruceville Rd|0dpr0cw69b9r
+Fresh & Easy Neighborhood Market|4401 Mack Rd|0dhh0cx79o9r
+Lucky Donuts|6623 Valley Hi Dr|0doc0cw96l9r
+Louisiana Heaven|6623 Valley Hi Dr|0doc0cw9j19r
+Joyce's Beauty Supply|6351 Mack Rd|0do50cxf9v9r
+Social Work Servces- Kaiser Permanente South Sacramento|6600 Bruceville Rd|0dpt0cvub09r
+Carolina Boutique|6272 Mack Rd|0dnr0cwpm69r
+Total Wireless|5583 Mack Rd|0dlr0cxddu9r
+Flooring Liquidators|29 Massie Ct|0dpf0cxk3y9r
+Elk Grove Unified School District|7925 Kentwall Dr|0dkc0cvb779r
+Molina Medical Group|6239 Mack Rd|0do30cxefq9r~
+Gg Noodle|4566 Mack Rd|0dii0cwmh69r~
+Maggy's Tacos|7764 Franklin Blvd|0dht0cxgh69r~
+Capital Soul|4581 Mack Rd|0dik0cxe1u9r~
+Golden Chopstix|6278 Mack Rd|0dns0cwo4d9r~
+Chop Stix|6278 Mack Rd|0dnx0cwp4d9r~
+H Mart Sacramento|6300 Mack Rd|0dnw0cwo9o9r~
+Oriental Garden Buffet|6640 Valley Hi Dr|0dor0cwlh69r~
+Sari Sari Buffet|7909 Bruceville Rd|0dot0cwa829r~
+Bistro Filipino|7909 Bruceville Rd|0dov0cw9829r~
+Cornatoes|6600 Bruceville Rd|0dq30cvxh69r~
+Smart Start Ignition Interlock|4615 Mack Rd|0dil0cxfhm9r
+Fallas Discount Stores|6300 Mack Rd|0dnx0cwp6b9r
+Lil' Loop Neighborhood Market|6490 Mack Rd|0doc0cwz559r
+Americas Best Value Inn|18 Massie Ct|0dpy0cxgh59r
+Aspen Park Apartments|5152 Mack Rd|0dk60cwvaf9r
+Cs Wash Time|4720 Mack Rd|0dj50cwvcl9r
+Cedar Ridge Apartments|4945 Mack Rd|0djf0cx4af9r
+Stonegate|5417 Mack Rd|0dkw0cx8af9r
+Ansaf Halal Market and Restaurant|5605 Mack Rd|0dlu0cxc039r
+Eric's Donuts|5669 Mack Rd|0dm00cx76l9r
+Nirmal Collections|6266 Mack Rd|0dnr0cwo4m9r
+Lgi's boutique|6210 Mack Rd|0dnn0cwom69r
+Sea Food City Sacramento California|6051 Mack Rd|0dne0cxhi29r
+Kaiser South Sacramento Farmers Market|6600 Bruceville Rd|0dpg0cvy7t9r
+Ridgestone Apartments|8180 Center Pkwy|0dnh0ctaaf9r
+Conway Field|8401 Center Pkwy|0dpw0cr81x9r
+Donut Heaven|4665 Mack Rd|0dis0cxd6l9r
+Mr Perry's Coffee Shop|7820 Alta Valley Dr|0dou0cwt689r
+Hair n Company|6630 Valley Hi Dr|0dor0cwc9v9r
+Oasis Inn Sacramento Elk Grove|18 Massie Ct|0dpz0cxee09r
+Liquor Central|5625 Mack Rd|0dlu0cxbcx9r
+Valeri's Tropical Bakeshop Iii Inc|6051 Mack Rd|0dnb0cxgh69r
+Big Willie's Get It and Go|5595 Mack Rd|0dlu0cxd1u9r~
+International Groceries|6640 Valley HI Dr|0doq0cwl9o9r~
+Best Western John Jay Inn|15 Massie Ct|0dq00cxmb49r~
+Johnson Beauty Supply|4569 Mack Rd|0dih0cxe599r
+Discount Cigarettes & Cigars|4587 Mack Rd|0dim0cxeiu9r
+Champions Fashion|4641 Mack Rd|0diq0cxcdk9r
+Libra's Desserts|4324 Blackford Way|0dgz0cw0659r
+The Pool Guys Service|7743 Abaline Way|0dmq0cxwk39r
+Dollar East West|5659 Mack Rd|0dly0cx66b9r
+Fashion Times|5633 Mack Rd|0dlv0cxb7x9r
+Sophie's Boutique|7660 Stockton Blvd|0dpc0cya4m9r
+Apna Punjab and Fiji Supermarket|6640 Valley Hi Dr|0dop0cwh9o9r
+G's Decor N More|7895 Grandstaff Dr|0dn50cvc9b9r
+Dieu khac lap the|5385 Kevinberg Dr|0dky0cs10y9r
+Extra Space Storage|5701 Mack Rd|0dmn0cxbi79r
+Us Social Security Administration|40 Massie Ct|0dpn0cxpj09r
+Providence Place Apartments|5500 Mack Rd|0dm70cwtaf9r
+Simmons Community Center|25 Massie Ct|0dpl0cxk4y9r
+Papa Murphy's   Take 'N' Bake Pizza|4700 Mack Road|0dj70cwzfy9r
+Mack Road Community Courts|7839 Center Pkwy|0dm80cwn9t9r
+Wireless Pluz|4562 Mack Rd|0dig0cwmdu9r
+Destiny Church|5230 Ehrhardt Ave|0dk90csq4g9r
+Turner's Outdoorsman|6019 Florin Rd|0djw0cxf9r9r~
+Furniture #1|7323 Home Leisure Plz|0djw0cxf929r~
+Crystal Pure Water|6432 Mack Rd|0dob0cwzaq9r~
+VIVI Fashion|6210 Mack Rd|0dnk0cwo7x9r~
+Navy Federal Credit Union|6600 Bruceville Rd|0dpr0cvx5h9r~
+Conway Field|8401 Center Pkwy|0dog0crv1x9r~
+Boost Mobile|6426 Mack Rd|0doc0cwndu9r
+Cricket Wireless|6282 Mack Rd|0dno0cwodt9r
+Karaoke Best Price Equipment|6139 Mack Rd|0dnn0cxgc69r
+WoodSpring Suites Sacramento|7789 La Mancha Way|0dor0cxfh59r
+Native American Gift Shop|7660 Stockton Blvd|0dpc0cya8j9r
+Happy Foodies Restaurant|7915 Bruceville Rd|0dou0cw98o9r
+All Seasons Cleaning Services|6000 Landing Point Way|0dmm0cpoaq9r
+Evergreen shopping plaza||0dlt0cx8ih9r~
+Vinted Go Parcel Shop|6051 Mack Road|0dnb0cxiid9r
+James Beauty Supply|5659 Mack Rd|0dlx0cx8289r
+Tobacco Man|6321 Mack Rd|0do00cxgkr9r
+Lord's Gym|25 Massie Ct|0dpn0cxk9t9r~
+Elite Cleaners|4615 Mack Rd|0dil0cx96s9r
+Sac Vapors|4564 Mack Rd|0diy0cwriu9r~
+Lugo Concession Supply|6 Dempster Ct|0djs0csb3q9r~
+Presto Food & Deli|6625 Valley HI Dr|0dob0cwb559r~
+Presto Food & Liquor|6625 Valley Hi Dr|0doa0cwacx9r~
+Chatham Beauty Supply|6351 Mack Rd|0do40cx9599r~
+Tora Sports|6051 Mack Rd|0dnb0cxhjh9r~
+Blue Lotus Organics|6433 Creek Centre|0dnw0cxy599r~
+Perfumelandia|6215 Mack Rd|0dns0cxf599r~
+Value Place Sacramento|7789 LA Mancha Way|0dop0cxie09r~
+Cell R Us|7660 Stockton Blvd|0dpe0cy9769r~
+Soni Sarees|6664 Valley Hi Dr|0doq0cwnm69r~
+Clark Court|Cosumnes River College|0dp30crs1z9r~
+Collectible Toys|8532 Hermitage Way|0do00cpu4m9r~
+Metro by T-Mobile|5583 Mack Rd|0dlr0cxddu9r
+One Stop Furniture|7660 Stockton Blvd|0dq50cydig9r
+PL Coin Op Laundry- Full Service Laundromat|6100 Mack Rd|0dn60cwwcl9r
+DHL Express Service Point Sacramento|4551-4701 Mack Road|0dik0cx65d9r
+Creekside Village Senior Apartments Sac CA 95823|6485 Village Center Dr|0do10cxmaf9r
+All Size Storage|60 Massie Ct|0dpn0cxvi79r
+Hope United Methodist Church|6161 Valley Hi Dr|0dn30cu64g9r
+Mien Covenant Church|8355 Arroyo Vista Dr|0dop0csz4g9r
+Optometrist||0do00cwp7o9r
+Fat Duck's Pizza   South Sacramento|7925 Bruceville Rd|0dox0cw9fy9r
+Common Ground|8355 Arroyo Vista Dr|0dom0ct04g9r
+Elk Grove Unified School District|7850 Deer Creek Dr|0dgg0cwj779r~
+Elk Grove Unified School District|5900 Bamford Dr|0dn10cvw779r~
+Cosumnes River College Tennis Courts|8401 Center Pkwy|0dog0criki9r
+Alrey Electrical Contractor|Sacramento|0dmg0csz769r~
+Kearrah's Indian Boutique|6664 Valley HI Dr|0dos0cwm4m9r~
+South Sac Wireless|4700 Mack Rd|0dj70cwydu9r
+The Avenue Church|5230 Ehrhardt Ave|0dk90cst4g9r
+Varones de La Avenida|5230 Ehrhardt Ave|0dk90css4g9r
+Mack Road Valley Hi Community Center|7833 Center Pkwy|0dm50cwm4y9r
+Detroit Life Church|7839 Center Pkwy|0dm90cwi4g9r
+At&t: Mack Rd.|6051 Mack Rd|0dnb0cxgig9r
+Exotic Smokes|6221 Mack Rd|0dnt0cxfkr9r
+Store & Go|21 Massie Court|0dp80cxsi79r
+Furniture USA|6700 Mack Rd|0dpg0cwmig9r
+CenterPointe Learning Institute|7917 Bruceville Rd|0dot0cw8ep9r
+Sacramento Fire Department Station 7|6500 Wyndham Dr|0dok0cvf839r
+Advanced Windows|5913 Silver Shadow Cir|0dma0cpg3a9r
+Electricifed|5920 Sawyer Cir|0dm90cpu3a9r
+Hindu Temple|7778 La Mancha Way|0doc0cy2ad9r~
+Hari Om Mandir Sacramento|7778 La Mancha Way|0dod0cy2ad9r
+Sunny Beauty Supply|6240 Mack Rd|0dnr0cwz289r
+Kingdom Hall of Jehovah's Witnesses|5490 Ehrhardt Ave|0dl90csk4g9r
+Rahul Sachdeva|6600 Bruceville Rd|0dps0cvq7b9r~
+Dariush Garber|6600 Bruceville Rd|0dps0cvq7b9r~
+Kiah Connolly|6600 Bruceville Rd|0dps0cvq7b9r~
+Lydia Mendoza|6600 Bruceville Rd|0dps0cvq7b9r~
+Creekside Park, Sacramento, California||0dg50cycfa9r~
+Mack Road Church of Christ|5051 Mack Rd|0dk80cx94g9r
+Sf 2 Sandwich|4562 Mack Rd|0dif0cwmht9r~
+Plants And More|7660 Stockton Blvd|0dpj0cya8j9r~
+Department of Rehabilitation|Center Parkway|0dkq0cwu9l9r~
+The Mobile Store|5583 Mack Rd|0dlx0cx4du9r~
+SACRT Light Rail Cosumnes River College|8401 Center Pkwy|0dp70cr7ct9r~
+Carnicería Mí Mercadito   Mack Rd|5637 Mack Rd|0dlw0cxb3g9r
+Sacramento Waste Water Treatment Plant|8521 Laguna Station Rd|0deg0cpu9l3n
+Cosumnes River College Child Development Center||0doe0crth99r
+Greater Faith Baptist Church|5230 Ehrhardt Ave|0dk70csw4g9r
+Elite Cleaners|5629 Mack Rd|0dlv0cxbcm9r~
+365 Plumbing and Rooter|7692 Millroy Way|0dlk0cy63a9r~
+USA International Wushu Kung Fu Academy|4720 Mack Rd|0dj60cwtdb9r
+Shaolin Temple Kungfu Zen Academy|4693 Mack Rd|0diw0cxddb9r
+Clothes4Bros - South Sacramento|7660 Stockton Blvd|0dp90cya4m9r
+Los Rios Police Station - Crc|8303 Center Pkwy|0doe0crt9l9r
+Cellular Experts|7660 Stockton Blvd|0dpj0cyadu9r~
+College Center (CC)|8401 Center Pkwy|0dpb0cqu3o9r~
+Library Building (L)|8401 Center Pkwy|0dpk0cr53o9r~
+Kaiser Permanente Medical Office Bldg 4/Urgent Care|6600 Bruceville Rd|0dq50cvwla9r~
+Department of Motor Vehicles - Florin Office|7775 La Mancha Way|0dok0cxr9l9r
+Visual & Performing Arts Center (VPAC)|Cosumnes River College|0dp70cr53o9r
+My Wireless - Ca - Sacramento Sfc Store|6051 Mack Rd|0dnb0cxgdu9r~

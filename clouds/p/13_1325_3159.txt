@@ -1,0 +1,142 @@
+ARCO|5540 Bridgehead Rd|0b6o09av947t
+Carl's Jr.|915 Main St|0b6709am7y7t
+McDonald's|914 Main St|0b6709au7y7t
+Starbucks|900 Main St|0b6109av4r7t
+Shell|5545 Bridgehead Rd|0b6f09au947t
+Chevron|5433 Neroly Road|0b6g09ao947t
+Wendy's|1080 E. Main St|0b6w09av7y7t
+Dutch Bros Coffee|1092 Main St|0b7109av4r7t
+Burger King|2505 Main Street|0bc2098o7y7t
+Little Caesars Pizza|2170 Main St|0bbu09a5fy7t
+Round Table Pizza|2190 Main St|0bbu09a0fy7t
+Mountain Mike's Pizza|2091 Main St|0bbb09a0fy7t
+Lucky Supermarkets|2545 Main St|0bbw098f9o7t
+Kmart|3625 E 18th St|0b5909b9620j
+Pump It Up|5351 Neroly Rd|0b6k09ae0g7t
+Bank of the West|2195 Main St|0bbk09a11p7t
+Starbucks Coffee Company|2190 Main St|0bbt09a14r7t
+Popeyes Louisiana Kitchen|101 CAROL LANE|0bbu099u7y7t
+Raley's|2077 Main Street|0bb809a69o7t
+Taco Bell|2015 Main St|0bbc09ajka7t
+PICANTE|2170 Main St|0bbq09a6do7t
+Jack in the Box|2185 Main St|0bbo099z7y7t
+Krispy Krunchy Chicken|5433 Neroly Road|0b6g09ak477t
+Big Break Regional Shoreline|69 Big Break Rd|0bcl09c8fa7t
+A&a Gas|3629 E 18th St|0b5h09av940j
+ampm|5540 Bridgehead Rd|0b6r09aw557t
+Mobil|3629 E 18th St|0b5h09av940j
+Rite Aid|2555 Main St|0bcc098lfq7t
+Taquiza Limon|2170 Main St|0bbx09a6do7t
+Kumon Math and Reading Center|2081 Main St|0bbe09ad6z7t
+Golden Gate Pho|2525 Main St|0bbs098dlk7t
+Best Western Plus Delta Inn & Suites|5549 Bridgehead Rd|0b6409b3b47t
+Mac's Old House|3100 E 18th St|0b3i09ankn0j
+Quiznos|2565 Main St|0bcg098o7y7t~
+Bmo|2195 Main St|0bbm09a11p7t~
+Polar Bear Rolled Ice Cream|2581 Main St|0bcb098iba7t
+Sabrina's Pizzeria|2587 Main St|0bcb098jfy7t
+Awning Detailers|1783 Vineyard Dr|0b2909b3a00j
+Dollar Tree|2043 Main St|0bb509ad557t
+Jamba|5433 Neroly Rd|0b6k09akiw7t
+Auntie Anne's|5433 Neroly Rd|0b6k09akgh7t
+Los Charros Mexican Restaurant|2579 Main St|0bcc098hdo7t
+Laundromat|2567 Main St|0bcc098gcl7t
+Subway|2005 Main St|0bbd09a3ht7t
+7-Eleven|3629 E 18th St|0b5g09av550j
+7-Eleven|2437 Main Street @ Empire/Oakley R|0bbr098u557t
+CubeSmart Self Storage|1790 Vineyard Dr|0b2109ati70j
+The UPS Store|2063 MAIN ST|0bbb09acib7t
+Dollar Express|2049 Main St|0bbj09ae6b7t
+Uncle Wong Chinese Restaurant|2005 Main St|0bb409am4d7t
+Bluefin Sushi|2085 Main St|0bba09a2by7t~
+REBEL Wash|5545 Bridgehead Rd|0b6k09aw557t
+Extra Space Storage|1790 Vineyard Dr|0b2009atju0j
+GNC|2581 Main St|0bcc098ilm7t
+Providence Bar & Eatery|2085 Main St|0bbb09a20e7t
+Canvas Factory|6200 Bridgehead Rd|0b6m09dha07t~
+Bank of America||0bbx098d1p7t~
+Pasta Cafe|2085 Main St|0bbb09a1h67t~
+RadioShack|2591 Main St Oakley Town Ctr|0bcd098p767t
+Custom Cleaners|2575 Main St|0bcb098h6s7t
+Oakley, CA (Oakley)|1092 Main St|0b7109au4r7t
+Oakley - 2195 Main St.|2195 Main St|0bbl09a11p7t
+Cruise America RV Rental|2425 Willow Ave|0b1h098zgz0j
+Velocity Cheer Gym|1785 Vineyard Dr|0b2609aw9u0j
+Intoxalock Ignition Interlock|3291 E 18th St|0b3t09avhm0j
+Big Break Jiu Jitsu|2105 Main St|0bba09a19t7t
+Gotcha Bait & Tackle|3500 E 18th St|0b4m09apb80j
+CoCo Farms|3400 Wilbur Ave|0b5309ci3r0j
+Giant Donuts|Cypress Shopping Center|0bbb09ad6l7t
+Daub 4 Kids Bingo|2107 Main St|0bb409a02i7t
+RT Motors|1189 Main St|0b7i09an1b7t
+D-BAT Oakley|1241 Main St|0b7w09an247t
+Whiskey Tango Foxtrot Restaurant Bar & Grill - Oakley|6346 Bridgehead Rd|0b6w09dz1t7t
+Golden Chopsticks Restaurant|2525 Main St|0bbs098dh67t~
+Savor House|2525 Main St|0bbr098e9b7t
+Oakley California Police Department|412 Main St|0b6v09asg47t
+Custom Bunk Beds|2425 Willow Ave|0b1q098x920j
+Morgan's Home and Garden Center|2555 E 18th St|0b1709aseo0j
+BidRL Antioch|1791 Vineyard Dr|0b2d09av140j
+Sportsmen Yacht Club|3301 Wilbur Ave|0b4t09eqd90j
+Off The Hook Bait|415 Fleming Ln|0b5p09e1b80j
+Jim's Holiday Habor|415 Fleming Ln|0b5l09e02m0j
+Golfixx|5351 Neroly Rd|0b6f09af9k7t
+Soo Hoo Sportfishing|115 Lauritzen Ln|0b7e09ee8a7t
+FedEx Office|2170 Main St|0bbq09a6eq7t
+DELTA Nutrition|1920 Concannon Dr|0bcj09at9t7t
+Public Storage|1625 Main St|0b9k09ami77t
+Big Break Kayak|98 Big Break Rd|0bbe09cujh7t
+Fielders Choice Glove Repair|1834 Hamburg St|0bcg099ajh7t
+Cypress Cleaners|2027 Main St|0bb609ah6s7t
+Premier Self Storage|2150 Main St|0bbr09afi77t
+San Joaquin Yacht Harbor|3307 Wilbur Ave|0b4u09eqd90j
+San Joaquin Yacht Harbor|3307 Wilbur Ave|0b6e09hgd90j
+Antioch / Oakley Regional Shoreline|Bridgehead Rd|0b6h09cofa0j~
+Comfort Suites|5549 Bridgehead Rd|0b6309b3e07t~
+Delta Fishing Charters|115 Lauritzen Ln|0b7g09dy897t~
+Grace Bible Fellowship|3415 Oakley Rd|0b4s09914g0j
+Four Stars Gymnastics Academy|1799 Vineyard Dr|0b2609au9u0j
+Prodigy Elite All Stars|5351 Neroly Rd|0b6f09af9t7t
+Bridge Marina Yacht Club Inc|20 Fleming Ln|0b5w09eud90j
+Not Native Furniture & Staging|1625 Main St|0b9j09an927t
+EVgo|2077 Main St|0bbd09a87l7t
+Willy’s Bagels & Blends|2170 Main St|0bbt09a51j7t~
+Grace Childcare Center|3415 Oakley Rd|0b4u0991gg0j~
+Antioch Bridge|CA State Route 160|0b6c09h5357t~
+Big Break Jiu Jitsu|5351 Neroly Rd|0b6f09aedb7t
+Antioch Family and Senior Apartments|3538 E 18th St|0b4u09aoaf0j
+Rockit Pole Fitness|1625 Main St|0b9g09an5w7t
+Live Oak Storage|1315 Main St|0b8609aoi77t
+Renewed Life Church|1435 Main St|0b8z09aq4g7t
+Growth Mindset Collective|2031 Main St|0bb409ahdb7t
+Pac Pride Distribution|4100 Wilbur Ave|0b7009cxju7t
+Antioch Bridge Toll Plaza|CA-160|0b6d09dj350j~
+Metro by T-Mobile|2055 Main St|0bb909acdu7t~
+The Grind|3500 Wilbur Ave|0b5f09cg1x0j~
+Team Dumdumaya|1787 Vineyard Dr|0b2809audb0j
+Wilbur Avenue Storage|3627 Wilbur Ave|0b5p09cqi70j
+Keep In Time Dance Academy|5351 Neroly Rd|0b6g09ae5w7t
+Delta Storage|1241 Main St|0b7w09aq1d7t
+Journey RV Center|1189 Main St|0b7j09anju7t
+Cricket Wireless Authorized Retailer|2053 Main St|0bb609addu7t
+The Autohaus|1189 Main St|0b7j09anlb7t
+Threshing Floor Tabernacle|1793 Vineyard Dr|0b2d09b04g0j
+Ebenezer Community Church|5549 Bridgehead Rd|0b6309b34g7t
+Lone Tree Carpets And Things|1625 Main St|0b9i09ao3y7t
+Responsive Communications Services|1771 Vineyard Dr|0b2b09b7760j
+Tenacity Training Center|3500 Wilbur Ave|0b5g09cf9t0j~
+Casa Misionera Emmanuel|3415 Oakley Rd|0b4s09904g0j
+Continente Country Store|112 Sandy Ln|0b7q0990ig7t
+San Francisco Concrete Plshng|2620 E 18th St|0b1y09ad3a0j
+CEMEX Antioch Concrete Plant|3600 Wilbur Avenue|0b5q09cl3a0j
+Antioch Trailer Storage|6301-6313 Bridgehead Rd|0b6009dn1d7t
+Bridgehead Self Storage|1651 Drive in Way|0b5309bfi70j
+Antioch/Oakley Pier||0b6m09etcg0j
+R&B Company Oakley|1315 Main St|0b8509an3a7t
+Mex-stone Crafters|5150 Neroly Rd|0b6n099b0y7t~
+Oakley Executive RV and Boat Storage|5220 Neroly Rd|0b6m099hju7t
+Oakley Engineering Department|3231 Main St|0b6v09as9l7t
+California Fitness 24/7 - OAKLEY|2515 Main St|0bbt098l9t7t
+Word of Life Christian Fellowship Church|2101 Main St|0bb809a04g7t
+Oakley Planning Department|3231 Main St|0b6v09as9l7t
+Rahma Community Center (Future Home)|Neroly Rd & Oakley Rd|0b6k098q4y7t

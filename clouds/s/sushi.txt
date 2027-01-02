@@ -1,0 +1,900 @@
+Elephant Sushi|705 Geary St|062207m0k1a5
+MJ Sushi|3468 Camino Tassajara|09vw07p6k12v
+Elephant Sushi|1916 Hyde St|060z07pek1a5
+Paradise Sushi & Grill|20 E Washington St|04bp0b2pk18d
+Paradise Sushi & Grill|816 4th St|057o091tk1aq
+Paradise Sushi & Grill|119 4th St|03pc0cmyk1bb
+Paradise Sushi & Grill|370 Rohnert Park Expy|03ph0byck19g
+Crazy Sushi|7419 Laguna Blvd|0dr80cj9k13n
+Yo Sushi|114 Robles Way|07ml09wok1cy
+Sushi King|1650 Park St|07eu07guk107
+Sushi Confidential|17340 Monterey Rd|0bxt02j9k171
+Sakura Sushi|100 Smith Ranch Rd|054z09eok1aq
+Sushi King|5089 Business Center Dr|085m0ax9k13y
+Taiko Sushi|6241 Fair Oaks Blvd|0efj0e0ak11z
+Arigato Sushi|Town Center|0ext0e36k18v
+Amami Sushi|1789 El Camino Real|064h06aek1a2
+Ichiban Sushi|352 El Camino Real|063b06bwk1a2
+Sushi Confidential|247 E Campbell Ave|09oi03rck11u
+Sakura Sushi|2401 Waterman Blvd|08uk0bd2k13y
+Ichiban Sushi|1689 Arden Wy|0dnz0dwhk19r
+Kura Revolving Sushi Bar|3251 20th Ave Spc 220|05kv075sk1a5
+Sushi Bistro|452 Balboa St|05oj07jhk1a5
+Kura Revolving Sushi Bar|19600 Vallco Pkwy|0961041yk12s
+Bamboo Sushi|6000 Bollinger Canyon Rd|09kh07fpk1ar
+Kura Revolving Sushi Bar|1628 Hostetter Rd|0a5704j4k1af
+Fuji Sushi Buffet|2090 Diamond Blvd|08t9092ak12i
+Sushi Q|1339 Florin Rd|0d220d35k19r
+Kura Revolving Sushi Bar|1600 Ethan Way|0dqq0duak19r
+Fuji Sushi Buffet|1679 E Monte Vista Ave|09k60c46k1cx
+Sushi Plus|30 Woodside Plz|07hs052qk190
+Kura Revolving Sushi Bar|2725 Stoneridge Dr|0af306x6k18i
+Taiko Sushi|11291 Folsom Blvd|0exc0dy8k18v
+ZENSHI Handcrafted Sushi|4950 Mission St|05vf073kk1a5
+ZENSHI Handcrafted Sushi|145 Jackson St|066m07oxk1a5
+ZENSHI Handcrafted Sushi|15 Marina Blvd|05x307r0k1a5
+I Love Teriyaki & Sushi|3221 Zinfandel Dr|0es50drkby8v
+Kaizoku Sushi|949 Ruff Dr\nSan Jose|0a8k04f2k1af
+I Love Teriyaki & Sushi|1980 Galindo St|08zi092uby2i
+ZENSHI Handcrafted Sushi|70 Cabrillo Hwy N|05w6055wk14v
+ZENSHI Handcrafted Sushi|100 De Anza Blvd|06ni05k8k1al
+ZENSHI Handcrafted Sushi|2100 Ralston Ave|06z805huk10x
+ZENSHI Handcrafted Sushi|1100 El Camino Real|074q05jmk10x
+ZENSHI Handcrafted Sushi|921 E Hillsdale Blvd|074p05u8k148
+ZENSHI Handcrafted Sushi|709 Hickey Blvd|05kp06n5h681
+ZENSHI Handcrafted Sushi|2811 Middlefield Rd|089z04vtk184
+ZENSHI Handcrafted Sushi|690 Fremont Ave|08if04bsk166
+ZENSHI Handcrafted Sushi|1750 Miramonte Ave|08ks04f0k177
+ZENSHI Handcrafted Sushi|570 N Shoreline Blvd|08na04nik177
+ZENSHI Handcrafted Sushi|639 S Bernardo Ave|08t704f6k1c9
+ZENSHI Handcrafted Sushi|22280 Foothill Blvd|08m506sek14w
+ZENSHI Handcrafted Sushi|730 Taraval St|05ln07a2k1a5
+ZENSHI Handcrafted Sushi|850 La Playa St|05bu07i6k1a5
+ZENSHI Handcrafted Sushi|2227 S Shore Center|07bp07dwk107
+ZENSHI Handcrafted Sushi|12876 Saratoga Sunnyvale Rd|090p03pok1bf
+ZENSHI Handcrafted Sushi|2341 S Winchester Blvd|09mx03pck11u
+ZENSHI Handcrafted Sushi|15549 Union Ave|09s203ewk168
+ZENSHI Handcrafted Sushi|1663 Branham Ln|09yt03huk1af
+ZENSHI Handcrafted Sushi|16 Rancho Del Mar|09yr01dmk10l
+ZENSHI Handcrafted Sushi|6150 Bollinger Rd|096203xlk1af
+ZENSHI Handcrafted Sushi|20620 Homestead Rd|08zn0450k12s
+ZENSHI Handcrafted Sushi|950 W Hamilton Ave|09il03sxk11u
+ZENSHI Handcrafted Sushi|1530 Hamilton Ave|09y103t0k1af
+ZENSHI Handcrafted Sushi|2010 Freedom Blvd|0azo012wk14d
+ZENSHI Handcrafted Sushi|905 1st St|0cfg01nmk14m
+ZENSHI Handcrafted Sushi|1489 Bird Ave|0a3p03wjk1af
+ZENSHI Handcrafted Sushi|6477 Almaden Expy|0abs038jk1af
+ZENSHI Handcrafted Sushi|235 Tennant Station|0c1k02ewk171
+ZENSHI Handcrafted Sushi|840 E Dunne Ave|0c2702jbk171
+ZENSHI Handcrafted Sushi|5760 Cottle Rd|0as203g1k1af
+ZENSHI Handcrafted Sushi|179 Branham Ln|0ajh03luk1af
+ZENSHI Handcrafted Sushi|150 E El Camino Real|090s04ctk1c9
+ZENSHI Handcrafted Sushi|3902 Washington Blvd|09l805n7k14g
+ZENSHI Handcrafted Sushi|1790 Decoto Rd|093y062sh6cv
+ZENSHI Handcrafted Sushi|39100 Argonaut Way|09c905r4k14g
+ZENSHI Handcrafted Sushi|2505 San Ramon Valley Blvd|09fs07ick1ar
+ZENSHI Handcrafted Sushi|6790 Bernal Ave|0a1906ltk18i
+Sushi Maru|599 E Calaveras Blvd|0a1x04wik16o
+ZENSHI Handcrafted Sushi|1455 Berryessa Rd|0a6b04ehk1af
+ZENSHI Handcrafted Sushi|1701 Santa Rita Rd|0a8606r1k18i
+ZENSHI Handcrafted Sushi|7499 Dublin Blvd|09th06zqk137
+ZENSHI Handcrafted Sushi|11050 Bollinger Canyon Rd|09uz07isk1ar
+ZENSHI Handcrafted Sushi|4495 First St|0b8r06wsk160
+ZENSHI Handcrafted Sushi|1801 W 11th St|0dia0795k1cm
+ZENSHI Handcrafted Sushi|1 Camino Alto|055q08fxk16m
+ZENSHI Handcrafted Sushi|137 Corte Madera Town Center|059j08pck12l
+ZENSHI Handcrafted Sushi|800 Redwood Highway Frontage Rd|05ac08h3h66m
+ZENSHI Handcrafted Sushi|11450 San Pablo Ave|06tk08nuk13h
+Umi Sushi|819 4th St|057o091tk1aq
+ZENSHI Handcrafted Sushi|5720 Nave Dr|055j09qnk17p
+ZENSHI Handcrafted Sushi|4080 San Pablo Ave|075w09dgk150
+ZENSHI Handcrafted Sushi|103 W American Canyon Rd|07ah0aj2k10e
+ZENSHI Handcrafted Sushi|122 Robles Way|07my09wtk1cy
+ZENSHI Handcrafted Sushi|2 Camino Sobrante|07sb08d0k17z
+ZENSHI Handcrafted Sushi|50 Solano Square|082309okk112
+ZENSHI Handcrafted Sushi|6688 Alhambra Ave|08j808xnk16d
+ZENSHI Handcrafted Sushi|16405 CA-116|01jc0d4gh64u
+ZENSHI Handcrafted Sushi|1115 Vine St|02iu0dyck14y
+ZENSHI Handcrafted Sushi|406 N Main St|02vl0cdpk1bj
+ZENSHI Handcrafted Sushi|1799 Marlow Rd|03g70cqxk1bb
+ZENSHI Handcrafted Sushi|1211 W College Ave|03jc0cpgk1bb
+ZENSHI Handcrafted Sushi|2751 4th St|03xd0cqlk1bb
+ZENSHI Handcrafted Sushi|6340 Commerce Blvd|03sj0bxwk19g
+ZENSHI Handcrafted Sushi|389 S McDowell Blvd|04gl0b6jk18d
+ZENSHI Handcrafted Sushi|477 W Napa St|05nf0bick1bs
+ZENSHI Handcrafted Sushi|2785 Yulupa Ave|043n0cjlk1bb
+ZENSHI Handcrafted Sushi|100 Calistoga Rd|048b0cupk1bb
+ZENSHI Handcrafted Sushi|3375 Jefferson St|06xj0bqlk17f
+ZENSHI Handcrafted Sushi|9080 Brooks Rd S|031b0dikk1dk
+ZENSHI Handcrafted Sushi|1026 Hunt Ave|05nb0d5vk1bz
+ZENSHI Handcrafted Sushi|710 Bancroft Rd|08yf08pek1d7
+ZENSHI Handcrafted Sushi|2600 Willow Pass Rd|091i0939k12i
+ZENSHI Handcrafted Sushi|200 Alamo Plaza|08zk083wk109
+ZENSHI Handcrafted Sushi|3496 Camino Tassajara|09w707p8k12v
+ZENSHI Handcrafted Sushi|4309 Clayton Rd|09bw08zyk12i
+ZENSHI Handcrafted Sushi|5431 Clayton Rd|09m708wik12d
+ZENSHI Handcrafted Sushi|2090 Harbison Dr|09k00c1wk1cx
+ZENSHI Handcrafted Sushi|2808 Country Club Blvd|0edd08yvk1c4
+ZENSHI Handcrafted Sushi|2449 W Kettleman Ln|0em70a62k163
+ZENSHI Handcrafted Sushi|8377 Elk Grove Florin Rd|0e4b0crbk19r
+ZENSHI Handcrafted Sushi|1451 W Covell Blvd|0b270dlhk12x
+ZENSHI Handcrafted Sushi|3320 Arden Wy|0dzn0duhk19r
+ZENSHI Handcrafted Sushi|4040 Manzanita Ave|0egi0e6lk11z
+ZENSHI Handcrafted Sushi|10635 Folsom Blvd|0epo0dupk18v
+iKU Sushi & Bento|120 Montgomery St|065m07n4k1a5
+Quick Sushi|449 Rohnert Park Expy W|03p70by5k19g
+Yuzu Sushi & Grill|54 37th Ave|06z905nxk1al
+Otoko Sushi|240 Redwood Shores Pkwy|07bg05klk190
+Eat Sushi Restaurant|1516 Folsom St|062807hyk1a5
+Amami Shima Sushi|19068 Stevens Creek Blvd|097o0417k12s
+Sushi Izakaya|355 Santana Row|09ns040qk1af
+Katana Sushi & Sake|411 E El Camino Real|091k04d4k1c9
+Sushi Ko|1819 Larkspur Landing Cir|05bs08usk15s
+Sushi Ran|107 Caledonia St|05ie0863k1bg
+Kibo Sushi|125 Hartz Ave|098l07wik12v
+Kabuki Sushi|2719 Hillcrest Ave|0axt097tk10j
+Ayame Sushi|2046 Nut Tree Rd|09mq0bysk1cx
+Raku Sushi|805 Harbor Blvd|0cqs0dq1k1df
+Sushi Roku Palo Alto|180 El Camino Real|07xf04yok184
+Sushi Kei|407 Broadway|0687066ok16n
+Yummy Thai Sushi|1501 N C St|0d9h0dtfk19r
+MJ Sushi|977 E Hillsdale Blvd|074y05uck148
+Sushi House|576 San Mateo Ave|063506dhk1a2
+Sushi House|855 El Camino Real|081e04xkk184
+Elephant Sushi|400 Grove St|05zn07jpk1a5
+Sushi House|2375 Shore Line Dr|07bq07d8k107
+Yo Sushi|807 Marina Village Pkwy|075207l4k107
+I Love Sushi|516 Front St|092l01byk1b5
+MJ Sushi|6068 Stevenson Blvd|09ca05jhk14g
+Kakuna Sushi|43472 Grimmer Blvd|09jl05hek14g
+Sushi Zone|4094 East Ave|0b7k06sjk160
+Oyama Sushi|282 Bon Air Ctr|057u08u9k14s
+Sushi Go Go|2699 Taylor St|061u07rrh6a5
+Yo Sushi|1107 San Pablo Ave|06yy08d1k10a
+Oyama Sushi|3651 Mount Diablo Blvd|089w08ezk15m
+Yo Sushi|1029 Arnold Dr|08f9098gk16d
+Hana Sushi|1101 E March Ln|0epi09a8k1c4
+I Love Sushi|620 W Covell Boulevard suit number|0b4w0dkzf72x
+Genji Sushi|1150 Ocean Ave|05r4074l11a5
+Sushi Zone|605 Post St|062x07mdk1a5
+Oyama Sushi|175 N McDowell Blvd|04es0b6qk18d
+Ichiko Sushi_CA|6654 Alhambra Ave|089409bek16d
+Kaigan Sushi|560 1st St|081509msby12
+Oyama Sushi|1521 N Main St|08sc08hnf7d7
+Fuji Sushi|253 N McDowell Blvd|04eb0b6kk18d
+SNOWFOX Sushi|8142 Sheldon Road|0du90cmgk13n
+Sushi Groove South|1516 Folsom St|062707hyk1a5
+Sushi Go Go Union City|1672 Decoto Rd|09420639k1cv
+Kaigan Sushi|3215 Oak Knoll Dr|0798056ik190
+Genji Sushi|2001 Market St|05yp07h211a5
+Genji Sushi|1765 California St|05zq07mz11a5
+Genji Sushi|100 Sunset Dr|09k307f611ar
+Kikka Sushi|1025 Gilman St|06yo08c91113
+Genji Sushi|621 E Washington St|04d40b4c118d
+Kikka Sushi|3502 Mt Diablo Blvd|08ct08fp115m
+Osaka Sushi|1200 K St|0d6q0dpyk19r
+Joy Sushi|30 S B St|06r705x5k1al
+Oh Baby Sushi|2139 Roosevelt Ave|07ed0551k190
+Amami Sushi Bistro|4435 Mission St|05x4075kk1a5
+Amami Sushi Bistro|312 El Camino Real|063d06btk1a2
+Yoshi Sushi|250 3rd St|08dc04gik166
+Hanabi Sushi|1040 N Rengstorff Ave A1|08ix04s2k177
+Joy Sushi|225 E Middlefield Rd|08sa04lrk177
+Joy Sushi|15555 E 14th St|08a306y0k1ai
+Kama Sushi|1497 Church St|05yt07b2bya5
+Senro Sushi|5730 Cottle Rd|0as403gkk1af
+Oh Baby Sushi|1200 Crossman Ave|096b04ork1c9
+O' Sushi|34940 Newark Blvd|08vb05srk17i
+Senro Sushi|2475 San Ramon Valley Blvd|09fn07iik1ar
+Kinja Sushi|3110 Crow Canyon Pl|09gz07jmk1ar
+Yoshi Sushi|599 E Calaveras Blvd|0a1w04wjk16o
+Kyoto Sushi|1599 Solano Ave|072a08f4k113
+Sushi Island|19 Moraga Way|07ut08bqk17z
+Hanabi Sushi|1155 Arnold Dr|08h3097uk16d
+O Sushi|443 Dutton Ave|03nm0cl0k1bb
+Fuji Sushi|8473 Elk Grove Blvd|0dyo0cf6k13n
+Arigato Sushi|1608 Howe Ave|0drz0dunk19r
+I Love Sushi|1310 Bayshore Hwy|06g8064ik11l
+Genji Sushi|1250 Jefferson Ave|07h0059j1190
+Genji Sushi|774 Emerson St|081204yf1184
+Genji Sushi|777 The Alameda|09zq043v11af
+Genji Sushi|390 Coddingtown Ctr|03m20csk11bb
+Paradise Sushi and Hibachi|4100 Montgomery Dr|042m0crgbybb
+Kanpai Sushi|5865 Lone Tree Way|0bb408ytk10j
+Sushi King|2550 W El Camino Ave|0cz50dzmk19r
+ZENSHI Handcrafted Sushi|20629 Redwood Rd|08oh06wzk122
+ZENSHI Handcrafted Sushi|2600 5th St|073f07lrk107
+ZENSHI Handcrafted Sushi|2605 The Alameda|09qx047hk1b3
+Mikuni Sushi|500 1st Ave|0d220dm3k19r
+Sushi Zone|1815 Market St|05zm07htk1a5
+Sushi Go Go|2041 University Ave|076f089uh613
+Tataki Sushi and Sake Bar|2827 California St|05uu07mfk1a5
+Wasabi Sushi|3555 Clares St|09hq01dmk11y
+Fuji Sushi|4610 Soquel Dr|09kz01g5k1bu
+Tokyo Feng Ramen & Sushi|10546 San Pablo Ave|06vx08kjby3h
+Sushi Q Japanese Restaurant|8325 Elk Grove Florin Rd|0e470crvk13n
+Senro Sushi|30 W Neal St|0a8606mtf78i
+Kanpai Sushi|4930 Dublin Blvd|0a5a06z5k137
+Hanabi Sushi|3375 Port Chicago Hwy|090e097pk12i
+Genji Sushi|1010 Park Pl|070b05qn11al
+Kikka Sushi|3251 20th Ave|05kn075r9oa5
+Sushi Go Go|14410 Washington Ave|086h06y8k1ai
+Osaka Sushi|460 Castro St|05wh07f4k1a5
+Genji Sushi|450 Rhode Island St|065g07fy11a5
+Genji Sushi|399 4th St|066c07kk11a5
+Genji Sushi|911 Soquel Ave|095a01do11b5
+Genji Sushi|20955 Stevens Creek Blvd|08yb041f112s
+Genji Sushi|1690 S Bascom Ave|09sn03sx111u
+Genji Sushi|1146 Blossom Hill Rd|0a7i03gu11af
+Hana Sushi|2725 El Camino Real|09fz049kk1b3
+Genji Sushi|3111 Mowry Ave|09dh05tp114g
+Sushi Go Go|4191 1st St|0a9g06nvk18i
+Genji Sushi|5200 Dublin Blvd|0a3y06zk1137
+Genji Sushi|731 E Blithedale Ave|057908i9116m
+Genji Sushi|790 De Long Ave|04w90a2r117p
+Genji Sushi|340 3rd St|059s091c11aq
+Elephant Sushi|352 14th St|076n07qtk17r
+Genji Sushi|230 Bay Pl|078z07td117r
+Kikka Sushi|5110 Telegraph Ave|078o08099o7r
+Kikka Sushi|3000 Telegraph Ave|079008579o13
+Kaigan Sushi|2138 Springs Rd|07l90a2vk1cy
+Genji Sushi|201 W Napa St|05ot0bi911bs
+Genji Sushi|3682 Bel Aire Plz|06w60br7117f
+Genji Sushi|1333 Newell Ave|08tz08fj11d7
+Kikka Sushi|2085 Diamond Blvd|08sz0925112i
+Genji Sushi|2941 Ygnacio Valley Rd|095208or11d7
+Hana Sushi|547 Main St|09d00c0hk1cx
+Hana Sushi|119 N 1st St|0amj0cp6k135
+Osaka Sushi|6023 Florin Rd|0dmd0d3ek19r
+Crazy Sushi|3100 Fulton Ave|0dvp0e22k19r
+Genji Sushi|4315 Arden Way|0e620dv2119r
+Oishii Sushi|26033 Eden Landing Rd|08bq06duk14w
+Kazuma Sushi|47986 Warm Springs Blvd|09vc0570k14g
+Sushi Club|415 N Mary Ave|08xn04jxh6c9
+Tsunami sushi|2281 N Texas St|08zq0bcjk13y
+Taiko Sushi|1021 K St|0d640dq8h69r
+Yama Sushi|850 Holloway Ave|05oy0744k1a5
+Holy Sushi|3441 Alma St|08an04s0k184
+Sushi Adachi|409 San Antonio Rd|08ep04nnk177
+Holy Sushi|3921 Fabian Way|08gn04tacf84
+Sushi Arashi|240 Castro St|08n904kvk177
+Sushi Zen|1041 Taraval St|05kp079xk1a5
+Sushi Time|2275 Market St|05xa07fzk1a5
+Otoro Sushi|205 Oak St|05zu07iugxa5
+Sushi Mori|429 Front St|092j01bok1b5
+Naka Sushi|1200 41st Ave|09j901azk11y
+Sushi Boat Restaurant|1600 Saratoga Ave|09ci03spk1af
+TGI's Sushi|100 W Hamilton Ave|09mo03t7k11u
+Ninja Sushi|715 1st St|0ch601nek14m
+Ginza Sushi|3153 Meridian Ave|09zd03m6k1af
+Sushi Arashi|1181 Lincoln Ave|0a1103wuk1af
+Akita Sushi|5353 Almaden Expy M-22|0a6v03hbk1af
+Ariake Sushi|1008 Blossom Hill Rd|0a9p03gwk1af
+Goku Sushi|201 Tennant Sta|0c1202elk171
+Goku Sushi|840 Blossom Hill Rd|0ad103gxk1af
+Kenzo Sushi|5465 Snell Ave|0ak703i7byaf
+Bay Sushi|1647 Hollenbeck Ave|08xk045xk1c9
+Happy Sushi|3216 El Camino Real|09dg049dk1b3
+Sendo Sushi|3730 N First St|09oc04pnk1af
+Momo Sushi|46997 Warm Springs Blvd|09t705axh64g
+Sushi Maru|262 Jackson St|0a33048nk1af
+Kiku Sushi|1316 Gilman St|070z08cck113
+Masa Sushi|813 Grant Ave|04vv0a31k17p
+Nikko Sushi|2399 Shattuck Ave|07730884k113
+Judoku Sushi|3314 Piedmont Ave|078x07vkk17r
+Judoku Sushi|5295 College Ave|07bg080bk17r
+Kiku Sushi|261 Lafayette Cir|08ba08f0k15m
+Toyo Sushi|2865 Ygnacio Valley Rd|094p08opk1d7
+Umi Sushi|501 Davis St|09da0bzkk1cx
+Guamuchilito sushi.|535 W Harding Way|0en10903k1c4
+Tsuki Sushi|2210 Lake Washington Blvd|0ctl0dj8k1df
+Sushi Cafe|4491 Freeport Blvd|0d5z0ddtk19r
+Ninja Sushi|8937 Folsom Blvd|0e490djrk19r
+Oishii Sushi|1000 K St|0d600dq6k19r
+Sushi Cafe|1221 Alhambra Blvd|0ddp0dnmk19r
+O Sushi|1390 N McDowell Blvd B1|043t0be2k18d
+Kinja Sushi|2118 Willow Pass Rd|0900092sk12i
+Sushi 85|1350 Grant Rd|08o004gck177
+Otoro Sushi|235 Mt Hermon Rd|091g01w6k1bh
+Shin Sushi|46 Golf Club Rd|08r2091jk18h
+Kyoto Sushi|1233 Van Ness Ave|060407m7f7a5
+Sushi Island|1711 Branham Ln A6|09ye03hlk1af
+Izumi Revolving Sushi|925 Blossom Hill Rd|0aay03hnk1af
+Sendo Sushi|4555 Hopyard Rd 5|0a0h06uzk18i
+Aji Sushi|2630 Mendocino Ave|03pf0cuwbybb
+Guamuchilito Sushi|535 w harding way|0f6608wdk1c4
+Tsunami Sushi|209 Castro St|08ne04kwk177
+Wasabi Sushi|1243 Noriega St|05kt07d1k1a5
+Sushi Club|71 5th St|064a07l3k1a5
+Sushi Club|251 3rd St|066c07lik1a5
+Arigato Sushi|2855 Stevens Creek Blvd|09o0041uk1b3
+Sushi Island|39055 Cedar Blvd|097705kyk17i
+Sushi Boat|1701 Airport Blvd|09u004d9k1af
+Kanpai Sushi|1510 N Vasco Rd|0bdt0731k160
+Kinja Sushi|357 Grand Ave|07a907s8k17r
+SNOWFOX Sushi|855 Davis Street|09dr0bxkk1cx
+SNOWFOX Sushi|6700 Lone Tree Way|0bci08zkk11c
+Cocoro Rito Sushi|3561 El Camino Real|09az049tdob3
+Sushi by Scratch Restaurants|106 Matheson St|02jn0dyuk14y
+Kura Revolving Sushi Bar|32170 Dyer Street|08ps065xk1cv
+Sachi Sushi|1707 Lincoln Ave|07aj07i8k107
+mg sushi|1733 Seabright Ave|096b01e9k5b5
+Nagoya Sushi|2590 S Bascom Ave|09ru03nsk1af
+Toyo Sushi|4011 E Morada Ln|0eyo09jsk1c4
+Shogun Sushi|7330 Fair Oaks Blvd|0eg50e5fk11z
+Go Sushi|190 Eureka Dr|05hr06ffk181
+We Be Sushi|538 Valencia St|060407fuk1a5
+Sushi Adachi|668 Barber Ln|09wr04s3k16o
+Kaizoku Sushi|949 Ruff DrSan Jose|09xq048ok1af
+Hello Chicken & Sushi|108 Sun Valley Mall|055u08ebh62i
+Sushi Salon|4008 Martin Luther King Jr Way|076u07y4k17r
+Isobune Sushi|5897 College Ave|07b9082sh67r
+Nagoya Sushi|1463 Shattuck Ave|076l08c9k113
+Kama Sushi|3116 Oak Rd|08t308qhk1d7
+Sushi Go Go|2176 Kittredge St|077b088qk113
+Crazy Sushi|3319 Mission St|060h07a5k1a5
+Izumi Revolving Sushi|94 Serramonte Center|05mc06q7k12t
+Sancha Sushi|253 Church St|05ya07gkk1a5
+Sushi Garden|820 Bay Ave|09lr01egk11y
+Sancha Sushi|1224 Grant Ave|064b07pck1a5
+Momo Sushi|2281 N Texas St|08zq0bcjk13y
+I Love Teriyaki & Sushi|5301 Power Inn Rd|0dtl0dbkby9r
+Sushi Valley|17852 Hesperian Blvd|08be06qjk1aj
+Sushi Ya|20406 Lake Chabot Rd|08le06wzk122
+Blowfish Sushi|2170 Bryant St|063f07ejk1a5
+Sushi Bistro|2809 24th St|063v07cpk1a5
+Sushi Tani|4828 Geary Blvd|05mf07kgk1a5
+Isobune Sushi|1737 Post St|05xs07lqk1a5
+Sushi Valley|1635 Park St|07el07gsk107
+Sushi Garden|5600 Scotts Valley Dr|097b020lbybh
+Sushi On The Run|114 N Santa Cruz Ave|09e703a0k168
+Naka Sushi|1200 41st Ave|09j2019ok11y
+Sushi Expo|1814 Hillsdale Ave|09wf03kfk1af
+Sushi Express|1505 S Winchester Blvd|09n203tzh6af
+Michi Sushi|2220 Winchester Blvd|09nd03q7by1u
+Bamboo Sushi|2855 Stevens Creek Blvd|09o8041lk1b3
+Sushi Boat Restaurant|2855 Stevens Creek Blvd|09o1041vk1b3
+Sushi Infinity|975 The Alameda|09ym043qk1af
+Sachi Sushi|390 Market Pl|09mt07ftk1ar
+Fuji San Sushi|222 Barber Ct|09vy04t2by6o
+Sushi Mori|129 Anza St|09vk05mzk14g
+Sushi Expo|1666 Ambergrove Dr|0a6g04h5k1af
+Sushi Q|7335 Village Pkwy|09tv0717k137
+Sushi To Dai For|816 4th St|057p091tk1aq
+TGI's Sushi|2067 University Ave|076k089wk113
+Go Sushi|2701 Pinole Valley Rd|07240981k18f
+Sushi to Dai For|119 4th St|03pa0cmzk1bb
+Happy Sushi|3101 Balfour Rd|0bea08opk11c
+Tsuki Sushi|1550 Harbor Blvd|0cqf0dnok1df
+Ace Sushi|6000 J St|0dq10dk3379r
+Sushi Edomata|38 E 25th Ave|06wo05qxk1al
+Sushi Uma|2026 Irving St|05k207fok1a5
+Sushi Suki|360 W Portal Ave|05mr078dbya5
+Sushi Totoro|1701 Mission St|08xv019xk1b5
+Shima Sushi|2041 Camden Ave|09rw03kjk1af
+Seven Seas Sushi|130 E Santa Clara St|0a4j0457byaf
+Okayama Sushi #2|1041 E Capitol Expy|0amr03uyk1af
+Nagoya Sushi House|2551 San Ramon Valley Blvd|09gc07hvk1ar
+TGI's Sushi Too|1759 Technology Dr|09ve04e5k1af
+Okayama Sushi #1|565 N 6th St|0a34048ek1af
+KYU2 Sushi|6485 Hollis St|070d082pk13t
+Hashiya Sushi & Ramen|37 Railroad Ave|098807w7122v
+Koi Express Hibachi & Sushi|1620 E Monte Vista Ave|09jq0c39bycx
+Sushi Komachi|307 S Lower Sacramento Rd|0elf0a9dk163
+Kobe Steak & Sushi|9134 E Stockton Blvd|0dxf0cjfby3n
+Hangetsu Sushi|2810 Cabrillo Hwy N|05rv05btk14v
+Mr. Teriyaki Sushi|851 Burlway Rd|06fj064rk11l
+Sakae Sushi|243 California Dr|06lm060gby1l
+Sushi Yoshizumi|325 E 4th Ave|06s405wjk1al
+Old Town Sushi|100 S B St|06ra05x0byal
+Ultra Sushi|210 E 3rd Ave|06rn05wjk1al
+Sushi Maruyama|279 Baldwin Ave|06qy05x5k1al
+Noma Sushi|152 South Blvd|06ux05tmk1al
+Daiki Sushi|2075 S El Camino Real|06vj05rqf7al
+Furagu Sushi|116 W 25th Ave|06vz05qmk1al
+Sushi Monster|955 Ralston Ave|074e05jvk10x
+Yama Sushi Belmont|889 Ralston Ave|074j05jyk10x
+Kiroro Sushi|1200 El Camino Real|075305jpk10x
+Ryoshin Sushi|1602 El Camino Real|076n05ifk10x
+AT Sushi|626 Walnut St|078n05fvk1a3
+Sakura Teppanyaki and Sushi|2198 Broadway|07hr05aqby90
+Akami Sushi|1725 Woodside Rd|07hw051uk190
+Sushi Kashiwa|2470 Skyline Dr|05mg06j6by81
+YUYU Sushi|1559A Sloat Blvd|05h10777k1a5
+Tomo Sushi & Teriyaki|1901 Junipero Serra Blvd|05ml06ylk12t
+Sakesan Sushi & Robata|1400 Ocean Ave|05q8074rbya5
+Chacho Sushi|4808 Mission St|05vq073vk1a5
+Tokyo Sushi & Bar|2278 Westborough Blvd|05rk06iobybw
+One Piece Sushi|108 Park Pl|064q06a1k16n
+Ninja Sushi & Tofu|681 San Mateo Ave|063206e0k1a2
+Kamu Sushi|112 Grand Ave|063x06lhk1bw
+Amami San Sushi|310 Linden Ave|063h06lok1bw
+Ichika Sushi House|118 Old County Rd|066d06u2k11f
+Araki Sushi|201 University Ave|080304z4k184
+MJ Sushi Palo Alto|2305 El Camino Real|084n04tuk184
+Masa Sushi Japan|650 Castro St|08me04jek177
+Sushi Tomi|635 W Dana St|08no04kek177
+Satsuma Sushi|705 E El Camino Real|08rm04fwk177
+Hirotaki Sushi|1328 El Camino Real|07tj0523h66j
+Minami Sushi|699 Lewelling Blvd|086u06uxk1ai
+Angry Fish Sushi|16250 E 14th St|08d406x2k1ai
+Sushi Ichimoto|888 W A St|08d206ofk14w
+Hinata Sushi Kitchen|1071 B St 2nd Floor|08mq06qok14w
+Tazaki Sushi|3420 Judah St|05er07ewk1a5
+Sushi Kazu|841 Irving St|05nl07frk1a5
+You See Sushi|94 Judah St|05ot07fck1a5
+Au Sushi|5214 Diamond Heights Blvd|05v407a7k1a5
+Oki Sushi|1740 Church St|05yt079zk1a5
+Hamano Sushi|1332 Castro St|05wq07c4bya5
+Warakubune Sushi|307 Church St|05y907gck1a5
+Sushi Hon|2598 Harrison St|062s07djk1a5
+Doma Sushi|433 Precita Ave|063907b6bya5
+Chisai Sushi Club|3369 Mission St|0608079vk1a5
+Kazoku Sushi|4036 Balboa St|05du07j0k1a5
+Little Sushi Bar|200 23rd Ave|05j907lbk1a5
+Harajuku Sushi|1812 Clement St|05kc07kwk1a5
+Mizutani Sushi Bar|4406 California St|05o707lnk1a5
+Godzila Sushi|1800 Divisadero St|05v407lzk1a5
+Ginza Sushi & Sake|1793 Haight St|05rw07h9k1a5
+Sushi Shio|206 Valencia St|05zz07hdk1a5
+Nakama Sushi|41 Franklin St|060e07isk1a5
+Zenpo Sushi|340 Grove St|060207jpk1a5
+Tenroku Sushi|1825 Post St|05xg07lok1a5
+House of Sushi|2157 Polk St|060307ovk1a5
+Wayo Sushi Restaurant|1407 Van Ness Ave|060207mnk1a5
+Fishmandu Sushi|846 Geary St|061g07lzk1a5
+Kuma Sushi + Sake|1040 Polk St|060q07m3k1a5
+Sushi Rapture|1400 Leavenworth St|061q07o4k1a5
+Sushi Toni|733 Bush St|063l07n0k1a5
+Maru Sushi|529 Powell St|063s07mwk1a5
+Kanpai Sushi Lounge|222 Mason St|063n07lxk1a5
+Oma Sushi|330 O'Farrell St|063d07lybya5
+Akiko's Sushi Bar|542 Mason St|063f07mnk1a5
+Sushi Hashiri|4 Mint Plaza|064407l4bya5
+Live Sushi Bar|2001 17th St|065707fzk1a5
+Bluefin Sushi Thai|3211 Encinal Ave|07ge07dm1007
+Sushi Broadway|2549 Santa Clara Ave|07f407fpk107
+Sushi Chef|229 Columbus Ave|064j07p0k1a5
+Floating Sushi Boat|700 Grant Ave|064j07nzk1a5
+Sushi Kinta|5 Embarcadero Ctr|067e07oak1a5
+Sushi Kuni|10211 S De Anza Blvd|0908040gk12s
+Harumi Sushi|19754 Stevens Creek Blvd|09430410k12s
+Yuki Sushi Santa Clara|1827 Pruneridge Ave|09n0043ck1b3
+Kenji Sushi|385 S Winchester Blvd|09n3040uk1af
+Mizu Sushi Bar & Grill|1035 S Winchester Blvd|09n503x5k1af
+Pearl Sushi Lovers|340 E 10th St|0cn601jwk14m
+Sushi Masa|5363 Camden Ave|09zo03ejk1af
+Yuki Sushi|1140 Lincoln Ave|0a1403x0k1af
+Hyland House Of Sushi|100 N Almaden Ave|0a2i0450k1af
+Sushi Koya|2424 Almaden Rd|0a6g03s9k1af
+Sushi Boat Town|7130 Santa Teresa Blvd|0b0f03aek1af
+Cha Cha Sushi|547 W Capitol Expy|0ae603o6k1af
+Tomi Sushi & Seafood Buffet|2200 Eastridge Loop|0apd042039af
+Truya Sushi Sv|3255 S White Rd|0auj03yvh6af
+Gin Ga Sushi|5665 Silver Creek Valley Rd|0ay003rok1af
+Satomi Sushi 2|5026 Mowry Ave|099u05o6k14g
+Akita Sushi Gourmet|2251 The Alameda|09rx047bk1b3
+Mioki Sushi|3924 Decoto Rd|090q05y4k14g
+Satomi Sushi|3655 Thornton Ave|096g05vwk14g
+Aniki's Sushi|3810 Mowry Ave|09d305s7k14g
+Sushi Ken|39156 Paseo Padre Pkwy|09ez05tgh64g
+Sen Dai Sushi|224 N Abel St|09yk04vtk16o
+Sushi Day|2044 McKee Rd|0adi04bvk1af
+Sushi Town|3116 Alum Rock Ave|0ala04d6k1af
+The Sushi Heroes|1901 Las Plumas Ave|0abq04d8k1af
+Sushi Pro|1078 E Brokaw Rd|0a2304hsk1af
+Tokyo Sushi|1715 Lundy Ave|0a4k04j9k1af
+Pocket Sushi|4747 Hopyard Rd|0a0906v6k18i
+Ume Sushi|Signature Center|0a0k06w5k18i
+Sushi Hanabi|Sushi hanabi|0a8e06ojk18i
+Meiko Sushi|4301 Valley Ave B|0a7w06rnk18i
+Kaki Sushi|3120 Santa Rita Rd g|0a7g06vbk18i
+Fat Fish Sushi|3657 Old Santa Rita Rd|0a6x06x8k18i
+Yanagi Sushi & Grill|6599 Dublin Blvd|09y406zbby37
+Roppongi Sushi|2206 1st St|0b1i06sxk160
+Robata Grill & Sushi|591 Redwood Hwy|059l08ehby6m
+Wago Sushi|2365 Chestnut St|05uh07psbya5
+Marina Sushi Bar|2020 Lombard St|05wj07pu10a5
+Okoze Sushi|1207 Union St|060v07pjk1a5
+Sushi On North Beach|745 Columbus Ave|062t07q7bya5
+DJ Sushi & Ramen|450 Broadway|064w07pak1a5
+Yoshio Sushi|10889 San Pablo Ave|06ur08lsf73h
+Kaoru Sushi|3288 Pierce St|06vz08hbk196
+Sushi Holic|112 Vintage Way|04zg09ysk17p
+Ikoi Sushi|601 Del Ganado Rd|04xx09czk1aq
+Shiro Kuma Sushi|1518 4th St|054z0922k1aq
+Sushi Tri|333 Enfrente Rd|053m09s0k17p
+Happy Ramen and Sushi|1907 San Pablo Ave|06zg09afby8f
+Coach Sushi|532 Grand Ave|07bo07s8k17r
+Samurai Sushi Boat|3336 Grand Ave|07ct07thby7r
+Tomsa Sushi|3400 Fruitvale Ave|07l707pkk17r
+Kakui Sushi|2060 Mountain Blvd|07n907x4k17r
+TGI Oni Sushi|6100 La Salle Ave|07mw07x2k17r
+RnR Sushi & Bowls|4151 Piedmont Ave|07bf07xbk17r
+Tako Sushi|2379 Telegraph Ave|079g088hk113
+Sushi Fighter|356 Park St|08a5086lk170
+Mainichi Sushi|1647 Solano Ave|072m08f5by13
+Asaka Sushi & Bar|1580 Hopkins St|073308chk113
+Sakana Sushi & Roll|303 Arlington Ave|074508igk15e
+Party Sushi|1776 Shattuck Ave|076n08aok113
+Okini Sushi|2239 Morello Ave|08n208ymk18h
+Sushi Tozai|7531 Healdsburg Ave|02ud0cdwk1bj
+Sushi Hana|6930 Burnett St|02wn0ccyk1bj
+Sushi Kosho|6750 McKinley St|02xi0cdlk1bj
+Kiraku Sushi & Ramen|1985 Mendocino Ave|03pv0csybybb
+Haku Sushi|518 7th St|03q90co6k1bb
+Sushi Rosa|515 4th St|03qo0cnlk1bb
+Bluefish Sushi & Grill|2700 Yulupa Ave|04400ck2k1bb
+Sushi Haku|3206 Jefferson St|06yh0bq0k17f
+Eiko's Sushi|1300 1st St|07180bk2k17f
+Qimura Sushi & Ramen|8960 Brooks Rd S|03190dhvbydk
+Sushi Mambo|1631 Lincoln Ave|04t10dqwk11s
+Oishi Sushi & Grill|1542 Newell Ave|08ss08fpk1d7
+Nama Sushi & Teriyaki|1502 Sunnyvale Ave|08s608plk1d7
+Hasumi Sushi|3116 Oak Rd|08t308qhk1d7
+Damo Sushi|508 Contra Costa Blvd|08qd0945k18h
+Tomi Sushi & Seafood Buffet|476 Sun Valley Mall|08sh090qby2i
+Jo's Honda Sushi|150 Longbrook Way|08tc08xtk18h
+Tatsu Sushi|1837 Ygnacio Valley Rd|08z508mjk1d7
+Sushi Momoyama|1800 Monument Blvd|08y508wvk12i
+Yo Sushi and Ramen|2091 Harbison Dr|09j50c1xk1cx
+Davis Sushi & Fusion|1260 Lake Blvd|0awk0djak12x
+Neko Sushi|6670 Lone Tree Wy|0bce08yyk11c
+Raw Sushi Bistro|10742 Trinity Pkwy|0e3j09obk1c4
+Misaki Sushi & Bar|222 N El Dorado St|0eqp08wtk1c4
+M Sushi Bistro|212 S School St|0ev20a9rk163
+Banzai Sushi|6409 Riverside Blvd|0cst0d6zk19r
+ebisu sushi|2513 W Taron Ct|0d9t0cerk13n
+Fin’s House Sushi|2580 Arena Blvd|0cyy0e7vk19r
+Harumi Sushi & Hibachi|3541 Truxel Rd|0d3c0e5vby9r
+Azukar Sushi|1516 W El Camino Ave|0d5f0dzbk19r
+Sushi Paradise|1200 K St|0d6t0dpyk19r
+Miyagi Bar & Sushi|2580 Fair Oaks Blvd|0dvd0domk19r
+Sumo Sushi|2338 Fair Oaks Blvd|0dtq0dork19r
+Sushi Hook|813 Howe Ave|0drj0dqek19r
+Soho Sushi|3101 Zinfandel Dr|0erp0dskk18v
+Matsu Sushi|874 Lifestyle St|0f7q07kjk16a
+Samurai Sushi|12251 Folsom Blvd|0fad0e42k18v
+Sakura Teppanyaki and Sushi|744 Laurel St|079e05fqbya3
+Sushi Kinsen|2074 Broadway|07i305ask190
+Zion Sushi|426 MacArthur Ave|07ml058ak190
+Sushi Jin|580 N Rengstorff Ave J|08jb04pok177
+Sushi Gogo|92 Charter Oak Ave|064r0788k1a5
+Sushi Taka|600 Kearny St|064z07o1f7a5
+The Buzz Sushi|1005 Cedar St|091k01cpk1b5
+Tamago Sushi|2700 Taylor St|061x07ruk1a5
+Yammy Sushi|195 El Cerrito Plz|06y008h7k13h
+Ozora Sushi Restaurant|785 Oak Grove Rd|092h08ruk12i
+Sushi Bar Hana|301 Hartz Ave|099207vw102v
+Haruki Sushi House|1041 Alamo Dr|09ar0bwqk1cx
+Oz Sushi & Grill|2414 W Kettleman Ln|0eml0a4wf763
+Sushi On Main Street|696 Mill St|05y1054mk14v
+Dash Japanese Tapas and Sushi|204A 2nd Ave|06rf05wrbyal
+Sushi Ai|2432 Broadway St|07gw05apk190
+Yoshi Ramen & Sushi|Serramonte Center|05mo06q2by2t
+Sushi San|6231 Graham Hill Rd|08qh01y4k140
+Poke star sushi|13700 Doolittle Dr|07wb06xwk1ai
+Rock & Roll Sushi|579 Floresta Blvd|085d06yek1ai
+Akemi Sushi|3295 Castro Valley Blvd|08ng06wnk122
+Haha Ramen Sushi|22560 Foothill Blvd|08mu06qxby4w
+Takara Sushi SF|4243 18th St|05vz07evk1a5
+Yoji Sushi House|406 Dewey Blvd|05pq07b5k1a5
+Shoshin Sushi|2450 Clement St|05ie07kuk1a5
+Sakesan Sushi & Bistro|626 Clement St|05nw07l2k1a5
+Sushi Market Sprouts|300 7th Ave|099u019xk1b5
+Sushi Zono|831 W Hamilton Ave|09jb03thk11u
+Sushi Jae|4710 Meridian Ave|0a1z03ibk1af
+Sushi Nara|301 Vineyard Town Center|0c0m02epk171
+Hanami Sushi|1295 E Dunne Ave|0c4702kok171
+Kampai Sushi & Grill|171 branham Lane|0aju03ltgxaf
+My No.1 Sushi & Tofu|1747 N Milpitas Blvd|09xv0525by6o
+Okawa Sushi|1191 E Calaveras Blvd|0a4u04wkk16o
+Wayne's Sushi Bistro|3500 Bernal Ave|0adc06nkk18i
+Ari Sushi and Tendon|4480 Tassajara Rd B|0a8f0704k137
+Koi Sushi|13501 San Pablo Ave|06nw08x0k1ao
+LITTLE THAI & SUSHI|1791 Marlow Rd|03gc0cqpklbb
+Sushi Yokohama|558 San Ramon Valley Blvd|09ah07ulk12v
+Amici Sushi|269 E Louise Ave|0eq207tak15t
+Sushi Villa Buffet|7916 West Ln|0epq09fi39c4
+Sushi Kuu|1001 Alameda de las Pulgas|06zp05hrby0x
+Koma Sushi|3130 Alpine Rd|07rn04n8k18p
+Izumi Sushi|3 Serramonte Ctr|05mb06q6k12t
+Kanpai Sushi House|4808 Mission St|05vo073uk1a5
+Saru Sushi Bar|3856 24th St|05y807cdk1a5
+Sushi Delight|1946 Market St|05z107hik1a5
+Sushi & More|1245 Park St|07dc07f9k107
+Mobo Sushi|105 River St S|092i01cok1b5
+Daisuki Octagon Sushi|118 Cooper St|092701cnk1b5
+May's Sushi Bar & Grill|1800 Soquel Ave|098w01eek1b5
+Sushi QU|952 E Lake Ave|0b8300yhk1da
+Tomo Sushi|5489 Snell Ave|0ak103i1k1af
+Sawa Sushi|1042 E El Camino Real|09860497byc9
+Nara Sushi|4288 Dublin Blvd|0a7u06zak137
+Kengo Sushi|2523 N Tracy Blvd|0dlu07dgk1cm
+Sushi In|2280 Chestnut St|05uv07pvh6a5
+Sushi Sho|10749 San Pablo Ave|06v808l5k13h
+Sushi 69|69 Center Blvd|04wx092uk1a0
+Koryo Sushi|4390 Telegraph Ave|078907yp107r
+Sushi Villa|367 17th St|076x07rdg37r
+Sushi Park|4209 Park Blvd|07ji07rvk17r
+Sushi California|2033 Martin Luther King Jr Way|075k089jk113
+Sushi Secrets|2110 Shattuck Ave|076r089ik113
+Kamura Sushi|3800 Sebastopol Rd|03e90cjhk1bb
+Nami Sushi|2880 5th St|0bgq0diuk12x
+New Osaka Sushi|8785 Center Pkwy B140|0dql0cnck19r
+Sushi Confidential|1 Amphitheatre Pkwy|08mw04u5k177
+K&t Sushi Inc|1350 Grant Rd|08o004gch677
+Toki Sushi|570 N Shoreline Blvd J|08na04ngk177
+Momoya Sushi|570 N Shoreline Blvd|08nd04nik177
+Katsuo Sushi and Grill|28569 Hesperian Blvd|08kw06a4by4w
+Sushi Shoh|406 Dewey Blvd|05pp07b5bya5
+Okina Sushi|776 Arguello Blvd|05q107j1k1a5
+Izumi Kaiten Sushi|1737 Post St|05xr07lnk1a5
+H24 Sushi Lounge Inc|294 9th St|062v07iih6a5
+Skipjack Sushi Inc|1328 18th St|067907ffh6a5
+Sushi Mania|1711 Branham Ln|09yg03hok1af
+Almaden Sushi|6471 Almaden Expy|0abp038ok1af
+Ray's Sushi Izakaya|39055 Cedar Blvd|097705kyk17i
+Truya Sushi|5101 Great America Pkwy|09fu04o2k1b3
+Kiya Sushi|36488 Fremont Blvd|095b05vxk14g
+Sakiya Sushi|2005 Crow Canyon Pl|09h107k7k1ar
+Saigon Sushi|304 E Santa Clara St|0a5m045qh6af
+Kawa Sushi|2180 3rd St|0b1m06skk160
+Kimono Sushi|2433 Naglee Rd|0ddf07dfk1cm
+Miyabi Sushi|393 Bay St|062h07rbk1a5
+Kinka Sushi|1410 S McDowell Boulevard|04lz0b2tf78d
+Moe Sushi & Grill|2152 Center St|077c089cf713
+Sushi Obsession|5184 Sonoma Blvd|07av0aelk1cy
+Boathouse Sushi|6278 Redwood Dr|03qa0bydk19g
+Uni Sushi|199 Southwest Blvd|03t20bumh69g
+Shige Sushi|19161 Sonoma Hwy|05l10bksk1bs
+Ha-La Sushi|115 Alamo Plz|08zq0849k109
+Mama Sushi|4436 Clayton Rd|09cc08z1k12i
+Tachi Sushi Bar|5458 Ygnacio Valley Rd|09lf08vtk12i
+Yummy Sushi Burrito|1425 W March Ln|0ehg096hk1c4
+Sushi Garden - Aptos|38 Rancho Del Mar|09z301dfk10l
+Karai Sushi Spicy Noodle Teriyaki|5691 Stockton Blvd|0dkl0daqk19r
+Sushi Sam's|218 E 3rd Ave|06rn05wkbyal
+Fuki Sushi|4119 El Camino Real|08ac04qjk184
+Yum Yum Sushi House|2181 Irving St|05jo07fkf7a5
+Pinche Sushi|564 S Van Ness Ave|061c07fsk1a5
+Toya Sushi|1306 Mission St|08yr01atk1b5
+Sushi Heaven|12108 Saratoga Sunnyvale Rd|090h03syk1bf
+W. House Sushi|1737 Decoto Rd|0936063ak1cv
+Mao Izakaya & Sushi|7222 Regional St|09rf06ze1237
+Hazumi Sushi Bar|550 S Cherokee Ln|0ez40a91k163
+Southpaw Sushi|1616 Del Paso Blvd|0dgf0dxzk19r
+Kaigan Sushi|773 Laurel St|079l05fnbya3~
+MJ Sushi|325 Sharon Park Dr|07qq04tdk16j~
+Kakuna Sushi|1376 E 14th St|082b074tk1ai~
+Crazy Sushi|3232 16th St|05zb07g1k1a5~
+Elephant Sushi|380 Golden Gate Ave|061i07kok1a5~
+Sushi Go Go|1716 Webster St|074k07jdk107~
+I Love Sushi|1597 Meridian Ave|09xb03tdbyaf~
+Kakuna Sushi|4632 Meridian Ave|0a1q03izk1af~
+Kakuna Sushi|75 S Abbott Ave|09x604u9k16o~
+Kakuna Sushi|3095 McKee Rd|0air04fxk1af~
+MJ Sushi|2633 Bridgeway|05dm088uk1bg~
+Sushi Zone|388 9th St|075u07pxh67r~
+Osaka Sushi|480 Redwood St|07960a7qk1cy~
+Sushi Sato|1122 Post St|060m07m5k1a5
+Sushi E|1458 Pollard Rd|09dy03kyk168
+Suro Sushi Bar & Grill|1102 Saratoga Ave|09fd03w9k1af
+Sushi Swap|46560 Fremont Blvd|09on059wk14g
+Kiseki Sushi|6180 Jarvis Ave|08vn05rzk17i
+Sushi Umami|1747 N Milpitas Blvd|09xu0524by6o
+Kaiwa Sushi Wc|1534 Locust St|08s108hnk1d7
+Kintaro Sushi Bar|8355 Elk Grove Blvd|0dx30cf7k13n
+Aji Sushi|1431 Foxworthy Ave|0a3503o0byaf
+Kazuma Sushi|47986 Warm Springs Blvd|09v00582104g
+Yamo Yamo Sushi|360 Peninsula Ave|06nm0606k1al
+Towada Sushi|112 S B St|06rd05wzk1al
+Aya Sushi|1070 Holly St|078u05h4bya3
+Ryu Sushi Bistro|1201 Laurel St|07bg05e3k1a3
+Sushi Shin|312 Arguello St|07gv05apk190
+American Sushi House|761 Hickey Blvd|05kd06nbk181
+Sushi Koko|330 Palmetto Ave|05gz06kok181
+Tao Sushi|4808 Mission St|05vp073vk1a5
+Wasa Wasa Sushi House|1390 El Camino Real|06600692h66n
+Zen Sushi Bistro|420 Broadway|0688066sk16n
+L'Chaim Sushi|213 E Harris Ave|066g06kck1bw
+Koma Sushi Restaurant|211 El Camino Real|07ww0505k16j
+Sushi Tomo|4131 El Camino Way|08ao04qkk184
+Masa's Sushi|400 San Antonio Rd|08ea04o1k177
+Niji Sushi|743 W Dana St|08nc04kik177
+Akasaka Sushi|925 El Camino Real|07v30518k16j
+Sushi Musashi|1275 Washington Ave|081o074wk1ai
+Zeng Sushi Delight|1443 E 14th St|082d074mk1ai
+Gogo Sushi & Bbq|699 Lewelling Blvd|087206ulk1ai
+ALOHA SUSHI & BBQ|14807 E 14th St|088b070dk1ai
+Meshi Sushi|1380 9th Ave|05nv07fek1a5
+Sugoi Sushi|1152 Valencia St|060c07d5k1a5
+Sushi Friend|3348 18th St|061707f9k1a5
+Mikado Sushi|1684 Bryant St|063907gak1a5
+Sushi Tree|1844 Balboa St|05kc07jck1a5
+Oyogu Sushi|4036 Balboa St|05du07izk1a5
+Daigo Sushi|2450 Clement St|05id07ksk1a5
+Murasaki Sushi|211 Clement St|05p407l2k1a5
+Sushi Hakko|2184 Union St|05wg07p0k1a5
+Sushi Boom|1520 Fillmore St|05x707l9k1a5
+The One Sushi & Lounge|429 Gough St|05zt07jhk1a5
+Sudachi Sushi|1217 Sutter St|060j07mbk1a5
+Bay Hae Sushi Bar|1355 Market St|061g07j9k1a5
+Sushi Ondo|1550 Howard St|061m07i5k1a5
+I Luv Teriyaki & Sushi|270 Potrero Ave|064307gek1a5
+Live Sushi Bistro|1 Jeff Adachi Way|065307ipk1a5
+Nama Sushi Sf|227 King St|068b07jfbya5
+Sumiko Sushi Cafe|1118 Lincoln Ave|077q07ir3707
+Lion King Sushi|5907 Foothill Blvd|07si07huk17r
+Ki Sushi|540 Howard St|067207mfk1a5
+Sushi Fantastic|215 Fremont St|067n07mvbya5
+U Sushi|525 Market St|066c07n9bya5
+Yamamori Sushi & Grill|5600 Scotts Valley Dr|097d020mk1bh
+Sushi & Sake|135 N Santa Cruz Ave|09e503a7k168
+Kitsho Sushi|19541 Richwood Dr|09570410k12s
+Daikichi Sushi|675 Saratoga Ave|09fg03z3byaf
+Sushi Go Round|3533 Homestead Rd|09ap045gh6b3
+Sushi Boat Kazoo|10 E Hamilton Ave|09ne03t5h61u
+Sushi Factory|4632 Meridian Ave|0a1p03j0k1af
+Smile Sushi|86 S 1st St|0a41044hk1af
+Niji Sushi & Ramen|5968 Silver Creek Valley Rd|0ax303j9byaf
+Sato Sushi|5526 Monterey Hwy|0atf03i912af
+Sushi West|785 E El Camino Real|094f04atk1c9
+Java Sushi|262 E Java Dr|095504pkbyc9
+AMAKAI SUSHI|4300 Great America Pkwy|09fm04kpk1b3
+Sushi Blvd|903 E Duane Ave|098204jlk1c9
+Ocean Blue Sushi Club|1010 E El Camino Real|097j049ak1c9
+Cherry Sushi|2910 El Camino Real|09f4049dk1b3
+Umi Sushi Boat|6225 Jarvis Ave|08v305sfk17i
+Zensen Sushi Express|35233 Newark Blvd|08wo05rok17i
+Koi Sushi Boat|1737 Decoto Rd|0936063ah6cv
+Golden Sushi Li|2217 San Ramon Valley Blvd|09f107klk1ar
+V Sushi|74 Ranch Dr|09v404u0f76o
+Sushi Coast|1516 N 4th St|09yw04d5k1af
+Sushi Yashi|1758 Junction Ave|09zm04gdk1af
+Tomo Sushi Bar & Grill|724 Main St|0a8a06nu1t8i
+Sammy Sushi|3016 Pacific Ave|0b4f06rlk160
+Sumo Sushi House|4193 1st St|0b7l06wck160
+Manpuku Sushi|4363 1st St|0b8x06x6by60
+Sushi Gourmet|215 Strawberry Vlg|05a908h0k16m
+Asa Sushi|2365 Chestnut St|05ui07pqh6a5
+Yuzu Sushi|3347 Fillmore St|05w407pxbya5
+Sushi Hunter|1701 Powell St|063407pwbya5
+Sushi Matsu|10561 San Pablo Ave|06vn08kkk13h
+Kamza Sushi Palace|3288 Pierce St|06vu08hak196
+Sushi Solano|1373 Solano Ave|070l08f2k10a
+Nikkei Sushi|1736 Telegraph Ave|076b07rvk17r
+Bhugay’s Sushi To Go|1200 Clay St|075d07qzf77r
+Sushi Bae|500 12th St|075h07qvk17r
+Nude Sushi|6228 Telegraph Ave|078z0839by7r
+Katsumi Sushi|2521 Durant Ave|079n088pk113
+Sushi 29|1647 Solano Ave|072m08f5k113
+Young Sushi|823 Main St|087m09ekk16d
+Kane Sushi|3474 Mt Diablo Blvd|08d808fkk15m
+Ichiko Sushi|6654 Alhambra Ave|08j208xyk16d
+Jo's Sushi Bar|2217 Morello Ave|08n208ymk18h
+Wayne's Grill & Sushi|6620 Commerce Blvd|03rm0bwuk19g
+Sushi Groove|1523 Giammona Dr|08ry08i4k1d7
+Hikari Sushi & Omakase|110 F St|0b9o0dg3k12x
+Sushi One|3101 Balfour Rd|0bea08ook11c
+Noma Sushi & Grill|4950 Pacific Ave|0ekd097wk1c4
+Sushi Depot|1864 Plumas Dr|0efw07q9h65t
+Ocean Sushi|7485 Rush River Dr|0cul0d05k19r
+Hinoka Sushi|7311 W Stockton Blvd|0dr80cryk19r
+Sushi Hugo|7872 Florin Rd|0dsr0d30k19r
+Sushi House Buffet|9171 Elk Grove Florin Rd|0e440cj8393n
+Asuka Sushi|1021 K St|0d640dq6k19r
+Hitomi Sushi|1201 R St|0d5t0dnxk19r
+Tamaya Sushi|2131 J St|0dal0dpbk19r
+Sushi Bar Rocks|1841 Howe Ave|0drl0dvtk19r
+Sushi Yo|3521 Arden Wy|0e140duyk19r
+Silver Sake Sushi|4949 Marconi Ave D|0eaf0e10k11z
+Aiko Sushi|2252 Sunrise Blvd|0ewg0e1ok18v
+Botan Sushi|2827 Zinfandel Dr|0erf0durk18v
+Sora Sushi|3187 Zinfandel Dr|0esd0drqk18v
+Nemo Sushi|3187 Zinfandel Dr|0esf0drpk18v
+Tae's Edo Sushi Bar & Grill|13271 CA-9|08b802iok11b
+Zentarou Sushi and Sake Bar|1380 9th Ave|05nv07fek1a5
+Express Sushi & Teriyaki|10113 Folsom Blvd|0eiz0dr6k18v
+Sushi 85|204 2nd Ave|06ro05wkk1al
+Sapporo Rock and Roll Sushi|2456 S El Camino Real|06wd05qtk1al
+Akizu Sushi Bar & Grill|1457 Beach Park Blvd|07bv05vzk148
+Ocean Fish Sushi and Grill|455 Oceana Blvd|05h406k0k181
+Bashamichi Sushi and Bar|1390 El Camino Real|06610692k16n
+Eighty-Eight Sushi & Ramen|530 Showers Dr|08ff04n9k177
+Oh Fish Sushi & Kitchen|17852 Hesperian Blvd|08bi06qek1aj
+Blue Fin Sushi & Lounge|1814 Clement St|05kc07kwk1a5
+Rocket Sushi Conveyor Belt|1695 Market St|060307i6k1a5
+Miyabiya Sushi and Grill|115 Cyril Magnin St|063q07ltk1a5
+Sakura Sushi Bar and Grill|2408 Santa Clara Ave|07e907g2k107
+Oyuki Sushi & Peruvian Cuisine|1010 Pacific Ave|092d01bpk1b5
+Toro Sushi Stone Grill and Bar|43785 Boscell Rd|09gr05efby4g
+Sushi Kan Japanese Cuisine|1305 N 1st St|09yo04bmbyaf
+Atami Sushi Bar & Grill|1662 Lombard St|05y707q2k1a5
+Kamikaze Sushi Bar & Cuisine|223 3rd St|05a4090vk1aq
+Asahi Sushi and Kitchen|335 Healdsburg Ave|02jf0dz4k14y
+Hakashi Sushi Bar & Grill|1385 N Main St|08se08h9k1d7
+Totto Ramen and Sushi Bar|3334 N Texas St A|09000bhlby3y
+Tokyo Stop Sushi & Grill|6616 Laguna Blvd|0doo0cisby3n
+Jang Goon Sushi & Korean BBQ|9671 E Stockton Blvd|0e060ce8k13n
+Kyoto Sushi Bar Grill & Ramen|1724 Broadway|0d6y0dl5by9r
+Yume Sushi Buffet & Grill|1895 Howe Ave|0drj0dvxh69r
+Ichiban Teppanyaki & Sushi|1242 W Lathrop Rd|0f5b07wuby6a
+Kyoto Sushi|213 2nd Ave|06ri05wvk1al~
+Amami Sushi Bistro|5740 Geary Blvd|05jn07kch6a5~
+Kama Sushi|294 9th St|062y07iik1a5~
+Yoshi Sushi|681 Blossom Hill Rd|09jg03d4k168~
+Oh Baby Sushi|1361 S De Anza Blvd|090903upk12s~
+Tsunami Sushi|21271 Stevens Creek Blvd|08w3041ek12s~
+Sushi Boat|1026 W Evelyn Ave|08wh04i0k1c9~
+Sakura Sushi|173 S Murphy Ave|090w04g5k1c9~
+Amami Sushi|46228 Warm Springs Blvd|09sx05cik14g~
+Sushi Boat|9 Creekside Dr|04q509j7k1aq~
+Ichiban Sushi|2017 Shattuck Ave|076y089qk113~
+Amami Sushi|1300 Main St|071k0bl3k17f~
+Sakura Ninja Sushi|750 Clement St|05ni07l2k1a5
+Ra Sushi San Francisco|1737 Post St|05xs07lqk1a5
+Sushi O Sushi Japanese Cuisine|2789 El Camino Real|09fo049nk1b3
+Kobe Japanese Grill & Sushi|2057 Arena Blvd|0d1g0e9hby9r
+Sushi Confidential San Jose|26 N San Pedro St|0a31044uk1af
+Harumi Sushi & Tofu House|5790 Jarvis Ave|08w505ssk17i
+Kazoo Japanese Sushi Boat|250 Jackson St|0a2y048lk1af
+Torarenbou Sushi Bistro|7435 Amador Valley Blvd|09t9070vk137
+Tommy Katsu Sushi & Grill|2476 Las Positas Rd|0b0n06xyby60
+Shogun Japanese Sushi & Grill|3417 Grand Ave|07cu07tpf77r
+Cocoro Bistro Sushi Bar|2105 Pacific Ave|0eno091ak1c4
+Kansai Ramen & Sushi House|2992 65th St|0do80dhbby9r
+Wasabi Japanese Sushi Seafood|2745 Elk Grove Blvd|0db60cepby3n
+Kenzo Sushi|75 S San Tomas Aquino Rd|09fq03qtk11u
+Hayashi Sushi|80 Cabrillo Highway North U|05wq0564h64v
+Yuki Hana Sushi Bar & Grill|920 C St|08mb06q1k14w
+Sushi Sake Wine & Tapas Bar|22 Plaza St|05pj07blk1a5
+Nama Sushi Pleasant Hill|2375 Contra Costa Blvd|08sk08tpk18h
+Oshima Sushi Sports Bar|2071 Natomas Crossing Dr|0d1p0e7dk19r
+Phở House & Akira Sushi|6436 Fair Oaks Blvd|0eg50e13lk1z
+Moki's Sushi & Pacific Grill|615 Cortland Ave|061w078uk1a5
+Sakebomb Sushi & Tofu House|759 E El Camino Real|093y04b1k1c9
+The Loft Thai & Sushi Bar|8308 Bennington Ct|07tt0ahdklcy
+Suruki Sushi + Teriyaki Grill|767 Ikea Ct|0cq50dt1bydf
+Sushi Garden - Watsonville|1441 Main St|0azt00wbk1da
+Yo Sushi   Japanese Food|1430 N Texas St|08zw0b8rk13y
+Masa Sushi|238 Redwood Shores Pkwy|07bh05klk190~
+Sushi Zen|1680 Oakdale Ave|068k077vk1a5~
+Nikko Sushi|13805 Catalina St|07wp06xpk1ai~
+We Be Sushi|1071 Valencia St|060e07dik1a5~
+Blowfish Sushi|2193 Mission St|060v07f9k1a5~
+Sawaii Sushi|1819 Market St|05zn07htbya5~
+Sawaii Sushi|226 Kearny St|065307n1k1a5~
+Michi Sushi|3001 Winchester Blvd|09li03mjk11u~
+Sushi Tani|10129 S De Anza Blvd|0907040pk12s~
+Sushi on the Run|7959 Soquel Dr|09zn01d5k10l~
+Shin Sushi|664 Blossom Hill Rd|0ag703gsk1af~
+Ariake Sushi|759 E El Camino Real|093z04b1k1c9~
+Fuji San Sushi|123 Great Mall Dr|0a1c04rhk16o~
+Akita Sushi|1710 Berryessa Rd|0a8k04f1k1af~
+Ginza Sushi|41 Main St|05qf08a2k1cj~
+Yama Sushi|450 Broadway|064v07pbk1a5~
+Sushi Salon|2451 Shattuck Ave|0775087sk113~
+Sushi Plus|3838 Telegraph Ave|077v07xik17r~
+Sushi express|2111 Channing Way|076r089nk113~
+Sushi Time|6635 Alhambra Ave|08jj08xzk16d~
+Hello Chicken & Sushi|1 Sun Valley Mall|08sh0901k12i~
+Sushi-ya|2002 Salvio St|08zi092wk12i~
+Bluefin Sushi|5401 Lone Tree Way|0b7408ykk11c~
+Bay Sushi|1305 Gateway Blvd|08vd0banby3y~
+Bluefin Sushi|2085 Main St|0bba09a2by7t~
+Shogun Sushi|9160 E Stockton Blvd|0dy30cjdk13n~
+Kazu Sushi and Sando|66 21st Ave|06vp05rpk1al
+Nishiki Sushi|4555 Hopyard Rd C5|0a0f06v2k18i
+Jimmies Place Sushi 2|122 E Oak St|0eqc08xwh6c4
+Samurai X Sushi & Teryaki|2171 Loveridge Rd|0a9x09c5k18g
+Sushi Blossom|11 Camp Evers Ln|092e01vuk1bh
+Hikari Sushi House|1102 Saratoga Ave|09fd03wbk1af
+Chin Restaurant & Sushi Bar|4406 California St|05o907lmk1a5
+AMASIA Hide’s Sushi bar|149 Noe St|05x007gkk1a5
+Sushi Ichiban Morgan Hill|116 Cochrane Plz|0bxo02pek171
+Tsukiji Sushi Bar & Restaurant|24 Sunnyside Ave|051k08j7k16m
+Andy's Kitchen & Sushi Bar|212 Western Ave|04at0b26k18d
+Itaba Kitchen & Sushi Bar|3920 Piedmont Ave|07as07wqk17r
+Kamrai Sushi & Thai Grill|4743 Clayton Rd|09eh08yjkl2i
+El Viejon Mariscos & Sushi Inc|1460 W Texas St|08u80b6nk13y

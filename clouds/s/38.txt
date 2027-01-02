@@ -1,0 +1,31 @@
+SEI 38004|335 MISSION ST|090d01cx94b5
+SEI 38007|1516 SOQUEL AVE|098301ed94b5
+SEI 38009|1180 MAIN ST|0b1700wg94da
+SEI 38002|1597 FREEDOM BLVD|0b19010j94da
+SEI 38011|2278 TENNESSEE ST|07ib0a3u94cy
+SEI 38955|690 YGNACIO VALLEY RD|08st08jg94d7
+SEI 38010|1405 ARY LN|0ahe0cs99435
+38º North Bar|100 Boyes Blvd|05j70bo6h6bs
+Cafe 382|382 Grand Ave|062x06lp4rbw
+Kitchen 388|388 Grand Ave|07an07sa3i7r
+Expression 38|1021 Atlas Peak Rd|078g0bvem57f
+385 Meats|381 Oak St|05z507ip1ua5~
+38 Dolores|38 Dolores St|05yq07gyafa5
+388 Fulton|388 Fulton St|05zs07jyafa5
+Room 389|389 Grand Ave|07ap07s74o7r
+38 North Apartments|1020 Kawana Springs Rd|03tw0cgxafbb
+38th Ave. Beach|23801 E Cliff Dr|09hs017tjzb5
+388 Beale|388 Beale St|068h07mcafa5
+Capitola - 3820 Capitola Rd.|3820 Capitola Rd|09ig01c71p1y
+Bin 38|3232 Scott St|05uu07ppm3a5
+San Francisco Fire Station 38|2150 California St|05xx07mw83a5
+Fairfield Fire Station 38|1633 Union Ave|08xz0b9h833y
+Pier 38||069k07kxd9a5
+Bella 3848|3848 Geary Blvd|05pd07kmm3a5~
+386 Lounge|386 S 1st St|0a50043djjaf~
+Sunnyvale - 380 S. Mathilda Ave.|380 S. Mathilda Ave|08zm04fg1pc9
+380 W MacArthur Blvd|380 W MacArthur Blvd|078w07wufb7r
+Code 380 at C Ukraine|875 Sansome St|065j07pagba5~
+388 Market Street|388 Market St|066q07nn58a5
+380 Beach St Garage|380 Beach St|062107rvfba5~
+TW by DMS - 388 9th St, Oakland CA|388 9th St|075y07pvdu7r

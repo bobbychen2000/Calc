@@ -1,0 +1,260 @@
+Amtrak|840 2nd St|0ba70dgakz2x
+UC Davis|1 Shields Ave|0b7b0dfk4s2x
+UC Davis Library|100 NW Quad|0b700dfbcs2x
+Regal Davis Holiday|101 F St|0b9m0dg1e72x
+First Northern Bank|434 2nd St|0b8x0dg41p2x
+California Hall|205 California Ave|0b600dfp4s2x
+ARCO|705 Russell Blvd|0b490dh7942x
+Peet's Coffee|420 Hutchison Dr|0b660dex4r2x
+Blaze Pizza|212 F St|0b9k0dgffy2x
+Wingstop|408 G St|0b9o0dh5472x
+Taco Bell|425 G Street|0b9j0dh97y2x
+Chase Bank|330 E St|0b960dgv1q2x
+Raising Cane's|207 E Street|0b970dgb7y2x
+Chipotle Mexican Grill|227 E St|0b960dghdo2x
+Baskin-Robbins|236 E St|0b980dgiba2x
+Insomnia Cookies|202 E St|0b9a0dgc1l2x
+Nick The Greek|206 E St|0b990dgc9m2x
+Philz Coffee|521 2nd St|0b980dga4r2x
+Steve's Pizza|314 F St|0b9i0dgtfy2x
+Mikuni|500 1st St|0b980dftby2x
+Dutch Bros Coffee|980 W. Olive Dr|0b9z0dfh4r2x
+KFC|1617 Research Park Dr|0bbm0dfe7y2x
+Starbucks|1649 Research Blvd|0bbu0dfj4r2x
+Shell|1010 Olive Dr|0ba40dfk942x
+In-N-Out Burger|1020 Olive Drive|0bab0dfm3c2x
+Cold Stone Creamery|835 Russell Blvd|0b3u0dhdba2x
+UC Davis Student Housing|Uc Davis Student Housing|0b6f0dfq4s2x
+Temple Coffee|239 G St|0b9p0dgo4r2x
+Carl's Jr.|1701 Cowell Blvd|0bc20dfg7y2x
+The Coffee House|1 Shields Ave|0b6r0dfx3i2x
+Hilton Garden Inn|110 F St|0b9n0dg2b42x
+Shah's Halal Food|865 Russell Blvd|0b3m0dh57y2x
+Ali Baba|220 3rd St|0b7s0dgcdp2x
+RareTea|207 3rd St|0b7p0dge372x
+Burgers and Brew|403 3rd St|0b8l0dgj3c2x
+Paesanos|139 G St|0b9u0dg9bu2x
+Peet's Coffee|760 Orchard Rd|0b440dg14r2x
+Segundo Residence Halls|La Rue Rd|0b4g0dgp4s2x
+IHOP|1745 Cowell Blvd|0bc70dff312x
+Local Kitchens|500 1st St|0b980dfrh62x
+Banner Bank|333 F St|0b9c0dgw1q2x
+UC Davis Putah Creek Riparian Reserve|436 Mrak Hall Dr|0b490d8yfa2x
+Davis Arboretum|Davis Arboretum|0b6k0dfpfa2x
+University Of California-Davis|1850 Research Park Dr|0bcf0dga4s2x
+Davis Center|1720 Jade St|0b0n0dfk4s2x
+Davis Amtrak Station|840 2nd St|0ba70dgakz2x
+La Quinta Inn and Suites|1771 Research Park Dr|0bbu0dfyb42x
+UC Davis Dairy|201 Dairy Rd|0b4a0dee4s2x
+Nelson Hall|1 Shields Ave|0b7o0den4s2x
+Mrak Hall|350 Mrak Hall Dr|0b710deg4s2x
+24 Hour Study Room|100 N Quad|0b6y0dfdcs2x
+Regal Davis|420 G St|0b9q0dh7e72x
+Haring Hall|455 Hutchison Dr|0b5q0df74s2x
+Davis Varsity Theatre|616 2nd St|0b9f0dg8e72x
+UC Davis Music|Ann E. Pitzer Center|0b7r0dfb4s2x
+Hyatt Place UC Davis|173 Old Davis Rd|0b7u0de2b42x
+Aggie Inn|245 1st St|0b8c0dfpb42x
+Pachamama Coffee Davis|130 G St|0b9x0dgb4r2x
+Gourley Clinical Teaching Facility|Garrod Dr|0b260dcz4s2x
+Delta of Venus|122 B St|0b8h0dfy3i2x
+Taqueria El Burrito|223 F St|0b9f0dghdo2x
+G Street WunderBar|228 G St|0b9u0dgl1t2x
+UC Davis Department of Animal Science|1 Shields Ave|0b680dfc4s2x
+Emerson Hall|565 Oxford Cir|0b2y0dhh4s2x
+Mann Laboratory|549 Kleiber Hall Dr|0b590dfp4s2x
+Mainstage Davis|1605 2nd St|0bc10dgwls2x
+Jack in the Box|337 G St|0b9p0dgu7y2x
+Bank of America|325 E St|0b910dgs1q2x
+Rite Aid|655 Russell Blvd|0b4k0dh4fq2x
+UC Davis International Center|463 California Ave|0b5l0dgv4s2x
+i-Tea|236 A St|0b7o0dga372x
+Falafel Corner|720 2nd St|0b9s0dga7y2x
+Sharetea|208 F St|0b9m0dgf372x
+River City Bank|239 E St|0b960dgk1q2x
+Peet's Coffee|231 E St|0b930dgi4r2x
+Shabu Shack|500 1st St|0b980dfrby2x
+The Habit Burger Grill|500 1st St|0b9c0dfq3c2x~
+Davis Arboretum||0b990dfifa2x~
+Starbucks|623 2nd St|0b9h0dgc4r2x
+Dumpling House|129 E St|0b980dg34d2x
+Pardon My Cheesesteak|1745 Cowell Blvd|0bc90dfhh62x
+Village Bakery|524 2nd St|0b980dg71l2x
+UC Davis College of Engineering|2063 Bioletti Way|0b5e0def4s2x
+Uncle Vito's NY|524 2nd St|0b980dg6fy2x
+Starbucks|825 Russell Blvd|0b3x0dhi4r2x
+Urban Plates|865 Russell Blvd|0b430dh6ht2x
+Best Western University Lodge|123 B St|0b890dfzb42x
+Teaspoon Davis Boba Cafe|110 F St|0b9p0dg3372x
+UC Davis Graduate School of Management|540 Alumni Ln|0b7g0ddw4s2x
+Pho Tasty|301 G St|0b9p0dgqlk2x
+Yeti Restaurant|234 E St|0b9a0dgheh2x
+Shields Grove Arboretum|Garrod Dr|0b100dd1fa2x
+Shields Grove Arboretum|Garrod Dr|0b3a0dcffa2x
+Oren's Hummus|500 1st St|0b960dfrdj2x
+ampm|705 Russell Blvd|0b460dh8552x
+Pure Barre|714 2nd St|0b9q0dga9t2x
+Golden 1 Credit Union|508 2nd St|0b920dg55h2x
+Cafe Bernardo|234 D St|0b8y0dgj3i2x
+Meyer Hall|Meyer Hall|0b5i0ddv4s2x
+The Halal Guys|500 1st St 7|0b9f0dfn9x2x
+Nordstrom Rack|835 Russell Boulevard|0b3x0dhd4m2x
+Woodstock's Pizza Davis|238 G St|0b9u0dgofy2x
+Akasha Yoga|140 F St|0b9p0dg7m92x
+La Esperanza|825 Russell Blvd|0b3s0dhddo2x
+College of Biological Sciences|Green Hall|0b4t0dfb4s2x
+Institute of the Environment|The Barn|0b5i0dep4s2x
+UC Davis Department of History|250 N Quad|0b7c0dg84s2x
+Peter J. Shields Library|100 N Quad|0b6w0df8cs2x
+Hattie Weber Museum of Davis|445 C St|0b8b0dh5ag2x
+Union Bank|300 E St|0b990dgo1p2x
+Burgerim|206 E St|0b990dgc3c2x
+Super Suppers|212 E St|0b9b0dgc0e2x
+Charles Schwab|508 2nd St|0b930dg41q2x
+Del Taco|1649 Research Park Dr|0bbw0dfedo2x
+Trader Joe's|885 Russell Blvd|0b3m0dh8ja2x
+University of California Scoop|1 Shields Ave|0b6f0dfq4s2x~
+Pizza & Pints|236 B St|0b8c0dgefy2x
+Peet’s Coffee|201 Sage St|0b0q0dfoh62x~
+Cloud Forest Cafe|222 D St|0b8x0dgf4r2x
+Taste Of Thai|301 G St|0b9p0dgqh62x
+Lazi Cow|407 G St|0b9j0dh53i2x
+Tasty Kitchen|335 F St|0b9c0dgy4d2x
+Honey D Cafe|213 E St|0b970dgdkd2x
+Thai Canteen|117 E St|0b9a0dg1kl2x
+Sushirrito|500 1st St|0b960dfrk12x
+Kathmandu Kitchen|234 G St|0b9v0dgmbg2x
+University of California, Davis|540 Alumni Ln|0b7n0ddt4s2x
+Manna Restaurant|622 3rd St|0b9d0dgmce2x
+UC Davis Veterans Success Center|Memorial Union RM 243|0b6x0dfz4s2x
+Hutchison Intramural Field|152 La Rue Rd|0b420dfgfa2x
+Howard Intramural Field|Russell Blvd|0b5t0dgrjq2x
+University of Beer|615 3rd St|0b9e0dgo2b2x
+State Market|871 Russell Blvd|0b3p0dheh62x
+Crepeville|330 3rd St|0b8h0dggf82x
+Kumon|905 3rd St|0ba60dgu6z2x
+Food Innovation Lab|392 Old Davis Rd|0b6d0ddc4s2x~
+UC Davis Department of Design|Cruess Hall University of Californ|0b5q0dgb4s2x
+UC Davis Continuing and Professional Education|433 California Ave|0b5k0dgy4s2x
+UC Davis Center for Plant Diversity|505 Hutchison Dr|0b5h0df72t2x
+The Homework Genie|218 University Ave|0b820dg74s2x~
+BP|Russell Blvd 705|0b480dh4942x
+The Good Scoop|130 G St|0b9z0dgaba2x
+Chay Corner|407 G St|0b9k0dh4le2x
+Golden Palace|223 F St|0b9d0dgj0e2x
+Hot Italian|500 1st St|0b9b0dfpfy2x
+Chevron Station Davis|1601 Research Park Dr|0bbt0dff942x
+UC Davis Putah Creek Riparian Reserve|436 Mrak Hall Dr|0b710degfa2x
+Department of Anthropology||0b7h0dg34s2x
+Ike's Love and Sandwiches|212 F St St B|0b9l0dgfht2x
+Silo|420 Hutchison Dr|0b5w0dez7y2x
+Guads Tacos & Beer|231 3rd St|0b7x0dgfdo2x
+The Vine Inn Davis|221 D St|0b8t0dgcb42x
+T4 Davis|132 E St|0b9f0dg4372x
+Aoki Center|400 Mrak Hall Dr|0b720deg4s2x~
+Yolo Federal Credit Union|501 G St|0b9h0dhg5h2x
+TB-9, UC Davis Ceramics Studio|1 Shields Ave|0b890dfg4s2x
+Bowley Plant Science Teaching Center|1200 Ext Center Dr|0b2w0dex4s2x
+Segundo Dining Commons|663 Sprocket Bikeway|0b4j0dgf3j2x
+UC Davis Botanical Conservatory|1 Shields Avenue|0b5f0dfr2t2x
+Tercero Dining Commons|LA Rue|0b4q0deb3j2x
+Latitude Restaurant|175 Bioletti Way|0b500det392x
+UC Davis Walter A. Buehler Alumni Center|530 Alumni Ln|0b790ddz4s2x
+UC Davis Arboretum and Public Garden Headquarters|448 La Rue Rd|0b5x0ddofa2x
+Plant and Environmental Sciences Building|387 N Quad|0b690dgd4s2x
+Pho King 4|226 3rd St|0b7t0dgclk2x
+Frenzy Coffee Co.|305 1st St|0b8j0dft4r2x
+Hunan Bar & Restaurant|207 D St|0b8w0dg94d2x
+The Mustard Seed|222 D St|0b8y0dge0e2x
+Sam's Cuisine|301 B St|0b860dghdj2x
+Tim's Hawaiian Bbq|247 3rd St|0b810dgha22x
+Tim's Kitchen|808 2nd St|0ba00dgb4d2x
+Tres Hermanas Davis|805 2nd St|0ba00dgedo2x
+Open Rice Kitchen|204 G St|0b9w0dgg102x
+Jusco|228 G St|0b9u0dglby2x
+Red 88|223 G St|0b9s0dgj102x
+Good Friends Hawaiian Poke|400 G St|0b9p0dh4g32x
+Outpost Burger|330 G St|0b9t0dh03c2x
+Tasty Palace|403 G St|0b9j0dh44d2x
+Bull 'N Mouth|217 E St|0b950dgd3c2x
+Kobe Mini Mart|213 E St|0b970dgd9o2x
+Yuchan Shokudo|109 E St|0b9a0dg0by2x
+Davis Creamery|113 E St|0b9a0dg1ba2x
+Uni-boil Ucdavis Inc|132 E St|0b9d0dg4h62x
+Mishka's Cafe|610 2nd St|0b9e0dg83i2x
+Tim's Hawaiian BBQ DT|516 2nd St|0b950dg6a22x
+My Burma|500 1st St|0b990dfq3d2x
+Show Izakaya|102 F St|0b9p0dfzby2x
+N a Y a Dessert Cafe|620 4th St|0b960dgy3i2x
+Department of Asian American Studies|301 Shields Ave|0b6m0dfg4s2x
+88 BaoBao Davis|865 Russell Blvd|0b430dh7672x
+Shah's Halal Food||0b630df09x2x
+Davis Farmers Market|301 C St|0b8g0dgn7t2x
+Davis Ace Hardware|815 3rd St|0b9y0dgwa02x
+Froggy's|726 2nd St|0b9u0dga0e2x
+Mom’s Dumpling|500 1st St|0b9d0dfq4d2x
+Department of Biological and Agricultural Engineering||0b5z0del4s2x
+Scrubs Cafe|in Health Sciences Complex|0b2x0ddj3i2x
+The Old Teahouse|825 Russell Blvd|0b3v0dhch62x
+Cafe Walter MC|523 Mrak Hall Dr|0b710dds3i2x
+WunderBarBQewe|228 G St|0b9w0dgg1u2x
+Three Mile Brewing Co.|231 G St|0b9q0dgn322x
+Black Frog Coffee|431 G St|0b9i0dhc4r2x
+Kims Mart|628 4th St|0b980dgy9o2x
+Davis Bread & Desserts|720 Olive Dr|0b9u0df01l2x
+Best Western Plus Palm Court Hotel|234 D St|0b8y0dghb42x
+UC Davis Theatre and Dance|210 Hutchison Dr|0b7d0dezkm2x~
+Department of Statistics|University of|0b650de84s2x~
+Jamba Juice|500 1st St|0b9d0dfq7y2x~
+Redwood Grove At Uc Davis Arboretum|1 Shields Ave|0b7k0ddsfa2x
+Kanit & Kate Inc|238 G St|0b9v0dgoh62x
+University Scott Inc|726 2nd St|0b9t0dgah62x
+Preethi Indian Cuisine|715 2nd St|0b9q0dgcbg2x
+Myu Myu|204 E St|0b9a0dgc112x
+Cho And Sa Foods Inc|622 3rd St|0b9e0dglh62x
+The Hotdogger|129 E St|0b990dg4b22x
+Royal Guest Hotels|1111 Richards Blvd|0ba10dffb42x
+Emerson Junior High School||0b840dhhaa2x
+Chengdu Style Restaurant|737 Russell Blvd|0b430dheh62x
+Starbucks|1 Shields Ave|0b490dg24r2x~
+L&L Hawaiian Barbecue|855 Russell Blvd|0b410dhda22x~
+Ohana Hawaiian BBQ|825 Russell Blvd|0b3y0dhc122x~
+The Melt|865 Russell Blvd|0b3z0dh90e2x~
+U.S. Bank|1 Shields Ave Memorial Union Hall|0b670dfd1p2x~
+Baja Fresh|237 D St|0b8t0dghdo2x~
+Dairy Queen|909 5th St|0b9x0dhkba2x~
+China House|229 G St|0b9s0dgl4d2x~
+Togo's|715 2nd St|0b9m0dgdh62x~
+Tasty Pot|707 2nd St|0b9n0dgc122x~
+Shah's Halal Food|705 Russell Blvd|0b9d0dgph62x~
+TOMO Tea House|500 1st St|0b9d0dfq372x~
+Wendy's|1701 Cowell Blvd|0bc20dff7y2x~
+UC Davis Department of Animal Science|1 Shields Ave|0b7d0dfl4s2x
+UC Davis Biomedical Engineering|451 Health Sciences Dr|0b2m0ddz4s2x
+Ciocolat|301 B St|0b840dghh62x
+Yi Tea|225 G St|0b9q0dgi372x
+Garden of Eat'n|500 1st St|0b970dfqh62x
+UC Davis Army ROTC|Hickey Gym|0b780dge4s2x~
+Spirit Halloween|500 1st Street|0b9e0dfpfd2x
+Music Building||0b7h0df64s2x
+Brick Toast Cafe|201 Sage St|0b0q0dfq4r2x
+Winds of Change House|113 D St|0b8x0dfy0e2x
+Studio 355|355 2nd St|0b8i0dg5h62x
+All Seasons Paint|817 4th St|0b9u0dh49z2x
+Mt BBQ|229 G St|0b9q0dgj122x
+Tako Davis|400 G St|0b9o0dh4ce2x
+Blondie's|330 G St|0b9s0dgzfy2x
+Thai Nakorn|424 G St|0b9p0dh9kl2x
+Silver Dragon Restaurant|335 F St|0b9c0dgz4d2x
+AmericanWest Bank|333 F St|0b9b0dgw1q2x
+Logos Books|513 2nd St|0b950dg92r2x
+Thai Recipes|132 E St|0b9d0dg4kl2x
+Davis Noodle City|129 E St|0b980dg3gx2x
+Hikari Sushi & Omakase|110 F St|0b9o0dg3k12x
+Seasons Kitchen & Bar|102 F St|0b9p0dfzh62x
+Redrum Burger|978 Olive Dr|0b9v0dff3c2x
+Caffé Italia|1121 Richards Blvd|0ba50dfdbu2x
+Dunloe Brewing|1606 Olive Dr|0bc00dgn322x
+Energy And Efficiency Institute|1605 Tilia St|0b0w0dfx4s2x
+Gorman Museum of Native American Art|181 Old Davis Rd|0b7p0deo0u2x
+College of Agricultural and Environmental Sciences|150 Mrak Hall Dr|0b700deh4s2x

@@ -1,0 +1,260 @@
+Starbucks|2118 Willow Pass Road|08zy092u4r2i
+Bank of America|1935 Mount Diablo St|08zs092w1q2i
+Starbucks|2600 Willow Pass Rd|091g093b4r2i
+Starbucks|4290 Clayton Rd|09b908zi4r2i
+Skipolini's Pizza|2001 Salvio St|08ze092zfy2i
+Peet's Coffee|2072 Salvio St|08zn092z4r2i
+Baskin-Robbins|1924 Grant St|09060932ba2i
+Chevron|2001 Willow Pass Rd|08zm092s942i
+Chipotle Mexican Grill|2002 Salvio St|08zg092wdo2i
+Exxon|2380 Willow Pass Rd|090t0936942i
+Burger King|3399 Port Chicago Hwy|090o097z3c2i
+Taco Bell|2475 Olivera Rd|090h09837y2i
+Round Table Pizza|3375 Port Chicago Hwy|090g097yfy2i
+Safeway|2600 Willow Pass Rd|091h093a9o2i
+Little Caesars|4475 East Treat Boulevard|09az08z8fy2i
+Chevron|4295 Clayton Rd|09bc08zp942i
+Mountain Mike's Pizza|3501 Clayton Rd|095w091bfy2i
+Starbucks|4125 Concord Blvd Dana Plaza|09ba09384r2i
+Domino's|3544 Clayton Road|09670914fy2i
+Pizza Twist|4115 Concord Blvd|09be093cfy2i
+Sunoco|2898 WILLOW PASS RD|092i093p942i
+Taqueria El Farolito|1844 Grant St|090d092vdo2i
+Shell|2484 Olivera Rd|090p0984942i
+The Old Spaghetti Factory|1955 Mt Diablo St|08zq092ybu2i
+Luna Restaurant|2118 Willow Pass Rd|08zy092sbu2i
+Las Montañas Supermarket|2691 Monument Blvd|090808z59o2i
+Starbucks Coffee Company|3373 Port Chicago Hwy|090f097o4r2i
+Mi Patio|3535 Clayton Rd|09660918h62i
+Concord Library|2900 Salvio St|092c094acs2i
+Project Second Chance|2151 Salvio St|08zs0936cs2i
+Contra Costa Canal Trail|3215 Willow Pass Rd|0947094dfa2i
+Todos Santos|Todos Santos Plaza|08zr0939fa2i
+I Love Teriyaki & Sushi|1980 Galindo St|08zi092uby2i
+ZENSHI Handcrafted Sushi|2600 Willow Pass Rd|091i0939k12i
+La Pinata of Concord|2301 Willow Pass Rd|090j0936do2i
+Fresh Tray|2035 Salvio St|08zh0930472i
+Markham Nature Park and Arboretum|1202 La Vista Ave|097x08yyfa2i
+Dirt Cheap Liquor|3608 Willow Pass Rd|096i095j9o2i
+Six Flags|2927 Salvio St|0929094j0g2i~
+Brenden Theatres|1985 Willow Pass Rd|08zc092ue72i
+John Muir Hospital Diagnostic Imaging|2400 East St|08zr094ub02i
+John Muir Health Concord Medical Center|2540 East St|08zz094pb02i
+Chevron|1772 EAST STREET|0916092z942i
+Chevron|3405 CLAYTON RD|0959091i942i
+John Muir Hospital|Ygnacio|096808z1b02i
+Wells Fargo|2190 Willow Pass Rd|0906092v1p2i
+Boatwright Sports Complex|1950 Parkside Dr|092k094c0g2i
+Naan n Curry|2068 Salvio St|08zl0930bg2i
+Taqueria Los Gallos|1950 Grant St|09040935do2i
+Ramen 101|1988 Galindo St|08zh092vby2i
+U.S. Bank|2600 Willow Pass Rd|091j093a1q2i
+Cinco De Mayo|4115 Concord Blvd|09bg093jdo2i
+Cowell Park|Cowell Park|095k0900fa2i
+Mobil|2898 Willow Pass Road|092i093p942i
+Chestnut Square|3413 Chestnut Ave|095h091lih2i
+Ramos Oil Concord|2807 Port Chicago Hwy|08zx096j942i
+Jiva Health|2182 East St|090c093zfq2i
+Sourdough and co|1975 Mt Diablo St|08zp0930ht2i
+Motel 6|3606 Clayton Rd|096v090se02i
+Goodwill Store|3495 Clayton Rd|095u091di52i
+ampm|3400 Willow Pass Rd|0958094n552i
+Bay Leaf Cafe|2123 Pacheco St|08zm093e312i
+Isla Restaurant|2118 Mount Diablo St|08zi093fi22i
+iSlice Pizza|1924 Grant St|09050933fy2i
+Tasty Szechuan|4475 Treat Blvd|09ay08z84d2i
+Quickly|4115 Concord Blvd|09be093e3i2i
+Rocketship Futuro Academy|2351 Olivera Rd|08zi0986772i
+Big 5 Sporting Goods|2689 Clayton Rd|091r092mjh2i
+Planet Fitness|3375 Port Chicago Hwy|090d097w9t2i
+Togo's Sandwiches|4475 Treat Blvd A|09b508zcht2i
+The Cheese Steak Shop|3478 Clayton Rd|095n0919ht2i
+Willow Pass Sports Fields|2700 E Olivera Rd|094h0954fa2i
+Hanabi Sushi|3375 Port Chicago Hwy|090e097pk12i
+Michael Chavez Center|2699 Monument Blvd|090b08z7cs2i
+East Bay Medical Clini|3108 Willow Pass Rd|093t0942b02i
+T4 Tea For You|2151 Salvio St|08zr0934372i
+Umpqua Bank|1900 Grant St|090609301q2i
+Columbia Bank|1900 Grant St|090909321q2i
+Galindo Home Museum & Gardens|1721 Amador Ave|08zp091yag2i
+Oportun|2691 Monument Blvd|090k08zbfq2i
+Caffino|4411 Treat Blvd|09av08z24r2i
+El Molino|4049 Glendale Ave|09af092pdo2i
+Round Table Pizza|3624 Willow Pass Rd|096l095qfy2i
+House of Bagels|2151 Salvio St H|08zt09351j2i
+Los Portales Taqueria|4305 Clayton Rd|0921092ado2i
+Subway|3375 Port Chicago Hwy|090e097pht2i
+Staples|4498 Treat Blvd|09bb08ze3w2i
+Masala House|2118 Willow Pass Rd|0905092pbg2i
+Chopan Kabob|2699 Monument Blvd|090e08za032i
+Kinja Sushi|2118 Willow Pass Rd|0900092sk12i
+Civic Center Park Concord Ca|Civic Center Park Concord|092p094gfa2i
+Afghan Market|2693 Clayton Rd|091u092m9o2i
+GAWFCO'S WILLOW PASS STATION|2380 WILLOW PASS RD|090r0937942i
+Poke Salad|2151 Salvio St|08zr0935122i
+Peking Village|2118 Willow Pass Rd|0900092s4d2i
+Sunfish Poke Bar|3375 Port Chicago Hwy|090e097ua22i
+CosmoProf|4425 J Treat Blvd|09av08z39v2i
+ExtraMile|4295 Clayton Rd|09bb08zp552i
+Huckleberry's Breakfast and Lunch|4391 Treat Blvd|09au08yr312i
+True Action|2803 Main Ave|0925092k9t2i
+Concord-Clayton|4420 Treat Blvd|09b208yv1p2i
+Champions at Rocketship Futuro|2351 Olivera Rd|08zk097v772i
+Fusion Bistro|2151 Salvio St|08zq0935102i
+Falafel Flame|2118 Willow Pass Rd|0900092s7r2i
+Agave Grill & Cantina|1985 Willow Pass Rd|08zh092pdo2i
+Aladinos Pizzeria|1895 Farm Bureau Rd|094y094jfy2i
+Coco's Bakery Restaurant|4391 Treat Blvd|09au08yr0e2i
+Vinnie's Bar & Grill|2045 Mt Diablo St|08zj09371t2i
+Lima|2151 Salvio St|08zq0935fm2i
+Hot Dog Palace|1990 Grant St|09050938b22i
+Uncle Jay Burger House|1990 Grant St|090209373c2i
+Cafe Napolina|1950 Grant St|09060935bu2i
+Sharetea Concord|1850 Mt Diablo St|0901092o372i
+El Yahualica Tacos|2699 Monument Blvd|090808z8do2i
+Los Tacos De Pancho|2699 Clayton Rd|091u092kdo2i
+Mas Primos Market|1301 Galindo St|090c090rbp2i
+Los Pinos Mexican Food|3375 Port Chicago Hwy|090c097pdo2i
+Pacific Plaza Imports|3018 Willow Pass Rd|0937093xi22i
+Concordia School|2353 5th Ave|0930091r772i
+Taqueria Autlan|3535 Clayton Rd|09650918do2i
+Red Dragon|3491 Clayton Rd|095o091f4d2i
+The Corner Kitchen|3606 Willow Pass Rd|096i095i3c2i
+Sunrise School|1861 Silverwood Dr|098b095e772i
+The Monster Wings|2028 Salvio St|08zj092w472i
+Pasta Primavera Cafe|4425 Treat Blvd|09az08z2bu2i
+Aung Burma|2151 Salvio St E|08zp09353d2i
+The Chinese Kitchen|3426 Clayton Rd|095c091d4d2i
+Oriental Food Market|3428 Clayton Rd|095e091d9o2i
+Barney's Hickory Pit|3446 Clayton Rd|095g091b1u2i
+Patty's Original|4115 Concord Blvd|09be093bh62i
+Mann's Chinese Cuisine|4115 Concord Blvd|09bi093f4d2i
+United States Postal Service|2043 East St|090i093nge2i
+United States Postal Service|4494 Treat Blvd|09bg08z8ge2i
+Kendra’s Cup|2540 East St|08zq094s4r2i
+BK Miyabi|1950 Grant St|09050935by2i
+The Red Onion|2699 Monument Blvd C|090e08z93c2i
+La Fritanguera|1819 Colfax St|090m092wck2i
+Hvf Service Corp|2035 Salvio St|08zh0931h62i
+Beard Papa's Concord|2151 Salvio St|08zq09351l2i
+Loard's of Concord|2151 Salvio St|08zr0939ba2i
+Cheese N Dough Inc|1924 Grant St|09080934h62i
+Concord Vet Center|1899 Clayton Rd|08zi0926h62i
+Los Toros Market|1301 Galindo St|090c090q9o2i
+Touch Of Europe|1880 Colfax St|090l09323i2i
+Elm Acres Inc|5356 Clayton Rd|093q091qh62i
+Hillside Dawgz|3503 Clayton Rd|095x091ch62i
+Parkside Gardens|1880 Parkside Dr|092n093laf2i
+Concord City Hall|1950 Parkside Dr|092j0947ks2i
+Molli Concord|1985 Willow Pass Rd|08zh092pj82i
+Big Country Kitchen|3399 Clayton Rd|0955091k0e2i
+Concord Civic Center|1950 Parkside Dr|092p09464y2i
+Tandoori Pizza|1965 Mount Diablo St|08zp092yfy2i~
+IHOP|1981 Willow Pass Road|08zq092r0e2i~
+Fred’s Burger|2018 Salvio St|08zj092w3c2i~
+Fire Wings|2028 Salvio St|08zi092x482i~
+Domino's Pizza|2490 Salvio St|090x093nfy2i~
+Java Detour|4411 Treat Blvd|09av08z24r2i~
+Willow Pass Park - Field 2|E Olivera Rd|094k0952fa2i
+Gurnick Academy of Medical Arts|2702 Clayton Rd|091s092c4s2i
+Izakaya An|3501 Clayton Rd|095x091cby2i
+Concord Police Department|1350 Galindo St|090j0919g42i
+World Market|2075 Diamond Blvd|091d092jap2i
+T.R.'s Bar and Grill|2001 Salvio St|08ze09300e2i
+El Javis Concord|2118 Mt Diablo St|08zi093fh62i
+Korean Bulgogi House|2035 Salvio St|08zi0930ce2i
+Mi Pi Pizza|2151 Salvio St|08zr0939fy2i
+Biryani Mania|2118 Willow Pass Rd|0900092sbg2i
+A & Noi|2118 Willow Pass Rd|08zz092tkl2i
+Spice Grill|2118 Willow Pass Rd|08zz092tbg2i
+Happy Roll|2118 Willow Pass Rd|0900092sby2i
+Bangkok Kitchen|1980 Galindo St|08zg092ukl2i
+Auto Electric & Fuel|2655 Monument Blvd|090a08yxh62i
+Afghan Cuisine|2995 Monument Blvd|090a090j032i
+Monument Grill|2995 Monument Blvd|090b090k312i
+Taste Chicken & Seafoo|2995 Monument Blvd|090d090m472i
+Hunan express|4484 Treat Blvd|09bh08z74d2i
+Back Yard Burgers|3399 Clayton Rd|0954091k3c2i
+Kasper's Hotdogs|3474 Clayton Rd|095n0918b22i
+Berkshire Books|3480 Clayton Rd|095o0917lc2i
+Chevron Station Concord|3180 Willow Pass Rd|093y0946942i
+Charbird|1895 Farm Bureau Rd|094z094j1u2i
+La Favorita Market|3626 Willow Pass Rd|096o095k9o2i
+Vim + Vigor Fitness|4115 Concord Blvd|09bc093a9t2i
+Concord Farmers' Market|2175 Willow Pass Rd|08zy09317t2i
+Grant Street Pub & Pizzeria|1822 Grant St|090e092ufy2i
+ExtraMile|2799 Clayton Rd|0926092b552i
+International Market and Grill|4425 Treat Blvd|09ax08z5032i
+El Monte Elementary School|1400 Dina Dr|095s090n772i
+Bambinos Restaurant and Bar|1895 Farm Bureau Rd|0951094jbu2i
+Digger's Diner|1895 Farm Bureau Rd|094z094k682i
+Monte Gardens Elementary|3841 Larkspur Dr|097v095w772i
+P-Za Pie & Greek Kitchen|4115 Concord Blvd|09bg093dfy2i
+El Tapatio|4475 Treat Blvd|09az08z9do2i~
+Aguililla Taqueria|2118 Willow Pass Rd|0901092th62i
+Restaurante El Salvador|2118 Willow Pass Rd|0900092ths2i
+Wasabi Japanese Restaurant|2118 Willow Pass Rd|08zz092uk12i
+7-Eleven|2995 Monument Blvd|090a090j552i
+7-Eleven|2455 Olivera Rd|090b0982552i
+Canasta Kitchen Restaurant|2118 Mt Diablo St|08zi093fdo2i
+Rockler Woodworking and Hardware|4420 Treat Blvd|09b508yva02i
+7-Eleven|4101 Concord Blvd|09b1093a552i
+Fitness 19|4115 Concord Blvd|09bd09369t2i
+Concord Convention Center|2151 Salvio St|08zr09390g2i~
+The UPS Store|4425 TREAT BLVD C|09b208z2ib2i
+Iglesia Universal|1865 Clayton Way|0972094c4g2i
+Mt. Diablo Unified School District|1936 Carlotta Dr|097p095o772i
+Carrillo's Tacos Mexican Food|2995 Monument Blvd|090c090mdo2i
+Fargol & Ali Corporation|3375 Port Chicago Hwy|090e097th62i
+Public Storage|4415 Treat Blvd|09ar08ywi72i
+Odessa Cafe|3474 Clayton Rd|095m09183i2i
+Le Cafe|2485 High School Ave|08zt0958h62i~
+Taqueria Los Gallos Express|1747 Willow Pass Rd|0900092tdo2i~
+Sushi-ya|2002 Salvio St|08zi092wk12i~
+La Sen Bistro|2002 Salvio St|08zh092w8w2i~
+Taqueria Los Toros|2995 Monument Blvd|090b090kdo2i~
+Treats Cafe|4666 Clayton Rd|09bf08z73i2i~
+La Familia Taqueria|3606 Willow Pass Rd|096m095kdo2i~
+Ej Phair Alehouse & Pub|2151 Salvio St|08zq0935322i
+Woung Luang Thai Cuisine|1965 Mount Diablo St|08zp092ykl2i
+Cinnaholic|2008 Salvio St|08zg092x652i
+Fit Body Boot Camp|2708 Willow Pass Rd|091t093h9t2i
+RadioShack|4482 Treat Blvd|09b808z7762i
+Chilly Willy's Smokehouse BBQ|4020 Hope Ave|099608zp1u2i
+World Oil|3550 Clayton Rd|096909138z2i
+Tolo market & restaurant|3503 Clayton Rd|095x091d032i
+Valero|3598 Willow Pass Rd|096e095e8z2i
+Subway|4115 Concord Blvd|09bc093aht2i
+Abas Hamidi Afghan cuisine|4115 Concord Blvd|09bh093e032i
+Papa Murphy's Take 'N' Bake Pizza|2705 Clayton Rd|091u092gfy2i
+Rockin' Robbie's|1835 Colfax St|090l092zed2i
+Unify Financial Credit Union|1855 2nd St|091o093d5h2i
+Shoreline Apartments|1841 Laguna St|08zm091eaf2i
+CommunityAmerica Credit Union|1855 2nd St|091o093f5h2i
+Jory's Flowers|1935 Galindo St|08zg092o8h2i
+AURA|2305 Concord Blvd|090q092y7x2i
+Concord Adult Softball|2748 E Olivera Rd|093t095mfa2i~
+CVS Beauty|2677 Clayton Rd|091n092nig2i
+Chevron Federal Credit Union|2300 Clayton Rd|0911092k5h2i
+Metro by T-Mobile|3375 Port Chicago Hwy|090c097rdu2i
+Toscana Ristorante|2151 Salvio St|08zo0938bu2i~
+Quarter Lb Big Burger|3399 Clayton Rd|0954091j3c2i~
+The Original Mels Diner|4391 Treat Blvd|09av08ys682i
+Diablo Valley College Performing Arts Center|Golf Club Road|08ze0930km8h~
+Chai & Co|2115 Pacheco Street|08zk093fbg2i~
+La Casita Del Guero|2118 Mount Diablo St|08zh093fdo2i~
+Meson Azteca|2118 Mount Diablo St|08zi093fdo2i~
+Wild Ox|2035 Salvio St|08zg09303c2i~
+Leisure Dessert|2151 Salvio St|08zq0936122i~
+Rocco Cafe|2175 Willow Pass Road|090209343i2i~
+Kyoto Sushi And Ramen|1950 Grant St|09050935k12i~
+Mazza|1985 Willow Pass Rd|08zk092qh62i~
+A-1 Pizza House|2002 Salvio St|08zi092wfy2i~
+Chaiwala|2008 Salvio St|08zg092xbg2i~
+Zambur Bar & Grill|1985-D Willow Pass Rd|08zb092pdj2i~
+El Churrero De Concord|2691 Monument Blvd|090608z3do2i~
+Blackhawk Automotive Museum||090908yuag2i~
+Maxi Burger|2699 Monument Blvd|090a08z90e2i~
+Osaka Restaurant|2650 Monument Ct|090l08yqh62i~
+Little Bonsai Sushi|2703 Clayton Rd|091t092gk12i~
+Fire Slice Pizza|2705 Clayton Road|091w092kfy2i~

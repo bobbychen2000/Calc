@@ -1,0 +1,393 @@
+Coast Dairies State Park|Cabrillo Hwy|08z001b2fab5
+UCSC Coastal Science Campus|130 McAllister Way|08r8016i4sb5
+UCSC Arboretum|1156 High St|08ut01dbfab5
+Domino's Pizza|1420 Mission St|08yc01aifyb5
+Pescadero State Beach|Highway 1|08z001b2fab5
+Burger King|2015 Mission Street|08x901987yb5
+Wingstop|845 Almar Ave|08x3018s47b5
+Panda Express|2121 Mission Street|08x101914db5
+Safeway|2203 Mission St|08wu018v9ob5
+Verve Coffee Roasters|1010 Fair Ave|08wn01874rb5
+McDonald's|1421 Mission St|08yh01ae7yb5
+Starbucks|2203 Mission St|08wt018v4rb5
+Taco Bell|1405 Mission Street|08yk01ai7yb5
+Round Table Pizza|2117 Mission St|08x20191fyb5
+Cat & Cloud Coffee|719 Swift St|08vn01814rb5
+Humble Sea Brewing Co.|820 Swift St|08vs018c32b5
+Wilder Ranch State Park|Coast Rd|08py018yfab5
+University Library|1156 High St|08ut01dbcsb5
+Valero Corner Store|2202 Mission St|08wt019394b5
+Rotten Robbie|1906 Mission St|08xc019h94b5
+Coast Dairies State Park|98 Coast Rd|08rz018ofab5
+Coast Dairies State Park|98 Coast Rd|08tn018qfab5
+Pigeon Point Lighthouse|Pigeon Point Lighthouse|08x10192fab5
+UCSC Libraries|1156 High St|08v901ejcsb5
+UCSC Art Department|1156 High St|08ut01db4sb5
+Capitola Beach CA|Capitola Beach|08yj01aifab5
+Santa Cruz Trail|3750 Paradise Rd|08x3018mfab5
+Hokkaido Ramen House|1901 Mission St|08xi019fbyb5
+Mission St. BBQ|1618 Mission St|08xy01a51ub5
+Little Free Library|54 Monterey Vista|08yf01aqcsb5~
+UCSC Womxn’s Center|1156 High St|08ut01db4sb5
+Outsite|402 Oxford Way|08xi016s0gb5
+Bethany Curve|308 Bethany Curve|08yg016yfab5
+Cvs Pharmacy|1700 Mission St|08xh01a0fqb5
+Taqueria Vallarta|1221 Mission St|08yy01avdob5
+Meder Street Park|Meder St|08u101cofab5
+UC Santa Cruz|1156 High St|08ut01db4sb5
+Monarch Butterfly Trail|2531 W Cliff Dr|08tg016dfab5
+Moore Creek Preserve||08sb0189fab5
+Moore Creek Preserve||08pq01bnfab5
+Hampton Inn Santa Cruz West|2424 Mission St|08vq018sb4b5
+Jersey Mike's|1820 Mission Street|08xf019jhtb5
+Anytime Fitness|1640 Mission St|08xv01a19tb5
+Marianne's Ice Cream Plant|2100 Delaware Ave|08vp017bbab5
+Porter College|301 Heller Dr|08ut01db4sb5~
+Crown College|1156 High St|08uu01db4sb5~
+PAMF Santa Cruz|1203 Mission St|08yz01b1b0b5
+University of California Santa Cruz|1156 High St|08ut01db4sb5
+Chase Bank|2111 Mission St|08x401921pb5
+Comerica Bank|1901 Mission St|08xj019h1qb5
+Blaze Pizza|1901 Mission St|08xj019h7yb5
+Garfield Park Branch Library|705 Woodrow Ave|08yo017xcsb5
+Taqueria Santa Cruz|2215 Mission St|08wm018xdob5
+China Station|2301 Mission St|08wd018r4db5
+Thai Orchid|2238 Mission St|08wf018zklb5
+Gas and Shop|2003 Mission St|08xb019b94b5
+Upper Crust Pizza & Pasta|2415 Mission St|08vu018nbub5
+Cafe El Palomar|2222 E Cliff Dr|08uf015ndob5
+New Leaf Community Markets|1101 Fair Ave|08wl01889ob5
+11th Hour Coffee|402 Ingalls St|08vv01874rb5
+Burger|1820 Mission St|08xf019j3cb5
+88 Enterprises|2202 MISSION ST|08wr019294b5
+University of California Santa Cruz|115 McAllister Way|08s101704sb5
+Tam's Restaurant|2403 Mission St|08vx018o4db5
+Iveta Westside|2125 Delaware Ave|08ve01713ib5
+Sushi Totoro|1701 Mission St|08xv019xk1b5
+Bay Tree Campus Store|1156 High St Granary|08ut01db00b5
+Bantam|1010 Fair Ave|08wo0185fyb5
+Old Companion|2341 Mission St|08w4018p1lb5
+Tacos El Chuy|402 Ingalls St|08w00185kab5
+Kelly's French Bakery|402 Ingalls St|08vx01851lb5
+Private Press Brewing|332 Ingalls St|08w7018732b5
+Avanti Restaurant|1917 Mission St|08xf019dbub5
+Falafel Of Santa Cruz|1501 Mission St|08yc01aedjb5
+The Real Taco|1204 Mission St|08yy01b27yb5
+Copal|1203 Mission St|08yz01b1dob5
+Sabieng Thai Cuisine|1218 Mission St|08yt01azklb5
+Golden City|1230 Mission St|08yr01aw4db5
+Taqueria La Katrina|1719 Mission St|08xv019tdob5
+Rip Curl|1604 Mission St|08y101aajyb5
+Aunt Nettie's Kitchen|2100 Delaware Ave|08vs017c1lb5
+At Thai Recipe|2106 Mission St|08x00197klb5
+The Hose Shop|121 Ingalls St|08x10188a0b5
+Pizzeria Avanti|1711 Mission St|08xu019wfyb5
+Fairfield by Marriott Inn & Suites Santa Cruz|2956 Mission St|08t1018gb4b5
+Scoot Science|2801 Mission St|08tu0189h6b5
+Veevaa Corp|2429 Mission St|08vq018j9ob5
+Ye Olde Watering Hole|2405 Mission St|08vx018nh6b5
+Swift Street Courtyard|402 Ingalls St|08vv0185h6b5
+Izakaya West End|334 Ingalls St|08w90188byb5
+Cafe Brasil|1410 Mission St|08yg01ak30b5
+West Side||08wo017mfab5
+Younger Lagoon Reserve|100 Shaffer Rd|08st0177afb5
+The Local Shoppe #902|2202 Mission St|08ws019294b5
+Toya Sushi|1306 Mission St|08yr01atk1b5
+China Express|920 Pacific Ave|08t4018y4db5~
+Papa Murphy's|1820 Mission St|08xf019jfyb5~
+Straw Hat Pizza|1221 Mission St|08yx01awfyb5~
+La Esperanza|1260 Main St|08yv01b39oda~
+Canton Restaurant|1230 Mission St|08yr01ax4db5~
+Anytime Fitness|1640 Mission St|08xw017j9tb5
+Goodwill|1500 Mission Street|08y901agi5b5
+Ocean2Table CSF|427 Swift St|08vj017e9ob5
+Pacific Collegiate School|255 Swift St|08vl016i77b5
+Mission Linen|601 Swift St|08vm017sh6b5
+Westside Hardware|849 Almar Ave|08x0018sa0b5
+Moceo Produce|1206 Fair Ave|08wn018i9ob5
+La Cabaña Taqueria|2332 Mission St|08w2018udob5
+O'Mei|2316 Mission St|08w6018v4db5
+Mo’s Dumpling|2301 Mission St|08wc018s10b5
+Cellar Door Cafe|328 Ingalls St|08wf0186h6b5
+Your Place|1719 Mission St|08xv019u0eb5
+Emily's Good Things To Eat|1129 Mission St|08z401b51lb5
+Primal Santa Cruz|1203 Mission St|08yz01b0h6b5
+The Humanities Institute at UC Santa Cruz|1156 High St|08ut01db4sb5
+Baskin Engineering at UC Santa Cruz|1156 High St|08ut01db4sb5
+Gateway School Santa Cruz|255 Swift St|08vu016o77b5
+UC Santa Cruz Arboretum & Botanic Garden|120 Arboretum Rd|08sp01en2tb5
+Pogonip Pizza Co.|222 Cardiff Pl|08vg01cyfyb5
+Westlake Elementary School|1000 High St|08vp01dl77b5
+Subway|2215 Mission St|08wn018vhtb5
+Manresa Bread|330 Ingalls St|08w7018765b5
+Vim Dining And Desserts|2238 Mission St|08we018zh6b5
+Namaste Indian Cuisine|1501 Mission St|08yd01add1b5
+H & H Fresh Fish|402 Ingalls St|08vv0186i2b5~
+Marianne's Ice Cream|1201 Fair Ave|08wh018fbab5~
+Coffeetopia|1723 Mission St|08xt019s4rb5~
+TZone|1717 Mission St|08xv019u37b5~
+La Mission Restaurant|1719 Mission St|08xt019tdob5
+7-Eleven|218 Cardiff Pl|08vg01cz55b5
+Sunset State Beach||08vn01dw25b5
+Mangiamo Pizza & Wine Bar|783 Rio Del Mar Boulevard|08x8018rfy0l
+Santa Cruz Mountain Brewing|402 Ingalls St|08vy018732b5
+Vasili's Greek Restaurant|1501A Mission Street|08yd01ae9mb5
+Epicenter Cycling|230 Lighthouse Ave|08xk019q2hb5
+Lido Pizza Club|511 Swift St|08vm017l7yb5
+The UPS Store|849 Almar Ave|08x2018ribb5
+U Save Liquors|930 Almar Ave|08x80191cxb5
+7-Eleven|2429 Mission St|08vp018j55b5
+Carpos Restaurant Westside|2018 Mission St|08x30198h6b5
+Togo's Sandwiches|849 Almar Ave|08x1018shtb5
+Extra Space Storage|1310 Fair Ave|08wj018qi7b5
+People's Coffee|930 Almar Ave|08x901924rb5~
+Beckmann's Old World Bakery|2341 Mission St|08w9018r1lb5
+Natural Bridges State Park||08th016bilb5
+UCSC Cowell College||08up01e74sb5~
+Game Stop|2115 Mission St|08x40195ljb5
+Resharp|849 Almer Ave|08x0018rcab5
+Java Bob's Coffee Roasting|429 Ingalls St|08vu017z4rb5
+Phoenix Asian Restaurant|2301 Mission St|08wc018sbyb5
+West End Tap & Kitchen Lp|334 Ingalls St|08w90188h6b5
+UCSC East Field House/OPERS|1156 High St|08uu01db4sb5
+Bank of America Financial Center|1640 Mission St|08xx01a61qb5
+Mission Inn|2250 Mission St|08wa018ye0b5
+Parish Publick House|841 Almar Ave|08x6018s95b5
+Mission Liquors|2335 Mission St|08w3018lcxb5
+Watering Hole|2405 Mission St|08vw018ogmb5
+Java Junction|2222 E Cliff Dr|08uf015n3ib5~
+Sacnas|1115 Mission St|08z501b84sb5~
+Arrow Surf & Sport|2324 Mission St|08w4018wjyb5
+Arrow Surf & Sport|2100 Delaware Ave|08vo017djyb5
+Marini's Candies|332 Ingalls St|08w701873qb5
+Crave|402 Ingalls St|08vv0187i5b5
+Pacific Wave|623 Swift St|08vk017xjyb5
+Cycle Works|1420 Mission St|08yc01ai2hb5
+Cafe Iveta- Campus|1156 High St|08ug01dv31b5~
+Fonda Felix|402 Ingalls St|08vx01857cb5~
+Renee's Kitchen|402 Ingalls St|08vy0187h6b5~
+Chloe’s Kitchen|2301 Mission St|08wc018s67b5~
+Ice Cream on Fair|1201 Fair Ave|08wg018fbab5~
+Hawgs|1917 Mission St|08xh019ei2b5~
+Lulu’s On Mission|1723 Mission St|08xv019u4rb5~
+The Tea Zone|1717 Mission St|08xv019u37b5~
+Mexican Kitchen|1719 Mission St|08xv019tdob5~
+Venus Spirits Cocktails and Kitchen|200 High Rd|08ve017i4ob5
+Super Suds Laundromat|2429 Mission St|08vr018jclb5
+The Hilltop|363 Western Dr|08th019dafb5
+Illuminée|402 Ingalls St|08vv0187cub5
+Harvey West Pool|275 Harvey West Blvd|08yl01f7k3b5
+Outland Java Co|429 Ingalls St|08vt017y4qb5~
+UC Santa Cruz Farm|152 Farm Rd|08ty01f17sb5
+Alexis Party Rental|300 Natural Bridges Dr|08tg017sfdb5
+Wrigley Building|2801 Mission St|08tf018j0tb5
+Alta Organic Coffee Warehouse & Roasting Co.|2712 Mission St Ext|08tz018g4rb5
+Native Images Gallery|2539 Mission St|08v4018c0tb5
+Baywood At Northshore|41 Grandview St|08v5018safb5
+CrossFit Santa Cruz|2521 Mission St|08vf018g9tb5
+The Garden Company Nursery & Gift Shop|2218 Mission St|08wm0191eob5
+Companion Bakeshop Westside Santa Cruz|2341 Mission St|08w3018n1lb5
+Mission West|2405 Mission St|08vw018n6db5
+Margins Wine Cubby|402 Ingalls St|08vv0184m3b5
+Santa Cruz Yoga|402 Ingalls St|08vv0185m9b5
+The Swift Stitch|402 Ingalls St|08vu01850yb5
+Ferrell's Donuts|2227 Mission St|08wi018v6lb5
+Seaside Wash and Dry|1911 Mission St|08xi019fclb5
+Sylvan Music|1521 Mission St|08y701aaedb5
+Computer Zone|1330 Mission St|08yk01am53b5
+Circle Market|508 Errett Cir|08yj018755b5
+The Food Bin|1130 Mission St|08z001b8a4b5
+Santa Cruz Bicycles|2841 Mission St|08tn018c2hb5
+Praxis Works|207 McPherson St|08w2018f2hb5
+The Apero Club|402 Ingalls St|08vy0188m3b5
+The Cruz Room|1520 Mission St|08y501aeecb5
+Pacific Shores|1240 Shaffer Rd|08sb0187afb5
+Waddell Creek Beach-Rancho del Oso|CA-1|08td018p25b5
+Rock Lobster Cycles|719 Swift St|08vh01842hb5
+UCSC Police|114 Carriage House Rd|08uu01dsg4b5
+Harvey West Pump Track|326 Evergreen St|08yo01f0jhb5
+Mercado Santa Cruz|2106 Mission St|08x101949ob5~
+Donnelly Chocolates|1509 Mission St|08yb01ab4eb5
+Susana Arias Arts|2523 Mission St|08vf018g0xb5
+Bridges To Kinder|1000 High St|08vn01dfggb5
+The Court of Mysteries|519 Fair Ave|08wu0173afb5
+Pana Venezuelan Food Truck|2738 Mission St|08tr018ilhb5~
+Humble Sea Seacret Garden|820 Swift St|08vp018b32b5~
+Kresge Cafe and Coffee House|1156 High St|08ut01d5h6b5~
+Lulu Carpenter's Westside|930 Almar Ave|08x901921lb5~
+Sourdough & Co.|849B Almar Ave|08wz018rhtb5~
+Uncle Randawgs Bbq Sauce|228 Heath St|08vy017lh6b5~
+831 Vietnamese restaurant|2238 mission|08wf018zlkb5~
+Kwik Serv|1725 Mission St|08xr019r8zb5~
+Jazzercise|111 Errett Cir|08ys018a9tb5~
+Westside Fitboxing|2801 Mission St|08to01892wb5
+West Side Pump Track|100 Western Dr|08to018le6b5
+Steamer Lane Design|2819 Mission St|08tj018d8jb5
+r.blitzer gallery|2801 Mission St|08tw018b0tb5
+Radical Movement Factory|2801 Mission St|08tu0189jfb5
+Somagenics Inc|2161 Delaware Ave|08ua016w2jb5
+Sergio's Love Bites|248 Swanton Blvd|08u7016057b5
+Ron Cook Studios|147 Sacramento Ave|08uu015yeab5
+Free Form Fashions|2565 Mission St|08v4018c4mb5
+Cabinet Town|2117 Delaware Ave|08vk0177c9b5
+Hotline Wetsuits|509B Swift St|08vm017ljyb5
+Radical Movement Factory|509 Swift St|08vn017m9tb5
+El Salchichero|402 Ingalls St|08vr01843gb5
+Sunset Inn|2424 Mission St|08vo018pe0b5
+Quaintrelle Farms|232 Bayona Dr|08vf01b18jb5
+Jeff Traugott Guitars|2553 Mission St|08v2018g9qb5
+Kochlacs Wood|2533 Mission St|08uz018e92b5
+Crystal Springs Water|2151 Delaware Ave|08us01702ub5
+Ibis Cycles|2240 Delaware Ave|08uc017l2hb5
+Secret Imperial Base|722 Nobel Dr|08ug01cuafb5
+Sea|1156 High St|08uu01db6zb5
+Satori|815 Almar Ave|08x3018fecb5
+The Wishbone Pet Company|849 J Almar Ave|08x3018sfnb5
+West Cliff Yoga|1010 Fair Ave|08wr0186m9b5
+Odonata Wines|2343 Mission St|08w3018nm5b5
+Another Bike Shop|2361 Mission St|08w2018n2hb5
+SCG Fitness|2351 Mission St|08w1018m9tb5
+Buell Co. Wetsuits|1815 King St|08vx018vjhb5
+Pepper Place Design|402 Ingalls St|08vv0187m6b5
+Spokesman Outpost|402 Ingalls St|08vv01872hb5
+Mackerilla Design|402 Ingalls St|08vv01874mb5
+Ward Coffey Shapes|402 Ingalls St|08vu0188jyb5
+French Theft|402 Ingalls St|08vu01854mb5
+Rexford Winery|429 Ingalls St|08vu017zm5b5
+Cameron Marks|402 Ingalls St|08vy01857xb5
+Haut Surf Shop|345 Swift St|08vt0177jyb5
+Closet Magician|315 John St|08w6016waqb5
+Bonny Doon Garden Company|1101 Fair Ave|08wh01898hb5
+Gary's Old Fashioned Snappy Dogs|Sones Cellars|08xb018bb2b5
+BodyFit Santa Cruz|546 Palm St|08xu019mfxb5
+B & K Antique House|1515 Mission St|08ya01aa0jb5
+University Wash & Dry|1232 Mission St|08yo01ayclb5
+Batish's|1310 Mission St|08yq01asebb5
+Westside Pharmacy and Medical Supply|1401 Mission St|08ym01akfqb5
+Soji's Ceramics|132 Van Ness Ave|08z901at0vb5
+Santa Cruz Market|214 California Ave|08z3018m55b5
+Toadal Fitness West Side|2929 Mission St|08t401889tb5
+Harvest Choice Farmers Market|1204 Mission St|08yv01b37tb5~
+Cowell Ranch Historic Hay Barn|94 Ranch View Rd|08ua01e9afb5
+Espresso Metro|930 Almar Ave|08x801914rb5~
+UCSC Swim Complex|1156 High St|08ut01dbk3b5
+Laguna Creek Beach||08wv019225b5~
+Statewide Self Storage|2650 Mission St|08uc018gi7b5
+Surf City Suds Laundromat|228 Cardiff Pl|08vh01d0clb5
+Condor's Hope Winery|144 De La Costa Ave|08x50164m5b5
+Westside Farmers Market|2801 Mission St|08tp018hgkb5
+Santa Cruz Nutritionals|2200 Delaware Ave|08uc017lfpb5
+Navy Federal Credit Union|218 Cardiff Pl|08vh01cy5hb5~
+Navy Federal Credit Union|855 Almar Ave|08x2018q5hb5~
+Norrie's Gift and Garden Shop|120 Arboretum Rd|08sb01ev8jb5
+Santa Cruz Mountain Vineyard|334 Ingalls St|08w10185m5b5
+Peace United Church of Christ|900 High St|08w701dn4gb5
+Homeless Garden Project Farm|100-198 Shaffer Rd|08s3017ol9b5
+Neighborhood Childcare Center|904 Western Dr|08t801c8ggb5
+Sandbar Solar & Electric|2656 Mission St|08u6018i7db5
+Gymnastics Learning Center|2801 Mission St|08tt01889ub5
+Lifeaid Beverage Company|2801 Mission St|08tu01892db5
+Santa Cruz Biotechnology|2145 Delaware Ave|08uz016z2jb5
+Coastal Community Preschool|900 High St|08wc01doggb5
+Renaissance Guitar Co Inc|815 Almar Ave|08x2018dedb5
+Surfboards By Michel Junod|815 Almar Ave|08x2018djyb5
+Special Edition Art Project|328 Ingalls St|08w601880xb5
+A & A Auction Galleries|411 Ingalls St|08w1017z14b5
+Discovery West Preschool|208 Rankin St|08xk018pggb5
+Garfield Park Community Church|111 Errett Cir|08yr018b4yb5
+Messiah Lutheran Church|801 High St|08wx01dc4gb5
+Westside Video|2334 Mission St|08vv018peab5
+Vinted Go Parcel Shop|1717 Mission Street|08xv019uidb5
+FITAID||08th018dlmb5
+Santos Guitar||08yb01a8edb5
+Sandro Batata Bjj|1703 Mission St|08xx019wdbb5
+Sunchai|332 Ingalls St|08w701874rb5~
+To The Point Martial Arts|509 Swift St|08vm017ldbb5
+Younger Lagoon Reserve||08qt015oegb5
+Stevenson College - UCSC|1156 High St|08ut01db4sb5~
+Farmers' Market West Side||08ts018h7tb5~
+Rove Goods|719 Swift Street|08vl01817wb5~
+Monterey Bay Spice Co|719 Swift St|08vi018459b5~
+DivotMat|111 Ingalls St|08x30188jhb5~
+Real Good Fish Pick-up Location|402 Ingalls St|08w001859ob5~
+APCO Gasoline|1725 Mission St|08xr019r8zb5~
+KFC - Kentucky Fried Chicken|1618 Mission St|08xz01a747b5~
+Hat Company Of Santa Cruz|1346 Pacific Ave|08x801etm6bd
+Santa Cruz Boat Rentals|15 Municipal Wharf|08xd01e8b8b5
+The Farm, UCSC||08u601eyl9b5
+Mark Stephens Yoga|1010 Fair Ave|08wr0186m9b5~
+Cigar Palace|1705 Mission St|08xw019wkrb5
+Mr California|2869 Mission St|08tu0189dkb5~
+The Neat Shop|2111 Delaware Ave|08vq0176apb5~
+Wvn|2151 Delaware Ave|08us0170m6b5~
+Ocean2table|1305 Fair Ave|08we018ni1b5~
+Steel and Grace|2801 Mission St|08tu01885wb5
+Sutter Health Westside Center Urgent Care|1301 Mission St|08yu01aslab5
+Mission Dry Cleaners|1224 Mission St|08yr01b06sb5
+Santa Cruz Coastal Rail Trail|Monterey Bay Sanctuary Scenic Trl|08yg0195e6b5
+Almar Shopping Center|841 Almar Ave|08x7018tfbb5
+Thereal56|1204 Mission St|08yv01b38pb5
+The Om Zone 111|111 Errett Cir|08yq018bm9b5~
+Natural Bridges State Park||08wt0161ilb5~
+The Active Towel By Bluestone Imports|2801 Mission St|08tu0189apb5
+Venus Spirits Distillery|427 Swift St|08vp017e6cb5~
+College Nine & Ten Dining Hall|1156 High St|08ut01db68b5~
+Santa Cruz Surf Academy|510 Errett Cir|08yj0187jgb5~
+Sandro Batata Bjj|2330 Mission St|08w1018v2zb5~
+MJA Vineyards Westside Tasting Room and Cellar|328 Ingalls St|08w90186m5b5
+Center for Agroecology & Sustainable Food Systems|305 Ranch View Rd|08th01e86zb5
+Blix Electric Bikes|2801 Mission St|08tu0189igb5
+Almar Cleaners|847 Almar Ave|08x4018s6sb5
+Renegade Juggling and Circus Equipment|727 Almar Ave|08x80189jhb5
+Westside Chapel|707 Fair Ave|08wm017f4gb5
+Toasted Jewelry|1010 Fair Ave g|08wp0187c1b5
+Silver Mountain Vineyards Tasting Room|328 D Ingalls St|08w10186m5b5
+Santa Cruz Capoeira|207 McPherson St|08w0018hdbb5
+Raizes Do Brasil|207 McPherson St|08w1018f5wb5
+Dragon Arts-Martial Arts PRO Shop|1320 Mission St|08yp01apfxb5
+The Circle Church|111 Errett Cir|08ys01854gb5
+sc phone repair shack|1224 Mission St|08yr01aydub5
+Rational Moving|277 Sheldon Ave|08ya01e5jub5
+Royal Dutch Gazelle Bikes|2867 Mission St|08tu0189jhb5~
+West Side Aerobics & Martial|509 Swift St|08vm017ldbb5
+High Street Community Church|850 High St|08wp01dp1rb5
+Private Vine Wines|815 Almar Ave|08x2018d2db5~
+Athletics and Recreation at UC Santa Cruz|1156 High St|08ut01dbjfb5
+UCSC Health Center|1156 High St|08ut01db3ob5
+Natural Bridges Beach In Santa Cruz California||08th015q25b5~
+Santa Cruz Beach , CA||08te015o25b5~
+High Caliber Jiu Jitsu|2929 Mission St|08t40187dbb5
+Santa Cruz Roundtree|201 Nobel Dr|08vq01bwafb5~
+U C Santa Cruz Foundation|2155 Delaware Ave|08uh016x58b5
+The Painted Cork - Art Lounge|2100 Delaware Ave|08vu017a0vb5
+Itek Global Trading Containers|221 Heath St|08w1017gibb5
+Santa Cruz Natural Mattress|1804 Mission St|08xj019nigb5
+Westside Aikido|2330 Mission St|08w5018wdbb5
+Messiah Lutheran Preschool|801 High St|08wz01dcggb5~
+Aplusresorts|849 Almar Ave|08x1018sh5b5~
+Hillcrest Winery|429 Ingalls St|08vt017ym5b5~
+Nectar Creations|330 Ingalls St|08w70187dkb5~
+Solace Santa Cruz|1226A Mission St|08yp01b09bb5~
+Wpens - Westside Parent Education Nursery School - Preschool|313 Swift St|08vv016xggb5
+Sergeant Derby Park Public Tennis Courts|508 Woodland Way|08v8016rjeb5~
+Wudang Santa Cruz|403 Swift St|08vs017fdbb5~
+Quilici Gardening|849 Almar Av|08xk017a3ab5~
+Jamba Juice Mission & Berkshire|1820 Mission Street|08xf019jiwb5~
+​​​​​controlled Lighting​ Corp.|849 Almar Ave|08x1018scub5~
+The Green Spot Santa Cruz (formerly 3bros)|1100 Fair Ave|08wp018a3rb5
+Secret Cliff||08vt015qafb5~
+Bruxofoodtruck|820 Swift St|08vq018d8pb5~
+Garth Taylor Jiu-Jitsu and Martial Arts|403 Swift St|08vo017gdbb5
+American Fashion Magazine Incorporated|2345 Mission St|08w3018n58b5
+Paige Czelusta, Petite PT Pilates|402 Ingalls St|08vu0185fxb5
+Minorsan Self-Defense & Fitness|1320 Mission St|08ym01aqdbb5
+Word Of Life - COGIC|231 Wilkes Cir|08z0018h4gb5
+State of California Santa Cruz County|240 Swanton Blvd|08u5015x9lb5
+UC Observatories|1156 High St|08ut01db3ob5~
+Natural bridges Beach, Santa Cruz||08ww0191jib5
+Natural Bridges 1 Toddler Center|255 Swift St|08vs016jggb5~
+Trade As One|332 Ingalls St|08w70187c1b5~
+United States Government Southwest Fisheries Science Center|110 McAllister Way|08rf016a9lb5~
+UCSC Science & Justice Research Center|1156 High St|08ut01db3ob5~
+Natural Bridges State Park, Santacruz||08y201a8ilb5~
+Community Seed-earth Spirit Fellowship|849 Almar Ave|08x1018s4gb5~

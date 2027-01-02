@@ -1,0 +1,503 @@
+East Avenue Park|3221 East Ave|08x106oxfa4w
+1710 Miramonte Ave|1710 Miramonte Ave|08kz04f5ih77
+23rd Ave Beach Santa Cruz|23rd Ave|09e6018efab5
+Pearl Avenue Branch Library|4270 Pearl Ave|0aaf03lzcsaf
+81st Avenue Branch|1021 81st Ave|07ts07cwcs7r
+Averroes High School|43433 Mission Blvd|09vj05n5aa4g
+35th Ave Beach|23499 E Cliff Dr|09hl017sfab5
+17th Avenue Park|17 Th Ave|0dr20dehfa9r
+Pleasant Avenue Park|327 Sugar Maple Ln|034y0dfpfadk
+Temple Avenue Park|3901 34th St|0dch0df6fa9r
+Fourth Avenue Park|4040 4th Ave|0dff0dhjfa9r
+Fire Wings Howe Ave.|1229 Howe Ave|0drl0dsq1t9r
+Seventh Avenue Park|7th Ave|063v06f9faa2
+85th Avenue Mini Park|1712 85th Ave|07x907ddfa7r
+23rd Ave Beach Santa Cruz|23rd Ave|09fy016wfab5
+Monterey Avenue Park|700 Monterey Ave|09oh01dzfa1y
+Stanford Avenue Park|Stanford Avenue &|071k080nfa3t
+Sonoma Ave. Park|729 Sonoma Ave|03s10cmvfabb
+21st Avenue Beach|1054 41st Ave|09j501ahfab5
+19TH AVE VALERO|1400 19TH AVENUE|05kw07f394a5
+Jose Avenue County Park|1435 Jose Ave|09bu01crfab5
+Piedmont-Piedmont Ave|4101 Piedmont Ave|07b807x61p7r
+Piedmont Avenue Branch|80 Echo Ave|07ce07xhcs7r
+SNELL AVE GULF|6097 Snell Ave|0ak803di94af
+East Avenue Elementary School|2424 East Ave|08u206q2774w
+Bluestone Lane Avery Cafe|420 Folsom St|067x07mg4ra5
+The Mill Elvas Avenue Cafe|6423 Elvas Ave|0doj0djx4r9r
+Saks Fifth Avenue|200 Stanly Crossroad Hwy|06xi0b59627f~
+Playland at 43rd Avenue|1360 43rd Ave|05dr07f0faa5
+Avenue Grill|506 W Lodi Ave|0ete0a9a0e63
+Avenue Cafe|427 Capitola Ave|09m501cn3i1y
+Shops on 25th Avenue|W 25th Ave|06ui05qaihal
+Ord St & Corbett Ave||05v207f6faa5
+Ninth Avenue Parklet|1331 9th Ave|05nq07fmfaa5~
+Columbus Ave Parklet|423 Columbus Ave|063t07pgfaa5~
+7th Avenue|377 Santana Row|09ni040992af
+5TH AVENUE GAS|795 5TH AVE|07ps058v9490
+LARK AVENUE 76|15171 LOS GATOS BLVD|09lf03gl9468
+LEIGH AVE 76|1032 LEIGH AVE|09uw03l494af
+Sunnyvale-Mary Ave|1303 S. Mary Ave|08v604961pc9
+Piedmont-Highland Ave|333 Highland Ave|07gr07ws1p8e
+Pacific Ave|1665 pacific ave|0eo1090m4rc4
+Yosemite Ave|1105 W Yosemite Ave|0f6r07p94r6a
+Clay Avenue Park||05on06ngfabw
+California Avenue Train Station|101 California Ave|085p04ulkz84
+Bell Avenue Elementary|1900 Bell Ave|0dq80e90779r
+Avenue of the Giants Redwood State Park|Avenue of the Giants Redwood State|062h07rsfaa5
+Avenue of the Giants Redwood State Park|Avenue of the Giants Redwood State|061r07qwfaa5
+Avenida Restaurant|201 E 3rd Ave|06rl05wj82al
+Avenues San Francisco|3606 Taraval St|05d3079n4ra5
+The Walnut Avenue Cafe|106 Walnut Ave|091z01c83ib5
+Eleven College Avenue|11 College Ave|09ep038xh668
+Pizzeria Avellino|2769 Lombard St|05t607pbfya5
+Lincoln Ave. Brewery|1473 Lincoln Ave|04sm0dqf1u1s
+Howe Avenue Elementary|2404 Howe Ave|0drt0dye779r
+Boiling Avenue|943 Howe Ave|0drm0drg4d9r
+Mission Avenue Open|2925 Mission Ave|0e860e16771z
+26th Ave Beach|22798 E Cliff Dr|09fi017cfab5~
+California Avenue station||086104upkz84
+Pho Avenue|2500 W El Camino Real|08eq04mn1077
+Judah and 46th Avenue station||05cs07eskza5
+Irving and 7th Avenue station||05of07fskza5
+35th Avenue Union 76|3420 35th Ave|07p207no947r
+Fair Avenue Beach|1300 W Cliff Dr|08x4015y25b5
+Avelino's Pizza|2769 Lombard St|05t507pcfya5
+Bodega Avenue Market|1105 Bodega Ave|045n0b2h9o8d
+Hampton Inn San Jose Cherry Ave|5190 Cherry Ave|0a9603j0b4af
+Avery Greene Honda|800 Admiral Callaghan Ln|07ii0a8g1bcy
+201 University Ave Inc|201 University Ave|080304z6h684
+Judah and 28th Avenue station||05i607f1kza5
+Piedmont Avenue Branch Oakland Public Library|80 Echo Avenue|07ce07xics7r
+Avalon Ocean Avenue|1200 Ocean Ave|05qu074mafa5
+Curry Pizza House San Jose Union Ave|2984 Union Ave|09sg03lxbgaf
+Curry Pizza House San Jose Capitol Ave|361 N Capitol Ave|0agh04emfyaf
+Lund Ave Gardens Apts|90 Lund Ave|08ng06jzeo4w~
+Watt Avenue River Access|8690 La Riviera Dr|0e0z0dm4fa9r~
+21st Avenue Beach|881 41st Ave|09dh018n25b5
+Mary Avenue Retail Center|415 N Mary Ave|08xm04jyihc9~
+Grand Avenue Hardware|315 Grand Ave|063a06lka0bw
+Paris Avenue|896 Willow St|0a1y03xq1laf
+Park Avenue Restaurant|11950 Dublin Canyon Rd|09r606wob48i
+Main Avent Cafe|628 Parker Rd|09kw0bd2j63y
+San Carlos Avenue Neighborhood Park|2443 San Carlos Ave|073h05fnfaa3
+Oak Avenue Elementary School|1501 Oak Ave|08pg04ar7766
+Tennant Avenue Farmers Market|1488 Tennant Ave|0c6o02h87t71
+East Avenue Middle School|3951 East Ave|0b6q06sbdq60
+Junction Avenue K-8 School|298 Junction Ave|0b2906uk7760
+Wren Avenue Elementary School|3339 Wren Ave|094x093w772i
+Daves Avenue Elementary School|17770 Daves Ave|09ep03ed776v
+Grand Avenue Thai Cuisine|384 Grand Ave|07am07sakl7r
+Avella Specialty Pharmacy|2288 Auburn Blvd|0dst0e32fq9r
+Pasadena Avenue Elementary|4330 Pasadena Ave|0e660e6i779r
+Park Avenue Turf|7988 Robben Rd|0axh0cs2eo35
+Whitney Avenue Elementary|4248 Whitney Ave|0e5r0e3t779r
+Paul Avenue station||0672074hkza5
+Oak Park 2nd Ave||0ddr0dirfa9r
+Park Avenue Cleaners|1046 E Stanley Blvd|0axg06sc6s60
+Aveda|146 Broadway Lane|08tb08g928d7
+The Avenue|4822 Telegraph Ave|078d07zi6d7r
+Third Ave Beach||097r019725b5
+Chanticleer Ave County Park|1975 Chanticleer Ave|09et01dkfab5~
+Aveda|1846 4th St|06xv088z2813
+Park Avenue Cleaners|1265 W Yosemite Ave|0f5c07pb6s6a
+Pear Avenue Center|1380 Pear Ave|08nx04r3ih77~
+Avenue Café|219 Mount Hermon Rd|091y01vu3ibh~
+Avenue Grill|44 E Blithedale Ave|051o08j9h66m~
+Aventine|14301 Arnold Dr|057r0bzrbu4o~
+Judah and 48th Avenue||05by07erkza5~
+Aventon Bikes|1523 Woodside Rd|07i305292h90
+25th Avenue Farmers' Market|Hacienda St. & W 25th Ave|06vg05qj7tal
+Avenue|1305 Washington Ave|081y074vm6ai
+Park Avenue Cleaners|20575 Santa Maria Ave|08nk06wy4m22
+One Fifty Parker Ave School|150 Parker Ave|05r507l077a5
+Avenue|858 Blossom Hill Rd|0acr03gom6af
+Avenue|575 E El Camino Real|092104cem6c9
+Avenue|5200 Mowry Ave|099m05nsm64g
+Avenue|170 El Cerrito Plaza|06xx08hfm63h
+Avenue|1362 Fitzgerald Dr|06v0095km68f
+Avenue|137 Plaza Dr|07k90aaam6cy
+Avenue|3612 Industrial Dr|03ld0cxqm6bb
+Park Avenue Cleaners|1643 Contra Costa Blvd|08sm08wm4m8h
+Avenue|1809 Willow Pass Rd|08yg092cm62i
+Avenue|2651 Somersville Rd|0ah30995m60j
+Avenue|2031 Harbison Dr|09j30c1gm6cx
+Avenue|921 W March Ln|0eix096wm6c4
+Avenue|4340 Florin Rd|0dgp0d2tm69r
+Avenue|1250 Howe Ave|0dsi0dslm69r
+Walker Avenue Nursery|BY APPOINTMENT ONLY|03db0c49eobb
+Aventine|582 Washington St|065c07ok1sa5
+Telegraph Avenue||078j07zye97r~
+Saks Fifth Avenue|384 Post St|063y07mmk7a5
+20th Ave Beach|21st Ave|09df018l25b5
+Avenue Liquors|336 S Norfolk St|06v105yj55al
+Taraval and 40th Avenue station||05ez079skza5
+12th Ave|12TH Ave|09ak018r25b5
+Aveda|1599 Hopkins St|073508ck2813
+Park Avenue Cleaners|7910 N Lower Sacramento Rd c|0ehi09fb6sc4
+Park Avenue Cleaners|1487 Danville Blvd|090r082s6s09
+Judah and 31st Avenue station||05h807ezkza5~
+Judah and 9th Avenue station||05nu07fckza5~
+Irving and 4th Avenue station||05pc07fukza5~
+41st Ave Beach|23925 E Cliff Dr|09iz018h25b5~
+Sushi Avenue|1042 Marina Blvd|080r071pk1ai~
+Little Free Library 1877 18th Ave|1877 18th Ave|05la07cocsa5~
+Ulloa and 15th Avenue station||05mi079jkza5~
+Avery|1552 Fillmore St|05x707ld0ea5~
+Addison Avenue|19055 Pruneridge Ave|097i043x1p2s~
+Grand Avenue Cafe|3909 Grand Ave|07d807uv4r7r~
+Gangnam Ave 2Go|8469 Elk Grove Blvd|0dyo0cf91u3n~
+Avenue|41 Colma Boulevard|05n706s3m62g
+Alameda - Blanding Ave|2651 Blanding Ave|07gf07h3fy07
+Soquel - 41st Ave|2690 41st Ave|09j201fhfybu
+Winters - E Grant Ave|196 East Grant Avenue|09j40dbnfydl
+Sacramento - Watt Ave|3327 Watt Ave|0e0i0e3hfy9r
+Avenue Liquors|2147 Roosevelt Ave|07ec0551cx90
+Telegraph Avenue|2300 Telegraph Ave|079a088saf13
+Bark Avenue|220 Alamo Plz|08zq083pfn09
+Bark Avenue|4044 Sunrise Blvd|0f3a0djzfn8v
+Avenue Two Apartments|1107 Second Ave|07pq05aeaf90
+Avetex Furniture|6114 Geary Blvd|05il07kb92a5
+41st Avenue Liquor|2155 41st Ave|09iz01e1cx1y
+Aventino Apartments|200 Winchester Cir|09jx03joaf68
+Avenue 64|6399 Christie Ave|06yy081raf3t
+Piedmont Avenue Elementary School|4314 Piedmont Ave|07c907xt777r
+The Saap Avenue|4395 Piedmont Ave|07ci07y64o7r
+Avery Park Apartments|2000 Clay Bank Rd|097d0bb1af3y
+Vega's 1708 lisbon ave|1708 Lisbon Ave|0cs30dug1sdf
+The Ave Bar|1607 Ocean Ave|05po074t1sa5
+South San Francisco - Grand Avenue Library|306 Walnut Ave|062c06lxcsbw
+19th Ave Chevron Service & Repair|1401 19th Ave|05kr07f294a5
+6th Avenue Aquarium|425 Clement St|05oh07l10la5
+Third Ave Food Mart|4101 California St|05p507lo55a5
+Avenue 12 Gallery|1101 Lake St|05mg07ly0ta5
+Avenue Cyclery|756 Stanyan St|05rh07gw2ha5
+Cinta Aveda Institute|305 Kearny St|065207n95aa5
+Union Avenue Liquors|3649 Union Ave|09s903k1cxaf
+Avenue One Clubhouse|5959 Charlotte Dr|0atg03ez4yaf
+Marylin Avenue Elementary School|800 Marylin Ave|0awy06tn7760
+Jackson Avenue Elementary School|554 Jackson Ave|0b9506tv7760
+Barrett Avenue Market|1913 Barrett Ave|06jt08sa5596
+Wall Avenue Liquors|3717 Wall Ave|06oj08pfcx96
+Avenue Yarns|1325 Solano Ave|070d08f00y0a
+Linda Ave Dog Park|333 Linda Ave|07d107vy6i8e
+Aventine Apartments|1375 Sycamore Ave|074h09dbaf50
+Avenue Coin Laundry|3210 Santa Rosa Ave|03rb0cdeclbb
+Avery at TownCentre|1275 Central Blvd|0bkp08sgaf1c
+Pacific Avenue Bowl|5939 Pacific Ave|0eik09ae2vc4
+AVE On The Mile|2333 Pacific Ave|0enh091nd3c4
+North Avenue|999 North Ave|0djq0e7baf9r
+19th Avenue Liquors|1800 19th Ave|05l107d1cxa5
+38th Ave. Beach|23801 E Cliff Dr|09hs017tjzb5
+California Avenue Farmers Market|400 California Ave|084t04tp7t84
+Avelle Apartments|1170 Spruce St|08nx04pfaf77
+College Avenue|3045 College Ave|07b8084t1s13
+Howe Avenue Plaza|701 Howe Ave|0dri0dq3929r
+Sixty Second Ave Mkt|2222 62nd Ave|07rx07gpi57r
+Parker Ave Market|1656 Parker Ave|0dnq07b555cm
+De Vinci's Delicatessen - Pershing Avenue|4555 N Pershing Ave|0eho095sbuc4
+Pacific Avenue Pizza & Grille|1415 Pacific Ave|091w01cnfyb5~
+Avedano's Meats|235 Cortland Ave|060z07903ga5
+Hidden Spot - Avenues|406 Clement St|05oi07l4h6a5
+17th Avenue Studios|980 17th Ave|09dz01au0xb5
+Roy Avenue Park|1000 Roy Ave|0a5n03rog1af
+Piedmont Avenue Counseling Services|4283 Piedmont Ave|07bz07xrh67r
+Sacramento Regional Transit-47th Avenue Station (WB)|47th Ave|0daw0d7nkz9r
+Aveda|285 Hillsdale Shopping Center|05ka06n928al
+Avery Lounge|399 S 1st St|0a4x0438d3af
+Fastenal 210 Harrison ave|210 Harrison Ave|09pf03s7a01u~
+Guidis On The Avenue Pizza Pub|4415 Pacific Ave|0ekh0961h6c4~
+The Avenue|699 25th Ave|05ip07j8h6a5~
+Grant Avenue|1150 Grant Ave|064b07p3afa5
+Lodi Avenue Liquors|1000 W Lodi Ave|0eru0a9dcx63
+San Mateo - 195 E. 4th Ave.|195 E. 4th Ave|06rp05wb1pal
+San Francisco - San Bruno Ave|2660 San Bruno Avenue|0653075rfya5
+Sunnyvale - Bernardo Ave|665 S. Bernardo Ave|08ta04ewfyc9
+Los Gatos - Santa Cruz Ave|57 North Santa Cruz Avenue|09e1039rfy68
+San Jose - 5385 Camden Ave|5385 Camden Ave|09zi03eifyaf
+San Jose - Redmond Ave.|1159 Redmond Ave|0a8y03bhfyaf
+Fremont - 5120 Mowry Ave.|5120 Mowry Ave|099h05nz1p4g
+Livermore - East Avenue|4098 East Avenue|0b7q06sefy60
+Albany - 962 San Pablo Ave|962 San Pablo Avenue|06yc08eafy0a
+Novato - 1313 Grant Ave.|1313 Grant Ave|04tv0a3d1p7p
+Pinole - 777 Tennent Ave.|777 Tennent Ave|070p09ar1p8f
+Hercules - Sycamore Ave|1511 Sycamore Ave|076909cefy50
+Stockton - Pacific Avenue|2405 Pacific Avenue|0end091ufyc4
+Sacramento - Howe Avenue|1566 Howe Avenue|0drp0du8fy9r
+Carmichael, CA (Manzanita Ave)|4625 Manzanita Ave|0efz0e9j4r1z
+Carmichael - Manzanita Ave|4005 Manzanita Ave|0eg00e6afy1z
+Carmichael - Marconi Avenue|4949 Marconi Ave|0ea60e0vfy1z
+Drake Avenue Bar&Grill||06cq06281t1l
+Prime On The Avenue|1425 Burlingame Ave|06ki05zwjt1l
+Alta off the Avenue|1415 Floribunda Ave|06jm060maf1l
+Third Avenue Optometry|228 E 3rd Ave|06rq05wk7oal
+19th Avenue Apartments|800 19th Ave|06xn05sxafal
+Avenue Florist|347 S California Ave|085904u68h84
+Rich Avenue Apartments|912 Rich Ave|08j804jsaf77
+Grand Avenue Coast|1401 Grand Ave|086r075v8zai
+Montessori School at Washington Avenue|14795 Washington Ave|086l06x777ai
+Cooley Avenue Market|2235 Cooley Ave|086l0555553d
+Avenues Dry Goods|4120 Irving St|05du07fd8ja5
+The Avenues KinderCare|334 28th Ave|05hs07l2gga5
+35th Avenue Station|3201 35th Ave|07oj07ng557r
+101 Grand Ave|101 Grand Ave|09ne01bxaf1y
+Park Avenue Fitness|2505 Cabrillo College Dr|09s401f79t0l
+Ave Maria Community Book Center|1084 S De Anza Blvd|090o03wp2raf
+Mary Avenue Dog Park|10309 Mary Ave|08v8042k6i2s
+Mary Avenue Bridge|Mary Avenue Bridge|08v90447352s
+Beauty Avenue|3127 Stevens Creek Blvd|09mu041l59af
+Park Avenue Preschool|1080 The Alameda|09xz043kggaf
+Mary Avenue Scrubs|1362 S Mary Ave|08vl048pl8c9
+Avenova|2000 Powell St|06xr080dfp3t
+Grant Avenue Florist|1129 Grant Ave|04uc0a3c8h7p
+Avenue Terrace Park|4369 Bennett Pl|07s107pvg17r
+Avenida Auto Sales|3534 Santa Rosa Ave|03rf0c9s1bbb
+First Avenue Vineyards|2203 First Ave|079s0boem57f
+Action Avenue Projects|1621 Action Ave|071p0bm20t7f
+ReNew Avery Park|2000 Clay Bank Rd|097d0bb2af3y
+Estrella's Nacho Average Restaurant|311 E Weber Ave|0erd08wodoc4
+Avenue Coin Inc.|2220 Pacific Ave|0enn091k9bc4
+Fashion Avenue|1163 E March Ln|0epp09adm6c4
+Satellite Avenue|9882 Waterman Rd|0e8z0cc5kh3n
+Estrella's Nacho Average Taquiza & Catering|202 S Sinclair Ave|0f5y08z5doc4
+Fit Evolution Gym Piedmont Ave|4137 Piedmont Ave|07bc07xb9t7r
+Sixty Second Avenue Market|2222 62nd Ave|07uj07ih9o7r~
+Judah Ninth Avenue Liquors|1400 9th Ave|05nv07f9cxa5
+Avenue Fine Food Market|1837 Pacific Ave|05z507o855a5
+5th Ave Deli and Market|4 Embarcadero Ctr|067907oe5ya5
+David Avenue Apartments|3080 David Ave|09nn03u4afaf
+Park Avenue Cleaners|2529 N Tracy Blvd|0dmi07d96scm
+Woodland Ave. Launderette|89 Woodland Ave|058u08z3claq
+Gangnam Ave Korean BBQ - AYCE|2216 Sunrise Blvd|0ewq0e1vce8v
+7th Avenue|555 Hayes St|05z407j892a5~
+7th Avenue|3150 Polk St|05zr07r992a5~
+33rd Ave Liquor|6928 Geary Blvd|05g507k72da5
+Florence Ave Sculptures|328 Florence Ave|02v10cd20tbj
+19th Avenue and Randolph station||05mv071zkza5
+Tony P's Park Ave Bar & Grill|956 Park Ave|09yu0424jjaf
+Saks Fifth Avenue Off 5th|681 Leavesley Rd|0cmg01qnk74m
+Aveda Store|1416 Stoneridge Mall|09st06wqig8i
+Fulton Avenue Pet Resort|2173 Fulton Ave|0dva0dxfd19r
+American River Parkway Watt Avenue Access|8690 La Riviera Dr|0e100dm5ab9r
+Grand Avenue Social Club|3601 Grand Ave|07d107tzgm7r
+Avenel Apartments|750 N King Rd|0a9h04dyafaf
+3rd Ave Kiteboarding - Upper Launch|2401 E 3rd Ave|072e05y4fa48
+Chavez Supermarket - 5453 Thornton Ave, Newark CA|5453 Thornton Ave|091s05qm9o7i
+Firehouse 1290 16th Avenue|1290 16th Ave|05lq07fs83a5
+Las Cazuelas - Snell Ave|6039 Snell Ave|0ak203dqdoaf
+Avenue Terrace Playground|3380 Jordan Rd|07ry07pwg17r
+College Avenue Restaurant, Inc|5478 College Ave|07bj081hh67r
+Louise Avenue Partners Lp|103 E Louise Ave|0epo07t9d15t
+Taraval and 22nd Avenue station||05kc079ykza5~
+Ralston Avenue Bike Trail|3 California 9|06px05hse60x
+Oori Triangles - College Ave|6000 College Ave|07bb0837by7r
+Taraval and 35th Avenue station||05ge079rkza5~
+Taraval and 17th Avenue station||05lu07a1kza5~
+Target: Food Ave||0aph03wz82af~
+College Avenue Oakland||07bn0810317r~
+4th Ave. & Geary Farmers Market|3931 Geary Blvd|05p207kh7ta5
+Avego Corporation|5669 Snell Ave|0aka03hi53af
+West Portal and 14th Avenue station||05n2078kkza5~
+Cherry Avenue Villas|1031 Cherry Ave|05yf06enafa2
+492 Staten Ave|492 Staten Ave|07av07s0af7r
+Little Free Library #17250 - Alpine Ave/Wendell|3700 W Alpine Ave|0e8s08zxcsc4
+3rd Ave Sports Bar & Grill|77 E 3rd Ave|06r405wajjal
+Aveda Store|285 Hillsdale Shopping Ctr|06xq05oqigal
+La Avenida Bike Trail Head|La Avenida St|08q404qae677
+Aveda Store|865 Market St|064807ljiga5
+Pilates Avenue Los Gatos|501 N Santa Cruz Ave|09ez03c2fx68
+Aveda Store|2855 Stevens Creek Blvd|09ol0424igb3
+Park Avenue Music Center|1717 Park Ave|09ub044eedaf
+Lincoln Avenue Liquor and Deli|2049 Lincoln Ave|0a3s03t35yaf
+Averlogic Technologies Inc|90 Great Oaks Blvd|0ayx03ce76af
+Park Avenue Cleaners|2551 San Ramon Valley Blvd|09gl07hy6sar
+Capitol Avenue Apartments|260 N Capitol Ave|0ahc04e4afaf
+Aveen creations boutique|2264 Amberwood Ln|0a7n04q57waf
+Aveda Store|1540 Redwood Hwy|05a608pkig2l
+College Avenue Galleries|5245 College Ave|07bi07zz0t7r
+Park Avenue Cleaners|320 W 3rd St|03nc0cls6sbb
+Park Avenue Cleaners|3120 Balfour Rd|0bee08oa6s1c
+Parker Avenue SETA Head Start|4516 Parker Ave|0dh40ddygg9r
+Park Avenue Cleaners|7216 Laguna Blvd|0dqp0ciu6s3n
+Mission Avenue Preschool|2433 Mission Ave|0e8c0dyigg1z
+Manon Ave||08p506h3af4w
+6th Avenue Skate Park||05of07i7ila5
+Van Ness Avenue||05yr07rzafa5
+Columbus Avenue||063107q2afa5
+Shattuck Avenue||076t089s0x13
+Average To Elite Performance|4039 Transport St|08hp04tt9t84
+16th Avenue Tiled Steps|16th Ave|05lw07dmaba5
+Telegraph Avenue Flowers|2454 Telegraph Ave|079g08838j13
+Grant Ave / Clay St Mural|800 Grant Ave|064i07o8afa5
+Isabel Ave. Trail|Isabel Ave. Trail|0ash06scab60~
+Oak Ave Park|Oak Ave|05w7055ig14v~
+2645 Ocean Avenue Lab|2645 Ocean Ave|05lq077fdia5~
+(Old) Paul Ave Caltrain Station|1 Gould St|0670074dkza5~
+Avery Recreation Pool|Arrillaga Outdoor Education and Re|07w304u2k3c1~
+Avery Aquatic Center|235 Sam McDonald Mall|080q04vak3c1~
+Sixth Ave Antiques|189 6th Ave|05o807lo0ja5~
+98th Avenue Gas|1141 98th Ave|07wo079r8z7r~
+Tea On The Avenue|155 N Santa Cruz Ave|09e503adkg68~
+1210 S. Bascom Ave.|1210 S Bascom Ave|09sg03vy6iaf~
+Cherry Ave Block Party|1045 Cherry Ave|09yx03wy1saf~
+Pine Avenue|Pine Avenue|04to0a221s7p~
+Modern Avenida|1332 4th St|055p0921apaq~
+Second Ave Skateboards|726 2nd Ave|07j609nyim2r~
+501 Weber Ave|501 Weber Ave|0eo808w6ksc4~
+2nd Avenue Deli|2703 24th St|0d8x0djh5y9r~
+Watt Avenue Bridge|Watt Ave|0e0q0dmt359r~
+Clothes Ave.|1223 W Yosemite Ave|0f5h07pbdk6a~
+Russia Avenue Grocery|203 Russia Ave|05wo073na4a5~
+Shattuck Ave Native Plant Garden|6329 Shattuck Ave|077g083feo7r~
+Menlo Park - 701 Santa Cruz Ave.|701 Santa Cruz Ave|07u905141p6j
+San Leandro - 1601 Washington Ave.|1601 Washington Ave|082e07411pai
+Los Gatos - 308 N. Santa Cruz Ave.|308 N. Santa Cruz Ave|09ei03aq1p68
+San Jose (Cambrian) - 14948 Camden Ave.|14948 Camden Ave|09sn03k71paf
+San Jose (Main) - 77 N. Almaden Ave.|77 N. Almaden Ave|0a2a044y1paf
+Sunnyvale - 380 S. Mathilda Ave.|380 S. Mathilda Ave|08zm04fg1pc9
+San Francisco (North Beach) - 480 Columbus Ave.|480 Columbus Ave|063t07pm1pa5
+San Pablo - 13100 San Pablo Ave|13100 San Pablo Avenue|06p008vnfyao
+El Cerrito (Richmond) - 11100 San Pablo Ave.|11100 San Pablo Ave|06ub08mt1p3h
+Emeryville - 5755 Christie Ave.|5755 Christie Ave|06ze07zw1p3t
+Oakland (Lakeshore) - 3400 Lakeshore Ave.|3400 Lakeshore Ave|07dx07st1p7r
+Stockton (Pershing) - 5555 N. Pershing Ave.|5555 N. Pershing Ave|0egn098o1pc4
+Sacramento (Country Club) - 3509 El Camino Ave.|3509 El Camino Ave|0e110dz11p9r
+5th Avenue Family Thrift Mart|110 5th Ave|07nt055pi590
+Addison Avenue Investment Services|3000 El Camino Real|086e04ss5h84
+Addison Avenue Investment Services|2500 Mendocino Ave|03pj0cum5hbb
+Avenue Baptist Church|398 Sheridan Ave|085t04tq1r84
+Morey Avenue Early Childhood Development|155 Morey Ave|0de10e5sgg9r
+Eugenia Ave steps|271 Prospect Ave|060q079hafa5~
+Badminton Avenue|1191 Montague Expy|0a5f04rgjh6o~
+Angry Chickz - San Jose (Meridian Ave)|3001 Meridian Avenue|09z903mn47af
+Angry Chickz - San Jose (saratoga Ave)|375 Saratoga Ave|09h3040u47af
+Park Avenue Ballroom|1042 Park Ave|09yh04245waf
+Miller Avenue Church|285 Miller Ave|053j08hk1r6m
+Bolinas Avenue Market and Liquor|4 Bolinas Ave|04xf090w55a0
+Pizzeria Violetta, Piedmont Ave|4395 Piedmont Ave|07ci07y6fy7r
+Geary 21st Avenue Lot|5732 Geary Blvd|05jp07kdfba5
+Park Avenue By The Sea|850 Park Ave|09py01dqaf1y~
+Powell Avenue Laundry|103 Powell Ave|02j70e1v6s4y
+Other Avenues Grocery Cooperative|3930 Judah St|05d807eua4a5
+South San Francisco Downtown Grand Ave|324 Grand Ave|063906loafbw~
+X-Core San Francisco - Ocean Ave|2528 Ocean Ave|05m2076sfxa5
+30th Ave Coastal Public Access|Pleasure Point Dr|09gs0171abb5~
+Grant Avenue Storage|2539 Grant Ave|081t06qbhkai
+University Avenue Overcrossing|95 University Ave|07zg04yq3584~
+880 South Entry 29Th Ave|880 South Entry 29th Ave|07gv07j4357r~
+Park Avenue Cleaners|7104 Dublin Blvd|09uy06zgcm37~
+Grant Avenue Bar & Grill|807 Grant Ave|04vy0a301s7p~
+Wah Fay 8 Ave Corner Store|2101 8th Ave|07db07pc5y7r~
+Gold Bean Cafe - Hearst Ave|2503 Hearst Ave|079608ap4r13~
+Park Avenue Cleaners|6031 Lone Tree Way|0b9e08yi6s1c~
+1477 Yosemite Ave Manteca Ca|1477 W Yosemite Ave|0f4h07p9i56a~
+The Avenue|333 S Mayfair Ave|05ja06y8m62t~
+Post Office 25th Avenue Station|135 W 25th Ave|06vt05qigeal
+Averaen Wines|113 W North St|02i50dz8m54y~
+Leland Avenue Cleaners|151 Leland Ave|064d071e6sa5
+Avenue Code|400 Montgomery St|065h07nvbna5
+Aveo Vision|535 Mission St|066q07mo58a5
+Aven|910 Campisi Way|09rs03sb581u
+Carter Avenue Christian Preschool|5303 Carter Ave|0a0603exggaf
+Lexington Ave. Family Apartments|5568 Lexington Ave|0ata03hdd1af
+Avelar Enterprises Inc|1550 Viader Dr|089407zd5870
+Rohnert Park Burton Avenue Recreation Center|7421 Burton Ave|03v60bv0jf9g
+Wilbur Avenue Storage|3627 Wilbur Ave|0b5p09cqi70j
+The Avenue Church|5230 Ehrhardt Ave|0dk90cst4g9r
+Varones de La Avenida|5230 Ehrhardt Ave|0dk90css4g9r
+Howe Ave Dry Cleaners|1604 Howe Ave|0ds00duo6s9r
+Grape Avenue Self Storage|690 Grape Ave|08ur04esi7c9
+Avermedia Technologies Inc|754 Charcot Ave|09z204iq76af~
+Sonoma Ave Church of Christ|2200 Sonoma Ave|03y10con4gbb
+Diane Avenue Church of Christ|283 Diane Ave|0a8r09d74g8g
+Lakeshore Avenue||07d107sn1r7r
+Avegant|1730 S El Camino Real|06u305srh4al~
+Reed Avenue Foodmart|705 Harbor Pointe Pl|0cp10dtp55df~
+Evelyn Ave Self Storage|938 W Evelyn Ave|08xg04hri7c9
+Santa Rosa Avenue Self Storage|3512 Santa Rosa Ave|03r70c9zi7bb
+The Avery - Sales Gallery|488 Folsom St|067s07mcafa5
+Miller Avenue Church of Christ|1315 Miller Ave|094x03v14gaf
+Columbus Ave/Union St, SF||063g07pvkza5~
+Alder Avenue Baptist Church|4111 Alder Ave|094k05vm1r4g
+Howe Ave River Access Lot|7929 La Riviera Dr|0duj0dkufb9r
+California Avenue Norge|240 S California Ave|085e04uh6s84
+Park Ave Cleaners|4663 Pacific Ave|0ek9096p6sc4~
+Kings market smoke shop 14th ave / 44th str|4330 14th Ave|0dgk0df39o9r
+2nd Ave. Parking Garage|100 2nd Ave|06qy05wbfbal
+Avenir Restaurant Group|716 Laurel St|079805fs58a3
+Mateo Avenue Mini-storage|1162 San Mateo Ave|063806gxi7bw
+Thompson Avenue Mini Storage|1201 Thompson Ave|09hb01awi7b5
+Lincoln Ave Self Storage|910 Lincoln Ave|09zr03yvi7af
+Preston Avenue RV Storage|5715 Preston Ave|0bdc06z9i760
+Clinton Avenue Baptist Church|3017 Clinton Ave|06ng08tb1r96
+McGee Avenue Baptist Church|1640 Stuart St|074t085n1r13
+Piedmont Avenue Cleaners|4008 Piedmont Ave|07az07wwcm7r
+Craig Avenue Baptist Church|18621 Railroad Ave|05hr0bmf1rbs
+Orchard Avenue Baptist Church|301 N Orchard Ave|09840c2r1rcx
+Railroad Avenue Self Storage|515 Railroad Ave|09640b9ri7c8
+West Avenue Apartments|1425 Corporate Center Pkwy|03fp0ch2afbb~
+Jewels On Pacific Avenue|1535 Pacific Ave|091u01cuc1b5
+Cypress Avenue Baptist Church|5709 Cypress Ave|0ef00e6y4g1z
+Avenew 504|2021 Fillmore St PMB 1177|05ws07mi1sa5~
+Avenidas Chinese Community Center|4000 Middlefield Rd|08ir04r64y84~
+19th Ave Cleaners|4099 19th Ave|05mq07206sa5~
+Ocean Avenue Cleaners|2030 Ocean Ave|05o6075dcma5~
+Clarke Ave-Hwy 101 Pedestrian Overcrossing|Clarke Ave|087s052k353d~
+9th ave laundry|401 Judah St|05ns07f8cma5~
+Mozart Ave. L.G. Creek Trail Bridge|Mozart Avenue|09mo03iq3568~
+lucky's grocery on saratoga ave|Saratoga Ave|09ll03y78mb3~
+1040 Olin Ave Parking|1040 Olin Ave|09ni040kfbaf~
+Marathon Fuel Station 3707 Alhambra Ave|3707 Alhambra Avenue|088k098q8z6d~
+BOA - 6 Leland Avenue|6 Leland Avenue|06520717fba5
+CubeSmart of 3101 Valley Ave Pleasanton|3101 Valley Ave|0acd06qmju8i
+Nineteenth Avenue Baptist Church|1370 19th Ave|05kw07fb4ga5
+The Hardwood Avenue - Flooring Showroom|2701 Crow Canyon Rd|09dp07if8gar
+X˙core Emeryville - San Pablo Ave|4010 San Pablo Ave|073m07yifx3t
+Pacific Avenue Cleaners|3224 Pacific Ave|0emf09386sc4
+19th Avenue Japanese Baptist Church|1386 19th Ave|05kv07f81ra5
+Nectar Creations (pacific Avenue)|1325 Pacific Ave|091z01cb4mb5
+Lakeshore Avenue Baptist Church|3534 Lakeshore Ave|07e807t21r7r
+College Avenue Presbyterian Church|5951 College Ave|07b908344g7r
+South San Francisco Grand South San Francisco Grand Ave|Grand Ave & Maple Ave|062q06logobw~
+Lds Church 800 Brockside Ave|800 Brookside Rd|0ek0094l4gc4
+The HUB (Sunnydale Ave Community Center)|1530 Sunnydale Ave|061l071h4ya5
+Seventh Avenue Missionary Baptist Church|1740 7th Ave|07c907ov1r7r
+Burlingame Ave Burlingame California|Burlingame Ave|06kr0605ig1l
+14th Ave/Quintara St, SF||05ml07bkd1a5
+State of California Bldg 455 Golden Gate Avenue|455 Golden Gate Ave|061907km9la5
+Historic Murphy Avenue, Sunnyvale, California|Murphy Ave|090x04g4goc9
+Wells Avenue Hotel Development Venture, L.p|711 El Camino Real|080404xud184
+Jefferson Ave Parking Garage|850 Jefferson Ave|07hs05aifb90~
+LaunderLand Ocean Avenue|2010 Ocean Ave|05o6075dcma5~
+Homer Ave Ped/Bike Tunnel|Homer Ave|080s04y2dm84~
+Woodland Ave. Security Storage|14 Woodland Ave|05ao08yijuaq~
+Tennant Ave Pinole RV Storage|221 Tennent Ave|06zm09ciju8f~
+Grand Avenue Lauderette|3796 Grand Ave|07dc07ulcm7r~
+Powel Avenue Coin Laundry|103 Powell Ave|02j70e1tcm4y~
+Vista Grande Avenue Christian Church|101 Vista Grande Ave|05oc06yv4g2t
+Fun With Mandarin Preschool And Daycare (capitol Avenue)|327 Capitol Ave|05pr071sgga5
+Ocean Avenue Presbyterian Church|32 Ocean Ave|05w6074n4ga5
+Kenneth Cole - Grant Ave - CLOSED|166 Grant Ave|064s07mj7xa5
+Avery & Associcates Investigations|17485 Monterey St|0bxh02jg5871
+Safesplash Swim School - Sunnyvale (fremont Ave)|150 E Fremont Ave|090t0494k2c9
+Barrett Avenue Christian Church|3701 Barrett Ave|06oq08rr4g96
+Sutter Hospice Thrift Store - Cleveland Ave|3209 Cleveland Ave|03m40cwsi5bb
+Fourteenth Avenue Baptist Church|6240 14th Ave|0dn80df34g9r
+Lincoln Ave Lavanderia -NEW-|930 23rd St|06l408ua6s96
+Park Ave Cleaners|975 Diablo Ave|04uc0a2ccm7p~
+Sweeney Ridge Trailhead - Fassler Ave|Fassler Ave|05kb0661ab81
+Cricket Wireless Authorized Retailer - 680 N Fair Oaks Ave|680 N Fair Oaks Ave|095h04k0duc9
+19th Avenue and Junipero Serra station||05lx072wafa5~
+Lincoln Courtyards - 531 Glendora Avenue, Stockton CA|531 Glendora Ave|0eiw09bnafc4
+Piedmont Avenue (Berkeley)||07bc088maf13
+Rancho Corral de Tierra - Coral Reef Ave trailheads|Coral Reef Ave|05ib05i2ab4v
+Pismo Beach Parking-Pomeroy Ave|Pismo Beach Ave|08iw04lgfb77~
+San Mateo Ave/Colma Creek Bridge|San Mateo Ave|064g06jt35bw~
+Lodi Avenue Baptist Church||0en40a9r4g63~
+SACRT Light Rail 4th Ave/Wayne Hultgren Station|4th Ave|0d7b0dikct9r~
+Launderlux - Winton Avenue Hayward|460 Winton Ave|08lz06nscl4w~
+Stor'It of Los Gatos - University Ave|688 University Ave|09fz03cti768
+Public Parking - Auzerais Ave Lot|400 Auzerais Ave|0a2u0426fbaf
+East Ave. Cleaners: Dry cleaning/Laundry/Alteration|4074 East Ave|0b7m06sp6s60
+Bancroft Avenue Baptist Church||0849075b1rai~
+39 N Almaden Ave. (225 W Santa Clara St.) - Garage|17 N Almaden Ave|0a2s044lfbaf~

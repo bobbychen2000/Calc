@@ -1,0 +1,440 @@
+Wingstop|2490 Whipple Rd|08rb067u474w
+Wingstop|2821 El Camino Real|09fd049j7yb3
+Wingstop|6420 Commerce Blvd|03sc0bxh479g
+Buffalo Wild Wings|2090 Diamond Blvd|08t8092a472i
+Wingstop|1630 Gateway Blvd|08t10b9i473y
+Wingstop|6471 Lone Tree Way|0bbb08ym471c
+Wingstop|1335 Linda Mar Shopping Center|05d7064j7y81
+Wingstop|858 N Delaware St|06ou060p47al
+Wingstop|2015 Chess Drive|073d05vv7yal
+Wingstop|1135 Industrial Rd|07cz05f347a3
+Wingstop|1918 El Camino Real|07j905827y90
+Wingstop|1507 Sloat Blvd|05hb077c7ya5
+Wingstop|5045 Juniper Serra Blvd|05o306qb472g
+Wingstop|22 Chestnut Ave|05x806lq47bw
+Wingstop|1085 El Camino Real|066t067y476n
+Wingstop|530 Showers Drive Space AA08|08fg04na7y77
+Wingstop|1765 E Bayshore Rd|087o053k7y3d
+Wingstop|15555 E 14th St|08a406y047ai
+Wingstop|19641 Hesperian Blvd|08c406ox474w
+Wingstop|1093 B St|08ms06qq474w
+Wingstop|60 Morris St|065k07jc47a5
+Wingstop|2661 Blanding Ave|07gx07h34707
+Fire Wings|1620 Park St|07en07gp4707
+Wingstop|8450 Edgewater Dr|07qd078g477r
+Wingstop|4005 Macarthur Blvd|07qe07n57y7r
+Wingstop|845 Almar Ave|08x3018s47b5
+Wingstop|3555 Clares Street|09hq01dn7y1y
+Wingstop|121 Curtner Ave|0aat03vi47af
+Wingstop|250 Cochrane Plaza|0bxa02pj4771
+Wingstop|5730 Cottle Rd|0as603gj47af
+Fire Wings|779 Story Rd|0acf043247af
+Wingstop|2752 Aborn Road|0aus03yl47af
+Wingstop|39199 Farwell Dr|099x05n7474g
+Wingstop|43448 Boscell Rd|09g705fe474g
+Wingstop|35030 Newark Blvd|08vt05sj477i
+Wingstop|2475 San Ramon Valley Blvd|09fn07ii47ar
+Wingstop|80 N Milpitas Blvd|0a1204w8476o
+Wingstop|503 Coleman Ave|0a01046147af
+Wingstop|725 Ridder Park Dr|0a0a04gr47af
+Wingstop|1150 S King Rd|0ah8045t47af
+Wingstop|4001 Santa Rita Rd|0a8706xc478i
+Wingstop|4436 Las Positas Rd|0b8506y17y60
+Wingstop|1988 W 11Th St|0dhe078g47cm
+Wingstop|4210 Macdonald Ave|06pr08qn7y96
+Wingstop|340 El Cerrito Plz|06yg08hg473h
+Wingstop|1581 Fitzgerald Dr|06xp0972478f
+Wingstop|4133 San Pablo Ave|073d07yw473t
+Wingstop|5075 Main St|07as0ank470e
+Wingstop|972 Admiral Callaghan Ln|07jl0aaf47cy
+Wingstop|760 Stony Point Rd|03ji0ck57ybb
+Wingstop|2380 Monument Blvd|08th08u1478h
+Wingstop|3417 Deer Valley Road|0ax8096f7y0j
+Wingstop|2108 Railroad Ave|0a3t09du7y8g
+Wingstop|2011 Harbison Dr|09jd0c1u47cx
+Wingstop|408 G St|0b9o0dh5472x
+Wingstop|4406 Century Blvd|0ahz09ay478g
+Wingstop|10742 Trinity Pkwy|0e3i09ob47c4
+Wingstop|7910 N Lower Sacramento Road|0ehh09f947c4
+Fire Wings|6625 Pacific Ave|0ehz09c67yc4
+Wingstop|1052 Florin Road|0cyg0d2v479r
+Wingstop|4720 Freeport Blvd|0d5g0dd8479r
+Wingstop|2992 65th St|0do60dhc7y9r
+Wingstop|5950 Florin Rd|0dm10d32479r
+Wingstop|7440 Laguna Blvd|0drn0ciu473n
+Fire Wings|8785 Center Pkwy|0dqm0cnd479r
+Wingstop|3541 N Freeway Blvd|0d3y0e7i479r
+Wingstop|763 Ikea Ct|0cq10dt47ydf
+Wingstop|3308 El Camino Ave|0dzp0dyu479r
+Wingstop|7423 Fair Oaks Blvd|0eft0e65471z
+Wingstop|3195 Zinfandel Dr|0es40drn478v
+Wingstop|227 Lake Merced Blvd|05ix06xw472t
+Wingstop|3155 S Bascom Ave|09pk03lh471u
+Wingstop|1661 Hollenbeck Ave|08xk045q7yc9
+Wingstop|528 Lake Park Ave|07ct07sn477r
+Wingstop|2251 West Leland Rd|09j809ep7y8g
+Wingstop|990 Laurel Road|0bh4094t7y7t
+Wingstop|5052 West Ln|0eqy099g47c4
+Wingstop|6500 Hembree Ln|03680dbp47dk
+Wingstop|1100 Concord Ave|08t5093g472i
+Wingstop|520 Carolyn Weston Blvd|0eph08kx7yc4
+Fire Wings|1379 S Lower Sacramento Rd|0eln0a5u4763
+Wingstop|2640 Reynolds Ranch Pkwy|0exa0a124763
+Wingstop|1483 Main Street|0az800w547da
+Wingstop|7171 Camino Arroyo|0cp701ln474m
+Wingstop|2719 McKee Rd|0ah704eq47af
+Wingstop|1687 N California Street|0eqr090v47c4
+Wingstop|90 Charter Oak Ave|064t078847a5
+Wingstop|5353 Almaden Expy|0a6v03h547af
+Wingstop|18047 Grant Line R|0cv707e77y76
+Wingstop|8447 Elk Grove Florin Rd|0e3y0cql473n
+Fire Wings|8144 Delta Shores Cir S|0d610cuh479r
+Wingstop|1648 Decoto Rd|093t063b47cv
+Wingstop|1160 Arnold Dr F|08gy097j7y6d
+Round Table Pizza Wings Brew|750 Admiral Callaghan Ln|07ia0a7xfycy
+Fire Wings San Mateo|206 S B St|06rk05wt7yal
+Fire Wings Hayward|24703 Amador St|08k306l6474w
+Fire Wings Pinole|1424 Pinole Valley Rd|071i098u478f
+Fire Wings Oakland|203 E 18th St|07au07pr477r
+Fire Wings Vallejo|137 Plaza Dr|07k70aa947cy
+Fire Wings Fairfield|2700 N Texas St|08zy0be8473y
+Fire Wings Howe Ave.|1229 Howe Ave|0drl0dsq1t9r
+Buffalo Wild Wings|44047 Osgood Rd|09pr05hj484g
+Wingstop|SWC of Ellis Towne Dr and Corral H|0dhc06yn7ycm
+Wingstop|734 Mangrove Ave|078v0akz7y29
+Wingstop|10530 Twin Cities Rd 70|0ent0bhz7y4l
+Fire Wings Florin Rd.|6013 Florin Rd|0dmu0d3a479r
+Fire Wings Davis|640 W Covell Blvd|0b4s0dkv472x
+It's Just Wings|15555 E 14th St|08ag06yr48ai
+Wingstop|18584 Prospect Rd|09ag03sq48bf
+It's Just Wings|2262 Daniels St|0f0607lf486a
+It's Just Wings|1501 Concord Ave|08xv093h482i
+It's Just Wings|2745 W. Kettleman Lane|0ekz0a5l4863
+Wingstop|2665 Geneva Ave|061r0700482t
+Wingstop|1267 Washington Ave|081m074v48ai
+Wingstop|10700 MacArthur Blvd|083q07a5487r
+Wingstop|5134 Stevens Creek Blvd|09be040w48af
+Wingstop|812 S Winchester Blvd|09n803yf48af
+Wings of History Air Museum|12777 Murphy Ave|0cc4025d1eak
+Wingstop|171 Branham Lane|0ajx03ls48af
+Wingstop|4300 Great American Pkwy|09fp04kq48b3
+Wingstop|55 Bellam Blvd|05ch08xx48aq
+Wingstop|953 Lakeville St|04gd0b2x488d
+Wingstop|1029 Arnold Dr|08fc098g486d
+Wingstop|2547 Guerneville Rd|03b40cr948bb
+Wingstop|1880 Mendocino Ave|03q40cso48bb
+Wingstop|229 N Mcdowell Blvd|04em0b6t488d
+Wingstop|110 Soscol Ave|07570bfh487f
+Wingstop|1538 Newell Ave|08sr08fl48d7
+Wingstop|1140 Exposition Blvd|0dhy0dvm489r
+Fire Wings|20688 Stevens Creek Blvd|08zo0415472s
+Wingstop|2512A Telegraph Ave|079g087r4813
+Wingstop|8694 Elk Grove Blvd|0e110cey483n
+Wing Boss|680 Laurel St|079505fw47a3
+Wingstop|1200 Market St|062107jt48a5
+Wingstop|14350 Laurie Lane|06lq08zm48ao
+Wingstop|836 Southampton Rd|07z709rt4812
+Wingstop|3150 Balfour Rd|0bea08ol481c
+Wing Boss|5110 Laguna Blvd|0djj0cim483n
+It's Just Wings|2560 W. El Camino Real|08ej04my4877
+It's Just Wings|32120 Dyer Street|08pv066248cv
+Wing Boss|590 Van Ness Ave|060o07kg48a5
+It's Just Wings|2185 Eastridge Loop|0apf041e48af
+It's Just Wings|39131 Fremont Blvd|09d705rj484g
+It's Just Wings|5809 Lone Tree Way|0bak08ys480j
+It's Just Wings|3870 Truxel Rd|0d360e6o489r
+It's Just Wings|3199 Zinfandel Drive|0ery0drl488v
+Red Wing|227 Westlake Center|05jc06ycie2t
+Red Wing|916 Soquel Ave|095l01diieb5
+Red Wing|1350 Gateway Blvd A4|08um0baqie3y
+Fire Wings|1700 15th St|0d6z0dnujj9r
+SmokeEaters Hot Wings|3175 Mission College Blvd|09dl04jl47b3
+It's Just Wings|899 El Camino Real|061606eo48a2
+It's Just Wings|3591 El Camino Real|09an049l48b3
+Red Wing|820 Veterans Blvd C|07hr05bsie90
+Buffalo Wild Wings|1620 Saratoga Ave|09c303sxjjaf
+Buffalo Wild Wings|859 Blossom Hill Road Blossom Hill|0ad403h8jjaf
+Buffalo Wild Wings|2796 Naglee Road West Valley Mall|0df207dvjjcm
+Buffalo Wild Wings|401 Kenilworth Drive|04fg0b4zjj8d
+Red Wing|3850 San Pablo Ave|073r07y1ie3t
+Buffalo Wild Wings|1601 East Monte Vista Avenue|09j60c31jjcx
+Buffalo Wild Wings|4751 Pacific Avenue|0ejw0979jjc4
+Buffalo Wild Wings|1420 65th St|0do10djajj9r
+Buffalo Wild Wings|7490 Elk Grove Blvd|0drb0ceujj3n
+Buffalo Wild Wings|2023 Arden Way|0dqt0dv1jj9r
+Wing Fiesta|160 W Juana Ave|0826074m48ai
+Wing Boss|590 Van Ness Ave|07pe057x48a5
+Wing Boss|972 Admiral Callaghan Ln|07jj0aaf48cy
+Buffalo Wild Wings|24542 Hesperian Blvd. Southland Ma|08fd06k4jj4w
+Buffalo Wild Wings|32135 Union Landing Blvd|08qk0668jjcv
+Buffalo Wild Wings|3712 Dublin Blvd|0aai06zejj37
+Buffalo Wild Wings|1537 S Lower Sacramento Rd|0elu0a4zjj63
+Buffalo Wild Wings|3600 North Freeway Blvd|0d4g0e6vjj9r
+Wing Boss|2353 E 12th St S|07fs07ks487r
+Wing Boss|1402 Camden Ave|09ov03m7481u
+It's Just Wings|3055 Olin Ave|09nc040l48af
+Wing Boss|1335 Imola Ave W|070v0bfd487f
+Buffalo Wild Wings|6051 Lone Tree Wy|0b9q08ykjj1c
+Red Wing Shoes|699 Lewelling Blvd|087206v3ieai
+Wingstop|5698 3rd St|067w075d48a5
+It's Just Wings|1855 41st Avenue|09io01cw481y
+Wingstop|19620 Stevens Creek Blvd|094o0413482s
+It's Just Wings|850 Renz Ln|0cpd01kw484m
+It's Just Wings|5650 Almaden Expwy|0a8503gz48af
+It's Just Wings|1039 Cochrane Road|0byk02qo4871
+Wingstop|3171 Crow Canyon Pl|09hw07jn48ar
+Buffalo Wild Wings|200 Montgomery St|09ml07fw48ar
+It's Just Wings|543 Coleman Avenue|09zi046448af
+It's Just Wings|4801 Hopyard Rd|0a0a06vy488i
+It's Just Wings|4261 1st Street|0b8506wp4860
+It's Just Wings|2030 W. Grant Line Rd|0dh207cx48cm
+It's Just Wings|4851 Redwood Dr|03r10c2w489g
+Wingstop|5442 Ygnacio Valley Rd|09l008vn482i
+It's Just Wings|2001 Harbison Dr|09j80c2248cx
+It's Just Wings|4330 Century Blvd|0ahb09b5488g
+It's Just Wings|5756 Pacific Ave|0ej8099t48c4
+It's Just Wings|7410 Laguna Blvd|0drd0civ483n
+It's Just Wings|2029 Arden Way|0dqz0dv1489r
+Buffalo Wild Wings|6805 Camino Arroyo|0coy01jzjj4m
+Halal Wings Plus|40860 Fremont Blvd|09k205o07y4g
+Fire Wings|1021 Helen Power Dr|09kc0c2h48cx
+Halal Wings Plus|533 Jones St|062k07lz9xa5
+Red Wing|5192 Stevens Creek Blvd|09aq0418ieaf
+Red Wing|447 Blossom Hill Rd B|0akj03hiieaf
+Red Wing|40972 Fremont Blvd|09ki05nrie4g
+Red Wing|1510 Oakland Rd|0a2o04fsieaf
+Red Wing|2200 Cleveland Ave|03n30ct8iebb
+Red Wing|1515 Trancas St|06x40bqqie7f
+Red Wing|1847 Willow Pass Rd C|08yn092fie2i
+Red Wing|5601 Lone Tree Wy|0b8108ykie1c
+Red Wing|6032 Pacific Ave|0eiu09atiec4
+Red Wing|8246 Laguna Blvd|0dvo0cikie3n
+The Wing Spot|8469 Elk Grove Blvd|0dyo0cf90e3n
+Wing Boss|1338 Polk St|060l07mu48a5
+Red Wing Shoes|3880 Truxel Rd|0d390e6sie9r
+Pizza & Wings|46129 Warm Springs Blvd|09s905cjfy4g
+Wing Man|5295 College Ave|07bh080ece7r
+Smoothie & Wings|14278 E 14th St|0874071d37ai
+Wing Fiesta Group|790 B St|08lk06q3484w
+Wing Sing Dim Sum|1125 Stockton St|063w07oq67a5
+D&N Hot Wings|215 Fremont St|067p07mu47a5
+New Wing Yuan Market|1139 N Lawrence Expy|09a504m09oc9
+Buffalo Wild Wings 'GO'|2364 El Camino Real|09ie049c48b3
+King Chicken Wing|77 S Park Victoria Dr|0a5j04w44d6o
+Atomic Wings|9140 Alcosta Blvd|09su076e47ar
+Wing Zone|536 Lake Park Ave|07cw07sn487r
+The Monster Wings|2028 Salvio St|08zj092w472i
+Zenith Pizza N Wings|4530 Clayton Rd|09cz08yxbu2i
+Boba Wings|212 E 18th St|0asx09am120j
+Bull Wings Bar & Grill|9625 E Stockton Blvd|0e0c0cem0e3n
+New Wing Fat|640 E 3rd Ave|06sl05x54dal
+Wing Lee Bakery|503 Clement St|05oa07l11la5
+Buffalo Wild Wings 'GO'|90 Charter Oak Ave|064w07897ya5
+Left Wing|3090 Olsen Dr|09nm0406h6af
+Fire Wings Berkeley|64 Shattuck Sq|076v089p4813
+Smitty's Wings & Things|5654 N Pershing Ave|0ego099a48c4
+Wing Nuts|201 E 4th Ave|06rt05wd47al
+Wing Lum|1150 Polk St|060n07ma67a5
+Wingboss|1035 E Capitol Expy|0ame03v6h6af
+Wing's Restaurant|3653 J St|0dg20dnwh69r
+Wing Mahal|1140 Exposition Blvd|0dhu0dvjbg9r
+Fire Wings - Pittsburg|196 Atlantic Ave|0a3q09bd478g
+Wingstop|1060 N Main St|08i804i34877~
+Jolene's Wings + Beer|19359 Stevens Creek Blvd|096y041f482s~
+Fire Wings|1010 El Paseo de Saratoga|09bw03s448af~
+Wingstop|7171 Camino Arroyo|0cpp01kc484m~
+Jolene's Wings + Beer|3100 Newpark Mall|097m05ll487i~
+Jolene's Wings + Beer|4805 Hacienda Dr|0a4k06z84837~
+Fire Wings|2986 W Grant Line Rd|0dce07cw0ecm~
+Jolene's Wings + Beer|1961 Diamond Blvd|08tv0908482i~
+Fire Wings|2028 Salvio St|08zi092x482i~
+Pizza & Wings|46350 Mission Blvd|09ty05cafy4g
+Bnb Wings N Things|4780 Mission St|05vs073z48a5
+Wing It|851 Cherry Ave|05yp06dkh6a2
+Peak Wings|799 Hwy 116 S|02y10cb04dbj
+Honey Wings Cafe|3202 Pacific Ave|0emh093537c4
+Wing Wong Restaurant|5160 Fruitridge Rd|0djd0db3h69r
+Wing Man|101 E Cotati Ave|03te0bs7472m
+Wing Fat Restaurant|500 E 3rd Ave|06sb05wy4dal
+21 Flavors Wings|60 Morris St|065i07ja47a5
+Wing's Daily Kitchen|3019 Foothill Blvd|07j807lb4d7r
+Wing Lung Co|895 Washington St|064207od9oa5
+Wing Wah|3009 MacArthur Blvd|07of07p04d7r
+OH Pizza and Wings|7994 Amador Valley Blvd|09r206zgfy37
+Wing's N Things|1305 Carlson Blvd|06rn08lc1u96
+Saap Wing|435 19th St|076p07rw477r
+Mac N Wings|372 24th St|077u07tj7y7r
+Robi fire wings|16201 S Harlan Rd|0epf07to475t
+Water'z Wingz|7121 Governors Cir|0dic0d3b1u9r
+Cali Wingz & Pizza|9663 Folsom Blvd|0edb0do7fy9r
+New York Pizza & Wings|10731 Coloma Rd|0er10dzxfy8v
+St Marys Medical Center South Wing|2250 Hayes St|05rc07ijb0a5
+Ned's Pizza & Wings|1240 Anderson Dr|09440b4wfyc8
+Buffalo Wild Wings|5B Serramonte Ctr|05mp06qegm2t
+New Wing Lung Food. Inc|835 Pacific Ave|063o07ot9oa5
+Big Kahuna Pizza & Wings|400 Beach St|093w019jfyb5
+Pizza Wings El Buen Sabor|301 N Jackson Ave|0aei04d4fyaf
+Buffalo Wild Wings|1790 1st St|0b0406shjj60
+Wingen Bakery & Restaurant|50 S Livermore Ave|0b1l06t51l60
+Wing Wa Seafood Supermarket|6021 Stockton Blvd|0dle0d8x9o9r
+Wing Fiesta|2500 W El Camino Real|08er04mm4877~
+Wing Fiesta|2980 E Capitol Expy|0apx043g48af~
+Burrito Loco & Wings|5423 Geary Blvd|05kn07k948a5
+Uncle Wing's Restaurant|905 B St|0567091p4daq
+Buffalo Wild Wings|1350 Travis Blvd|08ud0b9mjj3y
+Sunny Hot Wings|7910 Lower Sacramento Rd|0ehg09fa47c4
+Fire Wings San Francisco|90 Charter Oak Ave|064r07893ca5
+Wing's Chinese Restaurant|131 Jackson St|0a29048c4daf
+Original Buffalo Wings Restaurant|520 Alameda del Prado|053l09rg477p
+SmokeEaters Hot Wings|5018 Almaden Expy|0a7w03jdjjaf
+S&K Wings|601 Mission Bay Blvd N|068j07hnh6a5
+Hot Wings and Fish|9755 Edes Ave|07u907833c7r
+Fire Wings - Santa Rosa|342-A Coddingtown Center|03mj0csm1ubb
+Original Buffalo Wings|287 El Camino Real|063906bp48a2~
+Wings & Things|2351 Mission St|060z07ehh6a5~
+Wings & Things|768 Sansome St|065r07p048a5~
+Lord Of The Wings|3436 W Hammer Ln|0e6w09f348c4~
+Lord of the Wings|6436 Pacific Ave|0eim09bw48c4~
+NASCAR Wings|1249 Howe Ave|0drm0dsu3c9r~
+Pasqually's Pizza & Wings p783|6061 Lone Tree Way|0b9i08ybfy1c
+Wings Circle|66 21st Ave|06vp05rph6al
+Red Wing|1135 El Camino Real|066j0686ie6n
+Smiling Jack Pizza & Wings|14680 Washington Ave|086q06xsfyai
+Bay Area's Buffalo Wings|127 Eddy St|063k07ld0ea5
+Wing Wah Pho Ga Restaurant|1221 E 12th St|07c807mxlk7r
+Wings Dip BBQ Smokehouse|2165 El Camino Real|09jv049m1ub3
+Rustler's Ribs- Roasts-Wings|137 Plaza Dr|07k80aabh6cy
+Original Buffalo Wings|2499 Lombard St|05ug07ph1sa5
+Winging It|1000 Main St|071l0bl2477f
+Round Table Pizza-Wings-Brew|20080 Stevens Creek Blvd|092i0416fy2s~
+Round Table Pizza-Wings-Brew|3776 Fallon Rd|0aej06z8fy37~
+Original Buffalo Wings Restaurant|707 E Washington St|04de0b4f3c8d
+Wings & Things by Amici's|69 E 3rd Ave|06r305w948al~
+Wing Stop San Carlos|1135 Industrial Rd|079z05hoh6a3~
+Wings Lover|1340 El Camino Real|07by05dw48a3~
+Potato Meets Wing|3251 20th Ave|05kv075s48a5~
+Wings & Things by Amici's|450 San Antonio Rd|08ea04nxfy77~
+Left Wing Bar|340 Castro St Mountain View CA 940|08n104kg4777~
+Halal Wings and Pasta|677 W Tennyson Rd|08q806f7h64w~
+New Wing Cheung Store|2121 Irving At|05js07fl9oa5~
+Pizza With Wings|500 Parnassus Ave|05pi07fjfya5~
+Wing Wings|422 Haight St|05y407i348a5~
+Red Ant Chicken Wings|1059 Powell St|063i07o87ya5~
+Wing Sun Market|1201-1235 Stockton St|063t07ox9oa5~
+Kickin Chicken Wings|44 9th St|061u07jc47a5~
+The Wing Pro|601 Mission Bay Blvd N|068f07hm47a5~
+Wingz 6IX5IVE|6432 International Blvd|07rb07fify7r~
+Wing Squad|1875 S Bascom Ave|09rt03rl481u~
+Wings Dip|910 Meridian Ave|09xf03xr48af~
+Smoke N' Wings|916 Meridian Ave|09xe03xn48af~
+Wing Box|1715 Lundy Ave|0a4m04j848af~
+Caryle's Chicken Wings|549 W Clover Rd|0dmq07f647cm~
+Wings to Go|2200 Hilltop Mall Rd|06q309404896~
+New Wing Fat Market|719 Webster St|075v07ph9o7r~
+Blend Wings|420 14th St|076907qy487r~
+House of Wings|2941 Harbor St|0a4x09bih68g~
+Dixon Wings’ N Things|115 E Dorset Dr|0an00cvth635~
+Wing Bros|5867 Lone Tree Way|0bb408z0480j~
+Texas Buffalo Wings|16925 S Harlan Rd|0epe07sm485t~
+Gusty's House of Wings|1825 Pacific Ave|0eny090t48c4~
+Smitty's Wings & Things|946 N Yosemite St|0elx08y948c4~
+Top Wing|5035 Fruitridge Rd|0djb0dba7y9r~
+Wings City|5555 Sky Pkwy|0dm50d4p489r~
+Buffalo Wings & Rings|8839 Sheldon Rd|0e3e0cn4483n~
+Wings|1259 Merkley Ave|0cxg0dqa48df~
+Wing Fa Market|2018 16th St|0d6v0dmp9o9r~
+Wing Guys|2424 16th St|0d6b0dlg489r~
+Orchid Wings|1609 9th St|0d7k0do1489r~
+Buffalo Wild Wings|5B Serramonte Ctr|05kb06sngm2t
+Firebelly Wings|998 Guerrero St|061d07c98ma5
+Wings Learning Center|2500 Cottonwood Dr|05tx06ex71a2
+Swings and Wings|2307 Blanding Ave|07ey07hwg107
+Danville Kitchens Pizza Wings Brews|9000 Crow Canyon Rd|09un07p8fy2v
+Wing Bros - Brentwood|8610 Brentwood Blvd a|0bn208p3471c
+Papas & Wings|803 C St|0enl0b7pjj4l
+SmokeEaters Hot Wings|3175 Mission College Blvd|09ff04k2gmb3
+Angelo's Pizza & Wings & Mini Market|114 Army St|0a6109eb488g
+Kong Chong Wing|772 Jackson St|064207opjfa5
+Wing & Barrel Ranch|6600 Noble Rd|06050ahugibs
+Wingsingh - Ac, Inc|5075 Main St|07au0anlh60e
+New Wing Lung BBQ House|2460 San Bruno Ave|064r076l4da5~
+New Yorker's Buffalo Wings|665 Valencia St|060b07fa48a5~
+Wing Sing Restaurant #2|952 Clement St|05my07l167a5~
+Aunt Rosella's Wings & Things|2353 E 12th St|07fq07kqfy7r~
+CRAZY Italian pizza & wings|4100 Foothill Blvd|07m207jafy7r~
+Wing's Chinese Fast Food|5353 Almaden Expy|0a6x03hm4daf~
+Lj's Creole Buffalo Wings|7454 Stockton Blvd|0dox0d0k1u9r~
+Wing Inferno Sacramento|2915 K St|0dd60docfy9r~
+Frenchie's Wings & Things|2326 Del Paso Blvd|0dig0dz13c9r~
+Wingtip|550 Montgomery St|065d07o9dka5
+Kenneth Wingard|2319 Market St|05wx07fo92a5
+Red Wing Shoe Store|6743 Dublin Blvd|09x906zaie37
+SF Wing Foil Academy|158 St Thomas Way|05lh08ldf210
+Totally Kickin' Chicken Boneless Wings|1001 Fairgrounds Dr|07g70abx7ycy
+Wingbeats Farm|3775 Roblar Rd|03g30bps7s8d
+Wingo Motocycles|455 W Napa St|05nm0bine2bs
+Wingman's Sports Bar|400 Scott St|09r20bdnjjcp
+WINGS Flight School|300 County Airport Rd|09ki0c5h8fcx
+Charleys Cheesesteaks And Wings|10355 Trinity Pkwy|0e2g09na46c4
+Original Buffalo Wings Restaurant|1065 Holly St|078z05h048a3~
+Red Wing Shoes|2528 Yorktown Ave|0e040dz2ie9r~
+Wing Cheong Shing|46292 Warm Springs Blvd|09sq05cg9b4g
+Old Wing Fat San Mateo|500 E 3rd Ave|06sc05wyafal
+Shooters Wings & Things|1464 W Yosemite Ave|0f4i07ozjj6a
+Nascar Wings|1875 S Bascom Ave|09rv03rnh61u~
+Wing Hing Seafood Market|633 Clement St|05nv07l08ca5
+Buffalo Wild Wings|43821 Pacific Commons Blvd|09h905ergm4g~
+Firebelly Wings|533 Jackson St|064y07op8ma5~
+Wing Education Center|451 Los Coches St|0a1r04vbgg6o
+New Wing Hing Seafood Market|2222 Clement St|05j407kui1a5
+Wingate Training Center|8062 Pleasants Valley Rd|08uh0css7fcx
+WingChun Berkeley|1380 University Ave|07290897db13
+Yip Wing Trading Company|2062 Mission St|060p07fs9ba5
+Wild Wild Wings|1776 Marina Blvd|07y0070n48ai~
+Norcal Wings|925 Blossom Hill Rd|0abd03hn48af~
+The Wing Dynasty|2086 Newpark Mall|098u05lo487i~
+Wingin' It|660 Ygnacio Valley Rd|08so08jh48d7~
+Wing Hydroponic|1015 N Market Blvd|0d8j0e9fb99r~
+Wing Cheung Co|2121 Irving St|05js07fldaa5~
+Wing Hop Co Inc|764 Clay St|064l07o9lma5~
+Wing Lam Enterprises|2354 Calle del Mundo|09if04p5jhb3~
+Wing Wah Deli-Market|325 S Hunter St|0er608vb5yc4~
+Wing Chun Dynamics|Temporary location|076z05kjdba3
+Wing Chun Dynamics|1011 Douglas Ave|07nr05aodb90
+WingChun Berkeley|425 San Pablo Ave|06xq08gudb0a
+San Jose Wing Chun|608 N 3rd St|0a25048bdbaf
+Wing-time Buffalo Wing Sauces|606 Pena Dr|0bgf0dia482x~
+Sweet Adeline, Inc. Dba Wingstop Restaur|5442 Ygnacio Valley Rd|09kz08vnh62i
+Rose Things and Fairy Wings|8 Mariposa Ave|04x7091f4ma0~
+Charleys Cheesesteaks & Wings|1100 W. Foothill Blvd|08ig0bzjht95~
+The Wing Spot|1100 Richards Blvd|0d8a0duf8p9r
+ELeung Wing Tsun|1024 Oak Grove Ave|06jz061idb1l
+Tom Wing and Sons|888 Santa Cruz Ave|07tm050mc16j
+Wing Lee Architects|1403 Hudson Ave|06af078j3aa5
+WingChun Santa Cruz|218 Mt Hermon Rd|092001widbbh
+Wings School of Dance|1 Camp Evers Ln|092801vu5wbh
+Flipside Burgers & Wings - Rincon Valley|138 Calistoga Rd|04800cur0ebb
+Statler Wing|City College|05s3074j3oa5
+Charley's Wing Chun Kung Fu|2034 Pacific Ave|0ens091bdbc4
+129th Rescue Wing|680 Macon Rd|08yr04oc9l77~
+Little Wing Preschool and After School|451 Los Coches St|0a1q04vdgg6o
+Kai Shen Wing Chun and Escrima|1395 El Camino Real E|065o068zdb6n
+San Francisco Wing Chun|749 Taraval St|05lj079xdba5
+US Wing Chun Kung Fu Academy|1267 20th Ave|05ki07fj4ca5
+San Francisco Wing Tsun|724 Commercial St|064s07o4dba5
+129th Rescue Wing|680 Macon Rd|08yd04pw9l77~
+Sacramento Wing Chun-Pak Mei|7039 S Land Park Dr|0d1i0d3kdb9r
+New Wing-Fat Chinese Food (Snacks And Drinks)|615 E Third Ave|06sj05x87yal~
+P.I. Wings|1900 Sullivan Avenue|05lh06s38p2t~
+Wingo Electric Company|1610 Dell Ave|09lk03kg3a1u~
+Wing Tsun California|50 Wright Brothers Ave|0arg06v6db60~
+San Jose City Hall - Wing|200 E Santa Clara St|0a4v0459ksaf~
+Wings of Love Maranatha Ministries|7007 MacArthur Blvd|07wx07hf4g7r
+Margaret Wingrove Dance Company|950 S Bascom Ave|09sg03xi5waf
+Wings of Healing Covenant Relationship Ministries|840 E Main St|0etf08wn4gc4
+SHOPS at 550 MONTGOMERY ST (formerly Wingtip Store)|550 Montgomery St|065f07o8dka5
+Us Wing Chun San Mateo|22 S Claremont St|06rh05xjdbal~
+East West Wing Chun Kung Fu - Oakland|192 10th St|077b07pldb7r
+Grace N’ Grub - Burgers & Wings|2515 Somersville Rd|0ai5099e8p0j
+International Academy Of Wingchun San Francisco|697 S Van Ness Ave|061j07f9dba5~
+Eagles Wings Apostolic Ministries|690 E Tabor Ave|092a0bb44g3y~

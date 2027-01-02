@@ -1,0 +1,260 @@
+Marshalls|7420 Elk Grove Blvd|0drk0ce5623n
+Costco|7400 Elk Grove Blvd|0ds90ce7ls3n
+Kohl's|9650 BRUCEVILLE RD|0dqc0ceh623n
+Costco Wholesale|7400 Elk Grove Blvd|0dt90ceyls3n
+ARCO|10057 Bruceville Rd|0dri0caq943n
+Wienerschnitzel|9689 E Stockton Blvd|0e010ceb7y3n
+Chase Bank|8725 Elk Grove Blvd|0e1o0cf11q3n
+Harbor Freight Tools|8771 Elk Grove Blvd b2|0e250cf8a03n
+Starbucks|10064 Bruceville Road 100|0dr00cap4r3n
+Round Table Pizza|10054 Bruceville Rd|0dqs0camfy3n
+Happy Lemon|9688 Bruceville Rd|0dqq0ce0373n
+Dutch Bros Coffee|10065 Bruceville Rd|0drl0cak4r3n
+McDonald's|10051 Bruceville Road|0drb0cak7y3n
+Nothing Bundt Cakes|8375 Elk Grove Blvd|0dx40cf11l3n
+Shell|9611 Auto Center Dr|0dxx0ceu943n
+Starbucks|8450 Elk Grove Blvd 100|0dy70ceu4r3n
+Dutch Bros Coffee|8610 Elk Grove Blvd|0e070cev4r3n
+Burger King|8637 Elk Grove Blvd|0e0e0cf23c3n
+La Bou Bakery and Cafe|8694 Elk Grove Blvd|0e120cet1l3n
+McDonald's|8710 Elk Grove Blvd|0e1g0cet7y3n
+Taco Bell|8750 Elk Grove Blvd|0e1r0ceu7y3n
+Carl's Jr.|8722 Elk Grove Blvd|0e1l0ceu7y3n
+Starbucks|7580 Elk Grove Blvd|0ds20ces4r3n
+Olive Garden|7480 Elk Grove Blvd|0drc0cenbu3n
+Chipotle Mexican Grill|7450 Elk Grove Blvd|0dr90ceddo3n
+Nick The Greek|7460 Elk Grove Blvd|0dr80cei9m3n
+Peet's Coffee|7127 Elk Grove Blvd|0dqn0cf24r3n
+Taco Bell|10061 Bruceville Road|0dro0caq7y3n
+Popeyes|9685 E Stockton Blvd|0dzy0ce47y3n
+KFC|8579 Elk Grove Boulevard|0dzx0cf27y3n
+Mountain Mike's Pizza|8690 Elk Grove Blvd|0e0x0cevfy3n
+Barnes & Noble|8120 Elk Grove Blvd|0dtw0cel2r3n
+Chick-fil-A|8140 Elk Grove Blvd|0dtm0ceu7y3n
+Auntie Anne's|10065 Bruceville Rd|0drk0caj1l3n
+In-N-Out Burger|7620 Elk Grove Blvd|0dsf0cet3c3n
+Little Caesars Pizza|7119 Elk Grove Blvd|0dqq0cf7fy3n
+Baskin-Robbins|8755 Elk Grove Blvd|0e240cf2ba3n
+Smart and Final|8787 Elk Grove Blvd|0e2d0cf89o3n
+Shake Shack|8150 Elk Grove Blvd|0dtt0ceu7y3n
+Philz Coffee|8170 Elk Grove Blvd|0dtw0cex4r3n
+Pizza Twist|9630 Bruceville Rd|0dqf0cepfy3n
+Jimboy's Tacos|8670 Elk Grove Blvd|0e0n0cevka3n
+Carl's Jr.|9664 Bruceville Rd|0dqy0ce97y3n
+Cinnabon|10065 Bruceville Rd|0drk0caj1l3n
+ARCO|8500 Elk Grove Blvd|0dyt0cev943n
+CVS Pharmacy|8585 Elk Grove Blvd|0e030cf9fq3n
+Starbucks|9650 E Stockton Blvd|0e000cek4r3n
+Shell|8607 Elk Grove Blvd|0e050cf2943n
+Sherwin-Williams|9651 E Stockton Blvd|0e0a0ceda03n
+Pieology Pizzeria|7600 Elk Grove Blvd|0ds90cesfy3n
+Machado Park|7109 Boa Nova Dr|0dqa0c85fa3n
+Walmart Neighborhood Market|8455 Elk Grove Blvd|0dya0cf99o3n
+Kabob Palace|9620 Bruceville Rd|0dqv0cet033n
+Machado Dairy Park|10394 Franklin High Rd|0dq80c82fa3n
+Promenade Park|9945 Westminster Way|0dsa0cb9fa3n
+Ahipoki|7460 Elk Grove Blvd|0dr80ceig33n
+Raw Superfood To Go|8469 Elk Grove Blvd|0dyo0cfble3n
+BAD Bakers Elk Grove|8403 Elk Grove Blvd|0dxk0cf11l3n
+Paris Banh Mi|8403 Elk Grove Blvd|0dxk0cf3lk3n
+Laguna 99 Plaza|8469 Elk Grove Blvd|0dub0cezih3n
+Acorn Park|9601 Oakham Way|0dtd0cb3fa3n
+Teacup Boba Tea|8351 Elk Grove Blvd|0dwy0cf4373n
+Chevron|8573 ELK GROVE BLVD|0dzt0cf2943n
+Bank of America|10046 Bruceville Rd|0dqm0caq1q3n
+Banda Burrito|8707 Elk Grove Blvd|0e1e0cf2do3n
+The Meltdown|8707 Elk Grove Blvd|0e1e0cf2h63n
+Oasis Park Elk Grove CA|8015 Poppy Ridge Rd|0dth0cacfa3n
+Station 16|9625 E Stockton Blvd|0e0c0ceji23n
+Denny's Restaurant|8707 Elk Grove Blvd|0e1f0cf2h63n
+Arby's|8511 Elk Grove Blvd|0dzg0cf47y3n
+Wingstop|8694 Elk Grove Blvd|0e110cey483n
+Jack in the Box|9620 E Stockton Blvd|0dzk0ceu7y3n
+Access MyRx Pharmacy|9632 Emerald Oak Dr|0e1p0ceofq3n
+Rubio's Coastal Grill|9624 Bruceville Rd|0dqw0cerdo3n
+HomeGoods|9674 Bruceville Rd|0dqa0ce7ap3n
+GameStop|9688 Bruceville Rd|0dqs0ce0lj3n
+Crunch Fitness|9661 E Stockton Blvd|0e0b0ce99t3n
+Yard House|8190 Elk Grove Blvd|0duf0ceujj3n
+Color Me Mine|7600 Elk Grove Blvd|0ds80ces0y3n
+Crumbl Cookies|7560 Elk Grove Blvd|0drt0ces653n
+Quan Nem Ninh Hoa|8469 Elk Grove Blvd|0dyo0cf9lk3n
+Fuji Sushi|8473 Elk Grove Blvd|0dyo0cf6k13n
+Walmart Garden Center|8455 Elk Grove Blvd|0dyb0cf7eo3n
+Golden 1 Credit Union|8469 Elk Grove Blvd|0dyn0cfc5h3n
+ExtraMile|9603 E Stockton Blvd|0e0d0cev553n
+Dollar Tree|8696 Elk Grove Blvd|0e180cep6b3n
+Subway|8145 Elk Grove Blvd|0du80cf3ht3n
+Noah's New York Bagels|7500 Elk Grove Boulevard|0drk0cev1j3n
+Buffalo Wild Wings|7490 Elk Grove Blvd|0drb0ceujj3n
+Beach Hut Deli|7119 Elk Grove Blvd|0dqr0cf7ht3n
+Nugget Market|7101 Elk Grove Blvd|0dqe0cf8ja3n
+Trader Joe's|9670 Bruceville Road|0dqd0cebja3n
+Golden 1 Credit Union|9600 Bruceville Rd|0dqa0ceu5h3n
+Hidden Dumpling House|9635 E Stockton Blvd|0e0c0ceh4d3n
+Skip's Fish & Chicken|8469 Elk Grove Blvd|0dyk0cf07y3n
+Curry Up Now|7470 Elk Grove Blvd|0dr90cembg3n
+Planet Fitness|8457 Elk Grove Blvd|0dyb0cfd9t3n
+Subway|8639 Elk Grove Blvd|0e0i0cf2ht3n
+Nordstrom Rack|7430 Elk Grove Blvd|0drj0ce36b3n
+The Preserve at District 56|9701 Big Horn Blvd|0dvq0cdefa3n
+TCBY|9611 Auto Center Dr|0dxy0ceuba3n
+76|8475 Elk Grove Blvd|0dyp0cez943n
+River City Bank|7127 Elk Grove Blvd|0dqm0cey1q3n
+Umai Savory Hot Dogs|7119 Elk Grove Blvd|0dqk0cf7b23n
+SOMISOMI|7470 Elk Grove Blvd|0dr70cel653n
+Club Studio|7440 Elk Grove Blvd|0drb0ce39t3n
+Loving Hut|8355 Elk Grove Blvd|0dwz0cf6le3n
+Haute Coffee Elk Grove|8145 Elk Grove Blvd|0du80cf34r3n
+Nekter Juice Bar|7450 Elk Grove Blvd|0dr90cediw3n
+Cost Plus World Market|9680 Bruceville Rd|0dqf0ce2ap3n
+Lane Bryant|9684 Bruceville Rd|0dqh0ce2m63n
+GNC|9688 Bruceville Rd|0dqp0ce0lm3n
+Quick-Tag|10075 Bruceville Rd|0dri0ca2fn3n
+ampm|8500 Elk Grove Blvd|0dyu0cew553n
+Neighborhood Bike Shop|9633 E Stockton Blvd|0e0b0ceh2h3n
+Code Ninjas|8641 Elk Grove Blvd|0e0j0cf1jb3n
+SalonCentric|8694 Elk Grove Blvd|0e120cer9v3n
+ExtraMile|8169 Elk Grove Blvd|0dud0cf4553n
+West Coast Sourdough|7600 Elk Grove Blvd|0ds90cerht3n
+Mattress Firm|7221 Elk Grove Blvd|0dqx0cf2de3n
+Orangetheory Fitness|9610 Bruceville Rd|0dqm0ceu9t3n
+Pure Barre|7127 Elk Grove Blvd|0dqo0cf29t3n
+Edible Arrangements|7119 Elk Grove Blvd|0dqo0cf88j3n
+Nash + Tender Elk Grove|8451 Elk Grove Blvd|0dyb0cf5473n
+Crest Cafe|8698 Elk Grove Blvd|0e1a0ceudj3n
+Hokee Poke|8698 Elk Grove Blvd|0e1b0cesa23n
+Fleet Feet Elk Grove|7460 Elk Grove Blvd|0dr60ceijh3n
+Ten Seconds Yunnan Rice Noodle|9630 Bruceville Rd|0dqe0cep4d3n
+Netillo's Takos|8451 Elk Grove Blvd|0dy60cf3do3n
+Happy Cafe|9650 Auto Center Dr|0dyg0cef3i3n
+BODYBAR Pilates|8547 Elk Grove Blvd|0dzr0cfafx3n
+Jeep|8575 Laguna Grove Dr|0dza0cdf1b3n
+The Wing Spot|8469 Elk Grove Blvd|0dyo0cf90e3n
+Elk Park Shopping Center|E Stockton Blvd|0e050cegih3n~
+Oasis Community Park|8015 Poppy Ridge Rd|0dtf0caefa3n~
+Elk Grove Landing|8351-8355 Elk Grove Blvd|0dx30cf2ih3n~
+Elk Grove Corners|8450-8470 Elk Grove Blvd|0dy80ceuih3n~
+ARCO|8500 Elk Grove Blvd|0duu0cez943n
+Walmart|8455 Elk Grove Blvd|0dub0cezh63n
+Mountain Mike's Pizza|5010 Elk Grove Blvd|0du10ceyfy3n
+Tea 18|10043 Bruceville Rd|0dr80cao373n
+Ice Panda|8351 Elk Grove Blvd|0dwx0cf4ba3n
+House of Chang|8470 Elk Grove Blvd|0dyh0ceq4d3n
+Cornerstone Restaurant|8511 Elk Grove Blvd|0dzg0cf5h63n
+S.E.A Bowl|9635 E Stockton Blvd|0e080cem3l3n
+La Fuente|9631 E Stockton Blvd|0e0c0ceido9r
+Bel Air Markets|8787 Elk Grove Blvd|0e2b0cf49o3n
+It's A Grind Coffee House|9620 Bruceville Rd|0dqv0ceu4r3n
+Elk Grove Ace Hardware|9680 Bruceville Rd|0dqg0ce3a03n
+Tacos Decalli|Inside of Parking lot of CRC Elk G|0dwu0camka3n
+Rumi's Oasis|9688 Bruceville Rd|0dqk0ce19x3n
+Tea Again|9688 Bruceville Rd|0dqr0ce0373n
+18 Grams Coffee & Tea|9677 E Stockton Blvd|0e060ce84r3n
+The Waffle Experience|8351 Elk Grove Blvd Suit 100|0dwy0cf5313n
+Birria Boys|9611 Auto Center Dr|0dxy0cesh63n
+Pig Latin|9631 E Stockton Blvd|0e0d0cejka3n
+Thai Chili|8696 Elk Grove Blvd|0e140cepkl3n
+Tanuki Izakaya & Ramen|7119 Elk Grove Blvd|0dqo0cf7by3n
+Bull Wings Bar & Grill|9625 E Stockton Blvd|0e0c0cem0e3n
+Quickly|8351 Elk Grove Blvd|0dwz0cf5553n
+Peony Palace|10058 Bruceville Rd|0dqv0caq4d3n
+Pho Mi Amor|8527 Elk Grove Blvd|0dzf0cf8lk3n
+Sacramento Credit Union|8351 Elk Grove Blvd|0dwy0cf35h3n
+Crunchy Munchy|8607 Elk Grove Blvd|0e030cf2473n
+The Cookie Jar|9624 Bruceville Rd|0dqx0cer1l3n
+Sushimono|9624 Bruceville Rd|0dqx0cesk13n
+BMW|8580 Laguna Grove Dr|0dz00cd91b3n
+Elk Grove Hyundai|8480 Auto Passage Dr|0dyj0cdb1b3n
+Elk Grove Ford|9645 Auto Center Dr|0dxr0cei1b3n
+8Hours Ramen|8469 Elk Grove Blvd|0dyo0cf8gx3n
+Pho Kim Anh|8527 Elk Grove Blvd|0dze0cf8lk3n
+Pkh Associates Inc|8690 Elk Grove Blvd|0e0w0ceth63n
+Moo Moo|8698 Elk Grove Blvd|0e1a0cet373n
+Audi Elk Grove|9776 W Stockton Blvd|0dzs0cdk1b3n
+Mazda of Elk Grove|8588 Laguna Grove Dr|0dzr0cd11b3n
+Elk Grove Honda|8550 Laguna Grove Dr|0dz90ce41b3n
+Elk Grove Kia|8480 Laguna Grove Dr|0dyg0ce11b3n
+Elk Grove Buick GMC|8450 Laguna Grove Dr|0dy10cdz1b3n
+Elk Grove Chevrolet|9650 Auto Center Dr|0dyi0ced1b3n
+Crepe Cafe|8698 Elk Grove Blvd|0e1a0ces3i3n
+Designs By Ray|9089 Elk Grove Blvd|0e1m0cez8j3n
+Cafe Elk Grove|8230 Civic Center Dr|0dve0ce43i3n
+Pasta Pomodoro|9624 Bruceville Rd|0dyf0cc6gx3n~
+T4 Tea For U 清茶達人|8469 Elk Grove Blvd|0dyp0cf8373n~
+Hooves fins and feathers|8698 Elk Grove Blvd|0e1b0ceuls3n~
+Little Caesars Pizza|8698 Elk Grove Blvd|0e1b0ceufy3n~
+Pizza Guys|9632 Emerald Oak Dr|0e1p0cenfy3n~
+Whole Foods Market|8100 Elk Grove Blvd|0dub0cel9o3n~
+The Village at Elk Grove|7855–7931 Elk Grove Blvd|0du00cepih3n~
+Kajiken|7470 Elk Grove Blvd|0dr80cemgx3n~
+Pizza Factory|9600 Bruceville Rd|0dr40cedfy3n~
+Juice It Up|9620 Bruceville Rd|0dqw0ceu7y3n~
+Pick Up Stix|7127 Elk Grove Blvd|0dqm0cf2123n~
+Tequileros Taqueria|9600 Bruceville Rd|0dq90cesdo3n~
+Its A Grind Coffee House|9385 Elk Grove Blvd|0e1r0cey4r3n
+Kintaro Sushi Bar|8355 Elk Grove Blvd|0dx30cf7k13n
+Elk Grove Volkswagen|9776 W Stockton Blvd|0dzr0cdl1b3n
+Elk Grove Toyota|9640 W Stockton Blvd|0dyz0cee1b3n
+Fogão Gaúcho Brazilian Steakhouse|8698 Elk Grove Blvd|0e1b0ces303n
+The Coconut|8469 Elk Grove Blvd|0dyo0cf9kl3n
+Cassidy's Family Restaurant|8511 Elk Grove Blvd|0dzh0cf4313n
+Darbar|8649 Elk Grove Blvd|0e0m0cf19x3n
+Maru Ramen Bar|8698 Elk Grove Blvd|0e1a0cetby3n
+Xulo Coffee Bar|8698 Elk Grove Blvd|0e1b0cet4r3n
+Boba Tea House|8139 Elk Grove Blvd|0due0cf33i3n
+Trent's Bookshelf|8139 Elk Grove Blvd|0du10cf72r3n
+Dicky's BBQ Pit|7221 Elk Grove Blvd|0dqx0cf11u3n
+ampm|10057 Bruceville Road|0drj0can553n
+Mac Que's BBQ and Catering|8517 Elk Grove Blvd|0dzh0cf51u3n
+Mendocino Farms|8170 Elk Grove Blvd|0dtx0cevht3n
+Gogi Korean BBQ and Hot Pot|9660 Bruceville Rd|0dqr0cea4d3n
+Miwok Village Elementary|10070 Lousada Dr|0dzd0ca4773n
+Jang Goon Sushi & Korean BBQ|9671 E Stockton Blvd|0e060ce8k13n
+Big Lots|8539 Elk Grove Blvd|0dzp0cf86b3n
+Palermo Ristorante Italiano|9632 Emerald Oak Dr|0e1m0ceobu3n
+Chevron|8169 Elk Grove Blvd|0duf0cf38z3n
+Rite Aid|7211 Elk Grove Blvd|0dqu0cfa553n
+Sai Petroleum|9611 Auto Center Dr|0dxy0ces943n
+Savvy House Coffee Bar|9630 Bruceville Rd|0dqc0cep4r3n
+Ginza EG Japanese Cuisine|9624 Bruceville Rd|0dqy0cesk13n
+7-Eleven|8475 Elk Grove Blvd|0dyp0cf2553n
+YogaSix Elk Grove|7127 Elk Grove Blvd|0dqo0cf3m93n
+Apotheco Pharmacy Sacramento|9632 Emerald Oak Dr|0e1p0cenfq3n
+Metro by T-Mobile|8451 Elk Grove Blvd|0dy90cf5du3n
+Cricket Wireless|8645 Elk Grove Blvd|0e0l0cf2du3n
+The UPS Store|8698 ELK GROVE BLVD|0e1b0ceuib3n
+Pho #1|7127 Elk Grove Blvd|0dqn0cf2lk3n~
+Subway|10075 Bruceville Rd|0drh0ca7ht3n
+Papa Murphy's Take 'N' Bake Pizza|8559 Elk Grove Blvd|0dzw0cf2fy3n
+Goodwill Sacramento Valley and Northern Nevada|9699 E Stockton Blvd|0e050cdzi53n
+American Cancer Society Discovery Shop|8470 Elk Grove Blvd|0dyd0ceri53n
+T-Mobile|7221 Elk Grove Blvd|0dqx0cf3du3n
+Midodo|10043 Bruceville Rd|0dr70cao3i3n
+Nestle Toll House Cafe|10044 Bruceville Rd|0dqi0cal1l3n~
+Yi Fang Taiwan Fruit Tea|8460 Elk Grove Blvd|0dyd0cev373n~
+Pepe's Taqueria|7119 Elk Grove Blvd|0dqo0cf7do3n~
+Fluffy Fluffy Cafe|8150 Elk Grove Blvd|0dts0ceu3i3n
+Aquatic Center in Elk Grove|9701 Big Horn Blvd|0dv80cdxjf3n
+Fresh Cleaners|10040 Bruceville Rd|0dql0caccl3n
+Resharp|9680 Bruceville Rd|0dqe0ce1ca3n
+Tillys|9688 Bruceville Rd|0dqn0cdz4m3n
+Justice|9684 Bruceville Rd|0dr30cdw4a3n
+Mrs. Kay's Sweet Treats|9671 E Stockton Blvd|0e070ce71l3n
+GNC|8451 Elk Grove Blvd|0dyb0cf7lm3n
+Sunflower Chinese Cuisine|8469 Elk Grove Blvd|0dyk0cf04d3n
+Payless ShoeSource|8547 Elk Grove Blvd|0dzr0cfaie3n
+Dosa And Samosa Factory|8649 Elk Grove Blvd|0e0n0cf2bg3n
+RadioShack|8641 Elk Grove Blvd|0e0k0cf1763n
+Almost Perfect Used Books|8694 Elk Grove Blvd|0e110ces2r3n
+Curves|8698 Elk Grove Blvd|0e1c0cet9t3n
+Cartridge World|7119 Elk Grove Blvd|0dqo0cf4eq3n
+dressbarn|9630 Bruceville Rd|0dqd0ceom63n
+LL Flooring|8777 Elk Grove Blvd|0e290cf68g3n
+Donut Corner|8651 Elk Grove Blvd|0e0n0cf16l3n
+Lucky Liquor|8723 Elk Grove Blvd|0e1t0cf7cx3n
+Elegant Designs Bridal|8729 Elk Grove Blvd|0e1u0cf8343n
+BAMBŪ Desserts & Drinks|8139 Elk Grove Blvd|0du30cf4653n
+Uniboil Elk Grove|7119 Elk Grove Blvd|0dqo0cf44d3n
+Roundhouse Deli|8450 Elk Grove Blvd|0dy70cet5y3n
+Loop Neighborhood Market|8607 Elk Grove Blvd|0e040cf2553n

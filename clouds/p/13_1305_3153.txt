@@ -1,0 +1,260 @@
+Stefano’s Pizza|5 Petaluma Blvd S|04by0b28fy8d
+Shell|1001 Lakeville Street|04gn0b2r948d
+Shell|421 Washington St|04a20b2e948d
+Copperfield's Books|140 Kentucky St|04b40b2l2r8d
+Round Table Pizza|131 Kentucky St|04b30b2hfy8d
+Central Market|42 Petaluma Blvd N|04bj0b2c0e8d
+Peet's Coffee|5 Petaluma Blvd S|04by0b254r8d
+Baskin-Robbins|60 E Washington St|04by0b2vba8d
+Paradise Sushi & Grill|20 E Washington St|04bp0b2pk18d
+McDonald's|981 Lakeville Hwy|04gb0b2t7y8d
+In-N-Out Burger|1010 Lakeville Hwy|04gu0b2i3c8d
+Taco Bell|406 East Washington Street|04cs0b3g7y8d
+Domino's Pizza|10 E Washington St|04bp0b2pfy8d
+Chevron|1002 Lakeville Street|04gj0b2n948d
+Lucky Supermarkets|939 Lakeville Highway|04g20b2y9o8d
+Papa Murphy's|965 Lakeville Street|04gg0b2vfy8d
+Starbucks|125 Petaluma Blvd N|04bc0b2j4r8d
+Tractor Supply Co.|2000 Lakeville Hwy|04jf0b1xa08d
+Bank of Marin|799 Baywood Dr|04in0b201q8d
+Sheraton|745 Baywood Drive|04j30b1eb48d
+Avid Coffee|21 4th St|04bk0b214r8d
+Meridian University|47 6th St|04bj0b1g4s8d
+Taqueria Los Potrillos|355 E Washington St|04cb0b3gdo8d
+Hotel Petaluma|205 Kentucky St|04ax0b2rb48d
+Hampton Inn Petaluma|450 Jefferson St|04e20b2zb48d
+Boulevard 14 Cinema|200 C St|04c30b26e78d
+Sugo Trattoria|5 Petaluma Blvd S|04bx0b26bu8d
+Carpe Diem High School|199 Fair St|049z0b0aaa8d
+FLAMENCO! LIVE!|128 American Alley|04b70b2ikm8d
+Petaluma River Park|100 E D St|04eq0b1wfa8d
+The Bernstein Institute|501 2nd St|04dp0b1pb08d
+Quickly|6 E Washington St|04bq0b2r378d
+Mountain Mike's Pizza|919 Lakeville Street|04fw0b2vfy8d
+Lucky|939 Lakeville St|04g10b2y9o8d
+Wingstop|953 Lakeville St|04gd0b2x488d
+Pinky's Pizza Parlor|321 Petaluma Blvd S|04d20b1qfy8d
+Buckhorn|615 Petaluma Blvd S|04e20b1c1t8d
+Mike's Bikes|264 Petaluma Blvd N|04b00b392h8d
+Dollar Tree|40 E. Washington Street|04bs0b2n6b8d
+Grocery Outlet|80 E Washington St|04c30b2z6b8d
+CosmoProf|6 East Washington St|04bp0b2t9v8d
+Goodwill|1000 Lakeville St|04g80b2mi58d
+Mc Near Elementary School|605 Sunnyslope Ave|04ci0aza778d
+Limentour Beach Point Reyes Ca|Limentour Beach Point Reyes|049t0b2afa8d
+Mary's Pizza Shack|359 E Washington St|04cj0b3cfy8d
+Kabuki Japanese Restaurant|17 Petaluma Blvd N|04bl0b25k18d
+Polly Klaas Community Theater|417 Western Ave|04a80b1xkm8d
+Columbia Bank|201 Western Ave|04ay0b241q8d
+Wells Fargo Bank|125 Western Ave|04b20b251q8d
+Bank of Marin|8 4th St|04bi0b211q8d
+Le Bistro|312 Petaluma Blvd S|04ce0b1j7k8d
+Texaco|421 Petaluma Blvd S|04dg0b1l948d
+Three Twins Ice Cream|419 1st St|04dl0b21ba8d
+Exchange Bank|2 E Washington St|04bo0b2x1q8d
+All City Animal Trapping|910 5th St|04ep0b0ema8d
+L'Oro Di Napoli|208 Petaluma Blvd N|04ba0b2xbu8d
+Peterson's Paint|800 Lindberg Ln|04g80b3ba08d
+River walk petaluma|River walk petaluma|04bn0b29fa8d
+Levant|140 2nd Street|04ca0b25dj8d
+Sol Food Restaurant|151 Petaluma Blvd S|04cd0b21gr8d
+Ortegas Market|946 Caulfield Ln|04gq0b2x9o8d
+West Side Stories Petaluma|417 Western Ave|04a80b1wkm8d
+Cowgirl Creamery|107 H St|04dp0b1zba8d
+Chinatown Restaurant|157 Kentucky St|04az0b2o4d8d
+Pearl|500 1st St|04dr0b1udj8d
+Los Reyes Taqueria|953 Lakeville St|04ge0b2xdo8d
+West Side Stories Petaluma|417 Western Ave|04e30b1kkm8d
+Warhammer|957 Lakeville St|04gd0b2wah8d
+Curves|2000 Lakeville Hwy|04ja0b219t8d
+Alman Marsh|Alman Marsh Os|04jg0b19fa8d~
+Boho Bungalow|143 Kentucky St|04b10b2k8j8d
+Ooh La Luxe|109 Petaluma Blvd N|04bf0b2fm68d
+Troy's Student Store|201 Fair St|049v0b0faa8d~
+Umpqua Bank|201 Western Ave|04ax0b261q8d
+Angela's Organic Ice Cream|134 Petaluma Blvd N|04be0b2lba8d
+Pazzo|132 Keller St|04av0b2ibu8d
+Rise Academy|500 Vallejo St|04er0b3edq8d
+Rojas Market|351 E Washington St|04cc0b3g9o8d
+Sonoma Taco Shop|953 Lakeville St|04fw0b2uh68d
+The New Yorker Pizza|3 Petaluma Blvd N|04bo0b24fy8d
+Metro Hotel & Cafe|508 Petaluma Blvd S|04dl0b1fb48d
+Brewsters Beer Garden|229 N Water St|04b70b321u8d
+Bijou Restaurant|190 Kentucky St|04b20b2qh68d
+The Shuckery|100 Washington St|04ax0b2ri28d
+Quiote|121 Kentucky St|04b40b2edo8d
+Stockhome|220 Western Ave|04as0b25dp8d
+Stellina Pronto|23 Kentucky St|04b90b251l8d
+Luma Bar and Eatery|50 E Washington St|04bt0b2kdj8d
+Everest Indian Restaurant|56 E Washington St|04bw0b2nbg8d
+Wild Goat Bistro|6 Petaluma Blvd N|04bv0b2c0e8d
+River Front Cafe|224 B St|04bv0b2c3i8d
+Tortilla Real|5 Petaluma Blvd S|04by0b27do8d
+Hank's|151 Petaluma Blvd S|04cb0b20fy8d
+Table Culture Provisions|312 Petaluma Blvd S|04cx0b1p0e8d
+Aqus Cafe|189 H St|04dy0b1l3i8d
+Grand Central Petaluma|226 Weller St|04cj0b2q3i8d
+Risibisi|154 Petaluma Blvd N|04bd0b2pbu8d
+Chef Debra Cargile|359 E Washington St|04ca0b3fbu8d
+Anna's Seafood|901 Lakeville St|04fu0b2ti28d
+The Canton|951 Lakeville St|04gc0b2x4d8d
+Chicken Pharm|132 Keller St|04av0b2i478d~
+Restaurante Barcelona|359 E Washington St|04ca0b3fj88d
+Brixx Pizzeria|16 Kentucky St|04bc0b27fy8d
+North Bay Cafe|25 Petaluma Blvd S|04by0b243i8d
+Real Doner|307 F St|04d20b1l6k8d
+Miyoko's|2086 Marina Ave|04jx0b1wh68d
+United States Postal Service|120 4th St|04c70b1pge8d
+Tomales Bay Foods|2080 Lakeville Hwy|04k10b228m8d
+Fairwest Grocery|741 Western Ave|048w0b1i9o8d
+Tea Room Cafe|316 Western Ave|04al0b233i8d
+Petaluma Pie Company|125 Petaluma Blvd N B|04ba0b2j1l8d
+Tresor Cuisine|501 Lakeville St|04en0b2y1l8d
+Courtyard By Marriott Petaluma Sonoma County|700 Caulfield Lane|04h30b1zb48d
+Lucky Strike Petaluma|1100 Petaluma Blvd S|04fu0b072v8d
+Teeceeellc|23 Kentucky St|04b90b25h68d
+Tuscan Gardens|316 B St|04bn0b21938d
+Pho Sonoma|140 2nd St|04c70b25lk8d
+Trattoria Roma|140 2nd St|04c90b25bu8d
+Hoocha Tasting Room|133 Copeland St|04c30b3g328d
+Petaluma Creamery|621 Western Ave|049o0b1oba8d
+China Palace|20 E Washington St|04bm0b2v4d8d~
+Columbia Bank|35 E Washington St|04bo0b311p8d~
+The Hot Spot Petaluma|5 Petaluma Blvd N|04bo0b230v8d
+Pizza Takeout & Delivery||04gg0b2w7y00
+Mc Kinley Elementary School|200 Douglas St|04ae0b0z778d
+Thai Issan Restaurant|208 Petaluma Blvd N|04b90b2xh68d
+The Social Club|132 Keller St|04av0b2i0e8d
+Maguire's Pub|145 Kentucky St|04az0b2lh68d
+FoodBar|139 Petaluma Blvd N|04ba0b2l0e8d
+Topsy's Kitchen|131 Kentucky St|04b30b2g4v8d
+Aram's Cafe|131 Kentucky St|04b20b2g3i8d
+Cafe Zazzle|121 Kentucky St|04b40b2fh68d
+Shree Indian Cuisine|220 Western Ave|04as0b27bg8d
+Rex Ace Hardware|313 B St|04br0b21a08d
+Aloha Kai Studio|6 Petaluma Blvd N|04br0b2bh68d
+Twisted 2|29 Petaluma Blvd N|04bg0b28h68d
+Graffiti Restaurant|101 2nd St|04bx0b2b0e8d
+Jennie Lows|140 2nd St|04cb0b254d8d
+Petaluma Farmers Market|Walnut Park D St &|04ci0b1r7t8d
+Luma|500 1st St|04dr0b1t0e8d
+Traxx Bar & Grill|219 Lakeville St|04cz0b3d1t8d
+Zimi|20 Grey St|04bx0b39h68d
+Graziano's Ristorante|170 Petaluma Blvd N|04bd0b2rbu8d
+Romeo's Pizza & Pasta|35 E Washington St|04bn0b2zfy8d
+The 35 Thai Kitchen|35 E Washington St|04bn0b34kl8d
+Heaven Scent Cafe|929 Lakeville St|04fu0b2t3i8d
+Caffeine Inc.|775 Baywood Dr|04iq0b1q4r8d
+Tolay Restaurant|745 Baywood Dr|04j20b1hb48d
+Perry's At the Marina|765 Baywood Dr|04j10b1l4r8d
+South Side Coffee|301 Mountain View Ave|04fe0b0p3i8d
+Simply Strudel|600 Petaluma Blvd S|04dt0b1b3i8d
+Suiteoaks|820 I St|04cw0azqb48d
+Anna B's Kitchen|1300 Mountain View Ave|04ft0axv9o8d
+South City Market|301 Mountain View Ave|04fd0b0p558d
+M Maselli and Sons Hardware|519 Lakeville St|04ev0b2ta08d
+Point Reyes Lighthouse||04ab0auoef8d
+Jackie Boy's BBQ|20 Grey St|04bv0b330e8d
+Chelsea Antiques|148 Petaluma Blvd N|04be0b2o0j8d
+Bank of America Financial Center|200 Kentucky St|04b40b2v1q8d
+Volpi's Ristorante & Bar|124 Washington St|04ar0b2pbu8d
+Della Fattoria Downtown Cafe|143 Petaluma Blvd N|04ba0b2l1l8d
+Petaluma Coffee & Tea Co.|212 2nd St|04cp0b204r8d
+ExtraMile|1002 Lakeville St|04gj0b2p558d
+Subway|961 Lakeville St|04gf0b2xht8d
+Turning Basin Petaluma||04by0b2ifa8d
+Sauced BBQ & Spirits|151 Petaluma Blvd S|04cc0b211u8d~
+Hog Island Oyster Co|419 1st St|04dn0b23h68d~
+Empres Post Acute Rehabilitation|300 Douglas St|04a20b0qb08d
+Art Play Café|146 Kentucky St|04b50b2m3i8d
+Petaluma Seed Bank|110 Petaluma Blvd N|04bi0b2geo8d
+24 Hour Fitness|6 Petaluma Blvd North|04bt0b2b9t8d
+Bubbles & Delights Café|359 E Washington St|04ca0b3f318d
+7-Eleven|2000 Lakeville Hwy|04jn0b21558d
+Flourish|5 4th St|04bf0b238j8d
+Old Chicago Pizza Restaurant|41 Petaluma Blvd N|04bg0b28fy8d
+Cowgirl Creamery|2080 Lakeville Hwy|04k20b20458d
+Miwok Valley Charter School|1010 St Francis Dr|04jl0b32778d
+Leib Senior Apartments|210 Douglas St|04aa0b0yaf8d
+Cavanagh Gym|426 8th St|04ci0b01ji8d
+7-Eleven|124 Petaluma Blvd S|04ca0b1w558d
+Golden Eagle Shopping Center|280 E Washington St|04bu0b2qih8d~
+Metro by T-Mobile|64 E Washington St|04bz0b2vdu8d
+7-Eleven|430 Washington St|049y0b2h558d
+9Round Fitness|925 Lakeville St|04fw0b2wc88d
+BODYROK Petaluma- Pilates|5 Petaluma Blvd S|04by0b27fx8d
+OLD CAZ Backyard|20 Grey St|04bv0b38328d
+Deaf Dog Coffee|134 Petaluma Blvd N|04bg0b2lh68d~
+Cultivate|5 Petaluma Blvd S|04by0b27h68d~
+El Pacifico Market|451 Lakeville St|04ec0b2u9o8d~
+LAKEVILLE SHELL|1001 Lakeville St|04gp0b2s948d
+Velasco's North of the Border|190 Kentucky St|04b10b2qdo8d
+Past Perfect|400 Western Ave|04ac0b220j8d
+Andy's Kitchen & Sushi Bar|212 Western Ave|04at0b26k18d
+Divine Mother Tea n Coffee|40 4th St|04bw0b1u3i8d
+McNear's Saloon & Dining House|23 Petaluma Blvd N|04bj0b250e8d
+Papyrus|36 Petaluma Blvd N|04bo0b283w8d
+Hiro's Japanese Restaurant|107 Petaluma Blvd N|04bd0b2eby8d
+Dempsey's Restaurant & Brewery|50 E Washington St|04bt0b2k328d
+Sole Desire Shoes|151 Petaluma Blvd S|04c60b22ie8d
+Sunrise Donuts|68 E Washington St|04c00b2v6l8d
+Kelly-Moore Paints|905 Lakeville St A-1|04fv0b2tao8d
+Valero|910 Baywood Dr|04ip0b2f8z8d
+Clearview Wealth Partners|765 Baywood Dr|04iu0b1o1q8d
+Ten Pins Boulevard Bowl Cafe|1100 Petaluma Blvd S|04fs0b070e8d
+Petaluma River Heritage Center|260 Water St|04be0b31e98d~
+Petaluma River|224 Weller St|04co0b2ih98d
+Luma Fitness|270 Petaluma Blvd N|04b10b3a9t8d
+Fiber Circle Studio|113 Kentucky St|04b50b2e0y8d
+Military Antiques & Museum|300 Petaluma Blvd N|04b00b3b0j8d
+The Hunter & The Bird|6 Petaluma Blvd N|04bp0b2b4a8d
+Wildflower Cottage|209 Western Ave|04av0b237x8d
+UPS Authorized Shipping Outlet|40 4th St|04bp0b1z5d8d
+Starstruck Boutique|123 Kentucky St|04b60b2h4m8d
+Boost Mobile|58 E Washington St Petaluma|04bu0b30du8d
+Public Storage|2557 Petaluma Blvd S|04jl0azni78d
+Apple Box Cafe|224 B St|04bt0b2b4r8d~
+256 North|256 petaluma blvd|04b50b360e8d~
+Torches|256 Petaluma Blvd N|04b30b350e8d~
+Costeaux Petaluma|110 Washington St|04av0b2q1l8d~
+De Schmire|304 Bodega Ave|048f0b2h8w8d~
+Cotija Restaurant|330 Western Ave|04al0b24h68d~
+The Portuguese Market|125 Washington St|04au0b2nh68d~
+Thai Ginger Bistro|139 Petaluma Blvd N|04ba0b2lkl8d~
+Dragons View|212 Western Ave|04as0b274d8d~
+Bricks Petaluma|16 Kentucky St|04bd0b27h68d~
+SlamBurger|5 Petaluma Blvd S|04bx0b263c8d~
+Tres Hombres|151 Petaluma Blvd S|04ce0b22do8d~
+Chili Joe|312 Petaluma Blvd S|04cw0b1o0e8d~
+David Yearsley River Heritage Center|Steamer Landing at McNear Peninsul|04dl0b2ffa8d~
+Lolita's Market|451 Lakeville St|04eb0b2v9o8d~
+Tacos don Pepe|20 Grey St|04bv0b38do8d~
+Lemongrass Thai Noodle|208 Petaluma Blvd N|04ba0b2wkl8d~
+Sal's Bistro and Grill|919 Lakeville St|04fs0b2sh68d~
+Marina Bean|775 Baywood Dr|04iq0b1p3i8d~
+Petaluma Farmers Market|1 Walnut Park|04bo0b0t7t8d~
+Petaluma - Kentucky St|131 Kentucky St|04b10b2gfy8d
+The Find|322 Western Ave|04ak0b22i58d
+The Training Center|149 Kentucky St|04b10b2i9t8d
+Sonoma Spice Queen|9 4th St|04bh0b23ja8d
+Our Best Friends|301 2nd St|04cz0b21fn8d
+Gathering Thyme|426 Petaluma Blvd S|04dd0b1ha48d
+Sportsman's Arms|913 Lakeville St|04fx0b2u9r8d
+Low Cost Ignition Interlock|1051A Lakeville St|04gt0b2o4m8d
+Intoxalock Ignition Interlock|1051A Lakeville St|04gt0b2shm8d
+Luma Fitness|800 Petaluma Blvd S|04ew0b0v9t8d
+Hidden Gem Farms|595 Deer Creek Ln|04j40aur7f8d
+Petaluma City Hall|11 English St|04ac0b1tks8d
+BlendCraft|3 4th St|04bf0b24iw8d
+Tall Toad Music|43 Petaluma Blvd N|04bh0b2aed8d
+Marisa's Fantasia|29 Petaluma Blvd N|04bi0b288j8d
+Splendid Little Shoppe|140 Petaluma Blvd N|04bf0b2nm68d
+Jupiter Foods|100 Petaluma Blvd N|04bk0b2eja8d
+Refill Mercantile|6 Petaluma Blvd N|04bs0b2b558d
+Quinua Restaurant Cocina Peruana|500 Petaluma Blvd S|04di0b1gh68d
+Petaluma Home & Garden|516 Petaluma Blvd S|04dp0b1eap8d
+Wicked Slush Petaluma|122 American Aly|04b90b2hba8d~
+Fourth and Sea Fish & Chips|101 4th St|04c20b1vi28d
+Buffalo Billiards|246 Petaluma Blvd N|04b40b34g88d
+Acme Burger - Petaluma|330 Western Ave|04ah0b233c8d
+Phoenix Theater|201 Washington St|04ap0b2mec8d

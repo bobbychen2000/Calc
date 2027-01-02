@@ -1,0 +1,900 @@
+Andersen Bakery|2033 Stoneridge Mall Rd|09t306ww1l8i
+Rustic Bakery|2017 Larkspur Landing Cir|05bq08uo1l5s
+Rustic Bakery|1407 Grant Ave|04tp0a3f1l7p
+85°C Bakery Cafe|1689 Arden Way|0dou0dw51l9r
+85C Bakery Cafe|3251 20th Ave|05ky075s1la5
+Sheng Kee Bakery|526 Westlake Center|05jc06xq1l2t
+Andersen Bakery|31097 Courthouse Dr|08qs06701lcv
+Starbread Bakery|31859 Alvarado Blvd|08pj063e1lcv
+Sheng Kee Bakery|1941 Irving St|05ka07fm1la5
+Le Marais Bakery|498 Sanchez St|05xo07f01la5
+Boudin Bakery Cafe|251 Geary Street Macy's|064707m41la5
+85°C Bakery Cafe|541 W Capitol Expy|0ae803o81laf
+85C Bakery Cafe|43368 Boscell Rd|09g805fg1l4g
+85C Bakery Cafe|35201-V|08w605rt1l7i
+Le Marais Bakery|E Blithedale Ave 250 A|052s08in1l6m
+Rustic Bakery|1550 Tiburon Blvd|05pg08ar1l10
+Boudin Bakery Cafe|Pier 39 Level|063i07s91la5
+Sheng Kee Bakery|2307 Telegraph Ave|079e088t1l13
+85C Bakery Cafe|1691 Willow Pass Rd|08xo09201l2i
+Starbread Bakery|1989 Peabody Rd|09i30bum1lcx
+85C Bakery Cafe|878 W Benjamin Holt Dr|0ehj09c61lc4
+La Bou Bakery and Cafe|8694 Elk Grove Blvd|0e120cet1l3n
+La Bou Bakery and Cafe|945 Howe Ave|0drm0drh1l9r
+La Bou Bakery and Cafe|7250 Fair Oaks Blvd|0eg30e571l1z
+Sheng Kee Bakery|2964 S Norfolk St|072705qx1lal
+Andersen Bakery|1737 Post St|05xl07ln1la5
+Andersen Bakery|1390 Market St|061d07je1la5
+Sheng Kee Bakery|10122 Bandley Dr|08zy041q1l2s
+Sheng Kee Bakery|34332 Alvarado-Niles Rd|092y062y1lcv
+Rustic Bakery|1139 Magnolia Ave|051408ut1l5s
+85°C Bakery Cafe|5-L Serramonte Center|05mo06qg3i2t
+Le Marais Bakery|1138 Sutter St|060v07mh1la5
+85°C Bakery Cafe|1183 S De Anza Blvd|090a03w01laf
+Andersen Bakery|925 Blossom Hill Rd|0aat03hn1laf
+La Bou Bakery & Cafe|4400 Del Rio Rd|0d2x0deh1l9r
+Andersen Bakery|Hillsdale Mall|06xq05os1lal
+Andersen Bakery|3 Serramonte Ctr|05mk06q41l2t
+Boudin Bakery Cafe|3 W Area Dr|069n06bs1la5
+Boudin Bakery Cafe|4 Embarcadero Ctr|067d07oe1la5
+85C Bakery Cafe|5591 Sky Pkwy|0dmh0d4e1l9r
+Red Bird Bakery|463 Sebastopol Ave|03qz0clq1lbb
+Red Bird Bakery|560 E Cotati Ave|03vg0bsh1l2m
+Third Culture Bakery|1310 S California Blvd|08s708g01ld7
+85C Bakery Cafe|19459 Stevens Creek Blvd|0969041j1l2s
+Sheng Kee Bakery|386 Barber Ln|09wh04sv1l6o
+85°C Bakery Cafe|878 W Benjamin Holt Dr|0e7v09c63ic4
+85C Bakery Cafe|2725 Stoneridge Dr|0afa06x51l8i
+Sheng Kee Bakery|220 Skyline Plaza|05hr06sx1l2t
+Sheng Kee Bakery|1842 N Milpitas Blvd|09y6052f1l6o
+Andersen Bakery|270 Great Mall Dr|0a1q04qr1l6o
+85C Bakery Cafe|1299 Washington Ave C-1|081r074v1lai
+Jane The Bakery|1881 Geary Blvd|05wp07l91la5
+Boudin Bakery|399 10th Ave|05n507kj1la5
+Wholesome Bakery|299 Divisadero St|05vu07i11la5
+Safeway Bakery|2505 San Ramon Valley Blvd|09fr07ic9oar
+Mexico Bakery|1560 Alum Rock Ave|0acc048y1laf
+Mexico Bakery|2811 Story Rd|0am4049p1laf
+The Model Bakery|1357 Main St|05mt0d5j1lbz
+Pushkin's Bakery|1820 29th St|0dby0dm01l9r
+Model Bakery|644 1st St|072z0bl11l7f
+Andersen Bakery|115 Sun Valley Mall|08sj090f1l2i
+Tartine Bakery|600 Guerrero St|05zj07f21la5
+Whole Foods Bakery|450 Rhode Island St|065g07fw1la5
+Brioche Bakery & Cafe|210 Columbus Ave|064n07p11la5
+Valerio's City Bakery|2518 Berryessa Rd|0aco04j61laf
+Market Hall Bakery|5655 College Ave|07be081y9o7r
+La Esperanza Bakery|5044 Franklin Blvd|0dbk0dcd9o9r
+Sugar Bowl Bakery|1963 Sabre St|088206m91l4w
+Starbread Bakery|980 King Plz|05n806kb1l2t
+Arizmendi Bakery|1331 9th Ave|05ns07fm1la5
+Sugar Bowl Bakery|2238 Geary Blvd|05uw07l61la5
+Starter Bakery|901 Gilman St|06y008c61l13
+Arizmendi Bakery|1002 Fourth St|056y091v1laq
+Arizmendi Bakery|3265 Lakeshore Ave|07dc07sq1l7r
+Starter Bakery|5804 College Ave|07bd082n1l7r
+Walmart Bakery|2701 N Texas St|08zk0beq1l3y
+Starbread Bakery|2931 Harbor St|0a4z09bn1l8g
+Boudin Bakery Cafe|3251 20th Avenue|05kv075z1la5
+Boudin Bakery Cafe|2855 Stevens Creek Boulevard Vly|09ol04243ib3
+Andersen Bakery|137 E El Camino Real|08pd04gu1l77~
+Village Bakery|524 2nd St|0b980dg71l2x
+Batter Bakery|1517 Pine St|060g07mu1la5
+Walmart Bakery|5095 Almaden Expy|0a7i03is1laf
+La Bou Bakery & Cafe|8109 Fruitridge Rd|0dtp0dbc4r9r
+Cocola Bakery|2810 Bay Rd|07oi059t1l90
+La Reyna Bakery|3114 24th St|062707cm1la5
+Arsicault Bakery|397 Arguello Blvd|05pr07l61la5
+Arsicault Bakery|87 McAllister St|062i07kh1la5
+Arsicault Bakery|1070 Bridgeview Way|069c07iu1la5
+Village Bakery|3851 Sebastopol Rd|03df0cji1lbb
+Ayelet Bakery|15 Town and Country Vlg|080u04xd1l84
+Walmart Bakery|350 Walters Rd|09c10b4q1lc8
+Walmart Bakery|10355 Trinity Pkwy|0e2g09na1lc4
+Brioche Bakery and Cafe|1640 Haight St|05sj07he1la5
+Third Culture Bakery Berkeley|2701 Eighth St|070b085m1l13
+Butter Cream Bakery and Diner|2297 Jefferson St|06z70bmt1l7f
+85°C Bakery Cafe-Fairfield|1305 Gateway Blvd e1|08vc0bao1l3y
+Bakery la Mejor|3329 24th St|060w07ch1la5
+Kee Wah Bakery|10370 S De Anza Blvd|090f03zv1l2s
+Kee Wah Bakery|4288 Dublin Blvd|0a7w06zb1l37
+Corner Bakery Cafe|3375 El Camino Real|087m04s93i84
+Little Sky Bakery|506 Santa Cruz Ave|082i053f1l6j
+Delizias Bakery|5320 Monterey Hwy|0aqo03jp1laf
+Copenhagen Bakery & Cafe|1216 Burlingame Ave|06l2060f1l1l
+J&j Bakery|324 Grand Ave|063906lo1lbw
+Corner Bakery Cafe|1690 Saratoga Ave|09bp03sm3iaf
+Delizias Bakery|3975 Senter Rd|0am603q61laf
+La Reyna Bakery|1201 Piner Rd|03jy0cwjh6bb
+Andersen Bakery|1150 El Camino Real|061d06gj1la2
+Sogo Bakery|1350 Grant Rd|08o104gh1l77
+Sheng Kee Bakery|10961 N Wolfe Rd|095704501l2s
+Sogo Bakery|10889 S Blaney Ave|092q03xv1l2s
+Andersen Bakery|2855 Stevens Creek Blvd|09o1041u1lb3
+Sogo Bakery|37600 Filbert St|08zo05l51l7i
+Sogo Bakery|46875 Warm Springs Blvd|09sn05b51l4g
+Starbread Bakery|5855 Jarvis Ave|08vu05sv1l7i
+Kee Wah Bakery|1718 N Milpitas Blvd|09yb05211l6o
+Coco's Bakery|4193 1st St|0b7l06wch660
+Starter Bakery|1552 Beach St|070n07xx1l7r
+Rustic Bakery|4342 Redwood HWY|053o09dc1laq
+Starter Bakery|5300 Claremont Ave|0796080s1l7r
+Coco's Bakery|1501 Farmers Ln|03y70cm10ebb
+Walmart Bakery|4420 Florin Rd|0dgu0d2p1l9r
+La Bou Bakery & Cafe|8887 Folsom Blvd|0e3c0djd1l9r
+La Bou Bakery and Cafe|4271 Truxel Rd|0d1g0e9o4r9r
+La Bou Bakery and Cafe|1122 11th St|0d660dpy1l9r
+Coco's Bakery|1830 Arden Way|0dpb0dvd0e9r
+La Bou Bakery Cafe|10909 Olson Dr|0es80dum1l8v
+Woodside Bakery & Cafe|325 Sharon Park Dr|07qi04t71l6j
+Alvarado Street Bakery|2225 S McDowell Boulevard Ext|04p20b1f1l8d
+Costeaux French Bakery|417 Healdsburg Ave|02j90dzi1l4y
+Specialty’s Café & Bakery|1886 S Norfolk St|070005tp1lal
+Cherry Blossom Bakery|1552 Ocean Ave|05pt074u1la5
+Specialty’s Café & Bakery|880 Sierra Point Pkwy|06aw06qq1l1f
+Don Polvoron Bakery|669 W Tennyson Rd|08q806f71l4w
+Pineapple King Bakery|1915 Irving St|05kf07fm1la5
+Noe Valley Bakery|28 W Portal Ave|05nt079a1la5
+La Mexicana Bakery|2804 24th St|063w07cp1la5
+Cherry Blossom Bakery|844 Clement St|05n807l11la5
+Bui Phong Bakery|2800 International Blvd|07hj07k81l7r
+Chapinlandia Bakery|4737 International Blvd|07mp07hi1l7r
+Pena's Bakery|3355 Foothill Blvd|07jz07l21l7r
+Focaccia Market Bakery|119 Sacramento St|067007oa1la5
+Bui Phong Bakery|370 Keyes St|0a9c041e1laf
+Terdi Art Bakery|3005 Silver Creek Rd|0aoz03xj1laf
+La Farfalla Bakery|39947 Mission Blvd|09mk05u61l4g
+Primrose Bakery|350 Main St|0a7r06mp1l8i
+Satvik Eggless Bakery|6599 Dublin Blvd|09xx06za1l37
+Don Polvoron Bakery|4524 LAS POSITAS Rd|0b8l06xt3i60
+Flour Craft Bakery|129 Miller Ave|052308il1l6m
+Napoleon Super Bakery|810 Franklin St|075p07pr1l7r
+Little Maya Bakery|985 Broadway St|07c80a5i1lcy
+Little Maya Bakery|18981 CA-12|05l50blo1lbs
+A Sweet Affair Bakery|1990 N California Blvd|08r008jh1ld7
+A Sweet Affair Bakery|1815 Ygnacio Valley Rd|08ys08md1ld7
+United Bakery|940 Riverside Pkwy|0clh0dsq1ldf
+United Bakery|1115 Shore St|0crj0dow1ldf
+Sogo Bakery|1688 Hostetter Rd|0a5n04j11laf
+Sogo Bakery|3288 Pierce St|06vu08ha1l96
+Feel Good Bakery|1650 Park St|07eu07gu1l07
+Lawson's Bakery|15862 Monterey Rd|0c1c02ef1l71
+Amia Bakery|39095 Fremont Hub|09ct05r41l4g
+Flour Chylde Bakery|850 Grant Ave|04vn0a341l7p
+Model Bakery|1315 N Main St|08sk08gw1ld7
+Specialty's Cafe & Bakery|100 California St|066r07o33ia5
+Little Sky Bakery|506 Santa Cruz Ave|07um051s1l6j
+Hong Kong Bakery|4711 Mission St|05w8074d1la5
+Chapinlandia Bakery|524 W Tennyson Rd|08qn06f61l4w
+California Bakery|719 Taraval St|05lp079x1la5
+Specialty's Cafe & Bakery|369 Pine St|065o07nk3ia5
+Specialty's Cafe & Bakery|1 Post St|065h07mo3ia5
+Jin's Bakery & Coffee|3050 El Camino Real|09ee049c3ib3
+Sunflower Bakery|1500 Sycamore Ave|075l09c41l50
+The Model Bakery|644 1st St|07350bl13i7f
+Cocola Bakery|3251 20th Ave|05kw075q1la5
+Third Culture Bakery|549 Irving St|05og07fs1la5
+Delizias Bakery|1575 S Winchester Blvd|09n403ti1l1u
+Bakery La Mejor|34572 Alvarado-Niles Rd|093z062m1lcv
+Red Bird Bakery|3279 Dutton Ave|03ob0cba1lbb
+Village Bakery|1445 Town and Country Dr|03u90cri1lbb
+La Reyna Bakery|1 Padre Pkwy|03sc0byj1l9g
+J&J Bakery|6019 Stockton Blvd|0dlf0d93129r
+Sara Lee Bakery Group|7601 Wilbur Way|0dwt0cyz1l9r
+Sara Lee Bakery Group|2452 Boeing Way|0f5508k91lc4
+Princess Bakery|4617 Mission St|05wj074s1la5
+Hong Kong Bakery|210 Castro St|08nc04ky1l77
+Red A Bakery|634 Clement St|05nv07l11la5
+El Nopal Bakery|103 Salinas Rd|0b7b00sd1lda
+El Nopal Bakery|216 3rd St|0dvn00ew1l53
+Bakery Taqueria Uno|36601 Newark Blvd|08zq05pcdo7i
+Flour Craft Bakery|702 San Anselmo Ave|04wy092r1la0
+Pegasus Bakery & Cafe|6825 Stockton Blvd|0dnh0d4v1l9r
+Estelle Bakery & Pâtisserie|2710 5th St|0bfl0dim1l2x
+Estelle Bakery & Pâtisserie|615 David J Stern Walk|0d4j0dqq1l9r
+Estelle Bakery & Pâtisserie|2530 Arden Wy|0dva0dut1l9r
+Ones Cafe & Bakery|3483 Castro Valley Blvd|08om06wq1l22
+Napoleon Super Bakery|1049 Stockton St|063v07ojh6a5
+Pure Grain Bakery|11 Townsquare|09ct0c0g31cx
+Satvik Eggless Bakery|7912 Persica Ct|09t107jj1lar
+ABC Bakery Cafe|2500 Noriega St|05h207cx1la5
+Wholesome Bakery|3376 18th St|061007f81la5
+Boudin Bakery|25 Van Ness Ave|060r07j11la5
+Bernal Bakery|45 Wright St|064m07b51la5
+Feel Good Bakery|3215 Encinal Ave|07gi07dl1l07
+Pena's Bakery|3912 International Blvd|07kn07in1l7r
+ABC Bakery Cafe|650 Jackson St|064j07oq1la5
+Bakery Taquería Uno|1854 Whipple Rd|08un067tdocv
+Linda's Bakery|872 E Santa Clara St|0a8m04781laf
+Golden Bakery|30 S Park Victoria Dr|0a5t04wd1l6o
+Linda's Bakery|3431 Macdonald Ave|06nx08r21l96
+Sunflower Bakery|301 Marina Ctr|08zl0b4y1lc8
+Pure Grain Bakery|600 Eubanks Ct|09kb0cbe1lcx
+Alvarado Street Bakery|3487 Orange Grove Ave|0e0l0e9r1l7m
+Coco's Bakery Restaurant|1206 Oakmead Pkwy|09am04iw0ec9
+Specialty's Café & Bakery|2702 Augustine Dr|09gn04hg3ib3
+Coco's Bakery Restaurant|4391 Treat Blvd|09au08yr0e2i
+Hing Wang Bakery|339 Judah St|05ny07f91la5
+Universal Bakery|3458 Mission St|05zx079i9pa5
+Aria Market and Bakery|1552 Webster St|074i07iv9o07
+Beckmann's Old World Bakery|1053 17th Ave|09cv01bf1lb5
+L'epi D'or Bakery|19675 Stevens Creek Blvd|094e041i1l2s
+Freedom Bakery|125 Hangar Way|0avo00yp1lda
+The Heavenly Bakery|601 San Benito St|0dvg00dz1l53
+Bijan Bakery and Cafe|170 S Market St|0a48043x1laf
+La Soledad Bakery|17865 Monterey Rd|0bw402ky1l71
+L'acajou Bakery & Cafe|5020 Woodminster Ln|07qj07sy1l7r
+Town Bakery and Cafe|337 Rheem Blvd|089x086u1l70
+One House Bakery|918 First St|081o09no1l12
+Faria Bakery|3413 Broadway|0dct0dit1l9r
+T & 5 Bakery Cafe|8765 Center Pkwy|0dqo0cn41l9r
+Fatcat Bakery|8130 Berry Ave|0dti0d5t1l9r
+Ettore's Bakery & Cafe|2376 Fair Oaks Blvd|0du00dor1l9r
+Lolita Artisanal Bakery|3790 S El Camino Real|06zp05nt1lal
+The Village Bakery|3052 Woodside Rd|07ai04ux1ldp
+Golden Glaze Bakery|2780 San Mateo Ave|07n605851l90
+Brew Coffee and Bakery|3176 MIDDLEFIELD Rd|07od056q4r90
+Rosalind Bakery|450 Manor Plaza|05gq06kc1l81
+Mazzetti's Bakery|101 Manor Dr|05h406jy1l81
+Ambrosia Bakery|2605 Ocean Ave|05lt076r1la5
+Sweet Dreams Bakery|7743 El Camino Real|05om06ti1l2g
+A-1 Bakery|1727 Ocean Ave|05pd074w1la5
+Chase Luck Bakery|1325 Ocean Ave|05qh074m4da5
+Andrea's Bakery|4511 Mission St|05wv07581la5
+Fancy Wheat Field Bakery|2684 San Bruno Ave|0656075q1la5
+Green Bakery & Café|692 Fremont Ave|08ij04bqlk66
+Bakery Street Inc|1465 Factor Ave|080n06yz1lai
+Chinese Bakery & Deli|981A Manor Blvd|084d06vs1lai
+La Ca Bakery & Cafe|24788 Amador St|08kb06l43i4w
+Balkh Bakery & Deli|32730 Alvarado Blvd|08si06251l4g
+Sweet Passion Bakery|3020 Taraval St|05eu079q1la5
+Happy Bakery|2253 Irving St|05jd07fl1la5
+Sunset Bakery|1410 9th Ave|05nv07f71la5
+El Yucateco Bakery|2907 16th St|061907g31la5
+Little Bee Bakery|1501 Cortland Ave|063m07941la5
+Lung Fung Bakery|1823 Clement St|05kb07ku1la5
+Schubert's Bakery|521 Clement St|05o707l01la5
+Sam's Bakery|803 Ellis St|060t07lc1la5
+Stockton Bakery|1049 Stockton St|063v07oj1la5
+Crispian Bakery|1700 Park St|07ev07gz1l07
+G&y Bakery Restaurant|881 Clay St|064307o34ra5
+Good Mong Kok Bakery|1039 Stockton St|063x07oj67a5
+AA Bakery & Cafe|1068 Stockton St|063z07ol1la5
+Garden Bakery|765 Jackson St|064207om1la5
+Golden Gate Bakery|1029 Grant Ave|064c07os1la5
+Eastern Bakery|720 Grant Ave|064i07o21la5
+Parachute Bakery|1 Ferry Building|068007ok1la5
+Grand Bakery|3033 MacArthur Blvd|07og07oy1l7r
+Kelly's French Bakery|402 Ingalls St|08vx01851lb5
+La Patisserie Bakery|19758 Stevens Creek Blvd|0942040z1l2s
+Clover Bakery & Cafe|4342 Moorpark Ave|09ff03z81laf
+Yeganeh Bakery|3275 Stevens Creek Blvd|09lx041j1laf
+BiBi Bakery & Cafe|441 Saratoga Ave|09gd040g1laf
+Gu Eum Cake & Bakery|18566 Prospect Rd|09ab03sl1lbf
+Gold Tree Bakery|547 S Bascom Ave|09s503zx1laf
+Greenlee's Bakery|1081 The Alameda|09xy043o1laf
+La Manzana Bakery|1262 Main St|0b0w00wh1lda
+Santa Rosa Bakery|305 Salinas Rd|0b7e00rg1lda
+Del Sol Bakery|7901 Westwood Dr|0ce201my1l4m
+Wheat Valley Bakery|101 Leavesley Rd|0cjn01p31l4m
+Milk Belly Bakery|30 E Santa Clara St|0a3z044y1laf
+C'est Si Bon Bakery|1375 Blossom Hill Rd|0a3s03fk1laf
+Nahita Bakery|1334 S Mary Ave|08vk04911lc9
+WhatCoffee & Bakery|1002 Monroe St|09no048e4rb3
+Diamond Bakery|45300 Industrial Pl|09nb05dh1l4g
+Mary's Bakery|34370 Fremont Blvd|08y305zd1l4g
+Mexicana Bakery|1170 E William St|0abm046b1laf
+Pink Elephant Bakery|415 S King Rd|0afg047g1laf
+Fernandez Bakery|2269 Story Rd|0ajl047w1laf
+111 Bakery|2347 McKee Rd|0afa04dn1laf
+Peters' Bakery|3108 Alum Rock Ave|0al804d61laf
+Fancy Wheat Field Bakery|1362 Stockton St|063t07pd1la5
+Mee Mee Bakery|1328 Stockton St|063u07p91la5
+Semifreddi's Bakery|372 Colusa Ave|071e08hh1l13
+Casa Latina Bakery|1805 San Pablo Ave|0700089ndo13
+Bovine Bakery|11315 Highway 1|031a09sb1l8l
+Creekside Bakery|1719 Grant Ave|04sd0a3e1l7p
+Xinia's Bakery|3550 San Pablo Dam Rd|06sc08z71l3k
+Kopi Bar and Bakery|2155 Center St|077b089f3i13
+Ruby King Bakery Cafe|718 Franklin St|075m07pm1l7r
+Cam Huong Bakery|1088 Webster St|076b07q41l7r
+Sweet Bar Bakery|2355 Broadway|077i07th1l7r
+Ladyfingers Bakery|150 Santa Clara Ave|07az07v31l7r
+La Farine Bakery|4094 Piedmont Ave|07ba07x31l7r
+Forma Bakery|4920 Telegraph Ave|078h07zu1l7r
+Nabolom Bakery|2708 Russell St|07b408611l13
+Lavender Bakery & Cafe|1820 Solano Ave|073o08f31l13
+Hopkins Street Bakery|1584 Hopkins St|073508ci1l13
+Franco American Bakery|202 W 7th St|03np0cmx1lbb
+Scandia Bakery|500 W Napa St|05n40biz1lbs
+Sweetie Pies Bakery|520 Main St|072q0bjn1l7f
+Bella Bakery|1353 Lincoln Ave|04sd0dpz1l1s
+Mayu's Cakes & Bakery|1315 Buchanan Rd|0a8g098u1l8g
+Ruby's Bakery and Cafe|11 Church St|0eun0aah1l63
+Genova Bakery|749 N Sierra Nevada St|0eup08z61lc4
+Freeport Bakery|2966 Freeport Blvd|0d790die1l9r
+Forgotten Bakery|4650 Stockton Blvd|0dj30ddc1l9r
+Dane's Bakery|6494 Broadway|0do60dh61l9r
+Ginelle's Bakery|9015 Bruceville Rd|0dr90ckp1l3n
+Lavash Land And Bakery|9645 Folsom Blvd|0ed00do61l9r
+Lido Cafe and Bakery|7907 Fair Oaks Blvd|0ein0e6d3i1z
+O Cafe Bakery Bistro|10131 Fair Oaks Blvd|0ew10e7kh63v
+La Mexicana Bakery|5550 Franklin Blvd|0dbu0dbc1l9r
+300 Bakery|300 Oracle Pkwy|077w05my1l90
+Olympus Caffe & Bakery|135 Castro St|08nk04l53i77
+Silva Bakery|18563 Mission Blvd|08g606ul1l4w
+Kings Bakery Cafe|2846 Mission St|061207ca1la5
+icafe Bakery|133 Waverly Pl|064a07oa1la5
+Sweet Passions Bakery|1512 Alum Rock Ave|0ac7048v1laf
+Delicieuse Princesse Bakery|317 13th St|076r07qe1l7r
+Gold Coast Coffee & Bakery|25377 Steelhead Blvd|014t0cr54r39
+Cavaliere's Bakery|2600 Mendocino Ave|03pg0cut1lbb
+Bouchon Bakery|6528 Washington St|06gt0cd61ldr
+Sweet Delight Bakery|4476 Mission St|05wt075a1la5
+Honey Bakery & Cafe|2064 Curtner Ave|09rs03n41laf
+La Terra Bakery & Cafe|19960 Homestead Rd|092y045c4r2s
+Victoria Bakery & Café|292 Bon Air Ctr|057v08u91l4s
+Westside Bakery Cafe|2570 9th St|070c086ah613
+Fournee Bakery|2912 Domingo Ave|07dk08641l13
+Yet Bun Bakery|6 W Main St|0eq308vy1lc4
+Paragary Bakery|2726 N St|0dc60dnh1l9r
+Sinbad Market & Bakery|3033 Hurley Way|0dy00dsydp9r
+Coco's Bakery Restaurant|150 E Hamilton Ave|09o003t73i1u
+Half Moon Bay Bakery|514 Main St|05y205491l4v
+Munguia's Bakery|602 E 4th Ave|06su05wy1lal
+Whale City Bakery|490 CA-1|07r401mr1l2w
+New Horizons Bakery|950 King Plz|05n806kk1l2t
+A-1 Geneva Bakery|959 Geneva Ave|05v5072h1la5
+Good Orchard Bakery|4675 Mission St|05wc074j1la5
+Wedemeyer Bakery|314 Harbor Wy|066906iy1lbw
+Raison D'etre A Bakery|179 Starlite St|061l06jw1lbw
+Cuneo Bakery|210 Baden Ave|063l06la1lbw
+J R Rice Bakery|22458 Mission Blvd|08ln06qn1l4w
+Sohelia Bakery|22656 Mission Blvd|08mb06q61l4w
+Elite Bakery|4123 Dyer St|08pr06361lcv
+Boss Bakery|2520 Noriega St|05h007cx1la5
+Wing Lee Bakery|503 Clement St|05oa07l11la5
+Rize Up Bakery|1160 Howard St|063607je1la5
+Les Gourmands Bakery|280 5th St|065807kb1la5
+Delicias Bakery|3460 International Blvd|07jg07j91l7r
+Wong Lee Bakery|732 Jackson St|064707oo1la5
+Yummy Bakery & Cafe|607 Jackson St|064p07op1la5
+El Rosal Bakery|21513 E Cliff Dr|09c9019l1lb5
+Jane Ellen Bakery|2686 Union Ave|09ry03nf1laf
+Rebeca's Bakery|15 1st St|0b5k00tp1lda
+Guadalajara Bakery|139 E Lake Ave|0b5000vm1lda
+Aram Bakery|5837 Camden Ave|09zy03bw1laf
+6500 Leyland Bakery|6500 Leyland Park Dr|0a6703931laf
+El Rico Pan Bakery|231 Willow St|0a5v04031laf
+Van's Bakery|1824 Tully Rd|0am604181laf
+Euro Delights Bakery|1816 Tully Rd|0am904101laf
+Innlay Bakery|5566 Thornton Ave|092505pv1l7i
+Andersen Bakery 15|30703 San Clemente St|08ul06aw1l4w
+Liguria Bakery|1700 Stockton St|063n07q71la5
+Bordenave's Bakery|1512 4th St|05510921h6aq
+Susy's Bakery and Deli|14520 San Pablo Ave|06lt090f1lao
+Piedmont Cafe & Bakery|4054 Piedmont Ave|07b507x13i7r
+Bulacan Bakery|2143 Springs Rd|07ky0a2e1lcy
+El Paso Bakery|8282 Old Redwood Hwy|03tq0brg1l2m
+Molly's Bakery|2700 Yulupa Ave|043y0ck61lbb
+Lucy's Bakery|2414 Jefferson St|06z90bna1l7f
+East Bay Bakery|9000 Crow Canyon Rd|09ul07pe1l2v
+Sweet Bakery|5435 Clayton Rd|09m108w81l2d
+Bonami French Bakery|380 E 10th St|0a6909gs1l8g
+Bella's Bakery|155 Lathrop Rd|0erb07x91l5t
+Qiang's Bakery|707 E March Ln|0eog099l1lc4
+Corner Scone Bakery|322 N California St|0et80abw1l63
+Guatemala Bakery Inc|2342 E Main St|0ezt08wt1lc4
+Midtown Bakery|2301 J St|0day0dpa1l9r
+Popular Portuguese Bakery of San Jose|1636 Alum Rock Ave|0acp04951laf
+Moonside Bakery & Cafe|1224 W Hillsdale Blvd|06qp05nvh6al
+Red House Bakery|2495 San Bruno Ave|064y076hh6a5
+Ana's Bakery|1175 Redmond Ave|0a8u03bf1laf
+Yewon Rice Bakery|1591 Pomeroy Ave|09d404991lb3
+Ube Area Bakery|2229 Railroad Ave|0a3v09d41l8g
+La Michoacana Bakery|3370 Main St|0bgb098r1l7t
+Pampangas Bakery|1619 E Hammer Ln|0epw09f91lc4
+Elite Bakery Cafe|5150 Fair Oaks Blvd|0ebh0dv11l1z
+Coco's Bakery|981 Blossom Hill Rd|0aab03h61laf~
+Frena Bakery and Cafe|132 6th St|063y07ka1la5
+Bakery Mexico No 2|87 E Santa Clara St|0a4604561laf
+El Pan Dulce Bakery|1657 McKee Rd|0abk04ax1laf
+Popular Bakery|1636 Alum Rock Ave|0acp04961laf
+Rising Loafer Cafe & Bakery|3643 Mount Diablo Blvd|08a808ex1l5m
+BurtoNZ Bakery|9076 Brooks Rd S|031i0dii1ldk
+Fluffl Bakery & Cafe|1731 N Texas St B1|08zo0b9w1l3y
+Bouchon Bakery Yountville||075q0b5s1l7f
+Pushkin's Bakery & Cafe Arden Arcade|2920 Arden Wy A|0dx50dus1l9r
+Andersen Bakery|1849 El Camino Real|06a7064t1l1l~
+Sugar Bowl Bakery|5999 Mission St|05r207061l2t~
+Adorable French Bakery|600 W Evelyn Avenue|08ox04ks1l77~
+Andersen Bakery|31097 Courthouse Dr|08qe068r1lcv~
+Sheng Kee Bakery|816 Irving St|05np07ft1la5~
+Sugar Bowl Bakery|3640 Balboa St|05f007j31la5~
+Batter Bakery|2127 Polk St|060307os1la5~
+Arizmendi Bakery|1331 9th Ave|060y07jd1la5~
+Andersen Bakery|303 2nd St|067907ls1la5~
+Andersen Bakery|50 Post St|065g07mu1la5~
+Andersen Bakery|235 California St|066g07nw1la5~
+Batter Bakery|1 Market St|067n07o21la5~
+Adorable French Bakery|4402 Scotts Valley Dr|094501wh1lbh~
+Adorable French Bakery|15 E Main St|09ek03911l68~
+Sogo Bakery|1600 S De Anza Blvd|090k03to1laf~
+Sogo Bakery|471 Saratoga Avenue|09ge04071laf~
+Walmart Bakery|1600 Saratoga Ave|09ci03sq1laf~
+Andersen Bakery|2200 Eastridge Loop|0ap90422h6af~
+Walmart Bakery|4055 Evergreen Village Sq|0b0903ys1laf~
+Andersen Bakery|192 Market Pl|09mo07fu1lar~
+Sogo Bakery|338 Barber Ln|09wg04t11l6o~
+Kee Wah Bakery|386 Barber Ln|09wh04sv1l6o~
+Sheng Kee Bakery|46196 Warm Springs Blvd|09sr05cn1l4g~
+Sheng Kee Bakery|4288 Dublin Blvd|0a7v06za1l37~
+Le Marais Bakery|2201 Larkspur Landing Circle|05c308um1l6m~
+Andersen Bakery|505 Beach St|061d07rq1la5~
+Starter Bakery|1183 Solano Ave|06yy08ey1l0a~
+Batter Bakery|2701 8th St|070c085n1l13~
+Rustic Bakery|5800 Nave Dr|055609qx1l7p~
+Starter Bakery|La Salle Ave|07n307x71l7r~
+Starter Bakery|3001 Telegraph Ave|079a085b1l13~
+Starbread Bakery|1581 Sycamore Ave|076609c61l50~
+Walmart Bakery|10470 Twin Cities Road|0emf0bhx1l4l~
+La Bou Bakery and Cafe|519 L St|0d400dqeh69r~
+La Bou Bakery Cafe|10395 Rockingham Dr|0emg0dp11l8v~
+As Kneaded Bakery|585 Victoria Ct|082q07821lai
+La Sonorense Bakery|163 Willow St|0a65040b1laf
+Monday Bakery|1412 2nd St|07170bjt1l7f
+Jiro Cafe & Bakery|1094 Alameda de las Pulgas|06zs05ha1l0x
+Zest Bakery|1224 Arroyo Ave|079x05f51la3
+New Geneva Bakery|29 San Pedro Rd|05nk06us1l2t
+McGarden Bakery|5131 Mission St|05uz072n1la5
+New Royal Bakery|4773 Mission St|05w007431la5
+Mayfield Bakery & Cafe|855 El Camino Real|080n04xa3i84
+Anko Bakery Cafe|4131 El Camino Real|08al04qb1l84
+Dessert First Bakery|13090 CA-9|08bj02hz1l1b
+Bit of Ireland Bakery|1268 Davis St|07y707411lai
+Joan's Bakery|1423 E 14th St|082b074o1lai
+East 14th Bakery|1780 E 14th St|083d073z1lai
+Black & White Bakery|21120 Mission Blvd|08ie06tb1l4w
+Victor's Bakery|719 Taraval St|05lp079x1la5
+Astranda Bakery|3198 16th St|05zl07g21la5
+Lawrence Bakery Cafe|2290 Mission St|060t07et1la5
+Frena Bakery|5549 Geary Blvd|05k807ka1la5
+Bagel Bakery Cafe|5351 Geary Blvd|05ku07ka1la5
+Alex Bakery|431 Clement St|05oi07l04ra5
+Lotta's Bakery|1720 Polk St|060e07nr1la5
+Pinkie's Bakery|1196 Folsom St|063g07iw1la5
+Focaccia Market & Bakery|1198 Mission St|062l07jl31a5
+Bakery El Sol|3340 E 12th St|07j307j61l7r
+Batter Bakery Kiosk|555 California St|065407no1la5
+Fung Wong Bakery|833 International Blvd|07bl07nrlk7r
+Black China Bakery|216 Fern St|090601fp1lb5
+Loganberry Bakery|16 Camp Evers Ln|092901vr1lbh
+Mama's Bakery|473 N Santa Cruz Ave|09eu03bu1l68
+Sugar Bakery|2750 41st Ave|09ja01g11lbu
+Los Gatos Bakery|15700 Los Gatos Blvd|09ka03e9h668
+A Vie Bakery|923 S Bascom Ave|09s703xj1laf
+Mana Bakery|1477 Freedom Blvd|0b1w00zy1lda
+Janitzio Bakery|1416 Freedom Blvd|0b3500z11lda
+GG's Bakery|1416 Freedom Blvd|0b3200z61lda
+La Santa Cruz Bakery|716 E Lake Ave|0b7j00xi1lda
+Gama Bakery|429 Union St|0b4y00uw1lda
+Sumanos Bakery|358 Locust St|0b3i00tr1lda
+Santa Cruz Bakery|340 E 10th St|0cn701jv1l4m
+San Benito Bakery|55b San Benito St|0dvi00fj1l53
+Hoa Sen Tofu & Bakery|4142 Monterey Hwy|0ajs03p11laf
+Queen Bakery|2869 Senter Rd|0ahw03uk1laf
+Century Bakery|1111 Story Rd|0ad704411laf
+Cuamba's Bakery|1692 Story Rd|0ah0045hh6af
+CD Bakery and Deli|1816 Tully Rd|0ama04131laf
+Joon's Bakery|1236 S Wolfe Rd|095n049t1lc9
+Oroweat Bakery Outlet|456 W Maude Ave|090d04ju1lc9
+LILLIAN BAKERY & CAFE|927 E Arques Ave|097904hh4rc9
+Portuguese Bakery|2082 El Camino Real|09k0048rgdb3
+Dash Coffee And Bakery|44047 Osgood Rd|09pv05heh64g
+Basquia Bakery|3900 Mowry Ave|09cz05s11l4g
+Bad Morning Bakery|6000 Bollinger Canyon Rd|09kl07fl1lar
+M.y Bakery|25 N Milpitas Blvd|0a0o04vv1l6o
+Sultan Bakery|670 Stockton Ave|09xm04661laf
+Tuy Hoa Bakery|1749 Alum Rock Ave|0adr049tlkaf
+Yuen Yang Bakery|30 S Park Victoria Dr|0a5q04wi1l6o
+The Everest Bakery|4555 Livermore Outlets Dr|0ahu06xj1l60
+Waldscraft Bakery|31 Sunnyside Ave|051l08j81l6m
+Waterfront Bakery|2801 Leavenworth St|060z07rs1la5
+Danilo Bakery|516 Green St|064207pqh6a5
+Bright Bear Bakery|2620 Lakeville Hwy|04lp0b271l8d
+Armida'S Bakery & Cafe|2 Bayview St|055y090g3iaq
+Good Butter Bakery|2352 San Pablo Ave|070m09az1l8f
+Barkada Bakery Cafe|4316 Telegraph Ave|078607yn1l7r
+Kam Land Bakery|725 Webster St|075x07pi1l7r
+Wild Rabbit Bakery|3249 Grand Ave|07ck07tbh67r
+Octoberfeast Bakery|1954 University Ave|075w089n1l13
+Virginia Bakery|1690 Shattuck Ave|076l08b31l13
+Once Bitten Bakery|1083 Vine St|02it0dyd1l4y
+East Wind Bakery|3851 Sebastopol Rd|03df0cjj1lbb
+Auntie BS Bakery|3279 Dutton Ave|03od0cbj1lbb
+Bliss Bakery|463 Sebastopol Ave|03qz0clr1lbb
+Full Circle Bakery|10151 Main St|04430bjh1l8b
+Odd Cookie Bakery|10000 Main St|04490bjz1l8b
+The Bakery Model|875 Sousa Ln|074n0bik1l7f
+Joey's Bakery|2556 Jefferson St|06z00bnq1l7f
+Pacifico Bakery|40 Avon Ave|06ww0bj71l7f
+Sunrise Cafe & Bakery|1355 S California Blvd|08s808fqh6d7
+Shaadzee Bakery Bistro|60 Crescent Dr|08s708u63i8h
+Wonder Hostess Bakery Outlet|1950 Market St|08x4091z1l2i
+Rising Loafer Cafe & Bakery|340 Hartz Ave|099d07vz1l2v
+Bits and Bites Bakery|255 Sierra Dr|0a3d099i1l8g
+Lester Farms Bakery|606 Railroad Ave|09hj0daz1ldl
+Legacy Bakery|116 W Turner Rd|0ev20adr1l63
+Wonder-Hostess Bakery Outlet|1140 Waterloo Rd|0evs090k1lc4
+ABC Bakery|1309 Florin Rd F|0d1m0d3d1l9r
+Moonbelly Bakery|6511 Folsom Blvd|0dog0djf1l9r
+Primos Bakery|26238 Thornton Rd|0dpk0azx1lci
+Corner Bakery Cafe EG|8235 Laguna Blvd|0duk0cin3i3n
+Rising Dough Bakery|8135 Elder Creek Rd|0du80d7d1l9r
+The Coffee Shop Bakery|239 4th St|0em90b7h4r4l
+Yellowbill cafe bakery|1425 14th St|0d6z0don4r9r
+Nana's Cafe And Bakery|1555 River Park Dr|0dmd0dw03i9r
+Bäcker Bäck Bakery|2601 Marconi Ave|0dvs0e151l9r
+Neroe’s Bakery|6451 Fair Oaks Blvd|0efr0e171l1z
+Gluten OFF Bakery|9729 Fair Oaks Blvd|0eua0e701l3v
+Creighton's American Bakery|673 Portola Dr|05rl07af1la5
+Matterhorn Restaurant & Bakery|2323 Van Ness Ave|05zl07p0k5a5
+Town’s End Restaurant & Bakery|2 Townsend St|069707kvh6a5
+Ahualulco Panaderia Bakery|3712 Railroad Ave|0a2v09b31l8g
+House of Shaw Café & Bakery|227 Dorris Pl|0enm09173ic4
+Adorable French Bakery|254 Potrero St|090x01e61lb5~
+Galdy's Bakery|2850 Northgate Blvd|0db60e0o1l9r
+Pavel's Deli & Bakery|11076 Coloma Rd|0ev60e0s9o8v
+Moonside Bakery and Cafe|604 Main St|05y005401l4v
+Binka Bites Bakery Cafe|979 Broadway|066z067j1l6n
+Lucky's Bakery and Cafe|2666 Geneva Ave|061r06zz1l2t
+Universal Bakery on Geneva|2803 Geneva Ave|062606zy1l2t
+Red House Bakery and Cafe|2818 San Bruno Ave|065d07591la5
+The Grove Cafe and Bakery|6249 CA-9|08ox01y11l40
+Las Pacitas Salvadorian Bakery|14760 E 14th St|0888070jhsai
+Emmanuel's Pizza & Bakery|1435 E Bayshore Rd|084y054dfy3d
+Always Yours Bakery Cafe|20634 Rustic Dr|08nq06wy1l22
+Cafe Bakery & Restaurant|1365 Noriega St|05kh07d11la5
+Creighton's Bakery Cafe|5214D Diamond Heights Blvd|05v607a71la5
+Arizmendi Valencia Bakery|1268 Valencia St|060f07cm1la5
+Eterna Primavera Bakery|2951 24th St|063507cl1la5
+Moscow & Tbilisi Bakery|5540 Geary Blvd|05ka07kd1la5
+Royal Market Food and Bakery|5335 Geary Blvd|05kw07kb9oa5
+Wise Sons Bagel & Bakery|1520 Fillmore St|05x407l91la5
+Cinderella Bakery and Cafe|436 Balboa St|05oj07ji1la5
+Upfordayz Cafe & Bakery|1801 Polk St|060807ny3ia5
+Jolt N Bolt Bakery & Cafe|2325 3rd St|069h07er3ia5
+Passage To India Bakery & Cafe|5149 Mowry Ave|099705of1l4g
+Kung Sil Rice Bakery Shop|2725 El Camino Real|09g1049l1lb3
+Los Tres Hermanos Bakery|1430 S White Rd|0ap3048w1laf
+Wingen Bakery & Restaurant|50 S Livermore Ave|0b1l06t51l60
+Oaklandia Cafe x Bakery|555 12th St|074y07qv3i7r
+Simurgh Bakery and Cafe|4125 San Pablo Ave|073e07yw1l3t
+Arizmendi Bakery and Pizzeria|4301 San Pablo Ave|073d07yy1l3t
+Sconehenge Bakery & Cafe|2787 Shattuck Ave|077808621l13
+Nick's Pizza and Bakery|6400 Shattuck Ave|077m083kfy7r
+A Taste Of Denmark Bakery|3401 Telegraph Ave|077807w51l7r
+Alice Street Bakery Café|251 10th St|076s07po1l7r
+Downtown Bakery & Creamery|308 Center St|02ju0dz21l4y
+Marla SR Bakery and Cafe|208 Davis St|03pm0cmv1lbb
+Cristina Pasteles Bakery|320 W 3rd St|03ne0cls1lbb
+Macario's Bakery & Cafe|4084 Byway E|06ss0bu11l7f
+La Cheve Bakery and Brews|376 Soscol Ave|074y0bhg1l7f
+Winston's Cafe and Bakery|1517 3rd St|07140bjf3i7f
+La Flor De Mexico Bakery|755 Railroad Ave|0a5i09ho1l8g
+Sonny D's Pizza & Fiji Bakery|6421 Martin Luther King Jr Blvd|0de70d6wfy9r
+Las Palmas Bakery and Pupusas|6290 Mack Rd|0dnt0cwp1l9r
+Raley's Production Bakery|3925 Seaport Boulevard|0cjk0dlu9odf
+Majka Pizzeria & Bakery|1704 15th St|0d6y0dnsfy9r
+Jocelyn bakery|3 San Juan Rd|0b6k00sx1lda
+Portside Bakery|3521 20th St|05ke076j1la5~
+Cocola Bakery|E-715 Stanford Shopping Ctr|07xc04yk1l84~
+Little Sky Bakery|170 State St|08d304h31l66~
+Bakery La Mejor|14760 E 14th St|0887070l1lai~
+Third Culture Bakery|1186 Valencia St|060d07d11la5~
+Portside Bakery|1 Ferry Plaza|068207oe1la5~
+Portside Bakery|100 Corte Madera Town Ctr|059j08p71l2l~
+Sara Lee Bakery Group|2445 S Watney Way|08nv0b1n1l3y~
+Corner Bakery Cafe|35 Crescent Drive|08s708uh1l8h~
+J & J Bakery|5011 Freeport Blvd|0d5h0dc31l9r~
+United Bakery|2808 Zinfandel Dr|0eqv0dup1l8v~
+Blue Truck Bakery|1125 Walnut St|07ax05e91la3
+ST Bakery|8626 Lower Sacramento Rd|0ehn09hd1lc4
+Pacitas Salvadorean Bakery|10 Persia Ave|05wb074d1la5
+Rico Pan Bakery Salvadoreno|3717 Mission St|05zj078a1la5
+Melinda's Gluten Free Bakery|1420 41st Ave|09j801bk1l1y
+Conchita's Ice Cream & Bakery|15 E Beach St|0b5000urbada
+Thu Bakery & Restaurant|3005 Silver Creek Rd|0aou03xclkaf
+Panapolis Mexican Bakery|784 N 13th St|0a4704ao1laf
+Sausalito Bakery & Cafe|571 Bridgeway|05ka084p1lbg
+M & W Dutch American Bakery|4343 W Pacific Ave|0ekj095q1lc4
+Bigworm's Bakery and Deli|8118 N W Ln|0eph09g01lc4
+Tai Pan Dim Sum & Bakery|4400 Freeport Blvd|0d5s0ddy679r
+Hanabi Bakery|5988 Newpark Mall Rd|098t05kq1l7i
+Little Swan Bakery Cafe|1249 Stockton St|063t07p11la5
+Gayle's Bakery & Rosticceria|504 Bay Ave|09mh01dm1l1y
+Anwar Bazaar and Bakery|2626 Union Ave|09s003nq9oaf
+Fresh U Order Bakery & Cafe|500 Lawrence Expy|09ao04hm1lc9
+Calcutta Chaat And Bakery|81 S Main St|09z504uubg6o
+Bear Claw Bakery and Cafe|2340 San Pablo Ave|070m09ay1l8f
+It's All Good Bakery Inc|5622 Martin Luther King Jr Way|076g08171l7r
+Rio Vista Bakery & Cafe|150 Main St|0bn40ags1l9a
+Downtown Bakery & Cafe|50 W 10th St|0dog078p1lcm
+Dragon City Bakery & Cafe|2367 Mission St|060y07ef1la5
+Harvest Wheat Field Bakery|431 Clement St|05og07l01la5
+Vital Vittles Organic Bakery|2810 San Pablo Ave|071c08591l13
+Route One Bakery & Kitchen|27000 Shoreline Hwy|02a10b5t1lck
+Keith Giusto Bakery Supply|1120 Holm Rd|045r0bb71l8d
+Silverado Market & Bakery|1600 Atlas Peak Rd|077i0by31l7f
+Aldas Kitchen and Bakery|2229 Railroad Ave|0a3w09d4828g
+Mediterranean Bakery & Cuisine|1547 Fulton Ave|0dvg0ducdj9r
+Van Loi Bakery|170 E Younger Ave|0a0v04ap1laf
+Los Altos Bakery & Cafe Inc|376 1st St|08cz04fyh666
+Panaderia Corona Bakery|1162 W Tennyson Rd|08o206en1l4w
+Copenhagen Crown Bakery|2079 El Camino Real|09k3049m1lb3
+Bunso Breads Bakery & Cafe|618 Main St|0a8606nd1l8i
+Society Bakery and Cafe|2661 Gravenstein Hwy S|03580c5n1lbj
+Life is Sweet Bakery and Cafe|155 Railroad Ave|098v07vt1l2v
+Sunny’s Cafe And Bakery|1555 River Park Dr|0dmd0dw03i9r
+Gonzalez Restaurant & Bakery|9035 E Highway 12|0fdu0abp1l63
+La Bonne Bakery & Cafe|26647 Mission Blvd|08rh06jf1l4w
+Your Black Muslim Bakery|5836 San Pablo Ave|072v08131l3t
+Oakland Wonder Food Bakery|340 9th St|076707pr1l7r
+Raymond's Bakery at Elim Grove|5400 Cazadero Hwy|00uz0db21l25
+Pineapple King Bakery|145 E Third Ave|06rc05wf1lal~
+Grain Dor Bakery|182 Hillsdale Mall|06y005oq1lal~
+Woodside Bakery & Cafe|3052 Woodside Rd|07ai04uy1ldp~
+Specialty's Café & Bakery|701 Chesapeake Dr|07lj05ep1l90~
+Specialty’s Cafe & Bakery|3000 El Camino Real|086204sg1l84~
+American Bakery|2994 Teagarden St|082106zf1lai~
+American Bakery|1963 Sabre St|088306ma1l4w~
+Flour Chylde Bakery|85 Bartlett St|060r07dg1la5~
+Jocelyn Bakery|3566 20th St|060k07ec1la5~
+Bernal Bakery Popup|3202 Folsom St|062d07b31la5~
+Bernal Bakery Popup|307 Cortland Ave|0614078y1la5~
+Bernal Bakery|1501 Cortland Ave|063m07951la5~
+Jane The Bakery|3585 California St|05rj07ly1la5~
+Princess Bakery|Balboa|05oi07ji1la5~
+Red A Bakery|1039 Stockton St|063w07oi1la5~
+California Bakery|77 McAllister St|062m07kf1la5~
+Ones Cafe & Bakery|1926 Park St|07fe07hk1l07~
+Noe Valley Bakery|Ferry Plaza Farmers Market|066307mah6a5~
+Grain Dor Bakery|2855 Stevens Creek Blvd|09ny041y1lb3~
+Coco's Bakery Restaurant|1051 S Green Valley Rd|0awx00wq1lda~
+Lawson's Bakery|18106 Monterey Rd|0bvi02m01l71~
+Jin's Bakery & Coffee|2792 El Camino Real|09fs049b1lb3~
+Specialty’s Café & Bakery|2350 Mission College Blvd|09il04j31lb3~
+Amia Bakery|5409 Central Ave|094305p61l7i~
+Specialty’s Café & Bakery|690 N McCarthy Blvd|09ux04wz1l6o~
+Primrose Bakery|154 S J St|0b1n06st1l60~
+Costeaux French Bakery|3507 Westwind Blvd|031q0d6z1lbb~
+Golden Bakery|2229 Railroad Ave|0a3v09d31l8g~
+Coco's Bakery Restaurant|2347 W Kettleman Lane|0emo0a5j1l63~
+Pegasus Bakery & Cafe|2619 W Taron Ct|0da90ceh1l3n~
+Specialty’s Café & Bakery|500 Capitol Mall|0d3w0dq03i9r~
+Beckmann's Old World Bakery|2341 Mission St|08w9018r1lb5
+Aki's Bakery|355 Meridian Ave|09x604111laf
+J & J Wall Bakery Co|8806 Fruitridge Rd|0e2f0db7ba9r
+Odd Cookie Bakery Cafe and Bar|1015 9th St|0d5o0dqh3i9r
+Atlas Bakery & More|1820 Gateway Dr|073505ue1lal
+Cake Creations & Bakery|705 Bermuda Dr|06xj05sr4ral
+San Francisco Fine Bakery|2537 Middlefield Rd|07ly058k1l90
+G & L Bakery and Restaurant|198 Leland Ave|0648071i1la5
+Luen Fat Bakery and Restaurant|110 Leland Ave|064l071dlka5
+Bryco Nut & Bakery Supply|409 Whitney St|07ru074o1lai
+Midnight Munchies Bakery|104 Gilbert Ave|082v05331l6j
+Bake It Up Bakery & Cafe|20865 Redwood Rd|08oi06wl1l22
+Marla Bakery Restaurant|3619 Balboa St|05f207j01la5
+Delessio Market & Bakery|302 Broderick St|05ve07ib9oa5
+Los Mexicanos Bakery Number 2|1522 Fruitvale Ave|07iu07k01l7r
+The Farm Bakery Cafe & Gifts|6790 Soquel Dr|09v501g01l0l
+Italian Brothers Bakery|1401 W San Carlos St|09x9041hbaaf
+Nita Bee's Specialty Bakery|4662 Meridian Ave|0a1y03im1laf
+Fanel Bakery & Coffee Delight|350 Barack Obama Blvd|0a16041n1laf
+La Miche Cafe & French Bakery|1107 W El Camino Real|08ur04f91lc9
+L and M Bakery and Deli|1741 Berryessa Rd A|0a8o04frlkaf
+Sheldan's Bakery & Cafe|4584 Dublin Blvd|0a6706zhh637
+Boudin Sourdough Bakery & Cafe|900 N Point St|060107rc1la5
+Svenhard's Swedish Bakery Inc|335 Adeline St|070z07qb1l7r
+Karina's Mexican Bakery|827 Petaluma Blvd N|04a90b531l8d
+Roberto's Bakery & Coffee|101 Antonina Ave|07b40alv1l0e
+Guanajuato Grill Deli & Bakery|1652 Fairgrounds Dr|07g40ae19ocy
+Bumblebee Cafe and Bakery|2661 Gravenstein Hwy S|03580c5n1lbj
+Blondie's Bakery Boutique|404 Mendocino Ave A|03qv0cny1lbb
+Three Dog Bakery Sonoma|526 Broadway|05q70bi91lbs
+Marla Bakery & Catering|399 Business Park Ct|037g0dc11ldk
+Wonder Bread Bakery Outlet|555 California Ave|0a6v09dm1l8g
+Campbell's Bakery & Cafe|211 G St|0ap509dw4r0j
+La Dolce Vita Bakery and Cafe|347 E Weber Ave|0erj08wr1lc4
+Doghouse Bakery and more|8 N School St|0ev60aar1l63
+A Bakery & Thai Food Inc|6490 Broadway|0do60dh6h69r
+Cake Castle Bakery & Supplies|5601 66th Ave|0dky0d281l9r
+Dianda's Italian Bakery & Cafe|10131 Fair Oaks Blvd|0evz0e7k1l3v
+Afghan Supermarket and Bakery|11076 Coloma Rd|0eva0e0n9o8v
+Boudin Bakery Cafe||069a069w1la5
+Sheng Kee Bakery #9 - Richmond|3288 Pierce St|06vu08h61l96
+Specialty's Café & Bakery|645 Ellis St|08v804nght77
+Walmart Bakery|1450 Monterey Hwy|0a9103ze1laf~
+Walmart Bakery|9100 Alcosta Blvd|09sz07651lar~
+Walmart Bakery|681 Lincoln Ave|072m0bn51l7f~
+Walmart Bakery|2050 Nut Tree Rd|09mw0byp1lcx~
+Walmart Bakery|1601 S Lower Sacramento Rd|0el70a4s1l63~
+Walmart Bakery|1189 E March Ln|0epy09ad1lc4~
+Mi Placita Bakery|2267 Northgate Blvd|0dau0dyc1l9r
+T-28 Bakery & Cafe|1757 Taraval St|05ij079t4da5~
+Terdi Art Bakery|1901 Las Plumas Ave|0abs04d61laf~
+The Rising Loafer Cafe & Bakery|3643 Mt Diablo Blvd|08a708exh65m
+Montara Café & Bakery|1400 Main St|05a305q23i6t~
+Miko Petite Bakery|1809 El Camino Real|06aj064m1l1l~
+Dessee Bakery|1007 Howard Ave|06oo062b1lal~
+ABC Bakery and Cafe|210 E 3rd Ave|06rn05wj4dal~
+Lolita Artisanal Bakery|Hillsdale Shopping Center - Upper|06y105oth6al~
+Rihab's Bakery|1504 El Camino Real|07ci05dfh6a3~
+Starbakes Bakery|2537 Middlefield Rd|07ly058j1l90~
+Compagnon Bakery|593 Buckingham Way|05k4076c1la5~
+Epplers Bakery|3251 20th Ave|05ko075t1la5~
+Kukje Bakery|2368 Junipero Serra Blvd|05mb06wa1l2t~
+Lee Bok Daly Bakery|2350 Junipero Serra Blvd|05mg06we1l2t~
+Lido Bakery|5216 Mission St|05uk072b1la5~
+Heavenly Bakery|4845 Mission St|05vt073s1la5~
+Tan Hung Bakery|1038 Revere Ave|06c307561la5~
+Tuts Bakery|535 Bryant St|080p04zc1l84~
+Los Altos Bakery|170 State St|08d204h33i66~
+La Placa Family Bakery|9280 Highway 9|08ks027y1l11~
+Oh Honey Bakery|1030 Castro St|08lv04il1l77~
+BP Bakery|649 S Bernardo Ave|08t804f11lc9~
+Gala Bakery|1432 Via Laqua|085t06r91laj~
+San Honore Bakery|19691 Hesperian Blvd|08bz06oh1l4w~
+Yes Bakery and More|3986 Horner St|08n1064x1lcv~
+Mad Butter Bakery|22549 2nd St|08n606r51l4w~
+Little Bakery|22560 Foothill Blvd|08mu06qy374w~
+Fink's Bakery|1024 B St|08mf06ql1l4w~
+French Bakery|1101 Taraval St|05kj079w1la5~
+Braid Bakery|4327 Irving St|05d907fa1la5~
+Calmoon Bakery|2128 Mission St|060r07fh1la5~
+JMB Bakery|2907 16th St|061807g13ia5~
+Dominguez bakery|2951 24th St|063407cm1la5~
+Marla's Bakery|35 Clement St|05po07l41la5~
+the bakery|723 Baker St|05uk07jl1la5~
+Sol Bakery|1696 Hayes St|05tx07in1la5~
+Terra Bakery and Café|401 Gough St|05zu07jd1la5~
+JT Bakery|1770 Broadway|05yw07ol1la5~
+Van Ness Bakery & Cafe|1122 Van Ness Ave|060807lw1la5~
+Bobbie's Bakery|Leavenworth St|061n07oa1la5~
+Cafico Cafe and Bakery|1475 Market St|060u07it4ra5~
+Cocola Bakery & Pastry|865 Market St|064k07lw1la5~
+Delicieuse Princesse Bakery|3331 International Blvd|07j207ja1l7r~
+Full Belly Bakery|1014 Fruitvale Ave|07ie07iz1l7r~
+green house bakery|5256 Belvedere St|07py07in1l7r~
+Dim Sum & Bakery|732 Jackson St|064807op67a5~
+The Best Bakery|7th Ave|07b107nw1l7r~
+Switch Bakery|1016 Cedar St|091o01cs1lb5~
+Diva and Bella Bakery|254 Coronet Dr|09pv03ee1l68~
+Cupertino Bakery|10251 S De Anza Bvld|09090405bg2s~
+Horizon Bakery|19929 Stevens Creek Blvd|0933041c1l2s~
+Le Petit Bakery|991 Saratoga Ave|09fa03y01laf~
+EkuEku Bakery|4270 Albany Dr|09fg040ph6af~
+Dick's Bakery|1593 Meridian Ave|09x303tg1laf~
+Las America's Bakery|7435 Monterey St|0cl001lm1l4m~
+thanh bach bakery|466 S 2nd St|0a5j04361laf~
+Flores Bakery and Deli|470 S 10th St|0a7x04491laf~
+Julies British Bakery|415 Avenida Abetos|0ai803ib1laf~
+Hawaiian Taste Bakery|3830 Charter Park Dr|0af503ow1laf~
+Hong Van Bakery|2559 S King Rd|0amc040a1laf~
+DAI LOI Bakery|1692 Tully Rd|0amw042512af~
+Rola Bakery|3900 Newpark Mall|098005lf1l7i~
+Baklava Bakery & Pizza|3900 Newark Mall Rd|098405ld1l7i~
+Swan Deli Bakery|1296 Kifer Rd|09ca04f31lc9~
+Milldang Bakery & Cafe|1488 Halford Ave|099c04951lb3~
+Dilkush Bakery & Cafe|2792 El Camino Real|09fs049c3ib3~
+Imagine It Bakery|1920 Lafayette St|09nl04ba1lb3~
+Dream of Me Bakery|Peralta Blvd|096m05tb1l4g~
+Doris Bakery|1725 Rogers Ave|09yj04fm1laf~
+Triple One Bakery|2347 McKee Rd|0af904dp1laf~
+Bibiane Bakery|349 Main St|0a7n06mp1l8i~
+Sugar Mama Bakery|4847 Hopyard Rd|0a0l06w01l8i~
+Schafer's Bakery|1987 Santa Rita Rd|0a7v06s61l8i~
+Brother's Bakery|2324 East St|0dq607ct1lcm~
+Madrona Bakery|17 Madrona St|050o08j71l6m~
+Epic Bakery|489 Montecito Ave|056m08ml1l2l~
+Franko & Co Bakery|721b Bridgeway|05k1085e4rbg~
+Torres Bakery|1025 13th St|06i008us1l96~
+Moises Bakery|12889 San Pablo Ave|06pf08ul1l96~
+Sesame A Tiny Bakery|2533 7th St|06zz08661l13~
+Sabrina Renee's Bakery|5684 Bay St|070807zu1l3t~
+Tomales Bakery|27000 Highway 1|02a00b5s1lck~
+Woodbine Bakery|625 Du Bois St|058u08zu1laq~
+Sprinklz Bakery|2622 Shamrock Dr|06sh09721lao~
+Grand Opening Bakery|2311 Magnolia St|072707ui1l7r~
+George's Cafe & Bakery|5333 Adeline St|074p080g1l7r~
+Sesame Tiny Bakery|2533 7th St|077c085a1l13~
+Mey Cafe And Bakery|2748 Adeline St|076w08631l13~
+Deejis Bakery & Cafe|367 17th St|076y07rd3i7r~
+Your Black Muslim Bakery|365 17th St|076x07re1l7r~
+Paska Bakery|2370 Telegraph Ave|076y07tk1l7r~
+Boniere Bakery|3249 Grand Ave|07cj07t81l7r~
+The Grand Bakery|3264 Grand Avenue|07cp07t81l7r~
+Stateside Bakery|3001 Telegraph Ave|079a085b1l13~
+The Bakery Lab|386 Park St|08af086h1l70~
+Diana's Bakery|441 Lucina St|07ad0ah43i0e~
+Sunshine Bakery|3570 Sonoma Blvd|07am0a791lcy~
+Saucie's Bakery & Cafe|712 Main St|087h09e53i6d~
+November Bakery|5055 Business Center Dr|08650axkh63y~
+Gold Coast Coffee & Bakery|25337 Steelhead Boulevard|01bs0cvr3i39~
+Fantasy Bakery|3952 Sebastopol Rd|03d00cjd1lbb~
+B&B Bakery|5440 State Farm Dr|03ry0c0r1l9g~
+Bakery Cafe by illy|2555 Main St|05io0d8a3i9x~
+Bonami Bakery|1075 Oak Grove Rd|08yj08wx1l2i~
+Danville Bakery|221 Hartz Ave|098z07w51l2v~
+World Bakery Co.|3702 Lone Tree Way|0ar109511l0j~
+Andersen Bakery & Cafe|5035 Lone Tree Way|0b4o08yu1l0j~
+Doritas Bakery Cafe|317 Main St|09cc0c0ih6cx~
+La Fleur Bakery &cafe|900 Alamo Dr|099q0bxy1lcx~
+Al's Bakery Deli Cafe|6660 Lone Tree Way|0bcf08yth61c~
+Wonder Hostess Bakery|5757 Pacific Ave|0eiy099x1lc4~
+College Bakery|5308 Pacific Ave|0ek309921lc4~
+Broadway Bakery Cafe|4900 Broadway|0diu0dh24r9r~
+Koon Kay Bakery|5815 Stockton Blvd|0dkz0da11l9r~
+D&D Dim Sum Bakery|8649 Elk Grove blvd|0e0n0cf2673n~
+Brown rice bakery|2820 R St|0dbt0dm51l9r~
+Sweet Oven Bakery|1555 River Park Dr|0dma0dvy1l9r~
+Kravings Bakery|1503 Fulton Ave|0dve0du51l9r~
+Cinnamon City Bakery|2620 Fair Oaks Blvd|0dvu0doq1l9r~
+L’Avenue Hats & Bakery|9645 Folsom Blvd|0ecy0do51l9r~
+Sugar Mama's Bakery|5150 Fair Oaks Blvd|0ebi0dv31l1z~
+Cake Castle Bakery|7907B Fair Oaks Blvd|0eip0e6c1l1z~
+Amore Cafe & Bakery|2220 Gold Springs Ct|0exb0e253i4q~
+Aroma of Europe Bakery|11344 Coloma Rd|0eys0e1k1l4q~
+Le Croissant Bakery|162 N Maple Ave|0fao07pg1l6a~
+Mario's Bakery|3312 E Main St|0f3p08wl1lc4~
+Sheng Kee Bakery|201 S Hill Dr|061806uy651f
+Aldo's Bakery & Cafe|4628 Soquel Dr|09l301g5htbu
+Fatapple's Restaurant and Bakery|7525 Fairmount Ave|070b08ipkn3h
+Kaya Bakery|1 Carlton B Goodlett Pl|060w07k11la5~
+Big Deck Bakery|2042 E 22nd St|07gf07nf1l7r~
+Middle East Bakery|4949 Marconi Ave|0eaf0e111l1z~
+Berry Cakery Bakery||0e0m0e381l9r
+Sheng Ke Bakery|201 S Hill Dr|05zy06vo651f
+Guadalajara Bakery and Ice Cream|14341 E 14th St|087607121lai
+The Bagel Bakery Cafe|151 Townsend St|068k07k41ja5
+Cocobreeze Caribbean Restaurant and Bakery|2370 High St|07o507ke3x7r
+Bagel Guys Bakery|1702 Meridian Ave|09xh03sv1jaf
+Bagel Cafe and Bakery|1830 Main St|0ayh00wy1jda
+Palacio Latino Restaurant and Bakery|13993 San Pablo Ave|06m008yf9pao
+Bakery Lofts|4600 Adeline St|074o07zsaf3t
+The Butcher's Son Vegan Delicatessen and Bakery|1954 University Ave|075w089ole13
+Sana Market and bakery|6451 Fair Oaks Blvd|0efq0e17ja1z
+Safeway Bakery|11050 Bollinger Canyon Rd|09uz07is1lar~
+The spirit of La Victoria Bakery and Kitchen Lives On|2937 24th St|063807cm1la5
+New Hollywood Bakery & Restaurant|652 Pacific Ave|064f07oy1la5
+FatApple's Berkeley Restaurant and Bakery|1346 Martin Luther King Jr Way|075608cg1l13
+Dianna's Bakery & Cafe Deli Specialty Market|639 1st St|081809n63112
+Old Towne Danville Bakery and Cafe|105 Town and Country Dr|099u07ts1l2v
+Josephine's Bakery & Cafe|19500 Monterey Rd|0brn02qe1l71
+Sheng Kee Bakery|220 Skyline Plz|05ge06v41l2t~
+Walmart Bakery|901 Golf Course Dr|03wt0c1z1l9g~
+Golden Chariot Bakery & Restaurant|3308 Balboa St|05g007j31la5
+La Guatemalteca Bakery Restaurant inc|1597 Meridian Ave|09x903tgckaf
+Bagel Bakery|195 Meridian St|0dws00eg1j53
+Bagel Bakery of Dublin|7168 Regional St|09r906z61j37
+Panaderia Mi Tierra Colombian Bakery|3054 Alum Rock Ave|0akz04cz1laf
+New World Bakery Fortune Cookies|1713 10th St|0d530do91l9r
+Las Americas Restaurant & Bakery|10319 Folsom Blvd|0elu0dsqdo8v
+Specialty's Cafe and Bakery|500 Howard St|067b07mm1la5~
+Lopez Deli & Bakery|9639 International Blvd|07xr07ai5y7r
+New York Bakery|202 S 1st St|06ew08pp1l96~
+Woof Gang Bakery & Grooming Santa Clara|2722 Augustine Dr|09g904hffnb3
+Tous les Jours Bakery Café - Fremont|46819 Warm Springs Blvd|09sx05bd1l4g
+TOUS les JOURS Bakery Café - Dublin|7151 Amador Plaza Rd|09t306zy1l37
+TOUS les JOURS Bakery Café - Pleasant Hill|508 Contra Costa Blvd|08qd09461l8h
+My Baking Creations Cake Shop Bakery|1096 Wildwood Ave|05g406wxh62t
+The Chocolate Dragon Bittersweet Cafe and Bakery|5427 College Ave|07bh08141l7r
+Woof Gang Bakery & Grooming Walnut Creek|1865 Ygnacio Valley Rd|08z808mofnd7
+Woof Gang Bakery & Grooming Midtown Sac|2405 K St|0dbb0doxfn9r
+Empanada House & Bakery|668 E 3rd Ave|06sm05x51lal~
+Zest Gluten Free Bakery|1240 El Camino Real|07bo05e51la3~
+Hernandez Taqueria & Bakery|98 Leland Ave|064r071ddoa5~
+Adelita's Cakes and Bakery|3780 Mission St|05zd07821la5~
+Wendys Cheesecake Bakery|4942 3rd St|068n077c1la5~
+Mountain View Bakery N Cafe|301 Castro St|08n804kjh677~
+LoafHK Bakery & Restaurant|1701 Noriega St|05jg07cy1la5~

@@ -1,0 +1,260 @@
+Marshalls|10837 Olson Dr|0erp0dun628v
+Target|10881 Olson Dr Rancho Cordova|0erv0dv2628v
+Platt Electric Supply|11265 Sunco Dr|0ey70dx6ls8v
+SiteOne Landscape Supply|11309 Folsom Blvd|0ey10dynls8v
+SCP Distributors|2751 Mercantile Dr|0eyr0dwals8v
+Smart and Final|2344 Sunrise Blvd|0evw0e0m9o8v
+Sherwin-Williams|11076 Coloma Rd|0ev70e0ma08v
+Shell|2401 Sunrise Blvd|0ewg0e07948v
+ExtraMile|2707 Sunrise Blvd|0ewx0dwy948v
+Fairfield|10745 Gold Center Drive|0ern0dtcb48v
+U.S. Bank|3217 Zinfandel Dr|0es10dri1q8v
+Chevron|2358 Sunrise Blvd|0ewa0e0f948v
+Chick-fil-A|2354 Sunrise Blvd|0ewb0e0k7y8v
+Dave Roberts Community Park|Dave Roberts Community Park|0et00dzdfa8v
+McDonald's|2400 Sunrise Blvd|0ew60e067y8v
+Starbucks|1971 Zinfandel Dr|0ew00dzr4r8v
+In-N-Out Burger|2475 Sunrise Blvd|0ewe0e013c8v
+ARCO|3099 Sunrise Blvd|0exi0dtc948v
+Carl's Jr.|3100 Sunrise Blvd|0ex90dt57y8v
+Taco Bell|11230 Sun Center Dr|0ex60dvd7y8v
+Jimboy's Tacos|11065 Folsom Blvd|0evg0dx9ka8v
+Wendy's|2710 Sunrise Blvd|0ewq0dwv7y8v
+Pizza Twist|11009 Olson Dr|0esm0duzfy8v
+Walgreens|10701 Folsom Blvd|0er20dv3fq8v
+Chipotle Mexican Grill|2878 Zinfandel Dr|0eqy0dugdo8v
+Popeyes|2817 Zinfandel Drive|0er50dun7y8v
+Little Caesars Pizza|2833 Zinfandel Dr|0ere0duqfy8v
+Burger King|2881 Zinfandel Drive|0er70duh7y8v
+Chevron|3001 Zinfandel Dr|0era0du8948v
+Taco Bell|2891 Zinfandel Dr|0er80due7y8v
+Panda Express|10831 Olson Dr|0erv0due4d8v
+MOD Pizza|10909 Olson Dr|0es80dulfy8v
+Domino's|10923 Olson Dr|0esa0duqfy8v
+Shell|3050 Zinfandel Dr|0era0dsp948v
+McDonald's|10725 White Rock Rd|0er20dso7y8v
+Starbucks|3195 Zinfandel Dr|0es30drn4r8v
+The Habit Burger Grill|3161 Zinfandel Dr|0es50ds03c8v
+Wingstop|3195 Zinfandel Dr|0es40drn478v
+Starbucks|3110 Sunrise Blvd|0ex90dsy4r8v
+Harbor Freight Tools|10873 Folsom Blvd|0esu0dw5a08v
+White Cap|2421 Mercantile Dr|0f1g0dzza08v
+The Home Depot|2756 Sunrise Blvd|0ewm0dw6a08v
+Starbucks|1971 Zinfandel Dr|0ewd0dxy4r8v
+Starbucks|2875 Zinfandel Dr|0erf0duc4r8v
+Lowe's Garden Center|3251 Zinfandel Dr|0esi0drceo8v
+Ono Hawaiian BBQ|10841 Olson Dr|0es00duha28v
+True Value|11115 Folsom Blvd|0evj0dxja08v
+Pizza Hut|10731 Coloma Rd|0er20dzxh68v
+Dunn-Edwards Paints|11521 Folsom Blvd|0f1t0e0ja08v
+Bober Tea & Coffee|2738 Sunrise Blvd|0ewg0dwk378v
+ARCO|2896 Zinfandel Dr|0er00duc948v
+First Bank|3101 Zinfandel Dr|0erp0dsh1q8v
+Bake Mark USA|11350 Sunrise Park Dr|0eyv0du11l8v
+Taiko Sushi|11291 Folsom Blvd|0exc0dy8k18v
+La Quinta Inn and Suites|11131 Folsom Blvd|0evw0dxob48v
+I Love Teriyaki & Sushi|3221 Zinfandel Dr|0es50drkby8v
+World Traveler Coffee Roasters|2348 Sunrise Blvd|0ewb0e0o4r8v
+Kinney High School|2710 Kilgore Rd|0eum0dweaa8v
+Back To The 80's Cafe|3084 Sunrise Blvd|0ex50dtk0e8v
+Casa Ramos|10717 White Rock Rd|0eqz0dsmdo8v
+Options For Youth|11088 Olson Dr|0et60dvjaa8v~
+In and Out|2475 Sunrise Blvd|0ewe0e01h68v
+Urban Grill & Salad|3040 Sunrise Blvd|0ex70du8dj8v
+Chevron|10801 FOLSOM BLVD|0erz0dvh948v
+Swim Fitness|3084 Sunrise Blvd|0ex30dtils8v
+Renaissance Park|3125 Mowbray Way|0ety0ds3fa8v
+The Village Green|3141 Bridgeway Dr|0et30drqfa8v
+Banda Burrito|2474 Sunrise Blvd|0ew40e01do8v
+Sinclair Gas Station|10847 Folsom Blvd|0esm0dvt948v
+Cvs Pharmacy|10881 Olson Dr|0erq0duzfq8v
+Denny's Restaurant|2474 Sunrise Blvd|0ew40e01h68v
+Pizza Guys|2351 Vehicle Dr|0evm0dzufy8v
+Shell|3096 Sunrise Boulevard|0ex80dtc948v
+SF Supermarket|2738 Sunrise Blvd|0ewd0dwl9o8v
+88 Baobao|10824 Olson Dr|0ert0du5128v
+Sala Thai|3101 Zinfandel Dr|0ery0dsmkl8v
+Chili's Grill & Bar|3199 Zinfandel Drive|0ery0drlh68v
+Capital Village Park|Capital Village Park|0et30drsfa8v
+Garage Door Parts Depot|11286 Pyrites Way|0exv0dzfls8v
+Arby's|3090 Sunrise Blvd|0ex70dtf7y8v
+Urban Grill and Salad|10947 Olson Dr|0esh0duw9m8v
+Jack in the Box|10699 Folsom Blvd|0equ0duw7y8v
+Rubio's Coastal Grill|3221 Zinfandel Dr|0es70drjdo8v
+Austin B Carroll & Son|11353 Sunrise Gold Cir|0eyp0dw1b48v
+Pizza Hut Express|2891 Zinfandel Dr|0er80duefy8v
+It's Just Wings|3199 Zinfandel Drive|0ery0drl488v
+Golden 1 Credit Union|11099 Olson Dr|0esv0dvh5h8v
+Michaels|Center|0es60duv0y8v
+Motel 6|10694 Olson Dr|0equ0du3e08v
+ampm|2896 Zinfandel Dr|0eqz0dud558v
+ExtraMile|3001 Zinfandel Dr|0erc0du5558v
+GNC|10829 Olson Dr|0erp0dujlm8v
+GameStop|10853 Olson Dr|0ero0duslj8v
+Xfinity Store|10845 Olson Dr|0erq0duqkh8v
+Mattress Firm|10910 Olson Dr|0esb0dudde8v
+Extended Stay America|10721 White Rock Rd|0er40dswd18v
+Exxon & Mobil Stations|3096 Sunrise Blvd|0ex80dtc948v~
+The Lodge|2801 Prospect Park Dr|0es70dtr0e8v
+Carrington College Rancho Cordova|11000 Olson Dr|0esq0dun4s8v
+Papa Murphy's|10931 Olson Drive|0ese0dupfy8v
+Noodles And Company|3151 Zinfandel Dr|0eru0drxh68v
+Togo's Sandwiches|2901 Sunrise Blvd|0exi0dvdht8v
+Five Below|10899 Olson Dr|0es50duz6b8v
+Big 5 Sporting Goods|10755 Folsom Blvd|0erm0dvfjh8v
+Dollar Tree|10701 Folsom Boulevard|0er10dv26b8v
+Sourdough & Co.|2823 Zinfandel Dr|0erf0dutht8v
+PetSmart|10830 Olson Dr|0es10du7fn8v
+Anytime Fitness|3161 Zinfandel Dr|0es10drz9t8v
+Firehouse Crawfish|2878 Zinfandel Dr|0eqy0dugi28v
+Hot Bunz|3084 Sunrise Blvd|0ex60dtk3c8v
+Subway|3040 Sunrise Blvd|0ex70du8ht8v
+Subway|10843 Olson Dr|0es10duhht8v
+Jamba|10907 Olson Dr|0es60dukiw8v
+Mimosa House Rancho Cordova|3155 Zinfandel Dr|0erv0dry318v
+Scooter's Coffee|2348 Sunrise Blvd|0ewg0e0n4r8v
+Cafe Dolcé|3140 Gold Camp Dr|0euu0dtxh68v
+California Academy Of Baseball|11347 Folsom Blvd|0eza0dzj1y8v
+First Northern Bank|2901 Sunrise Blvd|0exi0dvf1q8v
+SC Fuels|11060 White Rock Rd|0ev70dsp948v
+Tugboat Fish and Chips|10861 Folsom Blvd|0esv0dvz878v
+76|11079 Folsom Blvd|0evo0dxd948v
+La Bou Bakery Cafe|10909 Olson Dr|0es80dum1l8v
+Sequoia Grove Lending Library|3101 Zinfandel Dr|0ero0dsjcs8v
+West Coast Sourdough|3225 Zinfandel Dr|0es80drkht8v
+Raise the Roost|3251 Sunrise Blvd|0exm0drzh68v
+Ross Dress for Less|10835 Olson Dr|0erq0duk6b8v
+Eat A Pita|3101 Zinfandel Dr|0ers0dsjdj8v
+Green Grill|3191 Zinfandel Dr|0es70drpld8v
+Corner Cafe|11150 International Dr|0evd0drc3i8v
+Banner Bank|2882 Prospect Park Dr|0et50du31q8v
+Sacramento Children's Museum|2701 Prospect Park Dr|0es90dsx4b8v
+Bank Of Marin|3100 Zinfandel Dr|0era0ds91q8v
+Koreana Plaza|10971 Olson Dr|0es80dva9o8v
+Cafe Del Sol|11211 Point East Dr|0ewd0dy0h68v
+Consolidated Electrical Distributors|11345 Sunrise Park Dr|0eyl0dumls8v
+VIP International|2590 Mercantile Dr|0eyn0dyils8v
+ampm|3099 Sunrise Blvd|0exk0dtd558v
+Boot Barn|10910 Olson Dr|0esh0duf4m8v
+Club Pilates|3195 Zinfandel Dr|0es40drnfx8v
+Mjk Auto Sales|3234 Monier Cir|0exz0drhh68v
+Cha Thai|3225 Zinfandel Dr|0es80drjkl8v
+PET CLUB|2344 Sunrise Blvd|0evz0e0mfn8v
+Menchie's Frozen Yogurt|10933 Olson Dr|0ese0dup8y8v
+U.S. Bank|11111 Olson Dr|0esr0dvm1q8v
+Airsoft Extreme|11395 Folsom Blvd|0f0h0dzzah8v
+SEI 35347|11079 FOLSOM BLVD|0evo0dxe948v
+ROCKET 477|3329 MATHERFIELD RD|0et90dxh948v
+Build A Sundae|1941 Zinfandel Dr|0evz0dztba8v
+Federal Home Loan Bank|11050 White Rock Rd|0eur0dsk1q8v
+Los Cerros|3101 Zinfandel Dr|0ers0dsldo8v
+Olander Fasteners Inc|11500 Sunrise Gold Cir|0exo0dvma08v
+Eurotech|3259 Monier Cir|0eyi0ds0948v
+Basketball Town|11335 Folsom Blvd|0ez20dza0g8v~
+LogOff Brewing|3054 Sunrise Blvd|0ex50dtz328v
+Sunrise Indian Market|3084 Sunrise Blvd|0ex40dtn9o8v
+Golden Bean Cafe|10860 Gold Center Dr|0et50dtc3i8v
+California Northstate University College of Health Sciences|2910 Prospect Park Dr|0etc0duf4s8v
+Teddy Boba|10995 Olson Dr|0es60dvb378v
+Cosmic Roosters|10750 Olson Dr|0erm0du2478v
+Famous Burgers & Brew|3101 Zinfandel Dr|0ers0dsjh68v
+Petali|3101 Zinfandel Dr|0err0dskbu8v
+Soho Sushi|3101 Zinfandel Dr|0erp0dskk18v
+Gold River Pharmacy|1995 Zinfandel Dr|0evr0dzcfq8v
+The Caring Kitchen|3084 Sunrise Blvd|0ex70dti1l8v
+Green Olives Restaurant|3155 Zinfandel Dr|0erv0drzdj8v
+El Zarape Taqueria|11255 Sunrise Gold Cir|0exd0dw1do8v
+CU Direct|10995 Gold Center Dr|0etz0du61q8v
+Poke Cube|3161 Zinfandel Dr|0es10drzg38v
+Beijing Cafe|3187 Zinfandel Dr|0esb0dro4d8v
+Bliss Marketplace|2529 Mercantile Dr|0ezn0dyl8e8v
+SKECHERS Warehouse Outlet|2853 Zinfandel Dr|0ere0dumez8v
+Cycle Gear|10910 Olson Dr|0esd0dude28v
+Gyro & Shawarma Grill|2931 Sunrise Blvd|0exj0dv9dj8v
+Fiesta Philippines|11088 Olson Dr|0et60dvj828v
+The Red Alcove|10971 Olson Dr|0esb0dv6ce8v
+G And B Grocers|2801 Zinfandel Dr|0erc0duw9o8v
+Sacramento Marriott Rancho Cordova|11211 Point East Dr|0ewb0dxyb48v
+Holiday Inn Sacramento Rancho Cordova|11269 Point East Dr|0ewu0dyhb48v
+Hampton Inn Sacramento Rancho Cordova|10755 Gold Center Dr|0err0dtib48v
+Residence Inn by Marriott Sacramento Rancho Cordova|2779 Prospect Park Dr|0erz0dtlb48v
+Best Western Plus Rancho Cordova Inn|10713 White Rock Rd|0eqv0dsub48v
+El Botanero|2184 Woodlawn Dr|0er80e04do8v
+Strad Meadery|2539 Mercantile Dr|0ezc0dyj328v
+Smedley Works Inc|11285 Pyrites Way|0ey60e01h64q
+Not Company|2489 Mercantile Dr|0ezy0dyih68v
+Shorebirds Brewing Co|11327 Trade Center Dr|0exq0dy5328v
+Fire+ice Grill + Bar|2712 Mercantile Dr|0eyg0dwvh68v
+Colder State Drinks|3005 Gold Canal Dr|0ewp0dufh68v
+Sunny's Cafe|11155 International Dr|0eve0drxh68v
+Pacific Bio Medical|3140 Gold Camp Dr|0euu0dtxh68v
+Siam Express|2738 Sunrise Blvd|0ewg0dwkkl8v
+Aroy Thai Express|11009 Olson Dr|0esn0duzkl8v
+Farm Plates|3191 Zinfandel Dr|0es70drpa38v
+Brookfields Restaurant Rancho Cordova|11135 Folsom Blvd|0evv0dxi0e8v
+California Inn and Suites Rancho Cordova Sacramento|10800 Olson Dr|0ern0du4b48v
+Costco Pharmacy|11260 White Rock Rd|0exp0dsqfq8v~
+The Goddard School|3370 Zinfandel Dr|0ew00dvd778v~
+Sprouts Farmers Market|10846 Bear Hollow Dr|0eri0dvq9o8v~
+American River Bank|3100 Zinfandel Dr|0er90dsa1p8v~
+KP Karaoke & Dining|10947 Olson Dr|0esf0dv1c68v
+Party City|2690 Sunrise Blvd|0ew90dx3fd8v
+Pizza Takeout & Delivery||0esd0dup7y00
+New York Pizza & Wings|10731 Coloma Rd|0er10dzxfy8v
+Garden Smart|11379 Pyrites Way|0f0k0e0ib98v
+Stonebrooks Restaurant|2410 Mercantile Dr|0f080dz60e8v
+Spectacular Spas|3310 Luyung Dr|0f010dr99z8v
+Grills & Greens|3040 Sunrise Blvd|0ex70du8dj8v
+Day Break Catering|3039 Kilgore Rd|0ew30dtzh68v
+Vice Cafe|3039 Kilgore Rd|0ew20du03c8v
+Dreams Cafe|2882 Prospect Park Dr|0et40du33i8v
+HiCoffee|10923 Olson Dr|0esz0duz4r8v
+Regina Margherita|11210 Sun Center Dr|0ex00dvcfy8v
+Big Boss Cafe|2756 Sunrise Blvd|0ewp0dw83i8v
+Cordova Lane Center|2460 Cordova Ln|0erj0dxc778v
+Botan Sushi|2827 Zinfandel Dr|0erf0durk18v
+Costa Vida|10831 Olson Dr|0erx0duddo8v
+The Baca Group|3100 Zinfandel Dr|0er60ds91q8v
+Falafel Fusion|3151 Zinfandel Dr|0eru0drudj8v
+Sora Sushi|3187 Zinfandel Dr|0esd0drqk18v
+Nemo Sushi|3187 Zinfandel Dr|0esf0drpk18v
+The Meltdown|2474 Sunrise Blvd|0ew40e01ht8v
+In-Shape Fitness|1975 Zinfandel Dr|0evw0dzh9t8v
+Shahrzad Fine Persian Cuisine|2931 Sunrise Blvd|0exh0dv5fk8v
+7-Eleven|3251 Sunrise Blvd|0exm0drz558v
+FedEx Ship Center|11140 Sun Center Dr|0ewp0duu5d8v
+Vista Paint|11043 Folsom Blvd|0ev30dx4f38v
+Ll Flooring|2863 Zinfandel Dr|0erf0duh8g8v
+Cantaritos Taqueria and Bar|2931 Sunrise Blvd|0exh0dv7do8v
+Burning Barrel Brewing Co.|11210 Sun Center Dr B|0ex40dv9328v
+Movement Brewing Company|11151 Trade Center Dr|0evv0dwv328v
+SEOULZIP KOREAN RESTAURANT|2827 Zinfandel Dr|0ere0durce8v
+Steves Pizza Rancho Cordo|3191 Zinfandel Dr|0es60drnfy8v
+United Bakery|2808 Zinfandel Dr|0eqv0dup1l8v~
+Fletcher's Equipment|2538 Mercantile Dr|0ez70dyqa08v
+The Sandwich Spot|1971 Zinfandel Dr|0evz0dzpht8v
+Speedway|3096 SUNRISE Blvd|0exc0dtc558v
+7-Eleven|2401 Sunrise Blvd|0ewg0e06558v
+Restaurant Salvadoreno C|3021 Sunrise Blvd|0exi0du9hs8v
+Kohl's|11051 Olson Dr|0et40dv4k78v
+Mints Euro Asian Cuisine|11088 Olson Dr|0et50dvi108v
+Mochinut|11009 Olson Dr|0esn0duz6l8v
+Donut King|2808 Zinfandel Dr|0equ0dup6l8v
+99 Cents Only Stores|2868 Zinfandel Dr|0equ0duf558v
+Red Lion Inn Rancho Cordova|10713 White Rock Rd|0eqv0dsjb48v
+Zinfandel Plaza|10907 Olson Dr|0es70dujih8v~
+Blanco's Twin Kitchen|3000 Sunrise Blvd|0ex80duhdo8v
+U shop|10971 Olson Dr|0es80dvah68v
+The Fitness Outlet|11327 Folsom Blvd|0eyt0dzcjh8v
+7-Eleven|11079 Folsom Blvd|0evn0dxf558v
+Sheepherder Bar & Grille|11275 Folsom Blvd|0ex40dy3h68v
+T-Mobile|3110 Sunrise Blvd|0ex90dsydu8v
+The Picklr Rancho Cordova|11135 Trade Center Dr|0evk0dwpjf8v
+IStorage|11033 Folsom Blvd|0eux0dxcju8v
+Rancho Cordova City Hall|2729 Prospect Park Dr|0es00dt3ks8v
+Corner Shawarma|3095 Sunrise Blvd A|0exk0dthdj8v
+Strings Restaurant Group|11437 Sunrise Gold Cir|0eyf0dv6h68v
+Spirit Halloween|10801 Olson Dr|0ery0dus5b8v
+AT&T Store|1971 Zinfandel Dr|0evz0dzqdu8v
+Floor and Decor|11051 Olson Dr|0esu0dv63y8v
+Enterprise Car Sales|2757 Citrus Rd|0exa0dw9lb8v

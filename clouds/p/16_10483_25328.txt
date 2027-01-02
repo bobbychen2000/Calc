@@ -1,0 +1,342 @@
+Borobudur Restaurant|700 Post St|062f07mebja5
+Caffe Bella Venezia|720 Post St|062f07mebua5
+Vantaggio Suites Cosmo|761 Post St|062b07m8b4a5
+Adante Hotel|610 Geary St|062f07m5b4a5
+Karachi Classics|533 Jones St|062j07lyf5a5
+KYU|639 Post St|062t07mck1a5
+Hitachino Beer & Wagyu|639 Post St|062s07mebya5
+Cafe Chanta|587 Post St|063207mfh6a5
+La Scene Cafe & Bar|490 Geary St|063107m60ea5
+Hotel Monaco|501 Geary St|062y07m3b4a5
+Cat Coronado|373 Ellis St|062t07lkb4a5
+Hotel Pierre|540 Jones St|062i07lqb4a5
+Cafe La Bendicion|463 Ellis St|062f07li3ia5
+The Ellis Hotel|465 Ellis St|062d07ljb4a5
+Un Cafecito|335 Jones St|062m07lg4ra5
+Best Hotel|162 Taylor St|063707lbb4a5
+Herb and kitchen|333 O'Farrell St|063907lv3ia5
+Palace of Spices|173 Eddy St|063c07lcbga5
+Empress Hotel|144 Eddy St|063g07lgb4a5
+Cinnabar|397 Ellis St|062q07lk6da5
+Honey Honey Cafe and Crepery|599 Post St|063107me31a5
+The Valley Club|398 Geary St|063i07m9h6a5
+Union Square Plaza Hotel|432 Geary St|063b07m7b4a5
+Beresford Arms Hotel & Suites|701 Post St|062g07mcb4a5
+iThai Bangkok Street Food|720 Post St|062e07mekla5
+Downtown Grocery Market|289 Eddy St|062u07lb9oa5
+Happy Donuts|299 Ellis St|063607lm6la5
+Big Apple Pizza N Grill|127 Eddy St|063i07lefya5
+Doña Marta|499 Ellis St|062807licka5
+Brent|555 Post St|063607mdkla5
+Wanjai Restaurant & Bar|678 Geary St|062807m3h6a5
+Taylor Street Coffee Shop|375 Taylor St|063207lt4ra5
+Cantoo Latin Asian Rotisserie|572 O'Farrell St|062a07lu10a5
+Zingari Ristorante + Jazz Bar|501 Post St|063c07mgbua5
+Lahore Karahi|612 Ofarrell St|062307lth6a5
+Mani's Pizza & Fries|728 Post St|062d07mefya5
+Thai House Geary Street|608 Geary St|062i07m4kla5
+Mason Diner (Cafe Mason)|320 Mason St|063j07m20ea5
+Ha Nam Ninh|337 Jones St|062o07lhlka5~
+King Liquor|693 Post St|062l07mccxa5
+The Library|510 O'Farrell St|062i07lwj9a5
+Reliable Services Group Inc|349 Mason St|063h07m0h6a5
+Suwai Business Group Corp|700 Post St|062f07meh6a5
+Pharaohs Egyptian Restaurant|608 Geary St|062g07m474a5
+Shan Hsin Super Market Inc|669 Geary St|062a07lz9oa5
+Miraloma Market Corporation|595 Geary St|062m07m2h6a5
+Kyu3 Noodle & BBQ|337 Jones St|062n07lh1ua5
+Humphry Slocombe Ice Cream|169 Eddy St|063c07ldbaa5
+Happy Lamb Hot Pot|405 Mason St|063f07ma12a5~
+Elliotts|550 Geary St|062q07m731a5~
+BOBA PINK|3176 17th St|062t07me37a5~
+Green Valley Market|491 Ellis St|062a07lgh6a5~
+Tower 2|333 Ofarrell St|063807lsb4a5~
+Post St Deli|728 Post St|062d07m99oa5
+HERALD APARTMENTS|308 Eddy St|062o07lbb4a5
+Grill House Mediterranean|533 Jones St|062j07m0dja5
+Vantaggio Suites Garland|505 Ofarrell St|062l07lrb4a5
+Rove Kitchen|678 Post St|062m07mdh6a5~
+Duong Dong Cafe|315 Leavenworth St|062707lb4ra5~
+N & S Restaurant|400 Eddy St|062707lb12a5~
+Kim Huong Banh Mi|325 Leavenworth St|062807lch6a5~
+Mi Reyna market|596 Ofarrell St|062707lu9oa5~
+Cafe Zoet|520 Leavenworth St|062707lv4ra5~
+Signor Pizza|705 Geary St|062207lzfya5~
+City Supermarket|667 Geary St|062907m09oa5~
+Max's on the Square|398 Geary St|063j07m90ea5~
+supperclub san francisco|430 Mason St|063h07md0ea5~
+Pompodori's Pizzas|418 Geary St|063e07m9fya5~
+La China Poblano|422 Geary St|063d07m8kaa5~
+Henry VIII Shabu Shabu|422 Geary St|063d07m9bya5~
+398 Restaurant & Bar|398 Geary St|063i07m98wa5~
+Cafe Bellatrix|325 Mason St|063e07m03ia5~
+Glutless|325 Mason St|063c07m01la5~
+Sapporo Sushi|700 Post St|062g07mek1a5~
+Kkochi|704 Post St|062h07mdcea5~
+Ansonia Hotel|711 Post St|062f07mbb4a5~
+Tacos N Tikkas|601 Geary St|062j07m1kaa5~
+Marcela’s Taqueria|595 Geary St|062m07m3kaa5~
+The Alise|580 Geary St|062m07m5b4a5~
+El Sol Taqueria|595 Geary St|062l07m4doa5~
+Kare-Ken|552 Jones St|062m07m0bya5~
+Ar Roi Thai Noodles|643 Post St|062r07mdkla5~
+Fujiyoshi Ramen|639 Post St|062t07mdgxa5~
+Always Awake|611 Post St|062v07md3ia5~
+Yemeni Kabab & Mediterranean|39 Taylor St|062u07madpa5~
+Thai Ginger Cafe|605 Post St|062w07mdh6a5~
+Gallery Cafe Life|587 Post St|063207me1la5~
+Asia de Cuba|495 Geary St|063307m512a5~
+Hung KY Restaurant|337 Jones St|062p07lfh6a5~
+Ellis Produce Market|398 Ellis St|062p07lmh6a5~
+India House|522 Jones St|062q07lmbga5~
+Pizzeria Supremo|491 Ofarrell St|062o07lrfya5~
+Brew A Bean Cafe|517 Ofarrell St|062j07ls4ra5~
+Eden Silk Road|575 Ofarrell St|062b07lt4da5~
+Kemal's Market|488 Ellis St|062a07lm9oa5~
+Biên Hòa|463 Ellis St|062e07lhlka5~
+Marakand SF|483 Ellis St|062e07lhdpa5~
+Kien Giang Cafe|463 Ellis St|062e07lgh6a5~
+Mom Banh Mi|411 Ellis St|062l07ljlka5~
+Ali's Pizzeria|407 Ellis St|062l07ljfya5~
+Daldas Grocery|200 Eddy St|063307lf9oa5~
+Ahn Sushi & Soju|177 Eddy St|063a07lfk1a5~
+Muang Thai Cuisine|385 Taylor St|063307lvkla5~
+Kiku of Tokyo|333 Ofarrell St|063d07ltbya5~
+Exit Cafe|156 Eddy St|063d07lh3ia5~
+Press 12|173 Eddy St|063c07lch6a5~
+Sahn Naru Korean BBQ|177 Eddy St|063c07lch6a5~
+Red's Corner|201 Ellis St|063j07lmh6a5~
+The Barrel Room|620 Post St|062w07mfm3a5
+Cityscape Bar and Restaurant|333 Ofarrell St|063607lqh6a5
+Resolute|678 Geary St|062807m5m3a5
+Hotel G San Francisco|386 Geary St|063j07m9d1a5
+Hilton San Francisco Union Square|333 Ofarrell St|063707lwb4a5
+Geary Courtyard|639 Geary St|062f07m1afa5
+The Marker Union Square San Francisco|501 Geary St|062y07m4b4a5
+Orange Village Hostel|411 O'Farrell St|063007lvb1a5
+The Zombie Village|441 Jones St|062l07lrkpa5
+Western Hotel|335 Leavenworth St|062707ldb1a5
+Swim Gallery|509 Ellis St|062507li0ta5
+Pasha San Francisco|673 Geary St|062807m1ava5
+August Hall|420 Mason St|063i07mceca5
+Fifth Arrow|430 Mason St|063h07mc2va5
+Pinecrest Diner|401 Geary St|063g07m668a5
+Biscuits & Blues|401 Mason St|063e07m9eca5
+Showcase Flowers|325 Mason St|063h07m28ja5
+Curran|445 Geary St|063a07m4eca5
+Hotel Diva|440 Geary St|063a07m7h5a5
+PLS on Post|545 Post St|063807me1sa5
+Bourbon and Branch|501 Jones St|062k07lw4oa5
+Layne Hotel|545 Jones St|062l07m0h5a5
+Eden’s Mediterranean Turkish And Greek Restaurant|552 Jones St|062m07m2h6a5
+Bottle Club Pub|555 Geary St|062s07m34oa5
+The Mortimer|550 Geary St|062r07m61sa5
+Adelaide Hostel|5 Isadora Duncan Ln|062v07mab1a5
+Post Hotel|589 Post St|063207meb1a5
+Lost Cat Bar & Bites|587 Post St|063207mf4oa5
+520 Taylor Street|520 Taylor St|063207m9afa5
+Redwood Room|495 Geary St|063307m44oa5
+Hotel Serrano|405 Taylor St|062y07lzjia5
+Le Carousel Patisserie at Tilden|345 Taylor St|063207ls1la5
+O'Farrell Liquors|405 O'Farrell St|063107lv55a5
+Bel Air Hotel|344 Jones St|062q07lhe0a5
+The TL Laundromat|517 O'Farrell St|062i07ltcla5
+Savoy Hotel|580 Geary St|062r07m7b4a5~
+Leela Improv Theatre|450 Geary St|063807m8eca5
+620 Jones St|620 Jones St|062m07m84oa5
+Pharaohs Mediterranean Sandwiches|608 Geary St|062g07m3dja5
+Taste Studios SF|601 Ofarrell St|062207lr0ta5
+Town & Country Market|600 Post St|062x07mf55a5
+Owl Tree|601 Post St|062x07md4oa5
+420 Munchies Snack and Ice Cream|606 Geary St|062i07ltbaa5
+Hidden Bar SF|620 Jones St|062n07m81sa5
+Food and Liquor World|726-28 Post St|062d07me55a5
+Salama Halal Meat|604 Geary St|062h07m43ga5
+Hotel Adagio, Autograph Collection|550 Geary St|062q07m7b4a5
+Hotel Spero, Vignette Collection by IHG|405 Taylor St|063107lyb4a5
+Timezone Gallery|717 Leavenworth St|062107mc0ta5
+Chandran Gallery|459 Geary St|063707m60ta5
+Engage Hospitality|440 Geary St|063a07m8d1a5
+Suwai Business Group Dba Beyond Burma|700 Post St|062f07meh6a5
+Usa Student Residences|711 Post St|062f07mad1a5
+Sayana Corporation|610 Geary St|062f07m5d1a5
+The Douglas Room|345 Taylor St|063107ls4oa5
+Innovistech Properties|570 Ofarrell St|062a07lvd1a5
+Universal Motors Inc.|265 Eddy St|062w07la1ba5
+Benjamin Cooper|398 Geary St|063h07ma4oa5
+O'Farrell Towers|477 O'Farrell St|062r07lud1a5
+Right Way Market & Deli|O'farrell|062807lv9oa5~
+Dim Sum Bar & Restaurant|620 Ofarrell St|062107ls67a5~
+Fitness Center|761 Post St|062a07m79ta5~
+Pick Me Up Pizza Kitchen|680 Post St|062l07mdfya5~
+La Bella Italian Deserts|726 Post St|062c07mebua5~
+Salama Bazaar Indian Groceries|603 Geary Street|062i07m1h6a5~
+The Original Perfect Hamburger|601 Geary St|062i07m20ea5~
+Bahn Thai BBQ & Noodles|639 Post St|062t07mdkla5~
+Golden Era Vegan Restaurant|572 Ofarrell St|062a07lulda5~
+Rye|688 Geary St|062707m24oa5
+Le Midi|325 Mason St|063f07m15ya5
+Econo Market|593 Ofarrell St|062907lq55a5
+Suzane’s Treats|620 O'Farrell St|062107ls4ea5
+535 Leavenworth|535 Leavenworth St|062307lwafa5
+Lily's Florist|711 Geary St|062207lz8ha5
+Jeanette Apartments|536 Leavenworth St|062507lxafa5
+Redford|673 Geary St|062807m04oa5
+Low Key Skate Shop|679 Geary St|062707m1ima5
+The Ambassador|673 Geary St|062907m0d3a5
+Kokoro Studio|682 Geary St|062807m40ta5
+Winston Gallery|414 Mason St|063j07mc0ta5
+Slide|430 Mason St|063g07mb5va5
+Trulia Party|495 Geary St|063507m4j9a5
+Personality Hotels|440 Geary St|063a07m8d1a5
+Eison Triple Thread|450 Geary St|063807m9dka5
+Jack's San Francisco|668 Post St|062l07me4ma5
+Ramon's Tailor|628 Jones St|062l07m70ya5
+John Pence Gallery|750 Post St|062c07md0ta5
+Post Street Pavilion|750 Post St|062b07meeca5
+The Ipswitch|501 Jones St|062j07lwj9a5
+Mangos Cafe|577 Geary St|062n07m4hta5
+Vets Alley|99-1 Shannon St|062u07lw0xa5
+Irish Castle Gift Shop|537 Geary St|062r07m39ba5
+Gone With The Smoke|569 Geary St|062p07m4iua5
+Infinite S.f.|627 Post St|062v07mc4ma5
+Alexander Residence|230 Eddy St|063107leafa5
+Beverage Academy|501 Jones St|062i07lv1wa5
+Sweden House Hotel|570 Ofarrell St|062a07lvb1a5
+Lassen Apartments|441 Ellis St|062h07liafa5
+Northeast Community Federal Credit Union|288 Jones St|062t07la1pa5
+Lower Branch|233 Eddy St|063007la0ta5
+The Clay Underground|187 Eddy St|063907lc0ta5
+Black Cat Jazz Supper Club|400 Eddy St|062707labza5
+Tenderloin National Forest|501 Ellis St|062507lf0xa5
+David's Delicatessen and Diner|474 Geary St|063507m75ya5
+Tower 737 Condominium Rentals|737 Post St|062c07maafa5
+Golden Gate Cannabis Company|500 Jones St|062o07lx3ra5
+Bota Tapas & Paella Bar|490 Geary St|063307m7kea5
+Million Thai Restaurant|385 Taylor St|063107lt1sa5
+SFPD Tenderloin Station|301 Eddy St|062m07lag4a5
+Em Deli & Catering|714 Post St|062g07me55a5~
+Marhaba Indian & Pakistani Halal Cuisine|485 Ofarrell St|062q07ls9xa5
+Urban Tavern|333 Ofarrell St|063b07lt1sa5
+601 O'Farrell Apartments|601 O'Farrell St|062307lrafa5
+La Marsa restaurant & Wine bar|454 Geary St|063807m7m3a5
+FedEx Office Print & Ship Center|333 O'farrell|063707lviba5
+Mounsey Patrick J & Margaret G|5 Isadora Duncan Ln|062v07mad1a5
+Wsf Beverage Corporation|490 Geary St|063307m7d1a5
+Ramada Inn Union Square|345 Taylor St|062z07lsd1a5
+Jones Street Apartments|424 Jones St|062p07lpafa5
+Bar Esper|401 Taylor St|063007lx1sa5
+The European Bar and Lounge|490 Geary St|063207m64oa5
+Endgames Improv|414 Mason St|063j07mb4ua5~
+Miss Tomato Sandwich Shop|577 Geary St|062p07m2hta5~
+royal inn|130 Eddy St|063g07lhe0a5~
+The Mantel Bar|545 Post Street|063807me1sa5
+Mangal Mediterranean Restaurant|728 Post St|062d07mcdja5
+TL's Pizzeria|177 Eddy St|063c07lcjwa5
+San Francisco Art Exchange|458 Geary St|063807m70ta5
+Imperial Market and Deli|251 Ellis St|063d07ll5ya5
+Rx|701 Geary St|062407m04oa5
+Hookahsf|419 O'Farrell St|062x07luava5
+Not Quite Opera Productions|414 Mason St|063j07mcfja5
+California Parking|400 Taylor St|063607lzfca5
+Jane Antonaaci Interior Design|450 Geary St|063707m892a5
+Crown Towers Apartments|PMP 2|062n07meafa5
+Ace Parking|644 Geary St|062b07m7fba5
+McQuade's Celtic Chutneys|537 Jones St|062j07lz8ma5
+St Claire Residential Apt|585 Geary St|062n07m3afa5
+Napa Valley Winery Exchange|415 Taylor St|062x07lz2da5
+YMCA Shih Lu-Yang Central|246 Eddy St|062y07lf4ya5
+Asaka Fine Arts|633 Post St|062u07md0ja5
+Morro Bay||062i07m70xa5
+Katana-Ya|422 Geary St|063c07m8bya5~
+Mpg|555 Post St|063607md94a5~
+Hilton Hawaiian Village Honolulu||063507lsb4a5~
+Nile Hookah Lounge|544 Jones St|062l07m0ava5~
+San Francisco Led Dance Floor|495 Geary St|063307m31sa5
+Pop Up Cafe|620 Ofarrell St|062207lr1sa5~
+Wonder SF|673 Geary St|062707m04oa5~
+Trocadero Club|701 Geary St|062307m14oa5~
+Klyde Cafe & Wine Bar|386 Geary St|063j07m968a5~
+The Spanish Suite|Clift Hotel|063607m2d3a5~
+Clift Gym|Clift Hotel|063507m59ta5~
+The Designer Consigner|456 Geary St|063707m87xa5~
+Prescott Hotel Gym|545 Post St|063607me9ta5~
+Niba|630 Jones St|062m07m9jha5~
+Q Mart|714 Post St|062f07medaa5~
+Geary Wine & Spirits|599 Geary St|062n07m2cxa5~
+Naanncurry Pakispani and Indian|478 Ofarrell St|062r07lxf5a5~
+Last Minute Gear|Post|062q07mfeya5~
+Cheeko B|611 Post St|062w07mefna5~
+Tiki Bob Pillar|Post Street|063007medya5~
+Ponzu|401 Taylor St|063207lw1sa5~
+Gazebo Smoke House|499 Ofarrell St|062o07ltiua5~
+A Bowl Of Chicken Soup And Rice Noodles|572 Ofarrell St|062b07lu4da5~
+United Printing|573 Ofarrell St|062d07lreqa5~
+Tan Sanh|464 Ellis St|062d07lm9ba5~
+Our Little Theatre|287 Ellis St|063707ll4ua5~
+Ganja Nation|291 Ellis St|063707lm9ba5~
+Happy Birthday Flowers|237 Ellis St|063g07lm8ha5~
+United States Postal Service|391 Ellis St|062q07lkiba5
+The Vegan Lasagna Garden - Cloud Kitchen|177 Eddy St|063c07lclda5
+HI San Francisco Downtown Hostel|312 Mason St|063i07m1b1a5
+Glide Memorial Church|330 Ellis St|062z07lp4ga5
+Wilson & Wilson Private Detective Agency|505 Jones St|062l07lw1sa5
+Marrakech Restaurant, Bar and Hookah Lounge|419 O'Farrell St|062y07lvdza5
+US Smoke Shop|415 Ellis St|062l07lkkra5
+EZ Public Parking|333 Jones St|062o07lffba5
+San Francisco Yellow Bike Project|530 Ellis St|062207ll2ha5
+Mason O'Farrell Garage|325 Mason St|063g07m1fba5
+Reddit|420 Taylor St|063407lzbna5
+Nextdoor Hq|420 Taylor St|063507lzbna5
+Geary Street Restaurant Group, Inc|480 Geary St|063507m8h6a5
+American Art Publishing Corporation|458 Geary St|063707m90ta5
+Copilot (acquired By Opentable)|466 Geary St|063707m7h6a5
+Madaba Hospitality Services, Inc. Dba Honey Honey Cafe|599 Post St|063207mdh6a5
+Post Taylor Garage|530 Taylor St|063307mbfba5
+The Outpost|357 Ellis St|062w07lj4ga5
+Gazebo Smoke Shop|499 Ofarrell St|062p07ltkra5
+Franciscan Towers|Eddy St|063407ldafa5~
+Atlassian Java Posse Party|350 Bush St|063c07ly1sa5~
+Paradise Coffee & Donuts|453 Ofarrell St|062t07lt55a5~
+Quality Fire Protection SF|516 Ofarrell St|062h07lu83a5~
+Boeddeker Park & Clubhouse|298 Eddy|062n07lbg1a5~
+SF Downtown Comedy Theater|287 Ellis St|063807ll4ua5~
+Baume Swiss Jeweler|325 Mason St|063g07m1c1a5
+SDLC Corp|5214f Diamond Heights Blvd|062j07mfbna5
+Jasper's Corner Tap And Kitchen|401 Taylor St|063107lx95a5
+Mandal Hall|440 Ellis St|062g07llada5
+Rock Star Parking|289 Eddy St|062u07lbfca5
+Seregin's Fine Timepieces|325 Mason St Lobby|063g07m1c1a5
+550 O'Farrell Street Garage|572 O'Farrell St|062c07lufba5
+Michael's Cleaners|715 Geary St|062207lz6sa5~
+Parking Nexus|265 Eddy St|062w07lbfba5~
+Geary St|Geary and Leavenworth|062507lxfba5
+Paul Lewallen Phone Repair|391 Ellis St|062q07lidua5
+Christian Science Church|450 Ofarrell St|062r07ly4ga5~
+Next To Normal|445 Geary St|063a07m4fja5~
+Christine Foley|668 Post St|062m07mem6a5~
+High Tide|600 Geary St|062l07m51sa5~
+Sfbarprov|144 Taylor St|063907lb4ua5~
+Real Live Comedians|144 Taylor St|063907lb4ua5~
+Pasha Mediterranean And Hookah Bar|673 Geary St|062907m0ava5~
+Hillsong SF|1300 Van Ness Ave|063j07mb4ga5~
+433 Mason Garage|433 Mason St|063e07mbfba5~
+Downtown Center Garage|325 Mason St|063e07m0fba5~
+Temple Garage|644 Geary St|062c07m4fba5~
+Flores Parking|45 Shannon St|062s07m1fba5~
+Threads For Therapy Thrift Store|199 Eddy St|063907lbi5a5~
+Holiday Inn Express Fitness Center|235 Ofarrell St|063f07lu9ta5~
+Ace Parking|433 Mason St|063e07mdfba5~
+Ampco System Parking|420 Taylor St|063507lzfba5~
+Priority Parking|569 Post St|063407mefba5~
+Usa Hostels, San Francisco, Inc|711 Post St|062f07mad1a5
+Jon's Street Eats||063d07lx8pa5~
+Calstate Parking Services|415 Taylor St|062x07m0fba5~
+233 Ellis St Parking Garage|233 Ellis St|063c07llfba5~
+Blue Water Laundry|372 Ellis St|062s07locma5~
+La Post Cleaners||062u07mdcma5~
+Americas Best Value Inn - Union Square|505 Ofarrell St|062l07lrb4a5~
+Park Place Garage|644 Geary St|062b07m7fba5~
+Photo Studio Rental, San Francisco: 4th Story Studios|414 Mason St|063j07mb3ma5~
+Rae Studios   San Francisco Dance & Fitness Studio|414 Mason St|063h07mb5wa5
+Academy of Art University - Post|491 Post St|063g07me3oa5~

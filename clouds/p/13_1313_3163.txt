@@ -1,0 +1,260 @@
+Target|1414 University Ave|072i08976213
+Playground|1720 Eighth St|06yw089qfa13
+UC Berkeley Extension|1995 University Ave|075z089u4s13
+Target|2187 Shattuck Ave|076z08936213
+Point Reyes|Point Reyes|0763089vfa13
+Choral Rehearsal Hall|Cesar Chavez|078z0896km13
+Mountain Mike's Pizza|1610 San Pablo Ave|06zl08amfy13
+Mobil|950 University Avenue|06zc088r9413
+Bank of America|2546 San Pablo Ave|070v086a1q13
+Fosters Freeze|1199 University Ave|070u08937y13
+U.S. Bank|2479 Shattuck Ave|0774087m1q13
+Chase Bank|2150 Shattuck Ave|076s08991q13
+Bank of America|2347 Telegraph Ave|079e088p1q13
+The Habit Burger Grill|1080 Monroe Street|06yq08d93c0a
+McDonald's|1198 San Pablo Ave|06yu08cq7y13
+Starbucks|1080 Monroe Street|06yj08d84r0a
+Sprouts Farmers Market|1075 Monroe St Albany|06yl08de9o0a
+ARCO|1001 San Pablo Ave|06yq08du940a
+Round Table Pizza|962 San Pablo Ave|06ye08ebfy0a
+Royal Ground Coffee|1127 Solano Ave|06ym08ex4r0a
+Gordo Taqueria|1423 Solano Ave|070x08f1do0a
+Popeyes|1775 San Pablo Ave|06zz089r7y13
+Philz Coffee|1313 Ninth St|06yn08bw4r13
+Chevron|833 University Ave|06yp088r9413
+Cafe Reveille|760 Hearst Ave|06y7088v3i13
+Pizza Guys|1109 University Ave|070b0892fy13
+CVS Pharmacy|1414 University Ave|072j0895fq13
+Starbucks|1414 University Ave|072j08964r13
+Bangkok Thai Cuisine|1459 University Ave|072m089ckl13
+Berkeley Public Library|2090 Kittredge St|076r088pcs13
+Extreme Pizza|2360 Shattuck Ave|076x0887fy13
+Chipotle Mexican Grill|2225 Shattuck Ave|0770088xdo13
+Residence Inn|2121 Center Street|0775089eb413
+Papa Johns|2556 Telegraph Ave|079f087jfy13
+CVS Pharmacy|2655 Telegraph Ave|079k086zfq13
+KoJa Kitchen|2395 Telegraph Ave|079h088f1013
+Super Duper Burgers|2355 Telegraph Ave|079f088m3c13
+Chipotle Mexican Grill|2311 Telegraph Ave|079e088sdo13
+Sheng Kee Bakery|2307 Telegraph Ave|079e088t1l13
+Mechanics Bank|1801 Solano Ave|073n08f71q13
+Pizza Twist|1821 Solano Ave|073q08f7fy13
+Peet's Coffee|1825 Solano Ave|073s08f74r13
+Andronico's|1850 Solano Ave|073z08f39o13
+Chase Bank|1870 Solano Ave|074408f51q13
+Tender Greens|2071 University Ave|076m089ua313
+McDonald's|1998 Shattuck Ave|076r089v7y13
+Blue Bottle Coffee|2118 University Avenue|076z089t4r13
+Nick The Greek|2109 University Ave|076w089w9m13
+Peet's Coffee|2124 Vine St|076t08c34r13
+Graduate Theological Union|2400 Ridge Rd|078l08au4s13
+Domino's Pizza|1421 Solano Avenue|070w08f1fy0a
+Bank of America|2129 Shattuck Ave|0772089g1q13
+Marugame Udon|1919 Shattuck Avenue|076s08a6by13
+Cold Stone Creamery|1951 Shattuck Ave|076u08a1ba13
+Chipotle Mexican Grill|1050 Gilman St|06z208budo13
+iniBurger|2114 Center St|0772089b3c13
+Berkeley Early Learning Lab|2121 Berkeley Way|077w08a34s13
+House of Curries|1497 Solano Ave|071f08f2bg0a
+Yin Ji Chang Fen|2116 Shattuck Ave|076q089f4d13
+Raising Cane's|2580 Bancroft Way|079u088vh613
+Tacos Sinaloa|2384 Telegraph Ave|079e088hdo13
+Plentea|2430 Durant Ave|079b088i3713
+La Burrita|2530 Durant Ave|079t088ndo13
+Freshroll|2334 Telegraph Ave|079c088plk13
+La Burrita|1832 Euclid Ave|078z08asdo13
+Royal Ground Coffee|2409 Shattuck Ave|077308813i13
+Bagel Street Cafe|2148 Center St|077a089d4r13
+Taco Bell|2528 Durant Ave|079r088n7y13
+Shake Shack|1950 Oxford St|077c08a67y13
+Cinnaholic|2505 Hearst Ave|079608ar1l13
+The Den|2415 Bowditch St|07a5088d4r13
+Cafe Rio|2066 University Ave|076k089q3i13
+UC Berkeley Goalball|2301 Bancroft Way|078c088u4s13
+Safeway|1444 Shattuck Place|076b08c99o13
+Shell|999 San Pablo Avenue|06yo08dy940a
+Souvenir Coffee Co.|1114 Solano Ave|06yi08eu4r0a
+Bank of America|1516 Solano Ave|071r08ez1q0a
+Little Caesars Pizza|1109 University Ave|070b08920e13
+Shell|1250 University Ave|071l08949413
+Starbucks|1444 Shattuck Place|076b08c94r13
+Bank of the West|2495 Bancroft Way|0798088y1q13
+University House|Oxford St|078t08ag4s13
+Delhi Diner|1373 Solano Ave|070l08f0bg0a
+Barneys Gourmet Hamburgers|1591 Solano Ave|072808f43c13
+Gioia Pizzeria|1586 Hopkins St|073508cify13
+Zachary's Chicago Pizza|1853 Solano Ave|073y08f7fy13
+Farmhouse Kitchen Thai Cuisine|1549 Shattuck Ave|076o08bmkl13
+Safeway|1500 Solano Ave|071n08eu9o0a
+Memorial Stadium UC Berkeley|210 Memorial Way|079d088ijq13
+Cold Stone Creamery|2204 Shattuck Ave|076t088zba13
+BurgerMeister|2237 Shattuck Ave|076z088u3c13
+University of California|Banway Building|0777088m4s13
+Highwire Coffee Roasters|1330 Solano Ave|070f08ex4r0a
+Barney's Gourmet Hamburgers|1600 Shattuck Ave|076h08bi3c13
+Albany Library|1247 Marin Ave|06zy08e7cs0a
+Regal Ua Berkeley|2274 Shattuck Ave|076s088me713
+Morrison Library|101 Library Ct|0798089ucs13
+Ethnic Studies Library|30 Stephens Hall|079s089mcs13
+Alborz Restaurant|2142 Center St|0779089cfk13
+Pegasus Books|1855 Solano Ave|073z08f82r13
+Uc Village|1125 Jackson St|06y408cy4s0a
+Feldenkrais Resources|830 Bancroft Way|06z6087d4s13
+Skydeck|2150 Shattuck Ave Ph|076q08984s13
+MLK student union|2495 Bancroft Way|0798088z4s13
+Freedom Archives|1615 Hopkins St|073908cmcs13
+CNMAT|1750 Arch St|077w08b24s13
+Zaytuna College|1712 Euclid Ave|078x08b74s13
+Shires Hall|2451 Ridge Rd|078s08aw4s13
+Moffitt Library|350 Moffitt Library|078w089ycs13
+Etcheverry Hall|2505 Hearst Ave|079b08as4s13
+Amazon|2495 Bancroft Way|079a088z6213
+The Bancroft Library|University of|079i089vcs13
+Berkeley City College|2050 Center St|076d08984s13
+Memorial Glade|University Dr|079a08a4fa13
+Berkeley Physics|366 Physics North|079w089x4s13
+Pappy Waldorf|U C|079x089m4s13
+The House|2560 Bancroft Way|079r088v4s13
+Blue Oak Ranch Reserve|119 California Hall|078x089mfa13
+Gusto|1986 Shattuck Ave|076p089xh613
+Ohlone Greenway|Ohlone Greenway|070p08cffa0a
+Live Oak Area 2|Unnamed Road|076v08d7fa13
+English Department|Wheeler Hall|079f089k4s13
+Talavera|1561 Solano Ave|072208f4do13
+Gordo Taqueria|2404 Telegraph Ave|079g088cdo13
+Veggie Grill|48 Shattuck Sq|076x089sle13
+Jewel's Terrace Park|1548 Terrace St|071m08dffa0a
+The Sanville Institute|2198 6th St|06z2087l4s13
+Peace Wall|2150 Martin Luther King Jr Way|075m0890fa13
+Main Stacks|University of|079g089ycs13
+Citris|330 Sutardja Dai Hall|079h08ak4s13
+Acme Bread|1601 San Pablo Ave|06zs08ao1l13
+Great Notion Brewing|2031 Fourth St|06y608893213
+Zino|2086 Allston Way|076t0891dj13
+Jupiter|2181 Shattuck Ave|076z08963213
+Bag O'Crab|2124 Center St|0773089bi213
+Pegasus Books Downtown|2349 Shattuck Ave|077208892r13
+CREAM Berkeley|2399 Telegraph Ave|079h088eba13
+Qargo Coffee|2344 Telegraph Ave|079b088n4r13
+Ajanta|1888 Solano Ave|074908f6bg13
+Eggy’s Neighborhood Kitchen|1511 Shattuck Ave|076o08by3113
+Camille Restaurant|2507 Hearst Ave|079708ap4d13
+UC Berkeley School of Information|102 South Hall Rd|079j089l4s13
+West Circle|Berkeley|077r089rfa13
+Berkeley Astronomy|501 Campbell Hall|079w08a34s13
+Ippudo|2015 Kala Bagai Wy|076z089rby13
+Easton Hall|2401 Ridge Rd|078j08azb413
+The Village|2556 Telegraph Ave|079f087jih13~
+Doe Library|Doe Library|079a089ucs13
+Hesse Hall|U C|079a08af4s13
+Jefferson's Bears|1400 Ada St|072a08bq7713
+Peet's Coffee|2 Sather Rd|0797089g4r13
+Basil Seed Library|2530 San Pablo Ave|070w086fcs13
+Provo Park|1901-1999 Allston Way|075v088zfa13
+Dharma College|2222 Harold Way|076j088t4s13
+Shattuck Cinemas|2230 Shattuck Ave|076s088te713
+Leslie Gee|2222 Bancroft Way|077x088l4s13
+North Reading Room|Doe Library|079s089dcs13
+Silk Road House|1944 University Ave|075v089ke913
+Center For Jewish Studies|2400 Ridge Rd|078l08at4s13
+Passione Brands|2326 5th St|06yp0874fy13
+Walgreens Pharmacy|1050 Gilman St|06z008bxfq13
+Wells Fargo|2144 Shattuck Ave|076s089c1q13
+U.S. Bank Branch|2333 Shattuck Ave|0774088e1q13
+Troy|1843 Solano Ave|073v08f8dj13
+Taste of the Himalayas|1700 Shattuck Ave|076k08b1eh13
+Kresge Engineering Library|University Dr|079m08abcs13
+Cellarmaker Brewing Co.|940 Parker St|070d085v3213
+Yo Sushi|1107 San Pablo Ave|06yy08d1k10a
+Cvs Pharmacy|1382 Solano Ave|070o08exfq0a
+Jack in the Box|2197 San Pablo Ave|070g08897y13
+Sliver Pizzeria|2174 Shattuck Ave|076r0896fy13
+North Beach Pizza|2420 Shattuck Ave|076x087xfy13
+Teaspoon|2129 University Ave|076s089f3713
+Oasis Grill|2114 Center St|0771089cdp13
+Peet's Coffee & Tea|2255 Shattuck Ave|076z088t4r13
+Tasty Pot|2115 Kittredge St|0777088wj213
+Top Dog|2160 Center St|077d089cb213
+Uji Time Dessert|2575 Telegraph Ave|079l087iba13
+Sliver Pizzeria|2468 Telegraph Ave|079g0880fy13
+Peet's Coffee|2501 Telegraph Ave|079l087v4r13
+Seniore's Pizza|2518 Durant Ave|079m088kfy13
+Thai Basil|2519 Durant Ave|079n088qkl13
+Blondie's Pizza|2340 Telegraph Ave|079d088ofy13
+Sharetea|2440 Bancroft Way|078z088s3713
+Chase Bank|2301 Telegraph Ave|079e088u1q13
+Panda Express|2580 Bancroft Way|079n088x7y13
+Wells Fargo Bank|1800 Solano Ave|073k08f31p13
+Starbucks|1799 Solano Ave Solano Ave|073k08f54r13
+Bmo Bank N.a Branches|1480 Shattuck Ave|076f08c41p13
+Cupcakin Bake Shop|1690 Shattuck Ave|076j08b41l13
+Happy Lemon|2106 Shattuck Ave|076t089h3713
+Sizzling Lunch|1979 Shattuck Ave|076u089xby13
+Richard & Rhoda Goldman School|2607 Hearst Ave|079o08at4s13
+Tilden Park Merry Go Round|Tilden Regional Park|074y089qfa13
+8 Grams Matcha|2440 Bancroft Way|0790088r3i13
+WELLS FARGO BANK|1095 University Ave|0704088z1q13
+Wingstop|2512A Telegraph Ave|079g087r4813
+Cal Student Store|Lower level|0798088x0013
+China Village|1335 Solano Ave|070g08f04d0a
+Krispy Krunchy Chicken|2237 Shattuck Rd|0771088w4714
+The Halal Guys|2126 Center St|0773089c9x13
+Chaat Cafe|1902 University Ave|075q089n9x13
+Berkeley Center for New Media|426 Sutardja Dai Hall|079j08ak4s13
+Berkeley Public Library West Branch|1125 University Ave|070i0892cs13
+Subway Berkeley|2618 Telegraph Ave|079f08767y13
+Mt.Agni|1829 Euclid Ave|079308ateh13
+Kikka Sushi|1025 Gilman St|06yo08c91113
+The Everest Momo|1500 University Ave|073508994d13
+House of Curries|2520 Durant Ave|079p088mf513
+Mountain Mike's Pizza|1746 Solano Ave|073908f3fy13
+Burgerim|1974 University Ave|075w089r3c13
+Blick Art Materials|1360 Tenth St|06yw08bs0y13
+Out of the Closet|1600 University Ave|073o089di513
+Sourdough and Co|2509 Haste St|079n0886ht13
+Graduate by Hilton Berkeley|2600 Durant Ave|07a5088ob413
+Einstein Bros. Bagels|1883 Solano Ave|074708f81j13
+Sweetgreen|1890 Shattuck Ave|076o08achq13
+Little Star Pizza|1181 Solano Ave|06yw08f0fy0a
+La Mission|1255 University Ave|071d0896do13
+The Spanish Table|1814 San Pablo Ave|06zw089i9o13
+Good Vibrations|2504 San Pablo Ave|070w086n2r13
+Wrap N Roll|2493 Telegraph Ave|079k087xf513
+Dumpling Kitchen|2517 Durant Ave|079l088q6713
+Kyoto Sushi|1599 Solano Ave|072a08f4k113
+Udupi Palace|1903 University Ave|075k089o1013
+Arinell Pizza|2119 Shattuck Ave|0770089jfy13
+La Val's Pizza|1834 Euclid Ave|079008asfy13
+North Beach Pizza|1598 University Ave|073k089dfy13
+Trader Joe's|1885 University Ave|0744089e9o13
+Codornices Park Rose Garden|2180 Milvia St|07630892fa13
+Valero|1894 University Ave|075f089k9413
+Books Inc.|1491 Shattuck Ave|076n08c52r13
+Dollar Tree|1284 San Pablo Avenue|06z008c66b13
+Happy Donuts|1041 Gilman St|06z008c56l13
+Pet Food Express|1095 Monroe St|06yo08ddfn0a
+ampm|1001 San Pablo Ave|06yo08dt550a
+Happy Donuts|940 San Pablo Ave|06yd08eg6l0a
+BevMo|836 San Pablo Ave|06y508f4cx0a
+Orangetheory Fitness|1495 Solano Ave|071f08f29t0a
+School of Rock|1313 Gilman St|070y08ceeb13
+REI|1338 San Pablo Ave|06z208brey13
+Anthropologie|750 Hearst Ave|06y3088xm613
+Heroic Italian Berkeley|2020 Kittredge St|076h088nbu13
+Eureka|2068 Center St|076m08999513
+Dollar Tree|2440 Shattuck Ave|076x087v6b13
+Crossroads Trading|2330-38 Shattuck Ave|076w088gi513
+Curry Pizza House Berkeley|2380 Telegraph Ave|079d088hfy13
+Anytime Fitness|1820 Solano Ave|073n08f49t13
+Nation's Giant Hamburgers & Great Pies|1800 University Ave|074y089i3c13
+Trader Joe's|1885 University Ave|075g089pja13
+Noah's New York Bagels|1883 Solano Ave|074708f81j13
+CYCLEBAR|1929 University Ave|075p089q5r13
+Subway|2048 Kala bagai way Shop|076x089lht13
+iSlice Pizza|1230 Solano Ave|06zf08ewfy0a
+Oriental Restaurant|1782 Shattuck Ave|076m08anf713
+UC Berkeley MCB|3054 Valley Life Sciences|078d088v4s13
+Berkeley Study Abroad|Stephens Hall|079s089m4s13
+UC Berkeley Anthropology|Anthropology Library|075v08984s13
+Sushi Go Go|2041 University Ave|076f089uh613
+Terrace Café|Bechtel Engineering Center|079l08ae3i13

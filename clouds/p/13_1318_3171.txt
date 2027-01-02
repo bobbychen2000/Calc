@@ -1,0 +1,260 @@
+Walmart|30600 Dyer St|08qn067h62cv
+Graybar|3089 Whipple Rd|08ns0682lscv
+Target|2499 Whipple Rd|08rv068e624w
+WHCI Plumbing Supply Company|2900 Volpey Way|08p4068ilscv
+AMES Tools|2837 Whipple Rd|08ps067xa0cv
+Lucky Supermarkets|32300 Dyer St|08q3065s9ocv
+Smart and Final|31070 Dyer Street|08qe066p9ocv
+Wingstop|2490 Whipple Rd|08rb067u474w
+Chase Bank|32101 Union Landing Blvd|08qz06681pcv
+Fremont Bank|32000 Alvarado Blvd|08q8063e1qcv
+Chipotle Mexican Grill|30920 Dyer St|08q5066wdocv
+Jollibee|32460 Dyer St|08pq065j82cv
+IHOP|32010 Dyer St|08pw066931cv
+Nick The Greek|32248 Dyer St|08q4065z9mcv
+Baskin-Robbins|32232 Dyer St|08q50660bacv
+Cold Stone Creamery|30985 Courthouse Drive|08qh0671bacv
+Andersen Bakery|31097 Courthouse Dr|08qs06701lcv
+McDonald's|30147 Industrial Parkway Southwest|08qw068o7y4w
+Panda Express|30158 Industrial Pkwy SW|08r8068o7y4w
+Ono Hawaiian BBQ|2472 Whipple Rd|08rk0682a24w
+Shell|31301 Alvarado Niles Rd|08rb065n94cv
+In-N-Out Burger|32060 Union Landing|08r406613ccv
+Burger King|31361 Alvarado-Niles Rd|08r7065m3ccv
+El Pollo Loco|2429 Whipple Rd|08sd06847y4w
+CVS Pharmacy|2499 Whipple Rd|08s3068afq4w
+Comfort Inn|2460 Whipple Rd|08rt067wb44w
+Starbucks|32340 Alvarado Blvd|08qx062z4rcv
+Taco Bell|32002 Alvarado|08qd063a7ycv
+Red Ribbon Bakeshop|31840 Alvarado Blvd|08pw063t1lcv
+Popeyes|31816 Alvarado Blvd|08pm063x7ycv
+Starbread Bakery|31859 Alvarado Blvd|08pj063e1lcv
+Taco Bell|30075 Industrial Pkwy|08qm069d7ycv
+Panera Bread|30850 Dyer St|08qa066w1lcv
+The Home Depot|30055 Industrial Pkwy|08q4069oa04w
+Mountain Mike's Pizza|32170 Dyer St|08pt065wfycv
+The Habit Burger Grill|32185 Union Landing Blvd. Union|08qc06673ccv
+McDonald's|30600 Dyer St|08qm067j7ycv
+Holiday Inn Express|31140 Alvarado-Niles Rd|08qm065tb4cv
+99 Ranch Market|2931 Faber St|08oh069n9ocv
+Tomatina|32155 Union Landing Blvd|08qf0665bucv
+Chevron|31300 ALVARADO NILES ROAD|08qy065t94cv
+Chevys Fresh Mex|31100 Courthouse Dr|08qq066skjcv
+Pasta Pomodoro|32216 Dyer St|08q60661bucv
+Fuddruckers|32175 Union Landing Blvd|08qd06653ccv
+Starbucks Coffee Company|32240 Dyer St|08q406604rcv
+Pizza Hut|31858 Alvarado Blvd|08q1063qh6cv
+Tidewater Park|30694 Tidewater Dr|08nr066mfacv
+C.R. Laurence Co|33200 Dowe Ave|08xg0660lscv
+Hall Ranch Park|32210 Hall Ranch Pkwy|08oi061vfacv
+Valerio's Tropical Bake Shop|31890 Alvarado Blvd|08px063s1lcv
+Old Alvarado Park|3871 Smith St|08nk065afacv
+Hampton Inn Union City|31040 Alvarado-Niles Rd|08qf065pb4cv
+Cam Huong Sandwiches|32124 Alvarado Blvd|08qe063glkcv
+SureStay Plus Hotel|2460 Whipple Rd|08rt067zb44w
+Pho Pasteur Restaurant|31860 Alvarado Blvd|08pv063mlkcv
+Gong cha Union City|31812 Alvarado Blvd|08pj063v37cv
+Ima's Union City|31866 Alvarado Blvd|08pt063m82cv
+Heritage Park|heritage|08z90636facv~
+Cinemark Century Union Landing 25 and XD|32100 Union Landing Blvd|08qk0662e7cv
+Gerry's Union City|31005 Courthouse Dr|08qj067182cv
+Extended Stay America|31950 Dyer St|08q1064jb4cv
+Pizza Hut Express|2499 Whipple Road|08s1068b7y4w
+Cesar Chavez Park||08nx065lfacv
+Venquest Trading Inc|2811 Faber St|08p8069elscv
+Alia Bazaar|30982 Huntwood Ave|08u6069kls4w
+Warbler Pocket Park|Warbler Loop|08sn0617fa4g
+iBEV|30971 San Benito St|08uw069pls4w
+Banda Burrito|30163 Industrial Pkwy SW|08r1068hdo4w
+Chili's Grill & Bar|32120 Dyer Street|08pv0662h6cv
+Pizza Hut Express|32100 Union Landing|08qj0661fycv
+Dave's Hot Chicken|32200 Dyer Street|08qb066147cv
+Denny's Restaurant|30163 Industrial Parkway Southwest|08r1068hh64w
+Krispy Krunchy Chicken|2492 Whipple Road|08rc0685474w
+76|2492 Whipple Rd|08rg0685944w
+Hong Kong Restaurant|4100 Dyer St|08q606364dcv
+Rite Aid|31836 Alvarado Blvd|08pm063nfqcv
+Bank of America|31800 Alvarado Blvd|08pf063s1qcv
+Goldilocks|4126 Dyer St|08q4063282cv
+Mountain Mike's Pizza|31852 Alvarado Boulevard|08q0063sfycv
+PharMerica|32980 Alvarado-Niles Rd|08x3064xfqcv
+Wells Fargo|30915 Courthouse Dr|08q706741qcv
+Taqueria Los Perrones|2499 Whipple Rd|08rd068cka4w
+KFC|32004 Alvarado Boulevard|08qg063847cv
+Chowking|31840 Alvarado Blvd|08pq063r4dcv
+Century 25 Union Landing and XD|32100 Union Landing Blvd|08st065re7cv
+It's Just Wings|32120 Dyer Street|08pv066248cv
+The Burger Den|30163 Industrial Parkway SW|08r1068hh64w
+Extended Stay America|31950 Dyer St|08q8066ei8cv
+Warhammer|30977 Courthouse Dr|08qh0672ahcv
+SafeSplash Swim School|Inside 24 Hour Fitness|08rg067qk24w
+China Station|3880 Lake Arrowhead Ave|08si06294d4g
+Thai Kitchen|31845 Alvarado Blvd|08pl063jklcv
+Mexico Tipico|33121 Alvarado-Niles Rd|08xa0649docv
+Union Landing Shopping Center|Union Landing|08qw066lihcv
+Century 25 Union City Theatres|32100 Alvarado Niles Rd|08tx065ce7cv
+Krispy Kreme|32450 Dyer St|08pu065l6lcv
+The Good Feet Store|32256 Dyer St|08q4065ziecv
+Club Pilates|32175 Union Landing Blvd|08qd0666fxcv
+Mancini's Sleepworld|30970 Courthouse Dr|08qh066t92cv
+Texas Roadhouse|32115 Union Landing Blvd|08qo066ljtcv
+Ross Dress for Less|31200 Courthouse Dr|08r5066s6bcv
+Motel 6|30155 Industrial Pkwy SW|08qw068ie04w
+Los Carnalitos Restaurant|30200 Industrial Pkwy SW|08re068ndo4w
+Burlington|31250 Courthouse Dr Union City|08rc066r6bcv
+Best Buy|31350 Courthouse Dr|08rj066i76cv
+Lowe's|32040 Union Landing Blvd|08rk0662aqcv
+City Sports Club|2401 Whipple Rd|08su06829t4w
+Raja Sweets & Indian Cuisine|31853 Alvarado Blvd|08pj063fbgcv
+Subway|30057 Industrial Pkwy|08ql069oht4w
+Togo's Sandwiches|32220 Dyer St|08q60661htcv
+Buffalo Wild Wings|32135 Union Landing Blvd|08qk0668jjcv
+Petco|31090 Dyer St|08qc066hfncv
+Mattress Firm|30791 Dyer St|08r80676decv
+Crowne Plaza Silicon Valley|32083 Alvarado-Niles Rd|08ta065bb4cv
+Manila Sunrise|4122 Dyer St|08q2063182cv
+GAWFCO|2492 WHIPPLE RD|08rf0684944w
+Union City Historical Museum|3841 Smith St|08nr065aagcv
+La Salsa|32248 Dyer St|08q50660docv
+Tony Roma's|32135 Union Lndg|08qk06681ucv
+Poki Bowl|30971 Courthouse Dr|08qf0672k1cv
+76|31901 Alvarado Blvd|08q2063994cv
+Round Table Pizza|31852 Alvarado Blvd|08ps063lfycv
+Cheese Steak Shop|1798 Whipple Rd|08v4067s0ecv
+Foodmaxx|30073 Industrial Pkwy SW|08qk069o6b4w
+Starbucks Coffee Company|2499 Whipple Rd|08rz068d4r4w
+A-town Pizza|1830 Whipple Rd|08us067sfycv
+Tri-Ed Distribution|2807 Whipple Rd|08q1067xlscv
+Circle K|31901 Alvarado Blvd|08q0063855cv
+Bronco Billy's Pizza Palace|3940 Smith St|08n60658fycv
+Tribu Grill|32208 Dyer St|08q8066182cv
+Seafood City|31840 Alvarado Blvd|08py063v9ocv
+Mexico Lindo Restaurant|33306 Alvarado Niles Rd|08yg0642docv
+Nayong Filipino|1796 Whipple Rd|08v3067s82cv
+Yokohama Iekei Ramen|32136 Alvarado Blvd|08qw062ygxcv
+Wonder Ice cream|33400 Dowe Ave|08xk064lbacv
+Rose Garden Restaurant|33348 Alvarado Niles Rd|08ym064610cv
+Kadok's|31834 Alvarado Blvd|08pq063y82cv
+Mexico Tipico|3980 Horner St|08n5064wdocv
+National|31890 Alvarado Blvd|08px063j94cv
+Greens N Grills|31804 Alvarado Blvd|08pj063wdjcv
+Tacos Sin Fronteras|1854 Whipple Rd|08un067udocv
+Power Market|31300 Alvarado-Niles Rd|08qy065t55cv
+Sally Beauty|32272 Dyer St|08r7065w9vcv
+Kura Revolving Sushi Bar|32170 Dyer Street|08ps065xk1cv
+La-Z-Boy Furniture Galleries|30650 Dyer St|08q8067892cv
+Sana'a Cafe|2472 Whipple Rd|08rm06834r4w
+Backyard Bayou|32280 Dyer St|08q4065y3kcv
+East Union Landing|2472 Whipple Rd|08rn0684ih4w~
+strapack|33508 Central Ave|08ym064elscv~
+Baskin-Robbins|32232 Dyer St|08q8063qbacv
+Xfinity Store by Comcast|31055 Courthouse Dr|08qo0670khcv
+Waterworks Swim School|2401 Whipple Rd|08st0682k24w
+Mabuhay Grill|2813 Whipple Rd|08pw067y82cv
+Bake Mark Usa|32621 Central Ave|08yn06761lcv
+Bakery Taquería Uno|1854 Whipple Rd|08un067tdocv
+BAMBU DESSERTS & DRINKS|31812 Alvarado BLVD|08pl063y37cv
+Chicago's Pizza With A Twist|31871 Alvarado Blvd|08pj063cfycv
+California Plantin'|3791 Smith St|08nz065beocv
+Uncle Yu Restaurant|30059 Industrial Pkwy SW|08qd069n4dcv
+New York Pizza & Kabob|32106 Alvarado Blvd|08qv062zfycv
+Yosemite National Park||08t5065fefcv~
+Michaels Custom Framing|31080 Dyer St|08qc066l0ycv
+Macs By Icky|3900 Smith St|08nc06573icv
+Birdhaus Beer Garden|3821 Smith St|08nt065a2ccv
+Lulu Poke|30971 Courthouse Dr|08q60670g3cv
+Menya Shono 麺や庄の|32165 Union Landing Blvd|08qd0666gxcv
+Manila Turo Turo|3900 Lake Arrowhead Ave|08si0629824g
+Balkh Bakery & Deli|32730 Alvarado Blvd|08si06251l4g
+Joy4tea|32148 Alvarado Blvd|08ql063c37cv
+Manila Good-Ha|31802 Alvarado Blvd|08pi063v82cv
+New India Market|31885 Alvarado Blvd|08pm063b9ocv
+K On the Go|31877 Alvarado Blvd|08pk063c4rcv
+Pho VN|31861 Alvarado Blvd|08pj063elkcv
+William Cann Neighborhood Park||08wu0632facv
+Niles Pie Company|32990 Alvarado-Niles Rd|08wy064m1lcv
+Kitchen 804|1798 Whipple Rd|08v4067r9xcv
+Peshawari Kababs|33330 Alvarado-Niles Rd|08yk0645f5cv
+King Calamari|32130 Alvarado Blvd|08qg063f4dcv
+Lechon Manila|32104 Alvarado Blvd|08qa063j82cv
+Elite Bakery|4123 Dyer St|08pr06361lcv
+Rich's Products|1600 Whipple Rd|08wr067i1lcv
+Buffalo Market|31259 Wiegman Rd|08s5068n9o4w
+D&a Food Inc|31128 San Clemente St|08uv068v9o4w
+Coast Tropical|2885 Volpey Way|08oc068o8mcv
+iFLY Indoor Skydiving|31310 Alvarado Niles Rd|08r4065tiscv
+Safari Kid Union City|32462 Alvarado Blvd|08rh062nggcv
+Montessori Children's Center|33170 Lake Mead Dr|08uq062dgg4g
+Tacos Michoacan|30180 Ahern Ave|08o9068fdocv~
+Bank of America|32300 Dyer St|08q2065s1pcv~
+Buckhorn Grill|32165 Union Landing Blvd|08qe06671ucv~
+Andersen Bakery|31097 Courthouse Dr|08qe068r1lcv~
+Philhouse|2122 Dyer St|08q4063282cv~
+One Stop Market|31887 Alvarado Blvd|08pk063d9ocv~
+BMO|33301 Alvarado Niles|08yc063x1pcv~
+Jamba|32358 Dyer St|08q1065oiwcv
+Doughweime|31858 Alvarado Blvd|08q0063r1lcv
+The Grand Hotel|4138 Dyer St|08pt062zb4cv
+Hippies Brew Coffee|3900 Smith St|08nd06584rcv
+Paddy's Coffee House|3900 Smith St|08ne06583icv
+The Apron & Whisk|3834 Smith St|08nr06581lcv
+L'Aziz Pizza + Eatery|3834 Smith St|08nr06579xcv
+The Lone Crow|3821 Smith St|08nu065ch6cv
+Pine Garden|3821 Smith St|08nu065a12cv
+Sangrams Palace|30063 Industrial Pkwy SW|08qh069p9ocv
+Tocotea|32360 Dyer St|08q0065n37cv
+India's BBQ|3144 San Gabriel Way|08rf064xbgcv
+Dermaquest|30911 Wiegman Ct|08s2069pfq4w
+New Luk Yuen|31802 Alvarado Blvd|08pi063w4dcv
+Daa'wat|33330 Alvarado Niles Rd|08ym0645bgcv
+Lian Hwa Foods USA|1500 Atlantic St|08y9066q9ocv
+Sylvester P. Harvey Community Park|3850 Grand Lake Dr|08sq062wfa4g
+7-Eleven|1998 Whipple Rd|08t4067t55cv
+Coin Laundry|31820 Alvarado Blvd|08pp063yclcv
+Kba Document Solutions|32900 Alvarado Niles Rd|08x10659eqcv
+Toppings Din Corporation|3910 Smith St|08ne0656h6cv
+Ocean Oyster Bar & Grill|30980 Dyer St|08q1066ri2cv
+Chevron Station Hayward|30151 Industrial Pkwy SW|08r0068l944w
+Country Waffles|30182 Industrial Pkwy SW|08rb068o684w
+Circle K|2492 Whipple Rd|08rg0685554w
+Thai Original BBQ Restaurant|4116 Dyer St|08q50634klcv
+Bob's Discount Liquors|31846 Alvarado Blvd|08py063rcxcv
+Los Mariscos Sinaloenses|33306 Alvarado-Niles Rd|08yi0646docv
+Sweet Paradise Fine Foods Inc|30932 San Clemente St|08vf069y1l4w
+Los Portales Taqueria|30200 Industrial Pkwy SW|08rd068odo4w~
+24 Hour Fitness|2480 Whipple Rd|08rh067r9t4w
+7-Eleven|32215 Alvarado-Niles Rd|08ub065355cv
+Baseball field|3438 Andover Dr|08uh06611xcv
+Contractors' Warehouse|31281 Wiegman Rd|08rw068raq4w
+Post Office|33170 Alvarado Niles Rd|08xw064bgecv
+Day lee foods|2900 Faber St|08om06978mcv
+Mighty Auto Parts|2487 Amaral Ct|08so067g1b4w
+Jojoli Bakeshop & Restaurant|31866 Alvarado Blvd|08pr063i10cv
+Fedex Staffed|30900 Dyer St|08q7066wibcv
+AT&T|30870 Dyer St|08q8066vducv
+Verizon|30935 Courthouse Dr Spc 1|08qc0672ducv
+The UPS Store|32108 ALVARADO BLVD|08qb063iibcv
+Americas Best Value Inn Hayward|2460 Whipple Rd|08rr0680b44w
+Love's King Eggroll|32248 Dyer St|08q306607ycv
+Kodania Inc.dba Kitayama|1650 Delta Ct|08ri069yh64w
+GameStop|31079 Courthouse Drive|08qr0671ljcv
+Island Pacific Union City|4122 Dyer St|08q006389ocv
+T-Mobile|30186 Industrial Pkwy SW|08rd068odu4w
+SACBC Japanese Language School|32975 Alvarado Niles Rd|08ws0648chcv
+Public Storage|1639 Whipple Rd|08w1067yi74w
+25th Century Cinema||08qi0665e7cv~
+Taqueria Luna|1790 Whipple Rd|08v4067udocv
+The Chef S Warehouse West|1250 Whipple Rd|08xk067o0ecv
+Tandoori Pizza - Union City|31871 Alvarado Blvd|08ph063dfycv
+Maya Halal Taqueria|32136 Alvarado Blvd|08qj063fkacv~
+Little Panda|31859 Alvarado Blvd|08pj063g4dcv~
+Bobby's Bamboo Grill|31861 Alvarado Blvd|08pj063gbjcv~
+Boba Fitt Drinks|31877 Alvarado Blvd|08pj063c37cv~
+Bombay Pizza House|49222 Paseo Parkway|08pj063dfy4g~
+Acapulco Restaurant|33508 Central Ave|08yy064jh6cv~
+Atlantis Garden Supply|2851A Whipple Rd|08po067tb9cv
+Royal Root Cafe|32148 Alvarado Blvd|08ql063b3icv
+Union City Farmers' Market|30940 Watkins St|08nh065g7tcv
+National Marketing Food|2931 Whipple Rd|08p706819ocv
+Fresh Choice|32155 Union Landing Blvd|08qg0665hqcv
+Lane Bryant|30949 Courthouse Dr|08qg066xm6cv

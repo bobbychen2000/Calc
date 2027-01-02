@@ -1,0 +1,260 @@
+Marshalls|1268 El Camino Real|060i06h162a2
+Target|1150 El Camino Real San Bruno|061k06gd62a2
+International Terminal|100 International Terminal Departu|069106aj09a5
+Airport Wireless|Terminal 3|069d06bw07a5
+Taco Bell|465 El Camino Real|05y906j97ybw
+McDonald's|381 S Airport Blvd|065706ig7ybw
+Cinemark Century at Tanforan|1188 El Camino Real 4th Floor|061a06gre7a2
+The Centurion Lounge|75 Terminal Ct|064306iz08bw
+Pizza Hut|553 El Camino Real San Mateo|05y606jcfybw
+McDonald's|587 Elcamino Real|05y006jl7ybw
+Sajj Mediterranean|851 Cherry Ave|05ys06dmdja2
+Carl's Jr.|899 Cherry Ave|05z406ds7ya2
+CVS Pharmacy|10 Bayhill Shopping Ctr|05za06dpfqa2
+Round Table Pizza|851 Cherry Ave|05z306dmfya2
+Shell|798 El Camino Real|061r06e894a2
+IHOP|590 El Camino Real|062c06d931a2
+Papa Johns|735 San Mateo Avenue|063206eafya2
+Valero|310 SAN BRUNO AVE E|063f06er94a2
+Starbucks|501 San Mateo Ave|063306d34ra2
+Bank of America|465 San Mateo Ave|063106cp1qa2
+Citibank|475 San Mateo Ave|063106ct1qa2
+Wendy's|499 El Camino Real|062q06ci7ya2
+Shell|248 S Airport Blvd|064l06jk94bw
+Valero|300 S. Airport Blvd|064n06j294bw
+Starbucks|1212 El Camino Real|060h06h04ra2
+Burger King|1278 El Camino Real|060n06gu3ca2
+CVS Pharmacy|1150 El Camino Real|061i06ggfqa2
+Shell|1199 El Camino Real|060906gc94a2
+Red Lobster|1210 El Camino Real|060606gzi2a2
+U.S. Bank|1300 El Camino Real|060106h51qa2
+Lucky Supermarkets|1322 El Camino Real|060406hd9oa2
+Smart & Final|249 Kenwood Way|05z106hx9obw
+Baskin-Robbins|851 Cherry Ave|05z306dnbaa2
+Starbucks|851 Cherry Avenue Bayhill Shopping|05yz06de4ra2
+Panda Express|1150 El Camino Real|061f06gj4da2
+Sarku Japan|1150 El Camino Real|061d06gkbya2
+Popeyes|1310 El Camino Real|05zx06he7ya2
+Chipotle Mexican Grill|190A El Camino Real|05zg06i17ybw
+Koi Palace Express|San Francisco International Airpor|069b06at4da5
+BJ's Restaurants|1140 El Camino Real|060z06g5fya2
+Auntie Anne's|1150 El Camino Real|061a06gc1la2
+Chase Bank|1200 El Camino Real|060f06gm1qa2
+La Salsa|1230 El Camino Real|060d06h5doa2
+Boudin Bakery Cafe|3 W Area Dr|069n06bs1la5
+L&L Hawaiian Barbecue|Towne Center|060c06h5a2a2
+Hawaiian Drive Inn|128 Hazelwood Dr|05yx06hya2bw
+Amami Sushi|1789 El Camino Real|064h06aek1a2
+Ichiban Sushi|352 El Camino Real|063b06bwk1a2
+MNG By MANGO SFO|Terminal 3|069m06bv07a5
+TrueZero|248 S Airport Blvd|064k06jk94bw
+Ali Baba|1429 San Mateo Ave|063f06jbdpbw
+ARCO|1799 El Camino Real|064f06ag94a2
+Ace Hardware|22 Bayhill Shopping Ctr|05yo06dga0a2
+Chevron|512 El Camino Real|062p06ct94a2
+Chevron|209 EL CAMINO REAL|05z306i494bw
+Safeway|190 El Camino Real|05zg06i19obw
+Lowe's Home Improvement|1340 El Camino Real|060706h0a0a2
+Crestmoor Sports Fields|275 Courtland Dr|05yw06aefaa2
+Lions Park|South end of 1st and 3rd Avenue|064r06crfaa2
+Celia's Mexican Restaurant|201 El Camino Real|063p06b6doa2
+Beijing Buffet|245 S Airport Blvd|064z06jo39bw
+Sincere Home Decor|470 S Airport Blvd|065j06hh9zbw
+Jack's Restaurant and Bar|1050 Admiral Ct|060l06fo0ea2
+Red Robin Gourmet Burgers|1274 El Camino Real|060u06h43ca2
+Roasting Plant Coffee|Merit International|069706ad4r6n
+San Bruno||061i06gvkza2
+Centennial Way Trail|Centennial Way|060306ixfabw
+San Bruno Library|701 Angus Ave W|062706d4csa2
+Amex Centurion Lounge - SFO|3 Terminal Ct|064306iz08bw
+San Bruno Playground|251 City Park Way|062c06awfaa2
+Commodore Dog Park|1280 Commodore Dr|05z906eyfaa2
+San Bruno Dog Park|San Bruno Dog Park|05z806eyfaa2
+Sunnyvale Golfland USA|855 El Camino Real|061e06ef0ga2
+Security Access Office|International Terminal|069406aq07a5
+USO San Francisco|1 Terminal Ct|064d06j108bw
+Ikon Roastery|220 S Linden Ave|062s06hm3ibw
+Korean Air Cargo|900 N Access Rd|069k06gv07bw
+Kaiser Permanente San Bruno Medical Offices|901 El Camino Real|061306evb0a2
+San Bruno City Park|251 City Park Way|061y06acfaa2
+The Dining Room|Internatinoal Terminal|069106ay08a5
+Green Beans Coffee Company|San Francisco Int'l Airport|069m06bt4ra5
+Virgin Atlantic Airways Clubhouse|International Terminal Departures|069h06a908a5
+JAL Sakura Lounge|International Terminal a|068y06al08a5~
+Chevron|801 EL CAMINO REAL|061h06e994a2
+Wendy's|San Francisco International Airpor|065x06dl7ya5
+Starbucks|SAN FRANCISCO INTL AIRPORT|069406aj4ra5
+Hooters|1150 El Camino Real|060k06ga0ea2
+Seventh Avenue Park|7th Ave|063v06f9faa2
+Singapore Airlines|San Francisco Int'l Airport|068706bd07a5
+Clifford Field|400 B St|05zd06jkjqbw
+Ladle and Leaf|S McDonnell Rd|069m06bpj2a5
+Kwik Serv|2101 San Bruno Ave W|05y806cm94a2
+Chili's Grill & Bar|899 El Camino Real|061606eoh6a2
+Seniore's Pizza|730 Kains Ave|061m06dtfya2
+Sushi House|576 San Mateo Ave|063506dhk1a2
+76|717 San Bruno Ave E|064g06ev94a2
+New York Pizza|700 San Bruno Ave E|064e06esfya2
+Walgreens|333 El Camino Real|063206byfqa2
+IHOP|316 S Airport Blvd|064n06iu31bw
+Poke One|1230 El Camino Real|060f06h8g3a2
+Pizza Hut Express|1188 El Camino Real 4th Floor|061506gpfya2
+Walgreens Pharmacy|399 El Camino Real|05yi06itfqbw
+Jack in the Box|201 S Spruce St|060y06jl7ybw
+Bimbo Bakeries Usa|S Spruce Ave|060d06j81lbw
+Gate G11||068406bb07a5
+Peet's Coffee & Tea|22 Bayhill Shopping Ctr|05yr06di4ra2
+Starbird Chicken|San Francisco International Airpor|067a06ch7ya5
+United Technical Operations|800 S Airport Blvd|066o06fo07a5
+Dickeys Barbecue Pit|1212 El Camino Real|060j06h31ua2
+Boarding Area F|3 Terminal Ct|064d06j109bw
+Turo San Francisco Airport SFO|780 Mcdonnell Rd|065u06e2iha5
+Koi Palace Express|3 Terminal Ct|064d06j167bw
+Uncle Sharkii Poke Bar|1150 El Camino Real|060x06gdg3a2
+Isla Restaurant|448 San Mateo Ave|063506cl82a2
+Yosemite Park|Yosemite Park|05y606c2faa2
+Mazzat Bistro|851 Cherry Ave|05ys06dkcra2
+Boba Guys|851 Cherry Ave|05za06dm3ia2
+Quickly|1212 El Camino Real A|060c06h137a2
+GNC|851 Cherry Ave Space|05yr06ddlma2
+Club Pilates|851 Cherry Ave|05yx06dmfxa2
+Bun Mee|3 Terminal Ct|069n06bshtbw
+Sally Beauty|1252 El Camino Real|060p06h59va2
+Staples|470 Noor Avenue|060106hreqbw
+The Plant Cafe Organic|2 Terminal Ct|064a06j64rbw~
+Amami Sushi Bistro|312 El Camino Real|063d06btk1a2
+Los Cuates Taqueria|140 Hazelwood Dr|05yv06hxdobw
+It's Just Wings|899 El Camino Real|061606eo48a2
+Dollar Tree|555 El Camino Real|05y306jg6bbw
+ampm|1799 El Camino Real|064c06ag55a2
+Mollie Stone's Markets|22 Bayhill Shopping Center|05yo06dgjaa2
+The Boys' Deli|428 San Bruno Ave W|062506eh5ya2
+Big 5 Sporting Goods|855 El Camino Real|061e06edjha2
+Petco|1150 El Camino Real|060z06gefna2
+BevMo|1282 El Camino Real|060i06grcxa2
+DXL Big + Tall|1202 El Camino Real|060a06gtdka2
+Mattress Firm|150 El Camino Real|05zu06hndebw
+The Golf Mart|470-A Noor Ave|060506htjhbw
+Honolulu Internation Airport|International Terminal|068l06b809a5
+Asian Box|780 Airport Blvd|066206gf10a5
+Happy Lemon|1150 El Camino Real|061d06gk37a2
+Jamba|851 Cherry Ave|05z506dniwa2
+Boarding Area F|Terminal 3|069n06br09a5~
+International Arrivals|International Terminal|068z06af09a5~
+Limón Rotisserie|80 Terminal Ct|064b06j3h6bw
+Pita Gyros|1150 El Camino Real|061s06gjh6a2
+Planet Fitness|1150 El Camino Real|060y06ga9ta2
+Southwood Shopping center|633 El Camino Real|05xv06jtihbw
+Extreme Pizza|851 Cherry Ave|05yv06ddfya2
+Budget Motel|850 El Camino Real|061g06ejb4a2
+76|800 El Camino Real|061l06ec94a2
+El ranchito|611 El Camino Real|061z06dmkaa2
+Straw Hat Pizza|495 San Mateo Ave|063306cyfya2
+Five Guys|1150 El Camino Real|061s06gj7ya2
+Cinnabon|1150 El Camino Real|060f06gbh6a2
+Andersen Bakery|1150 El Camino Real|061d06gj1la2
+Jollibee|1150 El Camino Real|061d06gk7ya2
+Vegan Mob|1199 El Camino Real|060906gclda2
+See's Candies|210 El Camino Real|05za06ic3qbw
+BBQ King|189 El Camino Real|063t06b11ua2
+Bacon Bacon|Terminal 3|069m06bq0ea5
+Starbucks Coffee Company|1150 El Camino Real|061j06gd4ra2
+Morning Wood|260 CA-82|063l06bha2a2
+Zorba's Pizza|106 Hazelwood Dr|05z006i0fybw
+Fitness 19|851 Cherry Ave|05yo06dk9ta2
+Goodwill|936 7th Street|065f06iai57p
+Chuck E. Cheese|1270-1272 El Camino Real|060x06h60na2
+Big Mouth Burgers|851 Cherry Ave|05yq06dl3ca2
+Mazra|504 San Bruno Ave W|061x06efdja2
+Green Valley Market|504 San Bruno Ave W|061w06eg7ra2
+Araujo's|404 San Bruno Ave W|062606eidoa2
+Pho de Nguyen|586 San Mateo Ave|063406dilka2
+La Paloma|699 San Mateo Ave|063206e2doa2
+Tastebuds|179 San Bruno Ave W|062r06em82a2
+Marina's Cafe|780 N McDonnell Rd|065x06e24ra5
+Taqueria Mi Durango|287 El Camino Real|063b06bpdoa2
+Kiss My Boba|221 El Camino Real|063j06bc37a2
+Baysider Cafe|290 Utah Ave|067s06j83ibw
+Ichi Ramen|1230 El Camino Real|060b06h4bya2
+Drake's Flyaway|San Francisco Int'l Airport|068306beh6a5
+Herman Park|164 Diamond St|062i06g4faa2
+SSF Conference Catering|255 S Airport Blvd|065006jf0gbw
+Mings Restaurant|436 San Mateo Ave|063506ch4da2
+Tomokazu|301 San Pedro Ave|068d06b8by6n
+Cajun Bowl|1230 El Camino Real|060f06h83ka2
+Taqueria Angelica's|1199 El Camino Real|060a06gckaa2
+Cabalen|495 San Mateo Ave|063106cy82a2
+TNT Fireworks|1268 El Camino Real|060p06gz85a2
+Goodwill Outlet|100 Utah Ave|065a06iri5bw
+Kaiser South San Francisco||060n06fob0bw~
+Naan Point|851 Cherry Ave|05z506dmbga2
+Orange Tree Frozen Yogurt|1150 El Camino Real|061806gah6a2
+La Petite Baleen Swim Schools|434 San Mateo Ave|063506cgk2a2
+The Little Chihuahua|1 Terminal Ct|064d06j1dobw
+Bay Area Sports Hall of Fame|Terminal 3|069k06btaga5~
+Mills Park Center|Camino Plaza|061o06dyiha2~
+Florida Park|324 Florida Ave|063n06cbfaa2~
+Main Hall|International Terminal|069706ak09a5~
+Life Science Center|180 El Camino Real|05zw06i0ihbw~
+Burger King|San Francisco Int'L Airport|067e06ci3ca5
+1300 On Fillmore|780 S. Airport Blvd Terminal G|068306bdj6a5
+Kaiser South San Francisco||061c06gkb0bw~
+DAAC SAN BRUNO|800 EL CAMINO REAL|061n06ec94a2
+AIRPORT BLVD. GAS|300 S. Airport Blvd|064m06j194bw
+La Boulangerie|1150 El Camino Real|061c06gl1la2
+Dream Dinners|851 Cherry Ave|05yy06dmh6a2
+Raging Boba|719 Camino Plz|061n06du37a2
+Never Too Latte|486 San Mateo Ave|063706cx3ia2
+Hiro|448 San Mateo Ave|063106clk1a2
+Tribu Grill|235 El Camino Real|063i06be82a2
+London Fish & Chips|130 El Camino Real|064806av87a2
+Me So Hungry Too|107 S Linden Ave|062m06j2h6bw
+Panaderia Mexico|1071 San Mateo Ave|062z06ga1la2
+Express Cafe|1225 San Mateo Ave|062y06h831a2
+Milkcow|1150 El Camino Real|061f06gjbaa2
+Me So Hungry Too|130 Northwood Dr|05z006i63cbw
+San Bruno station (Caltrain)||062z06epkza2
+K1 Speed|160 Beacon St|065206h79dbw
+Villa Montes Hotel|620 El Camino Real|062806dfb4a2
+JC Bruno Restaurant|741 San Mateo Ave|063106ed8wa2
+Hotel Skye|421 El Camino Real|062v06c9b4a2
+San Bruno Gas|401 San Mateo Ave|063006ca94a2
+Designer's Brass|280 El Camino Real|063j06bja0a2
+Hotel Aura|190 El Camino Real|063w06b4b4a2
+Park Pointe Hotel|245 S Airport Blvd|064z06jlb4bw
+Mijouri SushiBune|1230 El Camino Real B|060g06h8k1a2
+New Dragon Garden|136 Hazelwood Dr|05yv06hy4dbw
+El Faro's Mexican Food|435 El Camino Real|05ya06j5dobw
+Patio Filipino|1770 El Camino Real|064o06ac82a2
+Mid East Market|1776 El Camino Real|064m06af9oa2
+Garden Kitchen|1780 El Camino Real|064h06al4da2
+Ritz Inn SFO Airport|100 El Camino Real|064a06ajb4a2
+Ichika Izakaya|851 Cherry Ave|05yv06debya2
+Au’s Kitchen|851 Cherry Ave|05yu06ddh6a2
+Ruddy's Taco Truck|899 El Camino Real|061806eokaa2
+Akagi Restaurant|713 Camino Plz|061n06dvbya2
+Mar Y Mar|602 San Mateo Ave|063406dndoa2
+K-Grill & Tofu House|617 San Mateo Ave|063206docea2
+Fiji Market|621 San Mateo Ave|063206dp9oa2
+Atlas Pizza Parlor|637 San Mateo Ave|062z06dsfya2
+Taqueria Leon|551 San Mateo Ave|063106d9doa2
+Boiling Beijing|649 San Mateo Ave|063206du4da2
+Ninja Sushi & Tofu|681 San Mateo Ave|063206e0k1a2
+Sam's Food Market|899 San Mateo Ave|062z06f99oa2
+Hana Hawaiian Barbeque|482 San Mateo Ave|063706cxa2a2
+One Love Cafe|486 San Mateo Ave|063506cx3ia2
+Kuya's Asian Cuisine|460 San Mateo Ave|063606cp82a2
+Thai Nakorn Restaurant|464 San Mateo Ave|063506cqkla2
+West Coast Cafe|466 San Mateo Ave|063506crbua2
+Sweet Connections|430 San Mateo Ave|063506cfbaa2
+Dumpling Era|354 El Camino Real|063a06bw4da2
+Z-One Kitchen|130 El Camino Real|064806au4da2
+King Sun Buffet|245 S Airport Blvd|064z06jm39bw
+Hotel V|222 S Airport Blvd|064l06jpb4bw
+Martita’S Tacos|1440 San Mateo Ave|063q06jkkabw
+Hotel Nova SFO|410 S Airport Blvd|065706i0b4bw
+Taqueria San Bruno|1045 San Mateo Ave|063006g1doa2
+Got Pho|1230 El Camino Real|060h06h8gxa2
+Pâte À Choux|1150 El Camino Real|061s06gj1la2
+Sofra Grill|132 Hazelwood Dr|05yw06hzfkbw
+The Night Market|230 S Spruce Ave|060k06jhaubw

@@ -1,0 +1,260 @@
+San Jose-Main|Ten Almaden Blvd|0a2o044c1paf
+Los Cubanos|22 N Almaden Ave|0a2q044o5jaf
+Los Gatos Brewing Co.|163 W Santa Clara St|0a2x044l32af
+Tony Di Maggio's Pizza|155 W San Fernando St|0a3e0445fyaf
+Amici's East Coast Pizzeria|225 W Santa Clara St|0a2s044jfyaf
+Community Bank Of The Bay|50 W San Fernando St|0a42044d1paf
+San Jose Theaters||0a46042zkmaf
+Hotel De Anza|233 W Santa Clara St|0a2j044fb4af
+Gardner Elementary|502 Illinois Ave|0a2a040u77af
+Bijan Bakery and Cafe|170 S Market St|0a48043x1laf
+Capers|90 S 2nd St|0a4e044mh6af
+Camaron De Sinaloa|245 Willow St|0a5t0402doaf
+Torino Panino|320C Sharks Wy|0a1o044mbuaf
+Crystal Taqueria|101 Delmas Ave|0a1p0439doaf
+Delmas Market|101 Delmas Ave|0a1q043a9oaf
+El Jalapeno Rojo|400 W San Carlos St|0a2a042gdoaf
+Dac Phuc Restaurant|198 W Santa Clara St|0a2v044hlkaf
+Slice Of Homage Pizza|163 W Santa Clara St|0a2x044nfyaf
+FoodShed|180 Woz Way|0a3e042a3iaf
+La Hacienda Bar Lounge|95 S Market St|0a3k044b1taf
+Skewers & Brew|65 S 1st St|0a3w044l32af
+Elyse Restaurant|96 S 1st St|0a45044k8waf
+Kukar's House Of Pizza|527 S Almaden Ave|0a4e0429fyaf
+Fountain Restaurant|170 S Market St|0a480443h6af
+AJI Bar and Robata|170 S Market St|0a480443byaf
+Voltaire Coffee Roasters|360 S Market St|0a4r04374raf
+Eos & Nyx|201 S Second St|0a4n04440eaf
+Habana Cuba Restaurant|387 S 1st St|0a4w043a5jaf
+Era Lounge|386 S 1st St|0a50043c10af
+Spoonfish Poke|111 Paseo de San Antonio|0a530448g3af
+The FAB|110 Paseo de San Antonio|0a570448doaf
+La Lune Sucree|116 Paseo de San Antonio|0a5904491laf
+Boba Bar|310 S Third St|0a5d043w37af
+China Chen|400 S Third St|0a5n043igxaf
+La Penita|601 S 1st St|0a5n042bdoaf
+Martha's Kitchen|311 Willow St|0a5c03zxj2af
+Lunch With Tony|201 S Market St|0a3t043n3iaf
+MYTH Restaurant|152 Post St|0a3a044b9maf
+Chacho's Restaurant|87 E San Fernando St|0a4k044odoaf
+Vero's Coffee Bar|387 S First St|0a4v043a4raf
+Sa-by Thai Cuisine #2|404 S 2nd St|0a5b043dklaf
+Entre Comales|330 S Third St|0a5g043t7yaf
+Minos Eatery|45 Post St|0a3t044nh6af
+Mezcal Restaurant|25 W San Fernando St|0a3z044edoaf
+Fairmont San Jose|170 S Market St|0a480443b4af
+Scratch Cookery|30 Fountain Aly|0a4e044b47af
+Umi Hand Roll Bar|387 S 1st St|0a4x043bk1af
+3 Hermanos Mexican Grill|387 S 1st St|0a4w043adoaf
+Ramada San Jose Downtown Near Convention Center|455 S 2nd St|0a5b0435b0af
+Orchestria Palm Court|27 E William St|0a5f042x7kaf
+Morton's The Steakhouse|184 S Market St|0a47043tjtaf
+Tacos El Molcajete|374 Jerome St|0a3e0400h6af
+Corner Market Kitchen|301 S Market St|0a4e043f4raf
+Almaden Market|690 S Almaden Ave|0a53041l9oaf
+The Nest Asian Bistro|312 S 3rd St|0a5g043u12af
+El Rico Pan Bakery|231 Willow St|0a5v04031laf
+Willow Market|215 Willow St|0a5w04059oaf
+Splash Video Dance Bar|65 Post St|0a3n044l96af
+Four Points by Sheraton San Jose Downtown|211 S 1st St|0a4g043ub4af
+Fuz Bar & Grill|58 S 1st St|0a40044o0eaf
+Red Silk Inc|211 S 1st St|0a4g043vh6af
+Whispers Inc|150 S 2nd St|0a4p044gh6af
+SoFA Market|387 S 1st St|0a4w043bh6af
+Pizza Way|387 S 1st St|0a4u043afyaf
+Desi Express|387 S 1ST St|0a4u043ah6af
+Fiorillo's Restaurant Inc.|638 S 1st St|0a5s042ah6af
+El Camaron De Sinaloa|245 Willow St|0a5t0402doaf
+The Farmers Union|151 W Santa Clara St|0a31044n95af
+The Grill on the Alley|172 S Market St|0a44043yjtaf
+House of Pizza|527 S Almaden Ave|0a4c0428fyaf
+Cobre & Clay|301 S Market St|0a4e043fdoaf
+Grande Pizzeria|150 E San Carlos St|0a5k043zfyaf
+TownePlace Suites by Marriott San Jose Downtown|495 W San Carlos St|0a1k0424b4af
+sweet spot|Shark Tank|0a0l0443baaf~
+Panda Express|525 W Santa Clara St|0a0t04414daf~
+Round Table Pizza|525 W Santa Clara St|0a0s043zfyaf~
+Pizza Factory|525 W Santa Clara St|0a0r0440fyaf~
+Hapa’s Brewing Company|59 Barack Obama Blvd|0a0z043c2caf~
+Sprouts Farmers Market|615 Coleman Ave|0a3k04399oaf~
+Le Boulanger|95 S Market St|0a3j044a1laf~
+Tandoori Oven|150 S 1st St|0a4a0446bgaf~
+Cozymeal|177 Park Avenue|0a4a044kh6af~
+San Jose Repertory Theatre|101 Paseo de San Antonio|0a4w0448kmaf~
+Cet Hall & Soto Theatre|701 Vine St|0a4o04174saf~
+Ding Tea|88 E San Carlos|0a56043t37af~
+Mc Donalds|90 E San Carlos St|0a59043v3caf
+Zeugma Kebab|889 S Almaden Ave|0a5n040o9xaf
+Classix|525 W Santa Clara St|0a0m04427yaf
+La Pastaia|233 W Santa Clara St|0a2i044cbuaf
+Cafe One|1 Almaden Blvd|0a2f04463iaf
+AAR American Hotel|99 S Almaden Blvd|0a2p043wb4af
+Metlife|225 W Santa Clara St|0a2r044k1paf
+JuiceAlize|153 W Santa Clara St|0a30044nh6af
+Nazca Peruvian Cuisine|167 W San Fernando St|0a3a0444ckaf
+Mid GoGo|185 Park Ave|0a3g043ndjaf
+TechGirl Financial|111 N Market St|0a3f044d1qaf
+Rokko Japanese Cuisine|55 S Market St|0a3i044fk1af
+El Cafecito by Mezcal|110 S Market St|0a3r044d3iaf
+Snowman Hot Chocolate|150 S Market St|0a3z04444raf
+Bella Mia Restaurant|58 S 1st St|0a3z044obuaf
+Smile Sushi|86 S 1st St|0a41044hk1af
+K.zzang|78 S 1st St|0a43044kceaf
+Nemea Greek Taverna|96 S 1st St|0a45044kh6af
+Hanuman Thai Cuisine|1 E San Fernando St|0a49044hklaf
+Thirst Tea|150 S 1st St|0a4k044437af
+Casa Guzmania|350 S Market St|0a4o0439ckaf
+PHO 69|321 S 1st St|0a4r043klkaf
+Caffe Frascati|315 S 1st St|0a4o043j4raf
+Natural Sweet|387 S 1st St|0a4u043a3jaf
+Hawaiian Poke Bowl|387 S 1st St|0a4u043aa2af
+The Craftsman|399 S 1st St|0a4y04390eaf
+Sidhu Market|801 Locust St|0a4t040q9oaf
+Uproar Brewing Company|439 S 1st St|0a5104312caf
+Cafe Babylon|434 S 1st St|0a570435h6af
+SenTea|140 Paseo de San Antonio|0a5c044837af
+Bo Town|409 S 2nd St|0a5a043b4daf
+Dakao Sandwich|98 E San Salvador St|0a5h043ilkaf
+Dosa & Curry Café|345 S 4th St|0a5k043vbgaf
+Jora Catering|545 S 2nd St|0a5o042rh6af
+Emiles|545 S 2nd St|0a5n042q8waf
+Mariscos y Tacos los Compas|204 Willow St|0a600404doaf
+2016 U.S. Olympic Team Trials for Women's Gymnastics|525 W Santa Clara St|0a0q043zjqaf
+Sons of San José Vietnam War Memorial|393 W Santa Clara St|0a1h043xfaaf
+San Jose Center for the Performing Arts|255 S Almaden Blvd|0a370435kmaf
+Palermo Italian Restaurant|791 Auzerais Ave|0a0i040xbuaf
+Mudai Ethiopian Restaurant|503 W San Carlos St|0a1g04227jaf
+AC Hotel San Jose Downtown|350 W Santa Clara St|0a260444b4af
+Signia By Hilton San Jose|170 S Market St|0a480443b4af
+City Lights Theater Company of San Jose|529 S Second St|0a5m042tkmaf
+The Littlest Little Italy|320 Sharks Wy|0a1o044nbuaf
+El Cabron Kitchen & Cantina|155 W San Fernando St|0a3e0446doaf
+Tres Gringos Baja Cantina|83 S 2nd St|0a49044mh6af
+Eulipia Restaurant & Bar|374 S 1st St|0a50043eh6af
+Scores Sports Bar & Grill|417 S 1st St|0a500434h6af
+Cinnaholic|115 E San Carlos St|0a5b044165af
+Convention Center Inn & Suites|475 S 2nd St|0a5g0431b4af
+Metro Balderas Taqueria|300 Willow St|0a5l03zudoaf
+Sacred Heart Nativity School|310 Edwards Ave|0a5603zy77af
+JapaCurry|387 S 1st St|0a50043bbyaf~
+Your Restaurant|169 W Santa Clara St|0a2u044m3caf
+Children's Discovery Museum of San Jose|180 Woz Way|0a3e042a4baf
+Zanotto's Express|80 S 1st St|0a45044k9oaf
+Innovation Plaza|150W W San Carlos St|0a48042zfaaf~
+Subway|350 Barack Obama Blvd|0a17041phtaf
+Samuthr Thai Restaurant|312 S Third St|0a5f043vklaf
+Yarumo|494 Auzerais Ave|0a1z041nckaf
+488 Cafe|488 S Almaden Blvd|0a45042f0eaf
+Tacos El Palomo|134 E San Salvador St|0a5r043jdoaf
+Taurinus Brazilian Steakhouse|167 W San Fernando St|0a3a044330af
+Angelou's Mexican Grill|78 S 1st St|0a42044kdoaf
+Hyatt Place San Jose/Downtown|282 Almaden Blvd|0a3j0438b4af
+PostalAnnex+|123 E San Carlos St|0a5f0441ibaf
+Oakland Ballpark||0a0t0430jqaf~
+Earl of Sandwich|1 S Market St|0a39044nhqaf
+Westgate Valley fair mall||0a2p041pihaf
+Giant Entertainment Iii|417 S 1st St|0a500434h6af
+Phin & Bowl|304 S Third St|0a5d043wlkaf
+Tea Villa|150 S 1st St|0a4d044akgaf
+The Grill|525 W Santa Clara St|0a0p043u0eaf~
+Cafe Rosalena|2-50 N Almaden Blvd|0a2f044k3iaf~
+the Mmoon|177 W Santa Clara St|0a2t044kckaf~
+Spiedo|151 W Santa Clara St|0a33044obuaf~
+Raviolis|185 Park Ave|0a3g043oh6af~
+Don Pedro's|43 Post St|0a3p044ndoaf~
+Crema Coffee Roasting Company|50 W San Fernando St|0a3y04484raf~
+Hawgs Seafood Bar|150 S 2nd St|0a4v0449i2af~
+Tac-oh!|399 S 1st St|0a4w0438doaf~
+El Grullo Taqueria|797 S Almaden Ave|0a590411doaf~
+Cafecito|330 3rd St|0a5h043u4raf~
+Nox Cookie Bar|151 S 2nd St|0a4j044965af
+Empanada House|500 W San Carlos St|0a1j041y4taf
+IPOH Garden Malaysian Cuisine|150 S 1st St|0a4b0443d8af
+Hapa Musubi|200 S 1st St|0a4j0441a2af
+Muji|170 S Market St|0a4c043z4maf
+Kelly-Moore Paints|710 Auzerais Ave|0a0v0410aoaf
+Fanel Bakery & Coffee Delight|350 Barack Obama Blvd|0a16041n1laf
+Davinci Meeting Rooms|453 W San Carlos St|0a1z042c7maf
+San Pedro Square Bistro & Wine|20 N Almaden Ave|0a2s044o0eaf
+Chacho's Mexican Restaurant|18 S Almaden Ave|0a2y044fdoaf
+Les Saisons Restaurant & Bar|170 S Market St|0a420442h6af
+San Jose Cucina Italiana|302 S Market St|0a4i043hbuaf
+El Paisano New York Pizza|889 S Almaden Ave|0a5k040obuaf
+Mike's Pizza & Taqueria|889 S Almaden Ave|0a5l040ofyaf
+Bank of America Financial Center|125 S Market St|0a3s043u1qaf
+Gordon Biersch Brewery Restaurant|33 E San Fernando St|0a47044i32af
+Sharks Pro Shop|525 W Santa Clara St|0a0v043ujhaf
+Downtown San Jose Farmers Market|101 Paseo de San Antonio|0a4w04477taf
+Guadalupe River Park - Childrens Discovery Museum|180 Woz Way|0a3f042cfaaf
+Enoteca La Storia|320 W Saint John St|0a1o044n2daf
+Petiscos|399 S 1st St|0a4y0439keaf
+Guitar Wars|447 S 1st St|0a52042zedaf
+Sumi Sushi|119 Paseo de San Antonio|0a5a044ak1af
+The Dinner Detective|300 Almaden Blvd|0a3p043069af~
+Scott's Seafood San Jose|200 S 1st St|0a4h0441i2af
+Silicon Valley Gas Geeks|602 W San Carlos St|0a0y041n94af
+Christmas In The Park|194 S Market St|0a43043q81af
+Yoga Belly|490 W San Carlos St|0a1o0423m9af
+Landmark|100 W San Fernando St|0a3d043zjbaf
+Pita Pit|151 S 2nd St|0a4m044dhtaf
+Psycho Donuts|288 S 2nd St|0a4z043u6laf
+Boost Mobile|226 Willow St|0a5v0401duaf
+Poor House Bistro|91 Barack Obama Blvd|0a1204377maf
+KALEID Gallery|320 S 1st St|0a4s043l0taf
+The Blackbird Tavern|200 S 1st St|0a4g04420eaf~
+Vyne Bistro|110 Paseo de San Antonio|0a5604498waf~
+Popcorn Stand|HP Pavilion at|0a0s043z7yaf~
+Abundance 333|494 Auzerais Ave|0a1z041ph6af~
+El Olanchano Kitchen|494 Auzerais Ave|0a1y041ph6af~
+Bos Cafe|333 W Santa Clara St|0a26044f4raf~
+Nosh Cafe and Catering|333 W Santa Clara St|0a28044b4raf~
+Riverpark Mart|333 W San Carlos St|0a2q042w4raf~
+Honey & Pearl|99 Almaden Blvd|0a2p043w1laf~
+Opa! Authentic Greek Cuisine|225 W Santa Clara St|0a2n044i9maf~
+Bloom Eatery & Spirits|225 W Santa Clara St|0a2m044m31af~
+Penny Cafe|169 W Santa Clara St|0a2u044m4raf~
+Senora Emmas|177 W Santa Clara St|0a2x044ih6af~
+Santè Grill|143 W Santa Clara St|0a33044o0eaf~
+Zenon's Place|167 W San Fernando St|0a3a0444h6af~
+PJ's Cafe|303 Almaden Blvd|0a3f042w3iaf~
+Hyatt Regency San Jose|Almaden Blvd|0a3e043db4af~
+Our House|185 Park Ave|0a3e043o4vaf~
+Voltaire Coffee Roasters|S Market St|0a3j044k4raf~
+Inca Azteca|95 S Market St|0a3i044adoaf~
+Secco Restaurant & Bar|300 Almaden Blvd|0a3v042z0eaf~
+The Tech Cafe|201 S Market St|0a3x043m0eaf~
+The Tech Challenge: Signature Program of The Tech Museum|201 S Market St|0a3v043ne9af~
+Cafe Too!|110 S Market St|0a3t04473iaf~
+Cafe Fame|60 S Market St|0a3t044kh6af~
+Cafe 1850|50 W San Fernando St|0a4004483iaf~
+Ozu Sushi & Grill|86 S 1st St|0a42044hbyaf~
+Poppy & Claro|50 W San Fernando St|0a42044b0eaf~
+Hyde Park, San Jose|90 S 1st St|0a43044ifaaf~
+Ozu Ramen Kitchen|86 S 1st St|0a42044ngxaf~
+Chingon at Fuz Lounge|58 S 1st St|0a40044odoaf~
+Pizza Flora|78 S 1st St|0a44044lfyaf~
+E&O Trading Company|96 S 1st St|0a44044g12af~
+Fanimaid Cafe|150 W San Carlos St|0a46042v3iaf~
+Coastal Manor|301 S Market St|0a4a043cdjaf~
+Tanq Bar|301 S Market St|0a4b043eb5af~
+Sakura Market|201 S First St|0a4d043z9oaf~
+8 Treasures|150 S 1st St|0a4904454daf~
+Hash N Dash|1 E San Fernando St|0a49044f31af~
+Blue Monkey Lounge|1 E San Fernando St|0a4e044mkaaf~
+InstaBrew|150 S 1st St|0a4f044a37af~
+Ruffled Feathers|200 S 1st St|0a4f0441h6af~
+Cubamex|325 S 1st St|0a4q043h5jaf~
+Voltaire Coffee House|360 S Market St|0a4r04364raf~
+House of Siam|151 Second St|0a4o044bklaf~
+clubHOUSE|150 S 2nd St|0a4r044c0eaf~
+On The Flip Side|387 S 1st St|0a4x043b3caf~
+Milk & Wood|387 S 1st St|0a4w043bbaaf~
+Pizzetta 408|387 S 1st St|0a4v043afyaf~
+Iscu Tea|387 S 1st St|0a4u043a37af~
+Taco Annex|387 S 1st St|0a4u0439kaaf~
+PlantSlut|115 Paseo De San Antonio|0a54044ceoaf~
+Meimei Dumpling|117 Paseo de San Antonio|0a58044a6taf~
+A Taste of Paris|116 Paseo de San Antonio|0a5804498waf~
+Iguanas Taqueria|330 S 3rd St|0a5f043tdoaf~
+thanh bach bakery|466 S 2nd St|0a5j04361laf~
+Downtown Poki|96 E San Salvador St|0a5k043f12af~

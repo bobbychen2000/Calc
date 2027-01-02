@@ -1,0 +1,303 @@
+Target|450 N Capitol Ave|0agj04fg62af
+Marshalls|330 N Capitol Ave|0ah204ev62af
+Alum Rock Park|16240 Alum Rock Ave|0ao804k9faaf
+Chase Bank|370 N Capitol Ave|0agh04f01qaf
+Speedway|1140 N Capitol Ave|0ac904iy94af
+Bank of America|2650 Berryessa Rd|0acz04jk1qaf
+Shell|3295 Sierra Rd|0afr04mn94af
+Berryessa Branch Library|3355 Noble Ave|0ahj04l0csaf
+KFC|3098 McKee Road|0aj004fn7yaf
+Little Caesars Pizza|3085 McKee Rd|0aiu04ftfyaf
+Panda Express|361 N Capitol Ave|0agi04en4daf
+Chipotle Mexican Grill|361 N Capitol Ave|0age04eodoaf
+Bonchon|377 N Capitol Ave|0afx04erceaf
+The Boiling Crab|393 N Capitol Ave|0ag704eyi2af
+Wienerschnitzel|411 N Capitol Ave|0ag804eyb2af
+Wells Fargo|360 N Capitol Ave|0agp04eu1qaf
+Five Guys|438 North Capitol Avenue|0agm04fc3caf
+Rotten Robbie|1304 Piedmont Rd|0afv04ms94af
+Jack In The Box|3493 Mckee Rd|0alc04hf7yaf
+CVS Pharmacy|3475 McKee Rd|0al304hifqaf
+Tacos Al Pastor|428 Toyon Ave|0alj04hrdoaf
+Burger King|329 N Capitol Ave|0agl04eh3caf
+Lucky Supermarkets|3457 Mckee Road|0akr04ha9oaf
+Wingstop|2719 McKee Rd|0ah704eq47af
+Poki Bowl|2532 Berryessa Rd|0acu04j7g3af
+Round Table Pizza|2550 Berryessa Rd|0acu04jafyaf
+Cardenas Markets|320 N Capitol Ave|0ah304eq9oaf
+Safeway|2558 Berryessa Rd|0act04jd9oaf
+Yosemite National Park|Yosemite National Park|0afc04ejfaaf
+Shell|1140 N Capitol Ave|0ac904iy94af
+Chase Bank|2670 Berryessa Rd|0ad304jl1qaf
+Pizza Hut|3245 Sierra Rd|0afh04mj7yaf
+Happi House Famous Teriyaki|3015 McKee Rd|0aif04fjbyaf
+Raising Cane's Chicken Fingers|440 N Capitol Ave|0agh04f77yaf
+Seafood City Supermarket|3065 McKee Rd|0ain04fs9oaf
+Berryessa Park|Berryessa Park|0afg04kkfaaf
+Tastea Berryessa|1160 N Capitol Ave|0ac704j837af
+Alumn Rock Park|Alumn Rock Park|0aj004fofaaf
+Valerio's City Bakery|2518 Berryessa Rd|0aco04j61laf
+The Phantom Dolebooth|182 Kirk Ave|0alp04gncsaf
+T K Noodle Inc|336 N Capitol Ave|0agz04ew12af
+Jack in the Box|3493 Mckee Rd|0ajm04g67yaf
+76|2695 Mckee Rd|0agq04ee94af
+Bmo Bank N.a Branches|3081 McKee Rd|0ain04fs1paf
+Walgreens|350 N Capitol Ave|0agv04f2fqaf
+Sprouts Farmers Market|375 North Capitol Avenue|0afv04ek9oaf
+Wells Fargo|2528 Berryessa Rd|0acr04j71qaf
+Krispy Krunchy Chicken|2701 Mckee Rd|0ah104eg47af
+Alum Rock Trail|16240 Alum Rock Ave|0aoa04kffaaf
+Ross Dress for Less|340 N Capitol Ave|0agy04ey6baf
+Togo's|380 N Capitol Ave|0agr04f7htaf
+Shoe Palace|378 N Capitol Ave|0ags04f6ieaf
+Pho Tick Tock|399 N Capitol Ave|0ag304evlkaf
+Peppertree Apartments|2811 McKee Rd|0ahx04f5afaf
+Dollar Tree|331 N Capitol Avenue|0ag404ef6baf
+Sally Beauty|382 N. Capitol Ave|0agr04f89vaf
+Crunch Fitness|375A N Capitol Ave|0afv04en9taf
+Burlington|375 N Capitol Ave|0afv04ek6baf
+Subway|255 North White Road|0aj804fehtaf
+Delano Manongs Park|2624 Gimelli Way|0afd04fkfaaf~
+The TJX Companies|330 N Capitol Ave|0ags04el62af
+pho hoa|3065 McKee Rd|0ail04ft12af
+ExtraMile|2701 Mckee Rd|0ah104eg94af
+Fast Pizza Delivery|1030 Piedmont Rd|0ah604kgfyaf
+Jamba|372 N Capitol Ave|0agt04f5iwaf
+Sunshine School|3412 Sierra Rd|0ahb04n5ggaf
+Starbucks Coffee Company|450 North Capitol Avenue|0agf04fi4raf
+Dairy Belle|3110 McKee Rd|0aj304fvh6af
+24 Hour Fitness|375 N Capitol Ave|0afy04eo9taf
+United States Postal Service|1315 Piedmont Rd|0afl04mtgeaf
+Nextdish|1030 Piedmont Rd|0ah504kgh6af
+Kumon|Capitol Square Mall|0ags04f76zaf
+Overfelt Gardens Park|2145 McKee Rd|0afe04ftfaaf~
+Berryessa Corners|2500 Berryessa Rd|0ac604j1ihaf~
+Sierra Pure Water|3259 Sierra Rd|0aff04mlihaf~
+Rotten Robbie|605 S White Rd|0aht04h794af
+Rapid Fired Pizza|361 N Capitol Ave|0agh04enfyaf
+Star Pizza|385 N Capitol Ave|0afz04eufyaf
+The Coffee Cup|438 Toyon Ave|0ali04hq4raf
+El Jalapeno|354 N White Rd|0aj004g0doaf
+SJ Crawfish|393 N Capitol Ave|0ag204eu3kaf
+Da Thanh Restaurant|403 N Capitol Ave|0ag404ewlkaf
+Jade China Restaurant|2524 Berryessa Rd|0acp04j64daf
+La Chingada Taqueria|3281 Sierra Rd|0afk04mjdoaf
+Nubia's Pasteleria|1030 Piedmont Rd|0ah504kg1laf
+Antipasto's By De Rose|3454 McKee Rd|0al804h6buaf
+Bigspoon korean bistro|255 N White Rd|0aj804fdceaf
+K K Chinese|3095 Mckee Rd|0aiy04frj2af
+Sweet Fix Creamery|2715 McKee Rd|0ah604eqbaaf
+Courtyard Berryessa|1055 N Capitol Ave|0acc04i2b4af
+Pizza Maria|302 Toyon Ave|0alm04hkfyaf
+Yummy Express|3095 Mckee Rd|0aiz04fqh6af
+CMT GRILL|302 Toyon Ave|0al804h27yaf
+San Jose Public Lbry-Berryessa Br|3311 Noble Ave|0ahh04kzcsaf~
+Go Buddy Inc|331 N Capitol Ave|0ag304ee9oaf
+Rise & Grind Cafe|1030 Piedmont Rd|0ah504kgh6af
+Curry Pizza House San Jose Capitol Ave|361 N Capitol Ave|0agh04emfyaf
+Kakuna Sushi|3095 McKee Rd|0air04fxk1af~
+Alum Rock Little League Fields|Rough and ready|0agr04fxfaaf~
+Kidango Toyon Bridge Library|995 Bard St|0aie04k3csaf~
+7-Eleven|1140 North Capitol Avenue|0ac504iy55af
+Oaxaca Togo|220 N White Rd|0ajr04f39oaf
+Black Pearl Cafe|3245 Sierra Rd|0afg04mi4raf
+Berryessa Farmers' Market|945 Piedmont Rd|0agp04ki7taf
+Panda Food Togo|1030 Piedmont Rd|0ah504kg4daf
+Oh My Boba|1030 Piedmont Rd|0ah404kf37af
+Gnc|430 N Capitol Ave|0agp04falmaf
+Five Below|375 N Capitol Ave|0afs04ef6baf
+Checkers Auto Repair and Gas|3495 McKee Rd|0alg04hh94af
+Lucy's Tamale Factory|3739 Madeline Dr|0al804fzdoaf~
+Jazen Tea|3065 McKee Rd|0ain04ft37af~
+TP TEA|1152 N Capitol Ave|0ac904ja37af~
+7-Eleven|350 N White Rd|0aiy04fz55af
+Togo's Sandwiches|380 N Capitol Ave|0agt04f7htaf
+7-Eleven|1040 Piedmont Road|0agz04kk55af
+William Sheppard Middle School|480 Rough and Ready Rd|0agy04fqdqaf
+Bank of America Financial Center|3491 Mckee Rd|0al904hm1qaf
+The UPS Store|2530 BERRYESSA RD|0acs04j7ibaf
+EZ Coin-Op Laundromat|3075 McKee Rd|0aio04ftclaf
+Emerald Green Corporation|402 Toyon Ave|0alo04hph6af
+Don Roberto Jewelers|2723 McKee Rd|0ah804eqc1af
+T-Mobile|2710 McKee Rd|0ah304eeduaf
+The UPS Store|302 Toyon Ave|0alm04hkibaf
+Pho Hoa & Jazen Tea|1834 Tully Rd|0aij04fslkaf~
+Bo Ne Phu Yen|393 N Capitol Ave|0ag104evlkaf~
+Kadhai Kitchen|2678 Cropley Ave|0act04kmbgaf~
+Teaever|3245 Sierra Rd|0afh04mi37af~
+Curves|1333 Piedmont Rd|0afd04mw9taf
+Creekside Chinese Restaurant|1030 Piedmont Rd|0ah504kf4daf
+Traditions Gifts & Books|440 Toyon Ave|0alj04hs2raf
+Berryessa Union School District|1376 Piedmont Rd|0afo04na77af
+Christy's Donuts|1150 N Capitol Ave|0ac904jb6laf
+Penetencia Creek||0ac604fofaaf~
+Alum Rock Park - Penitencia Entrance|Alum Rock Park|0als04lffaaf
+North Rim Trail, Alum Rock Park|15350 Penitencia Creek Rd|0ang04l2faaf
+Country Club Villa Apartments|3246 Cortese Cir|0al704hwafaf
+Capitol Liquors|387 N Capitol Ave|0ag104etcxaf
+Intoxalock Ignition Interlock|2530 Berryessa Road|0act04j7hmaf
+Aaliyah Supermarket|3095 McKee Rd|0ait04ft9oaf~
+Ella Plus|412 N Capitol Ave|0agt04fdm6af
+San Jose Library|1770 Educational Park Dr|0acj04f2jiaf
+Pick of the Patch Pumpkins & ABC Tree Farms|444 N Capitol Ave|0agd04f3eoaf
+Atelier PQ|213 N Claremont Ave|0al004ft1laf~
+El Pollo Y El Pollito|3112 McKee Rd|0aj504frdoaf~
+Los Tapatios|354 N White Rd|0aj004g0doaf~
+Rajuu Coffee shop|450 N Capitol Ave|0agk04fl4qaf~
+La Plaza|3065 McKee Rd|0aim04fsdoaf~
+The Tea Zone Lounge|403 N Capitol Ave|0ag204ew37af~
+Berryessa Farmers' Market|1376 Piedmont Rd|0afd04ns7taf~
+Hing Lung Chinese Restaurant|1030 Piedmont Rd|0ah504kf4daf~
+Jade Garden Restaurant|3479 McKee Rd|0al504hm4daf~
+Heroes Martial Arts|418 N Capitol Ave|0agq04fddbaf
+PHHS Drama Department|1377 Piedmont Rd|0af104nf77af~
+Berryessa Union School District|1100 Summerdale Dr|0aei04jt77af
+Econo Liquors|3112 McKee Rd|0aj504frcxaf
+Millard McCollam Elementary School|3311 Lucian Ave|0ajt04hd77af
+Emmanuel Baptist Church|467 N White Rd|0ai404gk1raf
+Casa Las Palmas|220 N White Rd|0ajm04f1afaf
+Kamal Spice House|385 N Capitol Ave|0afz04esjaaf
+ArmorUp Boxing Club|398 N Capitol Ave|0agv04f82waf
+Buckhorn Tavern|3273 Sierra Rd|0afi04mm6daf
+Country Club Liquors|3473 McKee Rd|0akz04hhcxaf
+Drying Shed|402 Toyon Ave|0alo04hojtaf
+Mc Kee Liquors|3750 McKee Rd|0aki04gqcxaf
+Las Casitas Apartments|632 N Jackson Ave|0adk04eod1af
+El Cerrito Taqueria and Cenaduria|3110 McKee Rd|0aj404frdoaf
+Escuela Popular Accelerated Family Learning|467 N White Rd|0ai304gm77af
+School of Hard Nocks|4057 Holly Dr|0ala04jrhvaf
+Kumon Math and Reading Center of Berryessa|1030 Piedmont Rd|0ah504kg6zaf
+Piazza Gardens|87 Piazza Ct|0ao904hiecaf
+Coto's Mother Baby Food Center|3091 McKee Rd|0aiv04fth6af~
+Aroma Coffee & Scacks SJC|3065 McKee Rd|0ail04fth6af~
+My Kitchen||0aib04f212af~
+Bay Leaf Cuisine of India|2550 Berryessa Rd|0acv04jbbgaf~
+Berryessa Union School District|3466 Grossmont Dr|0ai104lf77af~
+Alum Rock Union School District|3311 Lucian Ave|0ajq04hm77af~
+7 Plus Market and Liquor|434 Toyon Ave|0ali04hr9oaf~
+Delano Apartment Homes|272 La Pala Dr|0akq04gnafaf
+Asby Sports|392 N Capitol Ave|0agu04fbjhaf
+Stellar Learning Academy|2503 Easton Pl|0aev04fegjaf
+WSS Pop-Up Shoe Store|375 N Capitol Ave|0afv04ekieaf
+The Bulb Guy|850 Gateview Ct|0acp04gs92af
+Coolbuck, Inc.|2530 Berryessa Rd|0acu04j7h6af
+Olivera Egg Ranch|3315 Sierra Rd|0ag104ms8maf
+Aasana Studio|913 Otto Ct|0al304ltm9af
+Quail Hills Apartments|1260 Piedmont Rd|0ag304mgafaf
+Ray L Kronquist|832 Gilchrist Dr|0adp04gv6zaf
+Mailbox Plus|3477 Mckee Rd|0al304hl5daf
+East Valley Artists|5301 McKee Rd|0alq04hx0taf
+Yogalupe|5301 McKee Rd east|0alq04hvm9af
+Panda's Kitchen|2719 McKee Rd|0agi04em7yaf~
+Veterans Housing Facility|10 Kirk Ave|0amv04g34yaf
+At&t Store|436 N Capitol Ave|0agn04fbduaf
+T Spot Boba Drinks And Snacks|2520 Berryessa Rd|0acl04j2kgaf
+Santa Clara County Federal Credit Union|255 N White Rd|0aj504ff5haf
+CVS Pharmacy|2514 Berryessa Rd|0acm04j2igaf
+Berryessa Community Center|3050 Berryessa Rd|0af804kg4yaf
+San Jose Boxing & Fitness|3469 McKee Rd|0aky04hg2waf
+Penitencia Creek Park|Penitencia Creek Park|0aeh04ilg1af~
+Grameen America|3750 McKee Rd|0aki04go1paf~
+Westfield Valley Fair Mall, Stevens Creek Blvd||0adc04jbihaf
+Westfield Valley Fair Mall, Stevens Creek Blvd||0ada04hpihaf~
+San Jose Recreation Preschool|3050 Berryessa Rd|0afu04k4ggaf
+Navy Federal Credit Union|255 N White Rd|0aj504ff5haf~
+Terramina Square Apartments|410 N White Rd|0aip04g8afaf~
+Delicias Juquilita Mexican Food|4809 Alum Rock Ave|0amc04f2doaf
+BETH El San Jose CA|218 Kirk Ave|0alj04gw4gaf
+Mandala Children's House|5038 Hyland Ave|0amb04fxggaf
+Country Club Garden Apartments|256 La Pala Dr|0aky04giafaf
+Foothill Manor Apartments|245 La Pala Dr|0al104g9afaf
+Metro by T-Mobile|358 N White Rd|0aj104g1duaf
+Sparkle Clean Laundromat|352 N White Rd|0aiz04g0claf
+Alliance For Community Care|438 N White Rd|0aik04gh4yaf
+Sprint Store|2710 Mckee Rd|0ah304efdtaf
+Vivi Fashion||0ags04f5m6af
+Daybreak Donuts and Ice Cream|3263 Sierra Rd|0afh04ml6laf
+San Jose Fire Station 19|3292 Sierra Rd|0afr04mi83af
+Penitencia Creek Trail|Penitencia Creek Rd|0alw04ldabaf
+The Giving Tree Daycare|861 Toyon Ct|0ajk04jxhvaf
+Sun's Kung Fu Academy|1030 Piedmont Rd L|0ah304kjdbaf
+Red Chili   Thai & Vietnamese - San Jose|2538 Berryessa Rd|0acu04j8klaf
+Indian Health Center of Santa Clara Valley - Substance Abuse|5038 Hyland Ave|0ame04fxb0af
+Rainbow Bridge|750 N Capitol Ave|0af404gwdqaf~
+The Church of Jesus Christ of Latter-day Saints|3060 Patt Ave|0aht04gs4gaf
+Ilyeo Tae Kwon Do|352 N Capitol Ave|0ah604esdbaf
+Departmental Store|450 N Capitol Ave|0agk04fl34af~
+Ciao wigs and more|398 N Capitol Ave|0ags04f759af~
+The Green Parrot Bar|1701 McKee Rd|0acq04m31saf~
+Super Liquor & Food|Sierra Rd|0afg04ml55af~
+Crafty Cups By Acol|3388 Whitman Way|0ahf04li0yaf~
+Kidango Toyon Center|996 Bard Street|0aif04k5ggaf~
+Sulca's Carpet Express|560 N White Rd|0ai204h592af~
+San Jose Golf Course|15571 Alum Rock Ave|0an004iz9iaf~
+Lyna.Couture|2530 Berryessa Rd|0acq04j67vaf~
+San Jose (White) - 3081 Mckee Rd.|3081 Mckee Rd|0ait04fs1paf
+UGWA||0ait04eq0xaf
+Bright Little Minds Preschool and Daycare|30 Kirk Ave|0amq04g8ggaf
+Chua Lien Hoa|3301 McKee Rd|0aja04g138af
+Sheppard Middle School Track and Field|480 Rough and Ready Rd|0ahj04f99taf
+The Joy Of Dancing|1030 Piedmont Rd|0ah504kg5waf
+River of Life Family Church|218 Kirk Ave|0alj04gw4gaf
+SCFHP Blanca Alvarado Community Resource Center|408 N Capitol Ave|0agu04fb4yaf
+On One Studios|422 N Capitol Ave|0agq04fe5waf
+Merryhill Preschool of San Jose - Berryessa|750 N Capitol Ave|0aex04gxggaf
+St. John Vianney Catholic School|4601 Hyland Ave|0alg04erhdaf
+St John Vianney Vikings Gym|46 Marian Ln|0aln04et9taf~
+Touch Screen DVD Entertainment|320 N Capitol Ave|0ah604etljaf~
+Holy Family Episcopal Church|5038 Hyland Ave|0ama04fz4gaf
+MG Jewelry|3065 McKee Rd|0aik04ftc1af
+Crystal Clear Cleaners|3035 McKee Rd|0aid04fn6saf
+Foot Solutions Pedorthic Centers|416 N Capitol Ave|0ags04fdieaf
+Downtown College Prep - Alum Rock|1776 Educational Park Dr|0acl04eg77af
+Frank Fiscalini International Swim Center|1776 Educational Park Dr|0acl04egk3af
+Stay Dry Go Green|1126 Colonial Ln|0aid04m33yaf
+AvtarArts|1212 Burgundy Ct|0agy04m65waf
+Lokahi PDG|218 Kirk Ave|0ali04gw5waf
+St. John Vianney Church|4600 Hyland Ave|0alk04eqhdaf
+Lewis Memorial CME Church|1363 Turlock Ln|0adh04mf4gaf
+East Foothill Church of Christ|214 N White Rd|0ajv04f14gaf
+Pao-Hua Buddhist Temple|2946 McKee Rd|0aib04f738af
+St. Victor Catholic Church|3108 Sierra Rd|0aes04lyhdaf
+Cantrelle's Martial Arts|302 Toyon Ave B|0aln04hjdbaf
+Tacos Buenrostro|3295 Sierra Rd|0afp04mo8paf
+Premier Saddles|302 Toyon Ave|0alm04hk7faf~
+Nor Cal Dance Arts|418 N Capitol Ave|0ago04fb5waf~
+Piedmont High School Softball Field|1377 Piedmont Rd|0adx04n41xaf
+myPunjab Food Truck|3295 Sierra Rd|0afp04mo8paf
+Logos Christian Fellowship|4801 Alum Rock Ave|0am704f04gaf
+Latizmo Hip Hop Productions|30 Kirk Ave|0amw04gg5waf
+All Pro Electric Services|259 Eastside Dr|0ajp04fg3aaf
+San Jose Church Of Christ|390 Ridge Vista Ave|0ajb04gs4gaf
+Green Valley Christian Church|390 Ridge Vista Ave|0aj704gp4gaf
+McKee Road Mini Storage|2801 McKee Rd|0ahk04eti7af
+Cricket Wireless Authorized Retailer|1156 N Capitol Ave|0ac704j9duaf
+Berryessa Alliance Church|3355 Sierra Rd|0agc04n94gaf
+FixPro Appliance Repair|11375 Chula Vista Ave|0amd04kj0kaf
+Kingdom Hall of Jehovah's Witnesses|1024 Piedmont Rd|0ah204k94gaf
+911 Restoration of San Jose|803 Salt Lake Dr|0afp04i63aaf
+Silicon Valley window cleaning|3210 Tristian Ave|0aio04hm3yaf
+Roys Woodcraft Flooring|217 Vista Ave|0als04gz3yaf
+Alum Rock Youth Soccer League|302 Toyon Ave|0alm04hkixaf~
+Christ the King Academy|2530 Berryessa Rd|0ack04jd4gaf
+Blue Oak Ranch Reserve|1315 Piedmont Rd|0afi04mr9laf~
+PHONEHUT Cell Phone Repair Sanjose|311 N Capitol Ave M|0agf04ft76af~
+Bay Area Community Health Pharmacy South|3055 McKee Rd|0aif04fr6raf~
+Singh, Nirmal|3255 Sierra Rd|0afg04mlcxaf~
+Poly Cleaners|3471 McKee Rd|0akw04hi6saf~
+Charlies Cleaners|302 Toyon Ave|0aln04hk6saf~
+Carmel Beach,Monterey,California||0afo04lw25af
+Foothill Community Presbyterian Church|5301 McKee Rd|0alr04hv4gaf
+The Suncrest View||0alx04nde4af~
+Iglesia Cristiana Getsemani De San Jose|390 Ridge Vista Ave|0ajb04gs4gaf
+The Mexican Hot Dog Man|Capitol Avenue and McKee Road|0ah304ee8paf~
+Celadon Sales Warmington|598 Cedarville Ln|0aep04fzlbaf~
+Alum Rock United Methodist Church|30 Kirk Ave|0amr04g94gaf
+Burmese Christian Community Church|30 Kirk Ave|0amr04g84gaf
+Bethel Covenant Of Grace Revival Ministries International|467 N White Rd|0ai304gl4gaf
+Southbay Chinese Baptist Church|448 Francis Dr|0ahy04gb1raf
+Flaherty's Kenpo Karate Studio 1|302 Toyon Ave|0aln04hjdbaf
+Liberty Judgment Recovery|2530 Berryessa Rd|0acu04j79laf~
+Una Nacion Bajo Oracion|3745 Madeline Dr|0al704g24gaf~
+Trung Tam La San - La Salle Community Center|248 Kirk Ave|0ale04h24yaf~
+Bhangra Empire Classes - San Jose|422 N Capitol Ave|0agq04fffjaf~

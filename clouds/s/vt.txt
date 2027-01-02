@@ -1,0 +1,53 @@
+Penitencia VTA Station|N Capitol Ave|0adh04hhkzaf
+Downtown Campbell VTA Station|175 Railway Ave|09p503qzkz1u
+VTA Light Rail-Santa Teresa|Santa Teresa Boulevard|0avv03dakzaf
+VTA Light Rail - Middlefield Station|580 E Middlefield Rd|08ui04llkz77
+Capitol (VTA)||0abe03nukzaf
+Snell (VTA)||0ak703ggkzaf
+Hamilton (VTA)||09r103t8kz1u
+Old Ironsides (VTA)||09f404nokzb3
+Vta Station - Metro/airport|1740 N 1st St|09xk04e7kzaf
+VTA Light Rail - Children's Discovery Museum Station|Auzerias Ave @ Woz|0a32042je9af
+VTA Light Rail - Branham Station|Branham Ln @ Narvaez|0acf03lokzaf
+VTA Light Rail - San Fernando Station|419 W San Fernando St|0a1l0439kzaf
+VTA - Eastridge Transit Center|Eastridge Loop|0apv042kkzaf~
+Santa Clara station (VTA)||0a3w044ukzaf
+VTA Light Rail - Champion Station|197 W Tasman Dr|09mm04p8kzaf
+VTA Headquarters|3331 N 1st St|09pu04migqaf
+Vta Light Rail - Tasman Station|3720 N 1st St|09oe04pokzaf
+VTA Rapid 522 Bus|Eastridge Transit Ctr to Palo Alto|08bh04p93e84~
+Oakridge VTA Station|Winfield Blvd|0a9u03hlctaf~
+VTA Light Rail - Moffett Park Station|3331 N 1st St|09q504mrkzaf~
+Public Bus VTA #10|Terminal A|09tg04dx3eaf~
+McKee VTA Station|N Capitol Ave|0ago04fbctaf~
+VTA Montague|N Capitol Ave|0a3p04otct6o~
+VTA Race Light Rail Station|580 Race St|09y503zoctaf~
+VTA Cottle Light Rail Station|Cottle Rd|0arw03gnctaf~
+VTA Vienna Light Rail Station|Tasman Dr|099604nmctc9~
+VTA Cropley Light Rail Station|N Capitol Ave|0a6304npctaf~
+VTA Chaboya Division Yard|2240 S 7th St|0adk03ww9laf
+Vta Light Rail - Middlefield Station|580 E Middlefield Rd|08tg04kpkz77~
+San Jose Diridon VTA Transit Center|65 Cahill St|0a080432ctaf~
+VTA North Saint James Light Rail Station|150 N First St|0a3a045kctaf~
+VTA Virginia Light Rail Station|362 West Virginia St|0a3j040dctaf~
+VTA -Chaboya Yard|2240 S 7th St|0adj03wn3eaf~
+VTA Lockheed Martin Light Rail Station|N Mathilda Ave|091u04pfctc9~
+VTA Fair Oaks Light Rail Station|Tasman Dr|096s04nfctc9~
+VTA Borregas Light Rail Station|W Java Dr|094l04pzctc9~
+VTA Moffett Park Light Rail Station|W Moffett Park Dr|08zw04ndctc9~
+VTA Great America Light Rail Station|2799 Tasman Dr|09gf04nnctb3~
+VTA Reamwood Light Rail Station|Tasman Dr|09cg04nlctb3~
+VTA Lick Mill Light Rail Station|2001 Tasman Dr|09jh04otctaf~
+VTA Bonaventura Light Rail Station|N 1st St|09sz04jcctaf~
+VTA Park n Ride|563 Alder Dr|09wt04qifb6o~
+VTA Civic Center Light Rail Station|N 1st St|0a0j0498ctaf~
+VTA Berryessa Light Rail Station|N Capitol Ave|0abp04jfctaf~
+VTA Hostetter Light Rail Station|N Capitol Ave|0a9i04l5ctaf~
+Santa Clara Valley Transportation Authority - Vta|3331 N 1st St|09q004mpd1af
+Santa Clara County VTA Office|3331 N 1st St|09q504mh9laf~
+VTA - Eastridge Transfer Center|Eastridge Loop|0ap904253eaf
+Vta - Bus 522|95 University Ave|07zg04yrgq84~
+Vta Light Rail Crossman Station|480 E Java Dr|095u04oygqc9~
+VTA - 23 Alum Rock - De Anza & Stevens Creek|21250 Stevens Creek Boulevard|090h04173e2s~
+Vta 17, 22, 68 Stop Market & Santa Clara|2 North Market Street|0a2s044s3eaf~
+Milpitas Transit Center / BART & VTA|555 E Capitol Ave|0a3404pict6o~

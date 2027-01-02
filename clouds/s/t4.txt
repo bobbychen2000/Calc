@@ -1,0 +1,61 @@
+T4|6950 Almaden Expy|0aga035y37af
+T4|9140 Alcosta Blvd|09st076e37ar
+T4|315 Broadway|068f066i376n
+T4|165 University Ave|07zz04z13784
+T4|1443 E 14th St|082d074m37ai
+T4|114 Cochrane Plaza|0bxq02pb3771
+T4|46132 Warm Springs Blvd|09si05co374g
+T4|13350 San Pablo Ave|06oi08ws37ao
+T4|1215 W March Ln|0ehs096q37c4
+T4|11020 Bollinger Canyon Rd|09uh07it37ar
+T4 Tea For U|2700 N Texas St|09010be84r3y
+T4 Tea For You|18911 Lake Chabot Rd|08k0070f3722
+T4|3744 Fallon Rd|0aeo06z43737
+T4|110 W 10th St|0do5078o37cm
+T4|131 Main St|08di04h23766
+T4|1466 Pollard Rd|09dy03kw3768
+T4 Tea For U|2280 Mendocino Ave|03q70ctq37bb
+T4 Tea For You|2151 Salvio St|08zr0934372i
+T4|540 Barber Lane|09wg04se376o
+T4 Hayward|1033 B St|08mj06qj374w
+T4 Antioch|4532 Lone Tree Wy|0ay608zs370j
+T4 Davis|132 E St|0b9f0dg4372x
+T4 a cup of tea|15545 Union Ave|09s203ew3768
+T4 Vallejo|2120 Springs Rd|07l20a2v37cy
+T4 Clayton|5434 Ygnacio Valley Rd|09ky08vk372i
+T4 Greenhaven|1048 Florin Rd|0cye0d2v379r
+T4 And Poke|2280 Mendocino Ave|03q80ctrg3bb
+T4 Livermore|4010 East Ave|0b7b06sn3760
+T4 Walnut Creek|1815 Ygnacio Valley Rd|08yp08me37d7
+T4 Tea for Me|1537 Howe Ave|0drl0du8379r
+T4 Oakland|1068 Webster St|076b07q3377r
+T4 Tea For|15346 S Harlan Rd|0eql07w8375t
+T4 Story Road|969 Story Rd|0acs043q4raf
+T4 South Sac|6645 Stockton Blvd|0dmq0d66379r
+T4|1431 A Park St|07e007g43707~
+T4 Tea For You|1434 Park St|07e407g23i07~
+T4|19505 Stevens Creek Blvd|095t041d372s~
+T4 Tea For U|969 Story Rd|0acu043s3iaf~
+T4 Tea for U 清茶達人|43430 Mission Blvd|09vp05na374g~
+T4 Tea For You|9140 Alcosta Blvd|09ss076f37ar~
+T4 Tea for You|11020 Bollinger Canyon Rd|09ue07it37ar~
+T4 Tea for U 清茶達人|110 W 10th St|0do5078o3icm~
+T4 Tea For You|1068 Webster St|076b07q3377r~
+T4|2120 Springs Rd|07l30a2vh6cy~
+T4 Tea For U 清茶達人|1048 Florin Rd|0cye0d2v379r~
+T4 Tea For U 清茶達人|8469 Elk Grove Blvd|0dyp0cf8373n~
+T4 Tea 4|767 Ikea Ct|0cq60dt337df
+T4 Tea For U|2212 16th St|0d6m0dm5kg9r
+Mytea Corporation Dba T4 Cj|1068 Webster St|076c07q3h67r
+T4 And Poke|1385 N Main St|08sd08h837d7~
+T4 Mala Town|380 Bush St|065407na4da5~
+T4|1671 N Capitol Ave|0a8g04lz37af~
+T4 Fairfield|2700 N Texas St|08zy0be7kg3y
+T4 Elk Grove|8469 Elk Grove Blvd|0dyp0cf9kg3n
+T4 Rr Donut|2212 16th St|0d6m0dm5kg9r
+T4 清茶達人 San Leandro California|1443 E 14th St|082e074m4rai~
+T4 Tea For U Morgan Hill|114 Cochrane Plz|0bxq02pc3771~
+T4 清茶達人 Stockton California|1215 W March Ln|0eht096q37c4~
+T4 Los Gatos Downing Center|15545 Union Ave|09s603eykg68
+T4u Fremont|43430 Mission Blvd|09vr05na4r4g~
+T4 清茶達人 Fremont - Thornton California|36400 Fremont Blvd|095105vxkg4g

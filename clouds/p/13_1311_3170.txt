@@ -1,0 +1,125 @@
+The Centurion Lounge|2456 Domestic Terminals Arrivals L|069t06b608a5
+Burger King|San Francisco Int'l Airport|06a406bd7ya5
+The Plant Cafe Organic|173 Airport Access Rd|06be06b1lea5
+Amex Centurion Lounge - SFO|3 Terminal Ct|069q06b408bw
+Delta Sky Club|334 Domestic Terminals Departures|06aq06ak08a5
+Green Beans Coffee Company|San Francisco Int'l Airport|06am06an4ra5
+Barnes & Noble|780 S Airport Blvd|069y06bc2ra5
+Pinkberry|SFO International Airport|06bc06cvbaa5
+Peet's Coffee|73 Road 21|06a006b94ra5
+Peet's Coffee & Tea|Terminal 2 Gate 54|06be06b04ra5
+Wendy's|San Francisco International Airpor|06as06ay31a5
+Burger Joint|806 S Airport Blvd|06bb06b53ca5
+United Club|San Francisco International Airpor|06ae06bad3a5
+SkyTerrace||06at06b409a5
+Yankee Pier|San Francisco International Airpor|06c106c931a5
+SFO Airport Museum|Terminal 3|069t06bfe9a5~
+SFO Executive Terminal|1052 N Access Rd|06af06e109a5~
+Maneki Neko Exhibit|Terminal 2|06b406b2e9a5~
+Concourse D|780 S Airport Blvd|06b506b009a5~
+St Mary's Medical Center|Sfo International Terminal|06a106b7b0a5
+SFO Domestic Terminals||06ao06ax09a5
+Mission Bar & Grill|712 Domestic Terminals Departures|06ak06bf1ta5
+East Jamie Court|450 E Jamie Ct|06a906jr9obw
+United Airlines Priority Security Checkpoint|Terminal 3|069u06b707a5~
+Urban Tortilla|Terminal 3|06am06bjdoa5
+Dogpatch Bakehouse & Caffe|712 Domestic Terminals Departures|06am06bm3ia5
+Lark Creek Grill|S McDonnell Rd|06ba06b20ea5
+Sankaku|S McDonnell Rd|06a206babya5
+Pinkberry||06be06b38ya5
+Sidewalk Juice|780 S Airport Blvd|069u06bfh6a5~
+Sweet Maple|Terminal 2|06az06b031a5~
+Gucci|San Francisco International Airpor|06bz06c14ma5
+Wakaba|780 S Airport Blvd|06bf06b5bya5
+Andalé|173 Airport Access Rd|06bb06b4doa5
+Yoga Room|Terminal 2|06at06aum9a5
+City College Of San Francisco Airport Campus|San Francisco International Airpor|06ap06g54sa5
+Vino Volo||06b406b0m3a5
+Jalapenos|SFO Airport|06a406bedoa5~
+San Francisco Internatial||06bg06b409a5
+District Market|San Francisco International Airpor|06bc06bj3qa5
+Farmerbrown||06az06ad4va5
+CAFE X||06ae06b84ra5
+InMotion|Terminal 3|069u06bz76a5
+Gate D15||06b906b807a5~
+SFO Airport||06d606bh07a5~
+Little Skillet|Terminal 1|06b006ae31a5~
+Dolores Park Cafe|Terminal 1|06aw06ag3ia5~
+Kiehl's|Terminal 2|06av06az59a5
+Sunglass Hut|San Francisco Int'L Airport|06c206c5jxa5
+Napa Farms Market|San Francisco Airport Tram|06b306az5ya5
+Aeropuerto Internacional de San Francisco||06c206c507a5
+Mrs Madrigal Memorial Airstrip and Hydroponic Emporium||06bc06b307a5
+Hudson News|International Terminal Departures|06as06ageia5
+Andele|Terminal 3|069y06b5doa5~
+Sfo Museum - Radio|Terminal 3|069s06biaga5~
+SFO News Connection|Terminal 3|069o06bs2ra5~
+Cafe le Richet|2 rue richet|069v06by3i89~
+Boule Cafe|100 San Fran Intl Arprt|06ap06b1h6a5~
+Equator Espresso|Terminal 2|06aw06ax4ra5~
+Modern Bay Brew|780 S Airport Blvd|06aq06ay4ra5~
+16th & Dolores|Terminal 2|06be06b37ya5~
+Perry's Cafe|Terminal 1|06ay06ae0ea5~
+Dogpatch Bakehouse & Caffè|Harvey Milk Terminal 1|06b306ac3ibw~
+SFO Employee Cafe|Harvey Milk Terminal 1|06a506ab3ia5~
+Miur Woods National Park||06bg06b1efa5~
+Stinton Beach||06be06b925a5
+Sierra Nevada|Terminal 1|06am06aje4a5
+California Lifestyle|3 W Area Dr|06aj06bg8ja5
+Marilla|Terminal 3 Boarding Area E near Ga|06af06bb8ja5
+Guacamole Mexican Grill|Terminal 3|069t06bjdoa5~
+TUMI|Terminal 3|069p06bsd4a5~
+Just Desserts|Terminal 3|069p06br65a5~
+Food Court|Terminal 3|069o06bs8oa5~
+Food Court|Terminal 2|06be06b38oa5~
+Brookstone|Terminal 2|06bf06b376a5~
+Johnston & Murphy|Harvey Milk Terminal 1|06ad06a8dka5~
+United Club - San Francisco International Airport (SFO)||06aa06bb07a5
+SP+|Domestic Terminals Departures Leve|06ai06anfba5
+Global Elite Aviation|1052 N Access Rd|06ae06e406a5
+San Franpsycho|Terminal 1|06al06bj4ma5~
+The Chocolate Market|Terminal 3|06al06bi4ea5~
+San Francisco Magazine News|110 Domestic Terminals Departures|069t06bveia5
+San Francisco Airport, Millbrae||06a406b507a5~
+SFO Domestic Terminal 3-Arrivals||06al06av09a5~
+Skyline News & Gifts|Terminal 3|06ak06bi8oa5~
+The Scoop|Harvey Milk Terminal 1|06ay06af55a5~
+SF. Eats|Harvey Milk Terminal 1|06ag06ab8ma5~
+Marriot Hotel Union Square||069z06afb4a5
+Union Street Gastropub||06aa06bd95a5
+Cat Cora’s Kitchen||06bg06b5kea5
+American Airlines Superbay Hanger||06d806db07a5~
+Terminal 2 Skybridge|Terminal 2|06am06aw35a5~
+Mosaic Gallery|Terminal 2|06am06b09ba5~
+Max’s Delicatessen|Terminal 3|06a706ba5ya5~
+Cataors Bar|Terminal 3|069w06bh1sa5~
+Chalo|Terminal 3|06ai06bg7va5~
+San Francycle|Terminal 3|06aj06bi2ha5~
+Jean-Marie Auboine|Terminal 3|06aj06bi4ea5~
+Uniqlo Vending Machine|Terminal 2|06ba06b54ma5~
+Terminal 2 Kids' Spot|Terminal 2|06bb06b6bla5~
+Best Buy Express Kiosk|Terminal 2|06bb06b676a5~
+SFO Pet Relief Area|Terminal 2|06ao06az6ia5~
+Ticketing Lounge Area|Terminal 2|06as06avd3a5~
+We Are SFC|Terminal 2|06b106ay9ba5~
+Artisan Bar|Harvey Milk Terminal 1|06ay06af1sa5~
+Sound Balance|Terminal 1|06av06af76a5~
+49 Mile Market|Terminal 1|06au06ag55a5~
+Designated Smoking Area|Terminal 2|06an06ard3a5~
+Compass Books - Sfo||069x06bb2ra2
+Alaska Air Cargo|900 N Access Rd|069v06geida5
+American Airlines Terminal - San Francisco Airport||06az06c307a5
+American Airlines Terminal - San Francisco Airport||06b306af07a5
+San Francisco Airport, Millbrae||06bs06ce07a5~
+San Francisco Fisherman's Wharf||06b106aci2a5~
+Christian Science Reading Room|Harvey Milk Terminal 1|06an06ajfza5~
+Delta SFO In-Flight Service Lounge|Terminal 1|06al06afd3a5
+Golden Bridge,San Fransico||06b406ac35a5
+San Fransisco Golden Gate||069v06bv35a5
+Terminal 3 Pickup Area|Terminal 3|069t06b3fba5~
+Terminal 2 Pickup Area|Terminal 2|06am06awfba5~
+SuperBay Hangar|1060 North Access Rd|06ct06dmjua5~
+Off The Grid: SFO Pod|SFO International Airport|069p06ac8pa5~
+Domestic Garage at San Francisco International Airport|195 Lower Domestic Loop|06aq06ayfba5
+SF Police Dept Airport Bureau, SFO|SFO|06am06alg4a5~
+Domestic Parking Garage F - Short Term/Hourly Parking|3 Terminal Ct|06a006azfbbw

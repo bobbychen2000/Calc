@@ -1,0 +1,519 @@
+Action Urgent Care|1814 19th St|0d850dn4b09r
+LifeLong Medical Care|3075 Adeline St|076i084db013
+Action Urgent Care|3110 Balfour Rd|0bej08obb01c
+Stanford Health Care|7600 Gateway Blvd Level 3|08sh05pdb07i
+Post Acute Care Unit|2000 Sutter Pl|0b0v0dlpb02x
+MED7 Urgent Care Center|4156 Manzanita Ave|0eg60e76b01z
+Instant Urgent Care|4400 Tassajara Rd|0a8e06zxb037
+CityHealth Urgent Care|13690 E 14th St|085g072ib0ai
+LifeLong Medical Care|7200 Bancroft Ave|07vs07gqb07r~
+Stanford Health Care Careers|500 Pasteur Dr|07wr04vub084
+St Joseph's Immediate Care|1801 E March Ln|0erf09agb0c4
+InSite Digestive Health Care|200 Jose Figueres Ave|0aev04c0b0af
+Kash Career College|2344 Arden Way|0dtm0dus4s9r
+O'Connor Urgent Care|455 Oconnor Dr|09px042cb0af
+Medical Career College|41300 Christy St|09e705in4s4g
+Sutter Care At Home SF|2800 Leavenworth St|061007rxb0a5
+Cal Urgent Care|3250 Arena Blvd|0cuw0e7nb09r
+Stanford Health Care Tri-Valley|5565 W Las Positas Blvd|0a6n06w9b08i
+Ucsc Care|233 Oakes Rd Rm 221|08r201go4sb5
+UCSF Acute Care Center|450 Parnassus Ave|05qe07frb0a5
+Career and College 360|51 E Campbell Ave|09ni03rh4s1u
+CareMeridian|2390 Sir Francis Drake Blvd|04o0097wb03w
+Specialty Care|2401 Shadelands Dr|091w08okb0d7
+Hugs Alternative Care|2035 Stockton Blvd|0df10dkgls9r
+Sutter Walk In Care|4040 Sunrise Blvd|0f3g0dk2b08v
+Northvine PostAcute Care|446 Arrowood Dr|03po0cicb0bb
+Health Career College|115 Crescent Dr|08s708tv4s8h
+Western Career College|15555 E 14th St|08af06xx4sai~
+Action Urgent Care|4735 Hamilton Ave|09d703sm7aaf
+AfterOurs Urgent Care|1098 Foster City Blvd|078l05u7b048
+Dignity Health-GoHealth Urgent Care|4598 Mission St|05wh074wb0a5
+Alexian Extended Care Medical|2350 McKee Rd|0afi04d8b0af
+Respiratory Care Center|3867 Montgomery Dr|041o0cr3b0bb
+SVHS College & Career Center|20000 Broadway|05pr0bfj4sbs
+Neonatal Intensive Care|525 W Acacia St|0eni08ykb0c4
+West Sacramento Urgent Care|2455 Jefferson Blvd|0cu70divb0df
+Baby Nutritional Care|8233 E Stockton Blvd|0dta0ct09o3n
+Sacramento State Career Center|6000 J Street|0dor0dlm4s9r
+Rohnert Park Urgent Care|1450 Medical Center Dr|04050bxvb09g
+Urgent Care In Marin|901 Francisco Blvd E|05ch08ypb0aq
+CSUS Career Center|Riverfront Apartments|0cpv0d5t4s9r
+Care Access|105 N Bascom Ave|09s30422dfaf
+Care Access|9460 No Name Uno|0ckh01u5df4m
+Critical Care Unit|2500 Grant Rd|08n804e6b077~
+LIDO AUTO CARE INC|35425 NEWARK BLVD|08x005ro947i
+The Carey School|1 Carey School Lane|06sq05qt77al
+Cupertino Auto Care|22510 Stevens Creek Blvd|08qf040y942s
+City Care Pharmacy|3130-A Alum Rock Ave|0alb04d8fqaf
+Contra Costa Medical Career College|4041 Lone Tree Way|0asg092x4s0j
+Castro Valley Adult and Career Education|4430 Alma Ave|08pj07064s22
+Custom Care Compounding|2551 San Ramon Valley Blvd|09gf07hufqar
+Telegraph Care Center Suite 130|2850 Telegraph Ave|0795085xb013
+CareLink Pharmacy|1870 Tice Valley Blvd|08og08c1fqd7
+Health Careers Academy High School|931 E Magnolia St|0est08zpaac4
+Delta Rehabilitation Care Center|1334 S Ham Ln|0era0a5ib063
+Vista Nueva Career and Technology High School|2035 North Ave|0dqx0e76aa9r
+El Camino Health Specialty Care|828 S Winchester Blvd|09n803ycb0af
+Option Care Health|1700 California St|05zs07n4fqa5
+UCSF Primary Care at China Basin|185 Berry St|068807j3b0a5
+Urgent Care|600 Nut Tree Rd|09nf0c1qb0cx~
+Pharmacy Care Concepts|7720 Lorraine Ave|0esg09f2fqc4
+Skin Care By Janet|5050 Folsom Blvd|0djq0dkyh69r
+American Family Care|594 El Camino Real|09q2049r7ab3
+Action Urgent Care|6790 Bernal Ave|0a1906lt7a8i
+VA Urgent Care||08dn097mb06d
+Fresenius Kidney Care Pittsburg|2155 Loveridge Rd|0a9x09c7b08g~
+Baby Nutritional Care|213 W Winton Ave|08ir06ml9o4w~
+Gilroy Primary Care Clinic|9360 N Name Uno|0ckt01thb04m~
+Sutter Health Care Center|2999 Regent St|07a7085bb013~
+Baby Nutritional Care|314 S Crescent Ave|0esj0a9e9o63~
+Best Auto Care|2099 San Jose Ave|05tv074f94a5
+Pleasant Care Pharmacy|1652 B St|08pg06sgfq4w
+Vibrant Care Pharmacy|7400 MacArthur Blvd|07xt07h2fq7r
+Empire Bio Care|1594 Adams Ave|0a7504x5fq6o
+Tracy Care Pharmacy|348 W Grant Line Rd|0dnd07d0fqcm
+DVC Career & Transfer|321 Golf Club Rd|08pg090p778h
+Well Care Pharmacy|3645 Northgate Blvd|0dat0e4vfq9r
+AHCS SPECIALTY CARE|1820 Tribute Rd|0dj60dvtfq9r
+AfterOurs Urgent Care Foster City|1098 Foster City Blvd|07a505t9b048
+UCSF William H. Tooley Intensive Care Nursery|505 Parnassus Ave|05q707fjb0a5
+City Of Alameda Health Care District|1402 Park St|07dz07fub007
+NeuroIntegrative Care of Los Gatos|471 Division St|09kz03klb01u
+Hyperbaric Medicine & Wound Care at Walnut Creek|216 N Wiget Ln|092i08p1b0d7
+Care Access|2577 Samaritan Drive|09np03hth4af
+Care Access|2999 Regent St|07a6085bh413
+Care Access|7248 South Land Park Drive|0d0f0d2rh49r
+Western Career College|6001 Shellmound St|06zq081a4s3t~
+Sutter Urgent Care|3883 Airway Dr|03jw0czk7abb
+Carepoint Pharmacy|73 W March Ln|0elt0985fqc4
+So Fresh Carpet Care|330 Parkview Ct|09r40cclaqcx
+Dignity Health-GoHealth Urgent Care|1310 El Camino Real|05zz06hc7aa2
+Dignity Health GoHealth Urgent Care|170 Columbus Ave|064t07ox7aa5
+NorthBay Health Urgent Care|1679 E Monte Vista Ave|09k90c447acx
+Sutter Urgent Care|2020 Sutter Pl|0b0r0dll7a2x
+New American Auto Care Inc|2140 Marconi Ave|0dri0e149o9r
+Capital College & Career Academy||0d2h0dy9aa9r
+Capital College & Career Academy||0d9x0dsgaa9r
+Sutter Urgent Care|20101 Lake Chabot Rd 1ST FLOOR|08kk06xm7a22
+Obstetrics & Gynecology: Sutter Tracy Care Center|1420 N Tracy Blvd|0dma07aab0cm
+Napa Long-Term Care Ombudsman Program|1443 Main St|071b0blcb07f
+Va Palo Alto Health Care System-Va Fremont Clinc|39199 Liberty St|09ec05sgb04g
+Specialized Auto Care Center|1400 W Hillsdale Blvd|06q805no94al
+Action Urgent Care|735 7th Ave|05o107iplaa5
+Baby Nutritional Care|2630 International Blvd|07gx07kka47r
+Action Urgent Care|235 Tennant Sta|0c1k02fj7a71
+Instant Urgent Care|43925 Hugo Ter|09ns05hmla4g
+Action Urgent Care|3970 Rivermark Plz|09od04lblab3
+Instant Urgent Care|2435 San Ramon Valley Boulevard|09fc07imlaar
+Instant Urgent Care|1833 W 11th St|0di2079blacm
+Action Urgent Care|14840 Highway 4|0c6k08eyla34
+Care Access|7428 S Land Park Dr|0cyw0d0yh49r
+Instant Urgent Care|3270 Arena Blvd|0cur0e7ola9r
+Prentice James Career College|535 Marina Blvd|0a5609ib4s8g~
+Center for Maternal and Infant Care|1000 Trancas St|06yt0brhb07f
+Humana Care Plus|13855 E 14th St|085k071ib0ai~
+Muir Senior Care|1790 Muir Rd|08k4096cb06d~
+Creative Child Care Inc|6600 Grigsby Pl|0e9309aeggc4
+Beltone Hearing Care Center|801 S Fairmont Ave|0ero0a7xdi63
+Wee Care Preschool|2133 Central Ave|07cb07glgg07
+Morris Hyman Critical Care Pavilion|Mowry Ave|09f405u2b04g~
+Kaiser Permanente Intensive Care Unit|1100 Veterans Blvd|07j805bdb090~
+Care4u Pharmacy|901 Campus Dr|05l506offq2t~
+CareKinesis|401 S Canal St|062706k7fqbw~
+Grove St Extended Care & Living Ctr.|1477 Grove St|05uw07ixb0a5~
+Custom Care Compounding|124 Market Pl|09mu07fdfqar~
+King Nutricion Care|1610 McKee Rd|0abi04aj9oaf~
+Cloud Care Pharmacy|6140 Stoneridge Mall Rd|09um06xcfq8i~
+Care Plus CVS Pharmacy|3031 Telegraph Ave|07980852fq13~
+St. Joseph Health Rohnert Park Urgent Care|1450 Medical Center Dr|04060bxvb09g~
+Bryte College & Career Training|637 Todhunter Ave|0cuq0dvd4sdf~
+San Ramon Custom Care Pharmacy|124 Market Pl|09mg07fofqar
+Valley Medical Center MH Urgent Care|871 Enborg Ct|09ro03y1b0af~
+CityHealth Urgent Care|1300 Clay St|075e07r1la7r
+Wee Care Preschool|5211 Barbados Cir|0erk09arggc4
+Broadway Long Term Care Pharmacy|3330 Broadway|0dcm0diwfq9r
+Kash Career College|1333 Howe Ave|0drg0dtcjb9r
+VA Palo Alto Health Care System - Menlo Park Division|795 Willow Rd|080t0554b06j
+Davis Urgent Care|4515 Fermi Pl|0bld0dj17a2x
+Carbon Health Urgent Care|4156 Manzanita Ave|0eg50e757a1z
+Carezone Pharmacy|860 Harbour Way S|06hh08n4fq96~
+Care For You Health Mart Pharmacy|901 Campus Dr 206|05l606odfq2t
+Primary and Specialty Care Morgan Hill - El Camino Health|16130 Juan Hernandez Dr|0c4802gxb071
+Primary and Specialty Care McKee - El Camino Health|227 N Jackson Ave|0aeu04crb0af
+VA Palo Alto Health Care System - Livermore Division|4951 Arroyo Rd|0b4k06d6b060
+Carbon Health Urgent Care|411 Grand Ave|07ax07s67a7r
+Primary and Specialty Care Samaritan - El Camino Health|2577 Samaritan Dr|09no03hub0af
+Antioch Doctor - Full Care Medical Group|3903 Lone Tree Way|0arx094eb00j
+Wound Care Center (Cedar Pavilion) - El Camino Health|2660 Grant Rd|08nk04deb077
+Gina's Day Care|1024 Fifteenth Ave|07t1059ggg90
+Orthopedic Express Urgent Care|4140 Jade St|09je01b9la1y
+Orthopedic Express Urgent Care|2405 Shadelands Dr|092b08oi7ad7
+Orthopedic Express Urgent Care|101 Sand Creek Rd|0blc08uz7a1c
+St Francis Memorial Hospital - Intensive Care Unit|1150 Bush St|061q07mtb0a5
+Livermore Division - VA Palo Alto Health Care System|4951 Arroyo Rd|0b3506dbb060
+Dignity Health-GoHealth Urgent Care & Primary Care|2395 Lombard St|05ux07pi7aa5
+California Culinary Academy’s Careme Room|625 Polk St|060u07kwh6a5
+Brett Hayashida Car Care Service|1639 Park St|07ek07guh607
+Spectrum Care Rehabilitation Medical Inc.|3444 Valle Verde Dr|07070brw9o7f
+Bay Area Urgent Care|120 La Casa Via|08xf08kklad7
+Mcr Manor Care|1625 N Market Blvd|0d4d0e98d19r
+Sincere Care Medical Supply|728 Pacific Ave|064707ozfqa5~
+Stockton Lawn Care Service|1601 S San Joaquin St|0esi08rqeoc4~
+Loves-Truck Care - 538|15250 N Thornton Rd|0dy30a6e1b63
+Firestone Complete Auto Care|1531 L St|0d810dpe1t9r~
+Immediate Care|1750 El Camino Real|06bc064mla1l
+The Skin Care Studio|126 2nd Ave|06qy05wb59al
+Cookie's Care|1900 S Norfolk St|070605t2ggal
+Skin Care by Sally|626 Walnut St|078l05fx59a3
+Care Wash & Dry|5090 Mission St|05uw072qcla5
+A+ Career Apparel|838 Mitten Rd|06dl066sl81l
+Hedy's Skin Care|421 Alma St|07zm04yx5984
+Life Care Access|14511 E 14th St|087l070tdiai
+Care Bear Daycare|3266 San Pablo Way|08qe064iggcv
+Careerup|2358 Market St|05wm07fn71a5
+Siren Care|1256 Folsom St|063507iodfa5
+Ivette's Child Care|1514 Fernside Blvd|07ie07dygg07
+Pet Care Depot|2004 Bishop Dr|09ha07hrfnar
+Tweety Kid Care|3087 Bernard Ave|09pl07a2ggar
+Bee's Skin Care|1729 N Milpitas Blvd|09xv0521596o
+David Carey|2250-2260 Paragon Dr|09yv04jt4maf
+Care Free Coin Wash|996 N 4th St|0a0r04alclaf
+Anderson's Tree Care|121 N 27th St|0aa5048x4haf
+Collector Care|5424 Sunol Blvd|0a6m06kiaq8i
+Pleasanton Custom Care Pharmacy|4271 1st St|0a9906nmfq8i
+Tender Loving Care|2324 Parker Ave|0dnt07cuggcm
+Spot Pet Care|9 E Blithedale Ave|051p08jefn6m
+Liz Dulcich Skin Care|2458 Chestnut St|05u207ps59a5
+Trauma Care Center|747 52nd St|077408010c7r
+Direct Urgent Care|3095 Telegraph Ave|0797084tla13
+Senior Care Pharmacy Services Inc|4950 Fulton Dr|086i0av0fq3y
+Hillendale Home Care|131 Stony Circle|03ih0cn9epbb
+Nail Care|6311 Commerce Blvd|03rz0bxz599g
+Vision Care Optometry|2975 Treat Blvd|091z08s77o2i
+Prefer Care Mobile|241 W A St|0alw0cp40c35
+Creative Child Care|4719 Quail Lakes Dr|0ec5095lggc4
+I CARE|3958 Martin Luther King Jr Blvd|0ddy0dey6z9r
+Elk Grove Hearing Care|9300 W Stockton Blvd|0dxf0chka63n
+MDSTAT Urgent Care|7811 Laguna Blvd|0dsr0ciyla3n
+Everest Urgent Care|3635 Bradshaw Rd|0edu0djola9r
+Alta Mira Urgent Care|3033 El Camino Ave|0dy20dz1la9r
+Care Wear Uniforms|3600 Sunrise Blvd|0f070do1l88v
+Burlingame Health Care Center D/P SNF|1100 Trousdale Dr|06b0064yb01l
+Sutter Care at Home - San Francisco (Hospice)|2340 Clay St|05xg07ndb0a5
+OB/GYN: Vacaville Care Center: Sutter Medical Foundation|770 Mason St|09dx0bzkb0cx
+Abbott Diabetes Care Inc.|1360 S Loop Rd|07g00746df07
+Pacific Eye Care Optometry|1040 N Rengstorff Ave|08is04s27o77
+Ucsf Health-gohealth Urgent Care|1085 Valencia St|060i07dglaa5
+Sunny Child Care Center|2586 Seaboard Ave|09qi04gtggaf
+Green House Day Care|1427 11th Ave|05w006ozgga5
+Little Steps Day Care|419 California St|09lz03pngg1u
+Pittsburg College and Career Center|1750 Harbor St|0a5h09en778g
+Bayshore Child Care Services|45 Midway Dr|062q06ykgg2t
+Abc Pre-school & Day Care|20135 San Miguel Ave|08mq06xjgg22
+His Growing Grove Child Care|2490 Grove Way|08p806u1gg22
+Ucsf Health-gohealth Urgent Care|930 Cole St|05sh07g6laa5
+Ucsf Health-gohealth Urgent Care|1801 Divisadero St|05v007lzlaa5
+Ucsf Health-gohealth Urgent Care|1600 Market St|060e07iklaa5
+Samaritan Medical Care Center|1580 Winchester Blvd|09ng03tfla1u
+AFC Urgent Care Santa Clara|594 El Camino Real|09q5049rlab3
+Fashion Health Care Apparel|305 E Yosemite Ave|0fbq07p24m6a
+Care|1535 Landess Ave|0a7j04rb826o~
+Paly College & Career Center|50 Embarcadero Rd|081j04x3hv84
+Marin Endocrine Care and Research|900 S Eliseo Dr|055908tob05s~
+CARe Doug Adams Gallery|2400 Ridge Rd|078r08b70t13
+Green Thumb Florist and Plant Care|624 1st Ave|07ix09o48j2r
+Early Start Preschool & Child Care|337 5th Ave|05om07kvgga5
+Genius Kids Toddler & Infant care in Fremont Peralta|2220 Peralta Blvd|09c805vogg4g
+Learning Minds Day Care and Preschool|2288 Churchill Dr|0a1n054vgg6o
+Stepping Stones Preschool and After-School Care|4761 Delaney Way|0epx08h5ggc4
+Handle With Care Packaging Store|1625 University Ave|073z089iib13
+Ucsf Health-gohealth Urgent Care|830 Jefferson Ave|07hw05ahla90
+Ucsf Health-gohealth Urgent Care|325 Gellert Blvd|05n906oyla2t
+EPAA College and Career Center|1050 Myrtle St|088p0545hv3d
+St. Francis Urgent Care Center|1090 La Playa Dr|08g206jela4w
+Ucsf Health-gohealth Urgent Care|2288 Market St|05x407g1laa5
+Always Care Medical Supply Inc|863 San Pablo Ave|06yd08exdi0a
+Ucsf Health-gohealth Urgent Care|3900 Piedmont Ave|07ar07wpla7r
+Ambulatory Care Services|525 W Acacia St|0eni08yo0cc4
+San Mateo County Career Center|176 Skyline Plz|05ht06t5af2t
+Angela's Child Care Center|775 7th Ave|05o707ikgga5
+Winchelle's Child Care|32nd And Noriega|05h407cwgga5
+Orthopedic Care Los Gatos - El Camino Health|815 Pollard Rd|09hu03kkb068
+GETWELL URGENT CARE|2803 E El Camino Real|098z049flab3
+Arbor Day Tree Care|2140 Redwood Hwy|05ao08sv4h4s
+Swift Tree Care|110 Resaca Ave|03xs09bw4h46
+MarinHealth Pediatric Care   A UCSF Health Clinic|4000 Civic Center Dr|053v09alb0aq
+NorthBay Health Primary Care - American Canyon|416 Napa Junction Rd|07ax0ap2b00e
+Timberland Tree Care|2064 Banbury Rd|08zc08oh4hd7
+Grove Total Tree Care|9530 Elder Creek Rd|0ecn0d784h9r
+Laundry Care Express|1099 N 5th St|0a0i04bf6saf
+Filam Nursing Career Center|1499 Old Bayshore Hwy|06fk065iln1l
+I Care Medical Transportation|170 Ross Way|05pj06eu0ca2
+Crestmoor Montessori Care|2265 Crestmoor Dr|05wz06d1gga2
+Olga's Tiny Wonders Day care|1583 Spring St|08mm04q5gg77
+Academy of health careers|777 Southland Dr|08g006ko6z4w
+Santana Care Montessori School|383 Spar Ave|09ms040pggaf
+Gateway Family & Urgent Care|1580 Winchester Blvd|09ng03tfla1u
+Pediatric Urgent Care Clinic|2101 Forest Ave|09qt042mlaaf
+Urgent Care Walk In Clinic|625 Lincoln Ave|09yo03zxlaaf
+Career Advancement Solutions|1530 Meridian Ave|09xh03u2hvaf
+Diversity Career College|16360 Monterey Rd|0c0202geln71
+Jardin de las Rosas Child Care|2585 Alvin Ave|0aly03zvhvaf
+Perfect Smile Dental Care|3700 Thomas Rd|09k704iujib3
+Santa Clara Urgent Care|1825 Civic Center Dr|09lb04aelab3
+Handle With Care Daycare|627 Gleneagle Ave|08xv06dwgg4w
+Joy Preschool and Day Care|7421 Amarillo Rd|09pe06zggg37
+Fetch! Pet Care of South Bay|46230 Klamath St|09wp05dyfn4g
+Community Child Care Council|488 N 6th St|0a3o047z6zaf
+Alliance For Community Care|438 N White Rd|0aik04gh4yaf
+Express Medicine Urgent Care|5700 Stoneridge Mall Rd|09st06vrla8i
+Valley Care Thrift Shop|1911 2nd St|0b0q06sdi560
+Little Explorers Child Care|2800 Cabrillo Dr|0dqj07dzggcm
+Ocean View Montessori Day Care|717 Clayton Ave|06yn08k4gg3h
+Casa Cerrito Child Care|6927 Portola Dr|06ws08lvgg3h
+JC Tree Care & Landscape|150 Mitchell Blvd 240|054u09do4haq
+Canal Child Care Center|215 Mission Ave|05a7091kggaq
+Superior Health Care Equipment|5528 Pacheco Blvd|08pk095pdi80
+Responsible Patient Care|1061 N Dutton Ave|03mc0cp06rbb
+Smart Caregiver Corporation|1229 N McDowell Blvd|045j0bccdf8d
+Learning & Play Child Care|891 San Simeon Dr|092w08uvgg2i
+Vacaville Animal Care Center|1100 E Monte Vista Ave|09fo0c18fncx
+American Arbor Tree Care|720 B St|0b7v0di54h2x
+Pediatric Urgent Care SAC|Timberlake Medical Building|0drm0cug7a9r
+Quality Care Health Foundation|2201 K St|0dak0dp3719r
+American River Urgent Care|4040 Sunrise Blvd|0f3h0dk1la8v
+O'Conner Hospital Critical Care Unit 2nd Floor||09qe042ob0af~
+Forest Hills Preschool & Child Care|5834 Alhambra Ave|08ff091qgg6d
+Geriatric Home Care|1900 Ofarrell St|06tp05rx76al
+Kaiser Hayward Minor Injury / Urgent Care||08j106f4b04w
+Capital College & Career Academy|501 Arden Way|0dgq0dxv449r
+Sunbridge Care Center For Fairfield|1255 Travis Blvd|08vs0b8vb03y~
+Children's Hospital Specialty Care & Research Center Oakland|1181 Central Blvd|0bkn08s3b01c~
+Debt Care Usa|211 Dorris Pl|0enm09191qc4~
+Handle With Care Packaging Store|4364 Piedmont Ave|07ci07xzib7r
+Woman In Care|2479 Flores St|06w405qra4al~
+Liberty Auto Care|4095 Pacific Blvd|071d05mv8zal~
+Small World Child Care|2223 39th Ave|05f407algga5~
+Lee Nail Care|452 Taraval St|05mk07a259a5~
+Kaiser Urgent Care|5593 Geary Blvd|05wr07k9laa5~
+Self Care Spa|41 Dorman Ave|065h078z59a5~
+Prime Care Optometry|20355 Stevens Creek Blvd|0913041f7o2s~
+Wag-On Doggie Day Care|462 Crow Ct|0ajv03g56iaf~
+Piedmont Auto Care|29 Wildwood Ave|07di07v58z8e~
+Transport Care|14 Chapala Dr|03kl0cv07abb~
+Advanced Eye Care|395 Civic Dr|08r5092f7o8h~
+Sweet City Carering New Orleans Style|7610 Pacific Ave|0ei409en1lc4~
+Clone Care|915 L St|0d5c0dq03r9r~
+GreenPal Lawn Care of Sacramento|2015 Q St|0d920dneeo9r~
+Elite HR Careers|2331 Capitol Ave|0dcy0dor1b9r~
+AFC Urgent Care Concord|1257 Willow Pass Rd|08ul090n7a2i
+Urgent Care Now Fair Oaks CA|12417 Fair Oaks Blvd|0ew20e7tla3v
+Institute of Internal Medicine and Urgent Care|580 California Street 12 Floor San|065207nulaa5
+Forest Hills Preschool & Child Care|127 Midhill Rd|08iw098ngg6d
+Institute of Internal Medicine and Urgent Care|980 9th St 16 floor|0d5m0dqrla9r
+San Mateo Adult and Career Education|789 E Poplar Ave|06q80602hval
+Child Care Coordinating Council Of San Mateo County|330 Twin Dolphin Dr|079d05kb6z90
+Carbon Health Urgent & Primary Care Campbell|1760 S Bascom Ave|09sr03sula1u
+Silicon Valley Career Technical Education|760 Hillsdale Ave|0aak03oshvaf
+Sutter Health Dublin Pediatric Urgent Care|4050 Dublin Blvd|0a8m06zgla37
+Carbon Health Urgent & Primary Care Corte Madera|303 Corte Madera Town Center|059r08osla2l
+Carbon Health Urgent Care Oakland|411 Grand Ave|07ax07s4la7r
+Noah's Ark Christian Preschool and Day Care|2 Andrew Rd|079o0ajkgg0e
+Matt Garcia Career and College Academy|1100 Civic Center Dr|08w70b7sjb3y
+Harvest Preschool and Child Care|10088 N Highway 99|0ezt09m3ggc4
+Sutter Health Westside Center Urgent Care|1301 Mission St|08yu01aslab5
+Sutter Health Watsonville Center Urgent Care|550 S Green Valley Rd|0ayr00ywlada
+Oakland Adult and Career Education|2607 Myrtle St|073w07usch7r
+Urgent Care: Adventist Health Lodi Memorial|1235 W Vine St|0er50a7ila63
+Charles A Jones Career and Education Center|5451 Lemon Hill Ave|0dkp0d8phv9r
+Carefree Boat Club Of Sacramento|1401 Garden Hwy|0cyc0dxbho9r
+California Urgent Care — Manteca|411 E Yosemite Ave|0fc307p5la6a
+Stanford Health Care - ValleyCare Bariatric Surgery|5725 W Las Positas Blvd|0a4v06uwb08i~
+Dublin Day Care|5088 Volterra Ct|0ahx0748gg37~
+Broadway Long Term Care Pharmacy|4545 Harlin Dr|0e820deefq9r~
+San Carlos Urgent Care: Sutter Health|301 Industrial Rd|079905illaa3
+Sutter Health Berkeley Urgent Care|2500 Milvia St|076a087dla13
+St. Michael Preschool & Infant Care|401 Hudson St|07f2058sgg90
+Newark Community Center Child Care|35501 Cedar Blvd|08xt05s9gg7i
+Pleasanton Adult and Career Education|5758 W Las Positas Blvd|0a3506tohv8i
+Sutter Health Fairfield Urgent Care|2702 Low Ct|08ls0b38la3y
+Action Urgent Care|6688 Alhambra Ave|08j908xola6d~
+Action Urgent Care|477 W Napa St|05nv0bihlabs~
+Action Urgent Care|3365 Deer Valley Rd|0axa095yla0j~
+Instant Urgent Care|8343 Folsom Blvd|0dwr0dhdla9r~
+UCSF Health-GoHealth Urgent Care (Glen Park)|2895 Diamond St|05ws077d7aa5
+NorthBay Urgent Care - Fairfield|1320 Travis Blvd|08v90b9h7a3y
+Matt Garcia Career & College Academy||09cl0c0adqcx
+Bayside Urgent Care & Family Medical Clinic|39 Birch St|07ej05bala90
+Carbon Health Urgent Care San Leandro|1353 Washington Ave|081u074nlaai
+California Institute of Career Development|380 N 1st St|0a2e045sjbaf
+Bryte Career and College Training|637 Todhunter Ave|0cun0dvd57df
+LeChat Nail Care Products|228 Linus Pauling Dr|075f09fv9v50~
+Green Thumb Florist and Plant Care|624 1st Ave|070l09ao8j2r
+Benedetta Skin Care|1 Ferry Plz|067k07o128a5
+Exotic Beauty and Skin Care|671 San Mateo|063106dy34a2~
+Fetch! Pet Care of Noe Valley|60 29th St|060a07aafna5~
+Dignity Health-GoHealth Urgent Care|1600 Market St|060d07illaa5~
+Dorota European Skin Care|500 Sutter St|063q07mv59a5~
+MoonStone Skin Care and Studio|1531 S Novato Blvd|04uu0a0a597p~
+Happy Moderna Hair & Skin Care|328 10th St|076g07q00y7r~
+San Mateo County Career Technical Education|1800 Rollins Rd|06bw065ohv1l
+Kids Konnect Infant Care & Preschool|137 N San Mateo Dr|06pw05xmggal
+St. John's Preschool and Infant Care Center|401 Hudson St|07ez058tgg90
+Santa Cruz County Career Technical Education Partnership|399 Encinal St|08ym01g1jbb5
+Pinstripe Garment Care|10151 S De Anza Blvd|0908040m6s2s
+iTek Care Mobile|1645 S Bascom Ave|09s703t2du1u
+Aprende Health Careers Institute|3286 S White Rd|0avq03yyepaf
+Little World Child Care & Preschool小小世界中英雙語幼兒園|3944 Avignon Ln|0b1703zdggaf
+Little Explorers Child Care and Preschool|25550 Camino Vista|08vo06pjgg4w
+Magic Days Bilingual Child Care & Preschool|25330 N Gold Ridge Dr|090206v4gg22
+Happy Days Pre-School Learning Center & Day Care|20801 San Ramon Valley Blvd|09nj076yggar
+Milpitas Child Care & Learning Center|2095 Wellington Dr|0a1h05486z6o
+Natural Stone Care & Restoration|960 E San Antonio St|0aa1046kaqaf
+Crossing Early Care & Learning Center|757 E Capitol Ave|0a4n04p7gg6o
+Pleasanton Adult & Career Education|4665 Bernal Ave|0a8106lt6z8i
+Love and Care Christian Preschool|4671 Chabot Dr|0a0x06w7gg8i
+Little Champs Preschool & Extended Care|773 N Marquis Way|0cqx07mqggcm
+Sycamore Park Preschool & Child Care Center|186 Locust Ave|054v08i5gg6m
+Natural Stone Care and Restoration Co.|150 Harbor Dr|05en088f8gbg
+Chiro Cares|193 Moulton St|05wc07pl3oa5
+Fetch! Pet Care of Marin County & Southern Sonoma County|617 Mountain View Ave|04ew0azxfn8d
+Able Fabric Care Coin-OP Laundry|5701 Claremont Ave|07a50828cl7r
+Center for the Study of Child Care Employment|2521 Channing Way|079p088g7213
+Carbon Health Urgent Care American Canyon|3431 Broadway St|07at0aklla0e
+Special Touch Learning Academy and Child Care Number 2|1268 Sereno Dr|07eq0a98ggcy
+Carbon Health Urgent Care Martinez|1125 Arnold Dr|08gq097mla6d
+Critical Care Training Institute|1360 N Dutton Ave|03lk0cqh6zbb
+We Care Pest Solutions|374 Blodgett St|03pm0bvn3a2m
+Kenwood Preschool and Child Care|230 Randolph Ave|04zf0cgrgg5g
+Fetch! Pet Care pet sitting San Francisco|1990 N California Blvd|08r308jffnd7
+Ecology Tree Care, Inc|5036 Sutherland Dr|09hj08xx4h2i
+Epic Care|2345 Country Hills Drive|0axl091e580j
+Rise and Shine Academy and Child Care|5667 Leitrim Way|0b9f0904gg0j
+Blake Austin College Medical Careers|611 Orange Dr|09of0c6flncx
+Tender Base Preschool and Child Care|17342 Polaris Ct|0ebn07qpgg5t
+Janet's Preschool and Child Care|10046 Garnet Ave|0f0409m3ggc4
+Reddy Urgent Care and Medical Services|9261 Laguna Springs Dr|0dwq0cih7a3n
+The Shade Care Company|2225 Cemo Cir|0exs0e1m3a4q
+S & J Tree Care|3204 Fireside Way|0ekd0dp93a9r
+Manteca Optometric Eye Care Center|140 N Fremont St|0fd007pi7o6a
+Handle With Care Packaging Store|604 Red Hill Ave|04xg092wida0
+Laundry Care Express|21513 East Cliff Drive|09c7019ocmb5~
+Papillon Rug Care|900 Cabrillo St|05nf07jn3ya5
+Laundry Care Express|816 Bay Ave|09lt01eccm1y~
+CareNow Urgent Care - Los Gatos|640 Blossom Hill Rd|09jg03cw7a68
+Hearing Services, A Part Of The Beltone Hearing Care Network|1700 Pennsylvania Ave|08vj0b9ka63y
+Vision First Eye Care San Francisco|320 Kearny St|065507nc7oa5
+SCC Career Services|3835 Freeport Blvd|0d7b0dfh3o9r
+Elly's Natural Skin Care|3347 El Camino Ave|0dzz0dz2289r
+Take care of You|101 Antonina Ave|07b50alw4g0e
+Quality Tree Care Arborist & Tree Removal|6235 Alhambra Rd|08i808zm4h8h
+Sutter Delta Medical Center Advanced Wound Care|3903 Lone Tree Way|0arx094e7a0j
+American Arbor Tree Care Professionals|10500 Subaco Rd|0aog0dhy4h2x
+Leading Edge Carpet Care|233 Park St|07kj056f5890
+Handle With Care Packaging Store|3217 Whipple Rd|08mx067uibcv
+Shea Clinical Skin Care|15951 Los Gatos Blvd|09jm03df5868
+Olson Marble & Stone Care|424 Illinois Ave|0a1r041g3aaf
+M & R Premium Carpet Care|3939 Monroe Ave|09bu05sncm4g
+CareNow Urgent Care - Milpitas|1487 Landess Ave|0a7d04r1la6o
+Health Care Investment Visions|1901 Harrison St|077j07rnig7r
+Storage Care Rental Spaces|1447 Cass Rd|03nd0celi7bb
+Careful Moving & Storage|812 Donahue St|03o10cnti7bb
+FirstLight Home Care of Napa|1300 1st St|071b0bk3c17f
+Spiker Carpet and Tile Care|3675 E Barron Rd|0ev60b0p3a06
+12 Hour Care Collective|6666 Fruitridge Rd|0dp50db43r9r~
+CHP - Careers|601 N 7th St|0d780dvfg49r
+Hearing Services, A Part Of The Beltone Hearing Care Network|480 Redwood St|07970a7pa6cy
+Hearing Services, A Part Of The Beltone Hearing Care Network|673 Merchant St|09bb0byua6cx
+Vision First Eye Care|532 Barber Ln|09wc04sx7o6o~
+Total Care|2075 N Broadway|08s108judid7~
+Carey Goods|122 S Orchard Ave|097t0c0qktcx~
+PAMF Urgent Care at Mills Health Center|100 S San Mateo Dr|06qr05wdlaal~
+Brilliant Kids Child Care & Preschool|445 Amazon Ave|05yx075xgga5~
+Santa Clara Valley Healthcare Urengt Care|4151 Middlefield Rd|08gc04rfla84~
+One-Stop Career Center|24100 Amador St|08j906mi9l4w~
+International hair and skin care|1590 Taraval St|05j6079y59a5~
+Above All Lawn Care|720 Glemar St|0b4q00uw3ada~
+Sutter Health East Santa Clara Pediatric Urgent Care|2441 Mission College Blvd|09h804k7lab3~
+Aegis Assisted Living Care Home|3850 Walnut Ave|09em05rdh54g~
+Patricia's Mary Kay Skin Care For All|5135 Andrade Rd|0a5e05uf59ca~
+Mila Cares|1 Belvedere Pl|05ab08gg0k6m~
+Marin Chiropractic and Sports Care|7100 Redwood Blvd|04vo0a1b6r7p~
+Diablo Carpet Care|1199 Dunsyre Drive|08ld08hp3y5m~
+Creekside Managed Care Pharmacy|879 2nd St|03sw0co36rbb~
+Carefree Boat Club of The Delta|16264 CA-160|0bsz0ajzlv5b~
+Liberty Carpet Care|4008 Benedix Way|0dg20ci93y3n~
+Galt Appliance Care|609 Amador Ave|0enh0bc90k4l~
+Media Academy Career Technical Education||07n407iphv7r
+Carbon Health Urgent & Primary Care San Francisco - Castro|1998 Market St|05yz07hilaa5
+Carbon Health Urgent Care San Jose - Almaden Ranch|5120 Cherry Ave|0a8603jhlaaf
+Carbon Health Urgent Care San Jose - Market Park|1411 Berryessa Rd|0a6304e4laaf
+Carbon Health Urgent Care Novato - Vintage Oaks|132 Vintage Way|04z909ymla7p
+Providence Medical Group Urgent Care - Napa|1621 W Imola Ave|07050bffla7f
+Providence Urgent Care - Windsor|6580 Hembree Ln|03610dbpladk
+Carbon Health Urgent Care Natomas - Sacramento|4112 E Commerce Way|0cyu0e8lla9r
+Carefree Boat Club Of San Francisco Bay|2415 Mariner Square Dr|074007n9ho07~
+Precious Babies Child Care & Preschool|430 N Palo Alto St|0cor07liggcm~
+Carbon Health Urgent Care Mountain View - San Antonio Center|2580 W El Camino Real|08e404myla77
+Sutter Urgent Care - San Francisco|55 2nd St Ground Floor|066507molaa5
+Carbon Health Urgent Care San Jose - Santana Row|377 Santana Row|09ni040flaaf
+Carbon Health Urgent Care San Jose - Modera San Pedro Square|28 N Almaden Ave|0a2t044slaaf
+Providence Urgent Care - Santa Rosa|925 Corporate Cntr Pkwy|03fz0cjilabb
+Department of Health Care Services|1700 K St|0d8o0dpe9l9r
+Aldo Home Care & Medical Supply|3410 W Hammer Ln|0e7709f3dic4~
+CareNow Urgent Care - North San Jose|1038 E Brokaw Rd|0a1k04hrlaaf
+Urgent Care Mountain View - El Camino Health|1150 W El Camino Real|08ky04jcla77
+Urgent Care Cupertino - El Camino Health|19600 Vallco Pkwy|0961041yla2s
+Penisula Day Care Center|525 San Antonio Rd|08g904qvgg84~
+Sincere Care Management|3900 Geary Blvd|05p707kndia5~
+Zsfg Adult Urgent Care Center|1001 Potrero Ave|064q07ddlaa5~
+Carbon Health Urgent Care Vallejo - Redwood Plaza|784 Admiral Callaghan Ln|07i90a83lacy
+Steve Svienty Tree Care|211 Cardinal Rd|057f08bn3a6m~
+Espys Carpet Care Clinic|1028 Girard Rd|05rj07q43ya5~
+Fiber Care Carpet Cleaning|1431 Lincoln Ave|058c093icmaq~
+UC Berkeley Career Library|2244-2298 Bancroft Way|077y088n3o13~
+Dignity Health Medical Group - Primary Care|799 Main St|05xy052wfp4v
+JadenMoon Natural Soaps & Skin Care|21988 Foothill Blvd|08lf06sq284w
+Carbon Health Urgent Care Alameda - Bridgeside Center|2671 Blanding Ave|07gj07gyla07
+Ray's Carpet Care & Restoration Services|1741 105th Ave|0800079b3y7r
+Carbon Health Urgent Care San Jose - El Paseo de Saratoga|1390 El Paseo de Saratoga|09bf03s6laaf
+Active Spinal & Sports Care, Inc|88 W 2nd St|0bxa02j49t71
+My Mother's Hug Preschool, Pre-k, Toddler Care|43327 Mission Blvd|09vh05nlgg4g
+Lifelong Urgent/ Immediate Care - William Jenkins|150 Harbour Way|06hi08qxla96
+CASTLE Preschool / Child Care Home|7601 Huntley St|02ul0ccpggbj
+Indulgence Cosmetics And Skin Care|675 Hartz Ave|09a607v8282v
+Carbon Health Urgent Care Concord - Clayton Valley Center|5434 Ygnacio Valley Rd|09kt08vhla2i
+Carbon Health Urgent Care Antioch - Slatten Ranch|5829 Lone Tree Way|0bai08z4la0j
+Trinity Urgent Care & Occupational Health, Elk Grove|7811 Laguna Blvd|0dss0ciwla3n
+California Department of Health Care Access and Information|2020 W El Camino Ave|0d1x0dzb9l9r
+Yolo County One-Stop Career Center|500 Jefferson Blvd|0cwi0dsk9ldf
+California Career Resource Net|1430 N St|0d790dor9l9r~
+Carefree Boat Club - San Francisco|1070 Marina Village Pkwy|076k07lr2o07
+California Perinatal Quality Care Collaborative|1265 Welch Rd|07vi04vjh4c1~
+Olga Learning Time Preschool & Child Care||0dh4077hggcm
+Aggressive Carpet Care & Janitorial|1080 Imola Ave|076j0bf83y7f
+El Camino Health Urgent Care (El Camino Real)|1150 W El Camino Real|08kz04jdla77
+Urgent Care First Street - El Camino Health|4150 N 1st St|09m404rf7aaf
+West Bay Urgent Care Associates, Inc.|4000 Civic Center Dr|056509b27aaq
+NorthBay Health Urgent Care - American Canyon|416 Napa Junction Rd|07aj0aoqla0e
+Kids Care Dental & Orthodontics - Vacaville|196 Nut Tree Pkwy|09l10c3855cx
+Santa Cruz County Care Team|1060 Emeline Ave|094l01hc9lb5~
+Petaluma Health Care District|1425 N Mcdowell Blvd|042s0bdz9l8d~
+Vine Vera Skin Care|2181 Union St|05wi07oy28a5~
+Sonus Hearing Care Professionals|3100 Capitol Ave|09ec05t7a64g~
+Ucsf Montgomery Acute Care Clinic|1725 Montgomery St|064m07r6laa5~
+Komaza Hair Care|3230 Arena Blvd|0cv30e7n289r~
+Skin Care By Jani|77 Scripps Dr|0dt10doc289r~
+Santa Clara County Animal Care & Control|605 Tennant Ave|0c3702g09l71~
+Kaiser Permanente Medical Office Bldg 4/Urgent Care|6600 Bruceville Rd|0dq50cvwla9r~
+Correctional Health Care Services|660 J St|0d4v0dqu9l9r~
+North American Carpet and Upholstery Care|2621 Fulton Ave|0dv70dzl3y9r~
+Little Garden Patch Farm - After School Care & Farm Camp||09rd01kh7sbu
+Abundance A Skin Care Studio|225 Cabrillo Hwy S|05x5054o284v~
+Mulberrys Garment Care - Palo Alto|2190 W Bayshore Rd|08au050p6s84
+Mulberrys Garment Care -Mission Bay SF|207 Berry St|067z07ix6sa5
+Mulberrys Garment Care - Crocker Galleria SF|50 Post St|065c07mt6sa5
+California Department Of Health Care Services Dhcs|830 Stillwater Rd|0cno0dt99ldf~
+Heavenly Touch Carpet, Tile, Upholstery Care|463 Minnesota Ave|0a3y03yq3yaf
+Department of Health Care Services (OAHA)|1029 J St|0d6d0dqj9l9r~

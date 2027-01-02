@@ -1,0 +1,900 @@
+Cesar Chavez Park|11 Spinnaker Way|06t20894fa13
+Civic Center Park|615 B St|0b7r0dhlfa2x
+Hillview Park|97 Hillview Ave|08e504h3fa66
+Dog park|103 Jasper Ct|075309b6fa50
+Alameda Park|2428 Central Ave|07da07enfa07
+Cesar Chavez Park|11 Spinnaker Way|06sl089yfa13
+Briones Regional Park|2537 Reliez Valley Rd|08cv08zhfa6d
+Hansen Park|5697 Black Ave|0a2u06pufa8i
+Mt Pleasant Park|1375 Park Pleasant Cir|0aq604affaaf
+Cesar Chavez Park|3705 Foothill Blvd|07ku07k6fa7r
+Central Park|Mowry Ave|09db05sqfa4g
+Sanborn County Park|Sanborn Rd|08ql03atfabf
+Lakewood Park|834 Lakechime Dr|099404lxfac9
+Hamilton Park|Hamilton Ave|0811058ofa6j
+Meadows Park|851 Jack London Dr|077z0adofacy
+Bedwell Bayfront Park|Bedwell Bayfront Park|07vi05arfa6j
+Commodore Park|Commdore & Cherry Ave|05z306erfaa2
+Athans Downs Park|3001 Montevideo Dr|09lh07brfaar
+Hall Memorial Park|304 La Honda Dr|09xk04ybfa6o
+Wildcat Canyon Regional Park|5755 McBryde Ave|06rs08vvfa96
+Hanna Ranch Park|2001 Refugio Valley Rd|07cd0997fa50
+Nelson Park|1899 Marshall Rd|09mz0bxtfacx
+Crocker Park|211 O St|0d2m0dq2fa9r
+Dog Park|Duboce Avenue|05xg07h8faa5
+Laurel Park|301 Center St|091l01b2fab5
+Boyle Park|11 East Dr|053t08iwfa6m
+La Sierra Park|1000 La Sierra Dr|0e3j0dr5fa9r
+Huntington Park|California St & Taylor St|062u07nmfaa5
+Mt. Madonna County Park|7850 Pole Line Rd|0bgq01izfada
+Laguna Park|6400 Jacinto Ave|0doj0corfa9r
+Live Oak Park|641 Moreland Way|09o104lrfab3
+Lake Shore Park|3220 Lakeshore Ave|07d907slfa7r
+Sanborn County Park|16055 Sanborn Rd|08s403ctfabf
+Martial Cottle Park|5283 Snell Ave|0ak603ktfaaf
+Mission Hills Park|600 Junipero St|0a9006jxfa8i
+English Oaks Park|Dorchester Cir|0er70a22fa63
+Lake Chabot Park|1798 Estudillo Ave|08a7076ffaai
+Uvas Canyon County Park|8515 Croy Rd|0avo025sfa71
+Civic Park|1375 Civic Dr|08sv08infad7
+Bothe-Napa Valley State Park|Bothe-Napa Valley State Park|059q0diifa1s
+William Mckinley Park|601 Alhambra Blvd|0dg30dpjfa9r
+Briones Regional Park|2537 Reliez Valley Road|086a08tkfa2j
+East Avenue Park|3221 East Ave|08x106oxfa4w
+John Erb Park|John Erb Park|0dfu077nfacm
+Knowland Park|9777 Golf Links Rd|088s07dkfa7r
+Southgate Park|8 Casiano Ct|0ddu0d0ifa9r
+Bayside Joinville Park|2111 Kehoe Ave|06zu05x3faal
+Grundy Park|565 Cherry Ave|060f06cdfaa2
+Ramos Park|800 E Meadow Dr|08ew04tufa84
+Tilman Park|220 Aughinbaugh Way|07bl079wfa07
+La Colina Park|6138 Ansdell Way|0aph03chfaaf
+Rix Park|42679 Everglades Park Dr|09h605jefa4g
+Pleasanton Sports Park|5800 Parkside Dr|0a2t06shfa8i
+Red Willow Park|190 Red Willow Rd|09us07mcfaar
+Galli Family Park|Galli Family Park|0dfj07b7facm
+John Hubert Davis Park|1667 Folsom Ave|06jd08ylfaao
+Codornices Park|1201 Euclid Ave|078k08dmfa13
+Larkey Park|2728 Buena Vista Ave|08oj08nyfad7
+Finley Community Park|2060 W College Ave|03hj0cokfabb
+Shiloh Ranch Regional Park|5750 Faught Rd|03eh0da7fabb
+Concord Community Park|3501 Cowell Rd|095h08zofa2i
+Oak Hills Park|2280 Southwood Dr|09n509cjfa8g
+Beelard Park|750 Beelard Dr|09kg0bwvfacx
+Andrews Park|614 E Monte Vista Ave|09dg0c0qfacx
+Stribley Park|1760 E Sonora St|0ex708w1fac4
+Walt Davis Park|8909 Laguna Star Dr|0do70cm0fa3n
+Shasta Community Park|7407 Imagination Pkwy|0drn0cqqfa9r
+Jefferson School Park|1990 Roma Ct|0d2e0e2dfa9r
+Natomas Oaks Park|2230 River Plaza Dr|0czi0dxifa9r
+Coast Dairies State Park|Cabrillo Hwy|08z001b2fab5
+John F. McInnis County Park|3501 Civic Center Dr|055u098wfaaq
+John F. McInnis County Park|3501 Civic Center Dr|05al09h1faaq
+John F. McInnis County Park|3501 Civic Center Dr|05bv09idfaaq
+Stratford Village Park|1768-1798 Canterbury Ln|08q106bnfa4w
+Franklin Square Park|1800 Bryant St|063507ftfaa5
+Musick Park|5593 Musick Ave|091405qxfa7i
+Woodthrush Park|5099 Woodthrush Rd|0a5206skfa8i
+American Canyon Park|2509 Broadway St|07b60agrfa0e
+Heather Farm Park|301 N San Carlos Dr|08x808n4fad7
+William Keating Park|1500 California Dr|09ds0bthfacx
+McClarren Park|700 McClarren Rd|0bl108pffa1c
+Sandy Beach Park|2333 Beach Dr|0bjj0a7sfa9a
+Santa Teresa County Park|400 Bernal Rd|0azg035ofaaf
+Beresford Park San Mateo|Beresford Park San Mateo|06si05q4faal
+Cezar Chavez Park|194 S Market St|0a40043vfaaf
+Albert Park|98 Albert Park Ln|0571090hfaaq
+Oliver Hartzel Park|62 Golden Hinde Blvd|052g098rfaaq
+Michael Hall Park|429 Jane Dr|02z10dk5fadk
+Timberhill Park|3600 Timberhill Ln|06kb0blmfa7f
+Grasslands Regional Park|at|0bm30d2ufa2x
+Houde Park|9759 Club Park Cir|0dc30cd2fa3n
+Glancy Oaks Park|5303 Glancy Dr|0ebv0dwyfa1z
+Coyote Hills Regional Park|8000 Patterson Ranch Rd|08lj05sofa4g
+Henry W. Coe State Park|Henry W @ State Park|0c3q02kkfa71
+Wendell Park|910 26th St|06lu08uafa96
+Summer Lake Park|3150 E Cypress Rd|0c1h096sfa7t
+Park West Place|10742 Trinity Pkwy|0e2s09p6ihc4
+Union Road Park|305 N Union Rd|0f5i07pxfa6a
+Central Park|477 Lincoln Cir|06610668fa6n
+Heritage Park|300 Homer Ave|081t04yyfa84
+Lincoln Park|199 University Ave|08bz04gxfa66
+Evergreen Park|Evergreen Park|0b1k03udfaaf
+Arroyo Park|35199 Perry Rd|095h0611facv
+Foothill Park|400 Roswell Dr|0a8104vafa6o
+Lincoln Park|Lincoln Park|0dpl079xfacm
+Memorial Park|1325 Portland Ave|070k08gdfa0a
+Bayfront Park|1 Tennent Ave|06yo09cjfa8f
+Kennedy Park|2295 Streblow Dr|074i0bbofa7f
+Hillview Park|300 Atlantic Ave|08xz0be9fa3y
+Miller Park|2710 Ramp Way|0cz20dlsfa9r
+Hayward Park Square|Hayward Park Square|06tj05uefaal
+McDougal Park|McDougal Park|072805hefa0x
+Buri Buri Park|200 Arroyo Dr|05uj06kqfabw
+Mitchell Park|600 E Meadow Dr|08dg04snfa84
+Bridgepointe Park|36111 Spruce St|08u605nwfa7i
+Rittler Park|1700 Otis Dr|078p07f6fa07
+Gilroy Sports Park|5925 Monterey Frontage Rd|0cmk01gbfa4m
+Nisch Park|1487 Nisich Dr|0ajh03zyfaaf
+Kolb Park|8020 Bristol Rd|09sw0732fa37
+Old Mill Park|64 Cascade Dr|04zq08izfa6m
+Hannah Park|2850 Hannah St|071u07w1fa7r
+Joaquin Miller Park|3300 Joaquin Miller Rd|07u307tqfa7r
+Shiloh Ranch Regional Park|5750 Faught Rd|03db0dbefadk
+Howe Homestead Park|2950 Walnut Blvd|08vz08hhfad7
+North Park Plaza|1600 N Park Blvd|0ab709ckfa8g
+Cabrillo Park|1825 67th Ave|0d570d1lfa9r
+Artivio Guerrero Park|6000 61st St|0dmk0d91fa9r
+Lichtenberger Park|6615 Kilconnell Dr|0dol0cgbfa3n
+Galt Community Park|1000 Walnut Ave|0eqb0beofa4l
+Leland Stanford Park|2700 B St|0ddg0dqzfa9r
+Jan Park|4310 Jan Dr|0eh70e7yfa1z
+Village Park|1535 California Dr|06dc063xfa1l
+Gateway Park|Gateway Park W Trail|06t205xrfaal
+Sharon Park|1100 Monte Rosa Dr|07n904tbfa6j
+Bayfront Park|2-198;1-99 Old Bayshore Hwy|06cw067ifa6n
+Creekside Park|30 Gladys Ct|08qk04lofa77
+Magnolia Park|1 Magnolia Ln|08su04jxfa77
+Memorial Park|Memorial Park|083u075ufaai
+Cannery Park|125 B St|08ic06ojfa4w
+Centennial Park|24000 Amador St|08im06ngfa4w
+Lincoln Park|1450 High St|07hj07e1fa07
+Palm Beach State Park|W Beach Rd|0an800isfada
+Palm Beach State Park|W Beach Rd|0ap900jwfada
+Miller Park|7851 Carmel St|0ci401msfa4m
+Sunrise Park|9525 Saddler Dr|0cb201safa4m
+Cannery Park|900 W California Ave|08xy04i5fac9
+Civic Center Park|6300 Civic Terrace Ave|091705nyfa7i
+Fremont Park|1303 Fremont St|09n90490fab3
+Central Park|12501 Alcosta Blvd|09m807ggfaar
+Alum Rock Park|16240 Alum Rock Ave|0ao804k9faaf
+Central Park|Central Ave|06w008i3fa96
+Ocean View Park|900 Buchanan St|06x408dufa0a
+Lincoln Park|261 11th St|076t07pvfa7r
+Tilden Regional Park|2501 Grizzly Peak Blvd|07fe08cvfa13
+City Park|425 Alabama St|079v0a3lfacy
+Washington Park|900 Ohio St|07bl0a34facy
+Highlands Park|101 Regents Park Dr|07qp0a04facy
+City Park|150 Military W|081u09oafa12
+Pioneer Park|2062 Peterson Ln|03dj0cvpfabb
+Fremont Park|901 5th St|03se0cojfabb
+Sunrise Park|5301 Snyder Ln|03yv0bxufa9g
+Veterans Memorial Park|Riverfront Promenade|072c0bk7fa7f
+Pioneer Park|1308 Cedar St|04ry0dprfa1s
+Sunrise Park|2951-2901 Camrose Ave|090y0bfrfa3y
+Central Park|2987 Pittsburg-Antioch Hwy|0a8x09ewfa8g
+Magnolia Park|215 Cogburn Cir|09ov0brufacx
+Veterans Park|1300 Valley Glen Dr|0al00cm7fa35
+Miwok Park|9344 Village Tree Dr|0duw0cgtfa3n
+Veterans Park|4535 Excelsior Rd|0esh0dh1fa6e
+Memorial Park|400 Euclid St|0cvj0dmgfadf
+Santa Teresa County Park|260 Bernal Rd|0awz0372faaf
+Zolezzi Park|1640 Hermocilla Way|0aeu047ofaaf
+Sonoma Valley Regional Park|13660 Sonoma Hwy|05b20c35fa4o
+Trancas Crossing Park|610 Trancas St|072e0bsgfa7f
+Granite Park Dog Park|8200 Ramona Ave|0duk0dfkfa9r
+Lafayette Community Park|St Marys Rd|08hw089hfa5m
+Alameda Park|2428 Central Ave|07e207fzfa07
+Rainbow Park|980 Mantelli Dr|0ce501pefa4m
+Civic Center Park|Lincoln St|09m1049lfab3
+Pioneer Park|1 Telegraph Hill Blvd|064l07qnfaa5
+Washington Park|110 E Richmond Ave|06az08odfa96
+Oak Park|3454 Alvarado Ave|0ept094sfac4
+Redwood Regional Park||080c07srfa7r
+Joseph D. Grant County Park|18405 Mt Hamilton Rd|0bf7046ffa7a
+Point Reyes National Park|Point Reyes National Park|03vi08kdfa19
+Heritage Park|Occidental Ave|06k105yxfa1l
+Central Park|Central Park|06ru05vjfaal
+Linden Park|Linden St. and Park St|07ko056vfa90
+Shoreline Park|Shoreline Park|08ng04ntfa77
+Washington Park|840 W Washington Ave|08y204gefac9
+Alum Rock Park|15350 Penitencia Creek Rd|0atv04m0faaf
+Aquatic Park|80 Bolivar Dr|06xf0876fa13
+Aquatic Park|80 Bolivar Dr|06zi084gfa13
+Magnolia Park|Magnolia Pool|040a0btdfa9g
+Rainbow Park|Rainbow Park|03zs0buzfa9g
+Mt Diablo State Park|Mount Diablo State Park|08t508h6fad7
+Murphy Park|260 N Sunnyvale Ave|092204hpfac9
+Monarch Park|8502 N Monarch Rd|09yj07izfaar
+Bridgeview Park|Behind 1685|081n09q5fa12
+Walnut Park|4655 Carnegie Ln|0bmp08npfa1c
+Walnut Park|2700 Lillard Dr|0bf20dflfa2x
+Pershing Park|1598 Newlands Ave|06kr05yufa1l
+Anthony Chabot Regional Park|9999 Redwood Rd|08g607eifa22
+Pinto Lake City Park|451 Green Valley Rd|0b2a015nfada
+Grant Mahony Park|818 Mariposa St|07gy0a4gfacy
+Eastside Park|Eastside Park|03vv0cplfabb
+Prosserville Park|Prosserville Park|0amx09d7fa0j
+Jack N. Sheldon Park|5820 Orange Ave|0dmj0d10fa9r
+Edie MacDonald Park|8601 Spring Azure Way|0e020cllfa3n
+Baker Park|8800 Elk Grove Blvd|0e2p0ceffa3n
+Railroad Park|17300 Depot St|0byh02jdfa71
+Hillview Park|2255 Ocala Ave|0alv045rfaaf
+Ed Levin County Park|Ed Levin County Park|0a6204n9faaf
+Ed Levin County Park|Ed Levin County Park|0a9a04xafa6o
+Vista Park|1030 Vista Rd|06kf05svfa52
+Victoria Park|30 Howard Ave|06oe0627fa1l
+Vista Park|Vista Park|06yd05dbfaa3
+Mariner Park|Bridge Pkwy|07c805lgfa90
+Shorebird Park|Shorebird Park|07c905tefa48
+Mariposa Park|305 Mariposa Ave|08kr04lifa77
+Grant Park|1575 Holt Ave|08pv047kfa66
+Del Rey Park|9001 Cll Del Rey|0cb401q3fa4m
+De Anza Park|1150 Lime Dr|08ud04aufac9
+Rotary Park|1490 Don Ave|09lp04awfab3
+Northgate Park|Milton St|08y1060ffa4g
+Penitencia Creek Park|3050 Berryessa Rd|0afg04k4faaf
+Murphy Park|1567 Yellowstone Ave|0a7w04u0fa6o
+Meadows Park|3301 W Las Positas Blvd|0acj06x0fa8i
+Robertson Park|3200 Robertson Park Rd|0b5506pifa60
+Golden Gate Park|1244 Appleton St|05mi07q7faa5
+Terrace Park|1548 Terrace St|071m08dffa0a
+Walnut Park|Petaluma Blvd S|04cl0b1qfa8d
+Fuller Park|560 Jefferson St|06zx0biwfa7f
+Hillcrest Park|Hillcrest Park|0azs096yfa0j
+Valley Oak Park|704 Valley Oak Dr|09cl0d9qfadl
+Rotary Park|201 E Main St|09i60daafadl
+Unity Park|5525 Rayanna Dr|0eup09c4fac4
+Meadowview Park|7750 24th St|0d9n0cxcfa9r
+Horseshoe Park|9800 Denali Cir|0dty0ccvfa3n
+Hanna Ranch Park|2480 Refugio Valley Rd|07fv0970fa50
+Grover Cleveland Park|862 Odonnell Ave|07vj0747faai
+Garin Regional Park|1580 Garin Ave|090t06e9fa4w
+Fremont Central Park|40000 Paseo Padre Pkwy|09ii05rbfa4g
+Washington Park|850 Burlingame Ave|06lr0619fa1l
+Triangle Park|Corner of Alpine Rd & Portola Rd|07ni04ewfa8p
+Village Park|2 N San Antonio Rd|08dg04hjfa66
+Heritage Park|771 Rengstorff Ave|08jp04qifa77
+Shoreline Park|3160 N Shoreline Blvd|08me04v2fa77
+Kennedy Park|19501 Hesperian Blvd|08bp06p8fa4w
+Shoreline Park|Highway 61|079q078nfa07
+Rainbow Park|Rainbow Drive &|097b03uxfaaf
+Morgan Hill Dog Park|17575 Peak Ave|0bvb02i8fa71
+Henry W Coe State Park|Henry W Coe State Park|0ddb025jfa4m
+Cannery Park|N 10th St|0a3604acfaaf
+Creekside Park|5601 W Las Positas Blvd|0a5e06vlfa8i
+Yosemite National Park|Yosemite National Park|0a4m06zmfa37
+Creekside Park|1343 S Wedgewood Rd|09um07hgfaar
+Aquatic Park|900 Beach St|05zn07rkfaa5
+Arroyo Park|1827 Village E Dr|04mw0b6efa8d
+Pioneer Park|1007 Simmons Ln|04pe0a4zfa7p
+Miwok Park|2200 Novato Blvd|04lx0a5cfa7p
+Memorial Park|1000 Sir Francis Drake Blvd|04vt094nfaa0
+Meadow Park|Nob Hill Ave|06ws099yfa8f
+Railroad Park|Railroad Ave|070g09ctfa50
+Railroad Park|1991 Railroad Ave|070g09dpfa50
+Shoreline Park|Shoreline Park|06xi09adfa8f
+Oak Park|15 Domingo Ave|07dn085kfa13
+Briones Regional Park|5363 Alhambra Valley Rd|086d08zofa6d
+Railroad Park|Railroad Park|03p10cmwfabb
+Triangle Park|1624 Proctor Dr|03uw0cqmfabb
+Heritage Park|1118 Pearl St|071g0bkqfa7f
+Kennedy Park|2295 Streblow Dr|072y0bbpfa7f
+Highlands Park|1336 Pennsylvania Blvd|09l808tmfa2i
+Meadow Park|1520 Meadowlark Dr|098w0bc2fa3y
+Centennial Park|Centennial Park|09gc0c4tfacx
+City Park|411 Abbey St|09g00d9qfadl
+Arroyo Park|2000 Shasta Dr|0azz0djdfa2x
+Veterans Park|3841 Balfour Rd|0bio08ovfa1c
+McKinley Park|424 E 9th St|0et508pffac4
+Fremont Park|302 E Fremont St|0er508xjfac4
+Village Park|919 Arnold St|0bgc0dgifa2x
+Linden Park|2601 Summerfield Dr|0cpw0diafadf
+Rainbow Park|Martin Luther King Jr Blvd|0de00d8kfa9r
+Linden Park|4001 Innovator Dr|0d120e7lfa9r
+Pioneer Park|118 J St|0d2v0drafa9r
+Triangle Park|2579 Traction Ave|0dhr0dzwfa9r
+Glen Park Recreation Center|70 Elk St|05uz0787faa5
+Washington & Hyde Mini Park|1470 Washington St|061d07o5faa5
+Aptos Village County Park|100 Aptos Creek Rd|0a0401dcfa0l
+George Rocky Graham Park|850 Drake Ave|05ar08adfabg
+Rockville Hills Regional Park|2149 Rockville Rd|088k0b6ffa3y
+Dave Roberts Community Park|Dave Roberts Community Park|0et00dzdfa8v
+Del Rey Park|60 Bockman Rd|087506phfaaj
+Lakeside Park|468 Perkins St|07a507s22t7r
+Live Oak Park|Live Oak Park|076l08d6fa13
+Hidden Valley Park|Hidden Valley Park|03uq0cxbfabb
+Lakewood Drive Park|Lakewood Drive Park|0c26096qfa7t
+Salesforce Park|425 Mission St|067a07mxfaa5
+Arista Park|52 Arista Ct|0b2h0109fada
+Concord Boulevard Park|4321 Concord Blvd|09dd092sfa2i
+William Land Park|3800 W Land Park Dr|0d3i0dg2fa9r
+Sky Zone Trampoline Park|1600 Saratoga Ave|09c903se0gaf
+Yosemite National Park|Yosemite National Park|063307kafaa5
+Ocean View Park|102 Ocean View Ave|095h01b3fab5
+Mt Madonna State Park|Mt Madonna State Park|0bh201nkfa4m
+Mt Madonna State Park|Mt Madonna State Park|0bkz01jifa4m
+Central Park|Mowry Ave|09et05urfa4g
+Ed Levin County Park|3000 Levin Park Access Rd|0aec051qfa6o
+Tilden Regional Park|600 Canon Dr|076l08itfa13
+Weekes Community Center Park|27182 Patrick Ave|08nk06fqfa4w
+Rosendin Park||0c7o02s5fa71
+McNee Ranch State Park|McNee Ranch State Park|05e605uqfa6t
+Bayside Park|1125 Airport Blvd|06ht063gfa1l
+Horseshoe Park|Horseshoe Park|0a2r040efaaf
+Almaden Lake Park|S Market St @ Park Ave|0a3m044ffaaf
+Vista Park|473 Hyde Park Dr|0af603kifaaf
+Meadows Park|Bluefield Ct|0aee03n0faaf
+Hilltop Park|Groom Dr|06o1092nfa96
+Terrace Park|Daniels Ave|077h0a74facy
+Salt Point State Park|Salt Point State Park|00gg0csifa5d
+Ed R Levin Park|Ed Park|0a2a04yvfa6o
+Marsh Creek Glenn Park|Marsh Creek Glen Park|0bod092afa7t
+Yosemite National Park|Yosemite National Park|061r07bbfaa5
+Yosemite National Park|Yosemite National Park|0a1t04qlfa6o
+Shoreline Park|Marinship Way|05fd0882fabg
+China Camp State Park|China Camp State Park|059a09ayfaaq
+Presidio Library Mini Park|Presidio Library Mini Park|05to07mrfaa5
+Chrissy Fields Park||05wm07rcfaa5
+San Geronimo Park and Commons|5800 Sir Francis Drake Blvd|045b09dufaab
+College Park High School|201 Viking Dr|08pu08zmaa8h
+Golden Gate Park|501 Stanyan St|05jn07h0faa5
+Grant Park|150 Grant St|093g01fffab5
+Mount Pleasant Park|1360 Park Pleasant Cir|0aq604affaaf
+Orchard Park|40 Griffith Ln|0bjh08mvfa1c
+Wilson Park|158 Sycamore Ave|0fa007pbfa6a
+Huddart Park|Huddart Park|06yc04wmfa90
+Sonoma city park|453 1st St E|05q70bisfabs
+Foothill Park|20600 Seaton Ave|08zf03lrfabf
+Foothill Park|6209 Cahalan Ave|0aek03d5faaf
+Central Park|909 Kiely Blvd|09g8046hfab3
+Washington Park|270 Washington St|09pd046nfab3
+Memorial Park|5001 Bollinger Canyon Rd|09hd07e9faar
+McKinley Park|519 Kottinger Dr|0aam06mufa8i
+Veteran's Park|238 Glenhaven Dr|0dpf06x3facm
+Miller Park|23399 Shoreline Hwy|025l0aspfa6c
+Linden Park|43rd St|074n07yzfa7r
+Sunrise Park|1101 Westview Dr|06p40bnlfa7f
+Veterans Memorial Park|2050 Fairfield Ave|08ws0bbkfa3y
+Miwok Park|1217 Silverton Way|0bfh08vvfa1c
+Magnolia Park|5301 Daffodil Dr|0bdn091ufa7t
+Creekside Park|3900 Creekside Way|0bnb094cfa7t
+Gateway Park|3250 Norwood Ave|0dgb0e35fa9r
+Village Park|7997 California Ave|0ewj0e7qfa3v
+Lincoln Park|245 S Powers Ave|0fds07o6fa6a
+Lake Merritt Lakeside Park|491 Bellevue Ave|07ar07rwfa7r
+Jack London Park Partners|2400 London Ranch Rd|052u0c0cfa4o
+Camille Park||07640bhdfa7f
+Oak Grove Regional Park|4520 W Eight Mile Rd|0e5409ovfac4
+Hillside Park|222 Lausanne Ave|05ps06wkfa2t
+Silver Leaf Park|Southpine Dr|0axg03g7faaf
+Chynoweth Park|Chynoweth Park|0anq03jlfaaf
+River Park|485 Wilson Ave|07720a4sfacy
+John F. Baldwin Park|2727 Parkside Cir|0916094sfa2i
+Oak Meadow Park|180 Crawford Dr|0b9q08n8fa1c
+Alamo Creek Park|160 Alamo Dr|096x0c0bfacx
+Cortez Park|8401 Tam O'Shanter Dr|0en309gkfac4
+Bartholomew Park|9292 Lakepoint Dr|0dcj0ciefa3n
+Sacramento Bar Park|3936 Pennsylvania Ave|0evc0e5bfa3v
+Hillside Park|3566 Rockdale Dr|0ffa0dnifa8v
+Bridgeview Park|610 Foster City Blvd|076o05v9fa48
+Bridgeview Park|Beach Park Blvd|078j05ylfa48
+Brentwood park|Brentwood Dr|05x406gofabw
+Mariposa Park|Mariposa St &|069w07gafaa5
+Three Oaks Park|1210 Ruppell Pl|08yx03vffa2s
+Apple Park|19333 Vallco Pkwy|096i0426fa2s
+Wilson Park|10235 Parkside Ln|093e040afa2s
+Willow Park|34100 7th St|096e0650facv
+Sunset Park|1055 Geneva St|0b0506pufa60
+Unity Park|1605 Ohio Ave|06iy08q8fa96
+Kensington Park|Kensington Park Rd|073l08l5fa13
+Fairmont Park|Fairmont Park|07gc0a6efacy
+Wilson Park|1007 Solano Ave|07de0a03facy
+Hidden Valley Park|Redwood Dr & Center Avenue|08k1094gfa6d
+Live Oak Park|2490 Darla Dr|03bu0cm6fabb
+Prince Park|2301 E Washington St|04hx0bapfa8d
+De Anza Park|232 W Trident Dr|09vq09gafa8g
+Mariner Park|700 Herb White Way|0a3k09i2fa8g
+Park|145 Quail Ct|09ms0c22facx
+Patwin Park|3125 Catalina Island Rd|0cnd0dgbfadf
+Meadowview Park|1128 Meadow View Dr|0eku0b4afa4l
+Northgate Park|2825 Mendel Way|0d6z0e0rfa9r
+University Park|1900 University Ave|0dtn0dlqfa9r
+Valley Oak Park|1150 Eastern Ave|0e680dryfa9r
+Sanborn Skyline Park|16055 Sanborn Rd|08pu03bnfabf~
+Fuller Park|575 Fuller Ave|0a1t03zwfaaf~
+N the Park Fitness|123 Gilman Ave|09pr03qwfa1u
+Bedwell Bayfront Park|Bedwell Bayfront Park|07w405bqfa6j
+Mt Diablo State Park|Mt Diablo State Park|07a70adffacy
+Gateway Park|Barton Way|07xg09ykfa12
+Central Park|5th St & B St|0b8a0dgrfa2x
+Cesar Chavez Park|10TH St|0d5u0dqrfa9r
+Hood Mountain Regional Park|8006 Pythian Rd|04tv0cqufabb
+Bannon Creek Park and Parkway|2780 Azevedo Dr|0d2w0e02fa9r
+Main Street Park|1101 Main St|05y3051rfa4v
+Shoreview Park|950 Ocean View Ave|06wy05xmfaal
+Lakeshore Park|1500 Marina Ct|071q05s9faal
+Crestview Park|1000 Crestview Dr|072105a2faa3
+Huddart Park|1100 Kings Mountain Rd|070b04xxfadp
+Hoover Park|2100 Spring St|07lh059xfa90
+Candlestick Park|V Jamestown Ave|069f071yfaa5
+Cooper Park|Chesley Ave &|08pb04dpfa77
+Greenwood Park|24016 Eden Ave|08dd06jhfa4w
+Hesperian Park|15920 Mills Ave|08b206w4faaj
+Billy Goat Hill Park|300 Beacon St|05x0079ffaa5
+Billy Goat Hill Park|30 Castro St|05w907h1faa5
+Huffaker Park|300 Channel St|067g07hzfaa5
+Tillman Park|220 Aughinbaugh Way|07bp079vfa07
+DeLaveaga Park|855 Branciforte Dr|098201j9fab5
+Rinconada Park|116 Granada Way|09ep03jnfa68
+Brigadoon Park|Brigadoon Way|0as403wnfaaf
+Machado Park|3360 Cabrillo Ave|09ce04bgfab3
+Commodore Park|N Jackson Ave & Commodore Dr|0abj04gcfaaf
+Athans Downs Park|3001 Montevideo Dr|09zy07gbfaar
+Arlington Park|3968-3976 Knightsbridge Way|0a3607bbfaar
+MacDonald Park|25 N Central Ave|0dou076hfacm
+Alvarado Park|5755 McBryde Ave|06rv08w4fa96
+Castro Park|1420 Norvell St|06vx08ncfa3h
+Willard Park|2730 Hillegass Ave|07a3086rfa13
+Woodfield Park|Violet Rd|07be09bdfa50
+Alexander Park|850 Pomona St|07kl09nzfa2r
+Village Green Park|3945 New Zealand Ave|03dv0cj8fabb
+Prince Gateway Park|100 Santa Rosa Plz|03q80cmmfabb
+Laurel Park|2999 Laurel St|06ue0bj9fa7f
+Foothill Regional Park|1351 Arata Ln|033o0dl7fadk
+Arlington Park|505 Foxboro Pkwy|09ik0brdfacx
+Cannon Station Park|Nut Tree Rd|09me0br2facx
+Hawkins Park|301 Summerfield Dr|09le0c01facx
+Westwood Park|900 Barkley St|0b0g0diffa2x
+Baxter Park|10410 Muir Woods Ave|0eb609n0fac4
+Baxter Park|Whistler Way|0ed509m6fac4
+Argonaut Park|1402 Dickson St|0d320d95fa9r
+Willard Park|9650 Cresleigh Pkwy|0do70ce5fa3n
+Sandy Motley Park|1919 Moore Blvd|0bdt0dmsfa2x
+Sutter Park|5130 Sutter Park Way|0dlb0do6fa9r
+Castle Rock State Park|15000 Skyline Blvd|08er03chfa68
+Hidden Valley Park|Hidden Valley Park|0a3v07gafaar
+Howarth Park|630 Summerfield Rd|043f0cr3fabb
+Spring Lake Park|5390 Montgomery Dr|04a80csefabb
+Madison Park|3000 Marine Ave|0eg10914fac4
+Fremont Park|Santa Cruz Ave & University Dr|07tk050afa6j
+Bedwell Bayfront Park|1600 Marsh Rd|07x905c7fa6k
+Yosemite National Park|Yosemite National Park|07lj07nofa7r
+Palm Beach State Park|West Beach Road|0aqr00kyfa00
+Highlands Park|Highlands Park|0a6d098bfa8g
+Memorial Park Amphitheatre|10455 Miller Ave|094x03zffa2s
+Dolphin Park|319 Turkshead Ln|07ar05lvfa90
+Foothills Park|11098 Page Mill Rd|07wr04b7fa66
+El Camino Park|155 El Camino Real|07yo04z5fa84
+Mission Dolores Park|19th and Dolores Street|05yr07ekfaa5
+Snake Park|2816 24th St|063v07cqfaa5
+Seascape Park|1 Seascape Resort Dr|0a8e0151fa0l
+Vallejo Mill Park|599 Orangewood Dr|09jq05z0fa4g
+Deer Park Trailhead|199 Porteous Ave|04pn092hfa3w
+Bay Shore Park|11 Tennent Ave|06yy09ctfa8f
+Bicentennial Park|Bicentennial Park|03li0cv5fabb
+Sherwood Park|5551-5599 N Sherwood Way|0el2099tfac4
+Caldwell Park|3021 Pacific Ave|0em7092yfac4
+Discovery Park|1600 Garden Hwy|0d3a0dxkfa9r
+Davis Skate Park|800 W Covell Blvd|0b7r0dkqfa2x
+South Land Park|2565 Freeport Blvd|0d7g0dkrfa9r
+Lakeside Park|666 Bellevue Ave|07c807sefa7r
+Miwok Park|Miwok Park|04jt0b2sfa8d
+Crystal Springs Park|1801 Crystal Springs Rd|06og05uffa52
+Port Royal Park|21 Port Royal Ave|077b05o8fa48
+Dolores Park|Dolores Park|05v10730faa5
+Heron's Head Park|1 Jennings Ct|066x072yfaa5
+Foothills Park|Page Mill Rd|07zc04hnfa67
+Rinconada Park|777 Embarcadero Rd|086304ytfa84
+Jackson Park|Jackson St & Stierlin Rd|08nk04m4fa77
+Wilder Ranch State Park|Coast Rd|08py018yfab5
+Lake Chabot Park|1798 Estudillo Ave|0898076sfaai
+Southgate Park|26780 Chiplay Ave|08j406gefa4w
+Dolores Park|Dolores Park|062907lafaa5
+Mimi De Marta Dog Park|133 Broadway|093601blfab5
+Starbird Park|Starbird Park|09iz03wxfaaf
+Pinto Lake County Park|757 Green Valley Rd|0b140199fada
+Mt. Madonna Park|2083 Hecker Pass Hwy|0cdt01p4fa4m
+Christmas in The Park|1300 Senter Rd|0abo041ufaaf
+Uvas Canyon County Park|5815 Croy Rd|0b8s02a3fa71
+Mt Madonna Park|Mt Madonna Park|0ccg01x6fa4m
+Calero County Park|23205 McKean Rd|0b3g02wffab4
+Ramac Park|Charlotte Dr|0asu03h9faaf
+College Park|780 Stockton Ave|09wt046rkzaf
+Columbus Park|431 W Taylor St|09yi047afaaf
+Watson Park|Watson Park Soccer Field|0a7y04bgfaaf
+Aquatic Park Cove|Aquatic Park Pier|05yv07sjfaa5
+Wildcat Canyon Regional Park|Wildcat Canyon Regional Park|071y08r7fa3e
+Tanglewood Park|5001 Tunisia Ave|046s0cwkfabb
+Lagoon Valley Park|4681 Pena Adobe Rd|09550bucfacx
+Pittsburg City Park|E 17th St and Railroad Ave|0a4109flfa8g
+Hall Memorial Park|285 E Chestnut St|0ao00co0fa35
+Vintage Park|8057 Helmsdale Dr|0e1q0cuifa9r
+Hill Park|1525 Tulip Ln|0bg30dl8fa2x
+Shorebird Park|Shorebird Court|07av05o9fa90
+Hillcrest Park|2191 Incline Ct|0aan04tbfa6o
+Apple Park|2350 Taylor St|062307qzfaa5
+Grant Park|1123 E Sunnyslope Rd Drive|04em0aybfa8d
+Bayside Park|840 Point San Pedro Rd|05ld093cfaaq
+Spring Lake Park|5585 Newanga Ave|048b0cqdfabb
+Monarch Park|1804 Monarch Dr|06s90bv3fa7f
+Patwin Park|Pheasant Run Dr|0agf0cqyfa35
+Monarch Park|760 Bella Dr|0biz08s7fa1c
+Shorebird Park|3200 Kittiwake Dr|0cu80dxhfa9r
+Northgate Park|1750 Hoyt Ln|0f7v07vlfa6a
+Great Meadow Park|Bay St|05xs07r4faa5
+Yosemite National Park|Yosemite National Park|0anb03kffaaf
+Yosemite National Park|Yosemite National Park|08vi045nfac9
+Yosemite National Park|Yosemite National Park|0afc04ejfaaf
+Railroad Park|Railroad Park|077n09c2fa50
+Leo J. Ryan Park Gazebo|968-990 E Hillsdale Blvd|075l05u5fa48
+Lake Merritt Channel Park|Channel Path|078i07nzfa7r
+Laurel Creek Park||09s206v8fa8i
+Ed R. Levin County Park|3100 Calaveras Rd|0afm04zsfa6o
+Oliver W. Jones Memorial Park|721 Corinthia Dr|0a2d04zifa6o
+Benicia First Street Park|801 1st St|081q09oafa12
+Maxwell Farms Regional Park|100 Verano Ave|05jx0bkxfabs
+Windmill Park Community|1130 Windjammer Dr|0egq09mkfac4
+Marlin Park|500 Cringle Dr|07c705n1fa90
+Coast Dairies State Park|98 Coast Rd|08rz018ofab5
+Coast Dairies State Park|98 Coast Rd|08tn018qfab5
+South Beach Park|603 King St|069j07kefaa5
+Tidewater Park|4675 Tidewater Ave|07jw07flfa7r
+Coffee Lane Park|Coffee Ln|09gx01dtfab5
+Mount Madonna County Park|Mount Madonna County Park|0bi701n2fa4m
+Mount Madonna County Park|7850 Pole Line Rd|0bi301m0fada
+Guadalupe River Park|333 W San Carlos St|0a390435faaf
+Santa Teresa County Park|400 Bernal Rd|0avv038cfaaf
+Sycamore Grove Park|1051 Wetmore Rd|0axs06ipfa60
+Eastwood Park|627 Eastwood Way|051l08cifa6m
+Samuel P Taylor State Park|8889 Sir Francis Drake Blvd|04wp0937faa0
+King School Park|1700 Hopkins St|074008csfa13
+Mira Vista Park|3206 S Francisco Way|0al4095vfa0j
+Cooper Park|830 Christine Dr|09oa0c09facx
+Dentoni Park|9200 Davis Rd|0ef309j3fac4
+Robertson Park|1100 Arroyo Rd|0b1q06q6fa60
+Three Oaks Park|110 Alamo Dr|09650c0ofacx
+Orinda Oaks Park||082s0854fa7z
+City Park|820 Auzerais Ave|0a03040rfaaf
+Alexander Park|409 Yorkshire Way|073g05lwfa0x
+University Park South|21 Buckingham Way|05k7075bfaa5
+Monte Verde Park|Oakmont Dr & Evergreen Dr|05sc06fzfaa2
+Lions Park|South end of 1st and 3rd Avenue|064r06crfaa2
+Oyster Point Park|Oyster Point Park|06c606nvfabw
+Castro Park|Castro Park|08j504kzfa77
+San Antonio Park|1026 Astoria Dr|08tq048vfac9
+Siempre Verde Park|455 Park St|07z70765faai
+San Antonio Park|1701 E 19th St|07eg07n2fa7r
+Hoover Park|Hoover Park|08yq03tqfa2s
+Jackson Park|16695 Trail Dr|0cbc02lffa71
+Los Paseos Park|7254 Santa Teresa Blvd|0b1a03acfaaf
+Greystone Park|957 Mt Carmel Dr|0aeo038ufaaf
+Welch Park|Welch Park|0ada03z4faaf
+Rocksprings Park|1848 Rock Springs Dr|0adn03zofaaf
+Ponderosa Park|811 Henderson Ave|097m04c6fac9
+Lakeshore Park|Lake Blvd|08yt05tcfa7i
+Dry Creek Park|1001 Westgard St|091g066rfacv
+Palomares Hills Park|7050 Villareal Dr|0927072mfa22
+Niles Community Park|37671 3rd St|09eo05z0fa4g
+Dolan Park|11651 Padre Way|09o9071tfa37
+Buena Vista Park|Buena Vista Park|09oi05tvfa4g
+Pinewood Park|Starlite Dr & Lonetree Ct|09yx04p3fa6o
+Cataldi Park|1765 Bethany Ave|0a9904nafaaf
+Sycamore Grove Park|5035 Arroyo Rd|0b4b06d3fa60
+Harding Park|5801 Gibraltar Dr|0a2b06wwfa8i
+Cayetano Park|698 Portola Ave|0auv06zsfa60
+Alden Park|600 Sequoia Blvd|0dkm077ufacm
+Village Green Park|2205 Ellis Town Dr|0dfw06ypfacm
+Huber Park|7711 Terrace Dr|070d08lafa3h
+Harding Park|7115 C St|06zn08hzfa3h
+Huntington Park|2217 Carlson Blvd|06vj08jpfa96
+Oak Hill Park|1 Parkside Terrace Blvd|048h0b38fa8d
+Mcnears Beach Park|Mcnears Beach Park|052w09difaaq
+Jefferson Square Park|618 Jefferson St|073w07pzfa7r
+Independence Park|121 Maine St|07960a0cfacy
+Main Street Park|6040 Eucalyptus Dr|07ax0anrfa0e
+Crest Ranch Park|216 Nicole Wy|07i50ae6facy
+Willow Glen Park|750 Military West St|07yp09pmfa12
+Holiday Highlands Park|Holiday Highlands Park|08ip097zfa6d
+Jack London State Park|Jack London State Park|02y20c9yfabj
+Prince Gateway Park|171 Santa Rosa Ave|03rc0cmpfabb
+Wiseman Park|320 N McDowell Blvd|04en0b7tfa8d
+Wiseman Park|Wiseman Park|04m60b7mfa8d
+Tanglewood Park|5001 Tunisia Ave|045n0cw4fabb
+Dry Creek Park|1400 Dry Creek Rd|06pq0bqjfa7f
+Fairview Park|Terrace Dr|076e0bjtfa7f
+Tabor Park|1082 E Tabor Ave|095p0bb6fa3y
+College Park|17 College Park|0b6k0dhefa2x
+Dolphin Park|2325 Atterbury Ln|0bil08xcfa1c
+Rose Garden Park|2732 Cathedral Cir|0ben08zqfa1c
+Nelson Park|3619 Brookview Dr|0e74095rfac4
+English Oaks Park|Dorchester Cir|0es80a2vfa63
+Valverde Park|Cherbourg Way|0est09iffac4
+Lawrence Park|9369 Fassett Way|0df90chffa3n
+Machado Park|7109 Boa Nova Dr|0dqa0c85fa3n
+Underwood Park|8545 Bond Rd|0e1y0cj0fa3n
+Silver Leaf Park|9966-9978 Silver Meadow Way|0ehd0cspfa9r
+Davis Skate Park|800 W Covell Blvd|0b410dl2fa2x
+Johnston Park|231 Eleanor Ave|0del0e0ufa9r
+Santa Anita Park|2298 Bell St|0dt70dxxfa9r
+Maddox Park|4821 Thor Way|0e9v0dvofa1z
+Del Paso Regional Park|3565 Auburn Blvd|0e1b0e6lfa9r
+Antigua Park|Barbados St|0f6r07jnfa6a
+Bayside Park|Clark St|074809dofa50
+Mitote Food Park|665 Sebastopol Rd|03my0ckxdobb
+Martin Luther King Jr. Park|725 Monte Diablo Ave|06r205yzfaal
+Tolay Lake Regional Park|Cannon Ln|053s0at9fa8d
+Harding Park Golf Course|99 Harding Rd|05ge074ofaa5
+Old Quarry Road Park|280 Old County Rd|065e06t4fa1f
+Anderson Lake County Park|19245 Malaguerra Ave|0byy02trfa71
+Lamoine Park|Morningside Dr|073e0918fa3k
+Yosemite National Park|Yosemite National Park|077p05xefa48
+Alum Rock Park|Alum Rock Park|0a2204rgfa6o
+Tilden Regional Park|Tilden Regional Park|07e408g2fa13
+Diamond Heights Mini Park|698 29th St|05x807aofaa5
+Avalon Park|Avalon Park|05wi06hsfabw
+Westlake Park|149-111 Bradley Dr|08wo01d1fab5
+Coast Dairies State Park|Cabrillo Hwy|090w01f8fab5
+Martin Park|Forestdale Ave &|0ab8044pfaaf
+Uvas Canyon County Park|8515 Croy Rd|0au7027efa71
+Pfeiffer Park|Pfeiffer Ranch Rd|0ae0039tfaaf
+Las Palmas Park|850 Russet Dr|08ys04cqfac9
+Wildcat Canyon Regional Park|San Pablo Dam|06xh08zpfa3k
+Plaza Park|100 Plaza St|02jm0dz0fa4y
+Columbus Park|401 W Worth St|0ep908tjfac4
+Canyon Creek Park|700 Canyon Creek Way|0eod0bd1fa4l
+Lafayette Community Park|St Marys Rd|08jb088rfa5m
+Tilden Park Merry Go Round|Central Park Drive|079108infa13
+Tilden Park Merry Go Round|Central Park Drive & Lake Anza Rd|07a808hq0g13
+Kimberly Park|800 Kimberly Dr|078q0ahkfa0e
+Central Park|210 May Ave|094301d8fab5
+Buena Vista Park|1073 Camino Pablo|09v8040efaaf
+Calero County Park|23105 McKean Rd|0b0u02zufaaf
+Baylands Park Trail|Baylands Park Trail|09ct04q2fac9
+Tilden Park Lake Anza|Tilden Park Lake Anza|06x0088sfa13
+Tilden Park Lake Anza|Tilden Park Lake Anza|07d508fnfa13
+Loch Lomond Park|8477 N El Dorado St|0eix09h0fac4
+Sanborn Park Saratoga Ca|Sanborn Park Saratoga|08za03ipfabf
+Sanborn Park Saratoga Ca|Sanborn Park Saratoga|090c03jgfabf
+Pinnacles National Park|Pinnacles National Park|0a4a03wzfaaf
+Butano State Park|Butano State Park|06j2038mfa8c
+Veterans Memorial Park|Veterans Ct|07fo07b1fa07
+Pruneridge-San Tomas Park|200 Saratoga Ave|09is042ffab3
+Urban Air Adventure Park|6900 Chestnut St A-1|0cnq01jm0g4m
+Howarth Park||03so0ciufabb
+Antigua Park|1406 Antigua Ln|078005oufa48
+Marlin Park|Marlin Park|07ax05urfa48
+Toyon Park|14300-14584 Bancroft Ave|08800718faai
+Tidewater Park|30694 Tidewater Dr|08nr066mfacv
+Knowland Park|9777 Golf Links Rd|088i07cdfa7r
+Delaveaga Park|861 N Branciforte Ave|096x01ehfab5
+Pinto Lake County Park|757 Green Valley Rd|0b030196fada
+Santa Teresa County Park|260 Bernal Rd|0azb038kfaaf
+Pfeiffer Park|6514 Deer Hollow Dr|0add03alfaaf
+Canyon Creek Park|2336 Larkspur Canyon Dr|0b1r03s4faaf
+Portola Redwoods State Park.|25 Rio Robles E|09pj04ohfaaf
+Westridge Park|36131 Fremont Blvd|093c05wdfa4g
+Palomares Hills Park|7050 Villareal Dr|090w06zxfa22
+Rancho Arroyo Park|Montecito Dr|09bm05ylfa4g
+Vallejo Mill Park|299 Niles Canyon Rd|09hv060ffa4g
+Civic Park|100 Main St|0a7206lzfa8i
+Independence Park|2798 Holmes St|0axp06jyfa60
+Bicentennial Park|2401 Santa Rita Rd|0a7f06t9fa8i
+Robert Livermore Park|491 Loyola Way|0b9l06t3fa60
+Sister Cities Park|420 Morris Phelps Dr|0dln075lfacm
+Remillard Park|E Sir Francis Drake Blvd|05di08trfa5s
+Mira Vista Park|Mount St|06s008ryfa96
+Remillard Park|80 Poppy Ln|078v08fefa13
+Bartholomew Park|1695 Castle Rd|05xq0bk5fabs
+Depot Park Museum|270 1st St W|05q90bjmagbs
+Lake Park|2339 Lakepark Dr|073d0boxfa7f
+Camille Park|1145 Cayetano Dr|077n0bh7fa7f
+Mount Diablo State Park|96 Mitchell Canyon Rd|09ps08ocfa2d
+Sequoia Park|1117 W Swain Rd|0eh609a8fac4
+Woodfield Park|821 Lathrop Rd|0etj07xafa5t
+Redwood Park|3097 Redwood Ave|0cwr0dfqfadf
+Nielsen Park|Center Pkwy|0dk10cz6fa9r
+Hawkins Park|2301 Bastona Dr|0d900ci7fa3n
+Johnston Park|9925 Ferragamo Way|0dpd0cblfa3n
+MacDonald Park|8601 Spring Azure Way|0e020clxfa3n
+Lake Canyon Park|899 Lake Canyon Ave|0eog0bgvfa4l
+Hummingbird Park|3601 Duckhorn Dr|0cwz0e5lfa9r
+Redwood Park|2415 Western Ave|0ddt0dyrfa9r
+Santa Anita Park|2000 Bell St|0dt50dwifa9r
+Oak Meadow Park|2734 American River Dr|0dx50dmvfa9r
+Greystone Park|810 Agate Ave|0f6l07s7fa6a
+Argonaut Park|11825 Herodian Dr|0f4y0dk2fa8v
+Mariner Park|Dorado Dr|08mb062xfacv
+Ano Nuevo State Park|Ano Nuevo State Park|092y01cyfab5
+Sunset Park|2963 Santa Rosa Ave|03r40ce7fabb
+East Hillsdale Park||06w105o2faal
+Niles Community Park|472 School St|09d905z2fa4g~
+Baywinds Park|30 Lakeside Dr|072w05ypfa48
+Leo J. Ryan Park|650 Shell Blvd|076n05u3fa48
+Laureola Park|503 Old County Rd|079a05h6faa3
+Burton Park|900 Chestnut St|079h05dvfaa3
+Longview Park|Longview Dr|05hd06otfa2t
+Westmoor Park|123 Edgemont Dr|05j006skfa2t
+Sellick Park|39 Buena Vista Rd|05sk06iafabw
+Junipero Serra Park|1801 Crystal Springs Rd|05zx068qfaa2
+Sign Hill Park|650 Poplar Ave|061006omfabw
+Boulware Park|410 Fernando Ave|087w04skfa84
+Herbert Hoover Park|2901 Cowper St|089h04v2fa84
+Monta Vista Park|Monta Vista Park|08q103zzfa2s
+Flood Park|215 Bay Rd|07xr057ffa6j
+Willow Oaks Park|500 Willow Rd|0818053mfa6j
+Garfield Park|Garfield Park|08xg017tfab5
+Star Of The Sea Park|515 Frederick St|098601dcfab5
+El Quito Park|12855 Paseo Presada|099q03pxfabf
+San Tomas Park|Valerie Dr & Eva Ct|09g903p7faaf
+Houge Park Playground|3962 Twilight Dr|09pc03iqfaaf
+Cambrian Park Plaza|14406 Union Ave|09se03jqihaf
+Mary Jane Park|1227 N Central Ave|09pc03w9faaf
+Lenzen Park|458 N Morrison Ave|09yi0450faaf
+Polo Grounds Dog Park|2255 Huntington Dr|0a7l01effa0l
+Mesa Village Park|Mesa Village Park|0b2s01a2fada
+San Ysidro Park|7700 Murray Ave|0cmp01n2fa4m
+Bestor Art Park|955 S Sixth St|0a8a041efaaf
+William Street Park|750 E William St|0a9t044ofaaf
+Leif Erikson Park|4961 Oyster Bay Dr|0aax03kgfaaf
+Miner Park|299 Copco Ln|0anv03gcfaaf
+Hellyer County Park|985 Hellyer Ave|0apt03qnfaaf
+Montgomery Hill Park|Montgomery Hill Trail|0b4003vhfaaf
+Panama Park|755 Dartshire Way|09460487fac9
+Bowers Park|2582 Cabrillo Ave|09go04b5fab3
+Vista Montaña Park|4041 N First St|09m604qkfaaf
+Lick Mill Park|4750 Lick Mill Blvd|09le04npfab3
+Frank Fisher Park|Maybird Cir|08v905vsfa4g
+Twin Bridges Park|301 Arrowhead Way|08w106cxfa4w
+Gomes Park|Valdez Pl|09my05sbfa4g
+Gran Paradiso Park|McKay Dr & Avenida Elisa|0a3k04jxfaaf
+Cimarron Park|Cimarron Park|0ai304irfaaf
+Patelco Park|Unnamed Road|0a4106lsfa8i
+Valley View Park|N Monarch Rd|09vw07jcfaar
+Wente Park|1549 Kingsport Ave|0azq06nzfa60
+Menke Park|220 Corte Madera Ave|056808osfa2l
+Marina Park|Marina Park|06tw080yfa3t
+Port View Park|4001 7th St|06or07rcfa7r
+Creek Park|451 Sir Francis Drake Blvd|04x3092ofaa0
+Dimond Park|3860 Hanly Rd|07li07rafa7r
+Moraga Commons Park|1425 St Marys Rd|08ad0816fa70
+Pinole Valley Park|1270 Adobe Rd|076w0944fa8f
+Ohlone Park|190 Turquoise Dr|075109ayfa50
+Blue Rock Springs Park|650 Columbus Pkwy|07sg0a8afacy
+Glen Cove Park|Glen Cove Park|07nu09trfacy
+Francesca Terrace Park|698 Hillcrest Ave|086w09owfa12
+Golden Hills Park|500 Sherree Dr|08f608ytfa6d
+Tice Valley Park|2023 Tice Valley Blvd|08pk08atfad7
+Kotate Park|8401 Lasalle Ave|03vg0brvfa2m
+Robbins Park|100 Billington Ln|035c0de2fadk
+Jacob Meily Park|Pope St|05os0d5xfabz
+Hap Magee Ranch Park|1025 La Gonda Wy|093t0810fa2v
+Eagleridge Park|Eagleridge Dr|0auv092yfa0j
+Meadow Creek Park|Vista Grande Dr|0b5u090cfa0j
+West Manor Park|2910 Salem Ave|0awt0di0fa2x
+Garin Park|231 Lawrence Ln|0bo008phfa1c
+Beckman Park|1426 W Century Blvd|0eqr0a33fa63
+William Chorley Park|7000-7098 20th St|0d6b0d3jfa9r
+Kloss Park|6501 Laguna Park Dr|0dny0chyfa3n
+Max Baer Park|7851 35th Ave|0dsd0da8fa9r
+Bean Jr. Memorial Park|7400 17th Ave|0dr20dedfa9r
+Jennie McConnell Park|10081 Hampton Oak Dr|0e6m0ca3fa3n
+Witter Ranch Park|3795 Saintsbury Dr|0cvq0e6jfa9r
+Bryte Park|425 Todhunter Ave|0cus0dw3fadf
+Westacre Park|1755 Evergreen Ave|0cv70dpffadf
+O'Neil Park|715 Broadway|0d2t0dmifa9r
+Albert Winn Park|1616 28th St|0dbq0dmsfa9r
+Crabtree Park|3249 Windsor Dr|0dzt0dsbfa9r
+Mission North Park|3344 Mission Ave|0e8s0e34fa1z
+Martin Luther King Jr. Park|360 Harbour Way S|06hh08p0fa96
+Tolay Lake Regional Park|5869 Cannon Ln|058m0auefa8d
+Lafayette Community Park|480 St Marys Rd|08hc086nfa5m
+Arroyo Park|S El Camino Real @ W 3rd Ave|06q905vvfaal
+Yosemite National Park|Yosemite National Park|0am403ywfaaf
+Selma Olinder Park|1117 Woodborough Dr|0aaj044efaaf
+Lake Shore Park|3220 Lakeshore Ave|07ca07safa7r
+Pittsburg City Park|Pittsburg City Park|0bac0978fa7t
+William Mckinley Park|601 Alhambra Blvd|0del0dpnfa9r
+Brentwood Park|320 Brentwood Dr|0b8700xhfada
+Odette Morrow Trail At Shady Oaks Park|Coyote Rd|0amg03j3faaf
+Robert T. Matsui Waterfront Park|450 Jibboom St|0d2o0dtrfa9r
+Guadalupe River Park|715 Spring St|09yk0477faaf~
+Blufftop Coastal Park|152 Poplar St|05us0522fa4v
+Ryder Park|1801 J Hart Clinton Dr|06w005z7faal
+Trinta Park|150 19th Ave|06vh05smfaal
+Laurelwood Park|3471 Glendora Dr|06rk05lpfaal
+Semeria Park|Semeria Ave|06xw05jhfa0x
+Indian Springs Park|Indian Springs Park|06x605mdfaal
+Bay Meadows Park|301 E 28th Ave|06ye05r4faal
+Paddock Park|2900 Baze Rd|06yt05qdfaal
+Fiesta Meadows Park|1141 Bermuda Dr|06z805sffaal
+Arguello Park|260 Wellington Dr|074g05g2faa3
+O'Donnell Park|350-398 Ralston Ave|075r05l4fa0x
+Edgewater Park|Edgewater Blvd|075005s3fa48
+Catamaran Park|499 Catamaran St|077n05t5fa48
+Marine View Park|94065 United States|079h05n0fa90
+Boat Park|Boat Park|079405twfa48
+Turnstone Park|Turnstone Park|07ak05wpfa48
+Shad Park|Bluefish Ct|07bd05vjfa48
+Pompano Park|Pompano Cir|07bf05uvfa48
+Wunderlich County Park|4040 Woodside Rd|078n04pefadp
+Mezes Park|Warren St & Standish Street|07fq05c8fa90
+Stafford Park|2100 Hopkins Ave|07cl059gfa90
+Stanford Hills Park|2400 Branner Dr|07qf04smfa6j
+Brooks Park|373 Ramsell St|05nn072tfaa5
+Cayuga Playground Park|301 Naglee Ave|05sc071yfaa5
+Alta Loma Park|450 Camaritas Ave|05su06n5fabw
+Hampshire Park|86 Hampshire Ave|05p606lhfa2t
+Pacific Heights Park|3160 Longview Dr|05qz06ecfaa2
+Orange Park Playground|820 Tennis Dr|05z406lffabw
+John McLaren Park|100 John F Shelley Dr|0615073dfaa5
+Harrington Park|3400 Oleander Ave|07f1076pfa07
+Godfrey Park|281 Beach Rd|07gr077cfa07
+Nealon Park|800 Middle Ave|07vf04zzfa6j
+Purissima Park|27500 Purissima Rd|084e04gbfa67
+Peers Park|1899 Park Blvd|084b04vffa84
+Sarah Wallis Park|380 Grant Ave|085n04tufa84
+Barron Park Donkeys|3590 Laguna Ave|086u04oyfo84
+Juana Briones Park|600 Arastradero Rd|08a504oqfa84
+Robles Park|4116 Park Blvd|08bd04qyfa84
+Henry W. Seale Park|3100 Stockton Pl|08cd04wpfa84
+Shoup Park|400 University Ave|08c704fxfa66
+McKenzie Park|707 Fremont Ave|08ju04b5fa66
+McKelvey Ball Park|1000 Miramonte Ave|08l104isfa77
+Pioneer Memorial Park|1146 Church St|08m604jsfa77
+Bubb Park|680 Barbara Ave|08m204gefa77
+Heritage Oaks Park|Miramonte Ave &|08lb04b6fa66
+Marymeade Park|1285 Fremont Ave|08na049kfa66
+Charleston Park|1500 Charleston Rd|08mk04stfa77
+Sylvan Park|600 Sylvan Ave|08rt04hmfa77
+Linda Vista Park|Linda Vista Dr|08s803x3fa2s
+Holbrook Palmer Park|150 Watkins Ave|07sb054efa0r
+Menlo Park|1120 Merrill St|07un051wkz6j
+Menlo Park Library|800 Alma St|07vf051ncs6j
+Seminary Oaks Park|299 Santa Monica Ave|07zf0537fa6j
+Kelly Park|100 Terminal Ave|07y8058hfa6j
+Washington Manor Park|14900 Zelma St|084o06wefaai
+Halcyon Park|1245 147th Ave|086y06zxfaai
+Jack Farrell Park|2509 Fordham St|087a057gfa3d
+Joel Davis Park|1960 Tate St|088k052zfa3d
+Hillcrest Knolls Park|Hillcrest Knolls Park|08bl0719faai
+Via Toledo Park|18651 Via Toledo|08ct06rofaaj
+Meek Park|240 Hampton Rd|08du06tofa4w
+Gansberger Park|25961 Calaroga Ave|08hw06h5fa4w
+Mt Eden Park|2451 W Tennyson Rd|08hk06emfa4w
+Carlos Bee Park|1905 Grove Way|08mn06t8fa22
+Deerview Park|5780 Thousand Oaks Dr|08sx0742fa22
+Bay Trees Park|19855 Cull Canyon Rd|08u406yrfa22
+Tennyson Park|28377 Huntwood Ave|08r806f4fa4w
+David Jones Park|Lowry Rd|08tm060efa4g
+Karl Nordvik Park|Ardenwood Blvd & Commerce Drive|08sj05u1fa4g
+Contempo Park|32300 Meteor Dr|08q1061sfacv
+Grandview Park|15th Avenue and Noriega|05m507dafaa5
+Corona Heights Park|Roosevelt Way &|05vi07g5faa5
+Glen Canyon Park|Glen Canyon Park|05um0798faa5
+Juri Commons Park|1343 Guerrero St|060207brfaa5
+Kid Power Park|45 Hoff St|060l07fufaa5
+Alioto Mini Park|490 Capp St|061507edfaa5
+Coleridge Mini Park|88 1/2 Coleridge St|060t07acfaa5
+Holly Park|625 Holly Park Circle|060q078bfaa5
+Cottage Row Mini Park|Fillmore St & Sutter St|05x807m1faa5
+Muriel Leff Mini Park|420 7th Ave|05o607k9faa5
+Park Branch Library|1833 Page St|05s207hicsa5
+Allyne Park|2609 Gough St|05yk07p2faa5
+Lafayette Park|Gough St &|05yk07nffaa5
+Woh Hei Yuen Park|John St & Powell St|063d07onfaa5
+South Park|64 S Park St|067x07kufaa5
+Guy Place Mini Park|4 Guy Pl|067s07m3faa5
+Tunnel Top Park|1110 Pennsylvania Ave|068607c8faa5
+Leydecker Park|3225 Mecartney Rd|07e90787fa07
+Chochenyo Park|2430 Encinal Ave|07dm07ezfa07
+Progress Park|Indiana St|068r07cwfaa5
+Emerald Park|333 Harrison St|068k07m5faa5
+Woodstock Park|351 Cypress St|071u07jmfa07
+Bayport Park|301 Jack London Ave|071i07kxfa07
+Concordia Park|2901 64th Ave|07ue07i7fa7r
+Brookdale Park|2535 High St|07oa07kzfa7r
+Burckhalter Park|4062 Edwards Ave|07zq07j2fa7r
+Arroyo Veijo Park|7800 Olive St|07x407f1fa7r
+Brookfield Park|9201 Edes Ave|07sl078efa7r
+Ferry Park|100-178 Clay St|066y07onfaa5
+Clinton Park|655 International Blvd|07b007o8fa7r
+Sergeant Derby Park|508 Woodland Way|08v5016nfab5
+Saratoga Quarry Park|22000 Congress Springs Rd|08w303hifabf
+Wildwood Park|20764 4th St|08zh03j3fabf
+Congress Springs Park|12970 Glen Brae Dr|095i03pifabf
+Frederick Street Park|168 Frederick St|098v01bsfab5
+John Franks Park|418 Marnell Ave|099701ftfab5
+Vasona Lake County Park|333 Blossom Hill Rd|09h003d5fa68
+Hestwood County Park|1230 Harper St|09cr01cgfab5
+Moran Lake County Park|22775 E Cliff Dr|09fh017kfab5

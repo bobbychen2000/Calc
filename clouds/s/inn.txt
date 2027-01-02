@@ -1,0 +1,900 @@
+Residence Inn|2000 Winward Way|072q05u1b4al
+Days Inn|2650 El Camino Real|07la056eb490
+Residence Inn|2761 S Bascom Ave|09qu03n0b41u
+Quality Inn and Suites|8430 Murray Ave|0cl501pub44m
+Comfort Inn|16225 Condit Rd|0c4z02hqb471
+Residence Inn|750 Lakeway Drive|09cp04jbb4c9
+Residence Inn|1071 Market Place|09m407fjb4ar
+Residence Inn|10 Skyport Drive|09xd04dab4af
+Quality Inn and Suites|5959 Preston Ave|0be606zib460
+Quality Inn|1185 Admiral Callaghan Ln|07lf0abab4cy
+Residence Inn|2050 North California Boulevard|08r208jrb4d7
+Residence Inn|1121 15th Street|0d7u0dphb49r
+Hawaiian Drive Inn|4827 Mission St|05vu073va2a5
+Comfort Inn|2460 Whipple Rd|08rt067wb44w
+Comfort Inn|110 Plymouth St|092z01fdb4b5
+Holder's Country Inn|5512 Monterey Rd|0at403i60eaf
+Residence Inn|1431 Jefferson Street|075107rkb47r
+Residence Inn|2121 Center Street|0775089eb413
+Quality Inn and Suites|16855 S Harlan Rd|0epk07sub45t
+Hawaiian Drive Inn|50 San Pedro Rd|05ng06v3a22t
+Quality Inn and Suites|3000 Santa Rosa Ave|03ra0cdnb4bb
+Quality Inn|2930 Cabrillo Hwy N|05ri05cab44v
+Residence Inn|3240 West March Lane|0e8z094kb4c4
+Quality Inn and Suites|228 Jibboom St|0d2m0duqb49r
+La Quinta Inn & Suites|1390 El Camino Real|065z0691b46n
+La Quinta Inn & Suites|20777 Hesperian Blvd|08ck06o6b44w
+Holiday Inn Express|31140 Alvarado-Niles Rd|08qm065tb4cv
+Holiday Inn Express|235 O'Farrell St|063t07lzb4a5
+Best Western Inn|126 Plymouth St|093001fgb4b5
+La Quinta Inn & Suites|550 Second St|092j019pb4b5
+Hilton Garden Inn|101 E Gish Rd|09yu04ceb4af
+Hilton Garden Inn|110 F St|0b9n0dg2b42x
+Hilton Garden Inn|9241 Laguna Springs Dr|0dwm0citb43n
+Hawaiian Drive Inn|128 Hazelwood Dr|05yx06hya2bw
+Hawaiian Drive Inn|2600 San Bruno Ave|0652075za2a5
+Hampton Inn & Suites|1755 Old Bayshore Hwy|06e4066rb41l
+Hampton Inn & Suites|1700 Harbor Bay Pkwy|07dz074vb407
+La Quinta Inn|2710 W March Ln|0ebd094nb4c4
+Hampton Inn Tracy|2400 Naglee Rd|0deu07dlb4cm
+Holiday Inn San Jose|1350 N First St|09yq04c0b4af
+La Quinta Inn and Suites|20 Airport Blvd|064306keb4bw
+Best Western Heritage Inn|4600 Clayton Rd|09dc08ypb42i
+Comfort Inn|1818 El Camino Real|07iu0589b490
+La Quinta Inn and Suites|1771 Research Park Dr|0bbu0dfyb42x
+La Quinta Inn and Suites|11131 Folsom Blvd|0evw0dxob48v
+Creekside Inn|3400 El Camino Real|087o04ryb484
+Comfort Inn Palo Alto|3945 El Camino Real|089o04rbb484
+Residence Inn by Marriott|555 Glenwood Avenue|07ti052db46j
+Bay Area Inn & Suites|24997 Mission Blvd|08ox06mob44w
+Hampton Inn Union City|31040 Alvarado-Niles Rd|08qf065pb4cv
+Inn at the Opera|333 Fulton St|060107jwb4a5
+Hampton Inn Santa Cruz|1505 Ocean St|092r01fbb4b5
+Seacliff Inn|7500 Old Dominion Ct|09y501dsb40l
+Comfort Inn Gilroy|8435 San Ysidro Ave|0clw01q5b44m
+Hampton Inn Milpitas|215 Barber Ct|09vp04t7b46o
+Hampton Inn Livermore|2850 Constitution Dr|0aob06yrb460
+Fairfield Inn Tracy|2410 Naglee Rd|0df007dkb4cm
+Comfort Inn By the Bay|2775 Van Ness Ave|05zc07q2b4a5
+Hampton Inn Petaluma|450 Jefferson St|04e20b2zb48d
+Hampton Inn Vallejo|1596 Fairgrounds Dr|07gf0ad8b4cy
+Village Inn Cafe|204 Village Square|07sh08d03i7z
+Best Western Plus Heritage Inn|1955 E 2nd St|083n09q0b412
+Comfort Inn Cordelia|4441 Central Pl|08ah0aytb43y
+Kenwood Inn & Spa|10400 Sonoma Hwy|05390cd8b45g
+Hilton Garden Inn Napa|3585 Solano Ave|06ud0breb47f
+Aggie Inn|245 1st St|0b8c0dfpb42x
+Hampton Inn Brentwood|7605 Brentwood Blvd|0blk08u9b41c
+Fairfield Inn|1780 Tribute Rd|0dj10dv1b49r
+The Inn at Saratoga|20645 4th St|08zr03j6b4bf
+Hampton Inn Fremont|46500 Landing Pkwy|09pz05a8b44g
+Solano Inn|4 Mariposa St|07h30a2qb4cy
+Good Nite Inn|5040 Redwood Dr|03r40c2hb49g
+Hampton Inn Concord|1785 Pine St|08wk0911b42i
+Days Inn and Suites|1605 Auto Center Dr|0akd09c2b40j
+Days Inn Lathrop|14750 S Harlan Rd|0er707xgb45t
+Inn Off Capitol Park|1530 N St|0d7p0dopb49r
+Vallejo Inn|444 Tennessee St|07ae0a3yb4cy
+Comfort Inn and Suites|121 E Grand Ave|064w06lfb4bw
+Bamboo Inn|7300 Laguna Blvd|0dqw0ciu4d3n
+Best Budget Inn|986 El Camino Ave|0djo0dyzb49r
+Residence Inn|19429 Stevens Creek Boulevard|096k041nb42s
+Rodeway Inn|3580 El Camino Real|09ap049eb4b3
+Budget Inn|16500 Foothill Blvd|08g306xhb4ai
+Hawaiian Drive Inn|24251 Hesperian Blvd|08es06kda24w
+Quality Inn|16525 Condit Rd|0c4g02inb471
+Hawaiian Drive Inn|1095 Tully Rd|0aih03z1a2af
+Quality Inn|2170 N Texas St|08zy0bbwb43y
+Marylynne inn|27 Dashiell Hammett St|063y07n7b4a5
+Ramada Inn|130 W Cliff Dr|092c019fb4b5
+Rodeway Inn Capitol|817 W Capitol Ave|0cyv0dqxb4df
+Best Western Coyote Point Inn|480 N Bayshore Blvd|06rh060tb4al
+Hilton Garden Inn Palo Alto|4216 El Camino Real|08b404p9b484
+Residence Inn|1854 El Camino Real West|08iu04kmd177
+Comfort Inn Castro Valley|2532 Castro Valley Blvd|08kn06w9b422
+Best Western Red Coach Inn|700 Eddy St|060u07l4b4a5
+The Inn at Union Square|440 Post St|063p07mkb4a5
+Best Western Inn of Los Gatos|55 Los Gatos-Saratoga Rd|09ha03agb468
+Hilton Garden Inn Cupertino|10741 N Wolfe Rd|09560446b42s
+Comfort Inn Watsonville|112 Airport Blvd|0ayq0123b4da
+Hilton Garden Inn Gilroy|6070 Monterey Rd|0cnn01gdb44m
+Hampton Inn & Suites Gilroy|5975 Travel Park Cir|0cof01fob44m
+Hampton Inn Morgan Hill|16115 Condit Rd|0c5q02h8b471
+Clarion Inn Silicon Valley|3200 Monterey Hwy|0ah603r0b4af
+Hilton Garden Inn Sunnyvale|767 N Mathilda Ave|090y04lab4c9
+Best Western Inn Santa Clara|4341 El Camino Real|098x049kb4b3
+Holiday Inn Dublin Pleasanton|6680 Regional St|09rz06y2b437
+Hilton Garden Inn Livermore|2801 Constitution Dr|0aox06ytb460
+Best Western Plus Vineyard Inn|7600 Southfront Rd|0bjv072cb460
+Best Western Corte Madera Inn|56 Madera Blvd|059r08pyb42l
+Marinwood Inn and Suites|275 Alameda del Prado|055o09pcb47p
+Holiday Inn Express Benicia|1375 E 5th St|084l09nob412
+Best Western Cordelia Inn|4373 Central Pl|08al0az7b43y
+Best Western John Muir Inn|445 Muir Station Rd|08bv097lb46d
+Hampton Inn & Suites Napa|945 Hartle Ct|07360bfob47f
+Residence Inn|700 Ellinwood Way|08tz08z0d18h
+Hilton Garden Inn Fairfield|2200 Gateway Court|08sv0b9kb43y
+Hampton Inn & Suites Pittsburg|1201 California Ave|0a9h09d4b48g
+Best Western Brentwood Inn|8820 Brentwood Blvd|0bo308o4b41c
+Best Western I-5 Inn & Suites|6411 W Banner St|0dxx0a5cb463
+Hampton Inn & Suites Lathrop|103 E Louise Ave|0epn07tbb45t
+Hampton Inn & Suites Lodi|1337 S Beckman Rd|0f060a60b463
+Holiday Inn Express Lodi|1341 E Kettleman Ln|0f1t0a5xb463
+Days Inn Davis Near UC Davis|4100 Chiles Rd|0bk60di7b42x
+Holiday Inn Express and Suites|2460 Maritime Dr|0da00cf8b43n
+Best Western Capital City Inn|15 Massie Ct|0dq10cxlb49r
+Hampton Inn and Suites Manteca|1461 Bass Pro Drive|0f9c07kdb46a
+Quality Inn|875 N 13th St|0a3m04b5b4af
+Hampton Inn Oakland-Hayward|24137 Mission Blvd|08nc06oib44w
+Rodeway Inn Civic Center|860 Eddy St|060407l0b4a5
+Rodeway Inn|1925 Webster St|074h07jze007
+Hampton Inn Santa Cruz West|2424 Mission St|08vq018sb4b5
+Residence Inn|5200 Wolf House Drive|0ai806xed160
+La Quinta Inn Livermore|7700 Southfront Rd|0bkd072bb460
+Best Western Luxury Inn|811 W Clover Rd|0dlk07f7b4cm
+Days Inn|2600 Appian Way|06y3096ee08f
+Rodeway Inn Wine Country|6288 Redwood Dr|03qj0by7b49g
+Best Western Petaluma Inn|200 S McDowell Blvd|04fo0b6fb48d
+Hilton Garden Inn Walnut Creek|490 Lawrence Way|08rh08lib4d7
+Budget Inn|3721 Watt Ave|0e0p0e57e09r
+Rodeway Inn|25 Howe Ave|0dt90dikb49r
+Holder's Country Inn|1424 Saratoga Ave|09dm03u968af
+Budget Inn|6298 Redwood Dr|03qe0by9e09g
+Signature Inn San Jose|1215 S 1st St|0a4x042pb4af
+Best Western Inn|316 El Camino Real|07e805c1e090
+Days Inn|2600 Sloat Blvd|05ds077yb4a5
+Quality Inn|2532 Castro Valley Blvd|08kn06w9b422
+Hawaiian Drive Inn|1501 Noriega St|05k107czh6a5
+Comfort Inn|825 Polk St|060s07lfb4a5
+Village Inn|165 Los Gatos Saratoga Rd|09ev03axh668
+Holder's Country Inn|998 S De Anza Blvd|090i03xw31af
+Village Inn|5055 Almaden Expy|0a7o03j03iaf
+Executive Inn|16505 Condit Rd|0c4l02iib471
+Comfort Inn|595 N Mathilda Ave|090s04kbb4c9
+Valley Inn|625 San Geronimo Valley Dr|043x09dab4ab
+Rodeway Inn|3999 Alhambra Ave|088z097sb46d
+Quality Inn|3999 Alhambra Ave|088u097qb46d
+Hawaiian Drive Inn|1803 Monument Blvd|08xz08x8a22i
+Economy Inn|1100 S Cherokee Ln|0eyz0a6vb463
+Days Inn|4219 E Waterloo Rd|0f1z095nb4c4
+Americas Best Value Inn|1800 Santa Rosa Ave|03rf0ci9b4bb
+Deluxe Inn|1402 Stafford St|07en05c5b490
+Best Western Inn|126 Plymouth St|091u0184b4b5
+Royal Inn|120 Hickey Blvd|05ri06opb4bw
+Redwood Inn|1530 Lombard St|05yq07q5b4a5
+Hillside Inn|2901 4th St|03yk0cqgb4bb
+Travel Inn|2230 Lombard St|05vk07psb4a5
+Executive Inn|1310 N 1st St|09yz04brb4af
+Village Inn|6770 Santa Rita Rd|0a9806xx1l8i
+Budget Inn|706 Meadowsweet Dr|059r08oeb42l
+Holiday Inn San Jose|1740 N 1st St|09x304e7b4af
+Squeeze Inn Hamburgers|3383 Solano Ave|06v00bq33c7f
+Best Western Heritage Inn|1420 E Monte Vista Ave|09i30c23b4cx
+Budget Inn|1075 N Wilson Way|0eus0906e0c4
+Days Inn Sacramento Downtown|228 Jibboom St|0d2m0dupb49r
+Holiday Inn Express San Francisco Airport South|1250 Bayshore Hwy|06gr0649b41l
+La Quinta Inn|920 University Ave|06z5088ne013
+Power Inn Center|Gerber Rd|0dtt0cz1ih9r~
+Economy Inn|1 Richardson Ave|05tm07pie0a5
+Chapman Inn||06ux05pzb4al
+Squeeze Inn Hamburgers|211 Peabody Rd|09g00by93ccx
+Squeeze Inn|545 Industrial Dr|0els0bbq3c4l
+Seal Cove Inn|221 Cypress Ave|05ap05kkb472
+Harbor View Inn|51 Ave Alhambra|05ji05g5b43j
+Silicon Valley Inn|630 El Camino Real|073l05kyb40x
+Vagabond Inn Executive|1640 Old Bayshore Hwy|06f7066ab41l
+Alpine Inn & Suites|560 Carter St|05za070cb42t
+Menlo Park Inn|1315 El Camino Real|07te0522b46j
+Symphony Inn|465 Grove St|05zj07jib4a5
+Marina Village Inn|1151 Pacific Marina|077w07l2b407
+Bay Breeze Inn|4919 Coliseum Way|07le07frb47r
+Quality Inn Santa Cruz|1101 Ocean St|092w01eib4b5
+Inn At Pasatiempo|17 Pasatiempo Dr|092201k0b4b5
+Oceana Inn|525 Ocean St|093x01cob4b5
+Continental Inn|414 Ocean St|094801ccb4b5
+Campbell Inn|675 E Campbell Ave|09qr03rhb41u
+Maple Tree Inn|711 E El Camino Real|093b04bib4c9
+Corporate Inn Sunnyvale|805 E El Camino Real|094m04aeb4c9
+Days Inn by Wyndham Fremont|46101 Warm Springs Blvd|09s605cpb44g
+Inn at Golden Gate|2707 Lombard St|05td07pdb4a5
+Alpha Inn and Suites|2505 Lombard St|05ub07pgb4a5
+Greenwich Inn|3201 Steiner St|05vr07phb4a5
+Pacific Heights Inn|1555 Union St|05zd07p9b4a5
+The Wharf Inn|2601 Mason St|062a07ryb4a5
+Inn Marin and Suites|250 Entrada Dr|053d09sxb47p
+Jenner Inn|10400 CA-1|00nl0cqbb45d
+West Sonoma Inn & Spa|14100 Brookside Ln|01j20d54b44u
+Farmhouse Inn|7871 River Rd|02ft0d1hh647
+River Terrace Inn|1600 Soscol Ave|072m0bm3b47f
+The Vine Inn Davis|221 D St|0b8t0dgcb42x
+Best Western Plus Heritage Inn|111 E March Ln|0eml098ub4c4
+Governors Inn|210 Richards Blvd|0d3t0dv2b49r
+Canyon Inn|587 Canyon Rd|0794056t1t90
+Ritz Inn SFO Airport|100 El Camino Real|064a06ajb4a2
+Trout Farm Inn|7701 E Zayante Rd|08td022d0e40
+Inn at Gough|135 Gough St|05zw07iqb4a5
+Nob Hill Motor Inn|1630 Pacific Ave|060207ofb4a5
+Emperor Norton Inn|615 Post St|062w07meb4a5
+SoMa Park Inn|101 9th St|062707j7b4a5
+Civic Center Motor Inn|364 9th St|063907i6b4a5
+Jack London Inn|444 Embarcadero West|074o07ohb47r
+Pacific Blue Inn|636 Pacific Ave|092k01aob4b5
+Surf City Inn & Suites|619 Riverside Ave|093v01b5b4b5
+Riverside Inn & Suites|505 Riverside Ave|093w01b1b4b5
+China Inn|1401 The Alameda|09x804424daf
+Evergreen Inn & Pub|3273 S White Rd|0aug03yv31af
+Friendship Inn|958 E El Camino Real|096b049ab4c9
+Castro Valley Inn|3954 E Castro Valley Blvd|08v406wyb422
+Buena Vista Inn|1599 Lombard St|05yk07q0b4a5
+Casia Inn|23000 Arnold Dr|05pc0b2pb4bs
+Inn Kensington|293 Arlington Ave|074308il3113
+The Cafe at The Inn|145 E D St|081309mg3i12
+Bodega Coast Inn and Suites|521 Coast Highway|01970br3b418
+Residence Inn by Marriott|110 Dry Creek Rd|02ia0e35b44y
+Poetry Inn|6380 Silverado Trl|06np0cksb47f
+R INN NAPA|623 Coombs St|07260bjjb47f
+Brevia Inn|1625 French Camp Tpke|0ep108qvb4c4
+Stockton Motor Inn|1333 E Charter Way|0ew808t9b4c4
+Sheldon Inn|9000 Grant Line Rd|0eng0cl20e3n
+Waterloo Inn|3951 Budweiser Ct|0f2a0958b4c4
+Country Hearth Inn|2707 Lombard St|05te07pdb4a5
+Bodega Harbor Inn|1345 Bodega Ave|01660bu8b418
+Golden City Inn|1554 Howard St|061l07i6b4a5
+Dream Inn|175 W Cliff Dr|092c018zb4b5
+Santa Cruz Inn|2950 Soquel Ave|09dd01frb4b5
+Country Inn|5512 Monterey Rd|0at503i7b4af
+The Inn Above Tide|30 El Portal|05kd0859b4bg
+Pack Jack Barbecue Inn|3963 Gravenstein Highway S|039q0c1o1ubj
+Castello Victorian Inn|1322 Berry St|04rl0dq5b41s
+Hampton Inn Stockton|3651 Arch Rd|0fa608j6b4c4
+Gateway Inn|438 O'Farrell St|062v07lwb4a5
+Terrace Inn and Suites|10869 San Pablo Ave|06up08lob43h
+Country Inn Santa Rosa|2363 Santa Rosa Avenue|03r20ch3b4bb
+Holiday Inn and Suites San Mateo San Francisco SFO|330 N Bayshore Blvd|06s4060fb4al
+Holiday Inn Express & Suites Belmont|1650 El Camino Real|076p05i7b40x
+Fairfield by Marriott Inn & Suites San Francisco San Carlos|555 Skyway Road|07an05ifb4a3
+Residence Inn by Marriott Redwood City San Carlos|800 E San Carlos Ave|07ac05hnb4a3
+Hampton Inn San Francisco Daly City|1280 Sullivan Ave|05md06vib42t
+Hilton Garden Inn San Francisco Airport North|670 Gateway Blvd|066y06m8b4bw
+Hampton Inn San Francisco Airport|300 Gateway Blvd|066206lsb4bw
+Holiday Inn Express & Suites Oakland-Airport|66 Airport Access Rd|07q70757b47r
+Econo Lodge Inn & Suites Oakland Airport|10 Hegenberger Rd|07pl075lb47r
+Residence Inn by Marriott Palo Alto Los Altos|4460 El Camino Real|08cz04nbb466
+Hampton Inn and Suites Mountain View|390 Moffett Blvd|08oc04mcb477
+Fairfield by Marriott Inn & Suites Santa Cruz|2956 Mission St|08t1018gb4b5
+Best Western Plus Inn Of Hayward|360 W A St|08fv06ojb44w
+Red Roof Inn|2286 Industrial Pkwy W|08ny06b2e04w
+Inn San Francisco|943 S Van Ness Ave|061l07e529a5
+Holiday Inn San Francisco Golden Gateway|1500 Van Ness Ave|060407myb4a5
+Holiday Inn Express & Suites Santa Cruz|1410 Ocean St|093001f7b4b5
+Comfort Inn Beach Boardwalk Area|314 Riverside Ave|094901acb4b5
+Best Western Plus All Suites Inn|500 Ocean St|094401cmb4b5
+Best Western Plus Inn Scotts Valley|6020 Scotts Valley Dr|09860215b4bh
+Best Western Plus Capitola By-The-Sea Inn & Suites|1435 41st Ave|09iz01bkb41y
+Hampton Inn & Suites Watsonville|75 Lee Rd|0ayu00qjb4da
+Holiday Inn Express & Suites Watsonville|1855 Main St|0ay900wfb4da
+Best Western Plus Forest Park Inn|375 Leavesley Rd|0ckk01pjb44m
+Holiday Inn Express and Suites Hollister|391 Gateway Dr|0dur00h9b453
+Fairfield by Marriott Inn & Suites Hollister|390 Gateway Drive|0dut00hgb453
+Hampton Inn San Jose Cherry Ave|5190 Cherry Ave|0a9603j0b4af
+La Quinta Inn & Suites by Wyndham Morgan Hill-San Jose South|17043 Condit Rd|0c3f02ksb471
+Holiday Inn Express and Suites San Jose – Silicon Valley|2660 Monterey Rd|0ae203tvb4af
+Best Western Lanai Garden Inn & Suites|1575 Tully Rd|0aki040ib4af
+Hampton Inn & Suites Sunnyvale Silicon Valley|861 E. El Camino Real|0957049yb4c9
+Best Western Silicon Valley Inn|600 N Mathilda Ave|091804kkb4c9
+Days Inn and Suites by Wyndham Sunnyvale|504 Ross Dr|091h04n3b4c9
+Best Western Plus Garden Court Inn|5400 Mowry Ave|099b05nhb44g
+Residence Inn by Marriott Sunnyvale Silicon Valley II|1080 Stewart Dr|09a604ilb4c9
+Holiday Inn Express and Suites Santa Clara|1700 El Camino Real|09lj049eb4b3
+Hilton Garden Inn Fremont Milpitas|45976 Warm Springs Blvd|09sd05czb44g
+Residence Inn by Marriott Newark Silicon Valley|35466 Dumbarton Ct|08ui05s3b47i
+Hampton Inn & Suites San Jose Airport|2088 N First St|09vl04g0b4af
+Holiday Inn Express & Suites San Jose Airport|2080 N First St|09vp04fwb4af
+Fairfield by Marriott Inn & Suites San Jose Airport|1755 N First St|09w904ejb4af
+Residence Inn by Marriott Milpitas Silicon Valley|1501 California Cir|09vd050pb46o
+Days Inn San Jose Airport|270 S Abbott Ave|09xz04txe06o
+Holiday Inn Express Westley North|4525 Howard Rd|0exd05pjb4dh
+Best Western Plus Pleasanton Inn|5375 Owens Ct|09zq06y8b48i
+Holiday Inn Express & Suites Livermore|3000 Constitution Dr|0ao306z5b460
+Holiday Inn Express Mill Valley San Francisco Area by IHG|160 Shoreline Hwy|059408chb46m
+Holiday Inn Express & Suites Berkeley|1175 University Ave|070m0895b413
+Residence Inn by Marriott Novato Sonoma|7546 N Redwood Dr|04vt0a4vb47p
+Best Western Plus Novato Oaks Inn|215 Alameda del Prado|055909nfb47p
+Hampton Inn Oakland Downtown City Center|378 11th St|076607q9b47r
+Residence Inn by Marriott Fairfield Napa|4860 Business Center Dr|086g0aygb43y
+La Quinta Inn and Suites by Wyndham Fairfield|316 Pittman Rd|089x0ayab43y
+La Quinta Inn & Suites by Wyndham Santa Rosa Sonoma|111 Commercial Ct|03qo0chgb4bb
+Holiday Inn Express Santa Rosa North|2632 Cleveland Ave|03n70cu1b4bb
+Best Western Plus Wine Country Inn & Suites|870 Hopper Ave|03ky0cyfb4bb
+Hampton Inn and Suites Santa Rosa Sonoma Wine Country|3815 Airway Dr|03jy0czdb4bb
+Hampton Inn and Suites Rohnert Park Sonoma County|6248 Redwood Dr|03qt0bylb49g
+Inn At Sonoma|630 Broadway|05q30bhp29bs
+Best Western Plus Inn At The Vines|100 Soscol Ave|075c0bfdb47f
+Hampton Inn and Suites Windsor Sonoma Wine Country|8937 Brooks Rd S|030w0dhrb4dk
+Hilton Garden Inn Sonoma County Airport|417 Aviation Blvd|03830d7xb4bb
+Diablo Mountain Inn|2079 Mt Diablo Blvd|08q408gie0d7
+Holiday Inn Express Walnut Creek by IHG|2730 N Main St|08rs08o1b4d7
+Best Western Danville Sycamore Inn|803 Camino Ramon|09bq07sob42v
+Hampton Inn and Suites Suisun City Waterfront|2 Harbor Center|08yg0b4kb4c8
+Residence Inn by Marriott Vacaville|360 Orange Dr|09me0c3yb4cx
+Holiday Inn Express & Suites Vacaville|151 Lawrence Dr|09mv0c4lb4cx
+Best Western Plus Delta Inn & Suites|5549 Bridgehead Rd|0b6409b3b47t
+Holiday Inn Express & Suites Brentwood by IHG|541 Valdry Ct|0bo508o4b41c
+Red Roof Inn Stockton|1707 W Fremont St|0ejc08wve0c4
+Holiday Inn Express & Suites Lathrop|15688 S Harlan Rd|0eq707v5b45t
+Fairfield by Marriott Inn & Suites Lodi|262 Rocky Ln|0ewr0a0tb463
+Residence Inn by Marriott Sacramento Davis|4647 Fermi Pl|0bly0djsb42x
+Hampton Inn & Suites Sacramento at CSUS|1875 65th St|0dow0dikb49r
+Hampton Inn & Suites Sacramento-Elk Grove Laguna I-5|2305 Longport Ct|0d960cjub43n
+Fairfield by Marriott Inn & Suites Sacramento Elk Grove|8058 Orchard Loop Ln|0dtq0crsb43n
+Comfort Inn and Suites Sacramento University Area|21 Howe Ave|0dta0dibb49r
+Best Western Galt Inn|620 N Lincoln Way|0en20bbme04l
+Residence Inn by Marriott Sacramento Airport Natomas|2618 Gateway Oaks Dr|0d0l0dzpb49r
+Hampton Inn & Suites by Hilton West Sacramento|800 Stillwater Road|0coc0dthb4df
+Capital City Inn Sacramento Convention Center CA|16th St|0d8y0drkb49u
+Hampton Inn and Suites Sacramento-Cal Expo|2230 Auburn Blvd|0dsd0e2xb49r
+Holiday Inn Sacramento Rancho Cordova|11269 Point East Dr|0ewu0dyhb48v
+Hampton Inn Sacramento Rancho Cordova|10755 Gold Center Dr|0err0dtib48v
+Residence Inn by Marriott Sacramento Rancho Cordova|2779 Prospect Park Dr|0erz0dtlb48v
+Best Western Plus Rancho Cordova Inn|10713 White Rock Rd|0eqv0dsub48v
+Sea Side Inn & Suites|525 Ocean St|093x01cob4b5
+Sundowner Inn|504 Ross Dr|091j04n1b4c9
+Hedding Inn|610 E Hedding St|0a3q04bbb4af
+River Inn Grill|16141 Main St|01km0d4t314u
+Sebastopol Inn|6751 Sebastopol Ave|02xm0cd3b4bj
+Westwind Inn|53-75 Travis Ave|09rh0bd5b4cn
+Fairfield by Marriott Inn & Suites San Francisco Pacifica|500 Old County Rd|05fl068nb481
+Quality Inn & Suites Santa Cruz Mountains|9733 CA-9|08j7028kb411
+Days Inn by Wyndham Hayward Airport|450 W A St|08ez06okb44w
+Holiday Inn Express & Suites Hayward|25640 Mission Blvd|08q206ljb44w
+West Cliff Inn|174 W Cliff Dr|0928019429b5
+Holiday Inn Express and Suites San Jose-Morgan Hill|17035 Condit Rd|0c3n02kqb471
+Residence Inn by Marriott Fremont Silicon Valley|5400 Farwell Pl|098p05nbb44g
+Best Western University Inn Santa Clara|1655 El Camino Real|09lo049kb4b3
+Hilton Garden Inn San Jose Milpitas|30 Ranch Dr|09uq04tnb46o
+Holiday Inn Express & Suites Tracy|3751 N Tracy Blvd|0dls07ftb4cm
+Days Inn by Wyndham San Francisco Lombard|2358 Lombard St|05v007pnb4a5
+Columbus Motor Inn|1075 Columbus Ave|061v07qwe0a5
+Holiday Inn Express & Suites Napa Valley American Canyon|5001 Main St|07as0anbb40e
+Holiday Inn Express and Suites Suisun City|355 Civic Center Blvd|08yp0b4kb4c8
+Fairfield by Marriott Inn & Suites Stockton Lathrop|17401 S Manthey Road|0enp07q9b45t
+Comfort Inn Lathrop Stockton Airport|14730 S Harlan Rd|0erc07xlb45t
+Executive Lodge Inn Stockton CA|S Wilson Way|0evu08w0b4c5
+Holiday Inn Express & Suites Sacramento NE Cal Expo|2224 Auburn Blvd|0ds70e2vb49r
+California Inn and Suites Rancho Cordova Sacramento|10800 Olson Dr|0ern0du4b48v
+Days Inn and Suites by Wyndham Rancho Cordova|3240 Mather Field Rd|0emc0dp5b48v
+Holiday Inn Express Stockton Southeast|5045 Kingsley Rd|0f9r08i6b4c4
+Oasis Inn|900 Franklin St|060107l2b4a5
+The Marilyn Inn|27 Dashiell Hammett St|063y07n6b4a5
+Berkeley Inn|1720 San Pablo Ave|06zr089zb413
+Trending Inn|357 12th St|076c07qdb47r
+Dollar Inn|5135 Montero Way|042r0bdlb48d
+Gold Star Inn|6610 Stockton Blvd|0dmf0d5xb49r
+Imperial Inn|490 W MacArthur Blvd|077y07x5e07r
+Healdsburg Inn|112 Matheson St|02jq0dyw294y
+Fairfield by Marriott Inn & Suites Oakland Hayward|25921 Industrial Blvd|08e706ffb44w
+Holiday Inn Express Windsor Sonoma Wine Country|8865 Conde Ln|030n0dh2b4dk
+Village Inn|949 Veterans Blvd|07i205bu0e90~
+Village Inn|2010 Rollingwood Dr|05w006esb4a2~
+Days Inn|465 Grove Street|05zh07jjb4a5~
+Hawaiian Drive-inn|2306 Encinal Ave|07d907fgh607~
+Village Inn|5475 Thornton Ave|092105qc0e7i~
+Village Inn|174 W Calaveras Blvd|09yf04ulb46o~
+Hawaiian Drive Inn|304 E Santa Clara St|0a5m045rh6af~
+Comfort Inn|875 N 13th St|0a3n04b6b4af~
+Village Inn|1350 Farmers Ln|03yh0cmx0ebb~
+Village Inn|303 Soscol Ave|074z0bgnh67f~
+Hawaiian Drive Inn|149 Atlantic Ave|0a3l09boh68g~
+Village Inn|2244 Fair Oaks Blvd|0dse0dorb49r~
+Comfort Inn|3951 Budweiser Ct|0f2c0959b4c4~
+Hillsdale Inn|477 E Hillsdale Blvd|070y05qcb4al
+Budget Inn Santa Cruz|110 San Lorenzo Blvd|094d01b0b4b5
+National 9 Inn|5530 Monterey Rd|0coh01eeb44m
+Spanish Villa Inn|474 Glass Mountain Rd|05ko0de7b4bz
+Stockton Inn|4219 Waterloo Rd|0f22095mb4c4
+Capitol Park Inn|1300 T St|0d5x0dn4b49r
+English Pub and Inn|1410 Cabrillo Hwy S|05y404ztgm4v
+Residence Inn San Francisco Airport Millbrae Station|161 Rollins Rd|06am066nb46n
+Holiday Inn Express San Francisco Airport North|373 S Airport Blvd|065706ijb4bw
+Holiday Inn Sacramento Downtown Arena|300 J St|0d3i0dqxb49r
+Quality Inn Sacramento Convention Center|818 15th St|0d7z0dqfb49r
+Signature Inn Mountain View|1665 West El Camino Real|08mk04hnb477
+Americas Best Value Inn|7115 McCracken Rd|0evx05qgb4dh
+Anchor Inn Pacifica|500 San Pedro Ave|05cb064ib481
+Stone Villa Inn|2175 S El Camino Real|06vy05rhb4al
+Stanford Terrace Inn|531 Stanford Ave|083y04u4b484
+Inn At Market|1412 Market St|061707j7b4a5
+Soma Inn Café|1082 Folsom St|064607jg0ea5
+Plaza Inn Mexican food|1182 Lincoln Ave|0a1703wvdoaf
+Palm Tree Inn Motel|2724 Monterey Hwy|0ael03tdb4af
+China Inn-Newpark|2086 Newpark Mall|098u05lp4d7i
+Mother Olson's Inn|130 N 8th St|0a5h046ib4af
+Marina Bay Inn|915 W Cutting Blvd|06c008osb496
+Inverness Valley Inn|13275 Sir Francis Drake Blvd|02jb0a3jb458
+Farragut Inn|1310 Club Dr|078109x2b4cy
+Days Inn Fairfield|4376 Central Pl|08an0az7b43y
+Sonoma Orchid Inn|12850 River Rd|01u90d5vb44u
+Inn At Valley Ford|14395 Highway 1|024o0bppb4d0
+Vineyards Inn|8445 CA-12|04yx0cj61t5g
+Old World Inn|1301 Jefferson St|07000bkjb47f
+Larkmead Country Inn|1103 Larkmead Ln|05850dkeb41s
+Best Value Inn|1707 W Fremont St|0ejd08wwb4c4
+Moon River Inn|8201 Freeport Blvd|0d430csvh69r
+Greek Village Inn|65 University Ave|0dsg0dom9m9r
+Sutter Home Inn|225 St Helena Hwy|05r60d1wm5bz
+Sky Ranch Inn|1800 W Capitol Ave|0cv30dqke0df
+Hilton Garden Inn San Mateo|2000 Bridgepointe Pkwy|072x05w8b448
+Atherton Park Inn and Suites|2834 El Camino Real|07m20562b490
+City Center Inn & Suites|240 7th St|063t07jgb4a5
+Cow Hollow Inn & Suites|2190 Lombard St|05vu07pqb4a5
+Inn on the Russian River|20292 Highway 116|01h90cvhb46u
+Bel Abri Napa Valley Inn|837 California Blvd|06xu0bjvb47f
+University Park Inn and Suites|1111 Richards Blvd|0ba10dffb42x
+The Laurel Inn|444 Presidio Ave|05t907mcb4a5
+The Miramar Inn & Suites|3020 Cabrillo Hwy N|05rg05ceb44v
+Holder's Country Inn|134 Main St|08dd04h26866
+Valley Inn|17130 Foothill Blvd|08h806w6e022
+Coral Reef Inn and Suites|400 Park St|07c207dcb407
+Holder's Country Inn|10088 N Wolfe Rd|095h041y682s
+Valley Inn|970 Main St|0b2400w6h5da
+Convention Center Inn & Suites|475 S 2nd St|0a5g0431b4af
+Days Inn by Wyndham San Jose|4170 Monterey Rd|0ajg03okb4af
+Executive Inn|95 Dempsey Rd|0a4x04wce06o
+Executive Inn|7100 McCracken Rd|0ewk05qle0dh
+Budget Inn|10621 San Pablo Ave|06vg08kte03h
+Rodeway Inn|1461 University Ave|072o089ch513
+Rodeway Inn|4 Mariposa St|07hd0a2uh5cy
+Napa Valley Redwood Inn|3380 Solano Ave|06vg0bq6b47f
+Budget Inn|2259 N Texas St|08zr0bc8e03y
+Travis AFB Air Force Inn|570 Travis Ave|09rh0bd3b4cp
+Happy Inn Chinese Cuisine|9170 Kiefer Blvd|0e7b0dh9gx9r
+The Regency Inn|587 Eddy St|061f07l4b4a5
+I-5 Inn|2210 Manthey Rd|0eoy08otb4c4
+Red Cottage Inn & Suites|1704 El Camino Real|07ru0536b46j
+Rodeway Inn|1620 W Beach St|0az000reh5da
+Americas Best Value Inn Hayward|500 W A Street|08b106pdb44w
+Pacific Inn Santa Cruz|330 Ocean St|094i01btb4b5
+Comfort Inn|2930 Cabrillo Highway N|05rm05cch54v
+Valley Inn|2660 Castro Valley Blvd|08l106wcjj22
+Rodeway Inn|14800 San Pablo Ave|06m6091mh5ao
+River's End Restaurant & Inn|11048 CA-1|00kw0cqib45d
+Red Lion Inn Rancho Cordova|10713 White Rock Rd|0eqv0dsjb48v
+Americas Best Value Inn Hayward|500 W A St|08et06ojb44w
+Anova education Inn|50 Mark West Springs Rd|03hn0d2fjbbb
+Tumbleweed Inn|10083 Folsom Blvd|0eir0dr01s8v
+Holiday Inn Express Half Moon Bay|230 Cabrillo Hwy S|05wp054ub44v
+Hampton Inn & Suites San Francisco-Burlingame-Airport South|1755 Bayshore Highway|06e5066rb41l
+El Dorado Inn And Suites|1005 N El Dorado St|0epq08z2b4c4
+Economy Inn|939 El Camino Ave|0djd0dz7e09r
+Best Western Rose Garden Inn|740 Freedom Blvd|0b3t00w6e0da
+Best Western Garden Inn|1500 Santa Rosa Ave|03r80ciye0bb
+Quality Inn Petaluma - Sonoma|5100 Montero Way|04350bdpb48d
+Candlelight Inn Napa Valley|1045 Easum Dr|06ut0bll297f
+Americas Best Value Inn Hayward|2460 Whipple Rd|08rr0680b44w
+Travelers Inn|100 Hickey Blvd|05rq06oue0bw
+Deluxe Inn|21172 Mission Blvd|08ik06t6e04w
+Travelers Inn|17290 Foothill Blvd|08hc06w0e022
+Travel Inn|444 W MacArthur Blvd|078907wye07r
+Travelers Inn|1106 W Yosemite Ave|0f6h07p1e06a
+Bella Vista Inn|2654 W March Ln|0ec7094te0c4
+Hillview Country Inn|1205 Hillview Ln|06mo0c3rb47f
+Tyrolean Inn Restaurant|9600 Highway 9|08jq028j9a11
+The Orchard at Carneros Inn|4048 Sonoma Hwy|06om0b8ib47f
+Mission Inn & Suites Hayward|24400 Mission Blvd|08o606o5e04w
+Days Inn by Wyndham Concord CA|5370 Clayton Rd|09ko08w3e02i
+Adagio Inn|1417 Kearney St|05m50d58b4bz
+Comfort Inn Silicon Valley East|47031 Kato Rd|09rw05a7b44g
+Tri Valley Inn & Suites|2025 Santa Rita Rd|0a7w06sdb48i
+Rogelio's Dine And Sleep Inn|34 Main St|0cas0aigb45b
+Napa Farmhouse Inn|1277 st Helena hwy|064x0783b4bz~
+Country Inn Cafe|2008 El Camino Real|09kf048w31b3~
+Quality Inn Palo Alto|3901 El Camino Real|089i04rgb484
+New Wok Inn|3202 Pacific Ave|0emi09354dc4
+Economy Inn|584 Auto Center Dr|0b1p00wme0da
+Driftwood Inn Santa Clara|3477 El Camino Real|09bj049lb4b3
+Travel Inn|160 Lincoln Rd E|07gz09wle0cy
+Quail Canyon Inn|18780 Oak Glen Ave|0bep02is0e71
+Valley Inn|3360 Castro Valley Blvd|08nu06wue022
+Quality Inn Civic Center|852 W El Camino Real|08xf04ehb4c9
+Mariani's Inn & Restaurant|2500 El Camino Real|09h80498b4b3
+Village Inn & Restaurant|20822 River Blvd|01hj0cv5b46u
+Hallmark Inn At Uc Davis|110 F St|0b9p0dg5b42x
+Economy Inn|1261 W Capitol Ave|0cxg0dqme0df
+Americas Best Value Inn|4234 El Camino Real|08bj04oxe084
+Mission Inn|2250 Mission St|08wa018ye0b5
+Signature Inn San Jose|1215 S 1st St|0a7o03zye0af
+Vagabond Inn Sunnyvale|816 W Ahwanee Ave|091l04lpe0c9
+Granada Inn|2515 El Camino Real|09h9049je0b3
+Redwood Inn|1670 Santa Rosa Ave|03r70cike0bb
+Americas Best Value Inn|1500 W 10th St|0alx09coe00j
+Fireside Inn|854 Lathrop Rd|0etw07x2gm5t
+Comfort Inn|2436 Mahogany Way|0ait09ajh50j
+Discovery Inn|333 Jackson St|08lq06n4e04w
+Fireside Inn|311 Second St|093d019we0b5
+Country Inn Cafe|6484 Camden Ave|0ab7039068af
+Microtel Inn and Suites by Wyndham|16245 Condit Rd|0c4x02htb471
+Americas Best Value Inn|1421 First St|0ayt06s0e060
+North Bay Inn|855 Francisco Blvd E|05c708yse0aq
+Discovery Inn|197 Lincoln Rd W|07ge09wke0cy
+North Bay Inn|1875 Mendocino Ave|03q10csoe0bb
+Napa Farmhouse Inn|1277 St Helena Hwy S|05tw0czj29bz
+Microtel Inn and Suites by Wyndham|6428 W Banner St|0dxs0a57b463
+American Inn|550 W Dr Martin Luther King Jr Blv|0ep708rte0c4
+American Inn|626 16th St|0d8o0dqye09r
+Stanford Inn|115 El Camino Real|07x504zyb46j
+Vintage Inn|2541 Seminary Ave|07s907hsd17r
+The Friendly Inn|17666 Crest Ave|0bvj02jib471~
+Artist's Inn|2231 Pine St|05x507mfb4a5~
+Parkview Inn|969 Buena Vista Ave W|05u507hib4a5~
+Drive Inn|23123 Santa Cruz Hwy|09og02s2h668~
+Wellesley Inn|5405 Stevens Creek Blvd|098l041fb4b3~
+Studio Inn Livermore|1321 Portola Ave|0axm06wfb460~
+The Vineyard Inn|23000 Arnold Dr|05pc0b2ub4bs~
+Burrito Inn|4496 Broadway|07b307ywdo7r~
+Bodega Coast Inn and Suites|521 Coast Hwy|01660bvwb418~
+Outside Inn|14831 Northern Ave|01qo0d98b44u~
+Alamo Inn & Suites|995 Merchant St|099x0bxob4cx~
+Byron Inn Restaurant|1501 Discovery Bay Blvd|0cbx08ip0e34~
+China Inn Natomas|3571 Truxel Rd|0d3e0e67h69r~
+The Squeeze Inn|1350 Harbor Blvd|0cqm0do33cdf~
+Desert Sand Inn|623 16th St|0d8y0dqub49r~
+Lakeside Inn|8683 Rawhide Ln Spc 1|0ffh0cpr0edj~
+Best Western Heritage Inn|11269 Point East Dr|0ews0dyjji8v
+Mount Madonna Inn Restaurant|1285 Hecker Pass Rd|0bfk01i40eda
+Red Roof Inn & Suites Vallejo|458 Fairgrounds Dr|07hm0a8nb4cy
+San Jose Drive Inn||0ah503njb4af
+Carquinez Inn Vallejo I 80 Near Napa Valley|Lincoln Rd E|07hl09zmb4cz
+Fairfield by Marriott Inn & Suites Concord Walnut Creek|45 John Glenn Drive|08tc093xb42i
+Sacramento Inn & Suites Cal Expo I-80|Watt Ave|0e0i0e7yb49u
+Bella Vista Inn|3550 El Camino Real|09az049dh5b3
+Style inn shoes|1163 E March Ln|0epp09adiec4
+Americas Best Value Inn|18 Massie Ct|0dpy0cxgh59r
+Granada Inn|4751 W Capitol Ave|0cjk0dp8e0df
+America's Best Value Inn|430 16th St|0d8y0drjd19r
+Deluxe Inn|920 El Camino Real|05x706l1h5bw
+Sequoia Inn|526 El Camino Real|07et05bme090
+Holiday Inn Express Redwood City-central By Ihg|1836 El Camino Real|07iz0588b490
+Redwood Creek Inn|1090 El Camino Real|07gw059se090
+Bayhill Inn San Bruno|950 El Camino Real|061806eze0a2
+Regency Inn|411 San Bruno Ave E|063n06eve0a2
+Gateway Inn and Suites San Francisco Airport|516 El Camino Real|062l06cvb4a2
+Airport Inn|751 Airport Blvd|064r06mxe0bw
+Stanford Motor Inn|3305 El Camino Real|087d04sce084
+The Palo Alto Inn|4238 El Camino Real|08bl04oue084
+The Marina Inn on San Francisco Bay|68 Monarch Bay Dr|07sy06x9b4ai
+Hayes Valley Inn|417 Gough St|05zt07jfb1a5
+The Grove Inn|890 Grove St|05xk07jd29a5
+Castle Inn|1565 Broadway|05zx07ole0a5
+White Swan Inn|845 Bush St|063407my29a5
+San Francisco Inn|385 9th St|063d07i9e0a5
+Hampton Inn San Francisco Downtown Convention Center|942 Mission St|064107kub4a5
+Bay Bridge Inn|966 Harrison St|065907joe0a5
+Executive Inn & Suites Embarcadero Cove|1755 Embarcadero|07d707lob47r
+Torch Lite Inn|500 Riverside Ave|094201aze0b5
+Aqua Breeze Inn|204 Second St|093v01a5e0b5
+Inn At Depot Hill|250 Monterey Ave|09n801cp291y
+Gilroy Inn|611 Leavesley Rd|0cm901q9e04m
+Travel Inn Sunnyvale|590 N Mathilda Ave|091204kae0c9
+BEST WESTERN PLUS Brookside Inn|400 Valley Way|09x104u4b46o
+La Quinta Inn & Suites by Wyndham San Jose Airport-Downtown|1036 N 4th St|0a0l04axb4af
+Microtel Inn & Suites by Wyndham Tracy|861 W Clover Rd|0dlb07f8b4cm
+Presidio Parkway Inn|2361 Lombard St|05v007pje0a5
+Signature Inn San Francisco Marina District|2440 Lombard St|05un07pnb4a5
+Seaside Inn|1750 Lombard St|05xs07pze0a5
+Coventry Inn|1901 Lombard St|05x207pse0a5
+Washington Square Inn|1660 Stockton St|063n07q529a5
+Marina Inn Berkeley|975 University Ave|06zf088we013
+Americas Best Value Inn Novato Marin Sonoma|7600 Redwood Blvd|04vx0a5nb47p
+Bay Bridge Inn Oakland|683 W MacArthur Blvd|076707xbe07r
+Regency Inn Vallejo|4326 Sonoma Blvd|07aa0aaze0cy
+Blue Rock Inn|2015 Springs Rd|07kl0a2qd1cy
+The Inn at Benicia Bay|145 E D St|081209me2912
+Mine + Farm Inn|12850 River Rd|01ug0d61d14u
+Inn At Occidental|3657 Church St|01yf0ceh297w
+Dry Creek Inn MOD Collection by Sonesta|198 Dry Creek Rd|02ht0e32b44y
+Fairview Inn & Suites|74 Healdsburg Ave|02kj0dx5e04y
+Camellia Inn|211 North St|02k70dzi294y
+Harvest Inn|1 Main St|05qr0d24h5bz
+Napa Discovery Inn|500 Silverado Trail|074u0bj1e07f
+Cedar Gables Inn|486 Coombs St|07270bis297f
+The Napa Inn|1137 Warren St|06zl0bkc297f
+Cottage Grove Inn|1711 Lincoln Ave|04t30dr4291s
+Mill Rose Inn|615 Mill St|05xr054p294v
+Inn at Bayshore|140 N Bayshore Blvd|06sq05zmd1al
+San Carlos Inn|1140 Morse Blvd|07ao05eye0a3
+Mirage Inn & Suites|2600 Sloat Blvd|05ds077we0a5
+El Camino Inn|7525 Mission St|05o506uje02t
+Americana Inn Motel|760 El Camino Real|05xm06kie0bw
+Brisbane Inn Lodge|50 Visitacion Ave|065d06tj1s1f
+Royal Palace Inn|Parking lot|062i06zve02t
+Cowper Inn|705 Cowper St|081v04zo2984
+Glass Slipper Inn|3941 El Camino Real|089i04r8e084
+County Inn|850 Leong Dr|08qu04o7e077
+Union Street Inn|2229 Union St|05w707ox29a5
+Pilsner Inn|225 Church St|05y807gn96a5
+Inn On Broadway|2201 Van Ness Ave|05zm07one0a5
+Welcome Inn|9920 MacArthur Blvd|081s07b4e07r
+Rush Inn|113 Knight St|091y01da6db5
+Bay Front Inn Hotel|325 Pacific Ave|0924019xe0b5
+Sea & Sand Inn|201 W Cliff Dr|0929018oe0b5
+Edgewater Beach Inn|525 Second St|092m019oe0b5
+Monarch Cove Inn|620 El Salto Dr|09os01cu291y
+Studios Inn|348 S Clover Ave|09ot0415i8af
+Alex's 49er Inn|2214 Business Cir|09s104176daf
+Americas Best Value Inn Watsonville|781 Freedom Blvd|0b3t00web4da
+Travel Inn Gilroy|5530 Monterey Rd|0coh01ece04m
+Hollister Inn|152 San Felipe Rd|0dve00gfe053
+Capitol Hill Inn|3382 Monterey Rd|0ahf03qye0af
+Wittle Inn|579 S Murphy Ave|090704e3e0c9
+Sterling Inn|2234 The Alameda|09s0047fe0b3
+Americas Best Value Inn Milpitas Silicon Valley|485 S Main St|09zk04t7b46o
+San Jose Airport Inn|1440 N 1st St|09yh04cch5af
+Casa Royal Inn|610 E Hedding St|0a3r04bce0af
+Banta Inn|22563 S 7th St|0e3l07cwjtcm
+Mill Valley Inn|165 Throckmorton Ave|050s08j1296m
+La Casa Inn|1530 Lombard St|05yr07q5e0a5
+Chelsea Inn|2095 Lombard St|05wb07ppe0a5
+Lombard Motor Inn|1475 Lombard St|05z107q3h5a5
+Francisco Bay Inn|1501 Lombard St|05yt07q1e0a5
+Economy Inn Richmond|12572 San Pablo Ave|06qa08t6e096
+Launder-Inn & Cleaners|1513 Solano Ave|071l08f2cl0a
+Fairfax Inn|15 Broadway Blvd|04q0095l293w
+San Anselmo Inn|339 San Anselmo Ave|04x5091y29a0
+Villa Inn|1600 Lincoln Ave|057o094ze0aq
+Nights Inn Motel|874 W MacArthur Blvd|075907xle07r
+Americas Best Value Inn Oakland Lake Merritt|122 E 12th St|079u07p6b47r
+Diggery Inn|4212 Park Blvd|07jl07rs687r
+Value Inn|370 W MacArthur Blvd|079007wse07r
+Signature Inn|4140 Broadway|07ae07xve07r
+Quality Inn University|1761 University Ave|074m089mh513
+Carquinez Inn|160 Lincoln Rd E|07gx09wne0cy
+Shorelight Inn|153 W E St|080o09mv2912
+Calderwood Inn|25 W Grant St|02ih0e0i294y
+Grape Leaf Inn|539 Johnson St|02jp0e0d294y
+Bella Luna Inn|530 Healdsburg Ave|02j80e0a294y
+The Raford Inn|10630 Wohler Rd|02hl0d3k294y
+An Inn to Remember|171 W Spain St|05ph0biy29bs
+Vineyard Country Inn|201 Main St|05q10d2x29bz
+Ink House Inn|1575 St Helena Hwy|05vy0cxo29bz
+1801 First Luxury Inn|1801 1st St|06zq0bjy297f
+The Inn On First|1938 1st St|06zd0bk1297f
+Elm House Inn|800 California Blvd|06xy0bjt297f
+Bear Flag Inn|2653 Foothill Blvd|04mz0dr2291s
+Inn St Helena|1515 Main St|05m50d6029bz
+Sun Valley Inn|2045 Contra Costa Blvd|08si08v7e08h
+America Best Value Inn Fairfield|3331 North Texas Street|08zj0bhlb43y
+Abbey House Inn|101 Abbey St|09hd0dae29dl
+Economy Inn||0au009ale00j
+Sonya's Country Inn|3055 Knightsen Ave|0bub090u1s7t
+Budget Inn and Suites|3473 W Hammer Ln|0e6x09fje0c4
+La Quinta Inn & Suites by Wyndham Galt Lodi North|1080 N Lincoln Way|0emk0bd7b44l
+Great Value Inn|1432 W Capitol Ave|0cwl0dqse0df
+Americas Best Value Inn North Highlands Sacramento|4600 Watt Ave|0e0v0e9db47m
+California Inn|4100 Waterloo Rd|0f2j095de0c4
+Inn at Oyster Point|425 Marina Blvd|06ai06nkh5bw
+Country Inn Motel|4345 El Camino Real|08cp04o0e084
+Premier Inn & Suites|10000 MacArthur Boulevard|082107ath57r
+Carousel Beach Inn|110 Riverside Ave|094f019we0b5
+Harbor Inn|645 7th Ave|099z01b5e0b5
+La Quinta Inn & Suites by Wyndham Tracy|505 W Clover Rd|0dmx07f8b4cm
+Stuffed Inn|1829 Euclid Ave|079308atht13
+Creekside Inn & Resort|16180 Neeley Rd|01kv0d41d04u
+Blackbird Inn|1755 1st St|06zv0bjx297f
+THE GIRAFFE INN AT OLD PARKS MANOR|4036 Browns Valley Rd|06mp0bn2b47f
+Calistoga Inn Restaurant & Brewery|1250 Lincoln Ave|04sd0dpl321s
+Stay Inn Suite|631 N Center St|0epp08xye0c4
+Grapevine Inn|603 N Cherokee Ln|0eyk0acle063
+Residence Inn Sacramento Cal Expo|1530 Howe Ave|0ds30duab49r
+Hidden Oak Inn|214 E Napa St|05r80bidb4bs~
+Coastside Inn|230 Cabrillo Highway S|05wn054yh54v
+Betty's Eat Inn|1222 Pacific Ave|092601c768b5
+Beachview Inn|50 Front St|092i019je0b5
+Pleasure Point Inn|23665 E Cliff Dr|09hy018129b5
+Flora Vista Inn|1258 San Andreas Rd|0aen00ziki5l
+Days Inn San Jose Airport|1280 N 4th St|09zv04c1e0af
+Rodeway Inn Livermore|933 Bluebell Dr|0b9q06zeh560
+Redwoods Haus Inn|1 Belvedere Ave|04c608h729c3
+Golden Bear Inn|1620 San Pablo Ave|06zj08ahh513
+The Black Heron Inn|51 Cypress Rd|02yz09w5298l
+White Horse Inn|6551 Telegraph Ave|078y0846967r
+River Belle Inn|68 Front St|02m20dxu294y
+Cottage Inn & Spa|310 1st St E|05qp0bjc29bs
+El Verano Inn|705 Laurel Ave|05hx0bkt4obs
+Inn on Randolph|411 Randolph St|071m0bim297f
+Brannan Cottage Inn|109 Wappo Ave|04t00dr0291s
+Heritage Inn Concord|4600 Clayton Rd|09de08yth52i
+Poppy Sister Inn|533 W Oak St|0et90aae2963
+Capitol Inn|623 16th St|0d8r0dqsb49r~
+Days Inn|3345 Santa Rosa Ave|03qn0cb9b4bb~
+Americas Best Value Inn Mill Valley San Francisco|155 Shoreline Hwy|058z08c6b46m
+Oasis Inn Sacramento Elk Grove|18 Massie Ct|0dpz0cxee09r
+Hampton Inn & Suites - San Mateo|2940 S. Norfolk Street|071y05qnb4al
+Holiday Inn and Suites Oakland - Airport|77 Hegenberger Rd|07pe0765b47r
+Holiday Inn Express Mountain View - S Palo Alto|1561 W El Camino Real|08js04jqb477
+Hilton Garden Inn Oakland/San Leandro|510 Lewelling Blvd|088h06u2b4ai
+Quality Inn and Suites Capitola By the Sea|720 Hill St|09m201ere01y
+Fairfield by Marriott Inn & Suites Santa Cruz - Capitola|1255 41st Ave|09iz01b7b41y
+Holiday Inn Express Sunnyvale - Silicon Valley|852 W El Camino Real|08xe04edb4c9
+Comfort Inn Sunnyvale - Silicon Valley|940 W Weddell Dr|092504mkb4c9
+Holiday Inn Express & Suites Fremont - Milpitas Central|42200 Albrae St|09gq05hmb44g
+Holiday Inn Express & Suites Santa Clara - Silicon Valley|2455 El Camino Real|09hu049kb4b3
+La Quinta Inn & Suites by Wyndham Fremont / Silicon Valley|46200 Landing Pkwy|09og05bjb44g
+Holiday Inn & Suites Silicon Valley - Milpitas by IHG|1100 Cadillac Ct|09w004z5b46o
+Quality Inn San Jose Airport/Silicon Valley|2390 Harris Wy|09zv04ntb4af
+La Quinta Inn & Suites Dublin - Pleasanton|6275 Dublin Blvd|09yw06zpb437
+Hilton Garden Inn San Francisco/Oakland Bay Bridge|1800 Powell St|06yc080eb43t
+Sonoma Valley Inn, Tapestry Collection by Hilton|550 2nd St W|05pc0biab4bs
+Holiday Inn Express & Suites Davis - University Area|1640 Research Park Dr|0bc40dfnb42x
+Hilton Garden Inn Sacramento/South Natomas|2540 Venture Oaks Way|0d0x0dz4b49r
+Holiday Inn Express West Sacramento - Capitol Area by IHG|2761 Evergreen Ave|0cr30dpib4df
+Mission Inn|5630 Mission St|05t50712h5a5
+The Dark Horse Inn|942 Geneva Ave|05uy072fgma5
+San Leandro Marina Inn|68 Monarch Bay Dr|07sx06x3d1ai
+Inn S F Enterprise Inc|943 S Van Ness Ave|061o07e5d1a5
+Holiday Inn La Mirada|1255 Post St|060007lwd1a5
+Morgan House Inn|16115 Condit Rd|0c5q02h7d171
+Pacific Motor Inn|2599 Lombard St|05u107pdd1a5
+Ramada Inn Hotel|866 Hopper Ave|03l90cycd1bb
+Chelsea Garden Inn|1443 2nd St|04s50dqs291s
+Days Inn Stockton|550 W Charter Way|0ep708ruh5c4
+Bidrl Power Inn|2800 Power Inn Rd|0dt90dho6b9r
+Corporate Inn Sunnyvale|2618 Gateway Oaks Dr|0d0k0dzpd19r
+Valli Inn Motel|3206 S Highway 99|0f7008ped1c4
+Residence Inn by Marriott San Jose South/Morgan Hill|18620 Madrone Pkwy|0bx402q4b471
+Days Inn by Wyndham Novato/San Francisco|8141 Redwood Blvd|04wc0aacb47p
+Country Inn & Suites by Radisson, Vallejo Napa Valley, CA|1000 Admiral Callaghan Ln|07k40aaob4cy
+Holiday Inn Windsor - Wine Country|8755 Old Redwood Hwy|031f0dgyb4dk
+Rodeway Inn Stockton Highway 99|8009 N Highway 99|0ez109fle0c4
+CLOSED - Red Roof Inn & Suites Sacramento North|4325 Watt Ave|0e0i0e7wb49r
+The Vineyard Farmhouse Inn|19050 Orange Ave|05eo0bjtb4bs~
+Ocean Inn|4211 Judah St|05ce07ere0a5
+Inn On Tomales Bay|22555 CA-1|026m0aqe296c
+Inn At Duncans Mills|25233 Steelhead Blvd|01570cr22939
+Bancroft Inn of Sonoma|786 Broadway|05pz0bh029bs
+Beach Way Inn & Suites|619 Riverside Ave|093t01b5b4b5~
+David's Hawaiian Drive Inn|711 El Camino Real|07fx05ava290~
+Holiday Inn Express & Suites|93 W El Camino Real|08oa04hib477~
+Ramada Inn Breakfast Room|55 Fairchild Dr|08rm04of3177~
+Village Inn|15501 Hesperian Blvd|089a06v0e0ai~
+Vagabond Inn Executive Hayward|500 W A St|08jj06qtb44w~
+Ramada Inn at Morgan Hill|16115 Condit Rd|0c5o02h7b471~
+Residence Inn Dining Room|Residence Inn Silicon valley II|09a004in3ic9~
+The Olema Inn & Restaurant|10000 Sir Francis Drake Blvd|036j09ko0e7x~
+Village Inn|301 Rohnert Park Expy W|03q30by0e09g~
+Calistoga Village Inn & Spa|1880 Lincoln Ave|04ta0dsfb41s~
+Sierra Inn Dining Facility|1301 Burgan Blvd|09sc0bdz3j3y~
+Village Inn|255 2nd St|0b8a0dg4e02x~
+Best Western John Jay Inn|15 Massie Ct|0dq00cxmb49r~
+Village Inn|1235 Harbor Blvd|0cql0dom68df~
+Days Inn|3425 Orange Grove Ave|0e0h0e92af9r~
+Vagabond Inn Sunnyvale|816 W Ahwanee Ave|097204l2h5c9
+Hampton Inn Tracy|2400 Naglee Rd|0ddh07d3h5cm
+Vintage Inn|6541 Washington St|06gc0cdeh5dr
+Rodeway Inn & Suites|835 W A St|08cx06omd14w
+Babbling Brook Inn|1025 Laurel St|08zw01as29b5
+caravelle inn & suites|1310 N 1st St|09yy04brh5af
+Alura Inn|1378 Oakland Rd|0a3104ete0af
+Bordeaux Lodi Inn|333 W Locust St|0eu10abe2963
+Wine Country Inn|607 S Cherokee Ln|0eyj0a8re063
+Sunset Inn and Suites|2641 W Capitol Ave|0crf0dq5e0df
+Squeeze Inn|2742 Naglee Rd|0den07dn3ccm~
+Cypress Inn|407 Mirada Rd|05ph05cq294v
+Knights Inn Apartments|100 N Bayshore Blvd|06sy05zcafal
+Americas Best Value Inn San Carlos|1562 El Camino Real|07ck05dbb4a3
+San Antonio Inn|2650 W El Camino Real|08dh04nke077
+Hartman Inn|13025 Pine St|08bb02ho291b
+Old Mountain Inn Cafe|13132 Central Ave|08bi02i5681b
+Crestview Inn & Suites|901 E El Camino Real|08sw04fjd177
+Carriage Inn|140 7th St|063d07jvh5a5
+Rodeway Inn Downtown|101 9th St|062707j6d1a5
+Comfort Inn & Suites|8452 Edes Ave|07rg079fd17r
+Sunset Inn|2424 Mission St|08vo018pe0b5
+Coastview Inn|301 Beach St|092v019mh5b5
+Americas Best Value Inn & Suites Boardwalk|505 Riverside Ave|093w01b1b4b5
+University Inn & Conference Center|611 Ocean St|093i01d5b4b5
+Pelican Point Inn|21345 E Cliff Dr|09bl019l5cb5
+Inn Foods Inc|310 Walker St|0b3i00u28mda
+Patty's Inn|102 S Montgomery St|0a0v042z4oaf
+Carroll Inn Apartments|174 Carroll St|091l04g2afc9
+Madison Street Inn|1390 Madison St|09mt0497e0b3
+Santa Clara Inn|2188 The Alameda|09sd047be0af
+Springtown Inn|933 Bluebell Dr|0b9n06z9e060
+Hacienda Inn|639 W 11th St|0dm60792e0cm
+Abalone Inn|12355 Sir Francis Drake Blvd|02vu09t4298l
+Inn at Temescal|3720 Telegraph Ave|077q07wyh57r
+Budget Inn Oakland|55 MacArthur Blvd|07ak07vle07r
+M B Motor Inn|430 W MacArthur Blvd|078c07wye07r
+Express Inn|2301 Florida St|07ht0a2fe0cy
+Howard Johnson Inn & Suites of Vallejo|44 Admiral Callaghan Ln|07hz0a42b4cy
+Cazsonoma Inn|1000 Kidd Creek Rd|00vk0d3z2925
+New Dynamic Inn Motel|14030 Mill St|01ja0d4uh54u
+Case Ranch Inn|7446 Poplar Dr|02bb0czb2947
+Haydon Street Inn|321 Haydon St|02kx0dyf294y
+Americas Best Value Inn And Suites|74 Healdsburg Ave|02kk0dxab44y
+Americas Best Value Inn & Suites Santa Rosa Wine Country|866 Hopper Ave|03l50cybb4bb
+Inn Of The Beginning|8201 Old Redwood Hwy|03t70brv1s2m
+Quail Inn|7025 Oakmont Dr|04or0clfjibb
+Shady Oaks Country Inn|399 Zinfandel Ln|05wp0d1129bz
+Chablis Inn|3360 Solano Ave|06vh0bpyh57f
+The Chanric Inn|1805 Foothill Blvd|04pz0dps291s
+Calistoga Wayside Inn|1523 Foothill Blvd|04qr0dph291s
+Scarlett's Country Inn|3918 Silverado Trl N|05c30dm0291s
+The Black Rock Inn|3100 Silverado Trl N|05h60ddb299x
+Town House Inn|2170 N Texas St|08zy0bbwe03y
+Hampton Inn & Suites Vacaville-napa Valley|800 Mason St|09eb0bzrb4cx
+Antioch Executive Inn|515 E 18th St|0au209are00j
+Budget Inn of Lodi|917 S Cherokee Ln|0eyc0a7fe063
+Del Rancho Motor Inn|501 N Cherokee Ln|0eyj0acce063
+Royal Delta Inn|1040 N Lincoln Way|0emm0bd3e04l
+Roy Inn & Suites|1319 30th St|0dd70dnde09r
+Sacramento Inn and Suites Arden Fair|1401 Arden Way|0dn70dxdb49r
+The Panda Inn - Mandarin Cuisine|783 Rio Del Mar Blvd|0a3v01cc4d0l
+Royal Pacific Motor Inn|661 Broadway|064207p3e0a5
+Hitching Post Studios Inn|1717 Soquel Ave|098t01eke0b5
+Economy Inn Morgan Hill|15080 Monterey Rd|0c4a02cme071
+Good Nite Inn Fremont San Jose|4135 Cushing Pkwy|09n505c6e04g
+Days Inn by Wyndham Westley|7144 McCracken Rd|0ewl05qde0dh
+The Gables Inn Sausalito|62 Princess St|05k0084z29bg
+Point Reyes Country Inn|12050 CA-1|030t09vx298l
+El Rancho Inn Steak & Lobster|1457 Mariposa Rd|0f0b08trjtc4
+Executive Inn and Suites|216 Bannon St|0d3g0dute09r
+Style Inn Shoes|5308 Pacific Ave|0ejp098yiec4
+Holiday Inn San Jose-Silicon Valley|399 Silicon Valley Blvd|0b0403gcb4af
+The Selvedge - A SingleThread Inn|68 Front Street|02m20dxvb44y
+Holiday Inn Express Concord - Walnut Creek Area|1050 Burnett Avenue|08sg092ib42i
+Budget Inn Redwood City|2526 El Camino Real|07kt0571e090
+Bridgepoint Inn Daly City|3255 Geneva Ave|063z06zge02t
+The Willows Inn By Boutikia|710 14th St|05y207gub1a5
+Beach Street Inn and Suites|125 Beach St|092x019ie0b5
+Paul & Eddie's Monta Vista Inn|21619 Stevens Creek Blvd|08v0041b6d2s
+Days Inn by Wyndham Gilroy|8292 Murray Ave|0cld01pdh54m
+Signature Inn Santa Clara|2222 The Alameda|09s6047gh5b3
+Quality Inn Tracy I-205|3511 N Tracy Blvd|0dm607f9h5cm
+Continental Inn Tomales|26985 Highway 1|029x0b5q29ck
+Budget Inn Vallejo Napa|816 Magazine St|07fn09wpe0cy
+The Gables Wine Country Inn|4257 Petaluma Hill Rd|03wv0cao29bb
+Cinnamon Bear Creekside Inn|19455 Sonoma Hwy|05l30bj429bs
+The Setting Inn Napa Valley|1205 Hillview Ln|06mn0c3s297f
+Calistoga Craftsman Inn|1213 Foothill Blvd|04rv0dp5291s
+Octo Inn Soccer Complex|1600 Capitola Way|08rt0ba79t3y
+Quality Inn & Suites Vacaville|1050 Orange Dr|09s20c8xh5cx
+University Park Inn & Suites|1111 Richards Blvd|0ba20dffd12x
+The Inn and Spa at Parkside|2116 6th St|0d2z0dne299r
+The Palms Inn||03qz0cb9b4bb
+Holiday Inn Express|4525 wesley rd|0ffi05s8h5dh~
+Americas Best Value Inn & Suites Soma|10 Hallam St|063u07j0b4a5
+Inn & Suites At Discovery Kingdom|1596 Fairgrounds Dr|07gc0adab4cy
+Laurel Inn|4550 MacArthur Blvd|07s807lub47r~
+Fountaingrove Inn|101 Fountaingrove Pkwy|03na0cxhb4bb~
+Good Nite Inn Sacramento|25 Howe Ave|0dt70dihh59r
+Gym at Holiday Inn|350 N Bayshore Blvd|06s0060d9tal
+Sherwood Inn Restaurant|2988 Almaden Expy|0a6o03ozjiaf
+Post Ranch Inn, Big Sur Ca|1 CA-220|08r508h4b4d8
+Freeport Wine Country Inn|8201 Freeport Blvd|0d410csu299r
+Hillside Inn|2901 4th St|03x20cqab4bb~
+Americas Best Value Inn|3473 W Hammer Ln|0e6x09fkb4c4~
+Petit Logis Inn|6527 Yount St|06gy0cd529dr
+Heritage Inn Express Hayward|410 W A St|08fa06ohe04w
+Ramada Inn Union Square|345 Taylor St|062z07lsd1a5
+El Rancho Inn and Suites|900 Magazine St|07fu09wte0cy
+Vintage Inn Corporation|6481 Washington St|06hb0cchd1dr
+Best Western Wine Country Inn|6411 W Banner Rd|0dxw0a5dd163
+2003 Natomas Inn & Suites Lp|2640 El Centro Rd|0cth0dztd19r
+Red Lion Inn Sacramento|1401 Arden Way|0dn90dxdd19r
+Americas Best Value Inn Corte Madera San Francisco|1595 Casa Buena Dr|05ao08nvb42l
+Point Reyes Station Inn|11591 Highway 1|032n09ts298l
+royal inn|130 Eddy St|063g07lhe0a5~
+Oasis Inn Sacramento- Elk Grove|18 Massie Court|0djz0cyxb49r~
+Days Inn by Wyndham Fremont|46101 Warm Springs Blvd|0a1105lwh54g
+Marina Inn|3110 Octavia St|05y107q229a5
+Courtyard Inn|3425 Orange Grove Ave|0e0f0e93h57m
+Mono Inn|2535 Skyfarm Dr|06d005vmb452~
+Atherton Inn Bed & Breakfast|1201 W Selby Ln|07jw05202990
+Best Western Civic Center Inn|364 9th St|063b07i9h5a5
+Days Inn & Suites Santa Cruz|600 Riverside Ave|093q01bah5b5
+Vagabond Inn Santa Clara|3580 El Camino Real|09aq0499h5b3
+Way Side Inn Thrift Shop|3521 Golden Gate Way|08ck08f8i55m
+Magliulo's Rose Garden Inn|681 Broadway|05px0bhk29bs
+Comfort Inn Calistoga Hotel|1865 Lincoln Ave|04t10ds4h51s
+Woodbridge Inn Steakhouse|18878 N Lower Sacramento Rd|0enk0ag1jtdn
+Civic Center Inn|790 Ellis St|060w07lfe0a5

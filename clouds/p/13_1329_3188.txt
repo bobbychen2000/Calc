@@ -1,0 +1,260 @@
+Marshalls|7201 Camino Arroyo|0cow01lh624m
+Costco|7251 Camino Arroyo|0col01luls4m
+Target|6705 Camino Arroyo Gilroy|0cp101jl624m
+CVS Pharmacy|800 1st St|0cfz01n6fq4m
+Starbucks|778 1st St|0cgk01n74r4m
+Chevron|7000 Monterey Street|0cm201jt944m
+Mobil|6991 Monterey Road|0cly01jk944m
+Harbor Freight Tools|6980 Chestnut St|0cnz01jza04m
+Little Caesars Pizza|1340 1st St|0cdl01n2fy4m
+Pizza Hut|1171 1st St Santa Clara|0cef01nefy4m
+Straw Hat Pizza|1053 1st St|0cel01nhfy4m
+Taco Bell|995 First Street|0cet01nf7y4m
+Round Table Pizza|815 1st St|0cfy01njfy4m
+KFC|8080 Wren Ave|0cg701nl7y4m
+McDonald's|797 First St|0cg901ne7y4m
+Cardenas Markets|727 1st St|0ch501nj9o4m
+Mountain Mike's Pizza|747 1st St|0cgz01njfy4m
+Wienerschnitzel|711 1st St|0ch801ne7y4m
+Starbucks|7030 Chestnut St|0cno01k84r4m
+El Pollo Loco|6986 Chestnut St|0cnp01k1do4m
+McDonald's|6990 Automall Parkway|0cnk01k17y4m
+Taco Bell|380 East 10th St|0cnb01jx7y4m
+Wendy's|393 E 10th St|0cn801k47y4m
+Smart & Final|250 E 10 Th Street|0cmv01jk9o4m
+Barnes and Noble|Crossing|0cpg01k22r4m
+Chick-fil-A|7060 Chestnut St|0cnz01kl7y4m
+Baskin-Robbins|785 1st St|0cgf01njba4m
+Happy Lemon|8155 Arroyo Cir|0cmj01ow374m
+Pizza Factory|363 E 10th St|0cn601k9fy4m
+Domino's|1255 First Street|0cdw01njfy4m
+Wingstop|7171 Camino Arroyo|0cp701ln474m
+Pinnacle Bank|7597 Monterey Rd|0cko01m91p4m
+Safeway|905 First St|0cfh01nk9o4m
+Mt. Madonna Park|2083 Hecker Pass Hwy|0cdt01p4fa4m
+Chevron|7999 Westwood Drive|0ce201n8944m
+Wells Fargo|777 1st St|0cgn01nk1q4m
+Fosters Freeze|7880 Monterey St|0ck801ni7y4m
+Super Taqueria|401 E 10th St|0cnh01k7do4m
+Lowe's Home Improvement|7151 Camino Arroyo Dr|0cp601l7a04m
+Carnitas el Indio|Hollister RV|0cmo01oido53
+Urban Air Adventure Park|6900 Chestnut St A-1|0cnq01jm0g4m
+Gilroy Library|350 W 6th St|0ck101kzcs4m
+ZENSHI Handcrafted Sushi|905 1st St|0cfg01nmk14m
+SiteOne Landscape Supply|7110 Alexander St|0cmf01kfeo4m
+Caltrain Gilroy Yard|7150 Monterey Rd|0clv01kckz4m
+Glen View Elementary|600 W 8th St|0cjh01ji774m
+Pharmacy|7520 Arroyo Cir|0cnn01n3fq4m
+Ace Hardware of Gilroy|1260 1st St|0cdu01n0a04m
+Santis 55 Cosina|bellhurst av|0ckq01lvdo4m
+Icicles Gilroy|7210 Camino Arroyo Dr|0cp901m1ba4m
+Cydney Casper Park|Charles Lux Dr|0chs01h2fa4m
+Palm Beach State Park|Beach Road|0cm601igfa4m~
+Chevron|7970 MONTEREY ST|0ck101nz944m
+Hecker Pass Plaza|1st St|0cds01n6ih4m
+Vine Academy|8455 Wren Ave|0cft01ovaa4m
+Santa Clara County Library|7652 Monterey Rd|0cko01mmcs4m
+U.s. Bank Branch|905 1st St|0cfi01nn1p4m
+Wells Fargo|273 E 10th St|0cmh01jx1q4m
+Leslie's|6915 Camino Arroyo Dr|0cp601ka9z4m
+Bank of America|7111 Camino Arroyo|0cpk01lb1q4m
+Nob Hill Foods|777 1st Street|0cgk01nk9o4m
+Bmo Bank N.a Branches|7865 Monterey St|0ck301nh1p4m
+Jack in the Box|7895 Monterey Rd|0ck501nl7y4m
+Starbucks|6705 Camino Arroyo|0cp101jk4r4m
+L&L Hawaiian Barbecue|7210 Camino Arroyo|0cpa01m1a24m
+Cinelux Gilroy Café & Lounge|6851 Monterey Rd|0cm001ize74m
+Togos Sandwiches|1331 1st St|0cdt01ndht4m
+Marc Jacobs|754 Fifth Avenue|0cmj01p04m4m
+Motel 6|6110 Monterey Rd|0cnt01gke04m
+Hilton Garden Inn Gilroy|6070 Monterey Rd|0cnn01gdb44m
+Hampton Inn & Suites Gilroy|5975 Travel Park Cir|0cof01fob44m
+Sally Beauty|6815 Camino Arroyo|0cpa01k19v4m
+Nordstrom Rack|6725 Camino Arroyo|0cph01jk6b4m
+Carnitas Michoacan|7484 Monterey Rd|0cl301lrdo4m
+Nick The Greek|741 1st St|0ch601nih64m
+Gilroy Veterans Memorial|75 W 6th St|0ckw01lhfa4m
+Jack in the Box|5900 Travel Park Cir|0coc01fg7y4m
+Dollar Tree|1260 1st Street|0cdv01n06b4m
+Big 5 Sporting Goods|827 1st St|0cft01nljh4m
+Club Pilates|778 1st St|0cgk01n6fx4m
+Anytime Fitness|755 1st St|0cgs01nd9t4m
+Old City Hall Restaurant|7400 Monterey Rd|0cl601li0e4m
+Grocery Outlet|333 E 10th St|0cn101k26b4m
+Ross Dress for Less|6715 Camino Arroyo|0cpc01jl6b4m
+Little India Indian Cuisine|1340 1st St|0cdl01n1bg4m
+Subway|340 E 10th Street|0cn601jxht4m
+Mariscos Costa Alegre Gilroy|850 Renz Ln|0cpf01kudo4m
+Arteagas Food Center|6906 Automall Pkwy|0co201joja4m
+76|1190 1st St|0cea01n9944m
+76|601 1st St|0chu01nc944m
+Papas and Eggs|565 1st St|0ci601nah64m
+Tacomania|565 1st St|0ci801ncka4m
+Fast Pizza Delivery|8400 Church St|0ciw01p1fy4m
+Pintello Comedy Theater|8191 Swanston Ln|0ckb01oekm4m
+China Palace|353 E 10th St|0cn601ka4d4m
+Pacific Pride|6490 S Chestnut St|0cno01id944m
+SC Fuels|6490 Automall Pkwy|0cno01id944m
+Oportun|340 E 10th St|0cn501jvfq4m
+CAT Scale|5920 Travel Park Cir|0cox01fml44m
+Baskin-Robbins|5920 Travel Park Cir|0cok01fnba4m
+Cvs Pharmacy|6705 Camino Arroyo|0cp101jhfq4m
+It's Just Wings|850 Renz Ln|0cpd01kw484m
+Buffalo Wild Wings|6805 Camino Arroyo|0coy01jzjj4m
+Subway|197 Welburn Ave|0cix01p1ht4m
+Mama Mia's|1360 1st St|0cdl01n6bu4m
+Mr. Hong's|1210 1st St|0cdx01n84d4m
+Jellyfish Seafood Bar|773 1st St|0cgs01nii24m
+Ninja Sushi|715 1st St|0ch601nek14m
+Super Burger Drive-In|611 1st St|0chr01nd3c4m
+Pinocchio's Pizza|8400 a Church St|0ciw01p0fy4m
+El Charrito Market|7638 Monterey Rd|0ckq01mgdo4m
+Los Pericos Taqueria|20 5th St|0cku01ltdo4m
+Tadka Indian Cuisine|340 E 10th St|0cn501jvbg4m
+Plaza Del Sol|8401 Church St|0cin01p0ih4m~
+Tacos El Grullense Jal|1280 1st St|0cds01n1do4m
+ExtraMile|7999 Westwood Dr|0ce201n7554m
+Torrid|8155 Arroyo Cir|0cmk01p2m64m
+CosmoProf|280 E. 10Th St|0cn601jo9v4m
+TrailersPlus|6380 Automall Pkwy|0co101hjky4m
+Mattress Firm|7171 Camino Arroyo|0cp801lmde4m
+Work World|7181 Camino Arroyo Dr|0coz01lfl84m
+Grocery Outlet Bargain Market|727 1st St|0ch501nl9o4m
+Gilroy Free Library|195 5th St|0ckc01lrcs4m~
+Lane Bryant|6815 Camino Arroyo|0cpa01k2m64m
+Bobaloca|767 1st St|0cgm01nl4r4m
+China Garden|7121 Monterey St|0clm01k64d4m
+Baskin-Robbins|6965 Camino Arroyo|0cnk01k2ba4m
+Gilroy Chevrolet|6720 Automall Ct|0cob01j21b4m
+SEI 37995|1190 1ST ST|0cea01n9944m
+BOZZO SERVICE INC|601 FIRST ST|0chu01nd944m
+Tenth|301 E Tenth St|0cmp01jz4r4m
+SIERRA PINE CONE INC|6991 MONTEREY ROAD|0clx01jk944m
+St Mary School|7900 Church St|0cjg01nk774m
+Tacos El Jalisciense|353 E 10th St|0cn101kcdo4m
+Pinocchio's Pizza|7041 Monterey St|0cls01jufy4m
+Heritage Bank of Commerce|7598 Monterey St|0ckw01m81p4m
+Longhouse Restaurant|8195 Monterey Rd|0cjo01ob4v4m
+Gilroy Valley Market|7237 Monterey Rd|0clh01km9o4m
+Del Sol Bakery|7901 Westwood Dr|0ce201my1l4m
+Pop's Public House|1300 1st St|0cdn01mz1t4m
+Ten Japan|1340 1st St|0cdm01n3by4m
+TeaLeaf|1275 1st St|0cdv01ni3i4m
+La Hacienda Mexican Restaurant|1160 1st St|0cee01n9do4m
+Pineapple Village|769 1st St|0cgt01nk104m
+Eggs & Waffles|741 1st St|0ch101nk314m
+Alehouse & Bistro|707 1st St|0cha01nk1t4m
+Panaderia Negrete|445 1st St|0cig01nc1l4m
+El Rancho Foods|211 1st St|0cjd01nh9o4m
+BBQ 152|8295 Monterey Rd|0cjm01oi1u4m
+Wheat Valley Bakery|101 Leavesley Rd|0cjn01p31l4m
+Cielito Lindo Restaurant|7460 Monterey Rd|0cl401lodo4m
+Camino Coffee|7300 Monterey Rd|0clf01l34r4m
+Taverna Bar|7287 Monterey Rd|0clc01kw1t4m
+Pearl Sushi Lovers|340 E 10th St|0cn601jwk14m
+Tacos Ameca|7001 Monterey Rd|0clv01jpdo4m
+M Noodle & Cafe|6945 Monterey Rd|0clu01jdlk4m
+Asian Buffet|6960 Chestnut St|0co401jx394m
+Famous Dave's Bar-b-que|6925 Camino Arroyo|0cpb01kc1u4m
+Farm Fresh|575 1st St|0ci301ne7t4m
+Brownell Middle|7800 Carmel St|0ciq01mvdq4m
+Ling's Mongolian BBQ|340 E 10th St|0cn501jv4d4m
+Gilroy Unified School District|600 W 8th St|0cjm01ju774m
+Cafe 152 Bread Company|60 4th St|0ckk01m8h64m
+Dream Weaver Books|7445 Monterey Rd|0cky01lm2r4m
+Tacos Del Guero|40 Hornlein Ct|0cle01l5do4m
+El Michoacano Restaurant|6966 Chestnut St|0co501jydo4m
+Platinum Theatres|6851 Monterey Rd|0clv01iy6n4m~
+T-Mobile for Business|220 E 10th St|0cmt01jqkh4m
+Los Costeñitos|195 WELBURN Ave|0ciz01p2do4m
+Gaeta's Taqueria|7820 Monterey St|0ckg01nado4m
+Garlic City Cafe|7461 Monterey Rd|0cl001lp3i4m
+John Deere|110 E Luchessa Ave|0cnt01h4gz4m
+Rra Pizza Inc|1053 1st St|0cek01ngh64m
+J & G Corporation|875 1st St|0cfo01nmh64m
+Happy Dog Pizza Co|55 5th St|0ckq01lvh64m
+H And W Pearl Inc|340 E 10th St|0cn501jvh64m
+Garlic Farm Annex|5870 Monterey Rd|0cot01ff944m
+Gilroy Buick GMC|6600 Automall Pkwy|0cnp01iq1b4m
+International Paper|6400 Jamieson Way|0coy01i0f14m
+Chama Nativa Brazilian Steakhouse|6935 Camino Arroyo Dr|0cpf01ki304m
+HomeTown Buffet|7950 Arroyo Cir|0cmo01oh394m~
+Los Junior's Mariscos|383 1st St|0ciu01ndi24m
+Gilroy Bike Center|7441 Monterey Rd|0cl101lm2h4m
+Marble Slab Creamery|1280 1st St|0cds01ndba4m~
+Christmas Hill Park Barnside|Miller Ave|0cfu01iyfa4m~
+China Delight|8045 Wren Ave|0cfz01nm4d4m~
+Mi Pueblo Food Center|727 1st St|0ch501nk9o4m~
+Associated Bank|162 W 10th St|0clm01jf1p4m~
+Con Azucar Cafe|7435 Monterey St|0cl201ll4r4m~
+The Mall At Old City Hall|7412 Monterey St|0cl801lkih4m~
+La Michoacana Plus|6904 Automall Pkwy|0cnw01joba4m~
+Pancakes & Toast Cafe|340 E 10th St|0cn501jv3i4m
+Nissan of Gilroy|6807 Automall Pkwy|0cnd01jd1b4m
+Spirit Halloween|260 East 10th Street|0cn001jmfd4m
+Sweet Sicily|1280 1st St|0cdt01n01l4m
+Louies Lasagna|767 1st St|0cgr01nhbu4m
+Relish Kitchen+Drink|707 1st St|0ch901nlh64m
+Taqueria Del Sol|433 1st St|0cii01ncdo4m
+Cafe 152|303 1st St|0cj001nf4r4m
+Great China Garden|7760 Monterey St|0ckl01my4d4m
+Bookbuyers|7541 Monterey St|0ckr01m12r4m
+Station 55|55 5th St|0ckq01lvdo4m
+Santa Cruz Bakery|340 E 10th St|0cn701jv1l4m
+Ling's Chinese Bistro|340 E 10th St|0cn501jvh64m
+Palans Pizza|7041 Monterey St|0cls01jufy4m
+Circle K|7010 Chestnut Ave|0cni01k7554m
+Tempo Kitchen & Bar|7560 Monterey St|0cl001m30e4m
+Tesla Gilroy|500 Automall Dr|0co801in1b4m
+Solorsano Middle School|7121 Grenache Way|0ce101jndq4m
+House of Bagels|793 1st St|0cgd01nj1j4m
+Walgreens|770 1st St|0cgt01n76r4m
+City Gilroy Gas Station|700 1st St|0chd01n8944m
+Quik Stop|8400 Church St|0civ01p1554m
+Taqueria Y Mariscos Chapala|303 1st St|0cj201nfdo4m
+Glen View Elementary School|600 W 8th St|0cjh01ji774m
+Las Animas Elementary School|6550 Cimino St|0chu01gp774m
+Ruffles Taqueria & Marisqueria|168 W 10th St|0cli01jfdo4m
+USPS|100 4 Th St|0cke01m5ge4m
+Laundry Room|7777 Monterey Rd|0ckb01n1cl4m
+La Flor De Jalisco|144 Lewis St|0cla01md554m
+Settle Down Brewery & Taproom|7515 Monterey Rd|0ckw01lz324m
+COVALE Rooftop Beer & Wine Bar|7534 Gourmet Alley|0ckq01m02c4m
+Promised Land Brewing Company|7419 Monterey Rd|0cl201lk324m
+Mariscos Puerto Vallarta 2|7121 Monterey Rd|0cln01k6i24m
+Floor & Decor|7900 Arroyo Cir|0cn701oi8g4m
+Super Taqueria Restaurant|6951 Monterey Rd|0cm101jddo4m
+El Centenario Bar and Grill|7990 Monterey Rd|0cjz01o21t4m
+9Round Fitness|1321 First St|0cdt01ni9t4m
+Mi Gusto Es Mexican Restaurant|433 1st St|0cii01ncdo4m
+Golden 1 Credit Union|8379 Church St|0ciq01os5h4m
+Edges Electrical Group|7120 Alexander St|0cmf01kh754m
+East Side, Gilroy||0cnt01ogfa4m
+Gilroy Farmers Market|7351 Rosanna St|0cl601l17t4m
+Paletalandia Taqueria|340 E 10th St|0cn301juh64m
+IMX Pilates|743 1st St|0cgo01nlfx4m
+Footsteps Preschool|8335 Church St|0cis01olgg4m
+Gilroy fire|7070 Chestnut St|0cna01ke834m
+Happy Daze RV|6290 Monterey Rd|0cn801h1gz4m
+A-Jay's Cheesesteaks Gilroy|1340 1st St|0cdm01n43c4m
+Bamboo Village Restaurant|8045 Wren Ave|0cfz01nm4d4m
+7-Eleven|691 1st St|0chm01ne554m
+7-Eleven|162 W 10th St|0cll01jg554m
+The UPS Store|777 1ST ST|0cgm01njib4m
+Boost Mobile|353 E 10th St Gilroy|0cn401k8du4m
+Freeway Toyota of Gilroy|6800 Automall Pkwy|0cnn01jb1b4m
+Metro by T-Mobile|280 E 10th St|0cn401jndu4m
+The UPS Store|353 E 10th St|0cmt01jtib4m
+Gilroy Chrysler Dodge Jeep Ram|455 Automall Dr|0co001j51b4m
+La Placita|7822 Monterey Rd|0ckd01n98j4m
+Vinesandpints|7511 Monterey Rd|0cku01lxh64m
+Gilroy Chinese Fast Food Inc|1210 1st St|0cdx01n7h64m
+South Bay Natural Foods|8120 Westwood Dr|0cec01nk9o4m
+Subway|875 1st St|0cfo01nmht4m
+Princess Boutique|7507 Monterey St|0cku01lw4m4m
+Greyhound: Bus Station|7250 Monterey St|0clr01kkgq4m
+Burlington|6900-6902 Chestnut St|0cnu01jq4m4m
+Big Lots|360 E 10th St|0cnc01jn6b4m
+Gilroy Police Department|7301 Hanna St|0cjx01ksg44m
+Gavilan Market|8110 Westwood Dr|0ceb01nj9o4m
+Total Wireless|353 E 10th St|0cn001k3du4m

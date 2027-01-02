@@ -1,0 +1,302 @@
+Pizza Hut|900 Coddington Center Sonoma|03ml0csbfybb
+Pizza Hut|600 Whipple Ave|07ft05crfy90
+Pizza Hut|553 El Camino Real San Mateo|05y606jcfybw
+Pizza Hut|15099 Hesperian Blvd. Alameda|089106yqfyai
+Pizza Hut|22859 Mission Blvd Alameda|08mp06pgfy4w
+Pizza Hut|1171 1st St Santa Clara|0cef01nefy4m
+Pizza Hut|3161 Senter Rd Santa Clara|0ajm03sufyaf
+Pizza Hut|464 N Mathilda Ave Santa Clara|090y04jgfyc9
+Pizza Hut|3094A Story Rd Santa Clara|0ans04a4fyaf
+Pizza Hut|102 S Park Victoria Dr Santa Clara|0a5o04w4fy6o
+Pizza Hut|720 W 11th St San Joaquin|0dlq078yfycm
+Pizza Hut|14501 San Pablo Ave Contra Costa|06lo090gfyao
+Pizza Hut|905 Broadway Solano|07c90a5ffycy
+Pizza Hut|2713 Contra Loma Blvd Contra Costa|0amr098jfy0j
+Pizza Hut|598 Parker Rd Solano|09li0bczfy3y
+Pizza Hut|4729 N Pershing Ave a|0ehj096efyc4
+Pizza Hut|6619 Florin Rd Sacramento|0dov0d37fy9r
+Pizza Hut|604 W El Camino Ave Sacramento|0das0dz2fy9r
+Pizza Hut|1100 Fulton Ave Sacramento|0dvo0dryfy9r
+Pizza Hut|920 N Main St San Joaquin|0faw07snfy6a
+Pizza Hut|5689 Cottle Rd Santa Clara|0arm03gyfyaf
+Sunglass Hut At Macy's|15555 E 14th St|08a406y062ai
+Pizza Hut|2485 El Camino Real San Mateo|07l1057pfy90
+Pizza Hut Express|2161 Monterey Rd|0aam03w6fyaf
+Pizza Hut Express|1061 Cochrane Rd|0bxb02rcfy71
+Pizza Hut|3155 Silver Creek Road Santa Clara|0ap603wxfyaf
+Pizza Hut Express|2004 El Camino Real|09kd048rfyb3
+Pizza Hut Express|95 Holger Way|09lh04rpfyaf
+Pizza Hut Express|533 Coleman Ave|09zv045nfyaf
+Pizza Hut Express|125 Shoreline Pkwy|05gy08wxfyaq
+Pizza Hut|1871 North Main Contra Costa|08rd08isfyd7
+Pizza Hut Express|5769 Lone Tree Wy|0ba508zgfy0j
+Pizza Hut Express|7505 Laguna Blvd|0drl0cjsfy3n
+Pizza Hut Express|3601 N Freeway Blvd|0d4k0e7hfy9r
+Pizza Hut|3415 Middlefield Rd San Mateo|07pc0569fy6j
+Pizza Hut Express|5001 Junipero Serra Blvd|05oe06qofy2g
+Pizza Hut Express|1500 N Shoreline Blvd|08n104qw7y77
+Pizza Hut Express|2700 5th St|073l07mpfy07
+Pizza Hut|2610 Bishop Drive Contra Costa|09j907f9fyar
+Pizza Hut|2800 Dublin Blvd Alameda|0ae006yrfy37
+Pizza Hut|2800 Naglee Road San Joaquin|0dfx07dzfycm
+Pizza Hut Express|4500 Macdonald Ave|06qd08qhfy96
+Pizza Hut|200 Vintage Way Marin|04zr09yffy7p
+Pizza Hut Express|1980 Santa Rosa Ave|03sg0ch8fybb
+Pizza Hut Express|560 Contra Costa Blvd|08qo092yfy8h
+Pizza Hut Express|4747 Pacific Avenue|0ejz097b7yc4
+Pizza Hut Express|16858 Golden Vly Pkwy|0eo607s0fy5t
+Pizza Hut Express|6507 4th Ave|0dol0dhyfy9r
+Pizza Hut|10385 Folsom Boulevard|0emd0dt3fy8v
+Pizza Hut|2617 Decoto Rd|092s061ifycv
+Pizza Hut|1737 Berryessa Rd|0a8m04ft7yaf
+Pizza Hut|4100 Manzanita Ave|0eg60e6th61z
+Pizza Hut|35 Skyline Plz|05hv06t77y2t
+Pizza Hut|3349 Mission St|060c07a17ya5
+Pizza Hut|728 Geary St|061z07m37ya5
+Pizza Hut|2603 Fruitvale Ave|07k207mvfy7r
+Pizza Hut|1058 S Green Valley Rd|0axf00ws7yda
+Pizza Hut|15790 Monterey St|0c1j02ea7y71
+Pizza Hut|5475 Snell Ave|0ak803i3h6af
+Pizza Hut|3227 S White Rd|0auo03za7yaf
+Pizza Hut|2695 El Camino Real|09g7049lh6b3
+Pizza Hut|9130 Alcosta Blvd|09sj075x7yar
+Pizza Hut|1750 Story Road Santa Clara|0aho045zfyaf
+Pizza Hut|3245 Sierra Rd|0afh04mj7yaf
+Pizza Hut|282 S L St|0b1406sdfy60
+Pizza Hut Express|1400 Fitzgerald Dr|06vi095xfy8f
+Pizza Hut|2305 Springs Rd|07lw0a2q7ycy
+Pizza Hut|140 Stony Point Rd|03ih0cnxh6bb
+Pizza Hut|1435 E Cotati Ave|03y20bu8h69g
+Pizza Hut|1749 Contra Costa Blvd|08sk08w17y8h
+Pizza Hut|4691 Clayton Rd|09e408yph62i
+Pizza Hut|1041 Alamo Dr|09aq0bwq7ycx
+Pizza Hut|2110 Railroad Ave|0a3u09drh68g
+Pizza Hut Express|10850 Trinity Pkwy|0e3g09oqfyc4
+Pizza Hut|4747 Pacific Avenue San Joaquin|0ejj0971fyc4
+Pizza Hut|21 W Lodi Ave|0ev40a9k7y63
+Pizza Hut|7141 Franklin Blvd|0dfk0d3dh69r
+Pizza Hut|10731 Coloma Rd|0er20dzxh68v
+Pizza Hut|199 Race St|09xu04277yaf
+Pizza Hut|3101 Balfour Rd|0bee08opfy1c
+Pizza Hut|31858 Alvarado Blvd|08q1063qh6cv
+Pizza Hut|700 S Winchester Blvd|09nd03yyfyaf
+Pizza Hut|1211 Tara Hills Dr|06wm09837y8f
+Pizza Hut|3150 Jefferson St|06yi0bpt7y7f
+Pizza Hut|2200 16th St|0d6n0dm8h69r
+Pizza Hut Express|1901 Junipero Serra Blvd|05mm06yn7y2t
+Pizza Hut Express|2499 Whipple Road|08s1068b7y4w
+Pizza Hut Express|1750 Story Road|0aib045z7yaf
+Pizza Hut Express|320 East 2nd Avenue|06rt05wwfyal
+Tea Hut|711 Laurel St|079b05fv37a3
+Pizza Hut Express|825 Middlefield Rd|07ho05apfy90
+Tea Hut|1541 Sloat Blvd|05h107714ra5
+Pizza Hut Express|1188 El Camino Real 4th Floor|061506gpfya2
+Pizza Hut Express|32100 Union Landing|08qj0661fycv
+Tea Hut|2815 California St|05uw07mg37a5
+The Hut|3200 The Alameda|09pw04961ub3
+Pizza Hut Express|1010 Great Mall Drive|0a1904rwfy6o
+Pizza Hut Express|3300 N. Naglee Road|0dfn07evfycm
+Pizza Hut Express|3200 Klose Way|06sf094ffy96
+Pizza Hut Express|109 Plaza Dr. Gateway Plaza Center|07kk0a9vfycy
+Pizza Hut Express|195 Gasser Dr|073l0bfufy7f
+Pizza Hut Express|9349 Big Horn Blvd|0dup0chhfy3n
+Pizza Hut Express|1015 4th Street|0d3r0dqzfy9r
+Tea Hut|325 El Camino Real|068l066n376n
+Pizza Hut|20770 Stevens Creek Blvd|08yy0415fy2s
+Pizza Hut Express|1069 B Street|08mp06qpfy4w
+Pizza Hut Express|925 Blossom Hill Rd|0abe03hjfyaf
+Pizza Hut Express|125 Crescent Drive|08s708u0fy8h
+Pizza Hut|200 W Kettleman Ln|0eub0a5ffy63
+Pizza Hut Express|2220 Bridge Point Parkway|072n05up48al
+Pizza Hut Express|233 Winston Dr|05l2075hfya5
+Pizza Hut Express|133 Serramonte Ctr|05mj06ptfy2t
+Pizza Hut Express|900 Coddington Center|03ml0cscfybb
+Pizza Hut Express|2891 Zinfandel Dr|0er80duefy8v
+Sunglass Hut|405 Hillsdale Mall|06y205ou7oal
+Sunglass Hut|3251 20th Ave|05kw075p7oa5
+Sunglass Hut|660 Stanford Shopping Center|07xu04yn7o84
+Sunglass Hut|250 Stockton St|064e07mi7oa5
+Sunglass Hut|447 Great Mall Dr Spc 516|0a2804qh7o6o
+Sunglass Hut|2217 Stoneridge Mall Rd Spc C207|09t506wu7o8i
+Sunglass Hut|1534 Redwood Hwy Spc C016|05aj08pm7o2l
+Sunglass Hut|5673 Bay St|070207zs7o3t
+Sunglass Hut|1061 Santa Rosa Plaza Spc 1061|03q90cne7obb
+Sunglass Hut|438 Sun Valley Mall Spc A218|08sk090e7o2i
+Sunglass Hut|4950 Pacific Ave|0ekc097w7oc4
+Sunglass Hut|1689 Arden Way|0do20dwi7o9r
+Beach Hut Deli|381 Soquel Ave|093z01ckhtb5
+Sunglass Hut|334 Santana Row|09nv040y7oaf
+Sunglass Hut|2976 Livermore Outlets Dr|0ag606xt7o60
+Sunglass Hut|2 Beach St|063b07sk7oa5
+Sunglass Hut|863 Factory Stores Dr|06x20bju7o7f
+Beach Hut Deli|4515 Fermi Pl|0blc0dj1ht2x
+Beach Hut Deli|7119 Elk Grove Blvd|0dqr0cf7ht3n
+Beach Hut Deli|767 Ikea Ct|0cq40dt4htdf
+Beach Hut Deli|2406 J St|0dbe0dp25y9r
+Beach Hut Deli|2095 Golden Centre Ln|0exv0e3ght8v
+Loving Hut|925 Blossom Hill Rd|0abw03hjleaf
+Java Hut|760 Center Blvd|04qv095n4r3w
+Sunglass Hut|340 Nut Tree Rd|09ml0c3a7ocx
+Sunglass Hut|1188 Broadway Plaza D26|08sz08gn7od7
+Beach Hut Deli|2535 Fair Oaks Blvd|0dvb0dp95y9r
+Pizza Hut|1477 Freedom Blvd|0b1v00zxfyda
+Pizza Hut Express|298 W Mc Kinley Ave|090d04fefyc9
+Pizza Hut|11775 San Pablo Ave|06sc08p4fy3h
+Bobby Hutton Memorial Grove|1651 Adeline St|072307t4fa7r
+Pizza Hut Express|1590 Ethan Way|0dqy0du6fy9r
+Pizza Hut|9011 Folsom Blvd|0e500dk5fy9r
+Beach Hut Deli|B 2091 Harbison Dr|09j50c1vhtcx
+Pav Bhaji Hut|37100 Fremont Blvd Suit A|096c05v7bg4g
+Loving Hut|8355 Elk Grove Blvd|0dwz0cf6le3n
+Spice Hut|625 Oak Grove Ave|07u3051mbg6j
+Loving Hut|865 Market St|064j07lflda5
+Spice Hut|594 E El Camino Real|092304bvbgc9
+Java Hut|100 Fairgrounds Dr|04e40b4y4r8d
+Java Hut|1037 Silverado Trail|074h0bl54r7f
+Hutchison Intramural Field|152 La Rue Rd|0b420dfgfa2x
+Sunglass Hut|1323 Burlingame Ave|06kt06057o1l
+Sunglass Hut|5160 Cherry Ave|0a8m03j67oaf
+Sunglass Hut|5411 Thornwood Dr|0aba03hx7oaf
+Sunglass Hut|2086 Newpark Mall|098z05lq7o7i
+Sunglass Hut|6000 Bollinger Canyon Rd|09kp07fd7oar
+Sunglass Hut|2200 Petaluma Blvd N|048z0b8q7o8d
+Sunglass Hut|61 Skymaster Dr|09nc0bc77o3y
+Sunglass Hut|131 Nut Tree Rd|09ld0c317ocx
+Beach Hut Deli|9425 Jackson Rd|0eaf0ddp5y9r
+Sunglass Hut|1356 Bass Pro Dr|0f8c07ku7o6a
+Mo's Hut|550 Via Mercado|08a506rvh6aj
+Mo's Hut|2676 Fruitvale Ave|07k907n4a27r
+Falafel Hut San Rafael|1115 4th St|056h091vdpaq
+Loving Hut Vegan Restaurant|524 Irving St|05oj07fvlea5
+Chowder Hut|2890 Taylor St|061w07s7i2a5
+Coffee Hut|2170 Shattuck Ave|076r08964r13
+Falafel Hut|701 4th St|03rh0cnydpbb
+SEA Hut|9655 Elk Grove Florin Rd|0e410ced3l3n
+Loving Hut Valley Fair|2885 Stevens Creek Blvd|09os0426leb3
+Biryani Hut|61 Serra Way|09yv04ujbg6o
+KB's Thai Hut|8055 Elk Grove Florin Rd|0e420cujkl9r
+Samraat Curry Hut|6275 Jarvis Ave|08uy05s9bg7i
+Dosa Hut|39180 Paseo Padre Pkwy|09f305tdbg4g
+Beach Hut Deli Natomas|3620 N Freeway Blvd|0d4s0e6mht9r
+Cafe Hut|975 S De Anza Blvd|090a03yah6af
+Pizza Hut|1141 Triton Ave|076305w7fy48~
+Tea Hut|2815 California St|07b505e937a3~
+Pizza Hut|567 San Mateo Ave|063106ddfya2~
+Pizza Hut Express|25800 Carols Bee Blvd|08s306mmfy4w~
+Pizza Hut|2591 S Bascom Ave|09rq03o5fy1u~
+Pizza Hut|52 Keyes St|0a7i040jfyaf~
+Pizza Hut|40655 Grimmer Blvd|09ii05o9fy4g~
+Pizza Hut|40986 Fremont Blvd|09ko05nqfy4g~
+Pizza Hut|Inside Target|09j007e2fyar~
+Pizza Hut|105 Miller St|09yb073yfy37~
+Pizza Hut|173 N McDowell Blvd|04ff0b6qfy8d~
+Pizza Hut|1801 Sutter St|08yq091xfy2i~
+Pizza Hut|8324 Elk Grove Florin Rd|0e3q0crnfy9r~
+Pizza Hut|3501 Watt Ave|0e0n0e42fy9r~
+Banana Hut|329 Kearny St|065107n9h6a5
+Ringer Hut|1072 Saratoga Ave|09fk03wpbyaf
+Masala Hut|4918 Paseo Padre Pkwy|08up05x4bg4g
+Loving Hut Vegan Restaurant|1365 Stockton St|063r07pdlea5
+Pup Hut|12505 San Pablo Ave|06qa08su3c96
+BBQ Hut|6400 Shattuck Ave|077k083k1u7r
+Hula Hut|2032 Columbus Pkwy|07s709vgby12
+Coconut Hut|1950 Waterworld Pkwy|08v40921ba2i
+SEA Hut Express|1501 N C St|0d9h0dtgh69r
+Sunglass Hut|681 Leavesley Rd|0cmm01pxjx4m
+Sunglass Hut|865 Market St|064b07ldjxa5
+Falafel Hut محل فلافل حاره|309 Beach St|093l019m7rb5
+Spice Hut|1086 N 1st St|09zq04agbgaf~
+The Saucy Hut|1955 San Pablo Ave|070708950e13~
+Beach Hut Deli Davis|109 E St|0b9a0dg05y2x
+Beach Hut Deli|1798 S Delaware St|06w605tl5yal
+Beach Hut Deli|2540 Sand Creek Rd|0ba008tk5y1c
+Sunglass Hut At Macy's|300 Stanford Shopping Ctr|07xk04yqjx84
+Sunglass Hut At Macy's|341 Sun Valley Mall|08se090bjx2i
+Beach Hut Deli & Tap Room|711 K St|0d4z0dqj5y9r
+Mission Tasty Hut|135 Anza St|09vl05mx3c4g
+China Hut|10168 San Pablo Ave|06x108il123h~
+China Hut|4021 Broadway|07a207xj4d7r~
+Donut Hut|555 Healdsburg Ave|03pv0coi4rbb~
+Tasty Hut|962 E El Camino Real|096e049ajoc9
+Beach Hut Café|1199 E Bch|05sl07re3ia5
+Sunglass Hut|1150 El Camino Real|061s06gjjxa2
+Sunglass Hut At Macy's|800 Southland Mall|08gv06k7jx4w
+Sunglass Hut at Macy's|2210 Tully Rd|0aou0424jxaf
+The Hut|550 Magnolia Ave|055108rq8j5s
+Sunglass Hut|2128 Chestnut St|05vj07pzjxa5
+Sunglass Hut|333 Jefferson St|061707rzjxa5
+Sunglass Hut at Macy's|1000 Northgate Mall|052d09amjxaq
+Sunglass Hut at Macy's|5242 Pacific Ave|0ek2098rjxc4
+Beach Hut Deli|6601 Folsom Blvd|0dop0djaht9r
+Sunglass Hut at Macy's|7621 Laguna Blvd|0ds40cjjjx3n
+Sunglass Hut|San Francisco Int'L Airport|06c206c5jxa5
+The Bike Hut|40 Pier|069n07kp2ha5
+The Bike Hut|1045 Tunitas Creek Ln|06a704dr554v
+Bamboo Hut|479 Broadway|064t07p8kpa5
+Fisherman's Hut|15930 Hesperian Blvd|08a106sp6waj~
+Noodle Hut|1810 Milmont Dr|09wp051zgx6o~
+Javva the Hutt|1 Letterman Dr|05s707ph4ra5~
+The Cajun Hut|2909 Sonoma Blvd|07ai0a4s3kcy~
+G Huts Cafe|2513 W Taron Ct|0d9r0ces4d3n~
+Sunglass Hut at Macy's|1320 Broadway Plz|08t808g3jxd7
+Bamboo Hut|5499 Snell Ave|0ak703hy1saf
+Hutchins Street Square|125 S Hutchins St|0et90aa21663
+Ralph's Cherry Hut|4450 Monterey Rd|0cqj01afgk4m
+Warming Hut Park Store|983 Marine Dr|05ml07s38ja5
+Tweed Hut Music Store|359 Merchant St|09ce0c04eacx
+Hutch Bar & Kitchen|2022 Telegraph Ave|076j07si4o7r
+Hutchins Pool|125 S Hutchins St|0eta0aa1aq63
+The Hut|10700 Macarthur Blvd|083j079s9o7r~
+Sunglass Hut|2327 Market Steeet|05wu07fp7oa5~
+Sunglass Hut|4 Embarcadero Ctr|067907oc7oa5~
+Beach Hut Deli|2081 Camden Ave|09rd03kj5yaf~
+Pizza Hut|925 Blossom Hill Rd|0aba03hg8maf~
+Beach Hut Deli|810 Tennant Sta|0c1w02f3ht71~
+Beach Hut Deli|4878 San Felipe Rd|0b1403ux5yaf~
+Beach Hut Deli|241 W Washington Ave|090k04g55yc9~
+Beach Hut Deli|8235 Laguna Blvd|0duk0cinht3n~
+Beach Hut Deli|2535 Fair Oaks Blvd|0e0x0dp0ht9r~
+The Pickled Hutch|1606 S El Camino Real|06tt05t70jal
+Sierra Club Hikers Hut|Sam McDonald Park|07c803rx0x5j
+Salvage Hut|3011 N Main St|09lx01gki5bu
+Apex By Sunglass Hut|60 31st Ave|06xh05p57val~
+Apex By Sunglass Hut|1302 Broadway Pl|08tb08g97vd7~
+Tiki Hut|340 G St|0b9r0dh0h62x~
+Hookah Hut|3288 Pierce St|06vu08hbav96
+Donut Hut|8465 Old Redwood Hwy|032r0dgb1jdk~
+Tiki Hut|400 Beach St|0943019n8pb5
+Polynesian Gift Hut|499 Vienna St|05xv073o9ba5~
+Ella Hill Hutch Center|1050 McAllister St|05y307k04ya5~
+The Coconut Hut|1201 Amalfi Cmn|0azr06wcap60~
+Ye Olde Hut|5515 College Ave|07be081p6d7r~
+The Brick Hutt|5430 Commerce Blvd|03rm0c0qkt9g~
+Hutchison Hall|425 Storer Mall|0b5r0dfm3o2x
+Sunglass Hut - Closed Location|545 Downtown Plz|0d460dqp7v9r
+Sunglass Hut|5308 Pacific Ave|0ejs098zjxc4~
+Loving Hut Vegan Cuisine - Milpitas|516 Barber Ln|09wk04shle6o
+Hutten Jewelers|3603 Sacramento St|05rr07m9c1a5
+Ella Hill Hutch Community Center|1050 McAllister St|05y307k24ya5
+Car Hut|3805 Florin Rd|0dep0d39lb9r
+Bling & Shine Hut|30665 Union City Blvd|08ml065qc1cv
+Sprinklebutt Trinket Hut|3641 Mission St|05zn078l9ba5~
+Zac's Quick Fix Phone Hut|2955 Union Ave|09s903ly76af~
+The Hut|1300 E Covell Blvd|0bb10dl6kr2x~
+Apex By Sunglass Hut|1689 Arden Way|0dog0dwejx9r~
+Cigars Tobacco Hut|1807 Santa Rita Rd|0a8206rwkr8i
+Kevin Huth|1848 Fulton Ave|0dvp0dvtc19r
+Sunglass Hut at Macy's - Mens|3051 Stevens Creek Blvd|09nt041ljxb3
+Phone Hut Cell Phone Repair|311 N Capitol Ave|0ag804ecduaf
+The Saucy Hut|570 Paseo Grande|07l507pn8paj~
+Sunglass Hut Internatl|7 Mount Lassen Dr|04v609gkjxaq~
+Sunglass Hut Internatl|2550 Somersville Rd Frnt|0ah0099ujx0j~
+Pav Bhaji Hut|Food Truck|09ap04fb8pc9~
+Warming Hut Café and Bookstore||05vy07443ia5~
+Huttig Building Products|8120 Power Ridge Rd|0du50dc73a9r
+Sunglass Hut - Closed Location|250 University Ave|080c04zb7v84~
+Sunglass Hut - Closed Location|3200 Naglee Rd|0dfp07ep7vcm~
+Hutchinson Marine Services|5663 N Arlington Blvd|06r908wq2m13~
+JGI Corn Hut|2868–2878 Pacheco Pass Hwy|0d0d01lx8p4m~
+Phone Hut Cell Phone Repair Santa Clara|2261 The Alameda|09s10479dub3
+The Saucy Hut|3811 San Leandro St|07ju07i48p7r~
+Sunglass Hut at Macy's - Closed|200 W Washington Ave|090l04fx7vc9
+PHONE HUT Cell Phone Repair Lyca Mobile Boost Mobile|39475 Fremont Blvd|09en05qsdu4g

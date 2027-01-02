@@ -1,0 +1,358 @@
+Kaiser Permanente|1440 168th Ave|08fc06vtb0ai
+Kaiser Permanente|97 San Marin Dr|04ld0a79b07p
+Kaiser Permanente|9201 Big Horn Blvd|0du00cj9b03n
+Kaiser Permanente|2345 Fair Oaks Blvd|0dtu0dp8b09r
+Kaiser Permanente|10050 N Wolfe Rd|095k041hb02s
+Kaiser Permanente|3900 Lakeville Hwy|04r10b1lb08d
+Kaiser Permanente|975 Sereno Dr|07c90a8ub0cy
+Kaiser Permanente|3925 Old Redwood Hwy|03l20czgb0bb
+Kaiser Permanente|1550 Gateway Blvd|08tq0bajb03y
+Kaiser Permanente|914 Marina Way S|06im08mvb096
+Kaiser Permanente|1301 Pinole Valley Rd|071q099gb08f
+Kaiser Permanente|2240 Mercury Way|03gj0ci9b0bb
+Kaiser Permanente|5900 State Farm Dr|03t20bzob09g
+Kaiser Permanente|3285 Claremont Way|06x30bqbb07f
+Kaiser Hospital|700 Lawrence Expy|099m044xb0b3
+Kaiser Hospital|930 Marina Way S|06iv08mvb096
+Kaiser Redwood City|1100 Veterans Blvd|07jj05b4b090
+Kaiser Labor And Delivery|1150 Veterans Blvd|07j205bgb090
+Kaiser Lawrence ICU|700 Lawrence Expy|099k044xb0b3
+Kaiser Women's Health|7373 N West Ln|0eo209dyb0c4
+Kaiser Permanente|1761 Broadway St|07au0a9kb0cy
+Kaiser Foundation Hospital|99 Montecillo Rd|04z509afb0aq
+Kaiser Emergency Services|6600 Bruceville Rd|0dpw0cvtb09r
+Kaitlin Doolan|975 Sereno Dr|07co0a8cb0cy
+Kaiser Permanente Pleasanton|5600 Stoneridge Mall Rd|09tn06vjb08i
+Psychiatry At Kaiser Elk Grove|9201 Big Horn Blvd|0du60cjjb03n
+Kaiser Point West Radiology|1650 Response Rd|0dnl0dv1b09r
+Kaiser Permanente Pharmacy|4501 Sand Creek Rd|0azm08vnfq0j
+Kaiser Permanente Pharmacy|7373 West Ln|0eod09ehfqc4
+Kaiser Permanente Pharmacy|1721 W Yosemite Ave|0f3807pbfq6a
+Kaiser Radiology|1777 W Yosemite Ave|0f3807pgb06a
+Kaiser South Sanfrancisco|1200 El Camino Real|05vc06mob0bw
+Kaiser Surgery Center||075y0a8yb0cy
+Kaizoku Sushi|949 Ruff Dr\nSan Jose|0a8k04f2k1af
+Kaiser Permanente 24-hour pharmacy|250 Hospital Pkwy|0ast03e6b0af
+Kaiser Labor And Delivery|2425 Geary Blvd|05ua07kxb0a5
+Antioch Kaiser|4501 Sand Creek Rd|0azo08vmb00j
+Kaiser Dan B Moore|6600 Bruceville Rd|0doy0cvwb09r
+Kaiser Permanente San Bruno Medical Offices|901 El Camino Real|061306evb0a2
+Kaiser Permanente Dublin Medical Offices and Cancer Center|3100 Dublin Blvd|0acr06yyb037
+Kaiser Permanente Pharmacy|3801 Howe St|07a707wrfq7r
+Kaiser Permanente Corporate Offices|1 Kaiser Plaza|077y07skb07r
+Kaiser Ob/Gyn|3779 Piedmont Ave|07a607web07r
+Kaiser Foundation Hospital Santa Rosa|401 Bicentennial Way|03ne0cwab0bb
+Kaiser Foundation Hospitals|2894 Homestead Rd|099h044vb0b3
+SSF Kaiser Permanente Hospital||05v706mqb0bw
+Kaiser Permanente San Jose Medical Center|250 Hospital Pkwy|0asq03e3b0af
+Kaiser Permanente Orthopedic Surgery|3975 Old Redwood Hwy|03kk0czrb0bb
+Kaiser Permanente South Sacramento Medical Center|6600 Bruceville Rd|0dpn0cvrb09r
+Kaiser Cardiology|348 Homestead Rd|09a0044vb0b3
+Kaiser Oakland IFT Ambulance Parking|3600 Broadway|079h07w5b07r
+Kaiser Eye Clinic||0dqs0cvcb09r
+Kaiser Center Rooftop Garden|300 Lakeside Dr|077q07safa7r
+Kaiser Hospital|37400 Hesperian Blvd|08lz068nb04w~
+Kaiser Injection Clinic San Jose|260 International Cir|0asz03egb0af
+Kaiser Oakland|3800 Broadway|079u07x0b07r~
+Kaiser Permanente Arena|140 Front St|092x01aqjqb5
+Kaiser Permanente Medical Group|710 Lawrence Expy|099q0450b0b3
+Kaigan Sushi|560 1st St|081509msby12
+Kaigan Sushi|3215 Oak Knoll Dr|0798056ik190
+Kaiser Cafeteria|700 Lawrence Expy|099e044r3ib3
+1 Kaiser Plaza|1 Kaiser Plz|077y07skih7r
+Kaigan Sushi|2138 Springs Rd|07l90a2vk1cy
+Yo-Kai Express|135 4th St|065907lggxa5
+Kaisen Don|1042 Marina Blvd|080r071pbyai
+Kaito|830 41st Ave|09j4019j12b5
+Kaito|1855 41st Ave|09im01d0k11y
+Kaiser Pharmacy|690 Lawrence Expy|09a3044wfqb3
+Kaiser Medical Offices||03no0cweb0bb~
+KaiserTerraLinda|99 Montecillo Rd|04z909ajb0aq
+Kaiser Radiology||0eo709e7b0c4
+Kaiser Santa Clara||09h2046tb0b3
+Kaiser Santa Rosa||03ks0czmb0bb
+Kaiser icu||0dpu0cvvb09r
+Yo-Kai Express|401 E Millbrae Ave|06cd066y126n
+Yo-Kai Express|3501 Breakwater Ct|08bm06ee124w
+Kaiser Foundation Hospital San Francisco|2425 Geary Blvd|05ua07kyb0a5
+Kaiser Delta Square Pharmacy|3670 Delta Fair Blvd|0agn09aqfq0j
+Kaiser South San Francisco||060n06fob0bw~
+Kaiser Surgery Center||07cg0a8kb0cy
+Kaiser Permenente Oakland Hospital||07pv07ntb07r
+Kaisen Don|1939 Ocean Ave|05oo0752k1a5
+Kaizoku Sushi|949 Ruff DrSan Jose|09xq048ok1af
+Kaiser Permanente Pharmacy|7601 Stoneridge Dr|09tn06vgfq8i
+Kaiser OR|2425 Geary Blvd|05u807kvb0a5~
+Kaiser Eye Department|1635 Divisadero St|05v807lmb0a5~
+Kaiser Sleep Lab|450 6th Ave|05of07kbb0a5~
+Kaiser 10th Floor PICU|3600 Broadway|079o07w8b07r~
+Kaiser Orthopedics|Kaiser Orhopedics|07cl0a8cb0cy~
+Kaiser Medical Records|6600 Bruceville Rd|0dpr0cvyb09r~
+Vallejo Kaiser Oncology||07cg0a8ib0cy
+Kaiser Sand Creek Minor Injury Clinic|4501 Sand Creek Rd|0azk08vqb00j
+Kaiser Permenente Oakland Hospital||07nw07nmb07r
+Kaiser South San Francisco||061c06gkb0bw~
+Kaiser Round Barn|3559 Round Barn Blvd|03n10cy5b0bb~
+Kaiser Permanente Pharmacy|110 Cooper St|092401ckfqb5
+Kaiser Permanente South San Francisco Medical Center|1200 El Camino Real|05v106mmb0bw
+Kaiyō Handroll Bar|1838 Union St|05xz07p9bya5
+Kaiser Optical Services||099x0451b0b3~
+KAIZEN & COFFEE|2337 S El Camino Real|06wc05qy4ral
+KAIYŌ Rooftop|701 3rd St|068c07jxbya5
+Kaita Restaurant|215 Jackson St|0a2s048kbyaf
+Kailash Parbat Dublin|3982 Summit Rd|0aat06z8bg37
+Kaia's|480 Hartz Ave|099s07vla22v
+Kaiser Hospital pickup|425 St Joseph's Ave|05ub07kyb0a5~
+Kailash Parbat Santa Clara|3406 El Camino Real|09c5049cbgb3
+Ka Kai Northern Thai|4133 18th St|05wa07evkla5
+Kaizen Campbell|330 E Hamilton Ave|09or03t5k11u
+Kaiser Head & Neck Surgery Dept|3600 Broadway|079i07wcb07r
+Kaiser Premenente Medical Center|1650 Response Rd|0dnm0dv2b09r
+Kaiser Fremont ICU||09g605t7b04g
+Kaia FIT|3170 Jefferson Blvd|0cqe0dfbjidf
+Kaiser Permanente Union City Medical Offices Pharmacy|3553 Whipple Rd|08lz068dfqcv
+Kaiseki Saryo Hachi|1861 El Camino Real|06a3064zby1l
+Izumi Kaiten Sushi|1737 Post St|05xr07lnk1a5
+Kaizen Group Inc|6409 Riverside Blvd|0cst0d6zh69r
+Kaiser Walnut Creek Main Pharmacy|1425 S Main St|08sy08fgfqd7
+Kaiser Richmond Hospital Pharmacy|901 Nevin Ave|06h008rufq96
+Kaigan Sushi|773 Laurel St|079l05fnbya3~
+Kaiser Permanente MRI Building|925 Maple St|07jd05b7b090~
+Kaiser Permanente 4th Floor|1200 El Camino Real|05vb06mlb0bw~
+Kaiser Foundation Health Plan|1200 El Camino Real|05vb06mnb0bw~
+Kaiser Permanente Podiatry|270 International Cir|0ass03eib0af~
+Kaiser Santa Teresa One North|260 International Cir|0asy03ehb0af~
+Kaiser 10th Floor Pediatrics|3600 Broadway|079p07w9b07r~
+Kaiser Nutritional Services|1425 S Main St|08t008f5b0d7~
+Kaiser Permanente SSC Library|6600 Bruceville Rd|0dpo0cvwcs9r~
+Kaiser Permanente Shop KP at The Plant Shopping Center|111 Curtner Ave 60|0aao03vkb0af
+Kaiwa Sushi Wc|1534 Locust St|08s108hnk1d7
+Kaiser Medical Center Birch Pharmacy|910 Marshall St|07j305azfq90
+Kaiser Permanente Milpitas Medical Offices Pharmacy|770 E Calaveras Blvd|0a3f04vsfq6o
+Kaiser Permanente Distribution Center|300 Pullman St|0bg6070bfq60
+Kaiser Permanente Emergency|1495 S Main St|08t308f47ad7
+Kaiser Wyndham Medical Building|7300 Wyndham Dr|0dqr0cvdfq9r
+Kaiser Vallejo Call Center|1617 Broadway St|07bh0a7ub0cy~
+Kai Bistro|1057 MacArthur Blvd|086j076v4dai
+Kaisen don balboa|3516 Balboa St|05fe07j1h6a5
+Aloha Kai Studio|6 Petaluma Blvd N|04br0b2bh68d
+Kaiser Redwood City Acupuncture Clinic|1400 Veterans Blvd|07kj05bab090~
+Kaiser Richmond Medical Center||06yf096ub08f~
+Kaiser Walnut Creek Pediatric Center|1425 S Main St|08t008f7b0d7~
+Kaiser French Campus Pharmacy|4141 Geary Blvd|05og07kbfqa5
+Kaiser Permanente Point West Laboratory|1650 Response Rd|0dnn0dv2fq9r
+Kaiju Eats Ramen and Izakaya|3409 Geary Blvd|05qs07klbya5
+Hashiri Bettei Kaiseki Aoki|14417 Big Basin Way|090a03jhbybf
+Kaiser Two North Building|270 International Cir|0ast03egfqaf
+Lily Kai Chinese Cuisine|3100 Lakeville Hwy|04mt0b244d8d
+Kaiser Cafeteria|2024 Geary St|05uw07kx3ia5~
+Kaiser Cafeteria|3600 Broadway|079m07wa3i7r~
+KAI Japanese Restaurant|5190 Stevens Creek Blvd|09as0418k1af
+Kaia Fit Vacaville|775 E Monte Vista Ave|09dz0c1bm9cx
+Kaiser Emergency Deer Valley||0b0108vqb00j
+Kaiser Cardiology 270 International Circle|270 Hospital Pkwy|0ass03eib0af
+Kaiser Pharmacy|24700 Hesperian Blvd|08it06erfq4w~
+Kaiser Permanente Pharmacy|7520 Arroyo Cir|0cnk01n2fq4m~
+Kaileh Hotel|1041 Valencia St|060f07dnb4a5
+Kaiser Permanente Hospital, Santa Clara, California||09os047zb0b3
+Kaiser Permanente Optometry|3772 Howe St|07a207wh7o7r
+Kaidao Thai Street Food|9679 Folsom Blvd|0edg0dodkl9r
+Kaijin Mma|245 Mount Hermon Rd|091401wb9tbh
+Kaiser Hospital Walnut Creek||08tj08tqb08h
+Lassen Building Kaiser Walnut Creek|329 Lennon Ln|091508peb0d7
+Social Work Servces- Kaiser Permanente South Sacramento|6600 Bruceville Rd|0dpt0cvub09r
+Kaiser Permanente Medical Center-Santa Clara|200 E Hacienda Ave|09le03lxb01u
+Kaiser Permanente Vacaville Medical Office Pharmacy|1 Quality Dr|09qj0c92fqcx
+Kaia FIT Laguna Elk Grove|3137 Dwight Rd|0deu0cju2s3n
+Kaiser Pediatric in Vallejo||07cl0a8cb0cy~
+Kaijin Mma|4652 Scotts Valley Dr|095401x92zbh
+Oakland Kaiser Ophthalmology||07a107whb07r~
+Ssf Kaiser Radiology Department||05vc06mqb0bw
+Kaiser Permanente Santa Clara Medica Center|710 Lawrence Expy|06ud05fab0b3~
+Kaiser Permanente Intensive Care Unit|1100 Veterans Blvd|07j805bdb090~
+Kaiser Permanente Head And Neck Dept.|2226A Westborough Blvd|05v306mwb0bw~
+Kaiser Permanente San Leandro Labor & Delivery|2500 Merced St|07zu0700b0ai~
+Kaiju Cooks|1650 Balboa St|05kx07jcgxa5~
+Kaiser Permanente San Francisco Distribution Center|2130 O'Farrell St|05w807k2b0a5~
+Kaiser Permanente French Campus Lab|4131 Geary Blvd|05oi07k4b0a5~
+Kaiser Permanente French Campus Physical Therapy|4131 Geary Blvd|05og07k2b0a5~
+Kaiser Permanente Musculoskeletal Medicine|1600 Owens St|067k07gvb0a5~
+Pak-kain|Sutter Street|064707mo82a5~
+Kaiser Permanente Labor & Delivery|700 Lawrence Expy|099o044sb0b3~
+Kaiser Orchard Cafe|700 Lawrence Expressway|099m044w3ib3~
+Kaijiken|2855 Stevens Creek Blvd|09o0041ygxb3~
+Kaia Hawaiian BBQ|925 Blossom Hill Rd|0abj03hca2af~
+Kaiser Permanente Business Office|275 International Cir|0at803ehb0af~
+Kaiser Permanente Hospital 250 Parkway|250 Parkway Hospital|0asr03e1b0af~
+Kaiser Santa Clara Cfm|710 Lawrence Expy|091o04d47tb3~
+Kaiser Permanent General Surgery|Lawrence Expy|09aa047sb0b3~
+Sushi Kai|1728 N Milpitas Blvd|09yc0523k16o~
+Lily Kai|89 E Blithedale Ave|052008j7126m~
+Kaiser Permanente Injection Room|3600 Broadway|079n07wab07r~
+Kaiser Permanente Labor and Delivery|401 Bicentennial Way|03ng0cweb0bb~
+Kaiser Farmer's Market|1425 S Main St|08sp08f87td7~
+Vacaville Kaiser Orthopedic||09qc0c9fb0cx~
+Kai Japanese Cuisine|9261 Laguna Springs Dr|0dwl0cigk13n~
+Kaiser Permanente Physical Therapy, Union City||08m40683b0cv
+Kai Ming Head Start|426 33rd Ave|05gb07kjgga5
+Kaia FIT|3451 Airway Dr|03k50cxe9tbb
+Pharmacy l Kaiser Permanente Alameda Medical Offices|2417 Central Ave|07e607fufq0c
+Pharmacy 2 l Kaiser Permanente Vacaville Medical Center|1 Quality Dr|09qj0c92fqcx
+Kaiser Vacaville Infusion Center||09qb0c9gb0cx
+Kairos|586 Mayfield Ave|07yr04sbd1c1
+Gurmeet Kaila Insurance Agency Inc|3995 Smith St|08my065ch6cv
+Kailash Hotel|179 Julian Ave|060g07g6b1a5
+Kaiser Permanente San Jose Farmers' Market|250 Hospital Pkwy|0asv03eh7taf
+Henry J. Kaiser Jr. Elementary School|25 S Hill Ct|07h0084i777r
+Kaiser South Sacramento Farmers Market|6600 Bruceville Rd|0dpg0cvy7t9r
+Kaiser Health Plan A & B Pharmacy|10725 International Dr|0epv0dpqfq8v
+Kaiser Fracture Clinic Orthopedics||099z044wb0b3
+Kaiser Permanente Pharmacy|2185 W Grant Line Rd|0dgd07dhfqcm~
+Kaizen Lounge|33 E San Fernando St|0a4a044kd3af
+Kaiser Park Sheilands Walnutcreek Vision Center : )|370 Lennon Ln|091908pifad7
+Kaia FIT Brentwood|4501 Ohara Ave|0bkl08s59t1c
+Kaia Fit Natomas|1435 N Market Blvd|0d5l0e94jf9r
+Kaiser - Orthopedics 1/Podiatry|2025 Morse Ave|0dxx0dwcb09r
+Kaiser Pediatric Inpatient Unit|Lawrence Expwy|099f0451b0b3~
+Kaiser Antioch Orthopedics/podiatry|4501 Sand Creek Rd|0azk08vrb00j
+Kaiser Antioch Orthopedics/podiatry|4501 Sand Creek Rd|0ayx08ueb00j
+Kaiser San Rafael Ambulance Bay|99 Montecillo Rd|04za09apb0aq~
+Kaiser Allergy/Immunology Department|2345 Fair Oaks Blvd|0dtw0dp9b09r
+Kai's Japanese Restaurant|1245 Park St|07dd07f9k107~
+Kaiser Permanente Mission Bay Pharmacy|1600 Owens St|067h07gxfqa5
+Kaiser Health Plan Yosemite Phy|350 Lennon Ln|091608p7fqd7
+Kaiser Permanente Optical Center|710 Lawrence Expy|09a604507ob3
+Kaizen & Coffee: Commons|650 Shell Blvd|076805ua4r48~
+Mission Bldg (Kaiser Fremont)|39400 Paseo Padre Pkwy|09gh05t2b04g~
+Kaiser Santa Teresa/San Jose Cafeteria|250 Hospital Pkwy|0asy03ekb0af
+KaiaFIT San Rafael|1417 4th St|055e091x9taq
+Kailey's Donuts|931 Golf Course Dr|03wr0c1t6l9g
+Kaia Fit North Concord|1190 Burnett Ave|08tn09349t2i
+Kaiperm Credit Union|325 N Wiget Ln|091q08pd5hd7
+Kaia Fit Davis|417 Mace Blvd|0blx0di59t2x
+Kaia FIT Franklin|2521 W Taron Ct|0d9y0cek9t3n
+Kaia FIT Elk Grove|9589 2nd Ave|0e5f0cf69t3n
+Kaia FIT Carmichael|6810 Fair Oaks Blvd|0efx0e2z2s1z
+Kaia FIT Fair Oaks|9045 Fair Oaks Blvd|0epv0e682s1z
+Henry J. Kaiser Memorial Park|1900 Rashida Muhammad St|076007s9dy7r
+Mountain View Aiki Kai|201 S Rengstorff Ave|08ij04mvdb77
+Kona kai Village Apartments|3066 Willow Pass Rd|093l093waf2i
+Kaiser Permanente South San Francisco Cafeteria|1200 El Camino Real|05vb06ml3ibw
+Kaiser Santa Clara Farmers' Market|710 Lawrence Expy|099q04517tb3
+Kaiser Mri||099g044yh6b3
+Kaia Fit Sacramento|221 Lathrop Way|0det0duw9t9r
+Kaiser Permanente: Oakland Medical Center|2000 Broadway|076z07seb07r~
+Kaiser Fremont Ambulatory Surgery Center||09g205sxb04g
+Kai Ming Head Start|820 Battery St|066207pi77a5~
+Kaiser Santa Clara, Head & Neck Surgery|3690 Homestead Rd|099r0452b0b3
+Kaiser Respiratory Therapy 2nd Floor|975 Sereno Dr|07cm0a8hb0cy~
+Kaiser Permanente San Jose Medical Center Emergency Room|Hospital|0aso03ec7aaf
+Kaiten Sushi||06r805vzbyal~
+KAI lagree studio|415 N Mary Ave|08xn04jyfxc9~
+Kai Lagree Studio|1910 N Capitol Ave|0a5y04nsfxaf~
+Kaiser Permanente 24 Hour Pharmacy|975 Sereno Dr|07cc0a8hfqcy~
+Kaijin MMA|5346 Scotts Valley Drive|096m01ztdbbh
+Kaiser Permanente Cafe-new Building|291 W MacArthur Blvd|079i07wi3i7r
+Nichi Bei Kai Cultural Center|1759 Sutter St|05y407m05ka5
+Kaiwa Art and Play Space|185 Walnut Ave|091k01bz6zb5
+Kaiser Permanente|5810 Owens Dr|0a3a06xl588i
+Kaiser Permanente|1950 Franklin St|077607rx587r
+Kaia F.I.T. Rohnert Park|6445 Redwood Dr|03q70bxv2s9g
+Kaiser - Oncology Dept.||07z806zkb0ai
+Kaiser Health Plan Mob 1 Phy|975 Sereno Dr|07cb0a8ifqcy~
+Kaiser Foundation Health Plan Pharmacy|2238 Geary Blvd|05uy07l6fqa5
+Kaiser Hayward Minor Injury / Urgent Care||08j106f4b04w
+Kaiser Permanente Redwood City Farmers' Market|1150 Veterans Blvd|07ja05bd7t90~
+Hui Kai Sing Co.|1112 Taraval St|05ki079zkta5~
+Kaiser Glass|801 S Van Ness Ave|061m07eqapa5~
+Kai Ming Headstart|6221 Geary Blvd|05ia07k6gga5~
+Kaiser Urgent Care|5593 Geary Blvd|05wr07k9laa5~
+Peet's Coffee at Kaiser Permanente Santa Clara|Lawrence Expy|099g044r4rb3~
+Kaiser Surgery Unit 200 - Waiting Room|Homestead|099r044wb0b3~
+Kaiser Permanente Gym|260 International Circle|0asz03ei9taf~
+Kidango Marie Kaiser|4457 Seneca Park Ave|09j605k1gg4g~
+Kailuna Co.|Tasman Dr|09aw04nn59c9~
+Kaiser Hospital Building 2Nd Floor Station 22(Procedure)|3600 Broadway|079m07wbb07r~
+Kaiser Martinez Farmer's Market|200 Muir Rd|08ei097f7t6d~
+Kaiser Permanente - Yosemite Building|329 Lennon Ln|091808pbb0d7~
+Kaiser Permanente Emergency|5601 Deer Valley Rd|0az008vy7a0j~
+Kaiser Optometry|7373 West Ln|0eog09e67oc4~
+Kaiser Acupunture And Pain Management||07a007wib07r~
+Kaiser Pharmacy276 Medical Bldg. First Floor|276 International Cir|0as303e8fqaf~
+Kaiser Pharmacy, Cypress Building|1190 Veterans Blvd|07ji05bgfq90
+Kaiser Permanente School of Allied Health Sciences|938 Marina Way S|06is08mqdg96
+Pharmacy   Kaiser Permanente Berkeley Medical Offices|2621 Tenth St 2nd Floor|070v085yfq13
+Pharmacy   Kaiser Permanente Davis Medical Offices|1955 Cowell Blvd|0bcq0dfifq2x
+Kaiser Permanenete Child/ado Psy|19000 Homestead Rd|09840454b02s~
+Kairos Public School Vacaville Academy|129 Elm St|09bz0bzbgpcx
+Kaiser Optical Sales|7373 N West Ln|0eoi09ec7oc4~
+Pharmacy   Kaiser Permanente Scotts Valley Medical Offices|5615 Scotts Valley Dr|097a020vfqbh
+Kaiju BJJ Academy|227 G St|0b9r0dgkdb2x
+Kaiser Optical Sales Department|1650 Response Rd|0dnq0dv17o9r~
+Kaiser Nc - Building 3 Pharmacy|270 International Cir|0ass03eifqaf
+Kai Ming Head Start North Beach Center|1170 Columbus Ave|061j07r7gga5
+Kai Hotels, Lp|8820 Brentwood Blvd|0bo508o4d11c
+Kai Hospitality, Lp|7605 Brentwood Blvd|0blk08u9d11c
+Jag Mohan S. Kailey, Incorporated|1186 N Main St|0fay07tnh66a
+Kaiser Permanente Hospital, Santa Clara, California||09l504bsb0b3~
+Kaiser Permanente Educational Theatre|1438 Webster St|076v07qufj7r
+Kaiser Optometry Department|710 Lawrence Expy|099v044z7ob3~
+Kaiser Vision essentials|2471 Naglee Rd|0ddk07e27ocm~
+Kaiser Oakland Employee Fitness Center|3701 Broadway|079k07wp9t7r
+Kaiser Mammogram/ultrasound Clinic||07ce0a8jb0cy
+Hayward Kai-Feng Chinese School|22100 Princeton St|08i306qech4w
+Kai Ming Head Start St. Luke's Center|1755 Clay St|060207nlgga5
+Kaizen Performance & Personal Training|974 Cherry Ave|09yg03xn9taf
+Kaiser Permanente IT|1470 Maria Ln|08tj08fd58d7
+Kaiser Health Park Shadelands Phy|320 Lennon Ln|091d08p5fqd7~
+Kaiser Permanente Pharmacy|901 El Camino Real|061306eu6ra2~
+Kaiser Optometry Vallejo||07cn0a877ocy
+Kaiser Parking Garage|272 International Circle|0as903effbaf~
+Kaiser Parking Garage|Kaiser Vallejo Parking Garage|07cs0a87fbcy~
+Pharmacy   Kaiser Permanente Mountain View Medical Offices|555 Castro St|08mq04jofq77
+Pharmacy   Kaiser Permanente Campbell Medical Offices|220 E Hacienda Ave|09le03lxfq1u
+Pharmacy   Kaiser Permanente San Rafael Medical Center|99 Montecillo Rd|04z909anfqaq
+Kai Shen Wing Chun and Escrima|1395 El Camino Real E|065o068zdb6n
+Jujitsu Yoshin Jitsu Kai|119 N Livermore Ave|0b1906tgdb60
+Nishi Kaigan Iaido Dojo|2525 Eighth St|0702086cdb13
+Martinez Wado Ki Kai|4711 Mangels Blvd|086r0azcdb3y
+Kaiser Permanente Fremont Farmers' Market|5060 Commercial Cir|090m09ea7t2i~
+Midori Kai Boutique|575 N Shoreline Blvd|08nx04n58177~
+Wado Ki Kai|200 Packet Landing Rd|07eo07b9c707~
+Kain Performance|20 High School Ct|09fu039ejg68~
+Kaiser 3rd Floor Niles East Pharmacy - Fremont|Paseo Padre Pkwy|09gg05svfq4g~
+Kaiser Permanante Pharmacy (2nd Fl)|2621 10th St|070u0865fq13~
+Kaiser Permanente Medical Center Cafeteria|401 Bicentennial Way|03no0cwdhtbb~
+Toshi's Teriyaki Grill - Antioch Kaiser|4501 Sand Creek Rd|0azt08vvh60j~
+Vision Essentials by Kaiser Permanente|1650 Response Rd|0dno0duz7o9r~
+Kaiser Permanente Parking Garage|700 Lawrence Expy|099m044vfbb3
+Vision Essentials by Kaiser Permanente (inside Kaiser)|975 Sereno Dr|07ch0a8pjxcy
+Vision Essentials by Kaiser Permanente (inside Kaiser)|4501 Sand Creek Rd|0azn08vmjx0j
+Kai Ming Pmsquare Children's Center|671 China Basin St|068b07hugga5~
+Kairos Innovative Scholars Pathway - KISP|850 Sunflower St|09u70bxkhvcx
+Emergency Room   Kaiser Permanente Oakland Medical Center|Hospital and Medical Offices|079t07wc7a7r
+美國舊金山鯉魚門御膳茶寮 Kai Palace||09ws04s2kg6o~
+Japan Martial Arts Dojo Yusei Kai Karate|705 Capitol Expressway Auto Mall|0ab003o0dbaf
+Kaiser Optometry/opthamology||09g205sz7o4g
+Kaiser Hele-Pad Parking|700 Lawrence Expwy|099k044ufbb3~
+Kaiser Center Parking Garage|300 Lakeside Dr|077s07s9fb7r~
+Kaiser Medical Center Garage|3751 Broadway|079j07wvfb7r~
+Rissho Kosei-Kai Buddhist Center|1031 Valencia Way|05ho064w3881
+Kai Ming Head Start - Tkl Center|950 Powell St|063n07nygga5
+Kaixin Language School (san Francisco)|870 Market St|064607lncha5
+Kaisahan of San Jose Dance Company|1677 Park Ave|09ud043q5waf
+Emergency Room   Kaiser Permanente San Rafael Medical Center|99 Montecillo Rd|04zg09aq7aaq
+CrossFit KaiWai (Pasifika Strength & Conditioning)|8605 Folsom Blvd|0dzw0di29t9r
+Kaiser Permanente Parking Garage|3510 Broadway|079g07w8fb7r~
+Optical Center   Kaiser Permanente Martinez Medical Offices|200 Muir Rd|08et097gjx6d
+Emergency Room   Kaiser Permanente Vacaville Medical Center|1 Quality Dr 1st Floor|09q30c957acx
+Kaiser Optometry Union City||085706st7oai~
+Ministerios Kairos|401 Hudson St|07f2058r4g90~
+Kaiser Er - Manteca|1777 W Yosemite Ave|0f2v07p77a6a~
+Kai Ming Head Start - Sunset Center|2800 Taraval St|05fi079rgga5~
+Kaiser Permanente Medical Office Bldg 4/Urgent Care|6600 Bruceville Rd|0dq50cvwla9r~
+Parking Garage Kaiser Permanente|2190 Ofarrell St|05uw07kyfca5~
+Kai Ming Head Start - Rainbow Center|799 Pacific Ave|064307otgga5~
+Emergency Room   Kaiser Permanente Antioch Medical Center|4501 Sand Creek Rd|0azo08vm7a0j~
+Impark At Kaiser Center|300 Lakeside Dr Lot 428|078007s8fb7r~
+Kaiser Permanente - Howe Parking Garage|3780 Howe St|07a707wmfb7r~

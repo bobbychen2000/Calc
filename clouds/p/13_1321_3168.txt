@@ -1,0 +1,260 @@
+Macy's|1300 Stoneridge Mall Rd|09sv06wm628i
+Marshalls|7892 Dublin Blvd|09s606yk6237
+Graybar|11505 Dublin Blvd|09oz06xsls37
+Dublin Library|200 Civic Plaza|09vy06yscs37
+Moller Ranch Trails|8107 Moller Ranch Dr|09rn06upfa8i
+Alamo Creek Bike Trail|Alamo Creek|09xh072yfa37
+WHCI Plumbing Supply Co|6780 Sierra Ct|09x4070kls37
+JCPenney|5532 Springdale Ave|09tw06vu628i
+Citibank|7889 Dublin Blvd|09rt06yx1q37
+99 Ranch Market|7333 Regional St|09rw06zr9o37
+Wells Fargo|7181 Regional St|09ro06z91q37
+Domino's|7214 Regional Street|09rb06zdfy37
+Andersen Bakery|2033 Stoneridge Mall Rd|09t306ww1l8i
+Auntie Anne's|1212 Stoneridge Mall|09u606wa1l8i
+Wetzel's Pretzels|2469 Stoneridge Mall Rd|09tz06wy1l8i
+TownePlace Suites|7260 Johnson Drive|09we06vxb48i
+Chevron|6400 Dublin Blvd|09ye06z89437
+Sherwin-Williams|6010 Johnson Dr|09yr06xza08i
+Shell|5933 Dougherty Rd|09yg06zj9437
+AC Hotels|5990 Stoneridge Mall Road|09sr06xmb48i
+The Habit Burger Grill|7295 Amador Plaza Rd|09so070g3c37
+Popeyes|7122 Regional St|09rk06yy7y37
+Paris Baguette|7150 Regional St|09rh06z81l37
+Chevron|7007 San Ramon Rd|09r906yq9437
+Shell|11989 Dublin Blvd|09qz06yh9437
+Country Waffles|7274 San Ramon Rd|09qp06zd3137
+P.F. Chang's|1330 Stoneridge Mall Rd|09t306w7108i
+The Cheesecake Factory|1350 Stoneridge Mall Rd|09t006wc0e8i
+SpringHill Suites|7270 Johnson Drive|09wm06vwb48i
+Burger King|5315 Hopyard Road|09zt06xv7y8i
+In-N-Out Burger|6015 Johnson Dr|09z106y23c8i
+Taco Bell|6030 Johnson Dr|09yo06y67y8i
+PACE Supply|6400 Sierra Ct|09wr0707a037
+Bank of America|7496 Dublin Blvd|09tm06z91q37
+Chipotle Mexican Grill|7020 Amador Plaza Rd|09t106zqdo37
+Yafa Hummus|7012 Amador Plaza Rd|09t106zqdj37
+Panera Bread|7030 Amador Plaza Road|09sz06zt1l37
+Sprouts Farmers Market|7153 Amador Plaza Rd Dublin|09t007067t37
+Panda Express|6851 Amador Plaza Rd Space 101|09tf06zl4d37
+McDonald's|7145 Dublin Ave|09ub06zp7y37
+Wendy's|7143 Dublin Blvd|09un06zs7y37
+Little Caesars Pizza|7387 Village Pkwy|09tr071cfy37
+Ace Hardware|7373 Village Pkwy|09ts0719a037
+ARCO|7249 Village Pkwy|09tp070z9437
+Baskin-Robbins|7225 Regional St|09rv06zlba37
+IHOP|6379 Dublin Blvd|09ym06zl3137
+Delah Coffee|6694 Amador Plaza Rd|09tq06yq4r37
+KFC|6797 Village Parkway|09uk06zu7y37
+Taco Bell|7123 Village Pkwy|09tt070n7y37
+Habit Burger & Grill|7295 Amador Plaza Rd|09so070f7y37
+Burger King|6921 Regional St|09rw06yp3c37
+Starbucks|7940 Dublin Blvd|09rb06yj4r37
+Kaiser Permanente Pleasanton|5600 Stoneridge Mall Rd|09tn06vjb08i
+Bank of America|6005 Stoneridge Dr|09zx06vr1q8i
+Chick-fil-A|5785 Johnson Dr|09zf06xz7y8i
+The Home Depot|6000 Johnson Dr|09y806y1a08i
+Sears|1700 Stoneridge Mall Rd|09th06wk628i
+Round Table Pizza|7841 Amador Valley Blvd|09rd06zzfy37
+Smart and Final|5775 Johnson Drive|09za06xw9o8i
+Pizza My Heart|7281 Amador Plaza Rd|09sq070hfy37
+Nothing Bundt Cakes|7106 Dublin Blvd|09ux06zh1l37
+ID Cafe|1326 Stoneridge Mall Rd|09t306wgbg8i
+Tous les Jours|7884 Dublin Blvd|09sc06ym1l00
+Exxon|7850 Amador Valley Blvd|09rb06zl9437
+Laurel Creek Park||09s206v8fa8i
+U.S. Bank|5870 Stoneridge Mall Rd|09s406wv1q8i
+Cinnabon|1 Stoneridge Mall Rd|09tc06wu1l8i
+Teriyaki Madness|6455 Owens Dr|09zj06xm108i
+ARCO|6400 Dublin Blvd|09ye06z89437
+City National Bank|6160 Stoneridge Mall Rd|09tz06xe1q8i
+SiteOne Landscape Supply|6515 Trinity Ct|09xw070leo37
+Paradise Biryani Pointe|6601 Dublin Blvd|09xu06z8bg37
+Denica's Real Food Kitchen|6058 Dougherty Rd|09y507043i37
+Taqueria Azteca|7155 Amador Plaza Rd|09t406zydo37
+Moller Ranch Trails|8107 Moller Ranch Dr|09pt06uhfa8i
+Biryaniz|6830 Village Pkwy|09uc06ztbg37
+California Pizza Kitchen|1328 Stoneridge Mall Rd|09t406wmfy8i
+Tom Duffy Wholesale|6905 Sierra Ct|09xe070yls37
+Starbucks Coffee Company|7200 Amador Plaza Rd|09sd06zu4r37
+ZENSHI Handcrafted Sushi|7499 Dublin Blvd|09th06zqk137
+Pleasanton Marriott|11950 Dublin Canyon Rd|09ra06wsb48i
+Hana Japan Steak House|7298 San Ramon Rd|09qp06zfby37
+Burma Burma|7294 San Ramon Rd|09qm06zd3d37
+Chevron|6955 VILLAGE PARKWAY|09ua07099437
+healthpointe center|5858 Stoneridge Mall Rd|09s406wnb08i
+Tempresco|6928 Sierra Ct|09x30716ls37
+Dublin City Center|6769 Dublin Blvd|09x006zaih37
+Mk Noodle|7265 Regional St|09rx06zogx37
+Ohgane|7877 Amador Valley Blvd|09r706zvce37
+Cathay Bank|7190 Regional St|09r406za1p37
+Banda Burrito|5331 Hopyard Road|09zs06y0do8i
+DUBLIN GULF|7850 Amador Valley Blvd|09rb06zj9437
+bb.q Chicken|7904 Dublin Blvd|09rk06ysce37
+Paik’s Noodle|7214 San Ramon Rd|09qn06zbce37
+Panda Express|One Stoneridge Mall Rd|09sz06wt7y8i
+Denny's Restaurant|5331 Hopyard Road|09zs06y0h68i
+Cakes & Bakes|6610 Dublin Blvd|09y306yz1l37
+Peacock Indian Cuisine|6608 Dublin Blvd|09y406yzbg37
+Namaste Plaza|6604 Dublin Blvd|09y706yz9o37
+76|6401 Dublin Blvd|09y906zd9437
+Bmo Bank N.a Branches|7533 Dublin Blvd|09t906zf1p37
+Caspers Hot Dogs|6998 Village Pkwy|09u10705b237
+Taqueria Los Pericos|7473 Village Pkwy|09tl071cdo37
+Jack in the Box|7265 Village Pkwy|09tl07107y37
+Shalimar Restaurant|7410 Amador Valley Blvd|09td070nf537
+A&w Restaurant|6797 Village Pkwy|09um06zv7y37
+Starbucks|1 Stoneridge Mall Rd|09sy06wo4r8i
+Hot Dog on a Stick|2463 Stoneridge Mall Rd|09ss06wu7y8i
+Taco Bell|5524-A Springdale Ave|09u306w5ka8i
+Safeway Pharmacy|7499 Dublin Blvd|09ti06zqfq37
+Gong cha Dublin|6851 Amador Plaza Rd|09td06zo3737
+McDonald's|1004 Stoneridge Mall|09t406wo3c8i
+Michaels|Retail Center|09sa06yl0y37
+Holiday Inn Dublin Pleasanton|6680 Regional St|09rz06y2b437
+Mattress Firm|7916 Dublin Blvd|09rm06ynde37
+Lamps Plus|7256 San Ramon Rd|09qo06z8cu37
+KinderCare|11925 Amador Valley Blvd|09qg06zkgg37
+Men's Wearhouse|2453 Stoneridge Mall Rd|09st06wtdk8i
+JD Sports|1 Stoneridge Mall Rd A123|09t206wujm8i
+Sunglass Hut|2217 Stoneridge Mall Rd Spc C207|09t506wu7o8i
+Clarks|2035 Stoneridge Mall Rd A214 A214|09t406wwie8i
+H&M|1004 Stoneridge Mall Rd|09t106wz4m8i
+Shoe Palace|2013 Stoneridge Mall Rd|09t306wzie8i
+lululemon|2401 Stoneridge Mall Road|09t206wljm8i
+Motel 6|5102 Hopyard Rd|09zr06xde08i
+Mattress Firm|6050 Johnson Dr|09yf06y9de8i
+The Golf Mart|6694 Amador Plaza Rd|09tq06yqjh37
+Mattress Firm|6780 Amador Plaza Rd|09te06z9de37
+Bassett Furniture|7575 Dublin Blvd|09sy06zb9237
+PetSmart|6960 Amador Plaza Rd|09t106zkfn37
+Togo's Sandwiches|7147 Amador Plaza Rd|09t406zyht37
+Dream Digital|4900 Hopyard Rd|09zt06w7ar8i
+Camp Parks Military Reservation|Camp Parks Military Reservation|09yp072bfa37
+Go Fish Poke Bar|2433 Stoneridge Mall Rd|09sz06wta28i
+Mancini's Sleepworld|7850 Dublin Blvd|09sl06yy9237
+Savers|7117 Regional St|09s106z8i537
+Fitness 19|7201 Regional St|09rx06zi9t37
+Dollar Tree|7775 Amador Valley Blvd|09rh07006b37
+Mike's Camera|7192 Regional St|09r506zb3m37
+Petco|11976 Dublin Blvd|09qy06ymfn37
+Grocery Outlet|7991 Amador Valley Blvd|09r206zw6b37
+Outback Steakhouse|6505 Regional St|09s806xyjt37
+Champs Sports|1456 Stoneridge Mall Rd|09sw06wvjh8i
+Aéropostale|1364 Stoneridge Mall Rd|09t206wl4m8i
+Garage|D125 A 1320 Stoneridge Mall Rd|09t406wkm68i
+Apple|One Stoneridge Mall|09t406wl768i
+Spencer's|1 Stoneridge Mall Rd|09t706wm8j8i
+Cotton On|2221 Stoneridge Mall RD|09t906wk4m8i
+Express|1224 Stoneridge Mall Rd|09t806wl4m8i
+Buckle|2225 Stoneridge Mall Rd|09tb06wj4m8i
+Honda|6300 Dublin Blvd|09yx06ze1b37
+BevMo|5765 Johnson Dr|09z706xtcx8i
+Subway|6000 Dougherty Rd|09y306zwht37
+American Swim Academy|6948 Sierra Ct|09x2071ek237
+Stratford School of Dublin|6665 Amador Plaza Rd|09u106yi7737
+Big 5 Sporting Goods|6750 Amador Plaza Rd|09th06z5jh37
+F45 Training|7544 Dublin Blvd|09t706z69t37
+Chuck E. Cheese|7448 Amador Valley Blvd|09sx070h0n37
+REI|7099 Amador Plaza Rd|09tb06zvjh37
+ampm|7249 Village Pkwy|09tp07105537
+TD Ameritrade|6050 Johnson Dr|09yw06y21q8i
+Dublin Plaza|7333 Regional St|09rx06zsih37~
+Royal Theater Academy|7706 Village Parkway|09rk0703km37~
+Lulu's Kitchen|7465 Amador Valley Blvd|09t9070s4d37
+BP|Village Pkwy 7249|09tk07159437
+Fabletics|2351 Stoneridge Mall Rd Space D201|09t106wkjm8i
+Pleasanton Park N Ride|7295 Johnson Dr|09wv06vkfa8i
+Grocery Outlet|7590 Amador Valley Blvd|09sk070hbp37
+Vons Chicken|7877 Amador Valley Blvd|09r606zxce37
+China Village|7200 Regional St|09r406zd4d37
+Summerwinds Nursery|7360 San Ramon Rd|09qn06zmeo37
+Wells Fargo Bank|5798 Stoneridge Mall Rd|09se06w31p8i
+PNC Mortgage|5700 Stoneridge Mall Rd|09sq06vq1q8i
+Charles Schwab|6200 Stoneridge Mall Rd|09ue06wx1q8i
+Pardon My Cheesesteak|6379 Dublin Blvd|09yl06zmh637
+Carrows|7505 Dublin Blvd|09tc06ze0e37
+Elephant Bar|7202 Amador Plaza Rd|09ss07030e37
+ShareTea|7375 Amador Valley Blvd|09th070x3737
+Ross Dress for Less|7886 Dublin Blvd|09sd06yl6b37
+Erik's DeliCafe|7741 Amador Valley Blvd|09rl0701ht37
+Surf City Squeeze|2465 Stoneridge Mall Rd|09sx06wviw8i
+Curry Pizza House Dublin|6599 Dublin Blvd|09y106zafy37
+Starbucks Coffee Company|7499 Dublin Blvd|09ti06zf4r37
+Pop Mart|1 Stoneridge Mall Rd|09t206wskt00
+Todai Restaurant|2249 Stoneridge Mall Rd|09tb06wgh68i
+Satvik Eggless Bakery|6599 Dublin Blvd|09xx06za1l37
+CAFE JOY|5776 Stoneridge Mall Rd|09sh06vv3i8i
+Build-A-Bear Workshop|1048 Stoneridge Mall Rd|09t106wvkt8i
+Hanmi Bank|7912 Dublin Blvd|09ro06ym1q37
+Pasta Primavera|7222 Regional St|09rf06zebu37
+K1 Speed|6400 Sierra Ct|09wj06zq9d37
+DXL Big + Tall|7188 Amador Plaza Rd|09si06zrdk37
+SalonCentric|7740 Dublin Blvd|09sn06yy9v37
+Video Only|7922 Dublin Blvd|09rk06yk7637
+Aerie|2321 Stoneridge Mall Rd Space D216|09t106wgm68i
+Ann Taylor|2433 Stoneridge Mall Rd|09sx06wtm68i
+Vans|2017 Stoneridge Mall Rd|09t406wx4m8i
+Zumiez|2021 Stoneridge Mall Rd A209|09t106ww4m8i
+Miniso|1 Stoneridge Mall Rd|09t106wrap8i
+Victoria's Secret|2325 Stoneridge Mall Rd|09t206wkcw8i
+GNC|1 Stoneridge Mall Rd|09t706wmlm8i
+American Eagle|1240 Stoneridge Mall Rd|09tb06wj4m8i
+Chico's|2629 Stoneridge Mall Rd|09tc06wum68i
+Soma|2625 Stoneridge Mall Rd|09tf06wwcw8i
+Camp Galileo|4150 Dorman Rd|09yt06tj3n8i
+Rocket|6401 Dublin Blvd|09y806zd5537
+CosmoProf|7011- 7017 Dublin Blvd|09vr06zn9v37
+Patioworld|7116 Johnson Dr|09vl06xh928i
+It's a Grind Coffee House|1408 Stoneridge Mall Rd|09st06wq4r8i
+Cafe Joy|5321 Hopyard Rd|09zw06xr4r8i
+Mainland Skate & Surf|2317 Stoneridge Mall Rd|09t306whim8i
+La-Z-Boy Furniture Galleries|5225 Johnson Dr|09z806xh928i
+Street Corner|1 Stoneridge Mall Rd|09sd06w4558i
+LOFT|2433 Stoneridge Mall Rd|09sx06wum68i
+Gorditos|7281 Amador Plaza Rd|09sp070gdo37
+Kaiser Permanente Pharmacy|7601 Stoneridge Dr|09tn06vgfq8i
+DSW Designer Shoe Warehouse|7896 Dublin Blvd|09s306yjie37
+United States Postal Service|6937 Village Pkwy|09ub0705ge37
+HAROON'S HALAL KABOB|2461 STONERIDGE Mall Rd|09sv06wv038i
+Kwality Ice Cream|6601 Dublin Blvd|09xx06z7ba37
+Funbox Pleasanton|5800 Stoneridge Mall Rd|09sg06wj0g8i~
+Amador Plaza|Amador Plaza Rd|09t306zpih37~
+TD Ameritrade|6200 Stoneridge Mall Rd|09to06vy1q8i
+Starbucks|6050 Johnson Dr|09yf06yc4r8i
+Starbucks|7197 Village Pkwy|09z8071h4r37
+Mr. Pickle's Sandwich Shop|7112 Dublin Blvd|09uv06ziht37
+360 Fitness Superstore|6207 Sierra Ct|09wt06zfjh37
+ROCKET 5748|6401 DUBLIN BLVD|09y906ze9437
+J.Crew|1 Stoneridge Drive|09t406wn4m8i
+Maui Wowi|7931 Amador Valley Blvd|09ra06zr4r37
+3 Potato 4|2443 Stoneridge Mall Rd|09sw06wwld8i
+Rumi Bookstore|6398 Dougherty Rd|09y3070m2r37
+Chennai Grill|7150 Village Pkwy|09tm070lbg37
+Sushi Q|7335 Village Pkwy|09tv0717k137
+Young Dong Tofu House|7268 San Ramon Rd|09qj06z7ce37
+Feng Cha|7660 Amador Valley Blvd|09rv06zw3737
+Golden Sand Harbor|7745 Amador Valley Blvd|09rm06zz4d37
+Sodam|7992 Amador Valley Blvd|09r406zhce37
+Cafe Tapioca|7160 Regional St|09rb06z73737
+Casa Orozco|7995 Amador Valley Blvd|09r306zodo37
+INC 82 Brewing|7370 San Ramon Rd|09qp06zo3237
+Safeway Inc.|5918 Stoneridge Mall Rd|09rz06xa9o8i
+iSee Cream|2117 Stoneridge Mall Rd|09s406wuba8i
+Yuyake DanDan Izakaya|2457 Stoneridge Mall Rd|09su06wvby8i
+Donlon Elementary|4150 Dorman Rd|09z006tp778i
+Yanagi Sushi & Grill|6599 Dublin Blvd|09y406zbby37
+Wells Middle School|6800 Penn Dr|09vp071fdq37
+Sahara Market|6783 Dublin Blvd|09ww06z99x37
+Sri Vasantha Bhavan|7150 Village Pkwy|09tm070mbg37
+Raya|7150 Village Pkwy|09tm070m3137
+Relo|7323 Village Pkwy|09tv07163i37
+Boba X|7375 Amador Valley Blvd|09th070w3737
+Silver Oven & Grill|7410 Amador Valley Blvd|09tf070mdj37
+Falafel Village|7410-B Amador Valley Blvd|09td070mcr37
+Keypoint Education|6990 Village Pkwy|09ty0702h637
+Bangkok 101 Thai Cuisine|7375 Amador Valley Blvd|09th070wkl37
+Chabot-Las Positas Community College District|7600 Dublin Blvd|09su06z14s37
+Batteries Plus Bulbs|7980 Amador Valley Blvd|09r806zg7637
+East Bay Buffet|7400 San Ramon Rd|09qk06zr3937
+Amakara|7568 Dublin Blvd|09t106z5k137

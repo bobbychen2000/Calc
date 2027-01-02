@@ -1,0 +1,282 @@
+Target|8101 Cosumnes River Blvd Sacrament|0ds70csp629r
+Sam's Club|8250 Power Inn Rd|0dtz0cshls9r
+McDonald's|8220 Calvine Rd|0dur0cru7y9r
+ARCO|8338 Power Inn Rd|0dua0crq943n
+Cinnabon|8023 Orchard Loop Ln|0du40crr1l3n
+Burger King|8338 Power Inn Rd|0du90crp3c3n
+Golden Corral|7700 W Stockton Blvd|0dsq0crp399r
+Taco Bell|7310 W. Stockton Blvd|0dr70crr7y9r
+Valley Hi-North Laguna Library|7400 Imagination Pkwy|0dr90cqzcs9r
+Auntie Anne's|7775 Stockton Blvd|0dqq0cxh1l9r
+Valero|7923 E Stockton Blvd|0dr90cwa949r
+Wendy's|7931 E Stockton Blvd|0drk0cvs7y9r
+Mountain Mike's Pizza|8211 Bruceville Rd|0dre0ct1fy9r
+Panda Express|8251 Bruceville Rd|0drb0csn7y9r
+Popeyes|7501 W Stockton Blvd|0drl0crw7y9r
+Baskin-Robbins|8240 Calvine Rd|0dv50crsba3n
+Foods Co.|7421 W Stockton Blvd|0drp0cs59o9r
+Sinclair Gas Station|7891 Stockton Boulevard|0drc0cwb949r
+Dutch Bros Coffee|7775 Stockton Blvd|0dqq0cxh4r9r
+Tequileros Taqueria|8338 Power Inn Rd|0duc0crodo3n
+Dutch Bros Coffee|8023 Orchard Loop Ln|0du40crr4r3n
+Walgreens|8275 Bruceville Rd|0dr80csbfq9r
+Chevron|7314 Elsie Ave|0dr20cwz949r
+Burger King|7800 Stockton Blvd|0dqn0cx07y9r
+Costco Gas Station|7981 E Stockton Blvd|0dru0cva949r
+Dunn-Edwards Paints|7411 W Stockton Blvd|0drh0cs9a09r
+Starbucks Coffee Company|8240 Calvine Road|0dv00cru4r9r
+La Estrella Tacos & Seafood|7521 W Stockton Blvd|0drx0cs4do9r
+Starbucks Coffee Company|8231 Timberlake Way|0dro0csy4r9r
+Jones Family Park|8840 Shasta Lily Dr|0e150cp6fa3n
+Good Neighbor Pharmacy|7600 Hospital Drive|0drk0cu9fq9r
+Banda Burrito|7401 Elsie Ave|0dr60cx7do9r
+Kaiser Eye Clinic||0dqs0cvcb09r
+Del Taco|8230 Calvine Rd|0duw0cru7y9r
+Ding Tea|7311 W Stockton Blvd|0dr60crx379r
+Jack in the Box|7795 Stockton Blvd|0dqq0cx57y9r
+Fred's Burger|7411 W Stockton Blvd|0drh0cs9h69r
+Cvs Pharmacy|8101 Cosumnes River Blvd|0ds60csufq9r
+Cinnabon|7775 Stockton Blvd|0dqh0cxoh69r
+Falafel Corner|8251 Bruceville Rd|0drc0csq7r9r
+Denny's Restaurant|7401 Elsie Ave|0dr60cx7h69r
+Foods Co. Fuel Center|7331 W Stockton Blvd|0drd0crw949r
+Motel 6|7407 Elsie Ave|0dr70cxie09r
+Hot Bunz|8251 Bruceville Rd|0drc0css3c9r
+TOGO'S Sandwiches|8240 Calvine Rd|0dv40crsht9r
+Texas Roadhouse|8094 Orchard Loop Ln|0dtp0crkjt3n
+Dunkin Donuts|8351 Bruceville Rd|0dr60crm6l9r
+Grocery Outlet|7923 E Stockton Blvd|0dri0cvy6b9r
+Jamba|8231 Timberlake Way|0dro0csviw9r
+Goodwill|7441 W Stockton Blvd|0ds50cs6i59r
+Subway|8231 Timberlake Way|0dro0cswht9r
+College Square|W Stockton Blvd|0dsb0crjih9r~
+The Burger Den|7401 Elsie Ave|0dr70cxi3c9r
+76|8010 Orchard Loop Ln|0duc0crv943n
+Baby Nutritional Care|8233 E Stockton Blvd|0dta0ct09o3n
+Insul-Therm International|8500 Carbide Ct|0dyq0cx9ls9r
+Chicago's Pizza With A Twist|7431 W Stockton Blvd|0dry0cs4fy9r
+Kiki’s Chicken Place|7321 W Stockton Blvd|0dr90crx489r
+ExtraMile|7314 Elsie Ave|0dqz0cwx559r
+Las Delicias|7850 Stockton Blvd|0dqp0cwvdo9r
+Shop Heroic Wholesale Outlet|7728 Wilbur Way|0dwa0cxt6b9r
+Lowe's Home Improvement|8369 Power Inn Rd|0duy0crdaq3n
+BP|Power Inn Rd 8338|0dub0cro943n
+Orchard|8023 Orchard Loop Ln|0du40crr4r3n
+Elsie|7775 Stockton Blvd|0dqq0cxh4r9r
+American Furniture Galleries|8001 E Stockton Blvd|0ds10cuy929r
+Rosa Madera|7521 W Stockton Blvd|0drv0crxdo9r
+Thai Mango|7837 Stockton Blvd|0dr00cwskl9r
+Frosty Queen|7800 Stockton Blvd|0dqm0cx03c9r
+Kabab N Chutney|7850 Stockton Blvd|0dql0cwwbg9r
+Shalimar Grill|75 Quinta Ct A|0dqs0cwqbg9r
+Taj Supermarket|7933 E Stockton Blvd|0ds20cvz9o9r
+Honu Hawaiian BBQ|8211 Bruceville Rd|0dre0csv1u9r
+Crab N' Spice|7411 W Stockton Blvd|0drh0cs73k9r
+Rice and Noodles|7501 W Stockton Blvd|0drl0crw4d9r
+BHC Sierra Vista Hospital|8001 Bruceville Rd|0dr20cusb09r
+STP Truck Plaza|7923 E Stockton Blvd|0dr90cw9949r
+Bestfriesinsacramento|8251 Bruceville Rd|0drb0csq0e9r
+Fairfield by Marriott Inn & Suites Sacramento Elk Grove|8058 Orchard Loop Ln|0dtq0crsb43n
+Larry L Mccain Realty|8250 Calvine Rd|0dv90crsh69r
+Burgerim Sacramento|7321 W Stockton Blvd|0dr90crw3c9r
+Ordu&sons Inc|8231 Timberlake Way|0dro0csuh69r
+B Dillon Inc|8400 Carbide Ct|0dxh0cx8h69r
+Sac Valley Truck Stop|7891 Stockton Blvd|0drc0cwa559r
+Hook and Reel Cajun Seafood and Bar|8211 Bruceville Rd|0drd0cszi29r
+AKA Japanese Cuisine|8250 Calvine Rd|0dvc0crs109r
+Starbucks Coffee|9160 E Stockton Blvd|0dw70cqt4r3n~
+Pick Up Stix|8250 Calvine Rd|0dva0crt129r~
+Sacramento County Library|Bruceville Road|0dtq0crpcs9r~
+Chase Bank|7301 W Stockton Blvd|0dr60cs21p9r~
+I Love Teriyaki|7915 Bruceville Rd|0dqs0cvaby9r~
+Starbucks|7850 Stockton Blvd|0dqn0cx14r9r~
+The Kitchen Table|7500 Hospital Dr|0drg0cu03i9r~
+The Secret Garden|8450 W Stockton Blvd|0dto0cqleo3n
+Kaiser Wyndham Medical Building|7300 Wyndham Dr|0dqr0cvdfq9r
+CarMax|8185 E Stockton Blvd|0dt20csz1b9s
+Nubo & Moo Moo|8250 Calvine Rd|0dva0crtgx9r
+Chevron Station Elk Grove|8344 Power Inn Rd|0dua0crn943n
+Hinoka Sushi|7311 W Stockton Blvd|0dr80cryk19r
+River City Smokehouse|7725 Stockton Blvd|0dqo0cxq1u9r
+Elparian Taqueria|7850 Stockton Blvd|0dqm0cwwh69r
+Beanheads|7500 Hospital Dr|0drg0cu14r9r
+Timberlake Pharmacy|8120 Timberlake Way|0ds10ctpfq9r
+Orchid Thai Cuisine|8258 Meadowhaven Dr|0dvn0ct1kl9r
+Mark Macres Memorial Stadium||0dx20cqqjq3n
+7-Eleven|8344 Power Inn Rd|0du80crm553n
+The Meltdown|7401 Elsie Ave|0dr60cx7ht9r
+American football field||0dql0crx8r9r~
+Fred's Bar & Grill|8295 Timber Cove Way|0dw50cs0h69r
+Seniore's Pizza Sacramento|8250 Calvine Rd|0dv90crtfy9r
+Crab City Restaurant & Dessert|7837 Stockton Blvd|0dr10cwsi29r
+Golden 1 Credit Union|8241 Bruceville Rd|0drp0csq5h9r
+AmeriPride|7620 Wilbur Way|0dwp0cyfl89r
+Mary Tsukamoto Elementary|8737 Brittany Park Dr|0e1g0ctv779r
+Pizza Bell|7725 Stockton Blvd|0dqp0cxqfy9r~
+Banh Xeo 46A|7837 Stockton Blvd|0dr10cwtlk9r
+F&S Fresh Foods|8425 Carbide Ct|0dxr0cxk9o9r
+AB Indian Sweets & Catering|7837 Stockton Blvd|0dr10cwsbg9r
+The Sandwich Spot|7500 Elsie Ave|0drh0cwzht9r
+Extra Space Storage|8392 Power Inn Rd|0du50cr7i73n
+Extra Space Storage|8051 E Stockton Blvd|0dsa0cuhi79r
+E Ramen|7837 Stockton Blvd|0dr20cwsby9r
+Chaat of India|7431 W Stockton Blvd|0drx0cs6bg9r~
+De afghanan market|7810 Stockton Blvd|0dqe0cwxja9r
+The UPS Store|8250 Calvine Rd|0dva0crsib9r
+CarMax|8185 E Stockton Blvd|0dst0ctrlb9r
+GameStop|8250 Calvine RD|0dvb0crslj9r
+Green Thumb Hydroponics|15 Quinta Ct|0dqh0cwkb99r
+Kelly-Moore Paints|7810 Stockton Blvd|0dqe0cwyao9r
+Soni's Supermarket & Sarees|7400 Elsie Ave|0dr60cwy9o9r
+Office Depot|7933 E Stockton Blvd|0ds30cvy769r
+RadioShack|8101 Cosumnes River Blvd|0ds40csr769r
+Golden Gourmet Catering|8550 Flannery Way|0dzs0cswh69r
+California Highway Patrol|6 Massie Ct|0dq80cxbg49r
+COA Elite|1275 Triangle Court|0dqo0cwk9u9r~
+Life Storage|8740 Calvine Rd|0e1u0cqwi79r
+Extra Space Storage|8740 Calvine Rd|0e1u0cqwi79r
+Building Kidz of Elk Grove|7511 W Stockton Blvd|0drs0crxfj9r
+T-Mobile|7311 W Stockton Blvd|0dr60crxdu9r
+T-Mobile|7981 E Stockton Blvd|0drv0cvidu9r
+Flames Eat Drink Chill|8250 Calvine Rd|0dv30crxbg9r~
+Calvine Crossing Shopping Center|8240 Calvine Rd|0dv20cruih3n~
+Bánh Mì|7501 W Stockton Blvd|0drl0crwlk9r~
+Kasi's Chicken & Fries|7321 W Stockton Blvd|0dr80crz479r~
+Tacos San Blas|11 Quinta Ct|0dqh0cwrdo9r~
+Lenore's Restaurants|7810 Stockton Blvd|0dqe0cwyh69r~
+P Thai Eatery|7837 Stockton Blvd|0dr20cwskl9r~
+Simply Teriyaki|7837 Stockton Blvd|0dr20cwsby9r~
+Mezbaan Restaurant|7837 Stockton Blvd|0dr20cwsh69r~
+Nor-Ca Venture Group|7795 Stockton Blvd|0dqu0cx9h69r~
+Mani's Curry House|7850 Stockton Blvd|0dqm0cwwbg9r~
+Gios Cafe & Brew|7850 Stockton Blvd|0dql0cww3i9r~
+Chao Thai Cafe|7850 Stockton Blvd|0dql0cwwkl9r~
+Mr. Fries Man|8251 Bruceville Rd|0drb0csp7y9r~
+The Mexican Taco Shop|8251 Bruceville Rd|0drb0csqdo9r~
+Strawberry Creek Shopping Center|Bruceville Rd|0dro0csxih9r~
+Daloo|8233 E Stockton Blvd|0dta0ct19o9r~
+USA Ice Cream|7674 Lakewood Park Dr|0dzi0cyfh69r~
+S K Ice Cream|8600 Marmon Way|0e1a0ctfba9r~
+T-Mobile at Sam's Club|8250 Power Inn Rd|0dty0csjdu9r
+Dalia's Boutique|7837 Stockton Blvd|0dr20cwt349r
+Mooyah Burgers, Fries & Shakes|8251 Bruceville Rd|0drd0csp3c9r
+Artisan8282|8282 Calvine Rd|0dvm0crlaf9r
+Sactee|7725 Stockton Blvd|0dqp0cxp5o9r
+Happy Time Preschool|7610 Elsie Ave|0ds20cx0gg9r
+Medical Wear Outlets|8211 Bruceville Rd|0dre0cszl89r
+Edward Harris Jr. Middle School|8691 Power Inn Rd|0dxg0cpwdq3n
+Geneva Pointe|8280 Geneva Pointe Dr|0dvq0cqyaf3n
+B & L RV|11 Quinta Ct|0dqj0cwsgz9r
+National Trench Safety|7849 Stockton Blvd|0dr90cwlhm9r
+Precision Plastics Inc|8456 Carbide Ct|0dy30cx8g09r
+Isabelle Jackson Elementary School|8351 Cutler Way|0dwy0ctw779r
+Susanville Shell Investment Inc|8250 Calvine Rd|0dv90crsh69r
+American River Rv Inc|11 Quinta Ct|0dqi0cwrgz9r
+Hoa Viet Vietnamese Noodles & Grill|8251 Bruceville Rd|0drc0csplk9r
+Simply Sweet Strawberry Farm|8690 Calvine Rd|0e160cr09o9r~
+Mixed Rice & Noodle Bar|7501 W Stockton Blvd|0drn0crwce9r~
+Sun Sky Indian Restaurant|7431 W Stockton Blvd|0drx0cs6bg9r~
+Aramark Uniform Services|7620 Wilbur Way|0dwp0cyem69r
+Sweet Treats By Jas|7849 Stockton Blvd|0dr20cwl659r
+Arham Halal Market|7810 Stockton Blvd|0dqe0cwxja9r
+Bounty XP|7850 Stockton Blvd|0dqj0cwyah9r
+Rai Fashion|7725 Stockton Blvd|0dqr0cxn7x9r
+Big Bear Auto Sales|7400 Elsie Ave|0dr60cwy1b9r
+Paneeka Boutique|85 Quinta Ct A|0dqw0cwp4m9r
+Sharmas Florist|85 Quinta Ct|0dqt0cwn8j9r
+Five Star Solar|45 Quinta Ct|0dqu0cw57d9r
+Surface Solution|25 Quinta Ct|0dqm0cwg8g9r
+Original Perry's|7895 Stockton Blvd|0drf0cw3689r
+Singh's Fabrics|7500 Elsie Ave|0dri0cwz7p9r
+Ufc Gym Sacramento|8241 Bruceville Rd|0drn0csp9t9r
+Vapebox|7411 W Stockton Blvd|0dri0cs9iu9r
+Metropolis Comix|7411 W Stockton Blvd|0drp0csr4w9r
+Copperstone Village Apartments|8040 W Stockton Blvd|0dt40crbaf9r
+Silverado Creek Apartments|8501 Bruceville Rd|0drh0cp7af3n
+The Landing at College Square|7640 W Stockton Blvd|0dsk0criaf9r
+College Grove Apartments|7190 Calvine Rd|0dqr0cq3af9r
+Acacia Meadows Apartments|7735 Stockton Blvd|0dr00cy6af9r
+Auberry Park Apartments|8120 Power Inn Rd|0dtf0cttaf9r
+Verandas Senior Apartments|8160 Power Inn Rd|0dtt0cthaf9r
+Explore Nation Rv Inc|11 Quinta Ct|0dqh0cwrgz9r
+Sunflower Cafe|7500 Hospital Dr|0drj0cu33i9r~
+Foot And Ankle Specialists|7601 Hospital Dr|0dro0cuiie9r
+FedEx Office Print & Ship Center|8251 Bruceville Rd|0drc0cspib9r
+Navy Federal Credit Union|7500 Hospital Dr|0dre0ctx5h9r~
+Wilson’s Sports Bar|8622 Daimler Way|0e0d0cu61s9r
+Cricket Wireless|8240 Calvine Rd|0dv40crtdt9r
+Fresh Cleaners|8240 Calvine Rd|0dv20crucm3n
+AT&T Store|8240 Calvine Rd|0dv20crudt9r
+Pediatric Urgent Care SAC|Timberlake Medical Building|0drm0cug7a9r
+Poke House - Sacramento|8211 Bruceville Road|0drd0cszg39r
+Pull N Play Tabletop Games|8241 Bruceville Rd|0dro0cssah9r
+Metro by T-Mobile|8231 Timberlake Way|0drp0cswdu9r
+Public Storage|8250 E Stockton Blvd|0dte0csoi79r
+Winco Foods|8371 Carbide Ct|0dx70cxlju9r
+CHARLIE'S HARDWOOD FLOORS|8729 Vintage Park Dr|0e1e0cuo8g9r
+Discount Fireworks Superstore|7795 Stockton Blvd|0dqu0cx9859r~
+Vinted Go Parcel Shop|85 Quinta Ct|0dqt0cwnid9r
+Seta- Auberry Park Head Start|8120 Power Inn Rd|0dtc0ctvhv9r
+Vinted Go Parcel Shop|7641 Wilbur Way|0dxb0cy5id9r
+Counterpoint Center Of Cpc Sierra Vista Hospital|8001 Bruceville Rd|0dr90cuvb09r~
+Honu Company|8211 Bruceville Rd|0dre0csya09r~
+Crc Soccer Field|Cosumnes River College|0dqp0cr7iy9r~
+Chinoy Chinese and Filipino Cuisine|7850 Stockton Blvd|0dqo0cww4d9r~
+Get Strong Her|45 Quinta Ct|0dqq0cwb9t9r~
+Joe's Car Audio|25 Quinta Ct|0dqo0cwg769r~
+Jimmy's Poke House & Sushi Restaurant|8211 Bruceville Rd|0drd0csyk19r~
+PF Studio|8211 Bruceville Rd|0drd0csy3m9r~
+Rang Coffeehouse|7411 W Stockton Blvd|0drh0csckg9r~
+Rutter Swim Center|7320 Palmer House Dr|0e1g0ctwk39r~
+AT&T Kiosk|8101 Cosumnes River Blvd|0dsb0csudu9r
+Lucid Hearing Sacramento|8250 Powers Inn Rd|0dtw0csla69r
+Premier Martial Arts|7511 W Stockton Blvd|0dru0crwdb9r
+XXTacos|7891 Stockton Blvd|0drc0cwa8p9r
+Shasta Community Norrha Kid Playground|7400 Imagination Pkwy|0dre0cqug19r
+R N Auto Sales|7900 E Stockton Blvd|0dr60cvvlb9r
+Mgm Tobacco & More|7500 Elsie Ave|0drl0cwzkr9r
+Ez Jewelry|7411 W Stockton Blvd|0drh0cs9c19r
+World Wireless & Computer|7837 Stockton Blvd|0dqw0cwv769r~
+Caballero Norcal Boxing|35 Quinta Ct|0dqr0cwc9t9r~
+Washer Dryer Rentals|8250 Calvine Rd|0dva0crs0k9r
+Regents Church|65 Quinta Ct|0dqw0cwg4g9r
+El Chapulin Dulceria y Artesania Imports|7500 Elsie Ave|0drj0cwz3q9r
+Cosumnes River Boulevard Extention|County Road J8|0dr60cryaf9r
+Fo Guang Shan Bodhi Temple|8786 Calvine Rd|0e280cr0389r
+Sacramento County Clerk Recorder|8239 E Stockton Blvd|0dth0ct59l9r
+PMA Sacramento CA|7421 W Stockton Blvd|0dro0cs4db9r
+Xxtacos|7891 Stockton Blvd|0dr60crq8p9r~
+Roli Roti|** Moving Target **|0dt70ctq8p9r~
+Sac Green Cleaners|7850 Stockton Blvd|0dql0cwv6s9r
+Berry Skilled Maintenance|8519 Sheldon North Dr|0e040cpv3a3n
+Capital City Baptist Church|8050 Jacinto Rd|0dtt0cpd1r3n
+Iglesia Ebenezer Sacramento|55 Quinta Ct|0dqw0cwb4g9r
+Journey Christian Fellowship|45 Quinta Ct|0dqs0cw74g9r
+Kingdom Hall of Jehovah’s Witnesses|7700 Elsie Ave|0ds90cwwc09r
+Ignite Community Church|7691 Stevenson Ave|0ds50cuo4g9r
+Impact Community Church|8299 E Stockton Blvd|0du30csz4g9r
+St. Athanasius Orthodox Church|7921 Cottonwood Ln|0dys0cvz4g9r
+Raising Electronics Inc|8424 Carbide Ct|0dxo0cx8589r
+Patton Amusement|8500 Tiogawoods Dr|0dz10cxy0n9r~
+Calvine Storage Kings|8740 Calvine Rd|0e1r0cqwju9r~
+Kristina's Krafts and Kompositions|8385 Vintage Park Dr|0e1s0crj9b9r~
+CRC Parking Structure|8401 Center Pkwy|0dqg0cr0fb9r~
+Cosumnes River College Football Field|8401 Center Pkwy|0dqg0crl0d9r~
+Super Mini Storage|7707 Stockton Blvd|0dqh0cy8ju9r~
+Royal All-Stars Cheer and Dance|35 Quinta Ct|0dqq0cwb9t9r~
+Elsie Gurdwara|8132 Elsie Ave|0dty0cwzij9r~
+The Word Bible Church||0dqw0cwd4g9r
+South Sacramento Christian Center|7710 Stockton Blvd|0dq80cxt4g9r
+Cosumnes River College Child Development Center||0dq80cr0h99r
+Red Roof Inn Sacramento - Elk Grove|7780 Stockton Blvd|0dqm0cxah59r
+Calvine Strawberry Stand|8688-8690 Calvine Rd|0e1n0cr08p3n~
+Jesus Is Lord Church Sacramento|7837 Stockton Blvd|0dr20cws4g9r
+Guru Nanak Sat Sangat of California|8132 Elsie Ave|0dtz0cx2ij9r
+P & G Properties|7609 Wilbur Way|0dx20cydhk9r~
+Fil Am Evangelical Church|7901 Stevenson Ave|0ds40cun4g9r~
+Wicked wich||0dt70ctq8p9r~
+Sacramento||0ds00cvhfb9r~
+Air-Craft Heating & Air Conditioning|8259 Newfield Cir|0dvk0cxw3a9r~
+Assembly of Muslim Jurists of America   AMJA|8011 Elsie Ave|0dth0cx8ee9r
+Gurdwara Sachkhand Isher Darbar|7616 Rangeview Ln|0dtc0cuzij9r~
+Catalyst Kids - Anna Kirchgater|8141 Stevenson Ave|0du50cuxgg9r~

@@ -1,0 +1,260 @@
+Walmart|6051 Florin Rd|0dmk0d3z629r
+Sacramento Public Library|6132 66th Ave|0dmn0d21cs9r
+Jack N. Sheldon Park|5820 Orange Ave|0dmj0d10fa9r
+Bank of America|7198 Stockton Blvd|0dnp0d391q9r
+Popeyes|7229 Stockton Blvd|0do90d2s7y9r
+U.S. Bank|6005 Florin Rd|0dmm0d3a1q9r
+Chase Bank|4450 Florin Rd|0dhk0d301q9r
+The Home Depot|4641 Florin Rd|0dhf0d3ia09r
+ARCO|4421 Florin Rd|0dgx0d38949r
+Baskin-Robbins|4500 Florin Rd Southgate Shopping|0dhd0d2uba9r
+Valero|4901 47TH AVE|0dih0d78949r
+El Pollo Loco|6353 Stockton Blvd|0dm50d77479r
+Shell|6919 Stockton Blvd|0dng0d4b949r
+Firehouse Crawfish|6519 Savings Pl|0do90d4r3k9r
+McDonald's|6091 Florin Rd|0dni0d397y9r
+Long John Silver's|7228 Stockton Blvd|0dnx0d2s7y9r
+Burger King|7218 Stockton Blvd|0dnw0d2w3c9r
+Little Caesars Pizza|7215 Stockton Blvd|0do70d2wfy9r
+Pizza Hut|6619 Florin Rd Sacramento|0dov0d37fy9r
+Wingstop|5950 Florin Rd|0dm10d32479r
+Starbucks|6013 Florin Rd P|0dmv0d394r9r
+TK Noodle|6930 65th St|0dmn0d4lgx9r
+Dutch Bros Coffee|4750 Florin Rd|0dhy0d2z4r9r
+IHOP|4770 Florin Rd|0di50d31319r
+Chevron|4700 Florin Rd|0dhw0d31949r
+Shell|4050 Florin Rd|0dfh0d31949r
+KFC|3820 Florin Road|0dey0d327y9r
+Carl's Jr.|7151 Franklin Blvd|0dfm0d393c9r
+Ono Hawaiian BBQ|4200 Florin Rd|0dfs0d30a29r
+McDonald's|4124 Florin Rd|0dg00d307y9r
+99 Ranch Market|4220 Florin Rd|0dg70d2r9o9r
+Taco Bell|4244 Florin Rd|0dgg0d317y9r
+Wells Fargo|7050 Stockton Blvd|0dnf0d3w1q9r
+Cool Tea Bar|5555 Sky Pkwy|0dmh0d4l379r
+The Boiling Crab|6910 65th St|0dn10d4g3k9r
+Starbucks|4204 Florin Rd|0dft0d314r9r
+Dunkin'|5625 Florin Rd|0dl90d3c4r9r
+Wayback Burgers|6001 Florin Rd|0dmc0d3a3c9r
+85C Bakery Cafe|5591 Sky Pkwy|0dmh0d4e1l9r
+Domino's|4540 Florin Road|0dhk0d2xfy9r
+Foodmaxx|3860 Florin Rd|0df10d2v9o9r
+Panda Express|6013 Florin Rd|0dmt0d3a4d9r
+A&W Restaurants|3820 Florin Rd|0dex0d327y9r
+F & M Bank|7272 Franklin Blvd|0dfq0d2i1q9r
+Sacramento County|7001 East Pkwy|0dgn0d3jcs9r
+ARCO|3800 47th Ave|0de70d71949r
+Shell|5500 Florin Rd|0dkj0d31949r
+Pizza Hut|7141 Franklin Blvd|0dfk0d3dh69r
+El Forastero Méxican Food|7235 Stockton Blvd|0do90d2pdo9r
+Nielsen Park|Center Pkwy|0dk10cz6fa9r
+Banh Cuon Tay Ho|6840 65th St|0dnq0d4slk9r
+Southgate Library|6132 66th Ave|0dmp0d1zcs9r
+Wetzel's Pretzels|6051 Florin Rd|0dmp0d421l9r
+Bober Tea USA|6900 65th St|0dn60d4g379r
+Seapot Hot Pot & Korean BBQ|6009 Florin Rd|0dmq0d394d9r
+Super Taco Mexican Restaurant|7131 Franklin Blvd|0dfh0d3ido9r
+SPEEDBIRD 1|4901 47TH AVE|0dij0d78949r
+Pollack Ranch Park|3800 Robinridge Way|0de30d07fa9r
+Asian Plaza|6540 Stockton Blvd|0dmb0d68ih9r
+Fire Wings Florin Rd.|6013 Florin Rd|0dmu0d3a479r
+Canton Restaurant|4923 47th Ave|0dj20d784d9r
+Money Mart|4709 Florin Rd 1A|0di00d361q9r
+China Express|7386 Stockton Blvd A|0doj0d1h4d9r
+Las Palmas|7386 Stockton Blvd|0doj0d1dhs9r
+Del Taco|5900 Florin Rd|0dlx0d327y9r
+Sizzler|6009 Florin Rd|0dmp0d36i29r
+Huong Lan Sandwiches|6930 65th St|0dn00d4nlk9r
+Exxon|7601 Stockton Blvd|0dpy0cz1949r
+Vampire Penguin||0dn40d4zba3n
+Tasty Pot|6910 65th St|0dmz0d4hkd9r
+Denny's|5460 Florin Rd|0dk60d30319r
+Jack in the Box|4435 Florin Rd|0dh20d367y9r
+UNITED EXPORTS|4790 47TH AVENUE|0di10d73949r
+Rally's|6051 Florin Rd Sacramento|0dmm0d3y7y9r
+Exxon|4790 47th Avenue|0di10d72949r
+i-Tea|6461 Stockton Blvd|0dmd0d6p379r
+ZhangLiang Malatang|6914 65th St|0dmx0d4f4d9r
+Sears Florin|5901 Florin Rd|0dlv0d3l629r
+Tacos Los Valencia|4856 47th Ave|0di60d71do9r
+Sikandar Cash and Carry|7472 Stockton Blvd|0dp10d0fls9r
+Happy Lemon|6914 65th St|0dmx0d4g379r
+ampm|5625 Florin Rd|0dla0d3b559r
+GNC|6029 Florin Rd 500|0dmh0d3llm9r
+Goodwill|4040 Florin Rd|0dfj0d2ji59r
+UMe   Tea & Snacks|7235 Franklin Blvd|0dfv0d2r379r
+Foot Locker|4340 Florin Rd|0dgq0d2sie9r
+ampm|4421 Florin Rd|0dgx0d3a559r
+dd's DISCOUNTS|4424 Florin Rd|0dgx0d2r6b9r
+WSS|4440 Florin Rd|0dh80d2uie9r
+Sam's Cafe|6171 Stockton Blvd|0dlt0d7v3i9r
+The Grains Oak Park|The Grains Oak Park|0dep0d7ufa9r
+Com Tam Thien Huong|6835 Stockton Blvd|0dnb0d4rlk9r
+ampm|3800 47th Ave|0de80d70559r
+Matcha Cafe Maiko Sacramento|6905 Stockton Blvd|0dna0d4m3i9r
+Dollar Tree|7020 Stockton Blvd|0dn90d476b9r
+PetSmart|6081 Florin Rd|0dna0d3afn9r
+Shiekh Shoes|7215 Stockton Blvd|0do60d2wie9r
+Krispy Kreme|5900 Florin Rd|0dlv0d316l9r
+Mattress Firm|6001 Florin Rd|0dmc0d39de9r
+Loyalty Pawn|7214 Florin Mall Dr|0dm80d2rfg9r
+SF Supermarket Sacramento|6930 65th St|0dmr0d4o9o9r
+Jersey Mike's|4200 Florin Rd|0dfq0d2zht9r
+Ross Dress for Less|4240 Florin Rd|0dge0d2r6b9r
+Sally Beauty|4306-1 Florin Road|0dgm0d2s9v9r
+Subway|4363 Florin Rd|0dga0d39ht9r
+Golden 1 Credit Union|4430 Florin Rd|0dh90d315h9r
+Five Below|4424 Florin Road|0dh10d2r6b9r
+Dollar Tree|4440 Florin Rd|0dha0d2s6b9r
+Giant Pizza|6656 Florin Rd|0doy0d30fy9r
+Pho Anh Dao|6830 Stockton Blvd|0dms0d4zlk9r
+Rocket|4705 Florin Rd|0dhu0d38559r
+Quan Nem Ninh Hoa|6450 Stockton Blvd|0dm80d6llk9r
+La Mission|4439 Florin Rd|0dh20d3gdo9r
+Florin Mall|6117 Florin Rd|0do10d32629r
+Sacramento Accelerated Academy|5601 47th Ave|0dkt0d7iaa9r
+Smart & Final|6340 Stockton Blvd|0dlv0d7j9o9r
+Pizza Guys|6900 65th St|0dn50d4gfy9r
+Skip's Fish & Chicken|6530 Florin Rd|0doe0d31879r
+Valero|7261 Stockton Blvd|0dog0d28949r
+ARCO|5635 Florin Road|0dl90d3a949r
+Osaka Sushi|6023 Florin Rd|0dmd0d3ek19r
+76|4705 Florin Rd|0dhv0d35949r
+Skip's Fish & Chicken|7235 Franklin Blvd|0dfu0d2sh69r
+Walmart Bakery|4420 Florin Rd|0dgu0d2p1l9r
+Valero|7282 Franklin Blvd|0dft0d2c949r
+Burlington|5601 Florin Rd Store 101 Sacrament|0dl10d3g6b9r
+Famous Pizza|4400 47th Ave|0dgq0d71fy9r
+Seafood House Quan Oc|6471 Stockton Blvd|0dmf0d6ji29r
+Stagecoach Restaurant|4365 Florin Rd|0dgd0d38j69r
+Hong Kong Restaurant|7301 Stockton Blvd|0dok0d224d9r
+Prime Time Nutrition|7171 Bowling Dr|0dgn0d3j9o9r
+Gio Cha Duc Huong Sandwiches|6825 Stockton Blvd|0dn80d4vlk9r
+Bon Mua Restaurant|6835 Stockton Blvd|0dna0d4qlk9r
+Thanh Huong Sandwich|6901 Stockton Blvd|0dnc0d4mlk9r
+Eyeglass World|6019 Florin Rd|0dmj0d3e7o9r
+Pegasus Bakery & Cafe|6825 Stockton Blvd|0dnh0d4v1l9r
+Chuze Fitness|6061 Florin Rd|0dn50d3x9t9r
+SKECHERS Warehouse Outlet|4260 Florin Rd|0dgj0d2rie9r
+Hao Bao Dumplings|6821 Stockton Blvd|0dn70d4z4d9r
+Vegefarm Usa|6511 Savings Pl|0do10d4m9o9r
+Turner's Outdoorsman|6019 Florin Rd|0dmh0d3hjh9r
+Success Academy|5601 47th Ave|0dkt0d7i779r
+Pacific Rim Plaza|6911 Stockton Blvd|0dnd0d4kih9r~
+Camelot Park|7650 Stockton Blvd|0dpy0cys0g9r~
+BP|47th Ave 3800|0de70d74949r
+BP|Florin Rd 4421|0dgw0d35949r
+A1 MARKETPLACE|7261 STOCKTON BLVD|0dog0d28949r
+Pho Saigon Bay|6458 Stockton Blvd|0dm80d6glk9r
+Thanh Son Hien Khanh|6666 Stockton Blvd|0dmh0d5wlk9r
+Anh Hong|4800 Florin Rd|0did0d30lk9r
+Bugambilias Restaurant|7242 Franklin Blvd|0df40d2mdo9r
+Xieng Khouang Market|4506 Brookfield Dr|0dhj0czb9o9r
+Walmart Neighborhood Market|4420 Florin Rd|0dgt0d2p9o9r
+Pacific Elementary School|6201 41st St|0dfg0d7v779r
+South Sacramento Community Clinic|5524 Assembly Ct|0dl50d2db09r
+Pho King 2|6830 Stockton Blvd|0dmq0d4zlk9r
+Vinai Wholesale|6968 65th St|0dlh0d4d9o9r
+Charles E Mack School|4701 Brookfield Dr|0dje0cyz779r
+Point Quest Education|6600 44th St|0dgh0d60779r
+Pho City|6175 Stockton Blvd|0dm10d7ulk9r
+Top Choice Restaurant|6540 Stockton Blvd|0dm90d66gx9r
+Pho Sacto|6434 Stockton Blvd|0dlx0d6ylk9r
+AA Supermarket|6545 Stockton Blvd|0dmk0d6a9o9r
+Fortune|6829 Stockton Blvd|0dns0d4v779r
+Cocomilk Cafe|6519 Savings Pl|0do80d4okl9r
+El Borrego De Oro|6955 Stockton Blvd|0dns0d3tdo9r
+Jimboys Taco|7235 Stockton Blvd|0do90d2sh69r
+A&A Tasty|6601 Florin Rd|0doq0d38129r
+Viet-Ha|6534 Florin Rd|0dog0d32lk9r
+Engawa Fusion|7301 Stockton Blvd|0dok0d22k19r
+Taqueria Mi Estrella|7454 Stockton Blvd|0doy0d0kdo9r
+South Villa Restaurant|7223 55th St|0dkm0d2s129r
+El Ronco Restaurant|6666 Stockton Blvd|0dmh0d5wdo9r
+La Soga Taqueria|7233 East Pkwy|0di30d2xdo9r
+The Flame Cafe|4220 Florin Rd|0dg80d2sau9r
+Yum Buffet and Grill|4300 Florin Rd|0dgo0d2s399r
+Panda Wok|4540 Florin Rd|0dhk0d2y4d9r
+Tram Cream Coffee 7|6829 Stockton Blvd|0do00d4u4r9r
+Snowbee Tea Station|6905 Stockton Blvd|0dnb0d4o379r
+Pipo Ramen & Rice|6511 Savings Pl|0do20d4mkl9r
+Hương Sen Tofu|6830 Stockton Blvd|0dmw0d4xlk9r
+Sun Pizza Restaurant|6966 65th St|0dln0d4d489r
+Spicy Dragon|7235 Franklin Blvd|0dfx0d2p4d9r
+iPull-uPull Auto Parts|7600 Stockton Blvd|0dpo0cz3c49r
+Tacos Jessica #2|6728 Franklin Blvd|0de10d5pka9r
+East West Foods|4411 47th Ave|0dgt0d789o9r
+Cố Đô|6665 Stockton Blvd|0dmq0d62lk9r
+Saigon Oi|6835 Stockton Blvd|0dne0d4rlk9r
+Dat Ky|6825 Stockton Blvd|0dnd0d4ulk9r
+Asian Pearl Restaurant|6821 Stockton Blvd|0dng0d504d9r
+Delicias Taco Truck|6919 Stockton Blvd|0dni0d4cka9r
+520 Cafe KTV|6833 Stockton Blvd|0dnr0d513i9r
+Bodhi Bowl|6511 Savings Pl|0do40d4llk9r
+Sunrise Halal Market|6964 65th St|0dlr0d4d9o9r
+Lollibowl|6830 Stockton Blvd|0dmu0d524d9r
+Krazy Antojitos|7141 Franklin Blvd|0dfk0d3dba9r
+UEI College|4424 Florin Rd|0dh40d2tln9r
+Xinsheng Global Inc|6821 Stockton Blvd|0dnc0d50h69r
+Eric Hin Corp|6880 65th St|0dnl0d4mh69r
+Tu Quy Restaurant|6519 Savings Pl|0do80d4llk9r
+Compa Foods Inc|5940 Florin Rd|0dly0d2zh69r
+Mmam Inc|6830 Stockton Blvd|0dmt0d4zh69r
+Morrarco Trading Inc|6968 65th St|0dlg0d4c9o9r
+Division One Nutrition|7244 Franklin Blvd|0df30d2f3i9r
+Eco Thrift Sacramento|7224 55th St|0dk30d2ti59r
+HomeTown Buffet|4300 Florin Rd|0dgn0d2t399r~
+T4 South Sac|6645 Stockton Blvd|0dmq0d66379r
+Gold Star Inn|6610 Stockton Blvd|0dmf0d5xb49r
+Aimee's Boba Cafe|7238 Franklin Blvd|0df40d2n379r
+Medcare Pharmacy|4241 Florin Rd|0dft0d3cfq9r
+Mega Mart|7386 Stockton Blvd|0doi0d1eh69r~
+Asia Express|7208 Florin Mall Dr|0dmd0d31h69r~
+No 1 Buffet|7090 Stockton Blvd|0dnm0d3h399r
+Fresh Mexican Churros|6154 Florin Rd|0dmj0d32do9r
+Szechuan Spicy House|6914 65th St|0dmw0d4fh69r
+Manekesh Palace|6966 65th St A|0dln0d4dfy9r
+La Favorita Taqueria|7131 Franklin Blvd|0dff0d3jdo9r
+Mariscos El Bukanas|7218 Franklin Blvd|0dfi0d2uh69r
+Goodwill|7441 W. Stockton Blvd|0dp20d0ri59r
+Chhun's Supermarket|6701 Franklin Blvd|0dec0d5l9o9r
+East West Junction|4401 47th Ave|0dgr0d77bg9r
+The Hub Beer Wine Pool|5041 47th Ave|0dj00d7a1t9r
+Pho1920|6175 Stockton Blvd|0dls0d7sh69r
+New Asia Supermarket|6418 Stockton Blvd|0dlx0d6y9o9r
+Tacos las cuevas|6400 Stockton Blvd|0dls0d73ka9r
+Trung Huynh|6835 Stockton Blvd|0dn60d4ri29r
+Thai Spice Noodle|6835 Stockton Blvd|0dnb0d4skl9r
+Thai Garden|6835 Stockton Blvd|0dnb0d4skl9r
+Di Kitchen|6829 Stockton Blvd|0do10d4ylk9r
+India House of Grocery|6618 Florin Rd|0dox0d2z9o9r
+A-1 Gas & Liquor|7261 Stockton Blvd|0dog0d27949r
+Tasty House|7301 Stockton Blvd|0doj0d224d9r
+People Supermarket|7478 Stockton Blvd|0dp20d0a9o9r
+Desi Bazaar|7454 Stockton Blvd|0doy0d0j9o9r
+Birria y Tacos El Mayo|5501 Florin Rd|0dkl0d39ka9r
+Mjm Shoe|5601 Florin Rd|0dky0d3gh69r
+Vangs Pharmacy|7260 E Southgate Dr|0dlc0d2kfq9r
+Yogurt Bliss|6910 65th St|0dn00d4hba9r
+Yum Cha Café|6930 65th St|0dmr0d4p679r
+Kim Pharmacy|6665 Stockton Blvd|0dmr0d5zfq9r
+Asian Brothers Brewing Company|4800 Florin Rd|0dic0d2z329r
+Water'z Wingz|7121 Governors Cir|0dic0d3b1u9r
+Lollicup Teazone|7238 Franklin Blvd|0df50d2l3i9r
+Cris El Marisquero|4177 Florin Rd|0dfr0d38i29r
+Prime Gas|7282 Franklin Blvd|0dfu0d2d949r
+Fiji India Foods|7298 Franklin Blvd|0dft0d2c9o9r
+Seafood Islitas De Nayarit|7216 Lindale Dr|0dof0d2yi29r
+Verizon|6005 Florin Rd|0dmi0d39769r
+la birrieria spot|7141 Franklin Blvd|0dfk0d3dka9r
+Star Laundromat|7454 Stockton Blvd|0doz0d0lcl9r
+Sonny D's Pizza & Fiji Bakery|6421 Martin Luther King Jr Blvd|0de70d6wfy9r
+My Tho Vietnamese Cuisine|6175 Stockton Blvd|0dm00d7plk9r
+Pho Bac Hoa Viet- South Sac|6645 Stockton Blvd|0dmo0d66lk9r
+Shoe Palace|6005 Florin Rd|0dmk0d3aie9r
+Fern Bacon Middle School|4140 Cuny Ave|0dfj0d5bdq9r
+Tacos El Patron|4500 Mack Rd|0dp10d0xh69r~
+Manila Sunrise|4220 Florin Rd|0dg90d2s829r~
+Falafel & Shawarma Planet|4220 Florin Rd|0dg60d2rdj9r
+Yolanda's Tamales Factory|6885 Luther Dr|0de00d4rdo9r
+Wonderful Cafe and Restaurant|6880 65th St|0dnm0d4olk9r

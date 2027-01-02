@@ -1,0 +1,403 @@
+Northgate Park|Milton St|08y1060ffa4g
+Chipotle Mexican Grill|34883 Newark Blvd|08v205sodo7i
+Chase Bank|6213 Jarvis Ave|08v505sh1q7i
+Burger King|34943 Newark Boulevard|08vb05sh7y7i
+Baskin-Robbins|34980 Newark Blvd|08vf05spba7i
+Safeway|5877 Jarvis Ave|08vh05sv9o7i
+Wendy's|35229 Newark Blvd|08wo05ru7y7i
+McDonald's|35192 Newark Blvd|08wg05s77y7i
+Panda Express|5829 Jarvis Ave|08vx05sz4d7i
+85C Bakery Cafe|35201-V|08w605rt1l7i
+Wells Fargo|34988 Newark Blvd|08vl05sm1p7i
+Wingstop|35030 Newark Blvd|08vt05sj477i
+Phin Cafe|34460 Fremont Blvd|08yk05zb4r4g
+99 Ranch Market|34444 Fremont Blvd|08yg05zd9o4g
+Wienerschnitzel|34480 Fremont Blvd|08yg05z77y4g
+East West Bank|34420 Fremont Blvd|08yb05ze1q4g
+Starbucks|35040 Newark Blvd|08vj05sx4r7i
+Domino's|35248 Newark Blvd|08ws05s0fy7i
+IHOP|5687 Jarvis Ave|08w305t4317i
+Sprouts Farmers Market|6399 Jarvis Ave Newark|08v005s09o7i
+Shell|6005 Jarvis Ave|08vg05sg947i
+Del Taco|6160 Jarvis Ave|08vi05s67y7i
+Bank of the West|35125 Newark Blvd|08vx05s81p7i
+MacGregor Fields|35725 Cedar Blvd|08yh05sefa7i
+Subway|34115 Fremont Blvd|08x405zm7y4g
+Ohlone College|35753 Cedar Blvd|08yq05se4s7i
+Frank Fisher Park|Maybird Cir|08v905vsfa4g
+David Jones Park|Lowry Rd|08tm060efa4g
+42 Silicon Valley|6600 Dumbarton Cir|08sx05ry4s4g
+Ponderosa Cove Park|34750 Williams Way|08og05wqfacv
+Popeyes|35193 Newark Blvd|08wg05rx7y7i
+WADAYA|34460 Fremont Blvd|08yl05zaby4g
+Pegasus Center|34241 Fremont Blvd|08xf05zfih4g
+Wadaiko Newark|35777 Cedar Blvd|08yx05s5km7i
+Crossroads High|35753 Cedar Blvd|08yz05saaa7i
+76|34867 Ardenwood Ter|08uc05sz944g
+Lucky|34101 Fremont Blvd|08wq05zm9o4g
+Newark Community Center Park|35501 Cedar Blvd|08xu05rzfa7i
+Jack in the Box|34701 Ardenwood Blvd|08tb05t27y4g
+99 Ranch Market|35219 Newark Blvd|08wc05rq9o7i
+Bmo Bank N.a Branches|35125 Newark Blvd|08vw05s61p7i
+Los Gallos Taqueria|6160 Jarvis Ave|08vo05s1do7i
+76|35425 Newark Blvd|08wz05ro947i
+Coyote Hills Staging Area|6330 Patterson Ranch Rd|08pd05twfa4g
+Taqueria Los Gallos|35232 Newark Blvd|08wn05s3do7i
+East West Bank|35233 Newark Boulevard|08wk05ro1q7i
+Wholesale Pizza|6221 Jarvis Ave|08v405shfy7i
+U.S. Bank Branch|5877 Jarvis Ave|08vi05su1q7i
+Rocket|34867 Ardenwood Blvd|08uc05sz554g
+Fitness 19|6203 Jarvis Ave|08v005s19t7i
+Bunbao|34755 Ardenwood Blvd|08u105sv4d4g
+O' Sushi|34940 Newark Blvd|08vb05srk17i
+Safari Kid|34899 Newark Blvd|08uy05sjgg7i
+Anytime Fitness|6347 Jarvis Ave|08uu05s39t7i
+Challenger School|35487 Dumbarton Ct|08un05rlgj7i
+Dollar Tree|35233 Newark Blvd|08wl05ro6b7i
+Motel 6|34047 Fremont Blvd|08wf05zme04g
+Vitality Bowls|35111 Newark Blvd|08vr05s8iw7i
+Uji Time Dessert|6193 Jarvis Ave|08v905s8h67i
+四姐 Special Noodle|6180 Jarvis Ave|08vj05s14d7i
+Mi Pueblo|35156 Newark Blvd|08wf05sg9o7i
+Round Table Pizza|35118 Newark Blvd|08wc05snfy7i
+Pardon My Cheesesteak|5687 Jarvis Ave|08w305t5h67i
+Starbread Bakery|5855 Jarvis Ave|08vu05sv1l7i
+Applebee's Grill + Bar|34169 Fremont Blvd|08x605zf3c4g
+El Mex-Cal Taqueria|34169 Fremont Blvd|08x605zfkj4g
+Ross Dress for Less|5833 Jarvis Ave|08vs05t36b7i
+Simply Thai Restaurant|6295 Jarvis Ave|08uw05s6kl7i
+Mumbai Chowk|35144 Newark Blvd|08wc05shbg7i
+Bombay Pizza House|4922 Paseo Padre Pkwy|08us05x6fy4g
+Pho 99|34400 Fremont Blvd|08y505zglk4g
+Pho Nation|6259 Jarvis Ave|08v005sblk7i
+Tao's Fresh|6185 Jarvis Ave|08vb05s9127i
+Yifang Taiwan Fruit Tea|34133 Fremont Blvd|08wz05ze374g
+Balaji Mess|4918 Paseo Padre Pkwy|08uu05x5bg4g
+Pho AoSen|34901 Newark Blvd|08v105solk7i
+Alameda Creek Running Path|35000 Eastin Ct|08q105wqfacv
+Paseo Padre Shopping Center|34390 Fremont Blvd|08yb05zcih4g
+Naan Pizza|6221 Jarvis Ave|08v305sgfy7i
+重慶小麵|34440 Fremont Blvd|08yb05z74d4g
+Coyote Hills-Ardenwood Trail|Coyote Hills - Ardenwood Trl|08ql05trfa4g
+Little Flowers Montessori|34735 Ardenwood Blvd|08tz05t0gg4g
+Mr. Pickle's Sandwich Shop|5849 Jarvis Ave|08vo05szht7i
+Urban Kitchen|6221 Jarvis Ave|08v405sgbg7i
+DW One Dollar Store|6231 Jarvis Ave|08v305se627i~
+Ardenwood Plaza|4900 Paseo Padre Pkwy|08us05x4ih4g~
+Aryzta|6500 Overlake Pl|08tv05rd1l7i
+ROCKET 5760|34867 ARDENWOOD BLVD|08ui05sz944g
+LIDO AUTO CARE INC|35425 NEWARK BLVD|08x005ro947i
+La Cocina Mexicana|35144 Newark Blvd|08wc05sjdo7i
+Shanghai Tapas|34129 Fremont Blvd|08wy05zfi94g
+Kung Fu Kitchen|34137 Fremont Blvd|08x605zm104g
+Jade Pharmacy|34460 Fremont Blvd|08yk05zafq4g
+Ping's Bistro Fremont|34145 Fremont Blvd|08x205zd4d4g
+New Tung Kee Noodle House|35201 Newark Blvd|08we05roh67i
+Music Land School Of Music|34157 Fremont Blvd|08x405zfeb4g
+Chatpatta Corner|34751 Ardenwood Blvd|08u105sxbg4g
+Pizza Italia|34765 Ardenwood Blvd|08u305stbu4g
+Kong Sarang Tofu & Bbq|6180 Jarvis Ave|08vh05s3ce7i
+Fairwood Cafe|35204 Newark Blvd|08wm05s44d7i
+Newark Buffet|35201 Newark Blvd|08w305ru397i
+Himalayan Chef Kitchen|6180 Jarvis Ave|08vo05rzbg7i
+Tramy's Restaurant|5729 Jarvis Ave|08vu05t7h67i
+One Piece Lamian|34123 Fremont Blvd|08x405zkgx4g
+Saattvik Indian Dhaba|34115 Fremont Blvd|08x505zmbg4g
+Milk & Honey Cafe|34265 Fremont Blvd|08xi05zekd4g
+ChongQing Xiao Mian|34420 Fremont Blvd|08ya05zg4d4g
+Boba Queen|34420 Fremont Blvd|08y905zh374g
+Mary's Bakery|34370 Fremont Blvd|08y305zd1l4g
+Poki Poke|34460 Fremont Blvd|08yk05zbg34g
+Tram Cream Coffee 5|35284 Newark Blvd|08wv05s04r7i
+Oasis Palace|35145 Newark Blvd|08vz05rxh67i
+Kritunga|4918 Paseo Padre Pkwy|08uq05x4bg4g
+Yum's Bistro|4906 Paseo Padre Pkwy|08ut05x54d4g
+Bing's Dumpling|34360 Fremont Blvd|08y405zb674g
+Residence Inn by Marriott Newark Silicon Valley|35466 Dumbarton Ct|08ui05s3b47i
+Diamond Bright Inc|6295 Jarvis Ave|08uw05s7h67i
+Samraat Curry Hut|6275 Jarvis Ave|08uy05s9bg7i
+Vy Restaurant|6180 Jarvis Ave|08vj05s1h67i
+Pho Long Restaurant|34360 Fremont Blvd|08y305zdh64g
+Tasty Pot - Newark|34909 Newark Blvd|08v605sl4d7i
+Newark Adult Education|35753 Cedar Blvd|08z105s16z7i
+i-Tea|34925 Newark Blvd|08v605sj377i~
+L&L Hawaiian Barbecue|6185 Jarvis Ave|08vb05s8127i~
+Tapioca Express|35201 Newark Blvd|08w905rp3i7i~
+Fremont Bank|5829 Jarvis Ave|08vy05t11p7i~
+Ding Tea|6180 Jarvis Ave|08vm05s0377i~
+Swagat Indian Cuisine|4918 Paseo Padre Pkwy|08us05x3bg4g~
+Round Table Pizza|4922 Paseo Padre Pkwy|08xr05xcfy4g~
+Pan-fried Dumplings|6180 Jarvis Ave|08vq05rz4d7i
+Kiseki Sushi|6180 Jarvis Ave|08vn05rzk17i
+Nguyen Vu|5729 Jarvis Ave|08vv05t9lk7i
+Courtyard by Marriott Newark Silicon Valley|34905 Newark Blvd|08ur05sdb47i
+La Michoacana Fruits and Ice Cream|35214 Newark Blvd|08wm05s4ba7i
+Campanella|34909 Newark Blvd|08ux05sibu7i
+Tipanan|6275 Jarvis Ave|08uy05s8127i
+Umi Sushi Boat|6225 Jarvis Ave|08v305sfk17i
+Cham Sae Bistro|6185 Jarvis Ave|08vc05s8ce7i
+Chef Cho 六合夜市|6180 Jarvis Ave|08vj05s1kd7i
+Zensen Sushi Express|35233 Newark Blvd|08wo05rok17i
+Goldilocks Bakeshop|35201 Newark Blvd|08w605ru1l7i
+Off Tea|6180 Jarvis Ave|08vn05rz377i
+Baby Lobster|5855 Jarvis Ave|08vr05su0e7i
+Pie Dreams|5855 Jarvis Ave|08vu05sv1l7i
+Masala Hut|4918 Paseo Padre Pkwy|08up05x4bg4g
+Mezza's Pizza & Grill|34145 Fremont Blvd|08x205zddp4g
+Fortune Kitchen|34123 Fremont Blvd|08x405zk124g
+Swiss Park, Newark CA|34687 Allegheny Ct|08ye05xrfa4g
+Chopsticks Pho and Grill|6180 Jarvis Ave|08vp05rzlk7i
+Westlake Lido Faire Shopping Center|35219 Newark Blvd|08we05rpih7i
+Rolling Snack|35201 Newark Blvd|08w705rs127i
+Pearl Bay Restaurant|43635 Boscell Rd|08ym05y34d4g
+King Of Thai Noodles House|34787 Ardenwood Blvd|08tz05srkl4g
+FULLBLOOM Baking Company|6500 Overlake Pl|08tx05re1l7i
+New Venus hk cafe Newark|6267 Jarvis Ave|08v005s94d7i
+Truewin Tea Shoppe 初韻 新中式奶茶|34925 Newark Blvd|08v605sk377i
+Good Neighbor Restaurant|35122 Newark Blvd|08w705sb4d7i
+Ichiro Japanese Cuisine|34133 Fremont Blvd|08x405zoh64g
+Bread of Life|34460 Fremont Blvd|08yk05zb1l4g~
+Hay Tea|35284 Newark Blvd|08wu05s0377i~
+Quarry Lakes Regional Park||08um05xofa4g
+Charter Square Shopping Center||08wz05zqih4g
+Newark Memorial High School||08wk05quaa7i
+Cattlemens Restaurant|35000 Newark Blvd|08vv05sjh67i
+Harumi Sushi & Tofu House|5790 Jarvis Ave|08w505ssk17i
+Niles Depot|3723 Darwin Dr|08z505zkag4g~
+Subway|6179 Jarvis Ave|08va05sdht7i
+MandRo Teahouse|34956 Newark Blvd|08vd05sr657i
+Little Sichuan Restaurant|35233 Newark Blvd|08wg05rp4d7i
+Boehringer Ingelheim USA|6701 Kaiser Dr|08r805skfp4g
+The UPS Store|6167 Jarvis Ave|08vb05scib7i
+Vons Oven Chicken Newark|6180 Jarvis Ave|08vm05s0ce7i
+Legend Hot Pot & Grill|35233 Newark Blvd|08wm05rm4d7i
+Who's Tea|35284 Newark Blvd|08wv05s0377i
+Shibam coffee|34899 Newark Blvd|08ux05sh4r7i~
+Shogun Japanese Restaurant|34940 Newark Blvd|08vb05spk17i~
+Chan's Kitchen|6180 Jarvis Ave|08vk05s1by7i~
+Bubbles Cafe|35201 Newark Blvd|08we05rp3i7i~
+Sizzle Spot|5855 Jarvis Ave|08vu05su127i~
+Bezawada|4918 Paseo Padre Pkwy|08uq05x3bg4g~
+Xian Kitchen|34137 Fremont Blvd|08wz05ze4d4g~
+Phoenix Garden|34123 Fremont Blvd|08x405zl4d4g~
+My Thai|34265 Fremont Blvd|08xh05zekl4g~
+Ichi Ramen|34360 Fremont Blvd|08y205zcgx4g~
+The Three Sheep|35201 Newark Blvd|08we05rp4d7i
+Golden India Dining & Banquet|4918 Paseo Padre Pkwy|08us05x5bg4g
+Resonate Church|36300 Fremont Blvd|08uo05vn4g4g
+DeVry University|6600 Dumbarton Cir|08t205ry6z4g
+ZSX Szechuan Rice Noodle|6180 Jarvis Ave|08vi05s24d7i
+ExtraMile|6104 Jarvis Ave|08vl05sd557i
+Chevron|6104 Jarvis Ave|08vo05sb8z7i
+Park Side Preschool Newark|35450 Newark Blvd|08xd05rw777i
+Calphin Swim Academy|34075 Fremont Blvd|08wk05zrk24g
+Zim Zim Restaurant|3601 Springfield Cmn|08ym05zlh64g
+Sunset Ridge Garage Repair|6167 Jarvis Ave|08vc05sd9z7i
+PostalAnnex+|34972 Newark Blvd|08vf05srib7i
+Montessori School In Newark|35660 Cedar Blvd|08yj05smgg7i
+Darda Fremont|34755 Ardenwood Blvd|08u305sx4d4g~
+Cafe Lab|6180 Jarvis Ave|08vn05rz4r7i~
+T-Mobile Authorized Retailer|35020 Newark Blvd|08vs05sjdu7i
+Bake Me Something|4598 Ariel Ave|08tv05yy1l4g~
+Miaos Deli 苗氏绝味|34755 Ardenwood Blvd|08u205sw4d4g~
+J. E. Perry Farms|34600 Ardenwood Blvd|08u705t97t4g~
+Kushiyaki Restaurant|34787 Ardenwood Blvd|08u205suby4g~
+Sweet Zoo Cafe|34755 Ardenwood Blvd|08u105sv3i4g~
+Qianxun kabab bar|34787 Ardenwood Blvd|08u105sr4d4g~
+Mays Chinese Foods|6295 Jarvis Ave|08uw05s84d7i~
+Hi Land Asian Cuisine|6225 Jarvis Ave|08v005sd127i~
+QiWei Kitchen 奇味香锅|6259 Jarvis Ave|08v005scii7i~
+Blue Star Restaurant|34904 Newark Blvd|08v705ssh67i~
+Lalala Coffee & Matcha|6193 Jarvis Ave|08va05s74r7i~
+Newark Java|6131 Jarvis Ave|08ve05sc4r7i~
+QQ Cup|34956 Newark Blvd|08vg05sq3i7i~
+Ezbachi|6160 Jarvis Ave|08vj05s6h67i~
+Mr. Tofu House|6180 Jarvis Ave|08vj05s1h67i~
+Shanghai Mama 上海姆媽|35201 Newark Blvd|08w905rq4d7i~
+PaPa Lin|35201 Newark Blvd|08w905rskd7i~
+Chou Ma Ma's Kitchen|35201 Newark Blvd|08w805rs127i~
+渝厨渝味 Spicy Kitchen|35201 Newark Blvd|08w705rs4d7i~
+King Noodle Newark|35201 Newark Blvd|08wd05rp4r7i~
+Newark Saigon Seafood|35219 Newark Blvd|08wd05rqh67i~
+My No.1 Bbq And Tofu|5829 Jarvis Ave|08vy05t0ce7i~
+Sake Tamago|6180 Jarvis Ave|08vq05ryby7i~
+Lucky Noodle|6180 Jarvis Ave|08vq05rz4d7i~
+Pabla's Kitchen|6180 Jarvis Ave|08vm05s0bg7i~
+Namaste India|Deep Creek|08uq05x39o4g~
+Authana|4918 Paseo Padre Pkwy|08uq05x4bg4g~
+Miki Sushi|34133 Fremont Blvd|08wz05zgby4g~
+New Penang Garden|34137 Fremont boulevard|08x005ze4d4g~
+Umika Sushi|34129 Fremont Blvd|08wy05zfk14g~
+Mar Y Tierra No 2|34169 Fremont Blvd|08x505zfdo4g~
+Tea Six|34460 Fremont Blvd|08yl05za374g~
+Little Sichuan Express|34420 Fremont Blvd|08yb05zg4d4g~
+Woo Hing Restaurant|34420 Fremont Blvd|08ya05zh4d4g~
+M and W Cafe|34420 Fremont Blvd|08ya05zi4r4g~
+Tom's Beer Garden|911 Lake Blvd|08xd05tz2c7i~
+Afghan Cafe|35248 Newark Blvd|08wt05s1037i~
+Rameshwaram Cafe||08u505w3h64g
+Fremont (Fremont Blvd)|34444 Fremont Blvd|08yf05zd9o4g
+Ssb Basketball Academy|33955 Emilia Ln|08um05ymjg4g
+Sweet Orchid|34460 Fremont Blvd|08yk05za654g
+Bumblebee Playspace|35500 Dumbarton Ct|08us05s1g17i
+Soccerkraze Newark|5825 Jarvis Ave|08vr05t4jh7i
+Fast & Eazy Mart|34759 Ardenwood Blvd|08u405sw554g
+Tesla Gym|6900 Dumbarton Cir|08ri05qy9t4g
+Wakatobi Japanese Grill Hibachi and Sushi|35201 Newark Blvd|08w805rrby7i
+Super Wash and Dry|35118 Newark Blvd|08wa05sicl7i
+Johnny's Pub|5800 Jarvis Ave|08vz05so6d7i
+Dino's Grill|5855 Jarvis Ave|08vs05su687i
+Tri-city Chinese School|33955 Emilia Ln|08um05ym714g
+Fresh Donuts & Bagels|34113 Fremont Blvd|08x305zn6l4g
+Dulhan Grocery|34161 Fremont Blvd|08x505zfja4g
+Young Champions|34183 Fremont Blvd|08x905zjgg4g
+Amber Court|34050 Westchester Terrace|08xa05ztaf4g
+Oo Liquor's|34460 Fremont Blvd|08yk05zacx4g
+Northgate Savoy|34077 Paseo Padre Pkwy|08yc05zqaf4g
+The Learning Tree Preschool|34050 Paseo Padre Pkwy|08y205zsgg4g
+Visage Cosmetics|34400 Fremont Blvd|08y605zg594g
+5 Star Liquor|35111 Newark Blvd|08vr05s82d7i
+AnaSpec|34801 Campus Dr|08qb05rh2j4g
+Kids Castle|35145 Newark Blvd|08vy05rv0n7i
+Blu Sky, Inc|6347 Jarvis Ave|08uv05s2h67i
+United Investment Solutions Inc|5869 Jarvis Ave|08vj05sxh67i
+Hy Restaurant, Inc|35201 Newark Blvd|08we05roh67i
+Newbark Dog Park|35501 Cedar Blvd|08xj05s46i7i
+Alameda County Fire Department Fire Station 29|35775 Ruschin Dr|08y505ra837i
+Gubera's Pub|5810 Jarvis Ave|08vs05t51s7i
+Historic Patterson House Foundation|34600 Ardenwood Blvd|08vt05ukag4g~
+Civic Center Park|6398 Civic Terrace Ave|08s705whg17i~
+My Goods Market|34867 Ardenwood Blvd|08uc05sy554g~
+Sweethoney Dessert|6259 Jarvis Ave|08v005sc657i~
+Tutti Frutti|6193 Jarvis Ave|08va05s78y7i~
+Taqueria Laberinto de Humo|5885 Jarvis Ave|08vg05sqdo7i~
+GameStop|5885 Jarvis Ave|08vg05srlj7i~
+Booniepepper Islander Grill|6180 Jarvis Ave|08vm05rz0e7i~
+Five Grains Noodles House|34129 Fremont Blvd|08wy05zggx4g~
+Ten Seconds Rice Noodle|34460 Fremont Blvd|08yl05zaj24g~
+Villa D' Esta|5703 Via Lugano|08s105uxaf4g
+Newark - 35125 Newark Blvd.|35125 Newark Blvd|08vx05s81p7i
+Surobi|34787 Ardenwood Blvd|08u005ss1s4g
+Pranahuti Yoga|34519 Heathrow Terrace|08t705tqm94g
+Nina Piano Lessons|4637 Dinuba St|08pq05zcedcv
+Masako's Music Studio|6231 Jarvis Ave|08v205seeb7i
+Vaporation|34917 Newark Blvd|08v705skiu7i
+Pure Water & Ice|6155 Jarvis Ave|08vc05sc2u7i
+FitFarty|6167 Jarvis Ave|08vc05sd4m7i
+Tea King Newark|35201 Newark Blvd|08w605rrkg7i
+Delta Optical|35149 Newark Blvd|08w305rv7o7i
+Tri-City Chinese School|34400 Maybird Cir|08ut05voch4g
+Peacock Indian Cuisine at Ardenwood|4918 Paseo Padre Pkwy|08us05x4bg4g
+Alluring Minds|4265 Othello Dr|08uw05zpgg4g
+The Art of Vapor|34241 Fremont Blvd|08xg05zfiu4g
+Muslim Eastern House Restaurant|34420 Fremont Blvd|08ya05zih64g
+Abe's Liquors|35236 Newark Blvd|08wv05s22d7i
+Cedar on the Blvd|6054 Cedar Blvd|08wu05rlaf7i
+Ruschin Head Start|35725 Cedar Blvd|08yq05sdgg7i
+Whiteford Preschool|35725 Cedar Blvd|08yq05sggg7i
+Public Storage|6800 Overlake Pl|08u205qxi77i
+Delicious Donuts and Bagels|34916 Newark Blvd|08vb05ss6l7i
+Feng Cha Teahouse - Newark|6180 Jarvis Ave|08vj05s13i7i
+CVS Pharmacy|35080 Newark Blvd|08w805snig7i
+Fremont Fire Station 10|5001 Deep Creek Rd|08v205wt834g
+Little Flowers Learning Center|5801 Jarvis Ave|08vv05t6dx7i
+AT&T Store|34460 Fremont Blvd|08yg05z3du4g
+Tenderfix By Noah Schnapp|5687 Jarvis Ave|08w305t47y7i~
+Saffron Indian Market|35278 Newark Blvd|08wu05s0ja7i
+Snow Bowl|34956 Newark Blvd|08vd05sq657i~
+Jane's Subs|35111 Newark Blvd|08vs05s8ht7i
+Patient Comfort Systems|6167 Jarvis Ave|08vg05s9di7i
+T-mobile|35219 Newark Blvd|08wc05rqdu7i
+Bollywood Music and Video|35111 Newark Blvd C|08vs05s9ea7i
+KinderTots Learning Center|4844 Touchstone Ter|08v505xbgg4g
+Academic Center of Excellence|4942 Paseo Padre Pkwy|08up05x36z4g
+Invent-A-Bot Learning Center|4177 Polonius Cir|08va0602514g
+Taiwan Porridge - Fremont|34137 Fremont Blvd|08x005zeh64g
+Pooja International Gifts|34179 Fremont Blvd|08x605zh8j4g
+Little Learners Academy|4564 Pecos Ct|08y105x5gg4g
+Fremont Unified School District|33955 Emilia Ln|08un05yo774g~
+Macgregor Alternative School|35725 Cedar Blvd|08yj05smhv7i
+First Presbyterian Church|35450 Newark Blvd|08x805rv4g7i
+Stellar Vending|35111 Newark Blvd|08vr05s89o7i~
+Fremont Childrens Peace Pavillion|34050 Paseo Padre Pkwy|08y205zoe94g~
+Cookie Plug|6193 Jarvis Ave|08vd05s6ff7i~
+Mic Bar霸|34771 Ardenwood Blvd|08u205st1s4g~
+Pioneer Park||08ps05yug1cv~
+Union Landing Park|3300 Regents Boulevard|08p805zlg1cv~
+DieHardFans|6167 Jarvis Ave|08vd05sc7v7i~
+Richard and Elaine's Restaurant|5810 Jarvis Ave|08w105srdp7i~
+Oasis Fitness|35145 Newark Blvd|08w105s09t7i~
+老宅门街坊|35201 Newark Blvd|08w505rt657i~
+Metro Fashion Plaza|34724 Tuxedo Cmn|08wg05vu344g~
+Boss Liquor|4962 Paseo Padre Pkwy|08uk05x3cx4g~
+Best Baby Gear|4375 Jessica Cir|08vu05za1h4g~
+Charter Liquors|34177 Fremont Blvd|08x505zicx4g~
+Brad's Donut Kitchen|34390 Fremont Blvd|08y305zd6l4g~
+Upper Cuts|34380 Fremont Blvd|08y205ze594g~
+Macgregor Center|35725 Cedar Blvd|08z105sa4y7i~
+Fire Department|35000 Eastin Ct|08q005wq9lcv
+Newark Closed 10/12 for Holiday|35106 Newark Blvd|08w405sb1p7i
+Home of Christ Church|35479 Dumbarton Ct|08ue05ro4g7i
+Sunny Appliance Repair|3803 Darwin Dr|08ys05z93a4g
+Solaria|6200 Paseo Padre Pkwy|08r505uh584g
+Calcutta Chaat and Bakery (Fremont)|4906 Paseo Padre Pkwy|08uu05x3bg4g
+Jayendra Kalakendra|4950 Paseo Padre Pkwy|08ul05x35w4g
+Little Mud Puddles Learning Center|34072 Fremont Blvd|08x105ztgg4g
+Argusoft|35463 Dumbarton Ct|08ub05rnbn7i
+Newark Community Center Child Care|35501 Cedar Blvd|08xt05s9gg7i
+West Coast World Martial Arts|6107 Jarvis Ave|08ve05sadb7i
+A Better Cleaner|34747 Ardenwood Blvd|08u005sx6s4g
+The Bistro - Eat. Drink. Connect|34905 Newark Blvd|08ur05sdh67i~
+Metro by T-Mobile|35092 Newark Blvd|08wb05skdu7i~
+Soraa|6500 Kaiser Dr|08s505sccu4g~
+eSellerHub|34173 Gannon Ter|08sq05vgbn4g
+Kateeva|7015 Gateway Blvd|08sp05qu587i
+Sonus|6900 Paseo Padre Pkwy|08q905sd584g
+Fp International|34175 Ardenwood Blvd|08rh05uf584g
+Violet Purple Computer Learning|6335 Jarvis Ave|08ut05s3517i
+Tobacco On Sale|6255 Jarvis Ave|08v105sakr7i
+Heavenly Decor And Flowers By Mary-ely|6180 Jarvis Ave|08vj05s18h7i
+Newark Vacuum & Sewing|5765 Jarvis Ave|08vx05t80k7i
+Just Juice It A Natural Juice Bar|6180 Jarvis Ave|08vr05rziw7i
+Ardenwood Cleaners|4946 Paseo Padre Pkwy|08un05x26s4g
+Little Munchkins Learning Center|33862 Cassio Cir|08ut05z3gg4g
+Holy Redeemer Lutheran Church|35660 Cedar Blvd|08yg05sn4g7i
+Dollar Cleaners|6243 Jarvis Ave|08v105sd6s7i~
+Royal Cleaners|5865 Jarvis Ave|08vm05sw6s7i~
+Frank Fisher Park Tennis Courts|Maybird Cir|08vc05voki4g
+Sankata Mochana Hanuman Temple|35463 Dumbarton Ct|08ue05rnad7i
+Level Up Montessori Preschool & Daycare|4938 Paseo Padre Pkwy|08v705yxgg4g~
+Momo Cook|3456 Mowry Ave|08yq05r98p4g~
+Ardenwood Park & Ride|34867 Ardenwood Blvd|08ub05sxfb4g
+Young Leaders Academy|34899 Newark Blvd|08ux05sigg7i~
+Alameda Creek Stables Staging Area|34988 Eastin Dr|08pu05weabcv
+Hardwood Floor Masters|4636 Delores Dr|08pl05zn3ycv
+The Newark Lake Community|Lundy Drive|08z705sxcg7i~
+Ssb Basketball Academy|35430 Blackburn Dr|08xn05sx1z7i~
+Level Up Montessori - Ardenwood|4938 Paseo Padre Pkwy|08uo05x4gg4g
+El Grullense Taco Truck|34044 Fremont Blvd|08wq06008p4g~
+Eva Music and Dance School|6180 Jarvis Ave|08v105rp5w7i
+Sprint Store By Wireless Lifestyle|34909 Newark Blvd|08vb05skdu7i
+Sun Bollywood and Beyond|35104 Newark Blvd|08w905si5w7i
+Batcave, Gotham City||08qq05xqgi4g
+Startup Wonder Summer Camp|6600 Dumbarton Cir|08sx05ry704g~
+B G C Enterprises|35111 Newark Blvd|08vr05s8a57i~
+Ardenwood Forest Fitness Center|34142 Heather Terr|08u105we9t4g~
+Lil Grads Preschool and Daycare|4935 Caspar St|08pq05xpggcv~
+Classic Cleaners||08vv05rwcm7i~
+Granja Histórica Ardenwood||08vm05ulaf4g~
+Bomar Cleaners|34460 Fremont Blvd|08yl05zacm4g~
+Moya Home Repair|4258 Mohawk River St|08z105xp3a4g~
+Cigarette World|6180 Jarvis Ave|08vj05s1kr7i~
+Hungarian Reformed Church of San Francisco and Vicinity|35660 Cedar Blvd|08yh05sn4g7i
+Central Parking|34805 Ardenwood Blvd|08ua05srfb4g~
+Max Dance Company|35445 Dumbarton Ct|08ua05rw5w7i~
+Faith Community Christian Church East Bay|35459 Dumbarton Ct|08uh05rs4g7i
+Haven Christian Community Church|35473 Dumbarton Ct|08uc05rn4g7i
+Newark Smoke Shop and Cell Phone|35092 Newark Blvd|08w905sjkr7i
+Camp Galileo Fremont - Ardenwood|33955 Emilia Ln|08um05yl704g
+House Of Praise Tri-city Assembly Of God|35450 Newark Blvd|08xd05rw4g7i
+Seacliff State Beach, Santa Cruz||08yo05wo254g
+City of Newark||08xr05shks7i~
+The Golden Bridge (San Francisco, CA)||08uo05sb357i
+Shree Swaminarayan Hindu Temple|35471 Dumbarton Ct|08ud05road7i~

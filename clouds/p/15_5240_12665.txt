@@ -1,0 +1,260 @@
+Uva Enoteca|568 Haight St|05xg07i0bua5
+Edwardian Hotel|1668 Market St|060707ifb4a5
+The Gambit|581 Hayes St|05z107j7h6a5
+Symphony Inn|465 Grove St|05zj07jib4a5
+Lers Ros Thai|307 Hayes St|060607jekla5
+Peacock Pansy|392 Fulton St|05zr07jx31a5
+Hayes Valley Playground Basketball Court|598 Linden St|05yg07j5faa5
+Casa Loma Hotel|610 Fillmore St|05xm07ivb4a5
+Page St Garden|440 Page St|05yg07ihmaa5~
+San Francisco Law School|20 Haight St|05zu07i84sa5~
+Indian Oven Restaurant|233 Fillmore St|05xr07hxbga5
+Jules|237 Fillmore St|05xq07hyfya5
+Purple Rice|509 Haight St|05xo07i0cea5
+Estrella Taqueria|533 Haight St|05xl07i0doa5
+Mythic Pizza|551 Haight St|05xi07hzfya5
+Cafe International|508 Haight St|05xo07i23ia5
+Beijing Yihé|500 Haight St|05xq07i14da5
+House of Thai 2|494 Haight St|05xt07i2kla5
+Paula's Cafe|488 Haight St|05xu07i23ia5
+Kibatsu|400 Haight St|05y607i4k1a5
+Kate's Kitchen|471 Haight St|05xx07i131a5
+Choux|248 Fillmore St|05xt07hy1la5
+Tarragon Cafe|200 Fillmore St|05xv07hu3ia5
+S & W Market|399 Haight St|05ya07i39oa5
+SF Central Hotel|1707 Market St|060207i0b4a5
+Spice of America|1655 Market St|060b07idbga5
+Zuni Cafe|1658 Market St|060807ig0ea5
+Valmar Supermarket|16 Valencia St|060007i29oa5
+Nick's Super Market|144 Page St|05zs07il9oa5
+Mercury Cafe|201 Octavia St|05zi07ik3ia5
+True Sake|556 Hayes St|05z407ja9oa5
+Monsieur Benjamin|451 Gough St|05zs07ji8wa5
+The Happy Crane|451 Gough St|05zr07jj4da5
+Chez Maman West|401 Gough St|05zt07je8wa5
+Papito Hayes|425 Hayes St|05zq07jcdoa5
+20th Century Cafe|198 Gough St|060007it3ia5
+Rich Table|199 Gough St|05zw07it0ea5
+Inn at Gough|135 Gough St|05zw07iqb4a5
+Planet Cafe|244 Gough St|05zx07j13ia5
+Eden Cafe|47 Franklin St|060d07iuh6a5
+Nakama Sushi|41 Franklin St|060e07isk1a5
+Oak Hotel|171 Fell St|060g07j4b4a5
+Nojo Ramen Tavern|231 Franklin St|060a07jbbya5
+Hayes Street Grill|320 Hayes St|060607jfi2a5
+Rad Radish|301 Hayes St|060807jelea5
+Arbor|384 Hayes St|05zy07je0ea5
+Hayz Dog|364 Hayes St|060007jfb2a5
+Om Sabor|370 Grove St|05zx07jolea5
+Teakwood|399 Grove St|05zu07jl3da5
+Zenpo Sushi|340 Grove St|060207jpk1a5
+Baia|300 Grove St|060607jplda5
+Robin|620 Gough St|05zq07k0k1a5
+Petit Crenn|609 Hayes St|05yv07j78wa5
+Suppenküche|525 Laguna St|05yw07j79aa5
+Plants and Friends|542 Laguna St|05yz07j6eoa5
+Il Borgo|500 Fell St|05yy07j1bua5
+Key Food Market|501 Fillmore St|05xl07im9oa5
+Alamo Square Cafe|711 Fillmore St|05xi07j53ia5
+CommunityGrows|762 Fulton Street|05y307jq4za5
+Hazie's|501 Hayes St|05zc07jah6a5
+The Buoy|22 Franklin St|060h07ir3ia5
+Dingles Public House|333 Fulton St|060207juh6a5
+Cary Lane|560 Laguna St|05yz07j6m6a5
+Brew Best Cafe|400 Waller St|05xr07ht3ia5
+Metro Caffe|247 Fillmore St|05xq07hz3ca5
+Butcher's Mama Pop-Up|237 Fillmore St|05xs07hy3ca5
+Marriott-San Francisco|55 Gough St|060507i8b4a5
+Biergarten|424 Octavia St|05zi07j89aa5
+Nightbird|330 Gough St|05zx07jbh6a5
+Domo|511 Laguna St|05yx07j3k1a5
+Flippers Gourmet Burgers|482 Hayes St|05zg07jdh6a5
+Tandoori Momo Hub|1655 Market St|060d07icbga5
+Nabilas Natural Foods|559 Hayes St|05z407j8eua5
+Jang|22 Franklin St|060g07ircea5
+Avalon Hayes Valley|325 Octavia St|05ze07iuafa5
+Clay Oven on Haight|233 Fillmore St|05xq07hybga5
+Royal Ground|482 Hayes St|05zg07jdh6a5
+Dobbs Bar|406 Hayes St|05zr07jfh6a5
+Zero& Sf Hayes Store|437 Hayes St|05zo07j937a5
+Macy Office Of Design|315 Linden St|05zs07j7h6a5
+Crossroad Pizzeria|1596 Market St|060h07ipfya5
+Woods Lowside|530 Haight St|05xm07i11sa5
+Cotopaxi|549 Hayes St|05z407j9jha5
+Rails San Francisco|542 Hayes St|05z607jb4ma5
+Parachute Home|445 Hayes St|05zm07jbapa5
+Interior Define|381 Hayes St|05zy07jc92a5
+North Box Restaurant|301 Van Ness Ave|060h07jt0ea5
+Three Twins Ice Cream|254 Fillmore St|05xu07hybaa5~
+HealthRIght360 214 Haight St.|214 Haight St|05yy07i9b0a5~
+Curry Hyuga|1819 Market St|05zl07htbya5~
+Joyride Pizza|465 Hayes St|05zl07jafya5~
+Days Inn|465 Grove Street|05zh07jjb4a5~
+Walgreens|300 Gough St|05zy07j7fqa5~
+Dobbs Ferry|409 Gough St|05zt07je0ea5
+Naan N' Chutney|525 Haight St|05xm07i1bga5
+Tandoor on Haight|525 Haight St|05xm07i0bga5
+Wonderland Restaurant|500 Haight St|05xo07i3h6a5
+Greenburger's|518 Haight St|05xo07i10ea5
+Chilli Cha Cha|494 Haight St|05xt07i2kla5
+Emanuel Coffee|488 Haight St|05xu07i4doa5
+Chaparral|471 Haight St|05xx07i0h6a5
+Rickybobby|400 Haight St|05y707i4j6a5
+Roteé|400 Haight St|05y707i4bga5
+The Lodge on Haight|400 Haight St|05y707i40ea5
+V-105|105 Valencia St|05zy07hv3ia5
+Ascot Hotel|1657 Market St|060c07iab4a5
+Shido|1655 Market St|060d07idk1a5
+Go-Getters Pizza|69 Gough St|060107idfya5
+David Rio Coffee & Tea|1740 Market St|05zt07i64ra5
+It's Tops Coffee Shop|1801 Market St|05zm07hy4ra5
+Destino|1815 Market St|05zm07htfma5
+Midori Mushi|465 Grove St|05zk07jjbya5
+Citizen Cake|399 Grove St|05zs07jn0ea5
+Ristorante Allegro|406 Hayes St|05zr07jfbua5
+The One Sushi & Lounge|429 Gough St|05zt07jhk1a5
+Loquat|198 Gough St|060007it1la5
+Vicolo Pizzeria|201 Ivy St|060807jhfya5
+PLÄJ|333 Fulton St|060307jvhua5
+Cafe at the Opera|301 Van Ness Ave|060e07juh6a5
+Hayes & Kebab|580 Hayes St|05z007jadja5
+Mazzat|501 Fell St|05yy07ixcra5
+Perilla Vietnamese Cuisine|525 Haight St|05xn07i0lka5
+Rocket Sushi Conveyor Belt|1695 Market St|060307i6k1a5
+Golden State Food & Liquor|1859 Market St|05zh07ho9oa5
+Oak + Fort|567 Hayes St|05z307j74ma5
+La Boulangerie de San Francisco|500 Hayes St|05zc07jb1la5
+Amour Vert|437 Hayes St|05zo07j9m6a5
+Baiano SF Pizza Hayes Valley|100 Gough St|060007imfya5
+Absinthe Brasserie & Bar|398 Hayes St|05zw07je8wa5
+Walking Fish|254 Fillmore St|05xt07hz9oa5
+Hayes Valley Farmers' Market|450 Hayes St|05zk07jd7ta5
+Sforno Pizzeria Napoletana|514 Octavia St|05zf07jebua5
+Ahlem|416 Hayes St|05zr07jd7oa5
+Thep Phanom Thai Restaurant|400 Waller St|05xt07hskla5
+Pact|424 Hayes St|05zp07je4ma5
+Greens Restaurant Fort Mason||060907j30ea5
+Out There Coffee Roasters|254 Fillmore St|05xt07hz4ra5
+Colman Chiropractic Office|190 Gough St|060007ith6a5
+Le Cafe du Soleil|400 Waller St|05xr07ht3ia5
+Haight Pizza|456 Haight St|05xu07i4fya5
+Ali Babas Cave|531 Haight St|05xi07hyh6a5~
+Tacos Oscar|520 Haight St|05xm07i1kaa5~
+Sweet Basil Thai Cuisine|494 Haight St|05xt07i2kla5~
+Third Wheel Coffee|Waller Street|05y607hs4ra5~
+Carta|1772 Market St|05zr07i3h6a5~
+Sawaii Sushi|1819 Market St|05zn07htbya5~
+Hunan Garden|1819 Market St|05zi07hs4da5~
+Frjtz|579 Hayes St|05z107j97ya5~
+Cafe La Vie|514 Octavia St|05zd07jd3ia5~
+Maison Verbena|437 Hayes St|05zn07jb1la5~
+Mandarin Villa|101 Oak St|060e07ix4da5~
+The Meatball Bar|602 Hayes St|05yv07jbbua5~
+Tallio’s|762 Fulton St|05y307jq4ra5~
+Volare Pizza|456 Haight St|05xy07i3fya5
+Annie's Hot Dogs & Pretzels|555 Fulton St|05z207jpb2a5
+Timbuk2|506 Hayes St|05zb07jb7va5
+Sage Chinese Restaurant|406 Hayes St|05zr07jf4da5
+Allbirds|425 Hayes St|05zq07jbiea5
+Fatted Calf|320 Fell St|05zs07j33ga5
+Arlequin Cafe & Food To Go|384 Hayes St|05zx07je3ia5
+Blue Muse Restaurant & Bar|370 Grove St|05zy07jo7ya5
+DonJa'Lani Fina Mafia Plates|1047 McAllister St|05y307jwh6a5
+Alchemy|200 Buchanan St|05yu07hyafa5
+Azil Boutique|451 Hayes St|05zm07j97va5
+Bai Thong Thai Cuisine|298 Gough St|05zy07j1kla5
+Peacock Lounge|552 Haight St|05xi07i0eca5
+Upper Playground|220 Fillmore St|05xu07hw4ma5
+Sf Dance Gear|551 Hayes St|05z607j75xa5
+LuxFit SF|432 Octavia Blvd|05zi07j99ta5
+Lisa Says Gah|522 Octavia St|05zf07jem6a5
+The Bird|406 Hayes St|05zr07jdhta5
+Optical Underground|333 Linden St|05zp07j77oa5
+B-Side|205 Franklin St|060807j695a5
+Ebb & Flow|294 Ivy St|05zu07jjm3a5
+Originals Vinyl|701 Fillmore St|05xi07j3i4a5
+Sneaky's BBQ|1760 Market St|05zt07i41ua5
+Mogador Moroccan Bistro|105 Valencia St|05zy07hvdza5
+Gallery Wendi Norris|8 Octavia St|05zq07i70ta5
+Songbird Studios|380 Ivy St|05zh07jjeba5
+Modern Citizen|249 Hickory St|05zp07iw4ma5
+Camp Doodles|150 Oak St|060807iy70a5
+Tsubasa Sushi|429 Gough St|05zs07jhk1a5
+The Sage Cafe|340 Grove St|060107jo4ra5
+California Newsreel|44 Gough St|060e07i7e7a5~
+San Francisco Police Department|44 Gough St|060c07i7g4a5
+Fakir Musafar Intensive|1216 Folsom St|060707ighva5
+The Count of Monte Crisco|202 Laguna St|05z607ig7ya5
+ACME Floral Co.|442 Haight St|05y007i38ja5
+San Francisco's Hometown Creamery|432 Octavia St|05zi07j7baa5
+Credo Beauty|552 Hayes St|05z507jb28a5
+Malin+Goetz|508 Hayes St|05za07jb28a5
+Security Public Storage|43 Page St|060907ili7a5
+Sushi 509|509 Haight St|05xo07i0k1a5~
+Stone Bowl|509 Haight St|05xo07i1cea5~
+The Pho Kitchen|525 Haight St|05xn07hzgxa5~
+Burrito Co|533 Haight St|05xn07hzdoa5~
+Al-Fanoose|531 Haight St|05xl07i0dpa5~
+Horseshoe Cafe|566 Haight St|05xh07i04ra5~
+Conservatory|The Jungle|05xi07ht2ca5~
+Visit Thai|518 Haight St|05xm07i2kla5~
+Ming Yao H|525 Haight St|05xo07i14da5~
+Cuco's|488 Haight St|05xt07i2doa5~
+Wing Wings|422 Haight St|05y407i348a5~
+Cove|206 Fillmore St|05xv07hueoa5~
+Wine Not|105 Valencia St|060107hubua5~
+Crafty D's and Beyond|Market St|060b07ida0a5~
+Signature Sushi|1760 Market St|05zu07i5bya5~
+Kitchen Chez Moi|25 Elgin Park|05zt07hq0ea5~
+Deathless Coffee|1825 Market St|05zi07hq4ra5~
+Club Pisco|184 Haight St|05z807ia0ia5~
+Booksandlives|340 Page St|05z007ii2ra5~
+385 Meats|381 Oak St|05z507ip1ua5~
+Food Basket Market|475 Fell St|05z107iy9oa5~
+Cube Tea|488 Fell St|05z107j237a5~
+Sebo|517 Hayes St|05za07j9k1a5~
+Del Popolo Truck|432 Octavia St|05zi07j8fya5~
+Fluff Nugget|432A Linden|05zi07j77ya5~
+Zoya|465 Grove St|05zh07jjh6a5~
+Mint North Light Court|1 Carlton B Goodlett Pl|060007is3ia5~
+Paul K|199 Gough St|05zy07itdja5~
+Miu Miu Bistro & Bar|131 Gough St|05zx07ish6a5~
+Larkin Express|452 Larkin St|060707j2h6a5~
+Pacifico|205 Franklin St|060907j6cka5~
+Corbas Coffee and Tea|364 Hayes St|060107jgh6a5~
+Absin The Pastry|201 Ivy St|060707ji1la5~
+Stelline|330 Gough St|05zv07j9bua5~
+Las Estrellas|332 Gough St|05zu07j9doa5~
+Bibliohead Bookstore|334 Gough St|05zu07ja2ra5~
+Terra Bakery and Café|401 Gough St|05zu07jd1la5~
+Ovation At The Opera|333 Fulton St|060407jv8wa5~
+Urban Bowls|340 Grove St|060207jpg3a5~
+Woodblock|300 Grove St|060707jqlda5~
+Queso Castle|Ivy St|05yp07ja7ya5~
+Kis Cafe|609 Hayes St|05yv07j7h6a5~
+Laguna|602 Hayes St|05yv07jb0ea5~
+Cafe Altano|602 Hayes St|05yx07jabua5~
+Kopê House Coffee|530–598 Laguna St|05yy07j74ra5~
+The Cakemaker|509 Laguna St|05yx07j21la5~
+Sweet and Simple|501 Fell St|05yy07iz3ia5~
+Brooklinen|519 Hayes St|05z907j9apa5
+Flax Art & Design|1699 Market St|060407i00wa5
+Bedroom & More|1676 Market St|060507ifdea5
+Siren Boutique|551 Hayes St|05z607j7m6a5
+Gimme Shoes|416 Hayes St|05zq07jeiea5
+Revelation in Fit|321 Linden St|05zr07j7cwa5
+Sauce|131 Gough St|05zw07iq1sa5
+minimal|364 Hayes St|060107jfapa5
+Maker & Moss|364 Hayes St|060107jfaoa5
+Ansel Apartments|1699 Market St|060307i4afa5
+Mmclay|69 Gough St|05zz07idapa5
+DLX Skateshop|1831 Market St|05zj07hrjha5
+Hayes Valley Inn|417 Gough St|05zt07jfb1a5
+Baiano Sausage Hot Honey SF Pizza|100 Gough St|060007imfya5
+F. Dorian|370 Hayes St|05zz07jf8ja5
+San Francisco Unified School District|555 Franklin St|060207k077a5
+Neighbors Laundromat|530 Buchanan St|05yl07itcla5
+The Grove Inn|890 Grove St|05xk07jd29a5
+Impark|360 Grove St|05zz07jqfba5
+Morning Sun Rise Inc. Dba Hot Zushi|531 Haight St|05xm07hzh6a5
+Toronado|547 Haight St|05xk07hy2ba5

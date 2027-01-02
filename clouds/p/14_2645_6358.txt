@@ -1,0 +1,267 @@
+CreAsian|414 E William St|0a7w044012af
+Da Lat|408 E William St|0a7r043zlkaf
+Stadium Market|356 Keyes St|0a9a041d9oaf
+First Street Fast Fill|827 S 1st St|0a6a041e94af
+La Mejor Taqueria 2|102 Willow St|0a6h040cdoaf
+Santi Thai Fusion|346 E William St|0a7c043rklaf
+Felipe El Kora|1199 S 1st St|0a7g0404i2af
+Emelina's 3|460 E William St|0a830444fmaf
+El Perri Latin Food|960 S 1st St|0a6v040z4taf
+SJSU Dining Commons|390 S 8th St|0a71044c3jaf
+TACOS “El BOY”|167 Goodyear St|0a6g03zxdoaf
+3 Hermanos Mexican Grill|199 Willow St|0a630408kaaf
+La Ceiba|799 S 1st St|0a66041ldoaf
+Event Center at San Jose State University|290 S 7th St|0a6i044l4saf
+5 Spot Chivas Grill|869 S 1st St|0a6e041cdoaf
+Biblioteca Latinoamericana Branch Library|921 S 1st St|0a6m0412csaf
+Los Tacos De Mi Tierra|1199 S 1st St|0a7h0408doaf
+A1 Groceries|143A E Virginia St|0a72041z9oaf
+Grinchos|199 Martha St|0a7g041u3iaf
+Milano Italian Pizza|510 S 10th St|0a820442fyaf
+Pizza Hut|52 Keyes St|0a7i040jfyaf~
+La Sonorense Bakery|163 Willow St|0a65040b1laf
+El Diferente Loncheria|795 S 2nd St|0a6g041qkaaf
+Hao Hao Pho|460 E William St|0a830443lkaf
+Mi Chalateca|515 S 10th St|0a7z043yckaf
+Clandestine Brewing|980 S 1st St|0a6z040y32af
+Puro Michoacan Restaurant|1065 S 1st St|0a77040jdoaf
+Thien Thanh Supermarket|1080 S 10th St|0a9u041q9oaf
+Spartan Gas Station|498 S 4th St|0a67043b94af
+7-Eleven|404 S Sixth St|0a6l043x55af
+VeLa Brunch&Thai Restaurant|346 E William St|0a7c043rklaf
+7-Eleven|787 S 11th St|0a90043055af
+Bicycle Express|131 E William St|0a6204392haf
+Los Twins Mexican Grill|1199 S 1st St|0a7g0407doaf
+Dulcinea Panaderia Oaxaquena|795 S Second St|0a6f041q1laf
+The Corner Cafe and Diner|414 E William St|0a7w04413iaf
+7-Eleven|550 Keyes St|0aab041s55af
+El Oaxaqueno|300 E William St|0a79043p9oaf~
+Sonesta ES Suites San Jose Airport|1602 Crane Court|0a8c040gb4af
+Restaurante Monte Alban|960 S 1st St|0a6w040zh6af
+Auto Services and Express Gas|1098 S 1st St|0a7c040k94af
+Antojitos Y Pupuseria Lolita|414 E William St|0a7x0440doaf
+Signature Inn San Jose|1215 S 1st St|0a7o03zye0af
+El Sazón de Claudia|796 S 1st St|0a69041odoaf
+Burrito Crazy|460 E William St|0a870446doaf
+Carfornia|976 Almaden Ave|0a62040c1baf
+IDOL Karaoke|21 E Virginia St|0a6c041oc6af
+Express Laundry|489 S 10th St|0a7v0445claf
+Walmart Vision & Glasses|777 Story Rd|0ac4043i7oaf
+Lolita's Furniture|842 S 1st St|0a6g041g92af
+Olinder Dog Park|East William Street & S 18th St|0aak043q6iaf
+Sharks Pro Shop|1500 S 10th St|0aax040bjhaf
+The Dome|1290 S 1st St|0a8303zwjfaf
+Lamas Western Wear|875 S 1st St|0a6g041a4maf
+College Market|502 S 6th St|0a6v043jcxaf
+Willow Pointe Apartments|1008 S 3rd St|0a7l0413afaf
+Habana Cuba|238 Race St|0a66040z5jaf~
+Tomasita's Tamales|821 S 1st St|0a69041gdoaf~
+El Charro Restaurant|799 S 1st St|0a66041l7yaf~
+Casa Bendita|796 S 1st St|0a69041o4taf~
+El Fogón D’ Geny|796 S 1st St|0a69041ockaf~
+Interdisciplinary Science Building|1 Washington Sq|0a63043z4saf~
+The Halal Shack|1 Washington Sq|0a6g044n9xaf~
+Pandiera Oaxaca|795 S 2nd St|0a6f041q1laf~
+Garnish 44|795 S 2nd St|0a6g041q3caf~
+La Esquina Colombiana|102 Willow St|0a6h040d4taf~
+Trines Cafe #3|995 S. 1st St|0a6z040rdoaf~
+Chavelas Restaurant|960 S. First St. San José|0a6x0410doaf~
+Dining Commons|1 Washington Sq|0a74044b3jaf~
+Sa-By Thai|346 E William St|0a7c043rklaf~
+Las Flamas Resturaunt|1065 S 1st St|0a76040jdoaf~
+Birrieria Apatzingan|84 Keyes St|0a7n040kh6af~
+Chinatown Fast Food|414 E William St|0a7w04404daf~
+Jojo's|447 E William St|0a7t0443h6af~
+Antojitos El Burrito Crazy|414 E William St|0a7x0440doaf~
+PowerPro Sips|505 S 10th St|0a7x04413iaf~
+Flores Bakery and Deli|470 S 10th St|0a7x04491laf~
+Lobo’s Tacos|601 S 10th St|0a89043kkaaf~
+South Valley Produce|1005 S 5th St|0a7y041ah6af~
+Famosa Taqueria|299 Keyes St|0a8r0418h6af~
+Super Churro Man|San Jose Municipal Stadium|0abf040p7yaf~
+Break Stuff|860 S 1st St|0a6i041c0xaf
+Cal Gas|288 E Virginia St|0a7z042a8zaf
+Foundry Commons|868 S 5th St|0a7k041yafaf
+Plaza Maria Apartments|115 E Reed St|0a68042tafaf
+SJSU Police Department|377 S 7th St|0a6m0446g4af
+WarFitness Bay Area|899 S 1st St|0a6j04189taf
+Budget Flooring Inc.|860 S 1st St|0a6j041d8gaf
+CLUB CARIBE|1001 S 1st St|0a71040o5vaf
+SpinCycle Wash and Dry|994 S 1st St|0a72040uclaf
+The Neo On First|975 S 1st St|0a6x040tafaf
+The Works Condos|125 Patterson St|0a6u0428afaf
+Village Apartments|576 S 5th St|0a6r0434afaf
+Joe West Hall|375 S 9th St|0a7a044ed1af
+Spartan Market|351 E William St|0a7d043w55af
+California Wet Burrito and Catering|336 E William St|0a7a043rdoaf
+Hotel Elan San Jose|1215 S 1st St|0a7q03zye0af
+Brickyard Condos|1060 S Third St|0a7p040zafaf
+Second Street Studios|1144 S Second St|0a7m040dafaf
+Twin Palms Apartments|524 S 9th St|0a7r043wafaf
+William Launderland|518 S 10th St|0a810442claf
+470 Apartments|470 S 11th St|0a88044cafaf
+Grewal Food and Liquor|601 S 10th St|0a89043m55af
+Villa Torre Apartments|955 S Sixth St|0a80041mafaf
+Western Mountaineering|1025 S 5th St|0a840415eyaf
+Art Ark Apartments|1058 S 5th St|0a8a0417afaf
+La Palma Bar|262 Keyes St|0a8u04141saf
+Bar La Palma|262 Keyes St|0a8u04131saf
+Javi's Keyes Club|396 Keyes St|0a9g041f5vaf
+Ao Dai Bao Han|480 Keyes St|0aa0041m34af
+San Jose Giants|588 E Alma Ave|0aaz040e1xaf
+Stanley's Sports Bar|1500 S 10th St|0aaz040cjjaf
+Washburn Hall|385 S 8th St|0a6w044ad1af
+Explore & More Store|748 Story Rd|0abj041u9baf
+San Jose State Soccer Complex||0abj040sjqaf~
+University Police Department|377 S. 7th Street|0a6n0449g4af
+Impact Posters Gallery|1076 S 9th St|0a9j041j0taf
+Sharks Ice at San Jose|1500 S 10th St|0ab1040bbcaf
+Jamba SJSU II - MacQuarrie Hall|1 Washington Sq|0a68044a4saf
+Pollo y papás fritas chapín|157 Willow St|0a69040bh6af~
+MARISCOS & TAQUERIA LA CEIBA|799 S 1st St|0a66041ldoaf~
+Pane e Pomodoro Food Truck|796 S 1st St|0a69041oh6af~
+Royal burger Bucaramanga|796 S 1st St|0a69041o4taf~
+Central Gas|150 Willow St|0a6e04098zaf~
+980 Hardware & Hydroponics|980 S 1st St|0a71040ya0af~
+Smoke Shop|414 E William St|0a7s043z9baf~
+Poppy|290 Keyes St|0a8w04148zaf~
+Roll Wit It Boxing|148 E Virginia St|0a73041v2waf
+Gold Wheel Auto|745 S 1st St|0a62041n1baf
+Prime Star Motors Inc.|745 S 1st St|0a61041n1baf
+Party supplies|817 S 1st St|0a6a041hfdaf
+The Gun Attic|860 S 1st St|0a6j041djhaf
+Cutting Edge Paintball|919 S 2nd St|0a6t0416f4af
+Work Shirt|976 S 1st St|0a6y040y4maf
+Tasmindar Singh|345 E William St|0a7a043tafaf
+Sonia's Kitchen|360 E William St|0a7g043thtaf
+Door To Door Furniture|831 S 5th St|0a7g041u92af
+The Place|1058 S 1st St|0a7a040l1saf
+Scorpion Boots|1188 S Second St|0a7o040bieaf
+C S Flooring Systems|1001 S 5th St|0a7w041a8gaf
+Nuestra Escuelita|405 S 10th St|0a7l044cggaf
+Seventh Heaven|1025 S 5th St|0a8104187paf
+Art Ark Gallery|1035 S Sixth St|0a8e041c0taf
+All Credit Auto Sales|310 Keyes St|0a9004161baf
+Dicar Inc|1285 Alma Ct|0a8j03zu76af
+Tochtli Wear|749 Story Rd|0abw042r4maf
+Fourth Street Apartments|542 S 4th St|0a6d0433afaf
+San Jose Warehouse Furniture|1065 S 5th St|0a8a040y92af
+El Dorado Food and Liquor|449 Keyes St|0a9o041n55af
+Ashworth-Remillard House|755 Story Rd|0ac4042uafaf
+Angel's Bridal 15|173 Willow St|0a660409m6af
+Mission Peak Fremont Ca|Mission Peak Fremont|0a91042we4af
+IDEAL CARS|Martha St|0a6q0417lbaf
+San Jose Unified School District|625 S 7th St|0a7b043377af~
+Leon Leather Soccer Shop|325 Keyes St|0a90041bcqaf
+Arteaga's Market|Willow St|0a610403daaf~
+Navy Federal Credit Union|1257 S 10TH St|0a9s040l5haf~
+San Jose State Softball Stadium||0abd04134saf~
+Pete's Stop|447 E William St|0a7t044355af
+Bliss Boutique and Bridal|881 S 1st St|0a6h041a34af
+Dynamic Sound & Lighting|998 S 2nd St|0a77040z6gaf
+Universal Restoration Services|1259 Alma Ct|0a89040292af
+Louis Birds Pets & Supplies|80 Keyes St|0a7m040kfnaf
+Kennedy Hall Apartments|555 S 10th St|0a82043vafaf
+California Auto Enterprises|246 Keyes St|0a8k04101baf
+Go Express Courier Company|205 E Alma Ave|0a9604035daf
+First Student, Inc.|931 Remillard Ct|0ab30435gqaf
+Patio Botanero|1140 S 11th St|0aaa041mgmaf
+Vinted Go Parcel Shop|950 South 1St Street|0a6v0410idaf
+Vinted Go Parcel Shop|508 South 10Th Street|0a820443idaf
+Central Cash And Carry|190 Keyes St|0a8a040tfdaf
+Logitech Ice|1500 S 10th St|0aay04099taf
+Healthy Food|143 E Virginia St|0a6y04229oaf~
+Fair Trading|1274 Alma Ct|0a8m0402a0af~
+Ginger Market|1 Washington Sq|0a66044955af~
+Spartan Gasoline|498 S 4th St|0a68043c8zaf~
+SJSU Gym|San Jose State University|0a6h044m9taf~
+SJSU Sport Club|1 Washington Sq|0a6l044l9taf~
+Thrifted Matter|860 S 1st St|0a6j041di5af~
+Glass House|962 S 1st St|0a6x040xiuaf~
+HP Food Supply|830 S 3rd St|0a72041ncaaf~
+Spartan Recreation|San Jose State University|0a6p044gk3af~
+Thai Son Herbs|275 E William St|0a6x043o8maf~
+T.J.P. Audio|65 Keyes St|0a7h040l76af~
+2010 Furniture|1290 S 1st St|0a8303zv92af~
+Magpie Studios|199 Martha St|0a7m041r1saf~
+Pie Plante|617 S 9th St|0a7z043d65af~
+Más Que Pizza, Más Que Buena|460 S 10th St|0a7x044bfyaf~
+KS Academy|205 E Alma Ave|0a9604001zaf~
+Spartan Tennis Complex|521 E Humboldt St|0aa3040ukiaf~
+Barracuda Hockey CC|1500 S 10th St|0ab20401inaf~
+Calder’s|1500 S 10th St|0abc0408jjaf~
+Turkey Mike's BBQ|588 E Alma Ave|0abs040mhtaf~
+Bay Team Tennis Academy|1501 Almaden Expressway|0a66042fkiaf
+Metro by T-Mobile|414 E William St|0a7w0440duaf
+QXO|1202 S 6th St|0a8r040j3aaf
+Nikko Jujitsu School|190 Martha St|0a7p041odbaf
+Aikido of San Jose|190 Martha St|0a7n041ndbaf
+San Jose State Associated Students Child Development Center|460 S 8th St|0a7b0441ggaf
+The Cade Corporation|100 Lewis St|0a75041p3aaf
+San Jose Auto Outlet|1199 S 1st St|0a7i0404lbaf
+Downtown Self Storage|850 S 10th St|0a90042si7af
+Biocloud Solutions Inc|205 E Alma Ave|0a960403apaf~
+Spartan Smoke Shop|414 E William St|0a7v0441kraf
+Spartan Recreation and Aquatic Center|324 Paseo de San Carlos|0a6r044gjfaf
+First Street Market|748 S 1st St|0a65041u55af~
+San Jose Opportunity Youth Academy|921 S 1st St|0a6m040yhvaf
+Frantz Art Glass|205 E Alma Ave|0a9604000yaf~
+Municipal Stadium|588 E Alma Ave|0abl040rfbaf
+Duncan Hall|5 E San Salvador St|0a67043u3oaf
+DNA Dance Ballroom|920 S 1st St|0a6p04145waf
+MK Auto Wholesale|900 S 1st St|0a6o0416lbaf
+La Casa Del Alfarero|143 E Virginia St|0a6z041y4gaf
+Wearable Phantasy|163 Carrie St|0a6s042nc1af
+San Jose Fire Department Station 3|98 Martha St|0a73041d83af
+Bay Areas Finest|101 Keyes St|0a7t040ulbaf
+Munro Companies|728 S 10th St|0a8r04363aaf
+Hometown Medical Supplies- Now Reliable Medical|1274 Alma Ct|0a8m0402diaf
+Zenith Strength and Performance|205 E Alma Ave F3|0a9604009taf
+Park & Ride Lot|1291 S 7th St|0a9b040ffbaf
+Keyes Laundromat and Pure Water|454 Keyes St|0a9x041nclaf
+Bay Area Hockey Repair & Sharpening|1535 S 10th St|0aaw03zyjhaf
+Auto Plaza San Jose|798 S 1st St|0a6a041o1baf~
+St Paul's United Methodist Church|435 S 10th St|0a7n044c4gaf
+DeLaVe Apartments|635 S 11th St|0a8l043oafaf~
+Siena Court|516 Martha St|0a9p042jafaf~
+Chua Di Lac Buddhist Temple|765 Story Rd|0abp043j38af
+Bacon And Beer Classic|588 E Alma Ave|0aaz040e81af~
+Tacos Los 3 Hermanos|199 Willow St|0a6104088paf~
+Union Auto Sales|743 S 1st St|0a61041p1baf~
+Urban Peripherals Inc|1271 Alma Ct|0a8d03zy53af~
+Simpkins Stadium Center|1200 S 7th St|0a99040j3oaf
+Tinh Xa Ngoc Hoa|766 S 2nd St|0a6i041x38af
+Spartan Taco Truck|447 E William St|0a6e043c8paf~
+Roofline Supply and Delivery|506 Phelan Ave|0a8w04083aaf~
+Mccain Tailor Shop|327 Keyes St|0a92041b0yaf~
+La Plaza Best Food Trucks|796 S 1st St|0a69041o8paf
+Roca Eterna Christian Church|97 Willow St|0a6e040f4gaf
+Iglesia Alcance Victoria|1066 S Second St|0a7d040r4gaf
+Royal Maintenance Services|938 S 3rd St|0a7a041c6saf
+Custom Equipment Sales Inc.|330 Keyes St|0a93041a3aaf
+Reed Oak Apartments|311 E Reed St|0a7f043d6saf
+Produmex Company|1005 S 5th St|0a7x041bgkaf~
+Supper Foods|748 S 1st St|0a65041t8paf~
+Sweeney Hall|1 Washington Sq|0a6e044b3oaf~
+A.S. Print Shop|1 Washington Sq|0a6p044h3oaf~
+Ruth Royce Hall|355 S 8th St|0a6t044c3oaf~
+CV2|San Jose State University|0a71044l3oaf~
+Campus Village B|350 S 9th St|0a7f044l3oaf~
+Crow`s Auto Sales|1141 S 1st St|0a7d0409lbaf~
+Tan Auto Sales|1250 S 1st St|0a7z0400lbaf~
+Howard Johnson Express Inn San Jose, CA|1215 S 1st St|0a7o03zzb4af~
+San Jose Municipal Firing Range|1580 S 10th St|0ab603zwifaf~
+Asian Americans for Community Involvement|749 Story Rd|0abz042r4yaf~
+Unify Event Center|765 Story Rd|0abo043l3oaf~
+PepipolloGrill California|1199 S 1st St|0a7h04038paf
+Sharevgo Connected Health & Fitness Solution|205 E Alma Ave|0a960403jhaf~
+Area Distributing Co, A Division Of Imperial Dade|1102 S 3rd St|0a80040nf1af
+Western Academy of Martial Arts|749 Story Rd|0abz042pdbaf
+Garden City Recycle & Salvage|190 Keyes St|0a8a040r3aaf~
+Ministerios del Reinode Dios|222 Keyes St|0a8k040s4gaf~
+Iglesia Evangelistica Pentecostal|730 S Second St|0a6d0421fiaf
+Ag Appliances|748 S 1st St|0a65041u0kaf~
+Evgo Fast Charging Station|777 Story Rd|0ac4043i7laf~
+Iglesia Apostolica El Nuevo Amanecer San Jose CA|651 S 5th St|0a6v042p4gaf~
+Hillel Of Silicon Valley|336 E William St|0a7b043q4gaf~
+7th Street (South) Garage|200 Washington Sq|0a6m0447fbaf~

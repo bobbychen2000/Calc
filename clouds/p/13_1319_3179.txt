@@ -1,0 +1,260 @@
+Kaiser Permanente|10050 N Wolfe Rd|095k041hb02s
+Marshalls|5160 Stevens Creek Blvd|09aq040x62af
+Target|20745 Stevens Creek Blvd Cupertino|08zc041q622s
+RSM in the Bay Area|1199 S De Anza Blvd|090903vn4saf
+Target|19499 Stevens Creek Blvd|0967041f622s
+Baskin-Robbins|1137 S De Anza Blvd|090903w8baaf
+99 Ranch Market|10425 S De Anza Blvd|08zy03zl9o2s
+U.S. Bank|10381 S De Anza Blvd|090603zt1q2s
+Wells Fargo|10260 S De Anza Blvd|090i04071q2s
+Starbucks|20520 Stevens Creek Blvd|090804104r2s
+Aloft|10165 North De Anza Boulevard|0907041yb42s
+Courtyard By Marriott|10605 North Wolfe Road|0954043vb42s
+Citibank|19300 Stevens Creek Blvd|096k04141q2s
+Bank of America|19376 Stevens Creek Blvd|096004161q2s
+Bill's Cafe|5124 Stevens Creek Blvd|09bf04123iaf
+World Market|5164 Stevens Creek Blvd|09aw040x9zaf
+Exxon|5155 Moorpark Ave|09b203xm94af
+Apple Cupertino|10600 N Tantau Ave|096a0428fa2s
+Calabazas Branch Library|1230 S Blaney Ave|092u03vmcsaf
+Chase Bank|1000 Miller Ave|095p03xo1qaf
+IHOP|1012 Miller Ave|095m03xj31af
+Rotten Robbie|1051 S De Anza Blvd|090803x294af
+Popeyes|7270 Bollinger Road|090i03y67yaf
+Tpumps|7290 Bollinger Rd|090g03y937af
+CVS Pharmacy|10455 S De Anza Blvd|08zy03zhfq2s
+Chipotle Mexican Grill|10385 S De Anza Blvd|090803zpdo2s
+Chase Bank|10250 S De Anza Blvd|090h040c1q2s
+Marugame Udon|20682 Stevens Creek Blvd|08zu0411by2s
+Chevron|10023 S. De Anza Blvd|09080415942s
+Bank of America|20563 Stevens Creek Blvd|08zy041c1q2s
+The Habit Burger Grill|20735 Stevens Creek Boulevard|08zh041c3c2s
+Philz Coffee|20686 Stevens Creek Blvd|08zp04154r2s
+Nirvana Soul Coffee|19700 Vallco Pkwy|095r041x4r2s
+Oren's Hummus|19419 Stevens Creek Blvd|096l041idj2s
+Philz Coffee|19439 Stevens Creek Blvd|096f041n4r2s
+Pacific Catch|19399 Stevens Creek Blvd|096j041gi22s
+Gyu-Kaku Japanese BBQ|19620 Stevens Creek Blvd|094n0414by2s
+Icicles|19622 Stevens Creek Blvd|094d0416ba2s
+Harbor Freight Tools|5241 Stevens Creek Blvd|09ar041ja0b3
+Panda Express|5180 Stevens Creek Blvd|09ay04177yaf
+McDonald's|5122 Stevens Creek Blvd|09bb04177yaf
+Cupertino Library|10800 Torre Ave|091c03zwcs2s
+Burger King|1007 S De Anza Blvd|090a03xn7yaf
+Paris Baguette|20735 Stevens Creek Blvd|08zh041h1l2s
+Sheng Kee Bakery|10122 Bandley Dr|08zy041q1l2s
+Benihana|Fashion Park|095j042jby2s
+Round Table Pizza|5180 Stevens Creek Blvd|09ay0416fyaf
+McDonald's|1150 S De Anza Blvd|090h03vz7yaf
+85°C Bakery Cafe|1183 S De Anza Blvd|090a03w01laf
+Bed Bath & Beyond|5201 Stevens Creek Blvd|09b3041k62b3
+Tasty Pot|1183 S De Anza Blvd|090803w04daf
+Apple Park|19333 Vallco Pkwy|096i0426fa2s
+Pho Ha Noi|10100 S De Anza Blvd|090h040vlk2s
+Pizza My Heart|19409 Stevens Creek Blvd|096x041ify2s
+85C Bakery Cafe|19459 Stevens Creek Blvd|0969041j1l2s
+H Mart|1179 S De Anza Blvd|090203w29oaf
+Safeway|6150 Bollinger Rd|096003xl9oaf
+Memorial Park Amphitheatre|10455 Miller Ave|094x03zffa2s
+Xiang Xiang Noodle|10619 S De Anza Blvd|090b03yt4d2s
+Safeway|5146 Stevens Creek Blvd|09bc040m9oaf
+Phin Cafe|6180 Bollinger Rd|095l03xa4raf
+Chevron|1188 S De Anza Blvd|090h03vt94af
+Sherwin-Williams|10650 S De Anza Blvd|090h03yoa02s
+KFC|10520 S De Anza Blvd|090j03z87y2s
+Bagel Street Cafe|10591 N De Anza Blvd|090c043n3i2s
+TGI Fridays|10343 N Wolfe Rd|0957042o0e2s
+Chevron|500 Lawrence Expressway|09ag043p94b3
+Veggie Grill|10101 N Wolfe Rd|094y041mle2s
+Starbucks Coffee Company|6150 Bollinger Rd|095x03xl4raf
+Kura Revolving Sushi Bar|19600 Vallco Pkwy|0961041yk12s
+Myungrang Hot Dog|19540 Vallco Pkwy|096d041qb22s
+Fifth Third Bank|10020 N De Anza Blvd|090i041i1p2s
+Curry House|10350 S De Anza Blvd|090f03zwby2s
+Calabazas Bmx Track|1218 Arlington Ln|092203vcfaaf
+Delight Montessori School|6191 Bollinger Rd|095u03xx772s
+76|10625 N De Anza Blvd|0909043t942s
+Happy Lamb Hot Pot|19062 Stevens Creek Blvd|097p04174d2s
+Starbucks|Main Street Cupertino|0967041e4r2s
+ZENSHI Handcrafted Sushi|6150 Bollinger Rd|096203xlk1af
+Pho Banh Mi|1007 S De Anza Blvd|090903xolkaf
+Liuyishou Hot Pot|1199 S De Anza Blvd|090a03vn4daf
+Dough Zone Dumpling House|19600 Vallco Pkwy|0963041y4d2s
+Cap't Loui|19700 Vallco Pkwy|095t041y3k2s
+IPPUDO Cupertino|19540 Vallco Pkwy|096c041qby2s
+Amami Shima Sushi|19068 Stevens Creek Blvd|097o0417k12s
+Yoshinoya|19825 Stevens Creek Blvd|093u041eby2s
+Cupertino Market|19725 Stevens Creek Blvd|094a041i9o2s
+HSBC Bank|19900 Vallco Pkwy|095n041z1q2s
+Portal Plaza|19725 Stevens Creek Blvd|0947041eih2s
+Infinite Audio & Video|19925 Stevens Creek Blvd|093c041gar2s
+Bunny Gurus|10455 Miller Ave|094z03zgfo2s
+Aqui Cupertino|10630 S De Anza Blvd|090g03ytdo2s
+Demiya|1145 S De Anza Blvd|090403w6byaf
+76|10002 N De Anza Blvd|090i041c942s
+Residence Inn|19429 Stevens Creek Boulevard|096k041nb42s
+The Counter|20080 Stevens Creek Blvd|092m04133c2s
+Top Cafe|1075 S De Anza Blvd|090903wy10af
+Bmo Bank N.a Branches|965 S De Anza Blvd|090903y61paf
+Wells Fargo Bank|7270 Bollinger Rd|090k03y71paf
+HSBC Bank|10745 S De Anza Blvd|090903yc1q2s
+Cathay Bank|10480 S De Anza Blvd|090i03zh1p2s
+Sprouts Farmers Market|20558 Stevens Creek Blvd|090004107t2s
+Valero|10002 N De Anza Blvd|090i041e942s
+O2 Valley|19058 Stevens Creek Blvd|097q0417kd2s
+East West Bank|19625 Stevens Creek Boulevard|094f041d1q2s
+Curry Hyuga|19650 Stevens Creek Blvd|094l0410by2s
+Lilikoi Boba|19959 Stevens Creek Blvd|0931041c372s
+Starbird Chicken|20080 Stevens Creek Blvd|092n0416472s
+Sweet Maple|20010 Stevens Creek Blvd|092t0415312s
+Wingstop|5134 Stevens Creek Blvd|09be040w48af
+Cvs Pharmacy|5170 Moorpark Ave|09au03xcfqaf
+Burger King|5154 Moorpark Ave|09b203xg7yaf
+Fire Wings|20688 Stevens Creek Blvd|08zo0415472s
+PNC Mortgage|19620 Stevens Creek Blvd|094n04151q2s
+ARCO|1185 S De Anza Blvd|090b03vz94af~
+Go Fish Poke Bar|1183 S De Anza Blvd|090703w0g3af
+Starbucks|7290 Bollinger Rd|090h03yb4raf
+Noodles and Company|20735 Stevens Creek Blvd|08zj041cgx2s
+AMC Cupertino Square 16|10123 N Wolfe Rd|09540424e72s
+Pieology Pizzeria|19409 Stevens Creek Blvd|096w041afy2s
+Walgreens Pharmacy|20011 Bollinger Rd|092r03xtfq2s
+Starbucks|5180 Stevens Creek Blvd|09az041a4raf
+Studio Belmont|982 S De Anza Blvd|090i03y0a0af
+Club Pilates|20670 Stevens Creek Blvd|08zi0412fx2s
+Hilton Garden Inn Cupertino|10741 N Wolfe Rd|09560446b42s
+Hyatt House San Jose Cupertino|10380 Perimeter Rd|095k042yb42s
+Orangetheory Fitness|19409 Stevens Creek Blvd|096u041i9t2s
+Chicken Meets Rice|10445 S De Anza Blvd|08zz03zk102s
+Chicha San Chen|20688 Stevens Creek Blvd|08zo0415372s
+Caffe Macs|4 Infinite Loop|0913043v4r2s
+Wanpo Tea Shop|19319 Stevens Creek Blvd|097c041e372s
+Red Hot Wok|10074 E Estates Dr|09560410kd2s
+Orchard Valley Coffee|5237 Stevens Creek Blvd|09aw041l4rb3
+Teaspoon|10118 Bandley Dr|08zz041n372s
+Creekside Park Baseball Field|10455 Miller Ave|095203zgfa2s
+Trader Joe's|7250 Bollinger Rd|090r03y6jaaf
+Rio Adobe Southwest Cafe|10525 S De Anza Blvd|090803z6do2s
+Lee's Sandwiches|20363 Stevens Creek Blvd|0912041eht2s
+Mattress Firm|20510 Stevens Creek Blvd|09000416de2s
+Footwear etc.|20690 Stevens Creek Blvd|08zk0413ie2s
+BJ's Restaurants|10690 North De Anza Boulevard|090g043m952s
+Vitality Bowls|19700 Vallco Pkwy|095v041xiw2s
+SomiSomi|19540 Vallco Pkwy|096g041r652s
+Haidilao Hot Pot Cupertino|19409 Stevens Creek Blvd|096s041i4d2s
+Marufuku Ramen Cupertino|19772 Stevens Creek Blvd|09400413by2s
+Code Ninjas|19770 Stevens Creek Blvd|09400410jb2s
+Safari Kid|20100 Stevens Creek Blvd|092c0416gg2s
+Total Wine & More|5170 Stevens Creek Blvd|09av040wcxaf
+Kee Wah Bakery|10370 S De Anza Blvd|090f03zv1l2s
+Chuck E. Cheese|19805 Stevens Creek Blvd|0941041i0n2s
+7EDU Impact Academy|10050 Bubb Rd|090o041f4s2s~
+Shan Restaurant|20007 Stevens Creek Blvd|092v041c4d2s
+Main Street Cupertino|19401 Stevens Creek Blvd|096g041jih2s
+Hom Korean Kitchen|20080 Stevens Creek Blvd|092k0416h62s
+The Home Depot|975 De Anza Blvd|090003xxaqaf
+Curry Pizza House Cupertino|20080 Stevens Creek Blvd|092h0417fy2s
+The Little Gym|5128 Stevens Creek Blvd|09be040z9uaf
+Valero|1185 S De Anza Blvd|08zu03vv94af
+Starbucks|1199 S De Anza Blvd|090b03vm4raf
+Holder's Country Inn|998 S De Anza Blvd|090i03xw31af
+Taco Bell|10710 S De Anza Blvd|090e03yfka2s
+First Republic Bank|10297 S De Anza Blvd|090904031q2s
+Red Mango|20560 Town Center Ln|090l03zzba2s
+Sterling Bank & Trust|10191 S De Anza Blvd|0908040m1p2s
+Comerica Bank|10020 N De Anza Blvd|090i041j1p2s
+Mandarin Gourmet|10145 N De Anza Blvd|090a041p4d2s
+Bank of America|1 Apple Park Way|097k044k1p2s
+Koja Kitchen|19700 Vallco Pkwy|095t041vce2s
+IHOP|5403 Stevens Creek Blvd|098m041f31b3
+Shell|5696 Stevens Creek Blvd|098h0416942s
+Charles Schwab|19349 Stevens Creek Blvd|096c041e1q2s
+76|19550 Stevens Creek Blvd|09590417942s
+Wingstop|19620 Stevens Creek Blvd|094o0413482s
+ARCO|19990 Stevens Creek Boulevard|092z0416942s
+Sogo Bakery|10889 S Blaney Ave|092q03xv1l2s
+Una Mas|5134 Stevens Creek Blvd|09bf040ydoaf
+Bank of America|5300 Stevens Creek Blvd|09a704141qaf
+ExtraMile|500 Lawrence Expy|09ag043p94b3
+Half Dome Yosemite National Park|Half Dome Yosemite National Park|099k043mfab3
+Galpão Gaucho Brazilian Steakhouse|19780 Stevens Creek Blvd|093z0416302s
+CalColor Academy|10626 S De Anza Blvd|090n03ys0v2s
+Eureka|19369 Stevens Creek Blvd|096s041d952s
+Spirit Halloween|5160 Stevens Creek Boulevard|09az040vfdaf
+Home Eat 汉家宴|20588 Stevens Creek Blvd|08zw040z4d2s
+California Bank & Trust|20541 Stevens Creek Blvd|0904041d1q2s
+Shanghai Bun Dynasty|19634 Stevens Creek Blvd|094f04134d2s
+Kabab & Curry’s|20007 Stevens Creek Blvd|092r041dbg2s
+QQ Noodle|10889 S Blaney Ave|092l03xvgx2s
+Happy House|1072 S De Anza Boulevard B103|090m03x0h6af
+Mango Garden|6154 Bollinger Rd|095v03xbd8af
+Golden Bank|10562 S De Anza Blvd|090g03yz1q2s
+Coffee Society|10300 Torre Ave|091f03zt4r2s
+Mr. Green Bubble|10118 Bandley Dr|08zy041q372s
+Todai|10123 N Wolfe Rd|094x0425by2s
+Opes Advisors|19330 Stevens Creek Blvd|096c04161q2s
+Ctbc Bank|19620 Stevens Creek Blvd|094o04151p2s
+Camp Galileo|1101 Strayer Dr|097903wq3naf
+Mancini's Sleepworld|10465 S De Anza Blvd|090703zf922s
+F45 Training|19700 Vallco Pkwy|095s041y9t2s
+Meriwest Credit Union|19459 Stevens Creek Blvd|096a041l5h2s
+Red Wing|5192 Stevens Creek Blvd|09aq0418ieaf
+Pet Food Express|5148 Stevens Creek Blvd|09b5040ofnaf
+Frontera Grill|1188 S De Anza Blvd|090h03vsdoaf
+Goodwill of Silicon Valley|1125 S De Anza Blvd|090903wci5af
+Alexander's Patisserie|19379 Stevens Creek Blvd|096m041d1l2s
+Caffè Macs|10600 N Tantau Ave|097j042v3j2s
+New Tandoori Cafe|5134 Stevens Creek Blvd|09bg040xf5af
+Lazy Dog Restaurant & Bar|19359 Stevens Creek Blvd|096y041f952s
+Melo Melo|19652 Stevens Creek Blvd|094f0417iw2s
+CORT Furniture Outlet|19885 Stevens Creek Blvd|093o041f922s
+GOLFTEC San Jose|5124 Stevens Creek Blvd|09bh04139kaf
+Rose Market|7335 Bollinger Rd|090303ycdp2s
+Noodleosophy|10445 S De Anza Blvd|090103zggx2s
+Orchard Farm Center|Bollinger Rd|096303xjihaf~
+Cupertino City Center|20350 Stevens Creek Blvd|0915040mfa2s~
+Apple University|20300 Stevens Creek Blvd|091f04144s2s~
+St. Joseph Plaza|20343-20401 Stevens Creek Blvd|0914041gih2s~
+Drive-Up|20745 Stevens Creek Blvd|08zj041l622s~
+Loree Center|10029-19090 Stevens Creek Blvd|097o0416ih2s~
+Travigne Plaza|19929 Stevens Creek Blvd|0931041dih2s~
+TD Ameritrade|19349 Stevens Creek Blvd|0948042h1q2s
+Wells Fargo|5146 Stevens Creek Blvd|09bb040p1qaf
+Challenger School|730 Camina Escuela|099103wh77af
+Tan-Cha|19600 Vallco Pkwy|0964041y372s
+Cupertino|<p>2074 Vallco Fashion Park|095i042mh600
+MOORPARK|5155 MOORPARK AVE|09b203xm94af
+Chaat palace|1188 S De Anza Blvd|090h03vth6af
+Pho Hoa & Jazen Tea|1089 S De Anza Blvd|090803woh6af
+Yiassoo|10660 S De Anza Blvd|090h03yndj2s
+Arirang Tofu & BBQ|10310 S De Anza Blvd|090g03zyce2s
+EverTrust Bank|20568 Stevens Creek Blvd|08zy04101q2s
+House Of Falafel|19590 Stevens Creek Blvd|094x0417dj2s
+Egghead|19929 Stevens Creek Blvd|0930041c4r2s
+Coconut’s Fish Cafe|20010 Stevens Creek Blvd|092s0416a22s
+It's A Grind Coffee House|19622 Stevens Creek Blvd|094c04154r2s
+Ajito|7335 Bollinger Rd|090303ydby2s
+Woodcrest Hotel|5415 Stevens Creek Blvd|098d041gb4b3
+L'epi D'or Bakery|19675 Stevens Creek Blvd|094e041i1l2s
+One Pot Shabu Shabu|19648 Stevens Creek Blvd|094m0411by2s
+TP TEA – Cupertino|10787 S Blaney Ave|092r03y0372s
+Dumpling Capital|5075 Stevens Creek Blvd|09bh041f67b3
+Jenny's Kitchen|5175 Moorpark Ave|09aq03xl4daf
+Cicero's Pizza|6138 Bollinger Rd|095y03xgfyaf
+Wooga Korean BBQ|10493 S De Anza Blvd|090003zace2s
+Special Noodle Soup|10275 S De Anza Blvd|09080404gx2s
+Bitter + Sweet|20560 Town Center Ln|090l03zz3i2s
+JP Taiwan Bistro|10271 Torre Ave|09150402kd2s
+Sushi Kuni|10211 S De Anza Blvd|0908040gk12s
+XLB Kitchen|10235 S De Anza Blvd|0906040a4d2s
+Avachi Biryani House|10251 S De Anza Blvd|09050408bg2s
+Liang's Village|20530 Stevens Creek Blvd|09050410kd2s
+TLT and Grill Soup|20371 Stevens Creek Blvd|0911041d4d2s
+Lei Garden|10125 Bandley Dr|08zo041r672s
+Duke of Edinburgh|10801 N Wolfe Rd|0956044l362s
+Pelicana Chicken|19540 Vallco Pkwy|096c041q472s
+Grandma's Kitchen|19541 Richwood Dr|095704104d2s
+Koi Palace Contempo|19369 Stevens Creek Blvd|096r041e4d2s
+Azuma Japanese Cuisine|Portal Plaza|094g041iby2s
+Kong Tofu and BBQ|19626 Stevens Creek Blvd|094e0415ce2s
+La Patisserie Bakery|19758 Stevens Creek Blvd|0942040z1l2s

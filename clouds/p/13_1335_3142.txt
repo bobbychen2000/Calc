@@ -1,0 +1,324 @@
+ARCO|6337 Fair Oaks Blvd|0efq0e0n941z
+Walmart|10655 Folsom Blvd|0eq50duw9o8v
+Safeway Fuel Station|10605 Folsom Blvd|0epk0due948v
+Safeway Pharmacy|10635 Folsom Blvd|0epn0dupfq8v
+Carl's Jr.|10311 Folsom Blvd|0eln0dsf7y8v
+Chevron|2931 Mather Field Road|0el40drm948v
+Starbucks|10345 Folsom Blvd|0em60dso4r8v
+McDonald's|10355 Folsom Blvd|0emb0dsr7y8v
+Dignity Health Medical Groups|3400 Data Dr|0ep60drqb08v
+Courtyard By Marriott|10683 White Rock Road|0eqk0dsob48v
+Mountain Mike's Pizza|10419 Folsom Blvd|0enj0dtdfy8v
+Taiko Sushi|6241 Fair Oaks Blvd|0efj0e0ak11z
+Pizza Hut|10385 Folsom Boulevard|0emd0dt3fy8v
+Domino's|6306 Fair Oaks Blvd|0efx0e0bfy1z
+Zinfandel Plaza|2800 Zinfandel Dr|0eqm0dunih8v
+Ahlstrom Park|2425 Zinfandel Dr|0eqp0dwtfa8v
+Folsom Lake College|10259 Folsom Blvd|0eky0ds24s8v
+Goethe Park|Goethe Park|0efm0dujfa1z
+ZENSHI Handcrafted Sushi|10635 Folsom Blvd|0epo0dupk18v
+El Rancheros Mexican Food|10399 Folsom Blvd|0emt0dt0do8v
+Krispy Krunchy Chicken|10655 Coloma Rd|0eq70dz77y8v
+Sunoco|10501 FOLSOM BLVD|0eoq0dtx948v
+Rossmoor Park|1940 Rossmoor Dr|0eoh0e01fa8v
+Bank Of America|10607 Folsom Blvd|0epp0duh1q8v
+Viva Supermarket|10385 Folsom Blvd|0emm0dt69o8v
+American River Hagan Park|American River Hagan Park|0el30dxufa8v
+Starbucks|10635 Folsom Blvd|0epp0dur4r8v
+Hagen Park||0eo90dwrfa8v
+Mama Mia Pizza|2901 Mather Field Rd|0el50drxfy8v
+A&w Restaurant|10399 Folsom Blvd|0emt0dsz7y8v
+Optimal Pharmacy|6110 Fair Oaks Blvd|0efu0dzcfq1z
+Goodwill|6328 Fair Oaks Blvd|0egc0e0ii51z
+El Favorito Taqueria|10427 Folsom Blvd|0enq0dtfdo8v
+Sarah Court River Access|5931 River Oak Way|0eg50dwtfa1z
+Round Table Pizza|10375 Folsom Blvd|0eme0dt3398v
+ampm|6337 Fair Oaks Blvd|0efp0e0m551z
+School of Rock|6350 Fair Oaks Blvd|0efw0e0neb1z
+Planet Fitness|10373 Folsom Blvd|0emb0dt29t8v
+dd's DISCOUNTS|10347 Folsom Blvd|0em20dsx6b8v
+Jersey Mike's|2808 Zinfandel Drive|0eqt0duoht8v
+ARCO|10670 Coloma Road|0eqd0dz4948v
+ARCO|10299 Folsom Boulevard|0elh0dsb948v
+Denny's|10273 Folsom Blvd|0el90dsa3c8v
+Straw Hat Pizza|2929 Mather Field Rd|0el60drpfy8v
+Kfc|10399 Folsom Blvd|0emt0dsz478v
+Woodland Memorial Hospital|3400 Data Dr|0ep70drrb08v
+Togo's|2800 Zinfandel Dr|0eqh0dujh68v
+U.S. Bank|10635 Folsom Blvd|0epn0duq1q8v
+Subway|10339 Folsom Boulevard|0elz0dskht8v
+Tacos EL Rey|2225 McGregor Dr|0eqi0dz0ka8v
+Subway|10423 Folsom Blvd|0enn0dteht8v
+Mesa Mercado|6241 Fair Oaks Blvd|0efj0e09do1z
+Cafe Madre|6241 Fair Oaks Blvd|0efg0e0a4r1z
+Holy Chick N’ Waffles|10113 Folsom Blvd|0eiz0dr6h68v
+Coffee Cafe|6100 Fair Oaks Blvd|0efw0dz93i1z
+Mills Shopping Center|10355 Folsom Blvd|0emb0dssih8v~
+Chilangolandia|6241 Fair Oaks Blvd|0efh0e0ado1z
+The Brunch Corner|6140 Fair Oaks Blvd|0efw0dzm311z
+Sunrise Waffle Shop|10433 Folsom Blvd|0enu0dtj318v
+King's Wigs & Beauty Supply|2824 Zinfandel Dr|0eql0due9v8v
+River City Brewing Company|6241 Fair Oaks Blvd|0efj0e06321z
+Serritella's|6241 Fair Oaks Blvd|0efi0e0bbu1z
+Mi Rancho RC|10669 Coloma Rd|0eq70dzi9o8v
+Coloma Gas & Food|10670 Coloma Rd|0eqe0dz2948v
+A&S Mini Market|10150 Coloma Rd|0emy0dti9o8v
+United Petroleum|10299 Folsom Blvd|0elh0dsc948v
+La Jalisco Taqueria|2728 Mills Park Dr|0eoj0dtxdo8v
+Riverbend Park on American River|Riverbend Park on American River|0efh0dujfa1z
+Royal Fresh Pizza|10401 Folsom Blvd|0en00dt7fy8v
+Franco's Cafe|3320 Data Dr|0eqg0drz3i8v
+Pho Fresh|10673 Coloma Rd|0eqh0dzglk8v
+Homewood Suites by Hilton Rancho Cordova Sacramento|10700 White Rock Rd|0eqr0dseb48v
+Coloma Grocery|2225 McGregor Dr|0eqi0dz09o8v
+Bowinkle's Drive Thru|10423 Folsom Blvd|0enm0dte7y8v
+Hagen Park||0elm0dvjfa8v~
+Sunrise Cafe|6100 Fair Oaks Blvd|0efw0dzab21z~
+Walgreens|6325 Fair Oaks Blvd|0efm0e0gfq1z~
+Huong Lan Sandwiches|10145 Folsom Blvd|0ejt0drjlk8v~
+Pizza Guys|2939 Mather Field Rd|0el70drefy8v~
+Pure Water|10325 Folsom Blvd|0elu0dssh68v~
+The Bistro|10683 White Rock Rd|0eqj0dsm0e8v~
+City Cafe|3320 Data Dr|0eqf0dryh68v~
+Sac Tacos|10117 Folsom Blvd|0ej60drah68v
+Cordova Community Pool|2197 Chase Dr|0el90dwmk38v
+Cadence Academy Preschool|5739 El Camino Ave|0efa0dyzgg1z
+Elegant Restaurant|10113 Folsom Blvd|0eiz0dr6h68v
+Main Event Bar & Grill|6700 Tarshes Dr|0ekw0dz01t1z
+Zara's Market & Bbq|10675 Coloma Rd|0eqi0dzj9o8v
+Alhambra Enterprises|10427 Folsom Blvd|0eno0dtgh68v
+AS Fresh Meat and Deli|10150 Coloma Rd|0emx0dtc1u8v
+Andy Nguyen's|10145 Folsom Blvd|0ejt0drjlk8v
+Callen Pool Supply|10343 Folsom Blvd|0em00dsv9z8v
+Angel’s Ice Cream|10351 Folsom Blvd|0em60dsxba8v
+Ancil Hoffman Park Maintenance Garage|6431 Tarshes Dr|0ej60dzcfa1z
+Express Sushi & Teriyaki|10113 Folsom Blvd|0eiz0dr6k18v
+In-Shape Fitness|6314 Fair Oaks Blvd|0eg60e0b9t1z
+Thrift Town|6328 Fair Oaks Blvd|0ege0e0ji51z
+Cordova Gardens Elementary|2400 Dawes St|0el10dv9778v
+The Moose|10124 Coloma Rd|0emy0dtagi8v
+Dollar Tree|10337 Folsom Blvd|0elx0dss6b8v
+Mariscos El Malecon|10535 Folsom Blvd|0eot0du0do8v~
+Palo Palo Kitchen and Bar|5804 Marconi Ave|0efk0e0o821z
+7-Eleven|10246 Mills Station Rd|0ela0dre558v
+Vegan Fresh 2U|10655 Coloma Rd|0eq90dz8le8v
+Saint John Vianney School|10499 Coloma Rd|0end0dwv778v
+TNT Fireworks||0em40dsy858v
+Cubesmart|10651 White Rock Rd|0eqc0dsli78v
+James beauty supply|10367 Folsom Blvd|0em80dt09v8v
+Mama Sue’s Soul Food Kitchen|10113 Folsom Blvd|0eiz0dr6h68v
+Torres & Hernandez Food Inc|10427 Folsom Blvd|0enp0dthh68v
+Fish Face Poke Bar|6241 Fair Oaks Blvd|0efk0e09i21z~
+Broderick Roadhouse|6241 Fair Oaks Blvd|0efh0e0dh61z~
+Taquería El Rey|10535 Folsom Blvd|0eou0du0do8v~
+See's Candies|10395 Folsom Blvd|0emj0dsw9b8v
+Guest Suites Bishops Court|3441 Data Dr|0epa0drgb48v
+Mills Park Medical Center|2828 Mills Park Dr|0eod0du0fa8v~
+A Global Merchant Services|6130 Fair Oaks Blvd|0efv0dzj1p1z
+Payless ShoeSource|10697 Folsom Blvd|0eq90duyie8v
+Peter J Shields Elementary|10434 Georgetown Dr|0enj0dxx778v
+Healthview Medical Clinic|2890 La Loma Dr|0ejw0droeu8v
+Etihad Market and Restaurant|10145 Folsom Blvd|0eju0dri9o8v
+Kids Empire Rancho Cordova|Mills Center|0elm0dsog18v
+Arbors|10468 Investment Cir|0enp0dtqaf8v
+Boost Mobile|10401 Folsom Blvd Rancho Cordova|0emz0dt6du8v
+Pacific Supply|3000 Mather Field Rd|0eku0drd3a8v
+Divine Beauty Salon Academy|10248 Mills Station Rd|0ele0dre5a8v
+Cricket Wireless|10345 Folsom Blvd|0em50dspdu8v
+Chubby's Food Service|10115 Folsom Blvd|0ej30dr8h68v~
+Craftsman Coffee Co|5901 Fair Oaks Blvd|0efo0dya4r1z~
+Waffle Barn|6239 Fair Oaks Blvd|0efq0e07311z~
+Jaynee Cakes|6241 Fair Oaks Blvd|0efh0e081l1z~
+Thai Fresh 2u|10655 Coloma Rd|0eqb0dzakl8v~
+Carolina's|10179 Folsom Blvd|0eki0drvdo8v~
+Cross Roads Cafe|3355 Data Dr|0eq30dri3i8v~
+Panaderia Don Pancho|10491 Folsom Blvd|0eof0dtt1l8v~
+Taqueria Santos|10535 Folsom Blvd|0eot0du0do8v~
+Marriott International|10683 White Rock Rd|0eqj0dsob48v~
+Professional Perk|3320 Data Dr|0eqf0dryh68v~
+BDG Cabinets|10117 Mills Station Rd|0ekd0dr6a09r~
+Hacienda Gardens|2080 W La Loma Dr|0eie0drfaf8v
+The Meadows Apartments|10108 Malaga Way|0ejp0ds8af8v
+Chili Smith Family Foods|5901 Fair Oaks Blvd|0efm0dybja1z
+Happy Laundry Company|10144 Coloma Rd|0en00dthcl8v
+River Bend|2300 Rod Beaudry Dr|0efn0duih91z
+John's Food & Liquor|5935 Fair Oaks Blvd|0efo0dyg551z
+Vista Torre Apartments|5959 Van Alstine Ave|0egb0dyraf1z
+Olive and Ivory|6040 Fair Oaks Blvd|0efu0dz6341z
+Lux Laundry|10144 Coloma Rd|0en00dticl8v
+Cordova Meadows Elementary School|2550 La Loma Dr|0ejd0dt2778v
+Diamond Billiards|10303 Folsom Blvd|0elj0dsmg88v
+Babu's Villas|10515 Mills Tower Dr|0eoc0dtfaf8v
+Mills Tower Apartments|10499 Mills Tower Dr|0eob0dt9af8v
+Cordova Food & Liquor|10469 Folsom Blvd|0eo90dtrcx8v
+B2BC The Outlet|6040 Fair Oaks Blvd|0efv0dz7341z
+Riverview STEM Academy|10700 Ambassador Dr|0epn0e0mgp8v
+RClub|6320 Fair Oaks Blvd|0eg90e0c1s1z
+Bride To Be Couture|6040 Fair Oaks Blvd|0efv0e02341z
+GB Gelato|6241 Fair Oaks Blvd|0efi0e0a971z
+Soil Born Farms|2140 Chase Dr|0ek60dvwl98v
+Rancho Venue|10415 Folsom Blvd|0enf0dtc928v
+Fitness Evolution|6001 Fair Oaks Blvd|0efl0dyt9t1z
+Options For Youth|6320 Fair Oaks Blvd|0egi0e0hdq1z~
+Afc Sushi|10635 Folsom Blvd|0epp0durk18v~
+R Spot Bar|10625 Coloma Rd|0eq00dze6d8v
+Las Americas Restaurant & Bakery|10319 Folsom Blvd|0elu0dsqdo8v
+Allen’s Donuts|10377 Folsom Blvd|0em90dsz6l8v
+Modern Alma Mater Academy|2416 Moraine Cir|0ekk0dum778v~
+Park Knoll|10680 Coloma Rd|0eql0dz7d18v
+Nari Trading, Inc|10385 Folsom Blvd|0emm0dt69o8v
+Coin Laundry Mather|10248 Mills Station Rd|0elf0drecl8v
+Jar Studios Escape|2725 Dawes St|0eln0dsn7h8v
+Food Mart|6024 Fair Oaks Blvd|0efs0dyz551z~
+Mi Rancho Taqueria + Cafe|10669 Coloma Rd|0eq80dzhdo8v~
+Rancho Cordova Learning Center|10415 Folsom Blvd|0eng0dte778v~
+Ampm|301 E Bidwell St|0ekr0dud5544~
+Valero|10299 Folsom Blvd|0elg0dsc8z8v~
+Las Michoacanas Ice Cream|10491 Folsom Blvd|0eof0dttba8v~
+I Love Pie Bakeshop|6241 Fair Oaks Blvd|0efl0e0afw1z
+Tus Botas|10363 Folsom Blvd|0em80dt04m8v
+Cordova Village|10337 Mills Tower Dr|0em90dscd18v
+Bravado Apartments|2600 Bravado Dr|0eim0drxaf8v
+El Rancho School|5636 El Camino Ave|0eeo0dyngg1z
+AmeriMont Academy|5739 El Camino Ave|0efa0dyxgg1z
+MegaWash Laundromat|6002 Fair Oaks Blvd|0efu0dyvcl1z
+GG Retro Gaming|6022 Fair Oaks Blvd|0efs0dywlj1z
+Warrior Method|6022 Fair Oaks Blvd|0efu0dyz9t1z
+Revolutionary FIT|6022 Fair Oaks Blvd|0efw0dz09t1z
+Catalina Aquarium|6040 Fair Oaks Blvd|0efx0dz70x1z
+Hause Apartments|2623 Carmichael Way|0eg30dzgaf1z
+Handyman Home Repair|2800 Panay Ct|0egq0e08aq1z
+Carmichael Med+Fit|6240 Fair Oaks Blvd|0efx0e02m91z
+Ghiotto Gelato|6241 Fair Oaks Blvd|0efi0e08651z
+Bettay's Flowers|6221 Fair Oaks Blvd|0efp0dzz8h1z
+Wooded Village|6145 Fair Oaks Blvd|0efr0dzlaf1z
+Khela Herbs|10225 Agnes Cir|0ek10dvfa48v
+World of Fun|10455 Investment Cir|0eng0dti5b8v
+Body Investment Studio|10416 Investment Cir|0en20dtfm98v
+A&S Decor World|10138 Coloma Rd|0emx0dtfap8v
+IYF Sacramento|10424 Investment Cir|0en30dti6z8v
+Dawes Wine & Spirits|2724 Dawes St|0elc0dsncx8v
+5 Star Auto Sales|10139 Folsom Blvd|0ejr0drg1b8v
+Boutique Moroleon|2901 Mather Field Rd|0el50drv7x8v
+Get Fresh Laundromat|10248 Mills Station Rd|0elg0drfcl8v
+Cobblestone Apartments|3060 Laurelhurst Dr|0enz0dr6af8v
+Bishop's Court Apartments|3300 Capital Center Dr|0epm0drfaf8v
+Van Alstine Place Apartments|5920 Van Alstine Ave|0eg60dykaf1z
+Kings Liquor and Market|10653 Coloma Rd|0eq60dzg558v
+Rosie's Country Kitchen|10273 Folsom Blvd|0ela0ds9688v
+Rancho Terrace Apartment Homes|2830 Mills Park Dr|0eos0dtkaf8v
+Fountain Crest Apartments|10512 Redburn Ln|0eop0du5af8v
+European Minimarket|10675 Coloma Rd|0eqi0dzjbe8v
+Carmichael Chamber Of Commerce|6241 Fair Oaks Blvd|0efl0e0a421z
+Metro by T-Mobile|2720 Dawes St|0elb0dsndu8v
+Doce Pares Eskrima|10473 Folsom Blvd|0eob0dtpdb8v
+The Church of Jesus Christ of Latter-day Saints|2400 Cordova Ln|0eqh0dxh4g8v
+Heritage Elementary School Carmichael|5636 El Camino Ave|0eem0dyn771z
+Phantom Fireworks Stand|6241 Fair Oaks Blvd|0efj0e0b851z~
+Navy Federal Credit Union|10246 Mills Station Rd|0elb0dre5h8v~
+Masters Wholesale|2504 Mercantile Dr|0en60dsr928v~
+Habib’s Oriental Rugs|6100 Fair Oaks Blvd|0efw0dz9d41z
+American River Bike Trail||0eks0dxle68v
+Puerta Villa Apartments|10501 Croetto Way|0eo90du8af8v
+Carmichael Cove Apartments|2531 Carmichael Way|0eg20dz0af1z
+Adventures In Comics & Games|6026 Fair Oaks Blvd|0eft0dz14w1z
+Fair Oaks Market Liquor & Wine|6306 Fair Oaks Blvd|0efy0e0b551z
+Cordova Community Pre-school|2451 Zinfandel Dr|0eql0dwpgg8v
+Dollar World & Cigarettes|10695 Folsom Blvd|0eqb0dux6b8v
+Salvation Army Thrift Store|10309 Folsom Blvd|0eln0dsgi58v
+Chardonnay Court Apartments|2707 La Verta Ct|0ek60dsbaf8v
+Cordoba Medical Institute|2890 La Loma Dr|0ejx0drpep8v
+Redwoods At Mather Station|2880 La Loma Dr|0ejt0drtaf8v
+Zam Zam Halal Market and Meat|2901 Mather Field Rd|0el50drwja8v
+Toastmasters District 39|10275 Croydon Way|0eli0dr96z8v
+Rent-A-Center|10343 Folsom Blvd|0em00dsu0k8v
+Colonial Garden Apartments|3042 Mills Park Dr|0eoo0ds9af8v
+Verizon Wireless|10655 Folsom Blvd|0eq40dusdu8v
+Stoney Folks Jewelers|10415 Folsom Blvd|0eng0dtcc18v
+Rivers Little Finds|10485 Folsom Blvd|0eoc0dtti58v
+American River Bike Trail- River Bend Park|Rod Beaudry Dr|0ef60dtwe61z
+American River Bike Trail (Sunrise Blvd)|American River Bike Blvd|0eoa0dwrfa8v
+El Dorado Saloon|6309 Fair Oaks Blvd|0efp0e0f5v1z~
+Sunny Restaurant, Vietnamese Cuisine and Chinese FastFood|10499 Folsom Blvd|0eoj0dtvh68v
+Tea Anytime|5907 Fair Oaks Blvd|0efo0dya0j1z~
+Ernie's Wines & Liqour|6306 Fair Oaks Blvd|0efz0e0acx1z~
+Carniceria Coloma|10673 Coloma Rd|0eqf0dzf3g8v~
+SacValley CNPS Nursery & Gardens|2140 Chase Dr|0ek50dvweo8v~
+Angela's Floral Design|2323 Sierra Madre Ct|0en60dwn8h8v~
+Daddy Smoke & Gift|10401 Folsom Blvd|0en20dt5iu8v~
+JJ Food & Liquor|10401 Folsom Blvd|0en10dt6558v~
+Fashion City|10134 Coloma Rd|0emx0dtc4m8v~
+P & A Food & Liquor|10152 Coloma Rd|0emx0dtim38v~
+Haze Vape & Smoke|10349 Folsom Blvd|0em70dsziu8v~
+E-Z Stop Food & Liquor|10501 Folsom Blvd|0eor0dty558v~
+Eco Food & Liquor|10599 Folsom Blvd|0ep80du7558w~
+CarMichael Vintage Vehicles|10173 Croydon Way|0ejz0dr91b9r
+King & Queen tobacconist|10477 Folsom Blvd|0eoa0dtq4m8v
+Cordova Recreation and Park District|2197 Chase Dr|0ell0dxfjf8v
+Cordova Baptist Church Preschool and Kindergarten|10527 Coloma Rd|0eo60dx7gg8v
+S&g Carpet And More Rancho Cordova|10631 White Rock Rd|0epo0dsd8g8v
+Young's Teriyaki - Rancho Cordova|2808 Zinfandel Dr D|0eqt0dup128v
+Mr. Pickle's Sandwich and Burger Shop|5900 Fair Oaks Blvd|0efu0dydht1z
+Center of Praise Ministries|10455 Investment Cir|0eng0dti4g8v
+Harold Richey Memorial Bicycle Bridge|American River|0ef10dtsaf1z
+Cordova Park, Rancho Cordova, California||0elz0dtufa8v
+Tetiana Drahnieva|2345 Moraine Cir|0ek50dupgg8v~
+Sacramento Athletic Center|6031 Fair Oaks Blvd|0efk0dz1jf1z~
+Sacramento Valley Live Steamers|2197 Chase Dr|0ekh0dx37m8v
+White Rock Neighborhood Splash Park|10488 White Rock Rd|0enp0drxlu8v
+Namaste Books and Gifts|10450 Coloma Rd|0eni0dw18j8v~
+Reno's New & Used Items|2229 McGregor Dr|0eqj0dz0ap8v~
+Mahalo Pool & Spa Supply|9477 Greenback Ln|0eks0duejh44~
+Rancho Cordova Community Center|10665 Coloma Rd|0eqd0dz89t8v
+Art-Gold|5925 Fair Oaks Blvd|0efn0dydc11z
+New Life Center|2451 Zinfandel Dr|0eqk0dwp4g8v
+The Way of Life Church|10415 Folsom Blvd|0enh0dtc4g8v
+Sacramento Metro Fire District Station 61|10595 Folsom Blvd|0ep20du3838v
+Carmichael Mini Storage|6241 Fair Oaks Blvd A|0efd0e05i71z
+Cordova Church of Christ|10577 Coloma Rd|0ep70dy84g8v
+American River Bike Trail- River Bend Park|Rod Beaudry Dr|0egj0dtye61z
+Health Net Pharmaceutical Services|10540 White Rock Rd|0eon0drkfq8v~
+Backstage Performing Arts Center|6324 Fair Oaks Blvd|0ege0e0ffj1z
+Tacos El Rey 3|10601 Folsom Blvd|0epg0duc8p8v
+U.s. Healthworks Medical Group|10670 White Rock Rd|0eq50ds6la8v~
+Stoney Folks Jewelers|10415 Folsom Blvd|0eoh0dtcc18v~
+Iglesia Hechos|10415 Folsom Blvd|0enh0dtd4g8v
+Fma supply|10473 Folsom Blvd|0eoa0dtojh8v~
+Christian Life Deaf Assembly|5738 Marconi Ave|0efa0e0n4g1z
+Cordova Neighborhood Church|10600 Coloma Rd|0epo0dyb4g8v
+Cordova Lutheran Church|10400 Coloma Rd|0emq0dv34g8v
+Kingdom Builders Church|10415 Folsom Blvd|0eng0dtd4g8v
+Good News Sacramento Church|10424 Investment Cir|0en30dtj4g8v
+Ks Cleaner's & Pure Water|10325 Folsom Blvd|0elt0dss6s8v
+Bruddas Brazilian Jiu-Jitsu|10473 Folsom Blvd|0eob0dtqdb8v
+International Full Gospel Church|10415 Folsom Blvd|0eng0dtd4g8v
+Now Faith Church Of Deliverance|10415 Folsom Blvd|0enh0dtd4g8v
+B-well|2737 Woodberry Way|0eo60dtx6r8v~
+St. Clement's Episcopal Church|2376 Zinfandel Dr|0eqq0dx44g8v~
+Cordova Baptist Church|10527 Coloma Rd|0eo50dx64g8v~
+Igreja Da Promessa|10415 Folsom Blvd|0enf0dte4g8v~
+One Stop Smoke & Gift|10248 Mills Station Rd|0ele0drekr8v~
+Guard Dog Self Storage|10333 White Rock Rd|0elq0ds5ju8v~
+My Laundry|10487 Folsom Blvd|0eoe0dttcm8v~
+CubeSmart of 10651 White Rock Rd Rancho Cordova|10651 White Rock Rd|0eqc0dshju8v
+Trojan Storage of Rancho Cordova|10333 White Rock Rd|0elw0ds9i78v
+Janitzio Western Wear / Ropa Vaquera|10363 Folsom Blvd|0em80dt04m8v
+Rancho Cordova Martial Arts Center|10473 Folsom Blvd|0eo90dtqdb8v
+Saint John Vianney Catholic Church|10497 Coloma Rd|0eno0dwqhd8v
+State Controller's Office Ranch Cordova|10600 White Rock Rd|0epo0ds19l8v
+Capitol Athletic Footwear|6110 Fair Oaks Blvd|0efw0dzeie1z~
+Sacramento Kids On The Move|6151 Fair Oaks Blvd|0efn0dzpgq1z~
+Cordova Gym||0elt0dwi9t8v~
+World Praise International Church|10089 Folsom Blvd|0eiv0dr94g8v
+Upgrade Computers   BUY SELL TRADE-IN|5925 Fair Oaks Blvd|0efn0dyd531z
+Kingdom of God Missionary Church|6320 Fair Oaks Blvd|0egb0e0c4g1z
+Slavic Cultural Center   Славянский Культурный Центр|6320 Fair Oaks Blvd|0ega0e0c5k1z
+Living Stones Slavic Baptist Church|10560 Coloma Rd|0ep90dy11r8v
+Wireless Toyz|2901 Mather Field Rd|0el60drvdu8v~
+WAREHOUSE PAINT - RANCHO CORDOVA||0ekg0dr9f39r
+Unclaimed Property Division|10600 White Rock Rd|0epp0ds09l8v~
+Glory Korean Church|10089 Folsom Blvd|0eit0dra4g8v~
+Ghanim's Launderland|2840 Zinfandel Dr|0eqn0duccm8v~
+Spiced Up - Spice & Seasoning Trends|El Lujo Way|0ejc0du2a88v~
+American Freight - Appliance, Furniture, Mattress|10379 Folsom Blvd|0em70dsz0k8v~
+Mather Field/Mills Station Park & Ride|10175-10183 Mills Station Rd|0ekw0drlfb8v~

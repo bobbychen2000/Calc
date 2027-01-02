@@ -1,0 +1,260 @@
+Ross|5712 Folsom Blvd|0dln0dk5629r
+Target|6507 4th Ave|0don0dhz629r
+William Mckinley Park|601 Alhambra Blvd|0dg30dpjfa9r
+McKinley Library|601 Alhambra Blvd|0del0dpncs9r
+Ace Hardware|5030 Folsom Blvd|0djo0dkza09r
+Starbucks|5539 H St|0dmh0dn04r9r
+Bento Box|1420 65th St|0do50dj5by9r
+Chevron|1940 65th St|0do50dij949r
+Pizza Guys|3669 J St|0dg40dnvfy9r
+Temple Coffee|4201 H St|0dif0do24r9r
+CVS|5039 Folsom Blvd|0djn0dl9fq9r
+Round Table Pizza|5101 Folsom Blvd|0djx0dl4fy9r
+Starbucks|5300 Folsom Blvd|0dkk0dkq4r9r
+McDonald's|5525 Folsom Blvd|0dlb0dkk7y9r
+Taco Bell|5625 Folsom Blvd|0dln0dkf7y9r
+Baskin-Robbins|5648 Folsom Blvd|0dli0dk7ba9r
+Chipotle Mexican Grill|5738 Folsom Blvd|0dls0dk9do9r
+Panda Express|5801 Folsom Blvd|0dm20dkb7y9r
+UC Davis Children's Hospital|4301 X St|0dgo0djbb09r
+Round Table Pizza|6000 Jed Smith Dr|0dpp0dksfy9r
+UC Davis|4860 Y St|0di70dim4s9r
+Pizza Hut Express|6507 4th Ave|0dol0dhyfy9r
+Burger King|University Union|0dpv0dkt3c9r
+Habit Burger & Grill|6000 J St|0doo0dmv7y9r
+Sutter Park|5130 Sutter Park Way|0dlb0do6fa9r
+Save Mart|5600 Folsom Blvd|0dla0dka9o9r
+Safeway|1025 Alhambra Blvd|0de00do49o9r
+UCDMC Children's Hospital|4301 X St|0dgo0djbb09r
+Dunn-Edwards Paints|6770 Folsom Blvd|0dp30diwa09r
+Sherwin-Williams|3300 Folsom Blvd|0de40dmya09r
+El Dorado Savings Bank|4768 J St|0djt0dmu1q9r
+El Dorado Savings Bank|5500 Folsom Blvd|0dl40dki1p9r
+Starbucks|6000 J Street|0dpu0dkx4r9r
+Starbucks Coffee Company|6507 4th Ave|0dop0dhz4r9r
+Mercy Medical Plaza Laboratory|4001 J St|0dhd0dnjb09r
+Pachamama Coffee|3644 J St|0dg10dnt4r9r
+Chocolate Fish Coffee Roasters|4749 Folsom Blvd|0dj40dle4r9r
+Dos Coyotes Border Cafe|6450 Folsom Blvd|0do60djbdo9r
+McKinley Square|810 Alhambra Blvd|0de20dozih9r
+University of California Davis|3941 J St|0dh50dnw4s9r
+Celebration Arts|4469 D St|0djp0dozkm9r
+The Mimosa House|5641 J St|0dmn0dm6319r
+William Mckinley Park|601 Alhambra Blvd|0del0dpnfa9r
+Sierra Hall|6006 J St|0dok0dmu4s9r
+Selland's Market-Cafe|5340 H St|0dls0dn33i9r
+California State University Housing|6004 J St|0doz0dmj4s9r
+Backflow Distributors|6400 Elvas Ave|0doc0djzls9r
+The Serna Center at Sacramento State|River Front Grill|0dpm0dkl4s9r
+Ucd Radiology|Stockton Blvd|0dgn0djfb09r
+Alpine Hall|Alpine Hall|0dp90dlc4s9r
+Riverfront Center|6000 J St|0dov0dlz4s9r
+Coffee Works|3418 Folsom Blvd|0dee0dmq4r9r
+The Coconut River Park|5489 Carlson Dr|0dmw0doikl9r
+Humboldt Hall|Humboldt Hall|0dpn0dlc4s9r
+Hugs Alternative Care|2035 Stockton Blvd|0df10dkgls9r
+Camellia Center|Folsom Blvd|0dlf0dkaih9r
+Santa Clara Hall|6000 Jed Smith Dr Hornet Athletic|0dpn0dl34s9r
+Student Service Center|6000 J St|0dp70dl84s9r
+Wells Fargo Bank|5700 Folsom Blvd|0dlm0dk71p9r
+UC Davis Department of Emergency Medicine|4150 V St|0dh20djdb09r
+Sunshine Cafe|2330 Stockton Blvd|0dg10dja3i9r
+76|2901 65th St|0dod0dhq949r
+UC Davis Medical Center|2315 Stockton Blvd|0dgl0djgb09r
+Steve's Pizza|3700 J St|0dg60dnsfy9r
+Panda Express|6000 Jed Smith Dr|0dpn0dkp7y9r
+UC Davis Department of Surgery|2335 Stockton Blvd|0dfr0djxb09r
+Zpizza East Sacramento|6601 Folsom Blvd|0doq0djafy9r
+Island Tacos|5088 Folsom Blvd|0djt0dl1do9r
+We Be Brunchin’|6415 Elvas Ave|0dok0djzle9r
+Starbucks|1420 65th St|0do90dj64r9r
+Vons Chicken|6601 Folsom Blvd|0dop0dja479r
+Office Depot|6450 Folsom Blvd|0do20djbeq9r
+Grocery Outlet|6720 Folsom Blvd|0dow0dix6b9r
+Dollar Tree|6710 Folsom Blvd|0doq0dix6b9r
+Papa Murphy's|5734 Folsom Boulevard|0dlt0dk8fy9r
+Buffalo Wild Wings|1420 65th St|0do10djajj9r
+Jamba|1420 65th St Ste106|0do50dj8iw9r
+Trader Joe's|5000 Folsom Blvd|0djl0dl1ja9r
+TOGO'S|5648 Folsom Blvd|0dlj0dk8ht9r
+Petco|5610 Folsom Blvd|0dlf0dk7fn9r
+Tupelo Coffee & Roasting|5700 Elvas Ave|0dml0dn94r9r
+The Mill Elvas Avenue Cafe|6423 Elvas Ave|0doj0djx4r9r
+Subway|6500 Folsom Blvd|0dod0dj7ht9r
+Chando's Tacos|5644 J St|0dmk0dm1do9r
+Round Table Pizza|6000 J Street|0do70dlvfy9r
+Jollibee Dinalupihan Bataan|41st St|0dhr0dnt7y9r
+GAWFCO|2893 65TH ST|0doa0dhq949r
+HLUB Clinic|6341 Folsom Blvd|0dnw0djlb09r
+Caltrans Trans-Lab|5900 Folsom Blvd|0dmd0djxcs9r
+ExtraMile|1940 65th St|0do30dii949r
+Green Valley Theatre Company|3823 V St|0dfa0dk8km9r
+China Cafe|3653 J St|0dg20dnw3i9r
+Peet's Coffee & Tea|3711 J St|0dgc0dnv4r9r
+Mercy General Hospital EP Lab|3939 J St|0dh30dnsb09r
+Rite Aid|4830 J St|0dk20dmqfq9r
+Sacramento State Career Center|6000 J Street|0dor0dlm4s9r
+TOGO'S Sandwiches|6000 J St|0dpi0dlu7y9r
+Baja Fresh|6000 J St|0dov0dlzdo9r
+Wells Fargo Bank|6000 J St|0dod0dm81q9r
+Subway|1978 Stockton Blvd|0del0dkuht9r
+Starbucks Coffee Company|2001 Stockton Boulevard|0dev0dkn4r9r
+Gyro 2 Go|6000 J St|0dpd0dlu9m9r
+University of Beer|5090 Folsom Blvd|0djs0dkw2b9r
+Outpatient Pharmacy|3941 J St|0dh20dnwfq9r
+FedEx ShipSite|6450 Folsom Blvd|0do10djdge9r
+Bollywood Pizza|6601 Folsom Blvd|0doq0dj9fy9r
+Pucci's Pharmacy|3257 Folsom Blvd|0de40dn2fq9r
+Panda Express|6000 J St Spc 1005c|0dov0dlz4d9r
+California street tacos|Local Roots Food Tours|0dfj0dmzdo9r~
+Pita Pit|1420 65th St|0do40dj8ht9r
+Sacramento State College of Business Administration|6000 J St|0dp70dl84s9r
+Pizzarev|5801 Folsom Blvd|0dm50dkbfy9r
+Mr. Falafel|5539 H St|0dmg0dn1h69r
+QDOBA Mexican Eats|6000 J St|0dod0dm87y9r
+UC Davis Graduate School of Management|4610 X St|0dhd0diz4s9r
+Anytime Fitness|6350 Folsom Blvd|0dnv0djf9t9r
+Goodwill|4137 H St|0dia0do2i59r
+Neighborhood Bike Shop|5522 H St|0dmg0dmx2h9r
+Mr. Pickle's Sandwich Shop|3200 Folsom Blvd|0de00dn3ht9r
+United States Postal Service|4750 J St|0djr0dmtge9r
+Burgerim|5801 Folsom Blvd|0dm30dk93c9r
+KSSU||0dpp0dkx4s9r
+Hornet Field|7417-7435 College Town Dr|0dnz0dl4iy9r
+Sac State Department of Design|5001 J St|0dka0dmt4s9r
+Italian Corners|5101 Folsom Blvd|0djz0dl5ih9r~
+Grange Performing Arts Center|3823 V St|0df90dk7km9r
+California State University Housing|6004 J St|0dpo0dlf4s9r
+Incredible Pets|5030 Folsom Blvd|0djp0dkwfn9r
+Purple Tree Cafe|2825 50th St|0dj80di43i9r
+Tiferet Coffee House|3939 J St|0dh30dns4r9r
+East Village Bookshop|3604 McKinley Blvd|0dgp0dpc2r9r
+Les Baux|5090 Folsom Blvd|0djr0dkx3i9r
+El Amigo Restaurant|5722 Folsom Blvd|0dlr0dk3h69r
+Ace Sushi|6000 J St|0dq10dk3379r
+Little Panda|5489 Carlson Dr|0dmx0dog4d9r
+Starbucks Coffee Company|1025 Alhambra Boulevard|0de00do54r9r
+UC Davis Cardiothoracic Surgery|2221 Stockton Blvd|0dgq0djeb09r
+Canon|1719 34th St|0de10dm30e9r
+Stop &amp Shop|3440 Folsom Blvd|0deg0dmn9o9r
+Mercy Plaza Pharmacy|3941 J St|0dh20dnufq9r
+Cassidys Family Restaurant|5090 Folsom Blvd|0djs0dkyh69r
+Talini's Nursery|5601 Folsom Blvd|0dlg0dkjeo9r
+St. Mary Parish School|1351 58th St|0dmb0dkqdq9r
+Serv-Rite Market|3994 2nd Ave|0df80di99o9r
+Honeybee Boba Cafe|6505 Folsom Blvd|0dof0djf379r
+Bike Dog Brewing|1210 66th St|0dol0djh329r
+La Trattoria Bohemia|3649 J St|0dg00dnw5s9r
+Midtown Taqueria|3754 J St|0dge0dnqdo9r
+Orphan|3440 C St|0dgc0dq3319r
+Chargin's Bar and Grill|4900 J St|0dk40dmr1t9r
+The Jazzy Bird|5090 Folsom Blvd|0djs0dkyfm9r
+Origami Asian Grill|4801 Folsom Blvd|0dj80dld109r
+OneSpeed|4818 Folsom Blvd|0dj60dlbfy9r
+East Patio Mexicano|5100 Folsom Blvd|0djv0dkydo9r
+Allora|5215 Folsom Blvd|0dk90dkzbu9r
+Mattone Ristorante|5723 Folsom Blvd|0dlx0dkbbu9r
+Casa East Sac|5401 H St|0dm40dn40e9r
+Kau Kau|855 57th St|0dmy0dmka29r
+Charm Thai|711 56th St|0dmo0dn7kl9r
+Tupelo Coffee House|5700 Elvas Ave|0dml0dn94r9r
+Academic Information Resource Center|6000 Jed Smith Dr|0dpm0dkm4s9r
+Leftys Taproom|5610 Elvas Ave|0dmp0dnq1u9r
+Druthers Sutter Park|533 53rd St|0dll0do83i9r
+UCD Cancer Center|2315 Stockton Blvd|0dgm0djhb09r~
+New Kathmandu Kitchen|3672 J St|0dg50dnseh9r
+Steele House Coffee|4065 McKinley Blvd|0diq0dq34r9r
+Genki Kitchen|855 57th St|0dmy0dmlby9r
+Shriners Hospitals For Children Northern Calif|2425 Stockton Boulevard|0dgo0dizb09r
+California State University Sacramento University Library|2000 State University Dr|0dpf0dkscs9r
+The Serna Center at Sacramento State|River Front Grill|0dol0dlg4s9r
+Pavilion Cafe|2315 Stockton Blvd|0dgo0djb3i9r
+UC Davis Blaisdell Medical Library|4610 X St|0dh90diwcs9r
+Taqueria Santos Laguna|6727 Folsom Blvd|0dp00dj5do9r
+Pasty Shack|4746 J St|0djp0dmvh69r
+Kit Carson Middle|5301 N St|0dkt0dlbdq9r
+The University Union at Sac State|6000 J St|0dpt0dkt4s9r
+River Wok Chinese Food|5489 Carlson Dr|0dmv0doif79r
+Action Fitness|704 57th St|0dmp0dn39t9r
+3 Hermanas|3260 J St|0dem0do7do9r
+Rocket Joe|5636 J St|0dmk0dm24r9r
+Cookie's Drive In|5640 H St|0dmr0dmv3c9r
+The Line Kitchens|6415 Elvas Ave|0dok0djzh69r
+Courtyard by Marriott Sacramento Midtown|4422 Y St|0dgy0diqb49r
+Hampton Inn & Suites Sacramento at CSUS|1875 65th St|0dow0dikb49r
+Shasta Hall||0dpc0dm54s9r~
+The Meltdown Ice Cream Truck|Folsom Blvd|0dkd0dkxba9r
+Richard and Annette Bloch Cancer Survivor's Park|2601 Stockton Blvd|0dgn0diifa9r
+Sactown Union Brewery|1210 66th St|0don0dji329r
+Wing's Restaurant|3653 J St|0dg20dnwh69r
+Hans And Son Inc|4065 McKinley Blvd|0dir0dq29o9r
+Skin Care By Janet|5050 Folsom Blvd|0djq0dkyh69r
+Big Fish|5113 Folsom Blvd|0djz0dl4879r
+Teresa Cruz|5722 Folsom Blvd|0dlr0dk3h69r
+A3 Management Inc|5801 Folsom Blvd|0dm50dkbh69r
+Granola Girl|5401 H St|0dm40dn4h69r
+Grumpy Mule Coffee|2000 State University Dr|0dpc0dkv4r9r
+Fire Cafe|5493 Carlson Dr|0dmw0do9h69r
+Home2 Suites by Hilton Sacramento at CSUS|1865 65th St|0dor0dimb49r
+Murder Street Brewing|2850 43rd St|0dg90dhp329r
+Hoppy Brewing Company|6300 Folsom Blvd|0dnn0djd329r
+Marriott|4220 Y St|0dgy0dipb49r~
+Starbucks|4422 Y St|0dgz0din4r9r~
+Arby's|8349 Folsom Blvd|0dmr0dif7y9r~
+Strings Italian Cafe|1420 65th St|0do70djabu9r~
+California Burrito|3672 J St|0dg40dnsdo9r~
+Burger King|5300 Folsom Blvd|0dkk0dkp7y9r~
+Ace Hardware|5030 Folsom Blvd|0dlb0dn7a09r~
+Sac State: University Theatre|6000 J St|0doc0dkukm9r~
+UC Davis Emergency Medicine Residency Program|4150 V St|0dh10djeb09r
+Tacoa|6350 Folsom Blvd|0dnw0djedo9r
+Mckinley park Sacramento||0dev0dpdfa9r
+Donuts & Coffey|5611 Folsom Blvd|0dli0dkg6l9r
+Pizza Takeout & Delivery||0dlu0dk87y00
+Scrubs East Café|4610 X St|0dhd0diy3i9r
+Sacto Chicken Co.|2790 Stockton Blvd|0dgo0dhz3x9r
+Cj Gas|6441 Folsom Blvd|0do70djh949r
+El Patron Bar & Grill|6601 Folsom Blvd|0dop0djado9r
+Moonbelly Bakery|6511 Folsom Blvd|0dog0djf1l9r
+Monkey Knife Fight|1210 66th St|0don0djj329r
+East Smf|3260 J St|0del0do60e9r
+Thai Palace|3262 J St|0den0do6109r
+Canton House|3653 J St|0dg10dnw4d9r
+Formoli's Bistro|3839 J St|0dgl0dnr0e9r
+Célestin's Restaurant|3610 Mckinley Blvd|0dgq0dpd3k9r
+Willy's Cafe|4065 McKinley Blvd|0dir0dq23i9r
+Cape Cod Fish & Chips|5113 Folsom Blvd|0dk10dl4879r
+Español Restaurant|5723 Folsom Blvd|0dlx0dkdh69r
+Cafe Rolle|5357 H St|0dlv0dn58w9r
+Opa Opa|5644 J St|0dmk0dm2dj9r
+Clark's Corner|5641 J St|0dmm0dm60e9r
+The Wienery|715 56th St|0dmp0dn7b29r
+Po Po Garden|711 56th St|0dmp0dn7h69r
+Sac City Stems|5635 H St|0dmq0dmyeo9r
+Saigon Bay Express|6000 Jed Smith Dr|0dp60dkylk9r
+Cafe Le Monde|5493 Carlson Dr|0dmy0doc319r
+Cj's Coffee Shop|5301 F St|0dlo0dnq3i9r
+Firefighters Burn Institute Regional Burn Center|2315 Stockton Blvd|0dg80djfb09r
+Fredrick N Evans Rose Garden at McKInley Park|3255 H St|0dex0doyfa9r
+Alex G Spanos Heart and Vascular Center|3941 J St|0dh20dntb09r
+Student Organizations & Leadership|The University Union|0dpw0dky4s9r
+David Lubin Elementary School|3535 M St|0dfa0dnb779r
+The Nook Bistro & Wine Bar|3610 McKinley Blvd|0dgr0dpch69r
+California Tribal College|6000 J St|0dov0dlz4s9r~
+Yoga Moves Us|3330 McKinley Blvd|0des0dp3m99r
+EMRAP at UC Davis|2315 Stockton Blvd|0dg40djbb09r~
+Spirit Halloween|6800 Folsom Blvd|0dp80div5b9r
+Wild Sisters Book Company|3325 Folsom Blvd|0deb0dmx2r9r
+Shanghai Garden Restaurant|800 Alhambra Blvd|0de00dp14d9r
+Sacred Heart Holiday Home Tour|856 39th St|0dgt0do9779r
+Hana Tsubaki Restaurant|5006 J St|0dk80dmqby9r
+Cerveceria at The Shack|5201 Folsom Blvd|0dk40dl1ka9r
+Porchlight Brewing Company|866 57th St|0dmn0dmk329r
+Nopalitos Southwestern Cafe|5530 H St|0dmh0dmvdo9r
+Caleb Greenwood Elementary|5457 Carlson Dr|0dnm0dpc779r
+Roosters Breakfast and Mimosas|5493 Carlson Dr|0dmx0doa319r
+Ucd Labor & Delivery..||0dgn0djhb09r
+Nourish Café|4868 X Street|0did0diy4r9r~
+Burger Patch|1420 65th St|0do60dj73c9r~
+Buzz Burger Bar|6000 J St|0dov0dlz3c9r
+7-Eleven|6500 Folsom Blvd|0dod0dj8559r

@@ -1,0 +1,900 @@
+N the Park Fitness|123 Gilman Ave|09pr03qwfa1u
+Swim Fitness|3084 Sunrise Blvd|0ex30dtils8v
+Orangetheory Fitness|535 San Pedro Ave|05cf064k9t81
+Crunch Fitness|60 Serramonte Center|05m606qb9t2t
+Planet Fitness|141 Kearny St|065307mu9ta5
+Orangetheory Fitness|19409 Stevens Creek Blvd|096u041i9t2s
+Orangetheory Fitness|5687 Silver Creek Valley Rd|0ayg03rj9taf
+Fitness 19|6203 Jarvis Ave|08v005s19t7i
+Anytime Fitness|1855 Holmes St|0ay306nh9t60
+Orangetheory Fitness|750 Redwood Hwy Frontage Rd|05a508gb9t6m
+Orangetheory Fitness|401 Kenilworth Dr|04eq0b5a9t8d
+Planet Fitness|4349 San Pablo Ave|073707z79t3t
+Orangetheory Fitness|2335 Valdez St|077y07t89t7r
+Anytime Fitness|1150 Concord Ave|08te093e9t2i
+Fitness 19|101 Town and Country Dr|099z07tn9t2v
+Orangetheory Fitness|409 Railroad Ave|099z07v49t2v
+Crunch Fitness|9661 E Stockton Blvd|0e0b0ce99t3n
+Anytime Fitness|10530 Twin Cities Rd|0ens0bi09t4l
+Orangetheory Fitness|4005 Manzanita Ave|0efe0e6q9t1z
+Anytime Fitness|1367 Linda Mar Shopping Center|05db064f9t81
+Orangetheory Fitness|101 S B St|06rd05x29tal
+Crunch Fitness|1150 Park Pl|070q05r29tal
+Orangetheory Fitness|236 Redwood Shores Pkwy|07bg05kk9t90
+Snap Fitness|3209 Oak Knoll Dr|0799056m9t90
+Planet Fitness|242 Walnut St|07it05cf9t90
+Orangetheory Fitness|322 Woodside Plz|07hm05299t90
+Fitness 19|263 Lake Merced Blvd|05j206y29t2t
+Orangetheory Fitness|51 Colma Blvd|05nb06rz9t2g
+Orangetheory Fitness|101 Oyster Point Blvd|067406np9tbw
+Orangetheory Fitness|555 San Antonio Rd|08em04ni9t77
+Anytime Fitness|1343 Washington Ave|081w074o9tai
+Orangetheory Fitness|28541 Hesperian Blvd|08l406a99t4w
+Orangetheory Fitness|3642 Village Dr|08oo06x89t22
+Orangetheory Fitness|1633 Fillmore St|05wy07li9ta5
+Anytime Fitness|883D Island Dr|07ej078e9t07
+Orangetheory Fitness|2610 5th St|073907lv9t07
+Anytime Fitness|951 Marina Village Pkwy|075v07l49t07
+Anytime Fitness|1640 Mission St|08xv01a19tb5
+Orangetheory Fitness|16250 Los Gatos Blvd|09jb03c69t68
+Anytime Fitness|90 Rancho Del Mar|09z501d79t0l
+Anytime Fitness|2718 Homestead Rd|09ge045j9tb3
+Orangetheory Fitness|1725 S Bascom Ave|09s903sr9t1u
+Orangetheory Fitness|1360 The Alameda R18|09xd04449taf
+Anytime Fitness|1036 The Alameda|09y9043k9taf
+Planet Fitness|1702 Freedom Blvd|0b1901199tda
+Orangetheory Fitness|1415 1st St|0cd301nh9t4m
+Anytime Fitness|755 1st St|0cgs01nd9t4m
+Orangetheory Fitness|1331 Lincoln Ave|0a1j03w69taf
+Planet Fitness|1375 Blossom Hill Rd|0a3x03fp9taf
+Orangetheory Fitness|50 E 3rd St|0by702j59t71
+Fitness 19|850 Tennant Station|0c1y02f99t71
+Orangetheory Fitness|551 W Capitol Expy|0ae403o89taf
+Anytime Fitness|185 Branham Ln|0ajg03lp9taf
+Planet Fitness|1035 E Capitol Expy|0ame03v59taf
+Planet Fitness|3251 S White Rd|0auo03z09taf
+Orangetheory Fitness|155 S Frances St|090l04g69tc9
+Orangetheory Fitness|3555 Monroe St|09bd04di9tb3
+Orangetheory Fitness|2020 Wyatt Dr|09kk04j99tb3
+Anytime Fitness|6347 Jarvis Ave|08uu05s39t7i
+Planet Fitness|35630 Fremont Blvd|092b05xg9t4g
+Orangetheory Fitness|37140 Fremont Blvd|096u05uy9t4g
+Fitness 19|7201 Regional St|09rx06zi9t37
+Orangetheory Fitness|46505 Mission Blvd|09tb05cg9t4g
+Orangetheory Fitness|1317 McCandless Dr|0a1904q19t6o
+Crunch Fitness|375A N Capitol Ave|0afv04en9taf
+Orangetheory Fitness|5258 Dublin Blvd|0a3l06zj9t37
+Orangetheory Fitness|1518 First St|0az306sh9t60
+Planet Fitness|3262 N Tracy Blvd|0dmr07es9tcm
+Orangetheory Fitness|230 Bon Air Center|057j08ub9t5s
+Anytime Fitness|140 Donahue St|05be089u9tbg
+Crunch Fitness|2324 Chestnut St|05un07pw9ta5
+Crunch Fitness|2330 Polk St|060307pc9ta5
+Planet Fitness|4925 Macdonald Ave|06rl08qr9t96
+Orangetheory Fitness|1495 Solano Ave|071f08f29t0a
+Anytime Fitness|2620 Lakeville Hwy|04lo0b269t8d
+Anytime Fitness|946 Diablo Ave|04uw0a1o9t7p
+Orangetheory Fitness|1400 Pinole Valley Rd|071m09909t8f
+Planet Fitness|1570 Fitzgerald Dr|06xn096l9t8f
+Anytime Fitness|1477 Fitzgerald Dr|06w709709t8f
+Planet Fitness|900 Market St|073507qq9t7r
+Orangetheory Fitness|2084 Mountain Blvd|07n607wy9t7r
+Anytime Fitness|1820 Solano Ave|073n08f49t13
+Anytime Fitness|2 Orinda Theatre Sq|07uu08bk9t7z
+Planet Fitness|2705 Santa Rosa Ave|03qo0cfk9tbb
+Anytime Fitness|2885 Santa Rosa Ave|03qm0ced9tbb
+Orangetheory Fitness|733 Coddingtown Center|03ma0csa9tbb
+Crunch Fitness|1630 Range Ave|03m00crv9tbb
+Planet Fitness|6599 Commerce Blvd|03rj0bxf9t9g
+Planet Fitness|373 S McDowell Blvd|04g90b6p9t8d
+Anytime Fitness|500 W Napa St|05n60bj09tbs
+Anytime Fitness|5761 Mountain Hawk Dr|04af0ctz9tbb
+Orangetheory Fitness|3270 California Blvd|06we0bq99t7f
+Planet Fitness|1525 W Imola Ave|070a0bfe9t7f
+Anytime Fitness|620 Larkfield Ctr|03gj0d4u9tbb
+Orangetheory Fitness|1531 Locust St|08rx08hn9td7
+Planet Fitness|1697 Mt Diablo Blvd|08rt08gr9td7
+Planet Fitness|3375 Port Chicago Hwy|090d097w9t2i
+Anytime Fitness|5434 Ygnacio Valley Rd|09ky08vg9t2i
+Crunch Fitness|2830 Ygnacio Valley Rd|094o08pc9td7
+Planet Fitness|4863 Lone Tree Wy Prkwy|0b2f08z89t0j
+Anytime Fitness|1955 W Texas St|08rd0b619t3y
+Planet Fitness|2240 Loveridge Rd|0a9209bw9t8g
+Anytime Fitness|3025 Alamo Dr|09lx0bus9tcx
+Planet Fitness|154 Browns Valley Pkwy|09i00c309tcx
+Anytime Fitness|7750 Brentwood Blvd|0blw08tq9t1c
+Orangetheory Fitness|6575 Pacific Ave|0ehe09c39tc4
+Planet Fitness|1010 E Hammer Ln|0eo109es9tc4
+Crunch Fitness|1155 E March Ln|0epm09ad9tc4
+Planet Fitness|520 S Cherokee Ln|0ezc0a919t63
+Planet Fitness|2135 Cowell Blvd|0bdo0dft9t2x
+Orangetheory Fitness|4710 Freeport Blvd|0d580dd89t9r
+Planet Fitness|5138 Stockton Blvd|0dja0dc29t9r
+Planet Fitness|3615 Bradshaw Rd|0ee60djt9t9r
+Orangetheory Fitness|3270 Arena Blvd|0cuj0e7o9t9r
+Planet Fitness|1270 W Capitol Ave|0cxb0dr19tdf
+Orangetheory Fitness|2901 K St|0dd50dok9t9r
+Planet Fitness|10373 Folsom Blvd|0emb0dt29t8v
+Anytime Fitness|3161 Zinfandel Dr|0es10drz9t8v
+Planet Fitness|1305 W Yosemite Ave|0f5607pa9t6a
+MOXIE yoga & fitness|1501 Taylor St|062g07oom9a5
+Planet Fitness|1462 Monterey Rd|0a9803za9taf
+Planet Fitness|8457 Elk Grove Blvd|0dyb0cfd9t3n
+Back to Fitness|1824 Empire Industrial Ct|03hg0cvrkzbb~
+Orangetheory Fitness|983 E Hillsdale Blvd|074z05ue9t48
+Planet Fitness|2945 Junipero Serra Blvd|05mr06ui9t2t
+Planet Fitness|1150 El Camino Real|060y06ga9ta2
+Crunch Fitness|177 Lewelling Blvd|08ad06uj9taj
+Planet Fitness|214 B Southland Mall|08hd06kn9t4w
+Crunch Fitness|350 3rd St|066k07l59ta5
+Planet Fitness|610 Hegenberger Rd|07rc07at9t7r
+Fitness 19|10950 International Blvd|080307899t7r
+Planet Fitness|10715 MacArthur Blvd|0839079n9t7r
+Planet Fitness|4055 MacArthur Blvd|07qk07mv9t7r
+Planet Fitness|1328 Saratoga Ave|09en03uu9taf
+Crunch Fitness|1986 Freedom Blvd|0azi012j9tda
+24 Hour Fitness|6223 Santa Teresa Blvd|0asa03d49taf
+Crunch Fitness|1651 Hollenbeck Ave|08xi045v9tc9
+Planet Fitness|5140 Mowry Ave|09a205np9t4g
+Fitness 19|31199 Mission Blvd|08zg06b99t4w
+Planet Fitness|158 Ranch Dr|09vt04u49t6o
+24 Hour Fitness|1610 Crane Ct|09y104em9taf
+Bally Total Fitness|16-50 Paseo De San Antonio Walk|0a2f046a9taf
+Fitness 19|1456 Railroad Ave|0ays06st9t60
+Crunch Fitness|1725 Union St|05yi07p79ta5
+Planet Fitness|13222 San Pablo Ave|06p208w99tao
+Planet Fitness|3505 Sonoma Blvd|079x0a7c9tcy
+Planet Fitness|42 Springstowne Center|07le0a2c9tcy
+Orangetheory Fitness|173 Plaza Dr|07kp0aab9tcy
+Crunch Fitness|1500 Oliver Rd|08qf0b9i9t3y
+Planet Fitness|2525 N Texas St|08zb0bdx9t3y
+Planet Fitness|1175 W March Ln|0ehy096q9tc4
+Planet Fitness|6051 Mack Rd|0dn90cxl9t9r
+Crunch Fitness|1739 Arden Wy|0dpk0dvv9t9r
+Planet Fitness|2400 Watt Ave|0e140dyb9t9r
+MX3 Fitness|2336 Market St|05wr07fp9ta5
+MX3 Fitness|3166 16th St|05zq07g19ta5
+Synergy Fitness Studio|3556 Sacramento St|05ry07mefxa5
+Fitness SF|1001 Brannan St|064a07hc9ta5
+Body Mechanix Fitness|3831 MacArthur Blvd|07q707nc9t7r
+Fitness SF|10 Fifer Ave|059g08s89t2l
+Synergy Fitness Studio|1505 North Point St|05x907qwfxa5
+Fitness 19|851 Cherry Ave|05yo06dk9ta2
+Anytime Fitness|409 3rd St|059g090z9taq
+FITNESS SF|425 Mission St|067107mq9ta5
+Planet Fitness|1533 Sloat Blvd|05h407719ta5
+Sbm Fitness|3100 Hansen Way|085j04r7h684
+Orangetheory Fitness|2190 W Bayshore Rd|08aa05019t84
+Moxie Yoga & Fitness|3315 20th St|062207ebm9a5
+Orangetheory Fitness|1501 41st Ave|09ik01by9t1y
+Snap Fitness|8050 Santa Teresa Blvd|0ccq01nm9t4m
+Orangetheory Fitness|1080 Blossom Hill Rd|0a8q03h19taf
+Anytime Fitness|715 Cochrane Rd|0bwl02pd9t71
+Orangetheory Fitness|2415 San Ramon Valley Blvd|09f507it9tar
+24 Hour Fitness|375 N Capitol Ave|0afy04eo9taf
+Orangetheory Fitness|3020 Bernal Ave|0ad406pi9t8i
+Anytime Fitness|2620 S Tracy Blvd|0dmv07129tcm
+Orangetheory Fitness|975 Diablo Ave|04ud0a2c9t7p
+Anytime Fitness|5089 Business Center Dr|085l0ax89t3y
+Orangetheory Fitness|3517 Mount Diablo Blvd|08cq08fc9t5m
+Anytime Fitness|968 CA-116|02y30ca29tbj
+Anytime Fitness|3215 Coffey Ln|03i00cv89tbb
+Anytime Fitness|939 Golf Course Dr|03wz0c229t9g
+Orangetheory Fitness|Raley's Towne Center|03tc0bxj9t9g
+Anytime Fitness|8928 Lakewood Dr|031u0di39tdk
+Orangetheory Fitness|963 Contra Costa Blvd|08rx08ze9t8h
+Orangetheory Fitness|2080 Harbison Dr|09jr0c239tcx
+Anytime Fitness|113 Main St|09hb0da59tdl
+Anytime Fitness|1900 N Lincoln St|0akc0cus9t35
+Orangetheory Fitness|2565 Sand Creek Rd|0bag08ud9t1c
+Anytime Fitness|6350 Folsom Blvd|0dnv0djf9t9r
+Orangetheory Fitness|9610 Bruceville Rd|0dqm0ceu9t3n
+Anytime Fitness|9692 Elk Grove Florin Rd A|0e3t0ce39t3n
+Orangetheory Fitness|2095 Fair Oaks Blvd|0dre0dow9t9r
+Anytime Fitness|455 Watt Ave|0e0n0dok9t9r
+Basecamp Fitness|162 N Rollins Rd|06aa066f9t6n
+9Round Kickboxing Fitness|39249 Cedar Blvd|098405ko2w7i
+Chuze Fitness|6061 Florin Rd|0dn50d3x9t9r
+Valley Fitness|8540 Church St|0cij01pk9t4m
+9Round Kickboxing Fitness|4864 Telegraph Ave|078g07zn9t7r
+MOXIE yoga & fitness|3232 Mission St|060j07ahm9a5
+Planet Fitness|1050 N Wilson Way|0eux09069tc4
+MX3 Fitness|520 Waller St|05x807hr9ta5
+Body Mechanix Fitness|1919 Mission St|060r07ge9ta5
+360 Fitness Superstore|6207 Sierra Ct|09wt06zfjh37
+360 Fitness Superstore|1821 Mt Diablo Blvd|08ra08gsjhd7
+ASAP Fitness|315 S Lower Sacramento Rd B|0elf0a939t63
+Planet Fitness|1850 S Norfolk St|06zm05tn9tal
+Anytime Fitness|1651 Botelho Dr|08s008fv9td7
+Top Fitness Store|20610 Stevens Creek Blvd|08zr040zjh2s
+Top Fitness Store|711 Francisco Blvd E|05b508zdjhaq
+9Round Kickboxing Fitness|3561 Mount Diablo Blvd|08bq08f79t5m
+Action Fitness|704 57th St|0dmp0dn39t9r
+Flirty Dance Fitness|4075 19th Ave|05mj07260ga5~
+JCC Fitness Center|3921 Fabian Way|08gr04t89t84
+Elite Fitness|400 Gateway Dr|0ae10cpx9t35
+Anytime Fitness|846 Southampton Rd|07z509rl9t12
+Snap Fitness Los Altos|955 Fremont Ave|08ku049s9t66
+Crunch Fitness Alameda|2247 S Shore Center|07bw07dr9t07
+Urban Fitness|121 2nd St|076n07nu9t7r
+Villa Sport Fitness|5341 Owens Ct|09zy06y39t8i
+Five Points Fitness|5651 Paradise Dr|05c408mw9t2l
+All In One Fitness|614 San Pablo Ave|06xs08gc9t0a
+Core Society Fitness|4010 San Pablo Ave|073m07yifx3t
+Fitness SF Oakland|600 Grand Ave|07bz07sf9t7r
+Immortal Fitness|3089 Telegraph Ave|0795084t9t13
+Snap Fitness Clayton|1516 Kirker Pass Rd|09lm08w39t2d
+Fitness System Lodi|512 N Cherokee Ln|0eyu0aci9t63
+Fitness System|2531 Evergreen Ave|0crm0dpi9tdf
+California Total Fitness|441 N Main St|0far07qy9t6a
+FITNESS SF Fillmore|1455 Fillmore St|05ww07l29ta5
+Crunch Fitness|177 Lewelling Blvd|08c406u69taj
+Fitness 19|10950 International Blvd|07vu079t9t7r
+Anytime Fitness|1640 Mission St|08xw017j9tb5
+Crunch Fitness|1725 Union St|05x607p79ta5
+Crunch Fitness|6050 El Cerrito Plaza|06xp08hm9t3h
+Marilu's Fitness|2922 Mission St|061507cu9ta5
+KO Yoga and Fitness|1416 Sonoma Ave|03vv0co2h6bb
+24 Hour Fitness|24727 Amador Street|08jy06l59t4w
+Vim + Vigor Fitness|3055 Meridian Ave|09z503mh9taf
+Vim + Vigor Fitness|1730 W Campbell Ave|09ep03qu9t1u
+24 Hour Fitness|1531 Parkmoor Avenue|09wq03zv9taf
+Fitness 19|1350 S Park Victoria Dr|0a8704rq9t6o
+Fitness 19|120 W American Canyon Rd|07aj0ajn9t0e
+Vim + Vigor Fitness|4115 Concord Blvd|09bc093a9t2i
+In-Shape Fitness|4099 Lone Tree Way|0atn091s9t0j
+In-Shape Fitness|4555 N. Pershing Ave|0ehb095o9tc4
+In-Shape Fitness|1975 Zinfandel Dr|0evw0dzh9t8v
+Fíor Fitness CrossFit|5509 Geary Boulevard|05ke07ka9ta5
+Fitness 19|2727 S El Camino Real|06x905qa9tal
+24 Hour Fitness|1650 Industrial Rd|07ds05e49ta3
+24 Hour Fitness|555 Oceana Blvd|05h506ji9t81
+24 Hour Fitness|979 Broadway Avenue|066z067j9t6n
+24 Hour Fitness|567 Floresta Boulevard|085b06ym9tai
+24 Hour Fitness|304 Bayfair Mall|08ag06y69tai
+24 Hour Fitness|3800 24th St|05yj07ce9ta5
+24 Hour Fitness|2145 Market St|05y107gi9ta5
+24 Hour Fitness|1200 Van Ness Avenue|060d07m59ta5
+Orangetheory Fitness|1411 Market St|061a07j52sa5
+Orangetheory Fitness|343 Sansome St|065r07o12sa5
+24 Hour Fitness|45 Montgomery St|065l07mz9ta5
+24 Hour Fitness|1261 Soquel Avenue|096t01e99tb5
+24 Hour Fitness|2200 Eastridge Loop|0ap7041u9taf
+24 Hour Fitness|2920 Aborn Square Road|0aq303yi9taf
+24 Hour Fitness|2086 Newpark Mall Road|098l05lu9t7i
+24 Hour Fitness|3615 El Camino Real|09a3049z9tb3
+24 Hour Fitness|4500 Auto Mall Parkway|09ky05h19t4g
+24 Hour Fitness|3839 East Castro Valley Blvd|08v106wg9t22
+Vim + Vigor Fitness|4250 Rosewood Dr|0a7h06xq9t8i
+24 Hour Fitness|2650 Kitty Hawk Rd|0aou06xv9t60
+In-Shape Fitness|101 S. Tracy Blvd|0dlz076j9tcm
+Orangetheory Fitness|1255 Columbus Ave|061307rf2sa5
+24 Hour Fitness|10636 San Pablo Avenue|06vw08l09t3h
+Orangetheory Fitness|5959 Shellmound St|06zp081b2s3t
+Orangetheory Fitness|2475 Shattuck Ave|0775087o2s13
+24 Hour Fitness|2050 Webster St|077i07se9t7r
+24 Hour Fitness|351 Rheem Blvd|08a8086t9t70
+24 Hour Fitness|6345 Commerce Blvd|03rt0bxt9t9g
+In-Shape Fitness|925 Hartle Court|07340bfx9t7f
+24 Hour Fitness|359 Sun Valley Mall|08s409089t2i
+Fitness 19|1853 Ygnacio Valley Rd|08z708mh9td7
+24 Hour Fitness|2520 Somersville Road|0aha099o9t0j
+In-Shape Fitness|3001 Dover Ave|09210bgd9t3y
+Orangetheory Fitness|102 F St|0b9q0dg02s2x
+24 Hour Fitness|3137 W Benjamin Holt Dr|0e9509ao9tc4
+Anytime Fitness|2055 Town Center Plz|0ctv0dhz9tdf
+24 Hour Fitness|7600 Greenhaven Drive 15|0cz70cz19t9r
+In-Shape Fitness|3443 Laguna Blvd|0de40ckc9t3n
+In-Shape Fitness|8569 Bond Rd|0dzv0cjb9t3n
+24 Hour Fitness|8785 Center Parkway|0dqp0cng9t9r
+24 Hour Fitness|8461 Elk Grove Florin Road|0e4c0cqf9t3n
+In-Shape Fitness|3880 Innovator Dr|0d1w0e709t9r
+In-Shape Fitness|1012 K St|0d610dq39t9r
+Pinnacle Fitness|2716 V St|0db00dl29t9r
+In-Shape Fitness|1671 Alhambra Blvd|0dd90dm09t9r
+In-Shape Fitness|3350 Arden Way|0e060dug9t9r
+24 Hour Fitness|1314 Fulton Ave|0dw40dt69t9r
+24 Hour Fitness|9574 Micron Avenue|0ecd0dln9t9r
+In-Shape Fitness|7941 Fair Oaks Blvd|0ej50e6f9t1z
+In-Shape Fitness|6314 Fair Oaks Blvd|0eg60e0b9t1z
+24 Hour Fitness|2280 Sunrise Blvd|0ewi0e1f9t4q
+24 Hour Fitness|1050 Broadway St|07mp05ay9t90
+24 Hour Fitness|550 Showers Drive|08ew04nd9t77
+24 Hour Fitness|2480 Whipple Rd|08rh067r9t4w
+24 Hour Fitness|4450 Norris Canyon Road|09hp07im9tar
+24 Hour Fitness|2323 McKee Road|0aez04dh9taf
+24 Hour Fitness|6 Petaluma Blvd North|04bt0b2b9t8d
+24 Hour Fitness|3550 Industrial Drive|03ks0cxl9tbb
+24 Hour Fitness|2033 N Main St|08r708jj9td7
+24 Hour Fitness|5961 Lone Tree Way|0b8q08xv9t1c
+24 Hour Fitness|1519 Gateway Blvd|08u20ba89t3y
+24 Hour Fitness|93 Bovet Rd|06tw05sa9tal
+24 Hour Fitness|1850 Ocean Avenue|05oz07529ta5
+FITNESS 19|26905 Mission Blvd|08rn06il9t4w
+24 Hour Fitness|1645 Bryant Street|063f07gj9ta5
+24 Hour Fitness|3950 Alameda Ave|07iy07h89t7r
+In-Shape Fitness|1100 41st Ave|09j901at9t1y
+24 Hour Fitness|1825 Hillsdale Ave|09vm03kz9taf
+Fitness 19|1730 W Campbell Ave|09eo03qt9t1u
+9Round Fitness|1321 First St|0cdt01ni9t4m
+24 Hour Fitness|2306 Almaden Rd|0a6x03sj9taf
+24 Hour Fitness|762 Sunnyvale Saratoga Road|090s04ct9tc9
+24 Hour Fitness|719 E. Calaveras Blvd|0a2j04we9t6o
+24 Hour Fitness|4770 Willow Road|0a1f06xf9t8i
+DoubleTree Fitness Center|DoubleTree|0ba406z6b460
+24 Hour Fitness|2126 Hilltop Mall Rd|06r1094e9t96
+In-Shape Fitness|3254 Rancho Solano Pkwy|08p10bid9t3y
+24 Hour Fitness|2800 N. Main St|08s708of9td7
+Orangetheory Fitness|170 Alamo Plz|08z908432s09
+In-Shape Fitness|5294 Clayton Rd|09jt08w69t2i
+In-Shape Fitness|125 Sunset Ave|09400b5r9tc8
+In-Shape Fitness|615 Elmira Rd|09mj0bzf9tcx
+In-Shape Fitness|180 Griffith Lane|0bj108ob9t1c
+In-Shape Fitness|1320 W. Lockeford St|0eqr0abg9t63
+In-Shape Fitness|1074 E. Bianchi Rd|0eqc097z9tc4
+24 Hour Fitness|1020 7th Street|0d4m0dqo9t9r
+Koi Fitness|50 Hagiwara Tea Garden Dr|05n507hv2sa5
+Krave Fitness|14440 Big Basin Wy|090803j89tbf
+Relictree Fitness|4231 Park Blvd|07jl07rx9t7r
+Elite Fitness Co.|1320 Industrial Ave|04420bbl9t8d
+The Fitness Outlet|11327 Folsom Blvd|0eyt0dzcjh8v
+Fitness 19|4115 Concord Blvd|09bd09369t2i
+Orangetheory Fitness|2151 Cowell Blvd|0be40dfkji2x
+SBM Fitness|1019 El Camino Real|07ur051e9t6j
+Synergy Fitness Studio|1217 Polk St|060k07mh9ta5
+Toadal Fitness|269 Mount Hermon Rd|08zt01wr9tbh
+Toadal Fitness|113 Lincoln St|091z01bw9tb5
+Apple Fitness Center|10627 Bandley Dr|08zm043p9t2s
+Pro Fitness|1366 S Mary Ave|08vm048p9tc9
+24 Hour Fitness|100 California St|066s07o39ta5
+Fitness Evolution|8540 Church St|0cil01pj9t4m
+Interactive Fitness Holdings|522 Mercury Dr|09bx04iah6c9
+9Round Fitness|4275 Rosewood Dr|0a8706xv9t8i
+Fitness 19|4250 Rosewood Dr|0a7t06xqc88i
+9Round Fitness|925 Lakeville St|04fw0b2wc88d
+Basecamp Fitness Burlingame|251 California Dr|06li060g9t1l
+Tower Place Fitness Center|2 Tower Pl|067306ov9tbw
+Snap Fitness Santa Clara|60 N Winchester Blvd|09n1041x9tb3
+IMX Pilates and Fitness|130 J St|09fr05zkfx4g
+Fitness Court On Marina Green|Webster St at Marina Blvd|05wg07rh9ta5
+Five Points Fitness Novato|487 Entrada Dr|052u09sh9t7p
+Vertica Fitness Hayward|22495 Foothill Blvd|08mh06r69t4w
+Toadal Fitness|1200 17th Ave|09dv01bp9tb5
+Asap Fitness|1405 Market Ln|0ahf0crs9t35
+In-Shape Fitness|3446 Browns Valley Rd|09f90c9e9tcx
+Orangetheory Fitness Concord|5100 Clayton Rd|09il08wq9t2i
+Bally Total Fitness|3951 Alemany Blvd|05nc070z9ta5
+24 Hour Fitness|3951 Alemany Blvd|05nc070u9ta5
+Snap Fitness|6403 Mission St|05ov06z49t2t
+9Round Fitness|1850 Ocean Ave|05oy07532xa5
+24 Hour Fitness|373 Gellert Blvd|05nn06oc9t2t
+Bally Total Fitness|180 El Camino Real|05zy06i39tbw
+Orangetheory Fitness|1252 Fairmont Dr|089p06yn2sai
+COR Health and Fitness Center|55 4th St|065107llb4a5
+24 Hour Fitness|303 2nd St|067607lq9ta5
+Orangetheory Fitness|215 King St|068f07jj9ta5
+9Round Fitness|132 E 12th St|079u07p42x7r
+24 Hour Fitness|18760 Cox Ave|099j03pd9tbf
+Snap Fitness|1145 S De Anza Blvd|090d03w89taf
+9Round Fitness|3109 Stevens Creek Blvd|09n2041l2xb3
+24 Hour Fitness|5278 Moorpark Ave|09ao03xd9taf
+Fitness 19|1329 Blossom Hill Rd|0a5103g29taf
+24 Hour Fitness|850 Tennant Sta|0c1602f69t71
+9Round Fitness|1295 E Dunne Ave|0c4d02kp2x71
+Snap Fitness|410 W Capitol Expy|0aes03nt9taf
+24 Hour Fitness|150 E Fremont Ave|090t04949tc9
+24 Hour Fitness|1211 E Arques Ave|09ap04hd9tc9
+Fitness 19|1060 E El Camino Real|0981049b9tc9
+Orangetheory Fitness|1026 Monroe St|09no048g2sb3
+24 Hour Fitness|39300 Paseo Padre Pkwy|09ff05t99t4g
+9Round Fitness|2415 San Ramon Valley Blvd|09f107itc8ar
+Fitness 19|160 Market Pl|09mg07fo9tar
+Snap Fitness|43480 Mission Blvd|09vr05n99t4g
+24 Hour Fitness|301 Jacklin Rd|0a0404zs9t6o
+Fitness 19|3000 Story Rd|0an104a49taf
+Snap Fitness|1569 Olivina Ave|0ayu06t29t60
+Orangetheory Fitness|1855 W 11th St|0dhu079b9tcm
+24 Hour Fitness|1001 Larkspur Landing Cir|05bc08ur9t5s
+24 Hour Fitness|3741 Buchanan St|05ww07r09ta5
+24 Hour Fitness|350 Bay St|062o07rd9ta5
+24 Hour Fitness|1775 Solano Ave|073d08f79t13
+24 Hour Fitness|2072 Addison St|076n089h9t13
+In-Shape Fitness|124 Lincoln Rd E|07h209w39tcy
+Snap Fitness|621 Alhambra Ave|086x09dy9t6d
+Snap Fitness|5030 Business Center Dr|085q0axr9t3y
+Orangetheory Fitness|5121 Business Center Dr|085b0awo2s3y
+Pinnacle Fitness|497 Edison Ct|085g0auc9t3y
+Fitness Evolution|6635 Alhambra Ave|08jk08xy9t6d
+24 Hour Fitness|6635 Alhambra Ave|08ja08y49t6d
+Anytime Fitness|2350 Santa Rosa Ave|03r50cgx9tbb
+Anytime Fitness|6422 Old Redwood Hwy|036j0ddx9tbb
+9Round Fitness|2260 Oak Grove Rd|094r08psc8d7
+Snap Fitness|6200 Center St|09rv08sr9t2d
+Anytime Fitness|2600 Plaza Ct|0adc0cpl9t35
+Fitness Evolution|2490 Sand Creek Rd|0ba508sq9t1c
+In-Shape Fitness|7920 Kelley Dr|0e8h09fl9tc4
+In-Shape Fitness|62 Valine Court|0cxw0d889t9r
+In-Shape Fitness|1349 Florin Rd|0d290d389t9r
+24 Hour Fitness|6061 Florin Rd|0dn40d3z9t9r
+9Round Fitness|6624 Laguna Blvd|0dor0ciq9t3n
+Fitness 19|3413 Watt Ave|0e0j0e3t9t9r
+9Round Fitness|2344 Butano Dr|0e1k0dxrc89r
+9Round Fitness|2340 Sunrise Blvd|0ew20e0x9t8v
+9Round Fitness|4036 Sunrise Blvd|0f350dk4c88v
+Lift Pro Fitness|299 Bassett St|0a10045r9taf
+Windsor Fitness Club|9238 Old Redwood Hwy|02zk0dhx9tdk
+Premier Fitness|9186 Harbour Point Dr|0d9g0cj49t3n
+Sbm Fitness|1019 El Camino Real|07gy05a39t6j
+Highway 1 Fitness|225 Cabrillo Hwy|05x2054p9t4v
+Basecamp Fitness|3050 S Delaware St|06yg05po9tal
+Elite Pro Fitness|147 Jackson St|08lg06mj9t4w
+Red Dot Fitness|850 The Alameda|09z8043o9taf
+Elite Pro Fitness|2023 Monterey Rd|0ab303wl9taf
+Luma Fitness|270 Petaluma Blvd N|04b10b3a9t8d
+Bay Functional Fitness|3320 Grand Ave|07cu07tejf7r
+Copas Crew Fitness|2134 Columbus Pkwy|07ri09w3jf12
+Premier Fitness|1776 Arnold Industrial Way|08ux099z9t2i
+Malu Fitness|2520 Somersville Rd|0ahb099n9t0j
+Chuze Fitness|718 W Hammer Ln|0ehu09eu9tc4
+California Family Fitness|1349 Florin Rd|0d290d399t9r
+California Family Fitness|3443 Laguna Blvd|0de50ckd9t3n
+California Family Fitness|1975 Zinfandel Dr|0evy0dzk9t8v
+Valley Fitness|934 Perimeter Dr|0f7i07kr9t6a
+Pinnacle Fitness|1 Post St|065i07mn9ta5
+Napa Aerial Fitness|101 S Coombs St y11|071h0bgc9u7f
+Kim Staggs Fitness|678 Alfred Nobel Dr|075c09el9t50
+Highway 1 Fitness|225 Cabrillo Hwy N|05wq055z9t4v
+Fitness Therapy|634 El Camino Real|063906ky0xbw
+9Round Kickboxing Fitness|516 Center Ave|08bq097c9t6d
+Napa Aerial Fitness|3377 Solano Ave|06uz0bq2m97f
+Fitness Pro|550 Industrial Dr|0ell0bbp9t4l
+Iron Mile Fitness|4027 N Freeway Blvd|0d9w0e809t9r
+Body Mechanix Fitness|20579 Santa Maria Ave|08nh06x09t22
+360 Fitness Superstore|727 Francisco Blvd E|05be08z98daq
+Asap Fitness|906 Tommydon St|0enr09eh9tc4
+Joe's Fitness Revolution|1250 Sutterville Rd|0d2r0det9t9r
+Snap Fitness Half Moon Bay|20 Stone Pine Rd|05ye05569t4v
+Snap Fitness Walnut Creek|1533A Palos Verdes Mall|08kx08oc9td7
+F4 Fitness and Nutrition|5403 N Pershing Ave|0egr098e9tc4
+Hilton Fitness Center|2200 Harvard St|0dmm0dxw9t9r
+Vertica Fitness Livermore|2480 Nissen Dr|0aoj06xx9t60
+Bayfront Fitness|1295 Veterans Blvd|07k605bm9t90
+Bay Functional Fitness|5255 College Ave|07bh0801ji7r
+Iron Mile Fitness|3642 N Freeway Blvd|0d4p0e6v9t9r
+Pro Fitness|2134 Old Middlefield Way|08ja04qv9t77
+24 Hour Fitness|771 Jackson St|08mr06os9t4w
+KB Fitness Exercise Studio|4950 Cherry Ave|0a7l03hkfxaf
+Precision Fitness|516 Richmond Dr|064n06609t6n
+9Round Fitness|1321 1st St|0ce901pl9t4m
+9Round Fitness|1088 E Brokaw Rd|0a2804hp9taf
+Anytime Fitness|968 Highway 116 S|02wq0cce9tbj
+Orangetheory Fitness|170C Alamo Plz|090c083b2s09
+24 Hour Fitness|6061 Florin Rd|0dm70d359t9r
+Planet Fitness Southland Mall||08lc06kj9t4w
+24 Hour Fitness Hillsdale||09xp03xa9taf
+Precision Fitness|23a S Railroad Ave|06rb05xh9tal
+Core Total Fitness|112 El Camino Real|077d05ho9ta3
+Chris Chan Fitness|1435 Huntington Ave|060l06i0jibw
+Reach Fitness Club|707 High St|080t04yg9t84
+Bayfront Fitness|161 Constitution Dr|07x005a89t6j
+9Round Kickboxing Fitness|15251 Hesperian Blvd|089506xgc8ai
+Max Fitness CrossFit|2639 Mission St|061407d89ta5
+Elite Fitness Studio|4116 MacArthur Blvd|07qr07mv9t7r
+The Field Fitness|1299 Water Lily Way|090503vx2saf
+Left Coast Fitness|891 E Hamilton Ave|09rj03tl9t1u
+Left Coast Fitness|1256 S Bascom Ave|09si03vn9taf
+Red Dot Fitness|1049 Lincoln Ave|0a0903xv9taf
+The Field Fitness|5456 Central Ave|094k05oz9t7i
+9Round Kickboxing Fitness|91 Dempsey Rd|0a5704wcc86o
+9Round Kickboxing Fitness|6399 Christie Ave|06z8081pc83t
+Luma Fitness|800 Petaluma Blvd S|04ew0b0v9t8d
+Martinez Elite Fitness|725 Ward St|087l09e2ji6d
+French Fitness|457 Industrial Way|089509twjh12
+Fitness Superstore|537 Stone Rd|08an09us8d12
+Martinez Elite Fitness|837 Arnold Dr|08dr098n9t6d
+Fierce Fitness|3501 Industrial Dr|03ke0cxw9tbb
+The Fitness Factory|19310 Highway 12|05li0bk69tbs
+Blaze Fitness Studios|255 W Napa St|05ot0bikjibs
+Blaze Fitness Studios|440 5th St W|05ne0bj0jibs
+The Fitness Factory|999 W Spain St|05lb0bjb9tbs
+Fitness Superstore|2551 Stanwell Dr|08vr095i8d2i
+Malu Fitness|8 Walter Way|0ar209a29t0j
+Fitness Pro|1110 W Kettleman Lane|0ere0a549t63
+California Family Fitness|62 Valine Ct|0cxv0d8a9t9r
+9Round Kickboxing Fitness|1028 Florin Rd|0cye0d2m2x9r
+9Round Kickboxing Fitness|9320 Elk Grove Blvd|0e9g0ceq2x3n
+Warrior Women Fitness|1116 F St|0d730drjji9r
+9Round Kickboxing Fitness|1914 P St|0d8t0dnqc89r
+Lifeworx Fitness|14388 Union Ave|09sn03k29taf
+YBX Fitness|452 S 1st St|0a5604329taf
+FIX FITNESS|220 South Livermore Avenue|0b2106su8d60
+Griffin Fitness|2038 Columbus Pkwy|07s809vd9t12
+Benicia Fitness|606 First St|081609mz9t12
+Sport Courts Fitness|3727 Bradview Dr|0egq0djx9t9r
+Opti-fit Fitness Solutions|3756 Omec Cir|0ezv0dn88d8v
+Copas Crew Fitness|714 First St|081e09n82s12
+Burlingame Fitness|16 Park Rd|06ly05ze9t1l
+Malina Fitness|1485 El Camino Real|076705iyjf0x
+Chizeld Fitness|1007 Bransten Rd|07at05g19ta3
+JustTone Fitness|42 Adrian Ct|06bu06689t1l
+Transform Fitness Studio|319 Castro St|08n504kifx77
+Underground Fitness|33367 Croatian Way|08n706849tcv
+Raise The Bar Fitness|1655 Taraval St|05iw079t9ta5
+Tribe Fitness|2162 Union St|05wj07p09ta5
+Local's Fitness|2940 Geary Blvd|05s507kw9ta5
+Eden Fitness Studio|1640 and 1650 Bush St|05zg07mj9ta5
+Federal Fitness Center|450 Golden Gate Ave|061707kr9ta5
+Fitness Urbano|80 Missouri St|067207g89ta5
+Cabrillo Fitness Club|6200 Soquel Dr|09s201gl9t0l
+Method3 Fitness|1918 Camden Ave|09u503k49taf
+LINC Fitness|540 W Rincon Ave|09kt03qe9t1u
+Brick House Fitness|1886 W San Carlos St|09tb041d9taf
+All American Fitness|1223 The Alameda|09xk043rjhaf
+Focus Fitness Club|868 Blossom Hill Rd|0act03gh9taf
+Ironwill Fitness|477 N Mathilda Ave|090d04jk9tc9
+Malley Fitness Center|500 El Camino Real|09qu048e9tb3
+Thunder Fitness Newark|36601 Newark Blvd|090405p29t7i
+CFT Fitness|4100 Commercial Dr|0do207gc9tcm
+Leap Fitness|2443 Lombard St|05un07pi9ta5
+Jigalin Fitness|2184 Greenwich St|05wc07pk9ta5
+Traverse Fitness|1 W Barrett Ave|06et08se9t96
+Impact Fitness Oakland|985 3rd St|071z07pt9t7r
+Marin Fitness|2025 Novato Blvd|04ou0a449t7p
+Unfair Advantage Fitness|3429 Harlan St|072u07xa9t7r
+Four Elements Fitness|322 Frank H. Ogawa Plaza|075x07rc9t7r
+Mare Island Health & Fitness Academy|400 Rickover St|075909zt77cy
+Redwood Fitness|791 Lombardi Ct suit 101|03h60cjy9tbb
+Ringtime Fitness|510 Lewis Rd|03qf0ctg2wbb
+Elevate Fitness & Martial Arts|651 Portal St|03pf0bwg9t2m
+Studio Fitness|2700 Yulupa Ave|043s0ck49tbb
+Custom Health Fitness|520 California Blvd|06xy0biz9t7f
+Framework Fitness|1820 N Broadway|08se08ir9td7
+Gumsaba Fitness Boot Camp|968 Blemer Rd|09ed080djf2v
+Delta Valley Fitness|1520 Discovery Bay Blvd|0cbr08i7jf34
+Davis Swim and Fitness|303 Ensenada Dr|0bki0dhz9t2x
+Sacramento Eco Fitness|1914 L St|0d9c0doy9t9r
+Arden Park Fitness|3904 Arden Wy|0e3l0dup9t9r
+California Total Fitness|1090 N Main St|0fb707sz9t6a
+Opti-fit Fitness Solutions|4000 Pimlico Dr|0a9r06xzjh8i
+California Family Fitness|3350 Arden Way|0e050duk9t9r
+ObstaCourse Fitness|2636 Broadway|07gb05ao9t90
+Strive Fitness|4061 Soquel Dr|09j101g89tbu
+Voltage Fitness Apex|8650 Brentwood Blvd|0bnk08ou9t1c
+AMPT Fitness|9171 Elk Grove Florin Rd|0e440cj79t3n
+Reach Fitness Club|6000 Stoneridge Mall Rd|09t506xn9t8i
+JCCSF Fitness Center|3200 California St|05t207m99ta5
+Alameda Fitness & Spa|2227 Mariner Square Loop|073r07lw9t07
+J. Dennis Fitness|7540 MacArthur Blvd|07y607gv9t7r
+Bk Roots Fitness|300 4th St|075r07or9t7r
+Fitness Clinic|15405 Los Gatos Blvd|09km03fm9t68
+Pulido's Pro-Fitness|30 3rd St|0ckf01mq9t4m
+BFL Fitness|4855 Hopyard Rd|0a0j06w69t8i
+Woolsey Fitness|115 E Airway Blvd|0as906x39t60
+Grind Fitness|1005 E Pescadero Ave|0dsm07fa9tcm
+Dg Xtreme Fitness|526 7th St|03qa0co82sbb
+Baun Fitness Center|3601 Pacific Ave|0ek7093y9tc4
+Fitness Works Lodi|429 W Lockeford St|0etk0abv9t63
+Iron Roots Fitness|1409 16th St|0d7t0dok9t9r
+Opti-Fit Fitness Solutions|11282 Pyrites Way|0exp0dzn9t4q
+Fitness Evolution|6001 Fair Oaks Blvd|0efl0dyt9t1z
+Amp X Fitness|725 MacArthur Blvd|085r078h9tai
+Dublin Fitness|7100 Village Pkwy|09ts070h9t37
+Tiburon Fitness Club|1550 Tiburon Blvd|05pe08ar9t10
+Orinda Fitness|15 Altarinda Rd|07u608d1jf7z
+Envy Hybrid Fitness|8171 Alpine Ave|0dud0de59t9r
+Westside Fitness|101 E 25th Ave|06wm05r29tal
+Team Fitness|600 Alma St|07vv051ajf6j
+Superblock Fitness Inc|2301 Market St|05wy07fpjia5
+Beat Drop Fitness|2001 Van Ness Ave|05zp07o59ta5
+Sequoia Fitness|1407 Foothill Blvd|07dj07n5jf7r
+Rpm Fitness|809 University Ave|09gk03edji68
+Premium Fitness Corp.|19620 Stevens Creek Blvd|094o0415ji2s
+Croga Fitness|1547 Meridian Ave|09x703ts9taf
+My Pro Court & Fitness|42982 Osgood Rd|09o705knjg4g
+All Around Fitness|1690 Union St|05yp07pc9ta5
+Bridges Fitness|2181 Meeker Ave|06kq08n99t96
+Alison Roessler Fitness|2345 Broadway|077f07tf9t7r
+Dynamic Fitness Supply|1414 4th St|03uk0cph8dbb
+P And L Fitness Inc|500 W Napa St|05n50biwjibs
+Warrior Tribe Fitness|743 E Tabor Ave|092z0bav9t3y
+Mayweather Boxing + Fitness|7470 Elk Grove Blvd|0dr90cem9t3n
+Flex Fitness|8876 Vintage Park Dr|0e3i0cui9t9r
+All in One Fitness Training Lab|2317 Santa Clara Ave|07dy07g99t07
+Crunch Fitness - Tracy|1975 W 11th St|0dhi079e9tcm
+Capitola Fitness|816 Bay Ave|09lt01ec9t1y
+Victory Fitness|9844 Business Park Dr|0eg00dnw9t9r
+Jazzercise Danville San Ramon Fitness Center|3420 Fostoria Way|09ia07l89t2v
+Fitness Center|1 Miramontes Point Rd|05un04w29t4v~
+Fitness Center|264 S Airport Blvd|064m06je9tbw~
+Fitness Center|305 Hegenberger Rd|07ql077u9t7r~
+Fitness Center|200 Independence Drive|07wc059l9t6j~
+Fitness Center|Four Seasons Hotel Silicon Valley|085v053f9t84~
+Planet Fitness|1702 Freedom Blvd|05im07f89t4d~
+Fitness Center|761 Post St|062a07m79ta5~
+Fitness Center|Hotel Whitcomb|062207js9ta5~
+Fitness Center|255 King St|068007j79ta5~
+Planet Fitness|13435 East Fwy|0c1v02km9t71~
+24 Hour Fitness|4866 State Highway 121|0awu03xd9tch~
+Planet Fitness|5140 Mowry Ave|099e05mr9t4g~
+Fitness Center|4200 Great America Pkwy|09fq04kd9tb3~
+24 Hour Fitness|Fremont Blvd|092c05xf9t4g~
+Bally Total Fitness|35630 Fremont Blvd|092c05xf9t4g~
+Fitness Center|Pathfinder Village Apartments|09g405qo9t4g~
+Fitness Center|1350 N 1st St|09yq04bv9taf~
+Fitness Center|Courtyard by Marriott Larkspur Hot|05c908v29t5s~
+Fitness Center|1414 Jefferson St|075307rg9t7r~
+Fitness Center|385 14th St|076h07qv9t7r~
+Anytime Fitness|26735 East University Drive|074m0a5q9tcy~
+Pinnacle Fitness|4167 Suisun Valley Rd|08be0b5a9t3y~
+Fitness Center|3287 Mt Diablo Blvd|08h908gj9t5m~
+Fitness Center|1325 Broadway|05p60bec9tbs~
+Fitness Center|The Carneros Inn|06og0b8b9t7f~
+fitness evolution|3517 Clayton Rd|0966091g9t2i~
+Fitness Center|Park Tower|0d5o0dqt9t9r~
+Fitness Center|1121 15th St|0d7u0dpg9t9r~
+24 Hour Fitness|5114 Arden Way|0eb40duh9t1z~
+National Fitness Campaign|180 Marina Blvd|05wg07rh9ta5
+UCDHS Student Fitness Center|2501 Stockton Blvd|0dgm0dis9t9r
+French Fitness|537 Stone Rd|08al09ux8d12
+9Round Kickboxing Fitness|9320 Elk Grove Blvd|0e650cey2x3n
+California Family Fitness|3880 Innovator Dr|0d1u0e6w9t9r
+9Round Kickboxing Fitness|5650 Folsom Blvd|0dlj0dk7c89r
+The Fuse Fitness|370 Colusa Ave|071g08hk9t13
+Fitness SF - Castro|2301 Market St|05wx07fq9ta5
+Empowered Fitness|270 Capistrano Rd|05j005fm9t4v
+EQ Fitness HMB|371 Princeton Ave|05hs05fl9t4v
+Park Road Fitness|16 Park Rd|06lz05zf9t1l
+OutFit Fitness|850 Burlingame Ave|06m606182s1l
+Reborn Fitness|1111 Howard Ave|06lq06069t1l
+Motivated Fitness|801 N San Mateo Dr|06no05zj9tal
+Precor Home Fitness|1 E 4th Ave|06r005vv8dal
+Holly Roser Fitness|300 N San Mateo Dr|06pe05y99tal
+Balance Fitness|145 N Amphlett Blvd|06sh05zhjhal
+Irwin Fitness|143 South Blvd|06uq05tm9tal
+The Fitness Farm|143 South Blvd|06up05tn9tal
+Hair Fitness|73 Bovet Rd|06ty05sd59al
+Kg Fitness Studio|158 W 25th Ave|06vp05ql9tal
+Snap Fitness San Mateo|1232 W Hillsdale Blvd|06qp05nv9tal
+BUCK Fitness|585 Taylor Way|078905ia9ta3
+King's Camps and Fitness|1100 Industrial Rd|07bq05ge9ta3
+Diva Fitness World|723 El Camino Real|07fy05at9t90
+Alive! Fitness Studio|1556 Laurel St|07cf05d69ta3
+King's Camps And Fitness|1100 Industrial Rd|07c605f69ta3
+The Fitness Core|30A Hill St|05n006v09t2t
+Trans4orm Fitness|1376 Park Ave|060j06cm9ta2
+The Fitness Tech|303 Linden Ave|063f06ln9tbw
+3D Fitness World|105 Thornton Ave|0680076k9ta5
+Gym Food Fitness|2128 Adams Ave|07rn074l9tai
+LKSC Fitness Center|291 Campus Dr|07wi04vi9tc1
+Form Fitness|445 Bryant St|080b04zm9t84
+Sky Fitness|2464 W El Camino Real|08f504mg9t77
+Lift Fitness|284 San Antonio Rd|08ej04og9t77
+Transform Fitness Studio|2598 W Middlefield Rd|08h204r3fx77
+Odyssey Fitness|1678 Lee Dr|08k704fr9t77
+Kenyon Fitness|2044 Old Middlefield Way|08jv04qr9t77
+Dowling Fitness|1398 W El Camino Real|08kd04jm9t77
+Overtime Fitness Inc|1625 N Shoreline Blvd|08nt04rc9t77
+All Steele Fitness|14760 Wicks Blvd|080206wg9tai
+Get You Right Fitness|1285 Hays St|081j074u9tai
+Power Trip Fitness|1797 E 14th St|083c073x9tai
+Iron Core Fitness|14410 Washington Ave|086g06y92sai
+Insane Cycling&Fitness|1029 MacArthur Blvd|086f07769tai
+Mindset Martial Arts & Fitness|20812 Mission Blvd|08hy06twji4w
+Fitness Mindset|20579 Santa Maria Ave|08nj06wz9t22
+Mike West Fitness|1169 B St|08n506r09t4w
+Bay MMA & Fitness|22495 Foothill Blvd|08mi06r59t4w
+A Better You Fitness|1711 B St|08pw06sg9t4w
+Castro Valley Fitness|2861 Grove Way|08rm06uy9t22
+X2L Fitness|35359 Fircrest St|08u505qn9t7i
+Bushido Fitness Center|3119 Vicente St|05ec078j9ta5
+J.T.'s R.A.W. FITNESS|2398 26th Ave|05j5079y9ta5
+Fitness Anywhere|1716 Taraval St|05ip079w9ta5
+Jungshin Fitness|5214F Diamond Heights Blvd PMB 158|05v507a5jfa5
+Kiki-Yo Fitness|1817 Diamond St|05wd079w9ta5
+Punch King Fitness|5820 Geary Blvd|05jh07kb9ta5
+A-Factor Fitness|2863 California St|05up07mc2sa5
+Volition Fitness|25B Noe St|05x207h4fxa5
+Dialed In Fitness|1874 Market St|05zf07hqjia5
+Fitness With Jae|1333 Gough St|05z407lt9ta5
+Reset Fitness|1566 Hyde St|061707oh9ta5
+Black Box VR Fitness|1390 Market St|061i07jd9ta5
+Mid Market Fitness|875 Stevenson St|061p07j79ta5
+Fight And Fitness Inc|123 S Van Ness Ave|061c07hvjia5
+Adapt Fitness|698 Vermont St|065007ey9ta5
+Fitness Center & Pool|888 Howard St|064w07ktjia5
+LaLanne Fitness CrossFit|960 Howard St|064h07kc9ta5
+Route Fitness|239 Shipley St|065707jz9ta5
+Gina Lovoi Fitness|731 Bryant St|066007jf9ta5
+SF Fitness Equipment|461 2nd St|068007l98da5
+LaLanne Fitness CrossFit|901 Tennessee St|069707eq9ta5
+Trans4mation Fitness|414 Lesser St|07k607fk9t7r
+Club Ritmo Fitness|3812 International Blvd|07kb07iu9t7r
+Ever Dance Fitness|250 Fremont St|067v07mim9a5
+Rise 'N' Grind Fitness|2433 Mariner Square Loop|074d07mm9t07
+GOFA Fitness|2 Embarcadero Ctr|066m07oe9ta5
+New Vision Fitness|3033 MacArthur Blvd|07og07oyjf7r
+SCG Fitness|2351 Mission St|08w1018m9tb5
+AV Now Fitness Sound|225 Technology Cir|097501zy15bh
+Cruse Fitness Training|4845 Soquel Dr|09lr01gj9tbu
+Rocky's Fitness Center|4135 Portola Dr|09j7019k9tb5
+Mint Condition Fitness|14103 Winchester Blvd|09jq03kg9t68
+ABS Fitness|15690 Los Gatos Blvd|09kl03ec9t68
+Tm Fitness|15690 Los Gatos Blvd|09ki03eajf68
+Fitness movement|356 E McGlincy Ln|09p803o69t1u
+Park Avenue Fitness|2505 Cabrillo College Dr|09s401f79t0l
+Lifesport Fitness|14938 Camden Ave|09t003k79taf
+Retro Fitness|1661 Foxworthy Ave|09z403mn9taf
+Synergy Fitness Group|1130 Saratoga Ave|09fb03w9jfaf
+MED-X-Sports&Fitness|140 N San Tomas Aquino Rd|09fu03rl2s1u
+Yoga Fitness|1 W Campbell Ave|09mq03rim91u
+Sound Body Fitness|676 Downing Ave|09s303wb9taf
+Imago Fitness|1343 The Alameda|09xd043w9taf
+Birch & Iron Fitness|1525 Meridian Ave|09x803u69taf
+RISE_Fitness|7433 Monterey Rd|0cl001li9t4m
+Beast Fitness|4640 Meridian Ave|0a1q03ir9taf
+Thirdspace Fitness|550 S 1st St|0a5j042n9taf
+Core Fitness|5570 Sanchez Dr|0a9403hgfxaf
+My Fitness|5353 Almaden Expy|0a7a03hi9taf
+Next Level Fitness|1110 Foxworthy Ave|0a6j03or9taf
+Main Sav Fitness|403 Perrymont Ave|0a9403ut9taf
+KJD Fitness|2655 Pacer Ln|0afw03ut9taf
+Active Age Fitness|1257 S Mary Ave|08v4049t9tc9
+Xcel Tribe Fitness|41515 Albrae St|09f905iq9t4g
+Bay Area Fitness|1111 Elko Dr|09ar04ok9tc9
+Sunnyvale Fitness|1253 Birchwood Dr|09b904o29tc9
+Battle Tested Fitness|1242 Birchwood Dr|09bj04nu9tc9
+RJ Health & Fitness|1900 Duane Ave|09kn04h2jib3
+Row House Fitness|55 Holger Way|09ln04re9taf
+Under Ground Fitness|33367 Croation Way|08xk06579tcv
+3Strong Fitness|30 Beta Ct|09ee07kj9tar
+ATP Fitness|3470 Fostoria Way|09if07lf9t2v
+Impact Fitness|196 N 3rd St|0a3x04619taf
+Prodigy Fitness|5653 Stoneridge Dr|0a4w06vd9t8i
+FC50 Fitness|7063 Commerce Circle|09wk06xpji8i
+Saba Results Fitness|7063 Commerce Cir|09wj06xt9t8i
+Reform Fitness|1279 Quarry Ln|0aar06r82s8i
+V-fit Fitness My Way|151 E Airway Blvd|0asg06x1jf60
+Golden State Fitness|2777 Kellogg Loop|0be006pt9t60
+All City Fitness|1005 E Pescadero Ave|0dsp07fh9tcm
+Revolution XT Fitness|2800 Auto Plaza Way|0dd007f29tcm
+Savage Elite Fitness|3976 Yosemite Ave|0er207na9t5t
+Whiskey Tango Fitness|3608 Shamrock Way|0do306zc9tcm
+Champagne Fitness|518 Tamalpais Dr|058308or9t2l
+Not Just Fitness|1 Gate 6 Rd|05cw089z9tbg
+Climbing Yoga Fitness|Parking lot|05n807qzhba5
+Presidio Fitness|222 Halleck St|05r207q79ta5
+Authentic Fitness|201 Ohio Ave|06f808q69t96
+Pulse Fitness Studio|12545 San Pablo Ave|06q608t19t96
+Cutz Fitness|11882 San Pablo Ave|06s608pr9t3h
+GenX Fitness|10777 San Pablo Ave|06v508l9e83h
+IBX Fitness|727 San Pablo Ave|06y308fm9t0a
+Fitness Evolved|1374 10th St|06yx08bp9t13
+Unfair Advantage Fitness|6465 San Pablo Ave|071z08319t7r
+CR Functional Fitness|490 2nd St|04dh0b1q9t8d
+Pelo Fitness|171 3rd St|05aq090r9taq
+Jenuine Fitness|1085 Broadway Ave B|06je092v9tao
+Get It Girl Fitness|3550 San Pablo Dam Rd|06si08z19t3k
+ALISON ROESSLER FITNESS|420 14th St|076807qwji7r
+Montclair Fitness|2220 Mountain Blvd|07no07wa9t7r
+Star Pilates and Fitness|1620 School St|088j07zbfx70
+Dedicated 2 Fitness|718 Alfred Nobel Dr|075d09eu9t50
+Triumph Fitness Center|101 Antonina Ave|07b40alx9t0e
+Pike Fitness|8320 Bennington Ct|07tn0ahe9tcy
+The Fitness Coalition|4731 Central Way|087f0axejf3y
+Burn Fitness|3830 Pacheco Blvd|08i209bt9t6d
+Barbell Church Fitness|1415 Piedra Dr|08lp08mw9td7
+Nomads Fitness|607 Gregory Ln|08mx08v19t8h
+L&Fitness|566 Mayfield Dr|03ed0d4em6bb
+Body Deja Vu Fitness|140 Stony Point Rd|03ih0cnyjibb
+Torres Fitness|2474 W 3rd St|03bj0cmw9tbb
+Free High Fitness|808 Donahue St|03o30cno9tbb
+Elevate Fitness|3451 Airway Dr|03k90cxf9tbb
+Balance Point Fitness|606 Wilson St|03oq0cni9tbb
+Force Fitness|476 Mendocino Ave|03qp0co69tbb
+Shanimal Fitness|6050 Commerce Blvd|03s70bz19t9g
+Culture Fitness|572 Martin Ave A|03o30bzg9t9g
+Strictly Fitness|169 Lynch Creek Way|04d40b759t8d
+DBC Fitness NorCal|1370 Redwood Way E|043x0beh9t8d
+Biomachine Fitness|1620 Carneros Meadows Ln|05vy0b8l9tbs
+Danny Valencia Fitness|18590 Sonoma Hwy|05kb0bn19tbs
+E-Sport Fitness|2312 Bethards Dr|044h0cju9tbb
+Core Community Fitness|995 Vintage Ave|05qx0d3e9tbz
+Newton's Law of Fitness Club|1755 Industrial Way|06wr0bpv9t7f
+Franco Fitness|650 Cabot Way|070n0bfa9t7f
+Flexx Fitness|341 3rd St|074h0bkd9t7f
+Napa Tenacious Fitness|1812 Soscol Ave|072c0bmq9t7f
+Fitness Revolution|934 Enterprise Way|074x0b9d9t7f
+Fitness First|1348 A Lincoln Ave|04si0dpw9t1s
+Diablo Visible Fitness|1210 Walker Ave|08uk08hhjid7
+21 Minute Fitness|2635 N Main St|08r908n79td7
+Contra Costa Fitness|1635 Challenge Dr|08up08zc9t2i
+Rick Castro Fitness|1674 Challenge Dr|08ut08zz9t2i
+Momentum Fitness|1635 Challenge Dr|08v208zm9t2i
+Transform FX Fitness Bootcamp|1865 Adobe St|08yv092x2s2i
+JCo. Fitness|3031 Travis Blvd|08qu0b8v9t3y
+Fitness Essentials|202 Bella Vista Rd|09c80by49tcx
+UrbanEx Fitness|626 Youngsdale Dr|09iz0br12scx
+Vacaville Fitness|787 Orange Dr|09rd0c8f9tcx
+DJK Fitness|1011 Mason St|09f10c029tcx
+Excel Fitness|400 Gateway Plz|0ae00cpy9t35
+Aerofly Fitness|3901 Walnut Blvd|0bla08qa9t1c
+Solid Rock Fitness|141 Sand Creek Rd|0bkt08un9t1c
+Prolifts Fitness|6271 Lone Tree Wy|0bal08yc9t1c
+Shred Shed Fitness|3675 Main St|0bhl098h9t7t
+Ben Mackie Fitness|840 W Benjamin Holt Dr|0eht09c6fxc4
+Stronger Fitness Inc|2233 Grand Canal Blvd|0eed09539tc4
+Combine Fitness|1419 W Fremont St|0ekl08wp2sc4
+SavageHer Fitness|1045 N El Dorado St|0epl08zo9tc4
+Pulse Fitness|2401 W Turner Rd|0emf0adxfx63
+Fitness Evolution Lodi|834 W Kettleman Ln|0esc0a519t63
+Ascend Fitness|111 N Stockton St|0ewa0ab09t63
+Sierra Tango Fitness|413 E Lockeford St|0exm0abr9t63
+The Shop Fitness|400 E Kettleman Ln|0exj0a5d9t63
+Mayweather Boxing + Fitness|8300 Delta Shores Cir S|0d750csx9t9r
+The Vault Fitness|2699 Florin Rd|0daf0d359t9r
+Physique Dance Fitness|3069 Freeport Blvd|0d780dhn9t9r
+Power Pack Fitness|2932 Freeport Blvd|0d7c0dij9t9r
+ProCity Fitness|3128 Broadway|0dc30djj9t9r
+Galvanize Fitness|2700 Fruitridge Rd|0d9z0db39t9r
+LB4LB Fitness|9024 Franklin Blvd|0dis0ckl2w3n
+Ness Fitness|5700 Whitelock Pkwy|0dlx0cam9t3n
+Switch Fitness|9632 Emerald Oak Dr|0e1n0ceofx3n
+The Grove Fitness|8161 Elk Grove Blvd|0due0cf99t3n
+Rock Solid Fitness|9096 Elkmont Way|0e6c0c7m9t3n
+Jenz Dance Fitness|908 C St|0eo70b7j9t4l
+Step Beyond Fitness|3058 Sparrow Dr|0cvr0e3x9t9r
+Right On Fitness|2655 Del Monte St|0crm0dnj9tdf
+Robles Fitness GYM|1225 N B St|0d8e0dtd9t9r
+Cinder Fitness|920 21st Street|0da70dpj9t9r
+Uptown Fitness|1420 Del Paso Blvd|0dfc0dxj9t9r
+Fitness Rangers|1717 34th St|0de00dm69t9r
+Fitness Quest Bootcamp|McKinley Park|0dfp0dpj2s9r
+East Sac Fitness|4471 D St|0djp0doz9t9r
+HIIT X Fitness|5141 Folsom Blvd|0dk10dl19t9r
+Aquila Fitness|891 57th St|0dn20dme9t9r
+Ignite Neuro Fitness|1146 Fulton Ave|0dvv0ds59t9r
+Varimax Fitness|3511 Fair Oaks Blvd|0e0z0dox9t9r
+Janna's Fitness|455 Watt Ave|0e0k0doj9t9r
+Innovate Fitness|9529 Folsom Blvd|0ec80dnx9t9r
+Be Stronger Fitness|4128 El Camino Ave|0e500dyo9t9r
+Golf Fitness Solutions|4444 Manzanita Ave|0eg70e8o9t1z
+Knuckles Fitness|4444 Manzanita Ave|0eg70e8o9t1z
+Armour Fitness|3928 California Ave|0ei00e60ji1z
+Ochoa's Fitness|7739 Fair Oaks Blvd|0ehq0e6bjf1z
+Urban Flex Fitness|6219 Ross Ave|0ei80e629t1z
+GTI Fitness|7962 Winding Way|0evy0e875r3v
+PowerLux Fitness|11151 Trade Center Dr|0evw0dwu9t8v
+Toadal Fitness West Side|2929 Mission St|08t401889tb5
+Seascape Village Fitness|16 Seascape Vlg|0a7g016f9t0l
+Envision Fitness and Nutrition|434 Main St|0b4s00uv9tda
+Elan Health and Fitness Center|230 Greenfield Ave|04z5092q9ta0
+Temescal Fitness and Movement|5427 Telegraph Ave|078f080u9t7r
+Valley Strength Fitness|1758 Industrial Way|06wu0bq59t7f
+Stockton Valley Fitness|3137 W Benjamin Holt Dr|0e8z09b59tc4
+Community Fitness Davis|2121 2nd St a107|0bdu0dhe9t2x
+Sunshine Swim & Fitness Center|9360 Elk Grove Florin Rd|0e3l0ch2k33n
+Raven Fitness|321 7th St|064807jam9a5
+JB Fitness|1033 S Bascom Ave|09s403wp9taf
+West Marin Fitness|65 3rd St|031609s59t8l
+Trinity Forged Fitness|320 Campus Ln|08aq0b1g9t3y
+Karve Fitness|1214 W Steele Ln|03lw0cszfxbb
+Impact Kickboxing Fitness|836 Brittan Ave|07cj05fu2wa3
+Bulldog Sports and Fitness|1610A El Camino Real|07s4052t9t6j
+Facebook Fitness Center|19 Hacker Way|083h05ak9t6j
+Punch King Fitness Sunset|1588 Noriega St|05jt07d32wa5
+Fog City Community Fitness|1649 Valencia St|060o07b09ta5
+AES Therapy and Fitness|1725 Webster St|074g07jd9t07
+Santa Cruz Power Fitness|620 Water St|094c01e39tb5
+Grit & Glory Boxing Fitness|394 Barack Obama Blvd|0a1b041h2waf
+Thunder Fitness San Jose|5489 Snell Ave|0ak003i09taf
+Resolutions Fitness Gym|8931 San Ramon Rd|09pn074a9t37
+San Jose Boxing & Fitness|3469 McKee Rd|0aky04hg2waf
+Tribe Strength & Fitness|425 Boulder Ct|0ab106q69t8i
+The Resistance Fitness Center|3283 Bernal Ave|0act06p29t8i
+Miwok Aquatic & Fitness Center|1800 Ignacio Blvd|04sq09txk37p
+Bodhi Hot Yoga and Fitness|528 4th St|058w091nm9aq
+Benicia Health & Fitness Club|1150 W 7th St|07z009pi9t12
+Coaches Corner Fitness Center|420 Morris St|02xf0ceg9tbj
+Maximum Fitness Vacaville|201 Main St|09bz0c0k9tcx
+DioAmore Dance & Fitness|848 Alamo Dr|09970bxz9tcx
+Crunch And Punch Fitness|8368 Brentwood Blvd|0blp08qo2x1c

@@ -1,0 +1,90 @@
+ARCO|4855 S 99 Frontage Rd|0f9e08j994c4
+Starbucks|4895 S. State Hwy 99 East Frontage|0f9g08j44rc4
+Burger King|4881 CA-99|0f9l08j43cc4
+Taco Bell|5025 S Highway 99|0f9q08ig7yc4
+Tacos Chapala|4895 CA-99|0f9d08j4doc4
+PACE Supply Distribution Center|4819 Fite Ct|0fct08j8lsc4
+76|4800-4840 E Frontage Rd|0f9l08jh94c4
+Jack in the Box|4989 S Highway 99|0f9t08il7yc4
+Krispy Krunchy Chicken|4850 South Hwy 99|0f9l08jf47c4
+Panera Bread|2414 Boeing Way|0f4s08kc1lc4
+ampm|4855 Golden State Hwy|0f9c08jb55c4
+TOGO'S Sandwiches|4850 S 99 Frontage Rd|0f9n08jhhtc4
+Denny's|5033 S CA-99|0f9p08id68c4
+Farmer Brothers|4243 Arch Rd|0fcb08j54qc4
+BP|S Ca-99|0f9708iu94c4
+Chevron Station Stockton|4943 S Sr-99|0f9t08it94c4
+Subway|4895 State Rt 99|0f9f08j4htc4
+Sara Lee Bakery Group|2452 Boeing Way|0f5508k91lc4
+United States Postal Service|3131 Arch Airport Rd|0f8e08izgec4
+Teachers College of San Joaquin|2721 Transworld Dr|0f7608jr4sc4
+Hampton Inn Stockton|3651 Arch Rd|0fa608j6b4c4
+Holiday Inn Express Stockton Southeast|5045 Kingsley Rd|0f9r08i6b4c4
+San Joaquin County Rocp School|2707 Transworld Dr|0f6j08k4aac4~
+Casa Ortiz Distributing|3120 Fairbury Ln|0f6w08mae7c4~
+Tacos La Kora|4869 Frontier Way|0fbx08j6kac4
+Z and M Foods|3400 S CA-99|0f6x08p09oc4
+7-Eleven|4943 S Hwy 99 East Frontage Rd|0f9q08is55c4
+Embarc Dispensary|4895 South Highway 99|0f9e08j33rc4
+Fresh Food Kitchen|4895 S 99 Frontage Rd|0f9e08j3fyc4
+Bakakers Specialty Foods|4407 Giannecchini Ln|0f6608ki9oc4
+Edges Electrical Group|2452 Boeing Way|0f5608ka75c4
+Tenth Street Hats|2617 Boeing Way|0f6508koa1c4
+Mi Casa Taqueria|4895 S Highway 99|0f9e08j3kac4~
+Fresh Slice Pizza|4895 S Highway 99|0f9f08j3fyc4~
+Archie's Cafe|4340 S Highway 99|0f8f08li4rc4~
+Cabaña Mexican Grille|4340 S Highway 99|0f8c08lgdoc4~
+AMPM|4855 S State Rte|0f9v08g855c4
+U.s. Healthworks Medical Group|3663 Arch Rd|0faf08j6lac4
+Kennedy Auto Co|4421 Clark Dr|0faw08ns1bc4
+Lawley's Inc.|4554 Qantas Ln|0f7v08k8lmc4
+CED Stockton|3838 Imperial Way|0fb808jv75c4
+KeHE Distributors|4650 Newcastle Rd|0ff208kq8mc4
+Amazing Ice Cream|2751 Boeing Way|0f6o08l865c4
+Dorfman Milano|2615 Boeing Way|0f5y08kn64c4
+CodeStack Academy|2911 Arch-Airport Rd|0f6w08j9hvc4
+Jackos Tacos||0fc308jfdoc4~
+Valley Snack Foods|3840 Metro Dr|0fb308jf8mc4
+Mygrant Glass Company|3836 Gold River Ln|0fb608kj1bc4
+Speedline|4113 Gold River Ln|0fbq08kxg0c4
+CEDR Systems|2911 Transworld Dr|0f7g08jp6zc4
+ConnectIM|2701 Boeing Way|0f6h08kriuc4
+ABM Facility Services|2385 Arch Airport Rd|0f4k08jligc4
+Venture On Challenge Course|2814 Transworld Dr|0f7708jg70c4
+Kingsley Hospitality Inc|5045 S Highway 99|0f9p08i5d1c4
+Red Bull North America|2109 Arch-Airport Rd|0f4108jfcxc4
+Sherwin-Williams Automotive Finishes|3734 Imperial Way|0fav08k2f3c4
+Ellco Transportation INC.|3615 S Highway 99 West Frontage Rd|0f6v08o75dc4
+Kraft Foods Dry Stockton Ca KFSTO|4512 Frontier Way|0fcj08kt9oc4
+Interstate Batteries Distributor|2757 Boeing Way|0f6s08kq23c4
+Farmington Fresh Sales|7735 S Highway 99|0f8508h87tc4~
+Hmong Christian & Missionary|4040 Clark Dr|0f9y08nb4gc4
+El Comal|3100 Boeing Way|0f8908ko8pc4
+On the Scene Cuisine|2707 Transworld Dr|0f6j08k35yc4~
+Dorfman Pacific|2615 Boeing Way|0f6108l24mc4~
+Northern Ca Youth Correctional|7650 Newcastle Rd|0ff108g1bvc4
+Dorfman Milano Embroidery|2615 Boeing Way|0f5y08ko79c4
+Bumpboxx|4545 Qantas Ln|0f7b08k976c4~
+Laos Temple|7443 S Newcastle Rd|0fep08gi38c4
+Office Depot|4360 Pock Ln|0f4t08kmeqc4~
+Subaru of America|4072 Metro Dr|0fbc08jh1bc4~
+Western Truck Center - Stockton|3333 S Highway 99|0f6j08orl3c4
+StoragePRO of Stockton|3737 South 99 Frontage Road|0f6r08npi7c4
+Circlesaver|3663 Arch Rd|0fag08j8ibc4
+La Casita Food Truck|4646 Qantas Ln|0f7w08ju8pc4
+The Office of STEM at San Joaquin County Office of Education|2707 Transworld Dr|0f6h08jx6zc4
+Interstate Services|2719 Boeing Way|0f6h08l6lgc4
+American Hometex|4866 Frontier Way|0fcb08jfapc4~
+Gallien Technology Inc|2234 Industrial Dr|0f3n08l2edc4~
+Laobuddhasuk Sid Temple|3412 Pock Ln|0f3r08o538c4
+San Joaquin County Office of the Agricultural Commissioner|2101 E Earhart Ave|0f4008is9lc4
+California Department of Fish and Wildlife|2109 Arch Airport Rd|0f4408je9lc4
+N.A. Chaderjian Youth Correctional Facility|7650 Newcastle Rd|0ff108g1bvc4
+A-1 U-STOR|3737 S Highway 99|0f7508nri7c4
+Santos Produce|3731 Metro Dr|0fav08jqgkc4~
+Discount Billiards|3542 S Highway 99|0f7708oijhc4~
+Wat Dhammararam Buddhist Temple|3732 Carpenter Rd|0f8h08od38c4
+Wat Lao American Buddhist Temple|7443 Newcastle Rd|0fen08gi38c4
+San Joaquin County Office of Education|2707 Transworld Dr|0f6i08jz9lc4
+Iglesia Cristiana Fuente De Vida Eterna|3824 Sunny Rd|0fbi08hb4gc4~
+Fastenal Fulfillment Center - Appointment Only|4421 Giannecchini Ln|0f6608k93ac4~

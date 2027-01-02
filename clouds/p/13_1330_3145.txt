@@ -1,0 +1,271 @@
+Marshalls|1000 Florin Rd|0cy80d2i629r
+Ross|980 Florin Road|0cxv0d2h629r
+Marshalls|1000 Florin Rd|0d0j0d3b629r
+Round Table Pizza|398 Florin Rd|0csm0d6efy9r
+Carl's Jr.|1315 Florin Road|0d1r0d337y9r
+Round Table Pizza|1307 Florin Rd|0d1l0d38fy9r
+Chevron|1235 Florin Rd|0d0x0d34949r
+U.S. Bank|950 Florin Rd|0cxr0d2y1q9r
+Bank of America|940 Florin Rd|0cxi0d2z1q9r
+Citibank|7231 Greenhaven Dr|0cxo0d2l1q9r
+Baskin-Robbins|6375 Riverside Blvd|0css0d74ba9r
+Shell|6431 Riverside Blvd|0csi0d71949r
+Taco Bell|356 Florin Rd|0csb0d6j7y9r
+Wingstop|1052 Florin Road|0cyg0d2v479r
+Starbucks|1042 Florin Rd Lake Crest Village|0cyc0d2u4r9r
+Burger King|7225 Greenhaven Drive|0cxp0d2r3c9r
+Jimboy's Tacos|7215 Greenhaven Dr|0cxt0d2uka9r
+CVS Pharmacy|7465 Rush River Dr|0cug0d0hfq9r
+Starbucks|7600 Greenhaven Dr|0czj0cyw4r9r
+Mountain Mike's Pizza|7465 Rush River Dr|0cu70d0hfy9r
+Domino's|7385 Greenhaven Drive|0cyk0d1xfy9r
+Pizza Guys|7600 Greenhaven Dr|0czc0cyufy9r
+Pho Bac Hoa Viet|7600 Greenhaven Dr|0cz80cyylk9r
+Ace Hardware|388 Florin Rd|0csf0d6da09r
+Panda Garden|1032 Florin Rd|0cyd0d2n4d9r
+Joseph Reichmuth Park|6135 Gloria Dr|0cza0d7vfa9r
+Pocket Canal Pkwy|Canal Pkwy|0crx0czwfa9r
+Charter Pointe Park|610 Cutting Way|0csq0czxfa9r
+Reginald Renfree Park|54 Cache River Cir|0cse0d0ufa9r
+Seymour Park|845 Florin Rd|0cwc0d3ofa9r
+Pocket Canal Parkway|7525 Pocket Rd|0ctj0d0vfa9r
+Walgreens Pharmacy|250 Florin Rd|0csa0d6tfq9r
+Bel Air|1301 Florin Road|0d1f0d3a9o9r
+L&L Hawaiian Barbecue|1030 Florin Rd|0cye0d2m1u9r
+Bel Air|7465 Rush River Dr|0cuj0d0c9o9r
+Poke Ichii|7600 Greenhaven Dr|0czb0cyyh69r
+Peet's Coffee|7465 Rush River Dr|0cug0d0h4r9r
+Wells Fargo|7375 Greenhaven Dr|0cyd0d1z1q9r
+Robbie Waters Pocket-Greenhaven Library|7335 Gloria Dr|0ctz0d2jcs9r
+Grocery Outlet|6419 Riverside Blvd|0csq0d6x6b9r
+Dollar Tree|354 Florin Road|0csb0d6k6b9r
+Portuguese Community Park|7350 Durfee Way|0cus0d1ofa9r
+Papa Murphy's|7465 Rush River Drive|0cum0d0ffy9r
+Nugget Market|1040 Florin Rd|0cyg0d2qja9r
+Warhammer|1050 Florin Rd|0cyf0d2uah9r
+Golden 1 Credit Union|7465 Rush River Dr|0cu70d0i5h9r
+Big 5 Sporting Goods|980 Florin Rd|0cxz0d2gjh9r
+Petco|1006 Florin Rd|0cya0d2ifn9r
+Subway|1036 Florin Rd|0cye0d2nht9r
+Mersonacta String Quartet|7788 River Grove Cir|0crm0czkkm9r
+Sutter General Hospital|7200 S Land Park Dr|0d0t0d2vb09r
+Raley's Supermarkets|7465 Rush River Dr|0cug0d0h9o9r
+Round Table Pizza|982 Florin Rd|0cy20d26fy9r
+zpizza|7600 Greenhaven Dr|0cz70cz0fy9r
+Incredible Pets|392 Florin Rd|0csj0d6dfn9r
+Chopsticks Express|6381 Riverside Blvd|0cst0d734d9r
+California Bank & Trust|7201 S Land Park Dr|0d150d2v1q9r
+CSUS Career Center|Riverfront Apartments|0cpv0d5t4s9r
+Kennedy School Park|6715 Gloria Dr|0cun0d4sfa9r
+Sherwin-Williams|7135 S Land Park Dr|0d170d37aq9r
+Club Pilates|1016 Florin Rd|0cye0d2kfx9r
+Metro by T-Mobile|1195 Florin Rd|0d0q0d35kh9r
+Greenhaven Hardware Inc|388 Florin Rd|0cse0d6ca09r
+Corporate Way|1561 Corporate Way|0cyi0d264r9r
+Sacramento-Greenhaven|7231 Greenhaven Dr|0cxn0d2l1p9r
+QTea Boba|6385 Riverside Blvd|0csv0d73379r
+Rainbows End|364 Florin Rd|0csc0d6hh69r
+Le Croissant Factory|6413 Riverside Blvd|0cst0d6z1l9r
+Banzai Sushi|6409 Riverside Blvd|0cst0d6zk19r
+Vientos Mexican Grill|7600 Greenhaven Dr|0czd0cz3do9r
+Cacio|7600 Greenhaven Dr|0czb0cz3bu9r
+Dumpling Yo!|1032 Florin Rd|0cye0d2l4d9r
+T4 Greenhaven|1048 Florin Rd|0cye0d2v379r
+Lolo Island Shave Ice|1030 Florin Rd|0cy90d2yba9r
+Dim Dim Food|7485 Rush River Dr|0cul0d05679r
+Homeros Mexican Food|7465 Rush River Dr|0cux0d0edo9r
+Ramen House Tenjin|7485 Rush River Dr|0cuu0d07by9r
+Yav Pem Suab Academy|7555 S Land Park Dr|0cx60d11779r
+Caffe Latte|7600 Greenhaven Dr|0czc0cyt3i9r
+South Land Park Hills Sacramento California|South Land Park Hills Sacramento|0d190d2cfa9r
+Hop Junction|7600 Greenhaven Dr|0czi0cz01t9r
+Kaizen Group Inc|6409 Riverside Blvd|0cst0d6zh69r
+Bricks & Minifigs|7485 Rush River Dr|0cur0d09kt9r
+A Taste Above|7485 Rush River Dr|0cur0d0bh69r
+New York Pizza|1046 Florin Rd|0cye0d2vfy9r~
+T4 Tea For U 清茶達人|1048 Florin Rd|0cye0d2v379r~
+Kennedy High Football Stadium|6715 Gloria Dr|0cum0d538r9r~
+John F Kennedy HS Auditorium|6715 Gloria Dr|0cum0d53km9r~
+Device Brewing Co.|7485 Rush River Dr|0cur0d08329r
+Pizza Takeout & Delivery||0cum0d0g7y00
+ABC Bakery|1309 Florin Rd F|0d1m0d3d1l9r
+Baan Noodle & Rice|1299 Florin Rd|0d1a0d3akl9r
+Kings Hawaiian BBQ|1299 Florin Rd|0d190d371u9r
+Rawsome Ramen Inc|1032 Florin Rd|0cye0d2lh69r
+Coldstone Ice Creamery|1028 Florin Rd|0cy80d2yba9r
+Foodie Spot|1032 Florin Rd|0cyc0d2q4d9r
+Kennedy Robotics|6715 Gloria Dr|0cud0d4z779r
+Ocean Sushi|7485 Rush River Dr|0cul0d05k19r
+Little Cafe|7485 Rush River Dr|0cuu0d0b4d9r
+Ginza Japanese|7485 Rush River Dr|0cun0d02by9r
+Ravenous Cafe|7600 Greenhaven Dr|0czb0cyy8w9r
+Riverlake Village Shopping Center|7600 Greenhaven Dr|0cz90cywih9r
+Genevieve F. Didion K-8 School|6490 Harmon Dr|0cqa0d6s779r
+Leslie's Pool Supplies|300 Florin Rd|0cs80d6pjh9r
+Dollar Tree|7463 Rush River Drive|0cul0d0f559r
+24 Hour Fitness|7600 Greenhaven Drive 15|0cz70cz19t9r
+Bergamo Montessori School|8144 Pocket Rd|0czk0cyo779r
+Care Access|7248 South Land Park Drive|0d0f0d2rh49r
+Pony Express Elementary School|1250 56th Ave|0d100d4d779r
+Subway|7600 Greenhaven Dr|0czk0cyvht9r
+Merryhill Preschool of Pocket|7335 Park City Dr|0cza0d25gg9r
+The UPS Store|1026 Florin Rd|0cye0d2lib9r
+Bodega Kitchen & Cocktails|6401 Riverside Blvd|0cst0d703x9r
+Green Haven Market & Liquor|350 Florin Rd|0csd0d6k9o9r
+Superior Self Storage|1106 Corporate Way|0czv0d1li79r
+Heavenside Park||0cun0d1ofa9r~
+Bros Liquor|7485 Rush River Dr|0cul0d05cx9r
+Camellia Waldorf School|7450 Pocket Rd|0cqy0d0b779r
+Rosalinda's Mexican Restaurant|1299 Florin Rd|0d1a0d38do9r
+Care Access|7428 S Land Park Dr|0cyw0d0yh49r
+Afrikico International Market|7230 S Land Park Dr|0d0p0d2q9o9r
+GNC|7465 Rush River Dr|0cup0d0flm9r
+Curves|7485 Rush River Dr|0cum0d059t9r
+Payless ShoeSource|994 Florin Rd|0cy70d2gie9r
+Sprint Store|1012 Florin Rd|0cyb0d2j769r
+Royal Louis Florist|1172 56th Ave|0d020d4k8j9r
+Riverside Sports Bar|6401 Riverside Blvd|0cst0d70h69r
+Park West Sacramento California|Park West Sacramento|0cuo0d40fa9r
+Heavenly's Yogurt|7600 Greenhaven Dr|0czb0cz28y9r
+Boba Meet Up|7485 Rush River Dr|0cun0d07379r
+Reading Rainbow||0cve0d5w2r9r
+Laundromat|350 Florin Rd|0csn0d6qcl9r
+Manley's Donuts|360 Florin Rd|0csd0d6i6l9r
+Ca Phe Ru|6446 Riverside Blvd|0crw0d7d4r9r~
+South Land Park Shopping Center|Florin Rd|0d1n0d37ih9r~
+Poke Station|7600 Greenhaven Dr|0czb0cz3g39r~
+Years Garden|2921 Elverta Rd|0cys0d3r120i~
+Buckthorns Cafe|7465 Rush River Dr|0cur0d0ch69r~
+Chokandu's|8712 Pocket Rd|0czx0cysh69r~
+RadioShack|1012 Florin Rd Lake Crest Village|0cy70d2z769r
+Floors & More|352 Florin Rd|0csk0d6j8g9r
+9Round Kickboxing Fitness|1028 Florin Rd|0cye0d2m2x9r
+Games Workshop|1050 Florin Rd|0cyg0d2wah9r
+Broadleaf Apartments|40 Park City Ct|0cz40d2iaf9r
+Martin Luther King Jr. K-8 School|480 Little River Way|0cs90d1f779r
+Rivergate Apartments|501 Rivergate Way|0csc0d38af9r
+Westlake Apartments|1 Shoal Ct|0csy0d6raf9r
+Woodmore Gardens|6486 Gloria Dr|0cyb0d78af9r
+Shenandoah|6205 Riverside Blvd|0cw60d7yaf9r
+Stonebridge Apartments|7413 S Land Park Dr|0cz10d0laf9r
+Angel's Nest Preschool|475 Florin Rd|0ctr0d5ogg9r
+Portugese Hall|6676 Pocket Rd|0cpw0d5tec9r
+Vine & Velvet|7035 S Land Park Dr|0d1k0d3jd39r
+Through the Looking Glass Cakes and Baking Studio|372 Florin Rd|0csd0d6g1l9r
+R & C Wierzbicki Bargain Market|6419 Riverside Blvd|0csr0d6w9o9r
+Reichmuth Skate Park|6135 Gloria Dr|0cz60d81il9r
+Train 2 Sustain|7485 Rush River Dr|0cul0d05ji9r
+Regent Seafood Restaurant|7485 Rush River Dr|0cuu0d074d9r~
+Applesbyterri|880 Green Moss Dr|0cwo0d1k3q9r
+Holiday Villa Restaurant|7007 S Land Park Dr|0d1i0d3i4d9r~
+Bill's Yogurt & Ice Cream|1323 Florin Rd|0d1r0d39ba9r~
+Quiznos|7385 Greenhaven Dr|0cys0d1jht9r~
+See's Candies|992 Florin Rd|0cy90d2k3q9r~
+Subway|7485 Rush River Dr|0cus0d0bht9r~
+RadioShack|1012 Florin Rd|0cwk0d1h769r~
+Tuesday Morning|7485 Rush River Dr|0cwi0d1g929r~
+Styles For Less|992 Florin Rd|0cy60d2gm69r~
+Stan's Yolo Marina|31070 S River Rd|0cpl0d0dd92c
+JLA Comics|374 Florin Rd|0csd0d6d4w9r
+Academics Academy Inc.|1104 Corporate Way|0czr0d1h519r
+Rise Yoga Studio|7385 Greenhaven Dr|0cym0d1xm99r
+Sacramento-rainbow|1026 Florin Rd|0cye0d2k429r
+Operation Code Club|7230 S Land Park Dr|0d0p0d2q719r
+Lakeview Garden Apartments|7627 Windbridge Dr|0cuw0czpaf9r
+Goodwill Donation Xpress|7485 Rush River Dr|0cum0d01i59r
+Chibi Chibi|998 Florin Rd|0cy90d2f8y9r
+Alice Birney Public Waldorf|6251 13th St|0d1n0d7ngp9r
+Waterford Cove Apartments|7650 Windbridge Dr|0cug0czsaf9r
+Lucky Jade   Chinese • Dim Sum|7007 S Land Park Dr|0d1g0d3i4d9r
+The Walnut Room Sacramento|7043 S Land Park Dr|0d1k0d3j1s9r
+Lichine's Liquor and Deli|7107 S Land Park Dr|0d140d3a5y9r
+Riverbelle Park Apartments|6780 Gloria Dr|0ctb0d5iaf9r
+Sai Varee   Thai Cuisine|7485 Rush River Dr|0cuu0d0akl9r
+Vue at the Lake Apartments|407 Florin Rd|0ct60d6gaf9r
+Block   Craft Beer + Kitchen|7485 Rush River Dr|0cuq0d05329r
+Garcia Bend Tennis Courts|448 Blue Dolphin Way|0csl0cytki9r
+Bilao   Filipino Kitchen|7485 Rush River Dr|0cut0d0bh69r
+Greenhaven-pocket Launderland|263 Florin Rd|0csm0d6rcl9r
+Usa Mini Mart|7385 Greenhaven Dr|0cyn0d1z559r~
+Navy Federal Credit Union|1040 Florin Rd|0cye0d2p5h9r~
+Regency Cove Apartments|7200 Gloria Dr|0cs40d2yaf9r
+Gloria Drive Apartments|7201 Gloria Dr|0csj0d2zaf9r
+Essential Beauty Empire|6425 Riverside Blvd|0csl0d6w9v9r
+Villa Riviera Apartments|553 Windward Way|0csn0d68af9r
+Greenhaven Cabana Club South|6615 Gloria Dr|0cwy0d62k39r
+Sacramento Driving School|7035 S Land Park Dr|0d1k0d3j6p9r
+Leslie's|7215 Greenhaven Dr|0cxs0d2tig9r
+Sacramento Fire Station 11|785 Florin Rd|0cvh0d3m839r
+Bri Bri's Discount Mattress|7465 Rush River Dr|0cuj0d0f929r
+T-mobile|1012 Florin Rd|0cyd0d2hdu9r
+The Church of Jesus Christ of Latter-day Saints|6925 Havenhurst Dr|0cyz0d4d4g9r
+Faith Presbyterian Church|625 Florin Rd|0cuc0d4e4g9r
+Bear Flag Preschool|6620 Gloria Dr|0cwo0d6igg9r~
+Ji Bei Chuan - Chinese Noodles|960 Florin Rd|0cy00d2x4d9r
+Martin Luther King Childrens Center|480 Little River Way|0csb0d1a779r~
+Greenhaven Smoke Shop|261 Florin Rd|0csi0d6siu9r~
+Sewing & Craft By Rae|6320 Gloria Dr|0cyx0d7f0y9r~
+Sacramento4Kids|1104 Corporate Way|0czt0d1h4a9r~
+Jenny's Beauty Supply|1026 Florin Rd|0cyd0d2u599r~
+Baillord Gadgets|7181 Havenside Dr|0cvm0d34769r~
+Heal Fit|7485 Rush River Dr|0cup0d089t9r~
+Kobe Anime|7485 Rush River Dr|0cuq0d08kt9r~
+Sacramento-Greenhaven Closed 10/12 for Holiday|7231 Greenhaven Dr|0cxn0d2l1p9r
+Paul's Cleaners|982 Florin Rd|0cy70d2j6s9r
+Outword Magazine|1026 Florin Rd PMB 344|0cye0d2kei9r~
+Greenhaven Cabana Club North|6207 Riverside Blvd|0cw20d7wk39r
+New China - Cantonese Restaurant|6363 Riverside Blvd|0csx0d794d9r
+Hidden Lake Condominium Rentals|7551 Greenhaven Dr|0d010czgaf9r
+Montessori Country Day at Riverlake|7575 Rush River Dr|0cvb0czxgj9r
+Greenhaven Pocket Farmers Market|6446 Riverside Blvd &|0cs40d6x7t9r~
+Rivers Edge Church|6449 Riverside Blvd|0cry0d6m4g9r
+Saint Anthony Church|660 Florin Rd|0cue0d3v4g9r
+iYa Taekwondo|7385 Greenhaven Dr|0cyl0d1xdb9r
+Mattress Express Sacramento|7465 Rush River Dr|0cuj0d0fde9r~
+Okubo Judo Club|6425 Riverside Blvd|0csn0d6wdb9r
+Sactown Swings|6446 Riverside Blvd|0cs20d7b5w9r
+Edokko - Japanese Noodle Restaurant|358 Florin Rd|0csc0d6jby9r
+Velez Martial Arts|6429 Riverside Blvd|0csl0d6udb9r
+Covered California|7405 Greenhaven Dr|0czf0d1m9l9r
+Just Taxes|910 Florin Rd|0cx20d33589r
+Western Meter Proving|19 Noah Ct|0ctw0d47ig9r
+Learn n' Play Preschool and Childcare|7641 Windbridge Dr|0cuq0czggg9r
+Rush River Cleaners|7465 Rush River Dr|0cur0d0e6s9r
+Tobacco City|7485 Rush River Dr|0cuv0d08kr9r
+Edgar & Associates|7311 Greenhaven Dr|0cy30d26589r
+Golden State Jewelers|996 Florin Rd|0cy80d2hc19r
+Cigarettes & Tobacco Forever|1195 Florin Rd|0d0q0d35kr9r
+Greenhaven Soccer Club|1106 Corporate Way|0czw0d1rjg9r~
+Perfect Game Pitching Solutions|7419 Rio Mondego Dr|0cxz0d0r1x9r
+Z'berg Park, Sacramento||0d1l0d0sfa9r~
+Felícita Wine Company|6446 Riverside Blvd|0cs10d7am59r~
+The Lumpia Truck|428 First St|0cr00d188pdo~
+Brite Cleaners|170 Rush River Dr|0cul0d0dcm9r~
+Chinese Grace Bible Church|6656 Park Riviera Way|0cqj0d634g9r
+Greenhaven Lutheran Church|475 Florin Rd|0cto0d5m4g9r
+Greenhaven Neighborhood Church|630 Ark Way|0ctv0d4k4g9r
+Greenhaven Wine & Liquor|6421 Riverside Blvd|0csp0d6xkr9r
+Comanche Lake||0csx0d3qcg9r~
+Sac Idol Productions|372 Florin Rd|0csd0d6gfj9r~
+Book Queens|1026 Florin Rd PMB 329|0cye0d2kkg9r~
+Kim's Pharmacy 2|7248 S Land Park Dr|0d0f0d2q6r9r~
+Jr Cougars Wrestling|6715 Gloria Dr|0cul0d53jg9r~
+Jazzercise Sacramento|7485 Rush River Dr|0cul0d059t9r~
+Sacramento Wing Chun-Pak Mei|7039 S Land Park Dr|0d1i0d3kdb9r
+No. 1 Service|7426 Seal Rock Way|0cw20d2s0k9r~
+John F. Kennedy High School Gym|6716 Gloria Dr|0cut0d5r9t9r~
+BB Handy|743 Cutting Way|0ctu0czm3a9r~
+Bethel Church|7375 Park City Dr|0cz60d1u4g9r~
+South Land Park Riviera, Sacramento, California||0cpm0d6kfa9r~
+California Sacramento Mission|8031 Rush River Dr|0cyo0cznfz9r~
+Neighborhood Bike Shop - Greenhaven|364 Florin Rd|0csc0d6h2h9r
+Flight Standards District Office|1102 Corporate Way|0czo0d1c9l9r
+Liberty Gate Church|7230 S Land Park Dr|0d0p0d2q4g9r~
+Cleaners Express|7600 Greenhaven Dr|0czi0cz06s9r~
+American River Bicycle - Florin Rd|256 Florin Rd|0csf0d6t2h9r~
+Sweet Choice Tayaki, Softserve, & Freeze Dried Candies|Inside Marshall's walkway|0cy30d2h659r~
+Kovar's Satori Academy of Martial Arts - Pocket|6429 Riverside Blvd|0csf0d71db9r
+Verizon Authorized Retailer - Veletel|374 Florin Rd|0csd0d6edt9r
+Sacramento County Sheriff's Air Squadron|6293 Freeport Blvd|0ctm0d7l9l9r~
+Federal Aviation Administration (FSDO)|1102 Corporate Way|0czr0d1a9l9r~
+Lake Greenhaven Shores, Sacramento, California||0ctn0d7jcg9r~

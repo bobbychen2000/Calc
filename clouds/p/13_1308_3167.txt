@@ -1,0 +1,260 @@
+Target|285 Winston Dr|05kp075e62a5
+Confucius Institute|1600 Holloway Ave|05jp07494sa5
+Stonestown Galleria|3251 20th Ave|05kr075siha5
+Sloat Garden Center|2700 Sloat Blvd|05dg077zeoa5
+Wells Fargo|1595 Sloat Blvd|05h1077d1qa5
+Crumbl Cookies|1567 Sloat Blvd|05gw07781la5
+Chipotle Mexican Grill|1523 Sloat Blvd|05h807727ya5
+Ono Hawaiian BBQ|1501 Sloat Blvd|05he077e1ua5
+Wingstop|1507 Sloat Blvd|05hb077c7ya5
+Peet's Coffee|1509 Sloat Blvd|05hb077c4ra5
+U.S. Bank|The Village|05jr074f1pa5
+Subway|750 Font Blvd Village at Centennia|05je074i7ya5
+Chipotle Mexican Grill|3251 20th Ave Spc OP183|05l0075odoa5
+Marugame Udon|3251 20th Ave|05kz075obya5
+Shake Shack|3251 20th Ave|05l1075m3ca5
+Citibank|3251 20th Ave|05l2075j1qa5
+85C Bakery Cafe|3251 20th Ave|05ky075s1la5
+Blaze Pizza|3251 20th Ave|05kz075rfya5
+Rooster & Rice|3251 20th Ave|05ky075rkla5
+Peet's Coffee|3251 20th Ave|05kz075p3ia5
+Chase|926 Taraval St|05l007a01qa5
+Gus's Community Market|3701 Noriega St|05dg07cp9oa5
+Chevron|1890 19TH AVE|05l507cn94a5
+McDonald's|255 Winston Dr|05l0075c7ya5
+Panda Express|3251 20th Ave|05kw075p7ya5
+Whole Foods Market|3251 20th Ave|05l207659oa5
+KFC|1150 Taraval Street|05kc079y7ya5
+Coppola Theater|Coppola Theatre|05k70745e7a5
+Uncle Tetsu|3251 20th Ave|05kv075r1la5
+Subway|595 Buckingham Way|05kz076e7ya5
+Lucky Supermarkets|1515 Sloat Blvd|05ha07789oa5
+Wetzel's Pretzels|3251 20th Ave|05ko075i7ya5
+Great Steak|3251 20th Ave Spc 25E|05ky075s7ya5
+Weigand Theater|2001 37th Ave|05fl07b2kma5
+Sherwin-Williams|1503 Sloat Blvd|05hf077ca0a5
+Department of Sociology|1600 Holloway Ave|05l807434sa5
+Starbucks|233 Winston Dr|05kv075d4ra5
+Blondie’s Pizza|3251 20th Ave|05ky075sfya5
+Shell|2399 19th Ave|05l407a294a5
+First Bank|1000 Taraval St|05ku079z1pa5
+University Park South|21 Buckingham Way|05k7075bfaa5
+Kura Revolving Sushi Bar|3251 20th Ave Spc 220|05kv075sk1a5
+Harding Park Golf Course|99 Harding Rd|05ge074ofaa5
+Ocean Beach Trail|Great Hwy|05c307bbfaa5
+Andytown Coffee Roasters|3629 Taraval St|05d0079l4ra5
+Science Building|1600 Holloway Ave|05l4074e4sa5
+Parkside Playground|1599 Vicente St|05it078ofaa5
+Ortega Branch Library|3223 Ortega St|05f007c9csa5
+Raising Cane's Chicken Fingers|255 Winston Dr|05l2075c7ya5
+Sutro Library|1630 Holloway Ave|05kj073xcsa5
+Exxon & Mobil Stations|2000 19th Ave|05l507bz94a5
+Java Beach At The Zoo|2650 Sloat Blvd|05dm077w3ia5
+SFSU Bookstore|1650 Holloway Ave|05ke074800a5
+Andytown Roastery|3016 Taraval St|05eu079p4ra5
+Stonestown Pizza|3251 20th Ave|05kr0766k1a5
+Salt Tree|8404 Winston Dr|05ks075s62a5~
+TPC Harding Park|99 Harding Rd|05ea075cfaa5~
+Fort Funston Dog Beach|Fort Funston Dog Beach|05d4073sfaa5
+Stern Grove|630 Sloat Blvd|05ku077pfaa5
+Student Life at SF State||05kf07464sa5
+Family Interaction Lab|San Francisco State University|05k7074m4sa5
+SF State Abroad|1600 Holloway Ave|05jp074h4sa5
+Department of Anthropology|1600 Holloway Ave|05k307444sa5
+SFSU IT Service Desk|1600 Holloway Ave|05kg073v4sa5
+Open University|1600 Holloway Ave|05ky073v4sa5
+NutriNatures|3251 20th Ave|05kx075slsa5
+J. Paul Leonard Library|1630 Holloway Ave|05ki073ycsa5
+Bank of America|245 Winston Dr|05kw075d1qa5
+Bank of America|1007 Taraval St|05ku079x1pa5
+Parkside Branch Library|1200 Taraval St|05k607a0csa5
+Knuth Hall|1600 Holloway Ave|05k3073xkma5
+Carl Larsen Park|19th Ave &|05l4078xfaa5
+Lower Great Highway|Lower Great Hwy|05cb07alfaa5
+Tea Hut|1541 Sloat Blvd|05h107714ra5
+SF State Residential Life|800 Font Blvd|05iy074l4sa5
+Quickly|1600 Holloway Ave|05kc074a3ia5
+Lam Family College of Business|Business Building|05kx07454sa5
+Chase Bank|265 Winston Dr|05l2075e1qa5
+Regal Stonestown Galleria|3251 20th Ave|05ku075ue7a5
+Walgreens Pharmacy|3001 Taraval St|05ew079nfqa5
+Seniores Pizza|2415 19th Ave|05l6079vfya5
+Speedway Express|2301 19th Ave|05l407af94a5
+Bare Escentuals|3251 20th Ave|05kv075q62a5~
+Sfsu Hss Building|1600 Holloway Ave|05kl073w4sa5
+SF State School of Music|1600 Holloway Ave|05ka07404sa5
+North Beach Pizza|3054 Taraval St|05ep079pfya5
+San Francisco Fire CU|565 Buckingham Way|05ke07691pa5
+Harding Park Golf Course|899 Lake Merced Blvd|05il074rfaa5
+Library Annex|N State Dr|05je075ecsa5
+Harding Park Picnic Area|Harding Rd|05ei075bfaa5
+Mumu Hot Pot|2 Varela Ave|05l1073m4da5
+Boudin Bakery Cafe|3251 20th Avenue|05kv075z1la5
+Dowling Library at the UICC|2700 45th Ave|05dl0781csa5
+Peet's Coffee & Tea|1630 Holloway Ave|05kj073t4ra5
+Pizza Hut Express|233 Winston Dr|05l2075hfya5
+Sunglass Hut|3251 20th Ave|05kw075p7oa5
+Windsor|3251 20th Ave Spc 265|05l00762m6a5
+Speedway|2000 19th Ave|05l407bz55a5
+Exxon & Mobil Stations|2301 19th Ave|05l307af94a5~
+Stix|1155 Taraval St|05kd079w37a5
+Golden Boy Pizza|1447 Taraval St|05jj079tfya5
+Dumpling Kitchen|1935 Taraval St|05i1079t67a5
+Poke Bowl|3251 20th Ave|05kx075sg3a5
+Ross Dress for Less|1545 Sloat Blvd|05gy07716ba5
+Stonestown Farmers Market|501 Buckingham Way|05k7076e7ta5
+See's Candies|3250 20th Ave|05kt075s3qa5
+H&M|3251 20th Ave|05ks075v4ma5
+Pet Food Express|3160 20th Ave|05l6076efna5
+White Cap|3608 Taraval St|05d3079m4oa5
+Lou's Cafe|1508 Taraval St|05jc079xhta5
+Noriega Street Parklet|Noriega St|05d207crfaa5
+Lake Merced Park San Francisco|Lake Merced Park|05io073kfaa5
+SFSU Department of English|1600 Holloway Ave|05jm07444sa5
+Noah's New York Bagels|1521 Sloat Blvd|05h807711ja5
+Tenacious Tennis Academy|Lake Merced Blvd at State Dr|05iy074zjqa5
+Pfeiffer Big Sur State Park|Pfeiffer Big Sur State Park|05is0792faa5
+Petco|1591 Sloat Blvd|05gw077dfna5
+Sports Basement|3251 20th Ave|05kr0764jha5
+Uniqlo|3251 20th Ave Spc 148|05kw075w4ma5
+City Sports Club|3201 20th Ave|05l1076a9ta5
+Sightglass Coffee Roasters|3014 20th Ave|05l7076z4ra5
+Days Inn|2600 Sloat Blvd|05ds077yb4a5
+Guardian Scholars Program|1600 Holloway Ave|05jq074j4sa5
+Ed.D. Educational Leadership|San Francisco State University|05k6074e4sa5
+Graduate College of Education|Burk Hall|05k8074c4sa5
+Kikka Sushi|3251 20th Ave|05kn075r9oa5
+Hot Dog on a Stick|3251 20th Ave Spc 250|05kn075r7ya5
+CREAM|3251 20th Ave|05ku075rbaa5
+Häagen-Dazs|3251 20th Ave|05kv075qbaa5
+Sbarro|3251 20th Ave|05kv075rfya5
+Tokyo Express|3251 20th Ave|05kw075qbya5
+Quickly|3251 20th Ave|05kx075q37a5
+Wells Fargo Bank|599 Buckingham Way|05l2076f1qa5
+Ca Technology University US|1030 Taraval St|05kp07a04sa5
+76|1855 Taraval St|05ib079r94a5
+Trader Joe's|265 Winston Dr|05l2075ejaa5
+Sunset Supermaket|2801 Vicente St|05f7078l9oa5
+Cafe 101|1650 Holloway Ave|05ke07473ia5
+Pop Mart|Space No. 116|05ku075pkt00
+Pine Lake||05hl0780faa5
+Clean Bites|755 Font Blvd|05iy074ca3a5
+Yifang Taiwan Fruit Tea|3251 20th Ave|05ku075u37a5
+Sushi Zen|1041 Taraval St|05kp079xk1a5
+El Burrito Express|1601 Taraval St|05j2079udoa5
+Kingdom Of Dumpling|1713 Taraval St|05ip079u67a5
+Dim Sum Club|2237 Taraval St|05h5079r67a5
+Bobaville|3811 Noriega St|05d607cp37a5
+Farmers market|1600 Holloway Ave|05k0074d7ta5
+Planet Fitness|1533 Sloat Blvd|05h407719ta5
+Gold Coast Grill|1600 Holloway Ave|05ki073x3ca5
+3 Bottled Fish|3251 20th Ave|05ku075u7ta5
+King Of Thai Noodle|1507 Sloat Blvd|05hc077ckla5
+Sage Bakehouse|501 Buckingham Way|05k907691la5
+Los Kuyas|3251 20th Ave|05ku075t82a5
+Villa Italian Kitchen|3251 20th Ave|05kt075tbua5
+Cocola Bakery|3251 20th Ave|05kw075q1la5
+LensCrafters|3251 20th Ave|05ks075q7oa5
+Vans|3251 20th Ave Space 151|05kt075r4ma5
+Victoria's Secret|3251 20th Ave Space 132|05ks075ucwa5
+GameStop|3251 20th Ave|05ky075xlja5
+Express|3251 20th Ave|05kw075u4ma5
+Matcha Cafe Maiko|3251 20th Ave|05kx075q65a5
+Building Kidz|2540 Taraval St|05g6079sgga5
+Shihlin Taiwan Street Snacks|3251 20th Ave|05ky075qkda5
+Milktopia|1139 Taraval St|05ke079w37a5
+Good Luck Market|1215 Taraval St|05k7079w9oa5
+United States Postal Service|1543 Sloat Blvd|05h00770gea5
+Pasquale's Pizzeria|2640 Sloat Blvd|05dp077xfya5
+Halal Shop|1650 Holloway Ave|05kd074a9xa5
+Vicente Park||05it078nfaa5
+DSW Designer Shoe Warehouse|3251 20th Ave|05ku075qiea5
+Xfinity Store by Comcast|3251 20th Ave|05l00760kha5
+Marco Polo Italian Ice Cream|1447 Taraval St|05jh079vbaa5
+Clancy's Pumpkin Patch|2101 Sloat Blvd|05f3077a7ta5
+ECCO Shoes|3521 20th St|05kw075niea5
+Sea Lions|1 Zoo Rd|05ef077fmaa5~
+Lowell HS Library|1101 Eucalyptus Dr|05iw076jcsa5~
+Lowell Track & Field|1101 Eucalyptus Dr|05j4075tkva5~
+J.B. Murphy Field|2001 37th Ave|05fm07bj8ra5~
+Waterworks Swim School|3201 20th Ave|05l10769k2a5
+Tea Fm|3251 20th Ave|05ku075u4ra5
+Hotline|3560 Taraval St|05d7079ocea5
+Chu Supply|2233 Vicente St|05gx078oa0a5
+San Francisco Soup Company|3241 20th Ave|05kv075rj2a5
+San Francisco Institute of Music|1929 23rd Ave|05js07cc4sa5
+Ike's Love & Sandwiches|3251 20th Ave|05ky075shta5
+Clip Tacos|2331 Taraval St|05gv079pe7a5~
+Leaping Lemur Cafe|1 Zoo Rd|05dj07783ia5
+Cypress Grill|99 Harding Rd|05g6074v0ea5
+YUYU Sushi|1559A Sloat Blvd|05h10777k1a5
+Fort Funston Beach|899 Lake Merced Blvd|05il074r25a5
+The Cafe Food Court|3251 20th Ave|05kx075rh6a5
+Brothers Pizza|3627 Taraval St|05d0079lfya5
+Underdogs Too|3600 Taraval St|05d4079ndoa5
+Avenues San Francisco|3606 Taraval St|05d3079n4ra5
+Vanida Thai Kitchen|3050 Taraval St|05eq079pkla5
+Sweet Passion Bakery|3020 Taraval St|05eu079q1la5
+After Hours Ramen|3044 Taraval St|05er079pbya5
+The Urban Farmer Store®|2833 Vicente St|05f3078leoa5
+Chaa Roen Pohn|1241 Vicente St|05jw078tkla5
+NoodlePanda|1055 Taraval St|05kn079wkda5
+House of Pancakes|937 Taraval St|05l0079xgxa5
+New Taraval Cafe|1054 Taraval St|05km079y3ia5
+Happy Family Gourmet|1042 Taraval St|05kp079z4da5
+Smile House Cafe|1030 Taraval St|05kq079z3ia5
+Shandong Deluxe|1042 Taraval St|05kp07a0h6a5
+Banhwich|1105 Taraval St|05kj079xlka5
+El Cafe|1400 Taraval St|05jo079x3ia5
+Shin Toe Bul Yi|2001 Taraval St|05hv079tcea5
+Foam Tea House|1745 Taraval St|05il079u37a5
+Eagle Pizzeria|1712 Taraval St|05iq079wfya5
+Ming's Diner|2129 Taraval St|05hh079r4da5
+Pirro's Pizzeria|2244 Taraval St|05h3079ufya5
+Chalos|2240 Taraval St|05h4079t3ia5
+Devil's Teeth Baking Company|3876 Noriega St|05d107cr1la5
+Toyose|3814 Noriega St|05d507crcea5
+Papa Mak's Burgers|3755 Noriega St|05da07cp3ca5
+Yonkers Cafe|3815 Noriega St|05d507cp3ia5
+Happy Dumplings|501 Buckingham Way|05k5076c4da5
+Le Bread Xpress|3251 20th Ave|05ku075u1la5
+Cafe Rosso|1600 Holloway Ave|05jw074d3ia5
+HSS Café|1600 Holloway Ave|05kt073v3ia5
+Le Soleil Stonestown|3251 20th Ave|05ku075plka5
+Szechuan Taste|917 Taraval St|05l3079x4da5
+El Antigua Cafe|1131 Taraval St|05kg079w3ia5
+La Playa Taqueria|3817 Noriega St|05d407cpdoa5
+Hong's Kitchen|3917 Noriega St|05cu07cn4da5
+The Vista Room|1600 Holloway Ave|05k8074e0ea5
+Taqueria Girasol|1650 Holloway Ave|05kd0747doa5
+Porky Wow!|1101 Taraval St|05ki079w7ya5
+Mr. Bread|1018 Taraval St|05ks079y1la5
+Dumpling Specialist|1119-1123 Taraval St|05kg079x4da5
+Fiery Hot Pot Buffet|1626 Taraval St|05iy079w4da5
+Rolling Out|1722 Taraval St|05io079w1la5
+Taraval Police Station|2345 24th Ave|05jm07a5g4a5
+San Pablo Bay National Wildlife Refuge|2100 37th Ave|05fs07b9faa5
+Nuvo Step Group Inc|1507 Sloat Blvd|05hf077ch6a5
+College of Science and Engineering|San Francisco State University|05ky074n4sa5
+E & S Sunset Group Inc|1201 Vicente St|05k1078th6a5
+Tabita’s Cafe|1101 Taraval St|05ki079w4ra5
+Hotpot Bay|1626 Taraval St|05iy079w4da5
+SFFD Station 19|390 Buckingham Way|05ka075q83a5
+Little Footprints Preschool|2201 Vicente St|05h2078qgga5
+Kabob Trolley|755 Font Blvd|05ix074bdpa5~
+JANDii Cafe|1100 Taraval St|05kk079z3ia5
+Riji Cafe|1155 Taraval St|05kd079w3ia5
+Old Pier Hong Kong BBQ|1033 Taraval St|05kq079x4da5
+TEAZO|1050 Taraval St|05ko079z37a5
+Patrick J Dowling Library|2700 45th Ave|05dn0780csa5~
+Wells Fargo Wildlife Theater|Sloat Blvd|05dj077e0fa5~
+Arby's|1581 Sloat Blvd|05h4077b7ya5~
+Starbucks|1515 Sloat Blvd|05hd07764ra5~
+Rice Garden|1515 Sloat Blvd|05h907784da5~
+Tully's Coffee|1509 Sloat Blvd|05h8077f4ra5~
+Baskin-Robbins|1539 Sloat Blvd|05ho077hbaa5~
+After Hours Formalwear|3251 20th Ave|05ks075yh6a5~
+Onigilly|3251 20th Ave|05kv075rbya5~
+Bambu|595 Buckingham Way|05l107693ia5~
+Mr Pizza Man|2680 22nd St|05kj078gh6a5~
+Quickly 快可立|1050 Taraval St|05kn079y37a5~

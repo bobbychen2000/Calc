@@ -1,0 +1,300 @@
+Element|1950 Wyatt Drive|09kp04jhb4b3
+Element|521 Alder Drive|09x804qjb46o
+Garfield Elementary School|420 Filbert St|064d07qb77a5
+College Park Elementary School|715 Indian Ave|06qi05zu77al
+Glen View Elementary|600 W 8th St|0cjh01ji774m
+Woodside Elementary School|3195 Woodside Rd|079a04ue77dp
+Chabot Elementary School|19104 Lake Chabot Rd|08km06zv7722
+Otis Elementary School|3010 Fillmore St|07f207d17707
+Stonegate Elementary|2605 Gassmann Dr|0aih03xd77af
+Cedar Grove Elementary School|New Building|0auh043x77af
+Roseland Elementary|950 Sebastopol Rd|03mg0ckf77bb
+Cooper Elementary School|750 Christine Dr|09ov0c0d77cx
+Guadalupe Elementary School|859 Prague St|05ws070u77a5
+Evergreen Elementary|919 Westacre Rd|0cw30dpu77df
+Laurelwood Elementary School|4280 Partridge Dr|0ays03vi77af
+Glenwood Elementary School|25 W Castlewood Dr|05kc094s77aq
+Tyrrell Elementary School|27000 Tyrrell Ave|08oh06gr774w
+Fruitvale Elementary School|3200 Boston Ave|07lx07or777r
+Hayes Elementary School|5035 Poston Dr|0alc03kd77af
+Pleasant Valley Elementary|755 Sutro Ave|04is0a3d777p
+St. Helena Elementary School|1325 Adams St|05md0d5977bz
+Laurel Creek Elementary School|2900 Gulf Dr|094y0bfs773y
+Stonegate Elementary School|2500 La Jolla St|0cxd0diu77df
+River Oaks Elementary School|905 Vintage Oak Ave|0eoy0bdu774l
+Valley Oaks Elementary School|21 C St|0ekv0b7a774l
+Eden Gardens Elementary School|2184 Thayer Ave|08fi06gs774w
+East Avenue Elementary School|2424 East Ave|08u206q2774w
+Gault Elementary School|1320 Seabright Ave|096x01cx77b5
+Fammatre Elementary School|2800 New Jersey Ave|09tz03mu77af
+Sakamoto Elementary School|6280 Shadelands Dr|0ai103bk77af
+Rocketship Mosaic Elementary|950 Owsley Ave|0add043077af
+Silver Oak Elementary School|5000 Farnsworth Dr|0b3y03pc77af
+Joseph Azevada Elementary|39450 Royal Palm Dr|09b205n6774g
+Palomares Elementary School|6395 Palo Verde Rd|092b06wf7722
+Mc Near Elementary School|605 Sunnyslope Ave|04ci0aza778d
+Roseland Creek Elementary|1683 Burbank Ave|03l10ciw77bb
+Aspire Rosa Parks Elementary|1930 S D St|0f1108sf77c4
+Schafer Park Elementary School|26268 Flamingo Ave|08l706i4774w
+Reed elementary carline|42 Ned's Way|05o108ck77cj
+Charquin Elementary School|1570 Ward St|08pc06rm774w
+Element|3681 North Freeway Boulevard|0d5w0e6od19r
+Freeport Elementary School|2118 Meadowview Rd|0d6a0cyw779r
+Lincoln Elementary School|Lincoln Elementary School|06c0062x771l
+Roosevelt Elementary School|2223 Vera Ave|07dl055d7790
+Washington Elementary School|250 Dutton Ave|081q077377ai
+Grant Elementary School|879 Grant Ave|087p06sq77aj
+Jefferson Elementary School|1725 Irving St|05ky07fj77a5
+Franklin Elementary School|915 Foothill Blvd|07c907nx777r
+Washington Elementary School|100 Oak St Room F-3|0a6b040r77af
+McKinley Elementary School|651 Macredes Ave|0abs045c77af
+Lincoln Elementary School|36111 Bettencourt St|08us05of777i
+Washington Elementary School|270 Washington St|09pt046o77b3
+Grant Elementary School|470 Jackson St|0a49049777af
+McKinley Elementary School|800 W Carlton Wy|0dls07av77cm
+Washington Elementary School|2300 Martin Luther King Jr Way|075e088a7713
+Lincoln Elementary School|225 11th St|077507ps777r
+John Muir Elementary School|2955 Claremont Ave|07d7085s7713
+Sequoia Elementary School|5305 Dupont Dr|047z0cvu77bb
+Sequoia Elementary School|277 Boyd Rd|08q808tp778h
+Franklin Elementary School|5401 Dorcey Dr|0dk80c86773n
+Sequoia Elementary School|3333 Rosemont Dr|0e670div779r
+COOL School Wright Elementary|4389 Price Ave|03af0chy77bb
+Franklin Elementary School|Franklin Elementary School|069b062z771l
+Roosevelt Elementary School|1151 Vancouver Ave|06en060l771l
+Washington Elementary School|801 Howard Ave|06mr060u771l
+Laurel Elementary School|316 36th Ave|06wu05nb77al
+Taft Elementary School|903 Tenth Ave|07rl05967790
+John Muir Elementary School|130 Cambridge Ln|05w706a277a2
+Garfield Elementary School|13050 Aurora Dr|07ts06z377ai
+McKinley Elementary School|2150 E 14th St|084h073c77ai
+Roosevelt Elementary School|951 Dowling Blvd|084i078177ai
+Jefferson Elementary School|14300 Bancroft Ave|087q071l77ai
+Park Elementary School|411 Larchmont St|08jh06l5774w
+McKinley Elementary School|1025 14th St|05w407go77a5
+John Muir Elementary School|380 Webster St|05y607ij77a5
+Garfield Elementary School|1640 22nd Ave|07fv07m2777r
+Franklin Elementary School|1433 San Antonio Ave|078x07h47707
+John Muir Elementary School|6560 Hanover Dr|093u03uw77af
+Reed Elementary School|1524 Jacob Ave|0a2l03ky77af
+Franklin Elementary School|420 Tully Rd|0aew03w577af
+Park Elementary School|360 E Blithedale Ave|054408ik776m
+Reed Elementary School|1199 Tiburon Blvd|05o808cg77cj
+Washington Elementary School|565 Wine St|06bi08of7796
+Lincoln Elementary School|29 6th St|06ft08qg7796
+Ford Elementary School|2711 Maricopa Ave|06mc08vs7796
+Grant Elementary School|2400 Downer Ave|06li08th7796
+King Elementary School|4022 Florida Ave|06p708po7796
+Grant Elementary School|200 Grant Ave|04eb0ayn778d
+Lincoln Elementary School|620 Carolina St|07as0a2977cy
+John Muir Elementary School|615 Greystone Dr|0auc092z770j
+Laurel Elementary School|1141 Laurel Rd|0bfy094m777t
+John Muir Elementary School|2303 Whistler Way|0ebu09mv77c4
+King Elementary School|2640 E Lafayette St|0f1k08xs77c4
+Roosevelt Elementary School|776 S Broadway Ave|0f4608wq77c4
+Elements Restaurant|6471 Almaden Expy|0abw038l8waf
+Musick Elementary|5777 Musick Ave|090r05qk777i
+Laurel Elementary School|3750 Brown Ave|07qr07nu777r
+Sequoia Elementary School|3730 Lincoln Ave|07mr07qh777r
+Sequoia Elementary School|745 Wawona St|0f8o07mx776a
+Lincoln Elementary|750 E Yosemite Ave|0fdr07oz776a
+Live Oak Elementary School|1916 Capitola Rd|09ek01cq77b5
+Fairview Elementary School|23515 Maud Ave|08uq06sk774w
+Northwood Elementary School|2760 E Trimble Rd|0a6b04p777af
+Loma Vista Elementary School|146 Rainier Ave|07dq0af777cy
+Highlands Elementary School|1326 Pennsylvania Blvd|09l208t9772i
+Westwood Elementary School|1748 West St|09bv092k772i
+Northwood Elementary School|2630 Taft St|0dli0dzt779r
+Champions at Glider Elementary|511 Cozy Dr|0am903ca77af
+Liberty Elementary School|170 Liberty School Rd|03t80bes778d
+Walnut Grove Elementary|14181 Grove St|0d0r0b4577d8
+Highlands Elementary School|2320 Newport St|06jw05l677al
+Monroe Elementary School|260 Madrid St|05xq075477a5
+Cleveland Elementary School|455 Athens St|05y7073m77a5
+Hillside Elementary School|15980 Marcella St|08cz06yg77ai
+Marshall Elementary School|20111 Marshall St|08r006xk7722
+Pioneer Elementary School|32737 Bel Aire St|08pq05yl77cv
+Alamo Elementary School|250 23rd Ave|05j907l377a5
+Marshall Elementary School|1575 15th St|061007gg77a5
+Live Oak Elementary School|5151 Sherwood Way|0a2r07d477ar
+Cleveland Elementary School|745 Cleveland St|07dm07qy777r
+Northwood Elementary School|2214 Berks St|06s20bru777f
+Alamo Elementary School|100 Wilson Rd|090v088g7709
+Fairview Elementary School|830 1st St|08us0b75773y
+Alamo Elementary School|500 S Orchard Ave|098u0bz877cx
+Loma Vista Elementary School|1872 San Jose Ave|0bcg08sp771c
+Loma Vista Elementary School|2110 San Jose Ave|0bas08st771c
+Pioneer Elementary School|2010 Shady Willow Ln|0bao08wy771c
+Marshall Elementary School|1141 Lever Blvd|0emk08om77c4
+Cleveland Elementary School|20 E Fulton St|0ene094j77c4
+Live Oak Elementary School|5099 Bear Creek Rd|0f0q09wv7763
+Pioneer Elementary School|5215 Hamel St|0bos0did772x
+Westwood Elementary School|435 Saratoga Ave|09k5044377b3
+Highlands Elementary School|4141 Harbor St|0a4w0992778g
+Lincoln Elementary|1300 Hicks Valley Rd|03ry0afk778d
+Anna Yates Elementary|1070 41st St|074107ys773t
+Capitol Elementary|5700 13th Ave|0dkx0dfe779r
+John Muir Elementary School|24823 Soto Rd|08m706ly774w
+Jefferson Elementary School|2035 40th Ave|07m407k2777r
+Lincoln Elementary School|6910 Gettysburg Pl|0ehj09d177c4
+Washington Elementary School|1735 W Sonora St|0ejz08tz77c4
+Franklin Elementary School|4011 Hood Franklin Rd|0dg60c5y773n
+Garfield Elementary School|3700 Garfield Ave|0edj0e57771z
+Fox Elementary School|3100 St James Rd|06ro05h5770x
+College Park Elementary School|1001 Bermuda Dr|06xz05sv77al
+Ponderosa Elementary School|295 Ponderosa Rd|05wy06j377bw
+Monte Verde Elementary|2551 St Cloud Dr|05ru06gd77a2
+Martin Elementary School|35 School St|063i06nt77bw
+Bret Harte Elementary School|1035 Gilman Ave|069a073577a5
+Ohlone Elementary School|950 Amarillo Ave|08b304xk7784
+Stevenson Elementary|750 San Pierre Way|08m504nq7777
+Happy Valley Elementary School|3125 Branciforte Dr|09c101qc77b5
+Starlight Elementary|225 Hammer Dr|0b0h00xs77da
+Gardner Elementary|502 Illinois Ave|0a2a040u77af
+Nordstrom Elementary School|1425 E Dunne Ave|0c5302kz7771
+Ponderosa Elementary School|804 Ponderosa Ave|096u04cd77c9
+San Miguel Elementary School|777 San Miguel Ave|097304k077c9
+Lakewood Elementary School|750 Lakechime Dr|098h04m677c9
+Patterson Elementary School|35521 Cabrillo Dr|090q05vl774g
+Twin Creeks Elementary|2785 Marsh Dr|09dd07gy77ar
+Creekside Elementary School|6011 Massara St|0a6907no772v
+Mohr Elementary School|3300 Dennis Dr|0ac606vp778i
+Olive Elementary|629 Plum St|04yh0a3u777p
+Bella Vista Elementary School|1025 E 28th St|07ff07pv777r
+Havens Elementary|1800 Oakland Ave|07gk07wu778e
+Wildwood Elementary|301 Wildwood Ave|07g107v9778e
+Highland Elementary School|1309 Ensign Ave|07gf0a5577cy
+Manzanita Elementary School|1687 Yulupa Ave|042t0cmx77bb
+Cambridge Elementary|1135 Lacey Ln|08wr08wo772i
+Foothill Elementary School|1200 Jensen Dr|0a7u097z778g
+Bel Air Elementary|663 Canal Rd|09qn09es778g
+Parkside Elementary School|985 W 17th St|0a1609f7778g
+Travis Elementary|100 Hickam Ave|09lh0bcg773y
+Kohl Elementary School|4115 Crown Ave|0ei9094f77c4
+Mc Kinley Elementary School|30 W 9th St|0esl08oz77c4
+Wilson Elementary School|150 E Mendocino Ave|0eoh093h77c4
+Sutterville Elementary School|4967 Monterey Wy|0d3u0dc9779r
+Pacific Elementary School|6201 41st St|0dfg0d7v779r
+Nicholas Elementary School|6601 Steiner Dr|0djn0d6f779r
+Washington Elementary|520 18th St|0d9m0dr4779r
+Bell Avenue Elementary|1900 Bell Ave|0dq80e90779r
+Greer Elementary|2301 Hurley Way|0dtf0dt2779r
+Deterding Elementary|6000 Stanley Ave|0egr0e24771z
+Oak View Elementary|7474 E Collier Rd|0f820axp7706
+Pho Element|2216 S El Camino Real|06vw05r9lkal
+Lead Elementary School|949 Ocean View Ave|06xg05xo77al
+Central Elementary School|525 Middle Rd|072w05l5770x
+Fair Oaks Elementary|2950 Fair Oaks Ave|07o5058n7790
+Ocean Shore Elementary|411 Oceana Blvd|05h806k57781
+Fresh Elements|83 Skyline Plaza|05hx06t24d2t
+Skyline Elementary|55 Christen Ave|05o106kh772t
+Encinal Elementary School|195 Encinal Ave|07tq054n770r
+Bay Elementary School|2001 Bockman Rd|084g06q977aj
+Cherryland Elementary|585 Willow Ave|08hz06rb774w
+Alvarado Elementary School|31100 Fredi St|08o1064z77cv
+Ruus Elementary School|28027 Dickens Ave|08ot06dq774w
+Strobridge Elementary|21400 Bedford Dr|08kw06un7722
+Harder Elementary|495 Wyeth Rd|08pb06kf774w
+Alvarado Elementary School|625 Douglass St|05vh07cx77a5
+Lafayette Elementary School|4545 Anza St|05fb07ji77a5
+Otis Elementary|3010 Fillmore St|07f607cy7707
+Frank Otis Elementary|3010 Fillmore St|07f407cz7707
+St Jarlath Elementary School|2620 Pleasant St|07n607k9777r
+Green Acres Elementary|966 Bostwick Ln|09cv01f477b5
+Lexington Elementary|17010 Roberts Rd|09ii03cq7768
+Village Elementary School|825 W Parr Ave|09iz03kz771u
+Guadalupe Elementary School|6044 Vera Cruz Dr|0a1w03b077af
+Oak Ridge Elementary School|5920 Bufkin Dr|0an803ei77af
+Evergreen Elementary School|3010 Fowler Rd|0ayn03xp77af
+Horace Mann Elementary|55 N 7th St|0a5d045w77af
+Cesar Chavez Elementary School|2000 Kammerer Ave|0aga048n77af
+Valle Vista Elementary|2400 Flint Ave|0av6045v77af
+Valley View Elementary School|480 Adams Way|0abk06n0778i
+Sunset Elementary School|1671 Frankfurt Way|0b0606np7760
+Donlon Elementary|4150 Dorman Rd|09z006tp778i
+Bella Vista Elementary School|1050 Trumpet Vine Ln|09w007ch77ar
+Kolb Elementary School|3150 Palermo Way|0aci071g7737
+Lawrence Elementary|2451 Portola Ave|0b1506vh7760
+Central Elementary School|200 W Eaton Ave|0doa079x77cm
+Dover Elementary School|1870 19th St|06jy08xv77ao
+Oxford Elementary School|1222 University Ave|0717088z7713
+Lu Sutton Elementary|1800 Center Rd|04qn0a2o777p
+Rancho Elementary School|1430 Johnson St|04uo09zp777p
+Highland Elementary School|2829 Moyers Rd|06q5091b7796
+Hoover Elementary School|890 Brockhurst St rm 18|075107wa777r
+Emerson Elementary School|4803 Lawton Ave|079m07z8777r
+Chabot Elementary School|6686 Chabot Rd|07dt083r777r
+Emerson Elementary School|2800 Forest Ave|07bt086t7713
+Del Rey Elementary|25 El Camino Moraga|082v082g777z
+Ohlone Elementary|1616 Pheasant Dr|075j09bi7750
+Valley View Elementary School|3416 Maywood Dr|0728091o7796
+Cooper Elementary School|612 Del Mar Ave|07eu0a8j77cy
+Patterson Elementary School|1080 Porter St|07fg09vk77cy
+Lafayette Elementary School|950 Moraga Rd|08cq08eg775m
+Jack London Elementary School|2707 Francisco Ave|03d10cyz77bb
+Village Elementary School|900 Yulupa Ave|041p0cp077bb
+Parkmead Elementary|1920 Magnolia Way|08qf08e377d7
+Woodside Elementary School|761 San Simeon Dr|094b08sv772i
+Jack London Elementary School|4550 Country Hills Dr|0azh091e770j
+Mno Grant Elementary|4325 Spaulding St|0b1l095a770j
+Dover Elementary School|301 E Alaska Ave|090y0bco773y
+Shore Acres Elementary|351 Marina Rd|09he09jc778g
+Cesar Chavez Elementary School|1221 Anderson Rd|0b3z0dj9772x
+Turner Elementary School|4207 Delta Fair Blvd|0aev09a5770j
+Hoover Elementary School|2900 Kirk St|0ebv090b77c4
+Taft Elementary|419 Downing Ave|0eru08lh77c4
+El Dorado Elementary School|1540 N Lincoln St|0enk090777c4
+Hazelton Elementary|535 W Jefferson St|0ep008st77c4
+Lakewood Elementary School|1100 N Ham Ln|0er10ae07763
+August Elementary|2101 Sutro Ave|0ezs094e77c4
+Bret Harte Elementary School|2751 9th Ave|0dak0dgh779r
+Oak Ridge Elementary School|4501 Martin Luther King Jr Blvd|0deb0ddo779r
+Carroll Elementary|Building G|0dnl0c7r773n
+Spring Lake Elementary|2209 Miekle Ave|0baq0e7z77do
+Glenwood Elementary School|201 Jessie Ave|0dei0e8d779r
+Dyer-Kelly Elementary|2236 Edison Ave|0dt00e1z779r
+Cottage Elementary|2221 Morse Ave|0dy20dxg779r
+Howe Avenue Elementary|2404 Howe Ave|0drt0dye779r
+Mariemont Elementary|1401 Corta Way|0e4w0dtf779r
+Carmichael Elementary|6141 Sutter Ave|0ehb0e5k771z
+Abraham Lincoln Elementary|3324 Glenmoor Dr|0ek80do2779r
+Selby Lane Elementary|170 Selby Ln|07my055s770r
+El Dorado Elementary School|70 Delta St|0649073677a5
+Rosa Parks Elementary School|1501 O'Farrell St|05xw07l877a5
+Parker Elementary|7929 Ney Ave|07zb07g7777r
+Laurelwood Elementary School|1095 Dunford Way|0988047q77c9
+Rosa Parks Elementary School|920 Allston Way|06zh08807713
+West Marin Elementary School|11550 Shoreline Hwy|032709t1dq8l
+Lake Elementary School|2700 11th St|06j9091d77ao
+John Gill Elementary|555 Avenue del Ora|07eh057c7790
+Monta Loma Elementary|460 Thompson Ave|08i004p47777
+Sunset Elementary School|1920 41st Ave|05el07c677a5
+Howard Elementary|8755 Fontaine St|083207fb777r
+St Jarlath Elementary School|2620 Pleasant St|07l907p1777r
+Foothill Elementary School|13919 Lynde Ave|08zs03ll77bf
+Del Roble Elementary School|5345 Avenida Almendros|0aiv03iz77af
+Sun Valley Elementary School|75 Happy Ln|050c095777aq
+Happy Valley Elementary School|3855 Happy Valley Rd|085s08it775m
+John Muir Elementary|205 Vista Way|08bz099d776d
+Brooks Elementary|750 Natalie Dr|02zw0dk877dk
+Noralto Elementary|477 Las Palmas Ave|0dgl0e1c779r
+Hillside Elementary School|1400 Hillside Blvd|05zd06pc77bw
+Westwood Elementary School|9444 Caywood Dr|0eqw09jd77c4
+Monroe Elementary School|2236 E 11th St|0f1x08q877c4
+Linda Mar Elementary School|830 Rosita Rd|05eq062b7781
+Elements|1201 Parkmoor Ave|09ys03znafaf
+K-Elements BBQ|2140 Clement St|05ja07kucea5
+San Mateo Park Elementary School|161 Clark Dr|06m205xo77al
+Champions at James Madison Elementary School|14751 Juniper St|080p06wq77ai
+Walnut Heights Elementary School|4064 Walnut Blvd|08yt08g377d7
+Evergreen Elementary|919 Westacre Rd|0cuw0dq277df
+Nicholas Elementary School|5100 El Paraiso Ave|0djh0d7t779r
+Rocketship Mateo Sheedy Elementary School|788 Locust St|0a4w040y77af
+Jeanne Meadows Elementary School|1250 Taper Ln|0ahm040v77af
+Crocker Highlands Elementary School|525 Midcrest Rd|07i807sv777r
+Healdsburg Fitch Mountain Elementary School|520 Monte Vista Ave|02lm0e2o774y
+Cinnabar Elementary and Charter School|286 Skillman Ln|044p0b97778d
+Helen Carr Castello Elementary School|9850 Fire Poppy Dr|0dki0cci773n
+New Westmore Oaks Elementary School|1504 Fallbrook St|0cuw0dnu77df
+Anna Yates Elementary|4727 San Pablo Ave|072o07zp773t
+Bayshore Elementary School District|1 Martin St|062h06y5772t

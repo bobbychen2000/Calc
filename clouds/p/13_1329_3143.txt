@@ -1,0 +1,129 @@
+Starbucks|4055 Lake Rd|0ci30doe4rdf
+ARCO|4790 W Capitol Ave|0cj60dp994df
+Chevron|4800 W Capitol Ave|0cj10dpa94df
+Clean Energy|4305 W Capitol Ave|0ckp0dpk94df
+Pitco Foods|1670 Overland Ct|0cjc0dmz9odf
+Poquito Park|2875 Summerfield Dr|0cou0dipfadf
+CAT Scale|3985 Lake Rd|0cit0docl4df
+El Rancheros Mexican Food|4015 Lake Rd|0cib0do8dodf
+Maverik|3975 Lake Rd|0ciq0do994df
+Grainger Industrial Supply|3691 Industrial Blvd|0clv0doda0df
+Taqueria Maya's|4205 W Capitol Ave|0clg0dpudodf
+Independent Electric|4076 Channel Dr|0chs0dkra0df
+Goodwill|3689 Industrial Blvd|0cmq0dogi5df
+JR's Texas Bar-B-Que|4055 Lake Ct|0ci20doe1udf
+ampm|4790 W Capitol Ave|0cj60dpb55df
+United States Postal Service|3775 Industrial Blvd|0cl10dnlgedf
+Starbucks|4055 Lake Ct|0ch80di24rdf
+Farm Fresh To You|3880 Seaport Blvd|0cjz0dmc9odf
+West Sac Truck Stop|4790 W Capitol Ave|0cj70dp894df
+EPIC School|2945 Ramco St|0cmx0dja77df
+Oishii Teriyaki|4055 Lake Rd|0ci30doebydf
+Young's Market Company|3620 Industrial Blvd|0cmb0dovlsdf~
+Professional Plastics|2940 Ramco St|0cls0djcg0df
+Shinmei USA|3015 Ramco St|0cn20di1h6df
+Nicky's Market|3225 W Capitol Ave|0cov0dq39odf
+Ryder Used Truck Sales|4521 W Capitol Ave|0ck20dpf4xdf
+Western Truck Center|1925 Enterprise Blvd|0civ0dlnl3df
+24 Karat Grill|3951 Lake Rd|0cj80doh0edf
+Mani Imports|3601 Parkway Pl|0cm10dnu9odf~
+Bank of America|3750 Industrial Blvd|0coo0dp71pdf~
+Foster Farms Dairy|3960 Channel Dr|0cis0dkpbadf
+Casa Jalisco|4055 Lake Rd|0ci30dofdodf
+Nor Cal Beverage|3010 Ramco St|0cm80di29odf
+Mr. Pops Concession Co|3939 W Capitol Ave|0cmm0dpyh6df
+CCCS West Sacramento Pipeline High School|EPIC IB School|0cmw0djaaadf
+El Camaron Express Restaurant|4055 Lake Rd|0ci30doedodf
+Raley's Production Bakery|3925 Seaport Boulevard|0cjk0dlu9odf
+Bridgeway Lakes Community Park|3650 Seaport Blvd|0cly0dmxfadf~
+7-Eleven|4010 Lake Road|0cib0doh55df
+Pfx Pet Supply|3885 Seaport Blvd|0ck70dm5fndf
+Public Storage|3961 W Capitol Ave|0cmf0dpyi7df
+Mckesson|3775 Seaport Blvd|0ckx0dm4fqdf
+Beckman Coulter|1584 Enterprise Blvd|0ci60dnbdfdf
+Subway|4015 Lake Rd|0cic0do9htdf
+Hastie's Capitol Sand & Gravel|3222 W Capitol Ave|0cp50dqca0df
+BMC Ingredients|2939 Promenade St|0clg0dhqh6df
+Southport Church|2919 Promenade St|0clf0dhu4gdf
+Commodore Motel & Apartments|3319 W Capitol Ave|0cov0dq1b4df
+Bnn Office Furniture|2951 Thomas Pl|0cnj0djf92df
+Core-Mark Sacramento 2|2959 Thomas Pl|0cnl0dj29odf~
+J C Produce|3880 Seaport Blvd|0cjx0dmch6df~
+School Greenhouses|3740 Seaport Blvd|0cl90dmseodf~
+Granada Inn|4751 W Capitol Ave|0cjk0dp8e0df
+Golden State Floral Co|1880 Enterprise Blvd|0ci90dm98hdf
+Fitguard Inc|1583 Enterprise Blvd|0cin0dnb8ddf
+Dan DeWald|4235 W Capitol Ave|0cl10dpol3df
+Icon Apparel Group|2989 Promenade St|0cl00dhn4ldf
+Empowering Possibilities International Charter|2945 Ramco St|0cmw0djf77df
+Eppies Restaurant|4025 Lake Rd|0ci80do668df
+Sun & Soil Health Co.|3650 Industrial Blvd|0cln0dooiwdf
+US Health Works - Sacramento, West|3680 Industrial Blvd|0clu0doxb0df
+Prism Logistics|1675 Overland Ct|0cjq0dmvjudf
+Pot Belly Deli|3940 Industrial Blvd|0cjf0dnx5ydf~
+Quiznos Sub|4055 Lake Ct|0cia0dohhtdf~
+Sancho's Tacos & Burritos|4055 Lake Rd|0ci20doddodf~
+Denny's|4025 Lake Ct|0ci60do868df~
+California Wine Transport|3910 Seaport Blvd|0cjo0dm4cxdf
+Del Monte Meat Co|4051 Seaport Blvd|0chz0dlw3gdf
+Aba Daba Party Rentals|3930 Seaport Blvd|0cjk0dmifddf
+Farallon Boats|3709 Seaport Blvd|0cli0dmj2mdf
+Stage Nine Design|751 Northport Dr|0cn80dqr0tdf
+Cramer Fish Sciences|3300 Industrial Blvd|0cog0doth4df
+West Sacramento Flower Shop|1880 Enterprise Blvd|0ci90dm98hdf
+7Charge|4010 Lake Rd|0cic0doh7ldf
+Nichirei Sacramento Foods|3015 Ramco St|0cmv0di28xdf
+Phillips Pet Food and Supplies|3885 Seaport Blvd|0ck40dm4fndf
+SacWest RV Park and Campground|3951 Lake Rd|0cjd0doghjdf
+Courtyard Village Apartments|3429 Evergreen Cir|0con0dpkafdf
+Westside Village Apartments|827 Pine Ave|0cp00dpqafdf
+Le Five West Sacramento|3940 Seaport Blvd|0cjc0dmhiydf
+International Used Truck Center|4505 W Capitol Ave|0ckm0dpil3df
+Reed & Graham|3121 Evergreen Ave|0cpj0dpc3adf
+Design Furnishings|3919 Channel Dr|0cjp0dkq92df~
+Crystal Creamery|3960 Channel Dr|0cke0dle5udf~
+Navy Federal Credit Union|3775 Industrial Blvd|0ckr0dnc5hdf~
+Pure Form Training West Sac|2919 Promenade St|0cle0dhv2sdf
+StorQuest Self Storage|3005 Ramco Street|0cn70di7i7df
+Made In the Shade Tent Rentals|3930 Seaport Blvd|0cjj0dmgfddf
+Sacramento West Old Town KOA|3951 Lake Rd|0cjb0doh3ndf
+California Crane School|4101 W Capitol Ave|0clz0dpulndf
+Lake Washington Sailing Club|3251 Beacon Blvd|0cpb0dohjgdf
+1-800-PACK-RAT|2934 Ramco St|0cln0djhi7df
+Reliable Parts|3958 Seaport Blvd|0ciz0dmc0kdf
+MacArthur Co.|1420 Enterprise Blvd|0chu0dnn3adf
+Sun and Soil|3650 Industrial Blvd|0clq0dooiwdf~
+B.N.W Truck Parts|3800 W Capitol Ave|0cmz0dq71bdf~
+Graebel Van Lines|1760 Enterprise Blvd|0cif0dmji7df
+Er2|2934 Ramco St|0clr0djh76df~
+Ply Gem|3010 Ramco St|0cmg0di53adf
+ASC Profiles|2110 Enterprise Blvd|0cio0dkw3adf
+Automax Tools|2949 Promenade St|0cl40dhoigdf
+Untd States Govt Post Offices West Sacramento Post|3775 Industrial Blvd|0ckz0do2gedf
+Shepherd's Hand Thrift Store|2919 Promenade St|0cle0dhti5df~
+AEP Span|2110 Enterprise Blvd|0cio0dl23adf
+ServiceMaster Restoration by First Response|1901 Enterprise Blvd|0cil0dm585df
+KAG West|4076 Seaport Blvd|0chp0dm158df
+Beckman Coulter Inc|2040 Enterprise Blvd|0ci10dll58df
+Tobacco Cartel Inc|1400 Enterprise Blvd|0cic0dntkrdf
+Department of Water Resources|3500 Industrial Blvd SPC 131|0cms0dox9ldf
+Young's West Sacramento Express|3740 Seaport Blvd|0clb0dmmcxdf
+California Wooden Furniture Corporation|1631 Enterprise Blvd|0civ0dn592df
+Sj Lighting Inc|2959 Promenade St|0ckq0dhtcudf~
+CEMEX West Sacramento Cement Terminal|1890 Parkway Boulevard|0cmv0dmb3adf
+Shinmei Foods Usa Corporation|3015 Ramco St|0cmx0di28xdf~
+Insight Coffee Roasters - Wholesale Roastery|3650 Industrial Blvd|0cln0don3idf
+Arrow Glass West|771 Northport Dr|0cn40dqkc9df~
+Zbestpet|3480 Industrial Blvd|0cnb0dosfndf~
+Id Card Group|3410 Industrial Blvd|0cnm0doueqdf~
+Enterprise North Park & Ride|1464 Enterprise Blvd|0cig0donfbdf
+Door to Door Storage & Moving|1760 Enterprise Blvd|0cif0dmljudf~
+State Records Center|3240 Industrial Blvd|0cpa0dovjudf~
+Sacramento Valley Produce|1685 Parkway Blvd|0cmm0dn4gkdf~
+Forklifts Group West, Sacramento|3939 W Capitol Ave|0cmm0dpy8sdf
+Ortega's West Taco Truck|4205 W Capitol Ave|0cla0do88pdf~
+Park And Ride Southwest Lot|W Capitol Ave|0cj40dp4fbdf~
+Spiritual Rescue Mission|3436 Evergreen Cir|0cop0dpg4gdf~
+California Fuel Cell Partnership|3300 Industrial Blvd|0co90dot58df
+The Playground By Bridgeway Play|3650 Seaport Blvd|0cly0dmxg1df~
+Plasterers & Cement Masons Local Union 300 Area 295|1555 Overland Ct|0cjo0dnaaqdf~

@@ -1,0 +1,260 @@
+Marriott|46100 Landing Parkway|09ob05bfb44g
+Courtyard By Marriott|47000 Lakeview Boulevard|09r1058mb44g
+Extended Stay America|46312 Mission Blvd|09ua05cob44g
+Valero Energy|46494 Mission Blvd|09tt05cb944g
+SpringHill Suites|46333 Fremont Boulevard|09ny05b0b44g
+Flyers|44671 Osgood Rd|09q505gq944g
+Burger King|46700 Mission Blvd|09tc05bt3c4g
+Harbor Freight|46844 Mission Blvd|09tb05bja04g
+Bank of America|46786 Mission Blvd|09t105bm1q4g
+Teaspoon|46809 Warm Springs Blvd|09sw05be374g
+Poke House|46813 Warm Springs Blvd|09sx05bdg34g
+Safeway|46848 Mission Blvd|09th05bl9o4g
+Carl's Jr.|46637 Mission Blvd|09t305by3c4g
+Valero|46494 MISSION BLVD|09tu05ca944g
+Starbucks|Mission Blvd. & Warm Springs Blvd|09su05bz4r4g
+Sala Thai|47894 Warm Springs Blvd|09vd057xkl4g
+Curry Pizza House|46703 Mission Blvd|09sv05c3fy4g
+Fremont Bank|46635 Mission Blvd|09t805c21q4g
+Gong cha USA|46827 Warm Springs Blvd|09sz05bb374g
+Boiling Point|46807 Warm Springs Blvd|09sw05bf4d4g
+San Francisco Bay University|161 Mission Falls Ln|09td05aa4s4g
+University of California|47655 Warm Springs Blvd|09uk058o4s4g
+Hyatt Place Fremont|3101 W Warren Ave|09q2059wb44g
+San Francisco Bay University|47671 Westinghouse Dr|09tw058b4s4g
+Hampton Inn Fremont|46500 Landing Pkwy|09pz05a8b44g
+Chaat House fremont|46465 Mission Blvd|09tc05ccbg4g
+Chipotle Mexican Grill|46690 Mission Blvd|09tl05bz7y4g
+Mission Square|46845 Warm Springs Blvd|09sm05b5ih4g
+Franciscan Center|5 Winema Common|09tf05bpih4g
+Rancho Higuera Historical Peak|Rancho Higuera Historical Peak|09zc05blfa4g
+Rancho Higuera Historical Peak|Rancho Higuera Historical Peak|09xr05brfa4g
+Paris Baguette|46663 Mission Blvd|09tc05c01l4g
+T4|46132 Warm Springs Blvd|09si05co374g
+Taco Bell|46690 Mission Blvd|09tk05bzka4g
+99 Ranch Market|46551 Mission Blvd|09t205c8114g
+East West Bank|46615 Mission Boulevard|09t805c01q4g
+Wells Fargo Bank|46973 Warm Springs Blvd|09t405b11p4g
+Cathay Bank|46750 Mission Blvd|09t405br1p4g
+Bayside Trail|Bayside Trail|09pt0598fa4g
+Jack in the Box|46351 Mission Blvd|09t905bz7y4g
+Straw Hat Pizza|46129 Warm Springs Blvd|09sc05cjfy4g
+U.S. Bank|46848 Mission Blvd|09ti05bl1q4g
+Round Table Pizza|46600 Mission Blvd|09to05c1fy4g
+Motel 6|46101 Research Ave|09tt05dfe04g
+Osaka Marketplace|46881 Warm Springs Blvd|09sm05b59o4g
+Mom's Tofu House|46851 Warm Springs Blvd|09st05b8ce4g
+Pink Pantherz Espresso|46685 Mission Blvd|09ss05c54r4g
+Chicken Meets Rice|46551 Mission Blvd|09sw05c7124g
+Subway|46050 Fremont Blvd|09nt05bsht4g
+Tesla Supercharger|45500 Kato Rd|09op05cf1b4g
+Safari Kid|46292 Warm Springs Blvd|09sn05ccgg4g
+Orangetheory Fitness|46505 Mission Blvd|09tb05cg9t4g
+Subway|46659 Mission Blvd|09sv05bzht4g
+Una Mas|46663 Mission Blvd|09su05c0do4g
+Chef Chai Thai Cuisine|47894 Warm Springs Blvd|09vc057vkl4g
+Sogo Bakery|46875 Warm Springs Blvd|09sn05b51l4g
+Jack In The Box|404 Miwok Ct|09wd05e27y4g
+Straw Hat Pizza|46350 Mission Blvd|09ty05ccfy4g
+76|47011 Warm Springs Blvd|09td05aq944g
+Kfc|190 Francisco Ln|09tm05bu474g
+Caffino|46685 Mission Blvd|09t805brh64g
+HSBC Bank|46750 Mission Blvd|09t805br1q4g
+Cauldron Ice Cream|46509 Mission Blvd|09t505c7ba4g
+Momo Sushi|46997 Warm Springs Blvd|09t705axh64g
+Home Eat 汉家宴|46573 Mission Blvd|09sr05c84d4g
+Hong Kong Chef|46356 Warm Springs Blvd|09sq05cg4d4g
+Spoon Korean Bistro|46695 Mission Blvd|09st05c1ce4g
+Golden Bank|46324 Warm Springs Blvd|09sj05cd1q4g
+United States Postal Service|240 Francisco Ln|09tr05blge4g
+Old Gui Lin|46825 Warm Springs Blvd|09sz05bdgx4g
+Tandy Leather|4053 Clipper Ct|09o0058y0y4g
+Thermo Fisher Scientific|46500 Kato Rd|09qg05b22j4g
+Coconut Hill|46129 Warm Springs Blvd|09sc05cjja4g
+Bayside Business Park|46705 Fremont Blvd|09o60596fa4g~
+Lone Tree Park|452-506 Starlite Way|09wq057wfa4g~
+Fremont Times Square|46260 Warm Springs Blvd|09sv05coih4g~
+Mumbai Chowk|44800 S Grimmer Blvd|09nv05fbbg4g
+Pizza & Wings|46129 Warm Springs Blvd|09s905cjfy4g
+Jade Pharmacy|46356 Warm Springs Blvd|09si05clfq4g
+Aberdeen Cafe|46831 Warm Springs Blvd|09sx05ba3i4g
+Marina Food|46196 Warm Springs Blvd|09sr05cm9o4g
+One Zo|46551 Warm Springs Blvd|09sw05c7374g
+Chicago's Pizza With A Twist|46703 Mission Blvd|09sy05bw9c4g
+Days Inn by Wyndham Fremont|46101 Warm Springs Blvd|09s605cpb44g
+R-HaaN Thai Restaurant|46535 Mission Blvd|09t605cckl4g
+Voca Coffee|46560 Fremont Blvd|09on059u4r4g
+Ping’s Bistro 2 留湘|2090 Warm Springs Ct|09r505dk4d4g
+Izumi Cakes|46132 Warm Springs Blvd|09si05co1l4g
+Shanghai Flavor|46132 Warm Springs Blvd|09sl05cn4d4g
+Burma Bay Cafe|47966 Warm Springs Blvd|09v8057z3d4g
+Warm Springs Gas|47700 Warm Springs Blvd|09uz0585944g
+Compliance4all|161 Mission Falls Ln|09te05aafq4g
+Karikku Cafe|46999 Warm Springs Blvd|09t605axbg4g
+Amazing Basil|46831 Warm Springs Blvd|09sw05b9104g
+Sweet Coco|46164 Warm Springs Blvd|09sr05cplk4g
+Julie's Noodle|46164 Warm Springs Blvd|09su05cq4d4g
+The Yakitori Bar|46260 Warm Springs Blvd|09sv05ceby4g
+Shihlin Taiwan Street Snacks|46551 Mission Blvd|09t205c8474g
+Roll N Crust|46600 Mission Blvd|09tp05c1fy4g
+Little Dipper Shabu Shabu|46573 Mission Blvd|09tf05c2h64g
+BBQ Factory|46132 Warm Springs Blvd|09sm05cn1u4g
+Five Spice Grocery|47454 Mantis St|09wl05a69o4g
+Ramen Arashi|46577 Mission Blvd|09sq05c7by4g
+Vince's Cafe|46700 Fremont Blvd|09oq05903i4g
+Taqueria Extra Truck|47700 Warm Springs Blvd|09v00586do4g
+Little Taipei Cafe|46897 Warm Springs Blvd|09su05b83i4g
+101 Tea Plantation|46859 Warm Springs Blvd|09ss05b64p4g
+La More|46292 Warm Springs Blvd|09sq05ce1l4g
+A Plus HK Style Cafe|46260 Warm Springs Blvd|09st05ce4d4g
+Metro Crossing|45218 Navigation St|09rd05fiaf4g
+Hilton Garden Inn Fremont Milpitas|45976 Warm Springs Blvd|09sd05czb44g
+Courtyard by Marriott Fremont Silicon Valley|47000 Lakeview Boulevard|09qv058jb44g
+Sagar Diner Inc|44826 S Grimmer Blvd|09nr05geh64g
+Gallant Services Inc|44320 Osgood Rd|09qh05h5h64g
+Kudo Foods|1245 Fulton Pl|09s005cf9o4g
+Hyh Restaurant Corp|46847 Warm Springs Blvd|09t205b9h64g
+Champion Teppanyaki|46851 Warm Springs Blvd|09su05b7h64g
+Jps Staffing Solutions|975 Corporate Way|09sw05e3h64g
+Five Spice Indian Grocery|47860 Warm Springs Blvd|09vc05819o4g
+Grand Harbor|46577 Mission Blvd|09tf05c2kd4g
+Cream|43982 Pacific Commons Blvd|09px05a9ba4g~
+The Bistro|47000 Lakeview Blvd|09r1058j0e4g~
+Quiznos|194 Francisco Ln|09tq05bp7y4g~
+Marie Callender's|333 S Abbott Ave|09tm05c70e6o~
+Baskin-Robbins|46485 Mission Blvd|09tb05ceba4g~
+Walgreens|46844 Mission Blvd|09ta05bkfq4g~
+Sheng Kee Bakery|46196 Warm Springs Blvd|09sr05cn1l4g~
+Demiya|46551 Mission Blvd|09sw05c8by4g~
+Chase Bank|46551 Mission Blvd|09sx05bu1p4g~
+Pizza & Wings|46350 Mission Blvd|09ty05cafy4g
+Y2 Deli|46560 Fremont Blvd|09op059q7y4g
+Sushi Swap|46560 Fremont Blvd|09on059wk14g
+Mingle's Mango|46529 Mission Blvd|09t105c54d4g
+RAMS RC Club|45915 Warm Springs Blvd|09rg05d4gt4g
+WARM SPRINGS AUTO SERVICES INC|47011 WARM SPRINGS BLVD|09td05as944g
+ASHOKA WARM SPRINGS INC|46840 WARM SPRINGS BLVD|09t605bf944g
+Kazuma Sushi|47986 Warm Springs Blvd|09v00582104g
+Sala Thai #2|44800 S Grimmer Blvd|09nu05fakl4g
+Bake for Bliss|44808 Fremont Blvd|09nq05f31l4g
+Grocery4me|46560 Fremont Blvd|09on059wbp4g
+theGREATROOM|46100 Landing Pkwy|09o805bhh64g
+Fremont Cafe|44388 Old Warm Springs Blvd|09o605gih64g
+Gourmet House|46875 Warm Springs Blvd|09so05b6674g
+Verde Tea Expresso Bar|47954 Warm Springs Blvd|09v9057u3i4g
+Crispy Crust Pizza|47918 Warm Springs Blvd|09va057qfy4g
+Mermaid Aquarium|46513 Mission Blvd|09t005cah64g
+Wok City Diner|46531 Mission Blvd|09t405c94d4g
+Beyond Thai|46535 Mission Blvd|09t505cbkl4g
+Old Taro|46825 Warm Springs Blvd|09sz05bckd4g
+Ipho Restaurant Inc|46825 Warm Springs Blvd|09sz05bch64g
+Yang Dumpling|46228 Warm Springs Blvd|09sv05ci6t4g
+Spicy Station|46260 Warm Springs Blvd|09su05cdh64g
+Three Guys Pies|46260 Warm Springs Blvd|09sv05cdfy4g
+Papé Material Handling|47132 Kato Rd|09ro059n8s4g
+Nekter Juice Bar|46583 Mission Blvd|09so05c7iw4g
+Oedo Japanese Restaurant|46573 Mission Blvd|09tf05c2h64g
+Circle K|46840 Warm Springs Blvd|09t605bg554g
+Bodo Lucky Japanese Restaurant|46260 Warm Springs Blvd|09su05ceby4g
+Ajisen Ramen|47890 Warm Springs Blvd|09vd057zgx4g~
+Mango Garden|46531 Mission Blvd|09t605cdd84g~
+Won Stew House|46813 Warm Springs Blvd|09sx05bekd4g~
+Yokee Milk Tea|46164 Warm Springs Blvd|09sq05cp374g~
+Amami Sushi|46228 Warm Springs Blvd|09sx05cik14g~
+Qingshu Malatang|46551 Mission Blvd|09t205c8gx4g
+Fremont Unified School District|45135 S Grimmer Blvd|09tp05g8774g
+7-Eleven|122 Gable Dr|09v2058a554g
+7-Eleven|46650 Mohave Dr|09tq05c4554g
+Chef Cho|2090 Warm Springs Ct|09r705djkd4g
+台北棧 Taipei Station|47954 Warm Springs Blvd|09v8057tkd4g
+Magandato|270 Franciscan Ct|09ty05bkm64g
+Code Ninjas Fremont|46525 Mission Blvd|09t805cd6z4g
+Aloki Design Lab|45950 Sentinel Pl|09y005et7w4g
+New Nilgiri Cash and Carry|46481 Mission Blvd|09tb05cd9o4g
+The UPS Store|47000 WARM SPRINGS BLVD|09tj05avib4g
+Public Storage|47209 Warm Springs Blvd|09tt059xi74g
+Exploring Music|47902 Warm Springs Blvd|09ve057xed4g
+CalColor Academy|47816 Warm Springs Blvd|09v805876z4g
+Hôtel Du Continent|46045 Warm Springs Blvd|09s805cqb44g
+Chengdu Memory Hotpot 蓉城老火锅|2090 Warm Springs Ct|09r605dhh64g
+Jmn Restaurant Management Corp|45915 Warm Springs Blvd|09r805d1h64g
+Jia Yin Restaurant Corporation|46132 Warm Springs Blvd|09si05coh64g
+Happy Lemon|46873 Warm Springs Blvd|09sp05b5kg4g
+Saf Keep Storage|44705 Osgood Rd|09q905gli74g
+Confluent Medical Technologies|47533 Westinghouse Dr|09tq058tdf4g
+Tea Papa|46461 Mission Blvd|09te05ca3i4g~
+Comfort Inn Silicon Valley East|47031 Kato Rd|09rw05a7b44g
+Concierge Lounge|46100 Landing Pkwy|09o905bfd34g
+Zorba's Mediterranean Cafe|46505 Mission Blvd|09tc05cfdj4g
+Extended Stay Hotels|46312 Mission Blvd|09o305bsb44g~
+Madras Idli Kadai|46356 Warm Springs Blvd|09sk05cjbg4g~
+Taj Mahal Fresh Market|47860 Warm Springs Blvd|09vc05819o4g~
+M Dumpling|47001 Warm Springs Blvd|09t705aw6t4g~
+Cay Cafe|46551 Mission Blvd|09sw05c9lk4g
+STEM4kids Summer Camps|46260 Warm Springs Blvd|09sl05ca704g
+First Commercial Bank Usa|46691 Mission Blvd|09td05c01q4g
+Ross Dress for Less|46551 Mission Blvd|09sx05c84m4g
+Spirit Halloween|46547 Mission Blvd|09sz05c45b4g
+FedEx Office Ship Center|194 Francisco Lane|09tq05bp5d4g
+Thermo Fisher Scientific|3400 W Warren Ave|09pe05972j4g
+Genius Kids|702 Brown Rd|09t505cwgg4g
+Mission Falls Business Park|181 Mission Falls Ln|09tm05a6fa4g~
+Dollar Cleaners|194 Francisco Ln|09tp05bo6s4g
+Grand Regent Jewels|46827 Warm Springs Blvd|09t205bad14g
+Harvest Cafe|46100 Landing Pkwy|09oa05bfh64g~
+The Hub Lounge|46100 Landing Pkwy|09o805bg0e4g~
+Tesla Café|45500 Fremont Blvd|09qb05d93j4g~
+Skeleton CREW MC|45845 Warm Springs Blvd|09rj05d51p4g~
+Mr Lau’s Steak House|2090 Warm Springs Ct|09r205dikd4g~
+Yung Kee BBQ Restaurant|46875 Warm Springs Blvd|09sn05b51u4g~
+Zyka Indian Fusion|47890 Warm Springs Blvd|09vd057zh64g~
+Gens Noodle House|47890 Warm Springs Blvd|09vd0580h64g~
+BKK Thai Cuisine|47894 Warm Springs Blvd|09vf057wkl4g~
+Yezi Fresh|47950 Warm Springs Blvd|09v9057u9o4g~
+Sushi Sio|47986 Warm Springs Blvd|09v40583k14g~
+Poke Doo|46529 Mission Blvd|09tm05c8i24g~
+Factory Tea Bar|46461 Warm Spring Blvd|09tb05ca374g~
+Q Cup Fremont|46529 Mission Blvd|09t005ca12a5~
+Mango Island|46531 Mission Blvd|09t405cbd84g~
+Golden Pineapple|46531 Mission Blvd|09t605ccd84g~
+Kickin Flavors 好食鸡|46537 Mission Blvd|09t505cb7y4g~
+Hotpot Buffet|46997 Warm Springs Blvd|09t605ay124g~
+Oyshi Sushi|46997 Warm Springs Blvd|09t605ayk14g~
+Washiku|46997 Warm Springs Blvd|09t605axby4g~
+Causeway Bay Bistro|46875 Warm Springs Blvd|09t305b7au4g~
+Day O Deli|46813 Warm Springs Blvd|09sy05be4d4g~
+Wennie Planet Cakery|46292 Warm Springs Blvd|09sq05cbh64g~
+Yummy Crab 麻辣小站|46260 Warm Springs Blvd|09sv05cd3k4g~
+Seoul 2go|46695 Mission Blvd|09st05c1ce4g~
+LemonGrass|46260 Warm Springs Blvd|09sw05cdlk4g~
+Wushiland Boba|46551 Mission Blvd|09sz05c837e4~
+Fremont - Warm Springs|46801 Warm Springs Blvd|09sx05bh1p4g
+Fremont (Mission Blvd)|46551 Mission Blvd|09sw05c99o4g
+Fremont Cushing Chevron Cafe|46050 Fremont Blvd|09nt05bs3i4g
+Wecare Naturally|46560 Fremont Blvd|09op059qlm4g
+Genesis Packaging|2160 Prune Ave|09r105gbf14g
+Robotics And Kids|194 Francisco Ln|09tk05bw6z4g
+Car's Cash For Junk Clunkers|908 Boggs Ave|09t105dac44g
+LED One Distribution|45885 Hotchkiss St|09su05dacu4g
+Leya Apartments|3301 Innovation Wy|09ov05enaf4g
+Embark Apartments|44762 Old Warm Springs Blvd|09pf05g1af4g
+Aya Apartments|45147 Lopes Rd|09pf05ezaf4g
+eaves Fremont|231 Woodcreek Terrace|09to05coaf4g
+Palmia Apartments|47201 Mission Falls Ct|09t405a1af4g
+Supportvectors|46540 Fremont Blvd|09on059wln4g
+Biotium|46117 Landing Pkwy|09oa05b72j4g
+RV Terra|44936B Osgood Rd|09qo05g0gz4g
+Spin A Yarn Steakhouse|45915 Warm Springs Blvd|09rr05d3jt4g
+Simmtec Inc|1200 Fulton Pl|09s405c7534g
+Encore KTV|46132 Warm Springs Blvd|09sg05coc64g
+Little By Little|46164 Warm Springs Blvd|09sn05cp2l4g
+Hilltop Gifts|47872 Warm Springs Blvd|09vc057z8j4g
+GumaGumalu Indian Restaurant & Bar|46531 Mission Blvd|09t605ccbg4g
+SOL Studios|46164 Warm Springs Blvd|09sr05cp9t4g
+Smoke Zone & Gifts|46699 Mission Blvd|09st05c2iu4g
+Donut House|46625 Mission Blvd|09t805c16l4g
+Lekitchen Inc|46356 Warm Springs Blvd|09sq05cgca4g
+Tiffany's Dance Academy|47810 Warm Springs Blvd|09v7058b5w4g
+SVSTI|1300 Fulton Pl|09s005c6hv4g
+La Quinta Inn & Suites by Wyndham Fremont / Silicon Valley|46200 Landing Pkwy|09og05bjb44g
+Ama Investments Inc|46560 Fremont Blvd|09op059qd14g

@@ -1,0 +1,382 @@
+Citibank|796 Laurel St|079l05fg1qa3
+Vista Park|Vista Park|06yd05dbfaa3
+CVS Pharmacy|1324 San Carlos Ave|078a05g2fqa3
+Shell|500 El Camino Real|078l05gr94a3
+La Corneta Taqueria|1147 San Carlos Ave|078w05gbdoa3
+Blue Line Pizza|1201 San Carlos Ave|078s05g8fya3
+Peet's Coffee|677 Laurel St|079805fz4ra3
+Nick The Greek|732 Laurel St|079c05fr9ma3
+Mountain Mike's Pizza|774 El Camino Real|079p05fsfya3
+Boba Guys|872 Laurel St|079z05f837a3
+Chase Bank|845 Laurel St|079x05fc1pa3
+Starbucks|856 Laurel St|079x05fa4ra3
+Rangoon Ruby|680 Laurel St|079605fx3da3
+SusieCakes|649 Laurel St|079305g21la3
+Dickey's Barbecue Pit|680 Laurel St|079605fw1ua3
+Nothing Bundt Cakes|864 Laurel St|079y05f91la3
+PNC Mortgage|796 El Camino Real|079r05fr1qa3
+Fifth Third Bank|644 Laurel St|079005fz1pa3
+Burton Park|900 Chestnut St|079h05dvfaa3
+Palo Alto Medical Foundation|1620 San Carlos Ave|077m05fhb0a3
+Belmont Public Library|1110 Alameda de las Pulgas|06zw05gwcs0x
+San Carlos Library|610 Elm St|078h05fgcsa3
+Pulgas Ridge off Leash Dog Trail Park|167 Edmonds Rd|072p057ifa90
+San Carlos Dog Park|666 Elm St|078a05frfaa3
+Doppio Zero San Carlos|617 Laurel St|078x05g7bua3
+Takumi|741 Laurel St|079e05fsk1a3
+LuLu's|876 Laurel St|079z05f8doa3
+Ritchey Design|575 Old County Rd|079805gplsa3
+Starbucks|1187 San Carlos Ave|078u05g94ra3
+Paris Baguette|622 Laurel St|078w05g3h6a3
+Tea Hut|711 Laurel St|079b05fv37a3
+Elia|727 Laurel St|079d05ft9ma3
+Pizza Guys|796 El Camino Real|079u05fpfya3
+Palomar Park Redwood City|Palomar Park Redwood City|0778058ofa90
+Wing Boss|680 Laurel St|079505fw47a3
+Closed|1064 Cherry St|079k05gdeoa3
+House of Bagels|605 Laurel St|078v05g71ja3
+280 Vista Point|280 Vista Point|06ym058gfaal
+Sunshine HK Cafe|648 El Camino Real|079905g7aua3
+Comerica Bank|644 Laurel St|078z05fz1pa3
+Union Bank|799 Laurel St|079p05fl1pa3
+Red Hot Chilli Pepper|1125 San Carlos Ave|078y05gdbia3
+Bianchini's Market|810 Laurel St|079r05fe9oa3
+Out of the Barrel|555 El Camino Real|079005gl2ba3
+Pulgas Ridge off Leash Dog Trail Park|167 Edmonds Rd|0704058bfa90
+Yan's Garden|885 Laurel St|07a105f84da3
+V&V Delicious Crepes|601 Old County Rd|079805gnlea3
+Footwear etc.|730 Laurel St|079c05friea3
+Diddam's|700 Laurel St|079705fu5ba3
+Bow Wow Meow|737 Laurel St|079g05ftfna3
+Rita's Italian Ice and Frozen Custard|740 El Camino Real|079m05fxbaa3
+Locanda Positano|617 Laurel St|078x05g6bua3
+BandWorks|750 Dartmouth Ave|071x05gueba3
+Trattoria Da Vittorio|617 Laurel St|078z05g7bua3
+Baklava|680 Laurel St|079205fydja3
+A Tavola|716 Laurel St|079905fsh6a3
+Speederia Pizzeria|711 Laurel St|079905fvfya3
+Santorini|753 Laurel St|079g05fqdja3
+St Charles School|850 Tamarack Ave|077405df77a3
+Heather School|2757 Melendy Dr|075305c677a3
+Bistro Mitte|749 Laurel St|079g05fr9aa3
+Stamp Bar & Grill|773 Laurel St|079k05fn1ta3
+House of Greph|17 Tulip Ln|070e05cf0ga3~
+Sora International Preschool|356 El Camino Real|078505h5gga3
+Brittan Acres School|2000 Belle Ave|077o05da77a3
+AT Sushi|626 Walnut St|078n05fvk1a3
+El Charrito|1100 Holly St|078j05gtdoa3
+Emelina's Peruvian Restaurant|1065 Holly St|078z05h1fma3
+El Maguey|1065 Holly St|078x05h1doa3
+Saffron|1143 San Carlos Ave|078x05gbbga3
+King Chuan Restaurant|1188 San Carlos Ave|078r05gb4da3
+Groovy Goose|1221 San Carlos Ave|078r05g64ra3
+Poke'd Out Fish Bar|603 Laurel St|078v05g8g3a3
+Pylos|621 Laurel St|078z05g6dja3
+Drakes|1101 San Carlos Ave|079105gf0ea3
+Number 5 Kitchen|663 Laurel St|079405g00ea3
+Spasso|769 Laurel St|079j05fobua3
+Pranzi|777 Laurel St|079k05fnbua3
+Sarah's Latin Taste|765 Old County Rd|07a005g10ra3
+Spill the Tea BBQ SC|765 Old County Rd|079z05g11ua3
+Broiler Express|895 Laurel St|07a305f7kna3
+Shiki Bistro|825 Laurel St|079u05ffbya3
+West Park Bistro|788 Laurel St|079k05fk0ea3
+Arroyo School|1710 Arroyo Ave|079205ei77a3
+Pho Vinh|1065 Holly St|078x05h1lka3
+Sakura Teppanyaki and Sushi|744 Laurel St|079e05fqbya3
+Siamese Kitchen|637 Laurel St|079005g3kla3
+Seiya|741 Laurel St|079f05fsk1a3
+Wonder Years|2851 San Carlos Ave|071w05g3gga3
+Calabria Bella Inc|1107 San Carlos Ave|078z05gdh6a3
+Ristorante Piacere Inc|727 Laurel St|079f05fuh6a3
+Grind Coffee Bar|601 Old County Rd|079c05glh6a3
+Sevda Inc|788 Laurel St|079l05fih6a3
+Hapa's Brewing Company|722 Laurel St|079905fr32a3~
+Kaigan Sushi|773 Laurel St|079l05fnbya3~
+San Carlos Childrens Theater|828 Chestnut St|078t05eukma3~
+Reach and Teach|1179 San Carlos Ave|078v05ga2ra3
+Aya Sushi|1070 Holly St|078u05h4bya3
+Mi Ranchito Taqueria|660 Laurel St|079205fzdoa3
+Jood|635 Laurel St|079005g4cra3
+Score Pizza & More|1105 San Carlos Ave|078z05gbfya3
+Vic's Restaurant|1125 San Carlos Ave|079005gdh6a3
+Daejeon Sharks|680 Laurel St|079405fw3da3
+Ceviche Bar & Grill|648 El Camino Real|079905g7h6a3
+Mama Coco|753 Laurel St|079h05fpdoa3
+Asya|773 Laurel St|079k05fokla3
+Spiedo Restaurant|769 Laurel St|079l05fph6a3
+Day Break Gourmet Cafe|1154 Arroyo Ave|07a605f93ja3
+Owada|894 Laurel St|07a105f6k1a3
+Zest Bakery|1224 Arroyo Ave|079x05f51la3
+The Reading Bug|785 Laurel St|079l05fm2ra3
+Cowabunga Creamery|784 Laurel St|079k05fk7ya3
+San Carlos Avenue Neighborhood Park|2443 San Carlos Ave|073h05fnfaa3
+Sirayvah Organic Thai Cuisine|366 El Camino Real|078505h3kla3
+Circle K|500 El Camino Real|078k05gp55a3
+888 Ristorante Italiano|888 Laurel St|07a005f6bua3
+Ciao Amore Italian Restaurant|788 Laurel St|079l05fih6a3
+Plantation Coffee Roastery|784 Laurel St|079i05fk4ra3
+China Chef|676 El Camino Real|079d05g3h6a3~
+Pizza Time|796 El Camino Real|079v05fpfya3~
+7-Eleven|1080 Holly St|078t05h355a3
+Hakkai Nigiri Bar & Tapas|1070 Holly St|078u05h5k1a3
+Tutti Frutti|1148 San Carlos Ave|078t05ge8ya3
+Barre3|617 Old County Rd|079c05gl9ta3
+Impasto Pizzeria Ristorante|661 El Camino Real|079705gfbua3
+Village Court Apartments|2251 Village Ct|06zf05graf0x
+Patxi's Pizza|677 Laurel St|079705g01sa3
+Lou's Cafe|902 Laurel St|07a205f4hta3
+The UPS Store|1180 SAN CARLOS AVE|078t05gciba3
+Chuck's Donuts|495 Old County Rd|078r05h36la3
+Therapy|709 Laurel St|079a05fv9ba3
+Vinh Hang Restaurant Corp|1065 Holly St|078y05h0h6a3
+Gourmet Indian Foods Inc|1143 San Carlos Ave|078y05gah6a3
+Subway|744 El Camino Real|079m05fwhta3
+Foodville Meats Of San Carlos|810 Laurel St|079q05fc9oa3
+The Floor Store|850 El Camino Real|07a305fh3ya3
+Mistral|6 Bridge Ct|06z705fd0e0x~
+Maverick Jack’s|622 Laurel St|078w05g33ca3~
+Gusto|619 Laurel St|078y05g6bua3~
+Tequila & Tacos|1163 San Carlos Ave|078y05gcdoa3~
+Uptown Cafe|769 Laurel St|079k05foh6a3~
+Carlmont Performing Arts Center|1400 Alameda De Las Pulgas|070n05g8e70x
+Mythos Bar & Restaurant|1201 San Carlos Ave|078q05g79ma3
+Sunshine HK Express Cafe|635 Laurel St|079105g44da3
+Nino's Ristorante & Pizzeria|621 Laurel St|079005g6fya3
+Mediterranean Fusion Cuisine|1107 San Carlos Ave|078z05gdh6a3
+Hallmark|717 Laurel St|079d05fu9ba3
+Leslie's Pool Supplies|770 El Camino Real|079p05fsjha3
+Holly Market|491 Laurel St|078b05grcxa3
+The Olive Crush|625 Laurel St|079405g3jaa3
+United States Postal Service|809 Laurel St|079s05fhgea3
+Harvest|677 Laurel St|079705fz92a3
+Casa De Flores|737 Walnut St|079605fmafa3
+Majestic Coffee & Tea|2027 San Carlos Ave|075a05f0h6a3~
+Happy Dragon Restaurant|626 Walnut St|078o05fx4da3~
+Fon Yong Chinese Food|1065 Holly St|078u05gz4da3~
+Bombay Palace|560 El Camino Real|078u05gjbga3~
+Mughal Restaurant|560 El Camino Real|078t05gjh6a3~
+Tava Indian Bistro|560 El Camino Real|078v05gkbga3~
+New Patio|552 El Camino Real|078s05glh6a3~
+Limone San Carlos|619 Laurel St|078y05g6bua3~
+Esnaf|1105 San Carlos Ave|079005gel5a3~
+Avanti Pizza and Pasta|1105 San Carlos Ave|079105gdfya3~
+Sen Thai Noodle|677B Laurel St|079605fzkla3~
+The English Rose|663 Laurel St|079405g031a3~
+Le Tajine|663 Laurel St|079405g2dza3~
+Azure|648 El Camino Real|079805g60ea3~
+Sc Noodle House|648 El Camino Real|079905g6lka3~
+Ganko Sushi|Cherry|079b05fzk1a3~
+Grand Tile|615 Old County Rd|079d05gia0a3~
+Yan's Tea|885 Laurel St|07a105f837a3~
+Viva La Vita|788 Laurel St|079l05fkbua3~
+Riviera Apartments|1810 San Carlos Ave|077705f6afa3
+Intoxalock Ignition Interlock|111 Glen Way|076205drhma3
+Prairie|655 Laurel St|079305g1m6a3
+Custom Creations|660 El Camino Real|079b05g592a3
+Granara's Flowers|145 Wildwood Ave|078l05bj8ja3
+Trestle Apartments|333 El Camino Real|078d05h5afa3
+Shelby's Garden|629 Laurel St|079005g58ja3
+Hoanghuan Inc|796 El Camino Real|079s05fpfya3~
+El Dorado Apartments|2101 Carlmont Dr|06zp05h4af0x
+Highlands Park Field|298 Aberdeen Dr|075205d4g1a3
+City Hall Dog Park|1401 San Carlos Ave|078a05fr6ia3
+San Carlos City Hall|600 Elm St|078g05foksa3
+Plaza Florist & Gifts|1171 San Carlos Ave|078v05gb8ja3
+Tamari Authentic Georgian Cuisine|1152 San Carlos Ave|078u05gd99a3
+Gelataio|644 Laurel St|079005g197a3
+Molly O's|1163 San Carlos Ave|078y05gabra3
+Rin's Bridal|616 El Camino Real|079505gc34a3
+JoeyRae|677 Laurel St|079505fzm6a3
+Orchid Room|678 Laurel St|079405fw6da3
+Clock Tower Music|676 Laurel St|079505fxeda3
+Yoga Health Center|677 Laurel St|079905fzm9a3
+Sarrtori Fine Apparel|740 Laurel St|079d05frdka3
+Nursel Central Asian & Russian Cuisine|601 Old County Rd|079905gkhia3
+Nursel Central Asian and Russian Cuisine|601 Old County Rd|079a05gmhia3
+Grand Bazaar Foods|751 Laurel St|079i05frjaa3
+The Crepe Stop|852 Laurel St|079w05fbf8a3
+Arbor Bay School|1017 Cedar St|079e05dqjba3
+The Cask Wine Bar|782 Laurel St|079j05flm3a3
+Shop Nordic Nest|781 Laurel St|079l05fm8ja3
+City Hall Park|San Carlos ave|078805ft6ia3
+Laurel Street Arts|733 Laurel St|079g05fu0ya3
+Rouge Lounge|890 Laurel St|07a105f6m3a3
+Successhacker|809 Laurel St|079v05fjlna3
+San Carlos Post Office|809 Laurel St|079r05fhgea3
+Little Learners Preschool|785 Walnut St|079c05ffgga3
+Brisket Prime Test Store|131 Ruby Ave|079t05b71ua3
+Faith and Spirits|765 Laurel St|079j05fp4oa3
+The Grilled Company, Inc|825 Laurel St|079w05ffbya3
+Arguello Tennis Courts|Phelps Rd|074r05flkia3
+The Livin Room|677 Laurel St|079805fzd3a3
+Town|716 Laurel St|079a05ftjta3
+Ayate Linens|985 E San Carlos Ave|079t05h0fda3
+Ledger Systems Inc|865 Laurel St|07a205fb53a3
+Max Muscle San Carlos powered by NorCal Nutrition|900 Laurel St|07a205f5lma3
+San Carlos Recreation Center|1700 Brittan Ave|079s05dm9ta3
+Bistro Burger|1152 San Carlos Ave|078s05ge2la3~
+Bair Island Tap & Eatery|635 Laurel St|079105g40ea3~
+Nepali Momo & Tandoori Kitchen|1107 San Carlos Ave|078z05gd12a3~
+Pudley's Tavern & Grill|774 El Camino|079r05fs3ca3~
+Emergency BBQ & Del-Q-Tessen|765 Old County Rd|079z05g11ua3~
+Garage Door Repair San Carlos|728 Elm St|078v05f9a0a3~
+Carlos Club|548 El Camino Real|079405gcc6a3
+St Charles Church|880 Tamarack Ave|077f05d2hda3
+SP+|Woz Way- Between Park & San Carlos|078z05ggfbaf
+Paragon Montessori|1040 Drake Ct|074105awgga3
+Mariachi San Carlos|1800 San Carlos Ave|077805f8eca3
+Bloom Sunshine Flowers|2 Devonshire Blvd|074j05ez8ha3
+Deluxe Salon|461 Laurel St|078a05gp59a3
+Happy Campers Preschool|510 Laurel St|078d05gjgga3
+Skin Care by Sally|626 Walnut St|078l05fx59a3
+Earthy Treasures|1221 San Carlos Ave|078o05g5m6a3
+Learningtech|1180 San Carlos Ave|078s05gd6za3
+Agora Greek & Mediterranean Cuisine|1152 San Carlos Ave|078t05gd9ma3
+B Chic Fashions|1245 San Carlos Ave|078p05g47xa3
+Bath Pro Remodeling|649 Laurel St|079205g1c9a3
+Society|625 Laurel St|079005g5ima3
+Pilita Mediterranean Turkish Grill|680 Laurel St|079205fydja3
+The Perfect Rose|657 Laurel St|079305g07xa3
+Brogue|638 El Camino Real|079705g74ma3
+Holly Hill|701 Laurel St|079a05fx7xa3
+Sweet Tea Flowers|1143 Cherry St|079a05fw8ja3
+Unseen|701 Laurel St|079905fw7xa3
+Dona's Hallmark Shop|717 Laurel St|079c05fu8ja3
+The Cobbler|745 Laurel St|079f05fsiea3
+Dosachaat Cafe|601 Old County Rd|079905gk8ma3
+Laurel Street Park|759 Laurel St|079j05frg1a3
+The Kids Company|781 Laurel St|079k05fn4aa3
+Nicolosi Distributing|975 E San Carlos Ave|079v05h31ba3
+Beaducation|1010 Terminal Way|07a805gd0ya3
+Gracie's Delectables|902 Laurel St|07a205f4hta3
+Planet Halo Health|864 Laurel St|079y05f8dia3
+Madsen Field|1001 Chestnut St|079j05dj1xa3
+Arranged4comfort|790 Laurel St|079l05fi92a3
+Mustang Hall|828 Chestnut St|078v05eshva3
+Camilleri Family Farms|1462 Edgewood Rd|078z058m7s90
+Trinity Presbyterian Preschool|1106 Alameda de las Pulgas|077j05bugga3
+San Carlos City Police Chief|600 Elm St|078a05fpg4a3
+Terry Stogner Gymnasium|1400 Alameda de las Pulgas|071c05g09t0x
+Devonshire Little Store|20 Devonshire Blvd|074i05ev55a3
+Taurus Steakhouse San Carlos|727 Laurel St|079f05fujta3
+Original Buffalo Wings Restaurant|1065 Holly St|078z05h048a3~
+Blue Oak Trail|Blue Oak Trail|072h057paba3
+Flo 39|1226 Arroyo Ave|079q05f24ma3
+Highlands Sports Bar & Grill|644 Laurel St|079005g0jja3
+Sneakers American Grill|650 Laurel St|079105fzgma3
+Casa Mia - San Carlos|666 Laurel St|079305fxh6a3
+The Rail Sports Bar & Lounge|612 El Camino Real|079305gdjja3
+The Church of Jesus Christ of Latter-day Saints|1475 Edgewood Rd|0792058k4g90
+Top Of The World|507-563 Crestview Dr|070e05byafa3~
+Merlion Games|628 El Camino Real|079505g9aha3
+San Carlos Chamber Of Commerce|610 Elm St|078g05fh42a3
+Hastings Tot Lot|Raccoon Run Trail|06yv05fyg10x
+Cigars & More|666 Laurel St|079205fxiua3~
+Rally Gymnastics|747 Laurel St|079f05fs9ua3~
+Palomar Park, California||076b058ffa90
+Positano Wine Bar|619 Laurel St|078x05g7h6a3~
+Highlands Park Playground|293 Aberdeen Dr|075305dcg1a3
+Cuisinett Bistro And Market|1105 San Carlos Ave|079005gd2la3
+Michael Toschi International|1144 Holly St|078f05griea3
+San Carlos Human Resources|600 Elm St|078g05foksa3
+San Carlos Fire Station 13|525 Laurel St|078i05gk83a3
+Toot Sweet Frozen Yogurt|1148 San Carlos Ave|078v05ge8ya3
+Lark Artisan Store San Carlos|641 Laurel St|079105g38ja3
+AT&T Store|1101 San Carlos Ave|079105gedta3
+Graffeo Leather Collection|661 Laurel St|079605g1cqa3
+San Carlos Farmers' Market|700 Laurel St|079a05ftgka3
+Gotochocolates Wholesale|765 Old County Rd|07a005g13qa3
+TasteVin Wine Bar & Bistro|890 Laurel St|079z05f7m3a3
+First Baptist Church|787 Walnut St|079g05fh1ra3
+Sequoia Parents Nursery School|1839 Arroyo Ave 2nd floor|078y05dtgga3
+EVgo|610 Elm St|078l05fg7la3
+Soccer camps in San Carlos|600 Elm St|078f05fmixa3
+Trinity Presbyterian Church|1106 Alameda de las Pulgas|077h05bs4ga3
+Dusky Footed Woodrat Trail|Dusky Footed Woodrat Trail|06z905awaba3
+The Sensi Society Dispensary|634 El Camino Real|079705g83ra3
+Vinted Go Parcel Shop|El Camino Real 636|079705g9ida3
+Pulgas Ridge Open Space Preserve|Edmonds Rd|072n0583eg90
+Dynasty Cleaners|665 Laurel St|079505g26sa3
+Guaranty Bank|796 El Camino Real|079s05fp1qa3~
+Sunny Side Up Yoga|624 Cedar St|077v05fam9a3~
+San Carlos Fire Department|1250 San Carlos Ave|078u05g683a3
+Mariposa Upper Elementary School|750 Dartmouth Ave|071t05gz77a3~
+Brittan Heights Pool|3323 Brittan Ave|0720059ak3a3~
+M&M Youth Sports|276 Fir St|076w05gnjga3~
+Dominge's Gourmet Market & Deli|1143 San Carlos Ave|078x05gbh6a3~
+Urbanization|1179 San Carlos Ave|078x05g9m6a3~
+La Nails|El Camino Real|078r05gm59a3~
+Carlos Lighting|1156 San Carlos Ave|078s05geaqa3~
+San Remo's Ristorante & Pizzeria|1152 San Carlos Ave|078s05gebua3~
+Swedish Covenant Hospital - ICU|5145 N|078r05g6b028~
+Depot Cafe|599 El Camino Real|079105gl68a3~
+Rail Club|612 El Camino Real|079305gcjja3~
+The Golden Corner|672 Laurel St|079205fy1sa3~
+Faith And Sprits|675 Laurel St|079705fz4oa3~
+Fshstuff|1161 Cherry St|079b05fx4ma3~
+Hot Harvest Nights Farmers' Market|Laurel Street|079c05fs7ta3~
+Figi Water|2629 San Carlos Ave|072v05gb4ma3~
+San Carlos Closed 10/12 for Holiday|796 Laurel St|079n05fh1pa3
+Samtrans|1250 San Carlos Ave|078j05g858a3
+Gordon Aatlo Designs|1217 San Carlos Ave|078q05g7c1a3
+99 Things in San Mateo|1250 San Carlos Ave|078e05g46ba3~
+Poppy Boutique|1213 San Carlos Ave|078s05g6m6a3~
+San Carlos Charter Learning Center|750 Dartmouth Ave|071z05h3gpa3
+Brittan Heights Condo Association Clubhouse|3323 Brittan Ave|071z059dafa3
+San Carlos Adult Community Center|601 Chestnut St|078505fn4ya3
+Ralph D. Percival Memorial Vista Point|I-280|06ys058fafa3
+Meat Potatoes & Toasted Buns, Inc|644 Laurel St|078z05fzh6a3
+San Mateo County Sheriff's Office|600 Elm St|078g05fng4a3
+San Carlos Fire Station 16|1280 Alameda|078405bf83a3~
+Skylawn Memorial Park Flowers|701 Laurel St|079a05fx8ha3~
+Victorian Decorative Arts Shop|1149 Cherry St|079b05fy0ja3~
+Personally Fit Fitness Center|900 Laurel St|07a205f49ta3~
+Duncan Motors|1655 El Camino Real|079405bolba3
+Belmont Youth Soccer Camps & Clinics|1400 Alameda De Las Pulgas|070z05g4jl0x
+Holy Trinity Lutheran Church|149 Manzanita Ave|076x05gi4ga3
+Tiernan Opticians|1225 San Carlos Ave|078r05g5iga3
+Stepford|751 Laurel St|079h05fqiga3
+Blind Tasting Restaurant And Wine Bar|749 Laurel St|079i05frm3a3
+Crossing Community Church|1315 Alameda de las Pulgas|070y05go4g0x
+Fale Hufanga Tongan Umc|2851 San Carlos Ave|071x05g34ga3
+Holly Cleaners & Tailors|1152 Holly St|078f05gq6sa3
+Community Church San Carlos|1336 Arroyo Ave|079r05f14ga3
+Bay Area Educational Theater Company|1030 Terminal Way|07a205g9fja3
+San Carlos City Manager|600 Elm St|078a05fp9la3
+Caio Terra Academy San Carlos|677 Laurel St|079805fzdba3
+Ramo's Food|Industrial Rd|078f05g28pa3~
+ABC Cleaners|445 Old County Rd|078q05h56sa3~
+Avenir Restaurant Group|716 Laurel St|079805fs58a3
+Astro Appliance Service|751 Laurel St|079g05fr0ka3
+Laurel Quality Cleaners|878 Laurel St|07a005f76sa3
+Fully Alive Community Church|1336 Arroyo Ave|079r05f14ga3
+First Tongan Assembly of God|1416 Arroyo Ave|079i05ewfia3
+The Bridge Foursquare Church|1566 Arroyo Ave|079805eq4ga3
+San Carlos School Of Ballet|737 Walnut St|079605fl5wa3
+Samtrans Bus 390|1250 San Carlos Ave|078j05g8gqa3~
+Fitwize 4 Kids|638 El Camino Real|079705g79ta3~
+St. Charles|Tamarack Ave|06zn05f14ga3~
+A Vintage Pool Service|636 Palomar Dr|076c05943a90~
+St Charles Men's Club|880 Tamarack Ave|077d05d7fza3~
+Rosai's Fine Jewelers|577 Laurel St|078r05gec1a3~
+El Zarpe, San Carlos|San Carlos|079105ge1sa3~
+Shmash'd Burgers|https://shmashd.com/|079105gj8pa3~
+Bloomingayle's Antiques & Gifts|645 Laurel St|079405g20ja3~
+Episcopal Church of The Epiphany|1839 Arroyo Ave 2nd floor|079105du4ga3
+Wizbots Robotics & Coding Camps|750 Dartmouth Ave|072505gm70a3~
+San Carlos Art & Wine Faire|610 Elm St|078g05fh81a3~
+San Carlos Community Development|600 Elm St|078a05fp9la3
+Coastline Academy Driving School - Peninsula|1125 San Carlos Avenue|078z05gb6pa3
+Bay Area Homes & Estates|70 Palomar Oaks Ln|078005823a90~
+Speedy Appliance Repair|517 Sycamore St|077305fj3aa3~
+San Carlos Appliance Repair|1025 Tanklage Rd|076z05dn0ka3~
+San Mateo County Transportation Authority|1250 San Carlos Ave|078k05g89la3
+Gherkin's Sandwich Shop - San Carlos|635 Laurel St|079205g4hta3
+San Carlos Parks & Recreation Department|610 Elm St|078b05fq9la3
+Mid-peninsula Vineyard Christian Church|1566 Arroyo Ave|079705eq4ga3
+San Carlos Parks & Recreation|601 Chestnut St|078905fp9la3~
+San Carlos Public Works|600 Elm St|078a05fp9la3~
+Miele Appliance Repair San Carlos|1225 Industrial Rd|078405fb0ka3~
+Community United Church of Christ|1336 Arroyo Ave|079p05f24ga3~
+Master Mart Floor Coverings, Inc.|1034 Terminal Way|07a305ga3ya3

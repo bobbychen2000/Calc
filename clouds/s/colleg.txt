@@ -1,0 +1,671 @@
+Carrington College|380 Civic Dr|08pe08yy4s8h
+Carrington College|1313 W Robinhood Dr|0ehb09934sc4
+Carrington College|15555 E 14th St|08af06xw4sai
+Carrington College|5883 Rue Ferrari|0az803gi4saf
+Unitek College|257 Longford Dr|05qs06m04sbw
+College of San Mateo|1700 W Hillsdale Blvd|06o705ob4sal
+West Valley College|14000 Fruitvale Ave|096a03lb4sbf
+Ohlone College Library|43600 Mission Blvd|09x205mlcs4g
+Chabot College Library|25555 Hesperian Blvd|08fw06hvcs4w
+Laney College|900 Fallon St|078907oy4s7r
+Pre College MESA SJSU|1 Washington Sq|0a6h044f4saf
+Los Medanos College|2700 E Leland Rd|0abz09ay4s8g
+Carrington College|8909 Folsom Blvd|0e3u0djp4s9r
+TTL College|345 E Santa Clara St|0a5o045y4saf
+Lema city College|Rodda Hall North|0d6q0dfr4s9r
+Ohlone College Newark Center|39399 Cherry St|098405ja4s7i
+Laney College Library|900 Fallon St|078h07owcs7r
+College of San Mateo Library|1700 W Hillsdale Blvd|06ob05oc4sal
+West Valley College Library|Library|097103kxcsbf
+Salesian College Preparatory|2851 Salesian Ave|06mq08w9aa96
+Contra Costa College pool|2999 Castro Rd|06mw090h4sao
+Gavilan College|365 4th St|0dvb00eg4s53
+Las Positas College|3000 Campus Hill Dr|0asu070x4s60
+Life Chiropractic College West|25001 Industrial Blvd|08cq06gu4s4w
+College Park High School|201 Viking Dr|08pu08zmaa8h
+Stevenson College||08uw01iq4sb5
+Jackson Theatre Ohlone College|43600 Mission Blvd|09xb05n2km4g
+Foothill College|12345 El Monte Rd|089q04by4s67
+Crown College|628 Crown Rd|08u701jn4sb5
+City College of San Francisco|1800 Oakdale Ave|067v078b4sa5
+Cabrillo College|6500 Soquel Dr|09ti01gm4s0l
+Ohlone College|43600 Mission Blvd|09wl05m44s4g
+College of Marin|1800 Ignacio Blvd|04si09u74s7p
+Diablo Valley College|321 Golf Club Rd|08pk090n4s8h
+Napa Valley College|1088 College Ave|05qh0d6v4sbz
+College Of San Mateo|1700 W Hillsdale Blvd|06x905um4sal
+City College of San Francisco|808 Kearny St|064w07oi4sa5
+City College of San Francisco|50 Frida Kahlo Way|05s007554sa5
+Merritt College|12500 Campus Dr|07zc07mw4s7r
+San José City College|2100 Moorpark Ave|09ti03yy4saf
+College Park|780 Stockton Ave|09wt046rkzaf
+College of Marin|835 College Ave|050o08x24s4s
+Napa Valley College|2277 Napa Vallejo Hwy|07540bde4s7f
+Pacific Union College|One Angwin Ave|05v80dnl4s0g
+Heald College|875 Howard St|065307kp4sa5
+Gavilan College|5055 Santa Teresa Blvd|0clc01bh4s4m
+Las Positas College|3400 Las Positas Rd|0b4906yf4s60
+Gateway to College Academy|680 Sonoma Mountain Pkwy|04cw0bboaa8d
+Solano Community College|4000 Suisun Valley Rd|08ac0b2m4s3y
+College Park|17 College Park|0b6k0dhefa2x
+San Jose City College|600 S Bascom Ave|09se03zb4saf~
+California College Of The Arts|620 Jones St|062n07m84sa5
+Solano Community College|4000 Suisun Valley Rd|08c10b2o4s3y
+City College of San Francisco|750 Eddy St|060o07l64sa5
+Ohlone College|35753 Cedar Blvd|08yq05se4s7i
+Kash Career College|2344 Arden Way|0dtm0dus4s9r
+Canada College|4200 Farm Hill Blvd|077s04zo4s90
+Oakes College|231 Oakes Rd|08ru01gg4sb5
+Mission College|3000 Mission College Blvd|09da04jw4sb3
+San Joaquin Delta College|5151 Pacific Ave|0eic09824sc4
+Cosumnes River College|8401 Center Pkwy|0dpp0crh4s9r
+Kresge College Office|510 Porter-Kresge Rd|08qv01it4sb5
+Merrill College|641 Merrill Rd|08uj01jj4sb5
+Medical Career College|41300 Christy St|09e705in4s4g
+Middle College High School|2600 Mission Bell Dr|06mi090jaaao
+Zaytuna College|1712 Euclid Ave|078x08b74s13
+Middle College High School|5151 Pacific Ave|0eiy097xaac4
+Christian Life College|9023 West Ln|0eo709hm4sc4
+Asher College|1215 Howe Ave|0drm0dsl4s9r
+Folsom Lake College|10259 Folsom Blvd|0eky0ds24s8v
+Skyline College|3300 College Dr|05nw06el4sa2
+College Nine|702 College Nine Rd|08tg01jt4sb5
+De Anza College|21250 Stevens Creek Blvd|08wv04084s2s
+Biohealth College|2665 N 1st St|09su04ja4saf
+Canada College Library|4200 Farm Hill Blvd|077l0509csdp
+Menlo College|1000 El Camino Real|07s705274s0r
+College of Alameda|555 Ralph Appezzato Memorial Pkwy|073q07kv4s07
+Mills College|5000 MacArthur Blvd|07uq07k34s7r
+Ac College|1590 Oakland Rd|0a2j04h94saf
+Berkeley City College|2050 Center St|076d08984s13
+Santa Rosa Junior College|1501 Mendocino Ave|03oy0crt4sbb
+Santa Rosa Junior College|5743 Skylane Blvd|032p0dak4sdk
+Solano Community College|2001 N Village Pkwy|09pl0car4scx
+Los Medanos College Library|E Leland Rd|0abz09b4cs8g
+Pacific Technical College|1754 Technology Dr|09vu04e54saf
+College Park Elementary School|715 Indian Ave|06qi05zu77al
+Cabrillo College Dental Hygiene Clinic|6500 Soquel Dr|09uu01gc4s0l
+UCSC Porter College|301 Heller Dr|08r701hz4sb5
+College Ten|600 McLaughlin Dr|08t501jq4sb5
+Cosumnes River College Stadium|8401 Center Pkwy|0dog0crijp9r
+California College Of The Arts|5212 Broadway|07br07zs4s7r
+Aspire Richmond California College Preparatory Academy|3040 Hilltop Mall Rd|06qk0935aa96
+Cosumnes River College Stadium|8401 Center Pkwy|0dqk0crmjq9r
+Merritt College|1900 Fruitvale Ave|07ji07l14s7r
+Sacramento City College|3835 Freeport Blvd|0d7i0dfu4s9r
+SJSU Lurie College of Education|One Washington Street|0a6k04484saf
+College Time Now|129 Main St|05xz05624s4v
+Cowell College|1156 High St|08u701iq4sb5
+College Summit|703 Market St|065907m84sa5
+Shiloh Bible College|3295 School St|07nh07nn4s7r
+Career and College 360|51 E Campbell Ave|09ni03rh4s1u
+Monsbey College|6 Hangar Way|0av901044sda
+Adroit College|1851 McCarthy Blvd|09wy04ms4s6o
+Delta College|2073 Central Pkwy|0cpm07br4scm
+Sae Expression College|6601 Shellmound St|06z8082z4s3t
+Dharma College|2222 Harold Way|076j088t4s13
+New College Berkeley|2029 Durant Ave|076o088c4s13
+St Albert's College|5890 Birch Ct|07c6082y4s7r
+Empire College|3035 Cleveland Ave|03mo0cve4sbb
+SUM Napa Bible College|100 Anderson Rd|07700b714s7f
+Kaplan College|722 W March Ln|0ejr096s4sc4
+Calbright College|1102 Q St|0d5l0do74s9r
+Bryan College|2317 Gold Meadow Way|0ey40e2l4s4q
+City College of San Francisco Mission Center|1125 Valencia St|060i07d84sa5
+Foothill College Library|12345 El Monte Rd|089e04c3cs67
+Diablo Valley College Library|321 Golf Club Rd|08pc090jcs8h
+Lam Family College of Business|Business Building|05kx07454sa5
+College Terrace Library|2321 Wellesley St|084104t4cs84
+Peralta Colleges Foundation|333 E 8th St|079307nl4s7r
+Latino College Prep Academy|14271 Story Rd|0aoe04b9aaaf
+KIPP Navigate College Prep|1750 S White Rd|0arb047paaaf
+Saint Mary's College Library|1928 Saint Marys Rd|08em08154s70
+Tecoy Porter College Prep|2801 Meadowview Rd|0db70cz9aa9r
+William Lee College Prep|3300 Stockton Blvd|0dh90dgg4s9r
+Porter College|1156 High Street|08r701hz4sb5
+Heald College|350 mission|067507n94sa5~
+Heald College|5130 Commercial Cir|090v09el4s2i~
+Health Career College|115 Crescent Dr|08s708tv4s8h
+City College of San Francisco EMS Program|1860 Hayes St|05t407ik4sa5
+Evergreen Valley College|89 Post St|0a3j044j4saf
+Alan Rowe College Prep|9424 Big Horn Blvd|0dtw0cgraa3n
+Kipp King Collegiate High|2005 Via Barrett|083m06qvaaaj
+Bellarmine College Preparatory|960 W Hedding St|09w0046qaaaf
+KIPP San Jose Collegiate|1790 Educational Park Dr|0acb04dyaaaf
+College of Marin Athletics|700 College Ave|051108vw4s4s
+The College Preparatory School|6100 Broadway|07es0837aa7r
+Diablo Valley College||08rw08uy4s8h
+Environmental Center at Merritt College|12500 Campus Dr|080007mu4s7r
+College Park San Jose California|College Park San Jose|09vq0469faaf
+UC Davis College of Engineering|2063 Bioletti Way|0b5e0def4s2x
+Aspire Benjamin Holt College Preparatory Academy|3201 Morada Ln|0ev109jsaac4
+Western Career College|15555 E 14th St|08af06xx4sai~
+Carrington College Rancho Cordova|11000 Olson Dr|0esq0dun4s8v
+Mills College Art Museum|5000 MacArthur Blvd|07uu07l30u7r
+City College Light Rail|3508 24th St|0d9b0dg3kz9r
+Las Positas College|5053 Pavo Ct|0ban072j4s60~
+San Joaquin Delta College|1895 W Lowell Ave|0dhg07b54scm
+West Valley College Music Department|Music Building|097503l74sbf
+UCSC Rachel Carson College|Rachel Carson Road|08rf01gz4sb5
+American College of Nursing|1855 Gateway Blvd|08xa091d4s2i
+Foothill College|3172 Emerson St|089d04sy4s84~
+City College of San Francisco|33 Gough St Rm 29|060b07i04sa5~
+Porter College|301 Heller Dr|08ut01db4sb5~
+Crown College|1156 High St|08uu01db4sb5~
+College Square|W Stockton Blvd|0dsb0crjih9r~
+EOPS Gavilan College|5055 Santa Teresa Blvd|0cl001ca4s4m
+Cabrillo College Library|1000 Cabrillo College Dr|09u701gocs0l
+Cabrillo College|104 Whispering Pines Dr|091x01vn4sbh~
+Aspire California College Preparatory Academy|2125 Jefferson Ave|0742088zaa13
+Graduate College of Education|Burk Hall|05k8074c4sa5
+SparkPoint at Skyline College|Building 1|05nh06eb4sa2
+Legend College Preparatory|21710 Stevens Creek Blvd|08ua0418aa2s
+San Francisco Barber College|64 6th St|063n07kk4sa5
+College of Adaptive Arts|14000 Fruitvale Ave|096d03l04sbf
+Golden State Baptist College|3520 De La Cruz Blvd|09oq04j44sb3
+National College Of Physicians|1001 Bridgeway|05j108614sbg
+Bay Cities Bible College|1712 Alcatraz Ave|075l08384s13
+SVHS College & Career Center|20000 Broadway|05pr0bfj4sbs
+College of Biological Sciences|Green Hall|0b4t0dfb4s2x
+College of Letters & Science|101 Durant Hall|0793089l4s13~
+Saint Mary's College Museum of Art|1928 St Marys Rd|08fb08130u70
+NPCD Bible College|480 McCreery Ave|0agf047y4saf
+Mission Early College High School|3000 Mission College Blvd|09dw04kmaab3
+Merritt College at Fruitvale|2325 E 12th St|07fm07ks4s7r
+College Heights Park||08x806lnfa4w
+Gavilan College Aviation|Magnum Aviation|0cm801bi4sak~
+Gavilan College Aviation|Magnum Aviation|0clk019f4sak~
+Gavilan College Aviation|Gavilan College Aviation|0cl601cj074m~
+Foothill College Gallery|6100 Perimeter Rd|089q04bu4s67
+Gavilan College Theater|5055 Santa Teresa Blvd|0ckt01ckkm4m
+Mission College Baseball Field|Mission College Baseball Field|09dh04kz4sb3
+Sodexo Dining at Menlo College|1000 El Camino Real|07rx052e0e0r
+Sacramento State College of Business Administration|6000 J St|0dp70dl84s9r
+Los Rios Community College District|1919 Spanos Ct|0drc0dqb4s9r
+Gavilan College|490 Skylane Dr|0duy00p64s53~
+Cornerstone International College|9701 Elk Grove Florin Rd|0e470cdy4s3n
+Unitek College|6800 Santa Teresa Blvd|0axq03bnjbaf
+Moler Barber College|13128 San Pablo Ave|06p208vp5aao
+TRIO Mission College|3000 Mission College Blvd|09e004km4sb3~
+Samuel Merritt College|1610 Arden Way|0do20dvo4s9r~
+Cañada College-International Student Center||077j05054s90
+Moler Barber College|22425 Main St|08lv06qv5a4w
+California Concordia College|6325 Camden St|07uk07i44s7r
+Pacific Union College|25 Executive Ct|079u0b054s7f~
+Cañada College Theatre|Cañada College|077n0500km90~
+sf comedy college|414 Mason St|063k07mc4sa5~
+Laney College Theater|900 Fallon St|078r07oqkm7r~
+International College|300 S 1st St|0a4u043m4saf~
+Cosmotek College|1375 Blossom Hill Rd|0a4503fn4saf~
+Delta College Atherton Theatre||0ej40981kmc4
+California College Of Arts|455 Irwin St|066o07gn4sa5
+Stevenson College||08rh01jf4sb5
+ACCEL Middle College|3095 Yerba Buena Rd|0b3i03v8dqaf
+Bartending College|9529 Folsom Blvd|0ec70dnzh69r
+Los Rios Community College District|1410 Ethan Way|0dqj0dth4s9r
+Sweeney Ridge Trailhead - Skyline College|College Loop Dr|05vp06gwfaa2
+College Park Elementary School|1001 Bermuda Dr|06xz05sv77al
+KIPP San Francisco College Preparatory|1195 Hudson Ave|06b50774aaa5
+Cabrillo College Watsonville Center|318 Union St|0b5b00uq4sda
+Contra Costa Medical Career College|4041 Lone Tree Way|0asg092x4s0j
+Xavier College School of Nursing|1340 N El Dorado St|0epm08zz4sc4
+Washington Middle College High School|637 Todhunter Ave|0cuo0dvcaadf
+Sacramento City College West Campus|1115 W Capitol Ave|0cxr0dqr4sdf
+Gates College|1525 McCarthy Blvd|09vk04oi4s6o~
+California College|980 9th St|0d5m0dqs4s9r~
+San Mateo County Community College District|3401 CSM Dr|06ni05n54sal
+Leadership Public Schools College Park|8601 MacArthur Blvd|07zz07esaa7r
+Eleven College Avenue|11 College Ave|09ep038xh668
+De Anza College Stadium & Track|21250 Stevens Creek Blvd|08wv0408jp2s
+Lucas College and Graduate School of Business|1 Washington Sq|0a7104584saf
+Foothill College Sunnyvale Center|1070 Innovation Way|091c04o14sc9
+College of Environmental Design|230 Bauer|07al089f4s13
+Rausser College of Natural Resources|130 Hilgard Way|077w08a04s13
+Solano College Automotive Campus|1687 N Ascot Pkwy|07mr0aa54scy
+Santa Rosa Junior College Roseland|950 S Wright Rd|03c10cix4sbb
+Buckingham Collegiate Charter Academy|100 McClellan St|09dw0c0uaacx
+Stockton Unified Early College Academy|349 E Vine St|0eqq0904aac4
+California Northstate University College of Health Sciences|2910 Prospect Park Dr|0etc0duf4s8v
+Teachers College of San Joaquin|2721 Transworld Dr|0f7608jr4sc4
+Sj City College|1179 Panoche Ave|0aes043j4saf~
+Intercoast Colleges Fairfield Campus|5253 Business Center Dr|08410awe4s3y
+Accel Middle College|3095 Yerba Buena Rd|0b1h03v5aaaf~
+Cañada College Baseball Field||078204zkaa90
+Skyline College Transfer Center|3300 College Dr|05ps06f94sa2
+Chabot-Las Positas Community College District|7600 Dublin Blvd|09su06z14s37
+Diablo Valley College San Ramon Campus|1690 Watermill Rd|09yd07da4sar
+Samuel Merritt College of Summit Medical Center|370 Hawthorne Ave|078307vm4s7r
+Napa Valley College McCarthy Library|2277 Napa Vallejo Hwy|07570bcucs7f
+Sacramento Theological Seminary & Bible College|3725 Marysville Blvd|0dnl0e5y4s9r
+Eastside College Preparatory School|1041 Myrtle St|088m054eaa3d
+Hayward Collegiate|166 W Harder Rd|08mg06jl774w
+Gavilan College Football Field||0clx01b44s4m
+Gavilan College Community Education|560 Bailey Ave|0b6u030m4saf
+Barneys College Inc|5819 College Ave|07bb082ph67r
+Saint Mary's College of California|1928 St Marys Rd|08ex08164s70
+Saint Mary's College High School|1294 Albina Ave|072k08ctaa13
+UC Berkeley College of Engineering|320 Mclaughlin Hall|079d08aa4s13
+Bowles Hall Residential College|1928 Bowles Hall|07bl089t4s13
+Solano Community College Vallejo Center|545 Columbus Pkwy|07p00aat4scy
+Contra Costa Community College District|500 Court St|087t09en4s6d
+Benerd College at University of the Pacific|3601 Pacific Ave|0ekl093b4sc4
+EPIC Bible College and Graduate School|4330 Auburn Blvd|0e6c0e8l4s9r
+Pacific Union College Library|1 Angwin Avenue|05v50dnics0g
+Carrington College|6001 Shellmound St|06zq081a4s3t~
+Los Medanos College Brentwood Campus|101 Sand Creek Rd|0bl908uy4s1c
+Aspire Golden State College Preparatory Academy|1009 66th Ave|07q807egdq7r
+UEI College|4424 Florin Rd|0dh40d2tln9r
+San Jose Christian College|1190 Saratoga Ave|09f203vr4saf~
+Assn Of Independent Ca College|1121 L St|0d6f0dpu4s9r~
+College of Science and Engineering|San Francisco State University|05ky074n4sa5
+Aspire College Academy|8030 Atherton St|07xx07f1hv7r
+Cogswell Polytechnical College|1175 Bordeaux Dr|092l04om4sc9~
+Las Positas College Performing Arts Center|3000 Campus Hill Dr|0atu06zxkm60
+California College of Arts and Crafts|5275 Broadway Ter|07bw07zr4s7r
+College Of San Mateo Coastside|650 Mills Street|05xz054n4s4v~
+City College: Bungalow 600s|50 Phelan Ave|05sy07564sa5~
+Cabrillo College Plant Sale|6500 Soquel Drive|09v201he4s0l~
+West Valley Community College|1704 Saratoga Ave|09bj03sg4saf~
+Zaytuna College Upper Campus|2770 Marin Ave|079a08gv4s13~
+Napa Valley College Track|2277 Napa Vallejo Hwy|074v0bdgkv7f~
+College Greens Shopping Center|8375 Folsom Blvd|0dxb0dhmih9r~
+Montessori Teacher's College|4718 Engle Rd|0e8o0e4t4s1z~
+Evergreen Valley College Theater|Visual Performing Arts|0b3p03uv4saf
+Sjeccd College Extension Campus in Milpitas|1450 Escuela Pkwy|0a0u051k4s6o
+Pacific Collegiate School|255 Swift St|08vl016i77b5
+Capitol Collegiate Academy|4500 Roosevelt Ave|0dgy0ddl779r
+Rachel Carson College|356 Rachel Carson Rd|08rd01h44sb5~
+Metro Academies College Success Program|San Francisco State University|05l707414sa5
+San Francisco International University College of Law|400 Oyster Point Blvd|06az06od4sbw
+Foothill College Middlefield Campus Pavilion|4000 Middlefield Rd|08fj04r94s84
+East Bay College of Business & Economics|25800 Carlos Bee Blvd|08tm06lq4s4w
+Palmer College Of Chiropractic West Campus|90 E Tasman Dr|09pg04pj4saf
+Ex'pression College for Digital Arts|1751 Fox Dr|0a0404id4saf
+Berkeley Christian College and Seminary|320 13th St|076r07qh4s7r
+The Cornerstone Bible College And Seminary|710 Broadway St|07ci0a554scy
+College Park High School Choirs|College Park High School|08p8090dfa8h
+College of Agricultural and Environmental Sciences|150 Mrak Hall Dr|0b700deh4s2x
+College of Continuing Education|3000 State University Dr|0dqt0dj64s9r
+California Tribal College|6000 J St|0dov0dlz4s9r~
+City College Of San Francisco Airport Campus|San Francisco International Airpor|06ap06g54sa5
+Hazel Mahone College Prep|3750 Rosin Ct|0dbb0e64779r
+Merritt College Building H: Landscape Horticulture|12500 Campus Dr|07z007nw4s7r
+De Brabander California College Of Nursing|6 W Main St|0eq308vz4sc4
+College Focus|251 Park Rd|06l106014s1l~
+The College Company|411 Borel Ave|06sb05rx4sal~
+Zaytuna College Bookstore|2401 Le Conte Ave|078h08b62r13
+Western Career College|6001 Shellmound St|06zq081a4s3t~
+College Square|10 Golf Club Rd|08r4091kih8h~
+Saint Mary's College of California Bookstore|1928 Saint Marys Rd|08f3080x2r70
+Unitek College Hayward Campus|21615 Hesperian Blvd|08d606n3ep4w
+MedTek College|2020 Hurley Way|0dr40dst4s9r~
+Foothill College Pool|Foothill College|08ad04cfji67
+College Restaurants Inc|459 Lagunita Dr|07xv04tgh6c1
+Brooks College (sunnyvale)|1250 Borregas Ave|094904p44sc9
+Unitek College Fremont Campus|4670 Auto Mall Pkwy|09jz05gzep4g
+Destination College Advising Corps|University of|0778088s4s13
+College Point Cafe|5254 College Ave|07bl08014r7r
+Humphreys College Academy Of Business Law And Education|6515 Inglewood Ave|0ej009c577c4
+Canada College Book Store|4200 Farm Hill Blvd|077j04zu00dp
+Capital College & Career Academy||0d2h0dy9aa9r
+Capital College & Career Academy||0d9x0dsgaa9r
+College Heights Stadium||06pa05orjqal~
+Unitek College Concord Campus|1401 Willow Pass Rd 1st Floor|08v70915ep2i
+Urban Barber College Concord|1809 Willow Pass Rd|08yh092c5a2i
+UCSC Cowell College||08up01e74sb5~
+College of San Mateo South Hall|1700 W Hillsdale Blvd|06o805on4s52
+City College Bookstore Annex|11 Phelan Ave|05rm074o00a5
+Downtown College Preparatory|1402 Monterey Hwy|0a8p03zg77af
+Carrington College|6201 San Ignacio Ave|0azd03cvgpaf
+College of Marin Bookstore|841 College Ave|050m08wl005f
+Carrington College|2157 Country Hills Dr|0awy090q6z0j
+College Square Shopping Center|1107 W March Ln|0eie096lh6c4
+Bartending College|1447 Fulton Ave|0dve0dtt1w9r
+Saint Mary's College Museum Of Art|1928 Saint Marys Rd PMB 5110|08eo08250u70~
+BOA International Bible Baptist College & Institute|15963 Marcella St|08cu06yc4sai
+Cdaap West Valley College|25 N 14th St|0a79046u4saf~
+Prentice James Career College|535 Marina Blvd|0a5609ib4s8g~
+Skyline College Theatre|3300 College Dr|05nh06eeeca2
+San Francisco City College|547 Douglass St|05vg07d84sa5~
+Santa Rosa Junior College Haehl Pavilion||03p10cr94sbb
+College Market|502 S 6th St|0a6v043jcxaf
+College Market|15 Angwin Plz|05u40dnw550g
+Molar Cosmetology College Of Santa Clara|955 Monroe St|09nv048a4sb3
+Passport To College|77 Van Ness Ave|060r07j54sa5~
+Silicon Valley College|41350 Christy St|09ei05ij4s4g~
+The Master's College|2303 Ygnacio Valley Rd|091f08nt4sd7~
+Trinity College|934 Missouri St|08wp0b6c4s3y~
+Capital Bible College|9470 Micron Ave|0eb50dki4s9r~
+Chabot College Soccer Field|25555 Hesperian Blvd|08ey06iwiy4w
+West Valley College Theatre|14000 Fruitvale Ave|097d03l9fjbf
+City College: Rosenberg Library|50 Phelan Ave|05sf074ucsa5~
+Southern Westchester College Conference|500 Terry A Francois Blvd|069t07hk4sa5~
+Cupcakes for College|500 W 10th St|0ckq01iu1l4m~
+Mount Madonna Institute College of Ayurveda|445 Summit Rd|0b8m01qo4sda~
+College Store|43600 Mission Blvd|09xu05n13j4g~
+Ohlone College Bookstore|43600 Mission Blvd|09xu05n0004g~
+San Jose Evergreen Community College Extension At Milpitas|1450 Escuela Pkwy|0a1605114s6o~
+College Of Marin Performing Arts Bldg|835 College Ave|050s08x1km5f~
+Temple Theological Institute & Bible College|7 Reedgrass Ct|076i0am44s0e~
+Diablo Valley College Performing Arts Center|Golf Club Road|08ze0930km8h~
+College Bakery|5308 Pacific Ave|0ek309921lc4~
+Bryte College & Career Training|637 Todhunter Ave|0cuq0dvd4sdf~
+Brightwood College in Sacramento|4330 Watt Avenue|0e1f0e8c4s9r~
+California Northstate College of Pharmacy|10811 International Dr|0eqz0dqo4s8v~
+California College of the Arts|145 Hooper St|066h07gu0va5
+College of Humanities and the Arts||0a5j044e4saf
+Mission College Gym||09dt04kc9tb3
+San Mateo Middle College High School|1700 W Hillsdale Blvd|06oc05odaaal~
+Bridges international City College|50 Frida Kahlo Way|05rq074n4sa5~
+Middle College at Skyline College|3300 College Dr|05p706f74sa2~
+Kash Career College|1333 Howe Ave|0drg0dtcjb9r
+Evergreen Valley Community College||0b1003v74saf
+Shop College Wear|2175 Shattuck Ave|076z08974m13
+Stockton Collegiate International Schools|400 E Main St|0ery08w777c4
+Bellarmine College Prep|1416 Cameo Dr|09uf03pz4s1u~
+Niles College|1299 Old Bayshore Hwy Rm 200|06g90646ep1l
+Pacific Collegiate School|3004 Mission St|08ss018lgpb5
+College Track|1877 Bay Rd|088e056v6z3d
+Medtek College Hayward|3524 Breakwater Ave|08bp06e8ln4w
+San Francisco Comedy College|868 Kearny St|064w07oqfja5
+De Anza College Farmers' Market|Parking Lot B|08xf040m7t2s
+Fremont Beauty College|4164 Technology Dr|09m205hf5a4g
+The Lamp College|3200 Naglee Rd|0dgh07fcepcm
+College Of Chemistry - UC Berkeley|420 Latimer Hall|07a508a54s13
+Paris Beauty College|1655 Willow Pass Rd|08x4091t5a2i
+College Laundry|N Pershing Ave|0ehl096rclc4
+Capitol Collegiate Academy|2118 Meadowview Rd|0d6b0cyxhv9r
+Ephraim Williams College Prep Middle School|4545 9th Ave|0dh70dggdq9r
+My-Le's Beauty College|4516 Florin Rd|0dhh0d2u5a9r
+Umoja Scholars Foothill College|12345 S El Monte Rd|08bd04bi4s67~
+Northern California Bible College|1799 Winchester Blvd|09mu03sc4s1u~
+Kababayan Learning Community at Skyline College|3300 College Dr|05p706f74sa2~
+City College Of San Francisco - Downtown Center|88 4th St|064y07li4sa5
+The Physics Show, Foothill College|12345 S El Monte Rd|08a004bue967
+City College of San Francisco - Evans Campus|1400 Evans Ave|06ag079j4sa5
+College Avenue|3045 College Ave|07b8084t1s13
+Lytle's Beauty College|186 Wikiup Dr|03ev0d6k5abb
+Sacramento City College|1829 Bridgecreek Dr|0d3h0e1d6z9r
+Mount carmel college of san francisco inc.|3 Del Sur Ave|05qs079p4sa5~
+Flex College Resource Center|4600 El Camino Real|08dy04mu4s66~
+Cornerstone Intl College|14895 E 14th St|089306zn4sai~
+Voices College-Bound Language Academy|715 Hellyer Ave|0amu03qmhvaf
+Chamberlain University College of Nursing|10971 Sun Center Dr|0etv0duxep8v
+John Adams Campus, City College Of San Francisco|1860 Hayes St|05t507im4sa5
+Aptos Farmers Market At Cabrillo College|6500 Soquel Dr|09u801fj7t0l
+Bon Appétit at Pacific Union College|1 Angwin Plz|05ua0dnsh60g
+Cosumnes River College - Elk Grove Center|10051 Big Horn Blvd|0dwn0cab4s3n
+Consumnes River College||0e4h0cgp4s3n~
+Aspire Lionel Wilson College Preparatory Academy|400 105th Ave|07v90768gp7r
+UEI College - Stockton|4994 Claremont Ave|0elc098nlnc4
+Aspire Alexander Twilight College Preparatory Academy|2360 El Camino Ave|0dtt0dyujb9r
+The Hood College Park|The Hood College Park|07c70aeoafcy
+College Cyclery|2760 21st St|0d7j0dja2h9r
+Chabot College, Hayward||09lf05ovjq4g~
+Amy Reardon College Advising|72 Maple Ave|07qv053zh60r~
+Skyline College Dining Hall|3300 College Dr|05nc06ek3ja2~
+City College: Cafeteria|50 Phelan Ave|05sh074m31a5~
+Track - Skyline College|3300 College Dr|05op06etkva2~
+Foothill College Bookstore|Foohill College|089z04c70066~
+Laney College Bookstore|900 Fallon St|078a07oq007r~
+Merritt College Cafeteria|12500 Campus Dr|07yw07ms3j7r~
+West Valley College Bookstore|14000 Fruitvale Ave|095k03le00bf~
+Ohlone College Cafeteria|43600 Mission Blvd|09xu05n03i4g~
+Noveau Bakery College 2008|5500 College Ave|07g0082f1l7r~
+College of San Mateo Baseball Field|1700 W Hillsdale Blvd|06ot05p01xal
+Chabot College Baseball Field||08e906it1x4w
+College Sq. Shopping Center|915 W MARCH LANE|0ejd096qljc4
+Las Positas College Athletic Center||0atl07194s60
+Pacific Technical College|1660 S Amphlett Blvd|06xj05uq6zal
+100% College Prep|1201 Mendell St|0697077whva5
+Cypress College Prep|1122 Crane St|07tt050ygj6j
+San Francisco Comedy College|442 Post St|063p07mn4ua5
+Bryman College|1245 S Winchester Blvd|09n103vojbaf
+Downtown College Prep|1400 Parkmoor Ave|09xk03zd6zaf
+Medacom College|6250 Thornton Ave|090k05o46z7i
+Bauman College|5900 Doyle St|071d081f573t
+Crush On College|5523 College Ave|07be081rm67r
+College Confectionista|1370 Redwood Way|043x0bei658d
+Blake Austin College|770 Mason St|09du0bzndgcx
+The Casino College|1445 Fulton Ave|0dve0dttln9r
+College Sunday|4000 Edison Ave|0e400e596z9r
+City College - San Francisco City Vaccination Site|Science Hall|05s107554sa5
+College of San Mateo Athletic Center|1700 W Hillsdale Blvd Building 5|06o905nx9tal
+Coliseum College Prep Academy|1390 66th Ave|07ro07f5gp7r
+College Connection Academy|1855 Lucretia Ave|0afd040hhvaf
+Blake Austin College - Beauty Academy|1679 E Monte Vista Ave|09kc0c444scx
+Pittsburg College and Career Center|1750 Harbor St|0a5h09en778g
+Welding Technology at American River College|4700 College Oak Dr|0ead0e9p4s9r~
+College of San Mateo Theatre|1700 W Hillsdale Blvd|06nt05nxecal
+City College Wellness Center|50 Frida Kahlo Way|05sg074l9ta5
+Salon & Spa at Skyline College|3300 College Dr|05nk06ev5aa2
+New College Hill Market|3798 Mission St|05zd07805ya5
+Foothill College Soccer Field|12345 El Monte Road|088i04cbiy67
+Bamboo Advance Beauty College|14624 E 14th St|0882070m5aai
+Moler Cosmetology College|22641 Main St|08mh06qb5a4w
+De Anza College Soccer Field|Soccer Field|08x603zwiy2s
+Jade Beauty and Barber College|1692 Tully Rd|0alk040k5aaf
+Santa Clara Beauty College|2630 El Camino Real|09gd04925ab3
+Richmond College Prep Schools|1014 Florida Ave|06hk08pkgp96
+Ali Akbar College of Music|215 West End Ave|052q0925ebaq
+Diablo Valley College Pool|321 Golf Club Rd|08pk090yk38h
+Roseland Collegiate Prep|80 Ursuline Rd|03jv0d2sgjbb
+Sol Aureus College Preparatory|6620 Gloria Dr|0cwu0d6ajb9r
+The Landing at College Square|7640 W Stockton Blvd|0dsk0criaf9r
+College Grove Apartments|7190 Calvine Rd|0dqr0cq3af9r
+College Town Apartments|7725 College Town Dr|0dsa0djcaf9r
+College Town Bottle Shop|7690 La Riviera Dr|0dt70djzcx9r
+American River College Theatre|4700 College Oak Dr|0eae0e9mfj9r
+San Joaquin Delta College Farm|14095 S Frontage Rd|0faj07zj7s6a
+City College Of San Francisco Castro/valencia Campus|1220 Noe St|05xc07bq4sa5
+Stanford Pre-collegiate Studies|415 Broadway St|07pb05a4aa90~
+American College Of Phlebology Foundation|101 Callan Ave|081z07564sai~
+Solano Community College District|360 Campus Ln|08ac0b1z4s3y~
+Paly College & Career Center|50 Embarcadero Rd|081j04x3hv84
+Ceiba College Prep Academy|260 W Riverside Dr|0b3w00t2gjda
+The Market at Delta College|at Pacific Avenue|0ej3097b8ec4
+Northern California Bible College|4439 Stoneridge Dr|0a7l06ug4s8i~
+College Muscle|1920 Tienda Dr|0eoz0a5oju63
+EPAA College and Career Center|1050 Myrtle St|088p0545hv3d
+Gavilan College Golf Course|5055 Santa Teresa Blvd|0clo01an9i4m
+College Avenue Restaurant, Inc|5478 College Ave|07bj081hh67r
+Cabrillo College Wellness Education Center|6500 Soquel Dr|09uu01ggjf0l
+Oori Triangles - College Ave|6000 College Ave|07bb0837by7r
+Curam College Of Nursing|6520 44th St|0dgb0d67ep9r
+West Valley College Theatre Department||091103l5kmbf~
+College Avenue Oakland||07bn0810317r~
+Voices College-Bound Language Academy at Morgan Hill|16870 Murphy Ave|0c4z02kf7771
+Bikram's Yoga College Of India|878 Nieves St|09mn05igm96o
+Skyline College Art Gallery|3300 College Dr Building 1|05ng06e80ta2
+College Hill Learning Garden|336 Elsie St|060m078t0xa5
+Diversity Career College|16360 Monterey Rd|0c0202geln71
+Jade Beauty & Barber College|1045 E Capitol Expy|0amj03v76zaf
+California College of Nursing|1851 Mccarthy Blvd|09wz04mqep6o
+Bay Area College Of Nursing|702 E Santa Clara St|0a7s046tjbaf
+AIMS College Prep High School|746 Grand Ave|07c707swgp7r
+College Avenue Galleries|5245 College Ave|07bi07zz0t7r
+College Oak Montessori School|1925 W College Ave|03hd0cp5ggbb
+Luxe Cosmetology College|5065 Deer Valley Rd|0ayd08zg5a0j
+Bradford College of Nursing|7333 Tam O'Shanter Dr|0enq09e1epc4
+College Greens Pet Center|3311 Julliard Dr A|0dy40dhpfn9r
+College Garden Apartments|7901 La Riviera Dr|0dt30dk8af9r
+College of Education, Sacramento State|6000 J St|0dol0dlg4s9r
+InterCoast Colleges Fairfield Campus|320 Campus Ln|08aq0b1gln3y
+Voices College-Bound Language Academy|321 E Weber Ave|0erf08wogpc4
+Peralta Community College District|1835 Ellis St|05w307koaaa5~
+Cañada College Cultural Center|4200 Farm Hill Blvd Building 17 Ro|077e050a7290
+Cabrillo College Gym||09ua01g39t0l
+St. Mary's College In Moraga, California||08e1080u4s70
+College Greens East, Sacramento, California||0e830dn54s9r
+Capital College & Career Academy|501 Arden Way|0dgq0dxv449r
+City College (Sacramento RT)||0d8a0dfxkz9r
+Ohlone College Bookstore|43600 Mission Blvd|09wl05m42r4g~
+Bergin College Of Canine Studies|10201 Old Redwood Hwy|04000blk4s8b~
+American College Of Clinical Hypnosis|1600 S Main St|08tn08ek4sd7~
+Sacramento State - College of Arts & Letters|6000 J St|0dpm0dkk4s9r~
+Stevenson College - UCSC|1156 High St|08ut01db4sb5~
+West Valley College Tennis Courts|S College Cir|095y03jkkibf
+College Greens Wash & Dry|3309 Julliard Dr|0dy20dhocl9r
+Orange Elaichi at College of San Mateo Farmers' Market|1700 W Hillsdale Blvd|06o805o71lal~
+Foothill College - Bamboo Garden|12345 S El Monte Rd|089h04bn4s67~
+Merritt College Fitness Center|12500 Campus Dr|07yx07ny9t7r~
+Merritt College Fitness Center|12500 Campus Dr|07zl07mm9t7r~
+Orange Elaichi at De Anza College Farmer's Market|21250 Stevens Creek Blvd|08xi040z1l2s~
+De Anza College Gym|De Anza College|08x004089t2s~
+Evergreen Valley College Campus Store|3095 Yerba Buena Rd|0b1d03v600af~
+Las Positas College - Performing Arts|3000 Campus Hill Dr|0as4070vkm60~
+Bikram's Yoga College of India|910 Columbus Ave|062d07qnm9a5~
+College Lane|629 Ferry St|087n09ec1s6d~
+College Park Pool|201 Viking Dr|08pn08zfk38h~
+Santa Rosa Junior College Cafe & Bakery|1670 Mendocino Ave|03q80cs03ibb~
+Santa Rosa Jr. College Bookstore|680 Sonoma Mountain Pkwy|04cr0bbq008d~
+Delta College Students Artisan Bakery|5151 Pacific Ave|0eic09811lc4~
+College City Cycles|1013 12th St|0d6t0dq72h9r~
+Kingdom Domain College   Bible College Sacramento|9719 Lincoln Village Dr|0eee0dlw4s9r~
+Beaver / American River College Stadium|ARC|0eaa0e92jp9r~
+American River College Beaver Bookstore|4700 College Oak Dr|0eaf0e9p009r~
+Napa Valley College Bookstore|2277 Napa-Vallejo Highway|07540bdf2q7f
+Cornerstone International College|1328 Decoto Rd|093t063y6zcv
+Voices College-Bound Language Academy Mount Pleasant|14271 Story Rd|0aof04bchvaf
+Matt Garcia Career and College Academy|1100 Civic Center Dr|08w70b7sjb3y
+Unitek College Sacramento Campus|1111 Howe Ave|0drj0ds6ep9r
+KinderCare college|134 Claremont Ave|063n06oqggbw~
+Civic Center Campus, City College Of San Francisco|1170 Market St|062907k34sa5~
+International College of Cosmetology|3701 International Blvd|07k007iu5a7r
+California College of Communications|700 W Hamilton Ave|09k103t4ch1u
+Adrian's Beauty College of Tracy|3000 W Grant Line Rd|0dc707cv5acm
+AIMS K-12 College Prep Charter District|171 12th St|077m07puhv7r
+The Colleges at La Rue Apartments|164 Orchard Park Dr|0b3e0dfoaf2x
+California College Of Barbering And Cosmetology|1024 E March Ln|0epl099jlnc4
+Laney College Baseball Field|E 8th St|079507o31x7r
+College Market||060007l65ya5~
+California College of Early Childhood Education|2333 S El Camino Real|06wa05qzhval
+Mills College Chapel|Mills College Chapel|07tr07kv4g7r
+Bookstore at Rudolf Steiner College|9200 Fair Oaks Blvd|0eqw0e5z2r3v~
+Gavilan College Continuing Education|5055 Santa Teresa Blvd|0cm701bihv4m
+Las Positas College-Child Development Center|3000 Campus Hill Dr|0asw071hgg60
+Hinton Barber and Beauty College|1035 Tennessee St|07d70a3t5acy
+DeAnza College Campus Bookstore|21250 Stevens Creek Blvd|08ww040w002s~
+Solano Community College Children's|4000 Suisun Valley Rd|08bc0b2wgg3y
+Santa Rosa Junior College Shone Farm|7450 Steve Olson Ln|02iz0d4r7s47
+Matt Garcia Career & College Academy||09cl0c0adqcx
+Cosumnes River College Tennis Courts|8401 Center Pkwy|0dog0criki9r
+College Hotels, Inc|7850 College Town Dr|0dt20djed19r
+Bryte Career and College Training|637 Todhunter Ave|0cun0dvd57df
+Unitek College of Nursing - Sacramento Campus|4330 Watt Ave 4th Floor|0e1e0e8cep9r
+Milpitas Middle College High School|1450 Escuela Pkwy|0a0r051khv6o
+City College: Tennis Courts|50 Phelan Ave|05t1075bkia5~
+Skyline College Baseball Field|College Drive|05od06el1x9z~
+Foothill College Tennis Courts|12345 S El Monte Rd|08bd04bjki67~
+Foothill College Media Center|12345 S El Monte Rd|089c04c6jw67~
+Foothill College PSME Center|12345 S El Monte Rd|089704c6jw67~
+El Baño at Foothill College|12345 S El Monte Rd|089404c6jw67~
+College 9/10 Dining Hall|McLaughlin Drive|08tb01jv3jb5~
+College Nine & Ten Dining Hall|1156 High St|08ut01db68b5~
+Cabrillo College Futbol Pitch|6500 Soquel Dr|09ua01g4iy0l~
+San Jose City College Pool|1799-1801 Kingman Ave|09tr03z9k3af~
+Ohlone College Flea Market|43600 Mission Blvd|09vv05ma8e4g~
+Ohlone College Basketball Gym|43600 Mission Blvd|09xm05ml1z4g~
+West College Gas & Mart|50 W College Ave|03mr0cp08zbb~
+Napa Valley College Winery|2277 Napa Vallejo Hwy|074y0bd2m57f~
+Napa Valley College Pool|2277 Napa Vallejo Hwy|074w0bdrk37f~
+West Sacramento Early College Prep Charter|1504 Fallbrook St|0cuv0dnwhvdf
+College Heights Church|1150 W Hillsdale Blvd|06r405np4gal
+Collegiate Silver|285 Old County Rd|077b05ibc1a3
+San Francisco Community College Police Department|C-119|05sb074xg4a5
+City College Bookstore - Conlan Hall|50 Phelan Ave|05ry074p00a5
+College Terrace Children's Center|2300 Wellesley St|083z04t5gg84
+California Pacific International College|22612 Foothill Blvd|08my06qrln4w
+Cabrillo College Baseball Field|6500 Soquel Dr|09uf01f71x0l
+Cabrillo College Athletic Fields|6500 Soquel Dr|09ua01fjji0l
+Evergreen Valley College Tennis Courts|2995 Yerba Buena Rd|0b3103ufkiaf
+Downtown College Prep - Alum Rock|1776 Educational Park Dr|0acl04eg77af
+Carrington College North San Jose Center|2160 Lundy Ave|0a3n04m2lnaf
+KidzToPros Summer Camp at Salesian College Prepatory|2851 Salesian Ave|06ml08w97096
+The Culinary Academy at Contra Costa College|2600 Mission Bell Dr|06ne090w57ao
+La Boulangerie de San Francisco, College|5500 College Ave|07bi081o4r7r
+Napa Valley College Soccer Field|2277 Napa Vallejo Hwy|07420bdjiy7f
+College Park Tennis and Pickleball Courts|201 Viking Dr|08q808zaki8h
+Blake Austin College Medical Careers|611 Orange Dr|09of0c6flncx
+Intercoast College Rancho Cordova Campus|9738 Lincoln Village Dr|0eef0dlaln9r
+Hispanic Association Of Colleges & Universities (hacu)|915 L St|0d5m0dq24s9r~
+Listening and Speaking Center (De Anza College)|21250 Stevens Creek Blvd|08wl040f4s2s~
+City College of San Francisco Cloud Hall|50 Frida Kahlo Way|05s907543oa5
+Saint Mary's College Chapel|Saint Mary's College|08f30818hd70
+San Joaquin Delta College - South Campus||0cpr07bw4scm~
+The Sandwich Spot Menlo College|35 Alejandra Ave|07ri052ght0r
+Delta College Swimming Pool||0eia097vk3c4
+Canada College Learning Center|Unnamed Road|077l05073odp
+Delta College Baseball Field||0ehl09841xc4
+Community Business College|19480 Bear Creek Rd|096q02w53f68~
+Korean Taekwondo College|2020 S Bascom Ave|09sh03r3kb1u~
+Delta College Soccer Field||0eh50980iyc4~
+Sweeney Ridge Trailhead - Skyline College|College Loop Dr|05oi06e2aba2
+De Anza College Visual & Performing Arts Center||08x9040zfj2s
+Rex And Margaret Fortune Early College High School|9270 Bruceville Rd|0dqt0ci8773n~
+Rudolf Steiner College Bookstore|9200 Fair Oaks Blvd|0eqy0e5o2r3v~
+San Joaquin Delta College District Police Department|Lourn Phelps Police Services|0ei2098qg4c4~
+City College pedestrian foot bridge|Ocean Ave|05s2074c35a5~
+Foothill College Honors Institute|12345 S El Monte Rd|08bd04bjjw67~
+Foothill College Police Department|Foothill College|08a104c6g466~
+West Valley College Basketball Stadium|14000 Fruitvale Ave|096j03kb1zbf~
+West Valley College Weight Room|14000 Fruitvale Ave|096h03kc9tbf~
+Cabrillo College Stroke & Disability Center|6500 Soquel Drive|0a0d01d2jw0l~
+College of Marin Diamond Physical Education Center|College of Marin|050v08vv9t4s~
+Napa Valley College Tennis Courts|221 College Wy|074w0bduki7f~
+Sacramento City College Tennis Courts|2371 Sutterville Road|0d8b0dfeki9r~
+SACRT Light Rail Cosumnes River College|8401 Center Pkwy|0dp70cr7ct9r~
+Cosumnes River College Football Field|8401 Center Pkwy|0dqg0crl0d9r~
+SACRT Light Rail College Greens Station|Folsom Blvd|0dy10dhcct9r~
+American River College Softball Field|5101-5211 Winding Way|0ebb0e911x9r~
+California Community Colleges Chancellor's Office|1102 Q St|0d5m0do49l9r
+Shinto's Pet Food At College Of San Mateo Farmers Market|1700 W Hillsdale Blvd|06x905umfnal~
+Evergreen Valley College Campus Police|3095 Yerba Buena Rd|0b1h03v5g4af~
+College Avenue Presbyterian Church|5951 College Ave|07b908344g7r
+Foundation for California Community Colleges|1102 Q St|0d5i0do8589r
+Gavilan College Child Development Center|5055 Santa Teresa Blvd|0cld01ca3o4m
+Cosumnes River College Child Development Center||0doe0crth99r
+Cosumnes River College Child Development Center||0dq80cr0h99r
+Charles W. Davidson College of Engineering|1 Washington Sq|0a6604543oaf
+Kinder College Preschool Childcare|2986 Atherton Pl|0bgz0905gg1c~
+Schoolsfirst Federal Credit Union - College Greens|8725 Folsom Blvd|0e1a0did5h9r
+Sacramento City College Gymnasium|SCC|0d740dfnjf9r~
+City College: Steam Building|55 Frida Kalho Way|05rg075a3oa5~
+City College: Health Center|50 Phelan Ave|05rr075q3oa5~
+Laney College / Tennis Court|900 Fallon St|078v07ooki7r~
+Cabrillo College Mail Room|6500 Soquel Dr|09ua01g43o0l~
+Ohlone College Building 5|43600 Mission Blvd|09xv05n03o4g~
+Las Positas College, Swim Pool|3033 Collier Canyon Rd|0ark070kk360~
+Berkeley City College Annex|2070 Allston Way|076q088w3o13~
+College of Medical Arts|9837 Folsom Blvd|0ef90dp93o8v~
+College of Professional and Global Education (CPGE)|1 Washington Square|0a67044y6zaf
+Associated Students of Mills College - ASMC|5000 MacArthur Blvd|07t807kt6z7r
+EF San Francisco - Mills College|5000 MacArthur Blvd|07uf07ko6z7r
+Ballroom Dance Teachers College|6008 Ridgemont Dr|07y407me5w7r
+Yoga College of India - Oakland|478 Santa Clara Ave|07cg07t3m97r
+West Valley College Campus Center||096903kqjwbf~
+Evergreen Valley College Soccer Field||0b2i03uriyaf~
+City College: Track/Football Field|50 Phelan Ave|05sq07559ta5~
+Tennis Courts - Skyline College|3300 College Dr|05o506ehkia2~
+Science Hill to College 9/10 Bridge|UCSC|08sy01jf35b5~
+UC Hastings College of the Law: Law Library|200 McAllister St|061x07kf3oa5~
+City College of San Francisco St. Mary's campus|880 Clay St|064307o73oa5~
+West Valley College Math And Science Building|14000 Fruitvale Ave|096r03la3obf~
+Cabrillo College Welcome Center|6500 Soquel Dr|09u701ge3o0l~
+Verizon Wireless Mission College|3133 Mission College Blvd|09dt04jrdub3~
+Napa Valley College - 600 Gymnasium|2277 Napa Vallejo Hwy|074t0bdp9t7f~
+Music Auditorium Sacramento City College|3835 Freeport Blvd|0d6q0dfb3o9r~
+College Center (CC)|8401 Center Pkwy|0dpb0cqu3o9r~
+City College: Visual Arts Building||05s4075i3oa5
+De Anza College Flea Market / DASG Flea Market|21250 Stevens Creek Blvd|08x504138e2s~
+Building 7 - Skyline College|3300 College Dr|05na06ej3oa2~
+California College Of Communications, CalCC|1265 El Camino Real|09n4049s3ob3
+Math Resource Center   College Of San Mateo|1700 W Hillsdale Blvd|070e05pr71al~
+Night School - A College Experience In One Night!|1000 Oak St|077y07pefj7r~
+Fusion College And Young Adult Ministry|10933 Progress Ct|0etj0dvz4g8v~
+Ben Holt College Preparatory Academy||0ezh09l69lc4~
+City College: Multi Use Building (MUB)|50 Phelan Ave|05rm074y3oa5~
+City College: Science Building, Microbiology Laboratory|50 Frida Kahlo Way|05s307523oa5~
+Stelling Parking Garage - De Anza College|21250 Stevens Creek Blvd|08x40406fb2s~
+Napa Valley College - 1500 McPHERSON Administration Building|2277 Napa Vallejo Hwy|07500bdf3o7f~
+West Valley College - Sand Volleyball Lot|College Cir|096y03jsfbbf~

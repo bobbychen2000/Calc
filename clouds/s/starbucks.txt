@@ -1,0 +1,828 @@
+Starbucks|80 Cabrillo Highway N Strawflower|05wj05644r4v
+Starbucks|1230 Broadway|06fx062a3i1l
+Starbucks|1655 S El Camino Real|06u505sz4ral
+Starbucks|1900 El Camino Real|07ja05854r90
+Starbucks|1071 El Camino Real|07hc05a54r90
+Starbucks|133 Serramonte Center|05mj06ps4r2t
+Starbucks|5001 Junipero Serra Blvd|05od06q14r2g
+Starbucks|980 Island Dr|07ew077z4r07
+Starbucks|570 N. Shoreline Blvd|08nb04ng4r77
+Starbucks|1401 Willow Rd|083d058y4r6j
+Starbucks|19661 Hesperian Blvd|08cd06oi4r4w
+Starbucks|20663 Rustic Dr|08nn06wv4r22
+Starbucks|22288 Foothill Blvd|08m606s74r4w
+Starbucks|2165 Polk St|060407ow4ra5
+Starbucks|462 Powell St|063w07mr4ra5
+Starbucks|3801 3rd Street Bayview Plaza|069m079g4ra5
+Starbucks|2600 5th Street|073d07ls4r07
+Starbucks|20520 Stevens Creek Blvd|090804104r2s
+Starbucks|778 1st St|0cgk01n74r4m
+Starbucks|7050 Camino Arroyo 100|0cq601l64r4m
+Starbucks|1362 Kooser Road Space|0a4a03fu4raf
+Starbucks|5150 Cherry Avenue Almaden Ranch S|0a8h03jh4raf
+Starbucks|967 Blossom Hill Road Oakridge Mal|0aak03h74raf
+Starbucks|1041 Cochrane Rd 408|0bxf02rb4r71
+Starbucks|7026 Santa Teresa Blvd|0azu03c24raf
+Starbucks|5670 Cottle Rd|0as003gm4raf
+Starbucks|2990 E Capitol Expy Evergreen Comm|0apl043i4raf
+Starbucks|1041 E Capitol Expy Gould Plaza|0ams03ux4raf
+Starbucks|4848 San Felipe Road Evergreen Sho|0b0o03v14raf
+Starbucks|5034 Mowry Ave H|099t05o54r4g
+Starbucks|5605 Auto Mall Pkwy|09fz05fm4r4g
+Starbucks|2030 Wyatt Dr|09kd04j74rb3
+Starbucks|95 Holger Wy|09li04rp4raf
+Starbucks|39100 Argonaut Way|09c905r14r4g
+Starbucks|2579 North First Street The Market|09td04im4raf
+Starbucks|2077 Airport Blvd Terminal A Post|09tz04d84raf
+Starbucks|4495 1st St|0b8n06wr4r60
+Starbucks|19555 Mountain House Parkway|0cvg07kt4rcm
+Starbucks|110 Donahue St|05bf08ab4rbg
+Starbucks|14330 San Pablo Ave A|06lm08zq4rao
+Starbucks|1315 Pinole Valley Road|071r098x4r8f
+Starbucks|3550 Fruitvale Ave|07lh07q64r7r
+Starbucks|1982 Pleasant Valley Ave|07c107z24r7r
+Starbucks|3700 San Pablo Ave|075609cp4r50
+Starbucks|408 Lincoln Rd E Lincoln & Benicia|07hr09zo4rcy
+Starbucks|974 Admiral Callaghan Ln|07ji0aa04rcy
+Starbucks|502 Center Avenue|08c5097f4r6d
+Starbucks|6638 Alhambra Ave|08jc08xn3i6d
+Starbucks|406 N. Main St|02vm0cdr4rbj
+Starbucks|2240 Mendocino Avenue Mendocino Ma|03q50ctm4rbb
+Starbucks|5065 Redwood Dr|03oi0c1j4r9g
+Starbucks|663 Trancas St Silverado Plaza|071l0brb4r7f
+Starbucks|103 Broadway Ln|08td08gb4rd7
+Starbucks|1663 N California Blvd|08rb08i54rd7
+Starbucks|560 Contra Costa Blvd|08qo09314r8h
+Starbucks|2118 Willow Pass Road|08zy092u4r2i
+Starbucks|2600 Willow Pass Rd|091g093b4r2i
+Starbucks|2856 Ygnacio Valley Rd|095308or4rd7
+Starbucks|4290 Clayton Rd|09b908zi4r2i
+Starbucks|1536 Kirker Pass Road Clayton Stat|09lt08wf4r2d
+Starbucks|3421 Deer Valley Rd|0ax7096h4r0j
+Starbucks|660 Bailey Road|09p209du4r8g
+Starbucks|7480 Brentwood Blvd|0blv08uf4r1c
+Starbucks|10424 Trinity Pkwy|0e2z09o34rc4
+Starbucks|1687 N California St|0eqr090y4rc4
+Starbucks|2375 W Kettleman Ln|0emu0a5x4r63
+Starbucks|2300 Longport Court|0d950cjh4r3n
+Starbucks|8868 Bond Road 100|0e3d0ciu4r3n
+Starbucks|2505 Riverside Blvd|0d510dlj4r9r
+Starbucks|1800 19th Street|0d850dn34r9r
+Starbucks|2701 N Street A|0dc80dnl4r9r
+Starbucks|5539 H St|0dmh0dn04r9r
+Starbucks|2100 Arden Way|0drh0duu4r9r
+Starbucks|2222 Watt Ave|0e0x0dxn4r9r
+Starbucks|4332 Watt Ave|0e0s0e874r9r
+Starbucks|4005 Manzanita Avenue|0efo0e6d4r1z
+Starbucks|500 Linda Mar Blvd|05de064y4r81
+Starbucks|1865 El Camino Real|06a4064x4r1l
+Starbucks|111 De Anza Blvd Crystal Springs S|06no05kb4ral
+Starbucks|842 N Delaware St|06oq060m4ral
+Starbucks|54 East Fourth Avenue|06rc05vx4ral
+Starbucks|157 Hillsdale Mall|06xy05oy4ral
+Starbucks|1071 Alameda De Las Pulgas|06zw05hj4r0x
+Starbucks|2220 Bridgepointe Pkwy|072j05ut4ral
+Starbucks|1000 Metro Center Blvd|075905vd4r48
+Starbucks|780 Alma Lane|077305ux4r48
+Starbucks|264 Redwood Shores Pkwy Redwood Sh|07be05kr4r90
+Starbucks|505 Skyway Rd|07ap05ia4ra3
+Starbucks|856 Laurel St|079x05fa4ra3
+Starbucks|1135 Industrial Rd. San Carlos Mar|07cw05f04ra3
+Starbucks|400 Walnut Road|07iu05br4r90
+Starbucks|820 Woodside Rd|07j005544r90
+Starbucks|3590 Alameda De Las Pulgas|07pa04vg4r6j
+Starbucks|791 Hickey Blvd Fairmont Center|05kp06n14r81
+Starbucks|100 McLellan Dr|05tl06o64rbw
+Starbucks|501 San Mateo Ave|063306d34ra2
+Starbucks|513 Broadway|067q06734r6n
+Starbucks|1212 El Camino Real|060h06h04ra2
+Starbucks|176 Gateway Blvd|065o06kq4rbw
+Starbucks|329 Grand Ave|063706lk4rbw
+Starbucks|459 Lagunita Dr|07xw04td4rc1
+Starbucks|3885 El Camino Real|089204rh4r84
+Starbucks|2190 West Bayshore Road|08a904zz4r84
+Starbucks|565 San Antonio Road 28|08e704n94r77
+Starbucks|580 N Rengstorff Avenue|08j604pu4r77
+Starbucks|175 East El Camino Real|08pp04gt4r77
+Starbucks|21731 Stevens Creek Blvd|08u5041b4r2s
+Starbucks|995 Marsh Rd Marsh Manor|07to058j4r90
+Starbucks|1209 Marina Boulevard|080707184rai
+Starbucks|13808 E 14th St. Palma Plaza|085y07254rai
+Starbucks|25945 Industrial Blvd|08eb06fl4r4w
+Starbucks|245 West Jackson|08k306kn4r4w
+Starbucks|799 A St|08lp06qg4r4w
+Starbucks|2720 Castro Valley Blvd|08lc06wj4r22
+Starbucks|22095 Center Street|08ry06v94r22
+Starbucks|1695 Industrial Pkwy W Stratford C|08py06b74r4w
+Starbucks|32340 Alvarado Blvd|08qx062z4rcv
+Starbucks|5290 Diamond Heights Blvd|05ve07a64ra5
+Starbucks|675 Portola Dr|05rl07ae4ra5
+Starbucks|100 West Portal|05nj07914ra5
+Starbucks|3995 24th St|05xf07ca4ra5
+Starbucks|2727 Mariposa St|063c07fh3ia5
+Starbucks|3595 California St|05rg07lx4ra5
+Starbucks|1750 Divisadero St|05v607lv4ra5
+Starbucks|2020 Market St|05yb07h74ra5
+Starbucks|1899 Union Street|05xs07p54ra5
+Starbucks|1100 Van Ness Ave|060c07lv4ra5
+Starbucks|1390 Market Street Fox Plaza|061f07je4ra5
+Starbucks|2300 16th St|063l07gh4ra5
+Starbucks|789 Mission Street|065507lg4ra5
+Starbucks|2210 J South Shore Drive|07bn07e14r07
+Starbucks|1375 3rd St|069607ht4ra5
+Starbucks|720 Atlantic Ave|074r07k34r07
+Starbucks|3060 A E 9th St Fruitvale Station|07hd07ip4r7r
+Starbucks|2671 Blanding Ave|07gr07gz4r07
+Starbucks|1364 Park St|07dx07fs4r07
+Starbucks|745 Ocean St|093d01ds4rb5
+Starbucks|18800 Cox Ave|099p03pf4rbf
+Starbucks|442 N. Santa Cruz Avenue|09ez03bj4r68
+Starbucks|21620 E. Cliff Drive|09cj01944rb5
+Starbucks|624 Blossom Hill Road Blossom Hill|09j703d04r68
+Starbucks|14777 Los Gatos Blvd 100|09mj03i14r68
+Starbucks|1228 Camden Ave|09o903mr4r1u
+Starbucks|1876 Curtner Avenue|09us03o44raf
+Starbucks|1663 Branham Ln|09yu03ht4raf
+Starbucks|200 Saratoga Ave Pruneridge Shoppi|09ir042r4rb3
+Starbucks|405 Saratoga Ave|09gr040f4raf
+Starbucks|1820 W Campbell Ave|09e903qx4r1u
+Starbucks|771 W Hamilton Ave|09jo03te4r1u
+Starbucks|267 E. Campbell Avenue|09om03rd4r1u
+Starbucks|1700 Park Avenue Park & Naglee|09ug044f4raf
+Starbucks|1205 The Alameda|09xn043s4raf
+Starbucks|1087 Meridian Ave Meridian Glen Ce|09x703w14raf
+Starbucks|1702 Meridian Avenue|09xg03sw4raf
+Starbucks|975 Main Street|0b1x00w24rda
+Starbucks|73 Lee Rd|0ayz00qk4rda
+Starbucks|1992 Main St|0axq00x14rda
+Starbucks|1726 Freedom Blvd|0b0q01174r4d
+Starbucks|1405 1st St The Patio|0cd401nd4r4m
+Starbucks|7030 Chestnut St|0cno01k84r4m
+Starbucks|111 San Felipe Rd|0dvk00fx4r53
+Starbucks|1396 Lincoln Ave|0a1v03vx4raf
+Starbucks|145 West Santa Clara Street|0a33044p4raf
+Starbucks|2306 Almaden Rd Willow Glen Plaza|0a6y03sn4raf
+Starbucks|1430 Monterey Road 20|0a8t03z54raf
+Starbucks|18595 Skipper Lane|0bw302oq4r71
+Starbucks|18585 Monterey Rd|0buk02nk4r71
+Starbucks|7026 Santa Teresa Blvd|0azn03ak4raf
+Starbucks|5805 Silver Creek Valley Pl|0auz03is4raf
+Starbucks|605 W Capitol Expy|0acx03nx4raf
+Starbucks|222 W Capitol Expy|0ah303ob4raf
+Starbucks|1712 Tully Rd|0alx04144raf
+Starbucks|2721 Aborn Rd|0auj03ys4raf
+Starbucks|348 W El Camino Real|08zf04dy4rc9
+Starbucks|460 N Mathilda Ave|090x04jg4rc9
+Starbucks|39201 Cedar Blvd|098705ks4r7i
+Starbucks|5741 Stevenson Blvd|09bv05k64r7i
+Starbucks|43950 Pacific Commons Blvd|09hg05f14r4g
+Starbucks|3113 Mission College|09dx04jn4rb3
+Starbucks|3555 Monroe Street Monticello Vill|09az04do4rb3
+Starbucks|1003 E El Camino Real|0976049h4rc9
+Starbucks|2370 El Camino Real|09ia049a4rb3
+Starbucks|3970 Rivermark Plaza|09ny04l74rb3
+Starbucks|3350 Zanker Road Building 1|09rx04ni4raf
+Starbucks|55 River Oaks Place 40|09py04n94raf
+Starbucks|35674 Fremont Blvd|092a05xa4r4g
+Starbucks|33115 Mission Blvd A|092y068j4rcv
+Starbucks|29705 Mission Blvd|08wa06ec4r4w
+Starbucks|3950 Mowry Ave|09cw05rz4r4g
+Starbucks|500 The Marketplace The Marketplac|09n107fk4rar
+Starbucks|9150 A Alcosta Blvd Country Club V|09sf07664rar
+Starbucks|21001 San Ramon Valley Blvd|09p6074i4rar
+Starbucks|540 Newhall Drive 20|09uz048x4raf
+Starbucks|1759 Technology Dr Concourse Retai|09vg04e54raf
+Starbucks|120 W Calaveras Blvd|09yj04us4r6o
+Starbucks|695 Coleman Ave San Jose Marketcen|09xx046e4raf
+Starbucks|1292 Great Mall Parkway|0a1404q44r6o
+Starbucks|1110 King Road 20|0ahn045y4raf
+Starbucks|1080 S White Rd|0anv04au4raf
+Starbucks|3103 Alum Rock Ave|0al404d94raf
+Starbucks|1712 Berryessa Rd|0a8n04f84raf
+Starbucks|1455 Berryessa Rd|0a6704ef4raf
+Starbucks|1155 N Capitol Ave|0abr04j44raf
+Starbucks|1333 S Park Victoria Dr|0a7u04rk4r6o
+Starbucks|1197 E Calaveras Blvd Victorian Sq|0a5304wk4r6o
+Starbucks|101 East Vineyard Avenue 135|0arp06kf4r60
+Starbucks|4555 Hopyard Rd|0a0f06uz4r8i
+Starbucks|4283 Rosewood Dr|0a8n06xq4r8i
+Starbucks|5900 Owens Dr|0a0906xo4r8i
+Starbucks|2770 Livermore Outlets Dr|0agb06xl4r60
+Starbucks|2050 Portola Ave|0b0706vn4r60
+Starbucks|7200 Southfront Road|0bir072a4r60
+Starbucks|2168 Daniels St|0f0k07lw4r6a
+Starbucks|2610 S. Tracy Blvd|0dmo07124rcm
+Starbucks|137 Corte Madera Town Center|059h08pc4r2l
+Starbucks|1801 Larkspur Landing Cir Larkspur|05bu08ut4r5s
+Starbucks|3735 Buchanan|05wv07r14ra5
+Starbucks|499 Bay St|062107r94ra5
+Starbucks|2187 Meeker Ave|06kt08n44r96
+Starbucks|30 San Pablo Towne Ctr|06p308wp4rao
+Starbucks|30 A San Pablo Town Center|06qj08ym4rao
+Starbucks|1057 Eastshore Hwy|06w208cu4r0a
+Starbucks|1080 Monroe Street|06yj08d84r0a
+Starbucks|1405 65th St|070b082r4r3t
+Starbucks|440 East Washington|04ct0b3m4r8d
+Starbucks|7514 Redwood Blvd The Village At N|04vh0a4d4r7p
+Starbucks|7145 Redwood Blvd|04v00a1m4r7p
+Starbucks|1540 Fitzgerald Dr|06xc096x4r8f
+Starbucks|1414 University Ave|072j08964r13
+Starbucks|6130 College Avenue|07ba083t4r7r
+Starbucks|470 Moraga Rd|08ar08634r70
+Starbucks|842 Willow Ave|078r09f64r50
+Starbucks|1 Camino Sobrante|07s408d74r7z
+Starbucks|820 Southampton Drive|07zg09ro4r12
+Starbucks|5121 Business Center Dr Green Vall|085c0awp4r3y
+Starbucks|1051 Arnold Dr|08fw097v4r6d
+Starbucks|3343 Mt Diablo Blvd|08g708g74r5m
+Starbucks|1544 Palos Verdes Mall Palos Verde|08ku08oh4rd7
+Starbucks|600 Patterson Blvd|08pb08r24r8h
+Starbucks|1980 C Tice Valley Blvd|08p308b94rd7
+Starbucks|1075 Vine St Vineyard Plaza Shoppi|02iw0dyd4r4y
+Starbucks|2527 Guerneville Rd|03b40cr64rbb
+Starbucks|2780 Stony Point Road Bellevue Com|03jh0cek4rbb
+Starbucks|2688 Santa Rosa Ave|03rb0cfw4rbb
+Starbucks|1385 Santa Rosa Ave|03r10cj54rbb
+Starbucks|760 Stony Point Road 707 546|03jh0ck54rbb
+Starbucks|860 Hopper Ave|03l50cyh4rbb
+Starbucks|1511 Farmer's Lane Farmers Lane Ce|03y20cm54rbb
+Starbucks|1716 E Cotati Ave|04130bud4r9g
+Starbucks|640 E Cotati Ave|03vj0bsq4r2m
+Starbucks|6277 Commerce Blvd|03sj0bxx4r9g
+Starbucks|5065 Redwood Dr|03qk0c2d4r9g
+Starbucks|389 S Mc Dowell Blvd|04gm0b6h4r8d
+Starbucks|247 Soscol Ave|074h0bfq4r7f
+Starbucks|1006 First Street|071z0bkg4r7f
+Starbucks|9234 Old Redwood Hwy|02zp0dhw4rdk
+Starbucks|269 Aviation Blvd|038k0d724rbb
+Starbucks|1601 Mt Diablo Blvd|08s808gs4rd7
+Starbucks|2922 N Main St The Walden Center|08sc08p64rd7
+Starbucks|1978 Contra Costa Blvd|08t808v64r8h
+Starbucks|999 Contra Costa Blvd|08ry08za4r8h
+Starbucks|1170 Concord Ave|08tq093q4r2i
+Starbucks|7000 Sunne Lane 116|08u308p04rd7
+Starbucks|1701 Willow Pass Road Diamond Cent|08xt09224r2i
+Starbucks|2160 Monument Blvd|08z208xh4r2i
+Starbucks|3225 Danville Blvd|090j08364r09
+Starbucks|730 Camino Ramon 120|09c107sl4r2v
+Starbucks|398 Hartz Ave|099e07vv4r2v
+Starbucks|1 Railroad Ave|098a07wf4r2v
+Starbucks|3496 Camino Tassajara|09vn07py4r2v
+Starbucks|4125 Concord Blvd Dana Plaza|09ba09384r2i
+Starbucks|1315 Buchanan Rd|0a8g098u4r8g
+Starbucks|2504 Somersville Rd|0ahs099v4r0j
+Starbucks|4045 Lone Tree Way Bluerock Center|0asn092q4r0j
+Starbucks|2375 Sand Creek Road 100|0b9q08tt4r1c
+Starbucks|1450 Travis Boulevard Solano Mall|08ud0b964r3y
+Starbucks|1200 Oliver Rd 100|08qv0b824r3y
+Starbucks|970 Alamo Dr|09ah0bwm4rcx
+Starbucks|307 Walters Road|09cj0b3z4rc8
+Starbucks|193 Sunset Ave Sunset Center|093r0b5s4rc8
+Starbucks|2285 Railroad Ave|0a3t09d04r8g
+Starbucks|999 Center Drive|0a4209eh4r8g
+Starbucks|900 Main St|0b6109av4r7t
+Starbucks|8610 Brentwood Blvd|0bn608p04r1c
+Starbucks|2866 W. March Lane|0eau094v4rc4
+Starbucks|3011 W Benjamin Holt Dr|0e9609ar4rc4
+Starbucks|7810 Thornton Rd|0eh409ew4rc4
+Starbucks|121 Lincoln Ctr|0ehn09cf4rc4
+Starbucks|5350 Pacific Avenue Sherwood Mall|0eji09954rc4
+Starbucks|16538 Golden Valley Parkway|0eo607s34r5t
+Starbucks|760 W Charter Way|0eo108rj4rc4
+Starbucks|721 Carolyn Weston Blvd|0eot08kt4rc4
+Starbucks|1440 E Hammer Ln|0ep009f34rc4
+Starbucks|224 N. Ham Lane 101|0er30abk4r63
+Starbucks|5010 West Lane|0eqq09994rc4
+Starbucks|2620 Reynolds Ranch Pkwy|0ex90a184r63
+Starbucks|1139 E. Kettleman Lane|0f0a0a5r4r63
+Starbucks|1649 Research Blvd|0bbu0dfj4r2x
+Starbucks|4601 2nd St|0blo0djr4r2x
+Starbucks|1339 Florin Road 102|0d230d354r9r
+Starbucks|1042 Florin Rd Lake Crest Village|0cyc0d2u4r9r
+Starbucks|7600 Greenhaven Dr|0czj0cyw4r9r
+Starbucks|2104 Sutterville Rd|0d6x0dex4r9r
+Starbucks|5607 Stockton Blvd|0dkb0db34r9r
+Starbucks|6013 Florin Rd P|0dmv0d394r9r
+Starbucks|6200 Mack Rd|0dno0cwy4r9r
+Starbucks|4720 Elk Grove Blvd. 100|0di80cel4r3n
+Starbucks|10064 Bruceville Road 100|0dr00cap4r3n
+Starbucks|8450 Elk Grove Blvd 100|0dy70ceu4r3n
+Starbucks|8848 E Stockton Blvd|0dwl0cmp4r3n
+Starbucks|7580 Elk Grove Blvd|0ds20ces4r3n
+Starbucks|8030 Gerber Rd|0dtf0cz14r9r
+Starbucks|390 Bicentennial Circle|0dtn0dft4r9r
+Starbucks|390 Bicentennial Cir|0dtt0di14r9r
+Starbucks|8393 Folsom Blvd College Green Sho|0dxj0dhf4r9r
+Starbucks|9660 Kiefer Blvd|0edo0dgd4r9r
+Starbucks|9289 Elk Grove Blvd|0e8y0cf04r3n
+Starbucks|8306 Elk Grove Florin Rd|0e3j0crz4r9r
+Starbucks|12821 Stockton Blvd|0el00bhz4r4l
+Starbucks|1200 C St|0eoo0b7j4r4l
+Starbucks|3230 Arena Blvd. Market West|0cv70e7o3i9r
+Starbucks|2610 Arena Blvd|0cyp0e7s4r9r
+Starbucks|2620 Gateway Oaks Drive Gateway Oa|0czm0dzr4r9r
+Starbucks|1570 W El Camino Ave Discovery Pla|0d510dzc4r9r
+Starbucks|1435 W Covell Blvd|0b2c0dl64r2x
+Starbucks|4055 Lake Rd|0ci30doe4rdf
+Starbucks|1901 J St|0d9i0dpo4r9r
+Starbucks|5300 Folsom Blvd|0dkk0dkq4r9r
+Starbucks|1600 Challenge Way|0dob0dur4r9r
+Starbucks|1140 Exposition Blvd. 100|0dhw0dvk4r9r
+Starbucks|4110 Norwood Ave|0dgc0e7y4r9r
+Starbucks|2746 Marconi Ave|0dwi0e0w4r9r
+Starbucks|2095 Fair Oaks Blvd|0drf0dox4r9r
+Starbucks|3539 Bradshaw Rd|0ee60dkj4r9r
+Starbucks|4301 Arden Way|0e5z0duv4r9r
+Starbucks|2648 Watt Ave|0e0u0dzs4r9r
+Starbucks|6908 Fair Oaks Blvd|0eg40e3a4r1z
+Starbucks|1971 Zinfandel Dr|0ew00dzr4r8v
+Starbucks|10345 Folsom Blvd|0em60dso4r8v
+Starbucks|3195 Zinfandel Dr|0es30drn4r8v
+Starbucks|129 S. Union Road Union Square|0f5r07ou4r6a
+Starbucks|258 W Atherton Dr|0fah07jy4r6a
+Starbucks|4895 S. State Hwy 99 East Frontage|0f9g08j44rc4
+Starbucks|4010 Sunrise Blvd|0f3i0dkf4r8v
+Starbucks|1160 Burlingame Ave|06l7060i4r1l
+Starbucks|325 Sharon Park Dr|07qf04t74r6j
+Starbucks|851 Cherry Avenue Bayhill Shopping|05yz06de4ra2
+Starbucks|2000 El Camino Real|083v04u94r84
+Starbucks|639 S Bernardo Ave|08t804f34rc9
+Starbucks|643 693 Santa Cruz Ave|07u905163i6j
+Starbucks|2203 Mission St|08wt018v4rb5
+Starbucks|1600 Saratoga Ave|09c703sf4raf
+Starbucks|105 B Post Office Drive|0a1001d04r0l
+Starbucks|175 Curtner Ave|0aap03w24raf
+Starbucks|251 Vineyard Town Ctr|0c0d02es4r71
+Starbucks|840 E Dunne Ave|0c1n02jt4r71
+Starbucks|150 E El Camino Real|090t04cw4rc9
+Starbucks|5387 Mowry Ave|098q05nh4r4g
+Starbucks|3253 Coronado Pl|09gg04hf4rb3
+Starbucks|35040 Newark Blvd|08vj05sx4r7i
+Starbucks|2505 San Ramon Valley Blvd|09f907in4rar
+Starbucks|2005 Crow Canyon Place Magnolia Sq|09h007k74rar
+Starbucks|533 Coleman Ave|09zt045q4raf
+Starbucks|1554 First St|0az706sj4r60
+Starbucks|2459 North Naglee Road Home Depot|0ddm07dk4rcm
+Starbucks|2080 Mountain Blvd|07n607wz4r7r
+Starbucks|700 Gravenstein Hwy N|02sd0cej4rbj
+Starbucks|2751 Fourth St|03xd0cqj4rbb
+Starbucks|475 Rohnert Park Expy W|03p60by74r9g
+Starbucks|138a Calistoga Rd|04800cus4rbb
+Starbucks|710 Bancroft Rd|08y908pi4rd7
+Starbucks|1630 East Monte Vista|09jw0c1m4rcx
+Starbucks|1705 E Fremont St Eastland Plaza S|0ew408yn4rc4
+Starbucks|3110 Sunrise Blvd|0ex90dsy4r8v
+Starbucks|1050 El Camino Real|074r05jy4r0x
+Starbucks|490 El Camino Real|07el05bs4r90
+Starbucks|12 Manor Plaza|05gq06k54r81
+Starbucks|10 Serramonte Ctr|05mq06r04r2t
+Starbucks|151 University Ave|07zy04z04r84
+Starbucks|654 Fremont Ave|08i304by4r66
+Starbucks|750 Castro St Park Place South|08ma04j74r77
+Starbucks|1745 East Bayshore Blvd|0878053s4r3d
+Starbucks|23948 Hesperian Blvd|08eo06la4r4w
+Starbucks|1211 Embarcadero|07bm07me4r7r
+Starbucks|1955 41st Avenue Space A-1|09iq01di4r1y
+Starbucks|1815 Hillsdale Avenue Hillsdale Sh|09vw03kp4raf
+Starbucks|3055 Olin Avenue Santana Row|09ni040p4raf
+Starbucks|181 E. Santa Clara Street|0a4v045i4raf
+Starbucks|495 El Camino Real|09qz049c4rb3
+Starbucks|39201 Fremont Blvd|09dh05r14r4g
+Starbucks|39370 Civic Center Drive The Bento|09gl05t94r4g
+Starbucks|7940 Dublin Blvd|09rb06yj4r37
+Starbucks|Mission Blvd. & Warm Springs Blvd|09su05bz4r4g
+Starbucks|6790 Bernal Ave|0a1m06mc4r8i
+Starbucks|1857 W 11th St|0dhr07904rcm
+Starbucks|2800 Naglee Road|0dfg07dz4rcm
+Starbucks|2132 Chestnut St|05vj07py4ra5
+Starbucks|3090 El Cerrito Plz El Cerrito Pla|06y308hw4r3h
+Starbucks|132 Vintage Way Vintage Oaks At No|04z609yo4r7p
+Starbucks|101 W American Canyon Rd American|07am0aja4r0e
+Starbucks|700 Main St|087g09e44r6d
+Starbucks|650 4th St 100|03rg0cnv4rbb
+Starbucks|205 N McDowell Blvd|04eo0b6w4r8d
+Starbucks|701 Sonoma Mountain Pkwy Parkway P|04bq0bbx4r8d
+Starbucks|19239 Sonoma Highway|05l70bkg4rbs
+Starbucks|9000 Brooks Rd S|03160dhy4rdk
+Starbucks|4448 Lone Tree Way Deer Valley Pla|0axt09004r0j
+Starbucks|5779 Lone Tree Way Slatten Ranch|0ba008yt4r0j
+Starbucks|3347 N Texas St|08zt0bi34r3y
+Starbucks|210 Peabody Rd|09fs0byk4rcx
+Starbucks|2590 N. First Street|0ams0cvl4r35
+Starbucks|14820 Star Street|0dy40a544r63
+Starbucks|4204 Florin Rd|0dft0d314r9r
+Starbucks|1601 P St The Fremont|0d7l0do44r9r
+Starbucks|1971 Zinfandel Dr|0ewd0dxy4r8v
+Starbucks|2875 Zinfandel Dr|0erf0duc4r8v
+Starbucks|20745 Stevens Creek Blvd|08z8041k4r2s
+Starbucks|1696 S Bascom Ave Hamilton Plaza|09sn03sw4r1u
+Starbucks|2855 Stevens Creek Blvd|09oo041r4rb3
+Starbucks|2200 Eastridge Loop|0ap2041x4raf
+Starbucks|3605 El Camino Real|09a4049m4rb3
+Starbucks|647 Irwin St|058e090h4raq
+Starbucks|260 Northgate One|051a09bk4raq
+Starbucks|315 Thomas L Berkley Way|077q07s04r7r
+Starbucks|403 Mace Blvd|0bm40di54r2x
+Starbucks|3601 N Freeway Blvd|0d4k0e7g4r9r
+Starbucks|15600 Hesperian Blvd|089b06ud4raj
+Starbucks|270 Mount Herman Road|090v01wq3ibh
+Starbucks|1704 Oakland Road|0a2n04i14raf
+Starbucks|233 Winston Dr|05kv075d4ra5
+Starbucks|3801 Miranda Ave|086904oa4r84
+Starbucks|15555 E. 14th St Bayfair Center|08ac06yt4rai
+Starbucks|2675 Geary Blvd|05t707ks4ra5
+Starbucks|2700 5th St|073g07mn4r07
+Starbucks|270 Mount Herman Road|091u01vw4rbh
+Starbucks|950 W Hamilton Ave|09in03sz4r1u
+Starbucks|6001 Bollinger Canyon Rd|09l107eg4rar
+Starbucks|883 Airway Blvd Airway Plaza|0ao106xs4r60
+Starbucks|209 Corte Madera Town Ctr Town Cen|05as08p84r2l
+Starbucks|1555 40th St|071007xo4r3t
+Starbucks|125 Petaluma Blvd N|04bc0b2j4r8d
+Starbucks|3100 Lakeville Hwy B|04mu0b294r8d
+Starbucks|700 B Street|056a09134raq
+Starbucks|5720 Nave Drive|055g09qo4r7p
+Starbucks|1444 Shattuck Place|076b08c94r13
+Starbucks|1211 W College Ave|03jd0cpc4rbb
+Starbucks|477 W Napa St|05ng0bid4rbs
+Starbucks|2401 Waterman Blvd|08ul0bcv4r3y
+Starbucks|1630 E Monte Vista Ave|09ju0c3e4rcx
+Starbucks|1810 Pacific Ave|0eo3090v4rc4
+Starbucks|10880 99 Frontage Rd|0ezf09or4r6z
+Starbucks|4424 Freeport Blvd|0d5r0ddv4r9r
+Starbucks|9650 E Stockton Blvd|0e000cek4r3n
+Starbucks|6000 J Street|0dpu0dkx4r9r
+Starbucks|1919 Fulton Ave|0dvc0dw94r9r
+Starbucks|2088 Crestwood Ave|0f9x07x34r6a
+Starbucks Coffee Company|332 Westlake Center|05j406y74r2t
+Starbucks Coffee Company|1800 Old Bayshore Hwy|06ee066u4r1l
+Starbucks Coffee Company|12960 Saratoga Sunnyvale Rd|090o03p84rbf
+Starbucks Coffee Company|20676 West Homestead Road|08z904544r2s
+Starbucks Coffee Company|2961 Monterey Rd|0afl03s24raf
+Starbucks Coffee Company|298 W McKinley Ave|090d04ff4rc9
+Starbucks Coffee Company|43902 Hugo Terrace|09nx05hr4r4g
+Starbucks Coffee Company|1550 N Vasco Rd|0bds07394r60
+Starbucks Coffee Company|800 Strawberry Village|05aa08h54r6m
+Starbucks Coffee Company|5767 Christie Ave|06zd07zy4r3t
+Starbucks Coffee Company|6050 Main Street|07ao0anw4r0e
+Starbucks Coffee Company|5051 Business Center Dr|08660axl4r3y
+Starbucks Coffee Company|358 Coddingtown Center|03mf0csm4rbb
+Starbucks Coffee Company|180 Nut Tree Pkwy|09j20c294rcx
+Starbucks Coffee Company|6507 4th Ave|0dop0dhz4r9r
+Starbucks Coffee Company|7505 Laguna Blvd|0drm0cjw4r3n
+Starbucks|2024 Freedom Blvd|0az9012f4r4d
+Starbucks Coffee Company|101 Oyster Point Blvd|067806nm4rbw
+Starbucks Coffee Company|1057A MacArthur Blvd|086j076v4rai
+Starbucks Coffee Company|25800 Carlos Bee Blvd|08tr06ls4r4w
+Starbucks Coffee Company|32240 Dyer St|08q406604rcv
+Starbucks Coffee Company|15569 Union Ave|09sa03eq4r68
+Starbucks Coffee Company|6150 Bollinger Rd|095x03xl4raf
+Starbucks Coffee Company|5297 Prospect Rd|09ae03sv4raf
+Starbucks Coffee Company|1455 Foxworthy Ave|0a2z03nv4raf
+Starbucks Coffee Company|6471-90 Almaden Expy|0abq038n4raf
+Starbucks Coffee Company|854 Blossom Hill Rd|0acu03gr4raf
+Starbucks Coffee Company|7324 Thornton Ave|08yp05mp4r7i
+Starbucks Coffee Company|2004 El Camino Real|09kf048r4rb3
+Starbucks Coffee Company|39981 Mission Blvd|09mm05u14r4g
+Starbucks Coffee Company|3040 Bernal Ave|0acz06pe4r8i
+Starbucks Coffee Company|11861 San Pablo Ave|06s308pi4r3h
+Starbucks Coffee Company|2800 Telegraph Ave|077207uk4r7r
+Starbucks Coffee Company|10 Sage St|07gz0acg4rcy
+Starbucks Coffee Company|2120 Columbus Pkwy|07rk09w44r12
+Starbucks Coffee Company|2370 Monument Blvd|08ti08tp4r8h
+Starbucks Coffee Company|3373 Port Chicago Hwy|090f097o4r2i
+Starbucks Coffee Company|1600 N Texas St|09000b954r3y
+Starbucks Coffee Company|1269 California Ave|0a9z09d24r8g
+Starbucks Coffee Company|661 Elmira Rd|09mg0bz44rcx
+Starbucks Coffee Company|1110 Leisure Town Rd|09rm0c884rcx
+Starbucks Coffee Company|14804 CA-4|0c6d08eo4r34
+Starbucks Coffee Company|2190 Main St|0bbt09a14r7t
+Starbucks Coffee Company|514 W Kettleman Ln|0etg0a594r63
+Starbucks Coffee Company|4103 East Morada Lane|0eyp09jp4rc4
+Starbucks Coffee Company|8152 Delta Shores Cir S|0d6g0cud4r9r
+Starbucks Coffee Company|8240 Calvine Road|0dv00cru4r9r
+Starbucks Coffee Company|715 Harbor Pointe Pl|0cp30dtk4rdf
+Starbucks Coffee Company|28517 Hesperian Blvd|08l006ac4r4w
+Starbucks Coffee Company|1700 Owens St|067z07go4ra5
+Starbucks Coffee Company|122 Robles Way|07mz09wu4rcy
+Starbucks Coffee Company|2808 Country Club Blvd|0ed908yw4rc4
+Starbucks Coffee Company|6873 Mission St|05oq06x94r2t
+Starbucks Coffee Company|1291 S Mary Ave|08v2049j4rc9
+Starbucks Coffee Company|2401 Agnew Rd|09gi04lo4rb3
+Starbucks Coffee Company|45 Camino Alto|055x08g14r6m
+Starbucks Coffee Company|11450 San Pablo Ave|06tp08ns4r3h
+Starbucks Coffee Company|1450 Ary Lane Dixon Landing|0agw0csb4r35
+Starbucks Coffee Company|522 N El Dorado St|0eqb08xm4rc4
+Starbucks Coffee Company|610 Watt Avenue|0e0u0dp54r9r
+Starbucks|1 Airport Dr|07m807174r7r
+Starbucks Coffee Company|211 S 9th St|0a6l04524raf
+Starbucks Coffee Company|2155 Morrill Ave|0a7n04qj4raf
+Starbucks Coffee Company|1400 Fitzgerald Dr|06wb096n4r8f
+Starbucks Coffee Company|16405 River Rd|01jg0d4s4r4u
+Starbucks Coffee Company|3110 Balfour Rd|0ben08o94r1c
+Starbucks|Main Street Cupertino|0967041e4r2s
+Starbucks Coffee Company|2255 Gellert Blvd|05rs06j74rbw
+Starbucks Coffee Company|1499 Washington Ave|0822074e4rai
+Starbucks Coffee Company|179 Branham Ln|0ajo03lr4raf
+Starbucks Coffee Company|7200 Amador Plaza Rd|09sd06zu4r37
+Starbucks Coffee Company|2800 Dublin Blvd|0adz06yv4r8i
+Starbucks Coffee Company|4300 Las Positas Rd|0b7s06yd4r60
+Starbucks Coffee Company|125 Shoreline Pkwy|05gv08ww4raq
+Starbucks Coffee Company|401 Kenilworth Dr|04fa0b5d4r8d
+Starbucks Coffee Company|2059 Cadenasso Dr|08q60b5w4r3y
+Starbucks Coffee Company|700 Matsumoto Ln|09lh0dcq4rdl
+Starbucks Coffee Company|1125 2nd St|0bkx08rj4r1c
+Starbucks Coffee Company|4707 Pacific Ave|0ejk09724rc4
+Starbucks Coffee Company|3508 Atchley Way|0el9093q4rc4
+Starbucks Coffee Company|3680 Crocker Dr|0d8t0dfl4r9r
+Starbucks Coffee Company|8231 Timberlake Way|0dro0csy4r9r
+Starbucks Coffee Company|3320 Arden Wy|0dzp0dui3i9r
+Starbucks Coffee Company|4426 Waterloo Rd|0f33095t4rc4
+Starbucks||065107ns4ra5
+Starbucks Coffee Company|15010 S Harlan Rd|0er807wl4r5t
+Starbucks Coffee Company|1220 W Lathrop Rd|0f5h07wv4r6a
+Starbucks|SAN FRANCISCO INTL AIRPORT|069406aj4ra5
+Starbucks|160 1st St|08ca04gw4r66
+Starbucks|18163 W Grant Line Road|0cur07e64r76
+Starbucks|1102 N International Pkwy|0cvn07934rcm
+Starbucks|3780 N Tracy Blvd|0dmh07ft4rcm
+Starbucks|390 Nut Tree Rd|09m30c314rcx
+Starbucks|1123 12th St|0d6m0dpu4r9r
+Starbucks|2284 Lake Washington Blvd|0ctc0dkg4rdf
+Starbucks|1187 San Carlos Ave|078u05g94ra3
+Starbucks|2575 Sand Hill Rd|07p704s94r6j
+Starbucks|1037-C El Monte Ave|08j004k54r77
+Starbucks|22390 Homestead Rd|08qt045b4r2s
+Starbucks|744 Irving St|05nw07fv4ra5
+Starbucks|4094 18th St|05wl07ex4ra5
+Starbucks|1501 Fillmore St Fillmore & O'Farr|05x407l74ra5
+Starbucks|99 Jackson St|066y07p04ra5
+Starbucks|910 4th St|0ds800eq4r53
+Starbucks|201 S Mary Ave|08wi04gq4rc9
+Starbucks Coffee|3551 Homestead Rd|09aq045p4rb3
+Starbucks|670 River Oaks Pkwy|09un04m54raf
+Starbucks|1255 Battery St|065e07qk4ra5
+Starbucks|3013 Broadway|078g07v24r7r
+Starbucks|1799 Solano Ave Solano Ave|073k08f54r13
+Starbucks|1340 Trancas St|06xg0br44r7f
+Starbucks|1200 Lincoln Ave|06z90bn14r7f
+Starbucks|2990 Contra Loma Blvd|0amj09724r0j
+Starbucks|2487 E Monte Vista Ave|09m30cav4rcx
+Starbucks|2410 Mahogany Way|0ajf09ac4r0j
+Starbucks|2992 65th St|0do90dhb4r9r
+Starbucks|630 K St|0d4o0dqh4r9r
+Starbucks|1689 Arden Way Arden Fair Mall|0doa0dwa4r9r
+Starbucks|1391 Saratoga Dr|070005qv4ral
+Starbucks|201 3rd St|066607lk4ra5
+Starbucks|490 Brannan St|067907jt4ra5
+Starbucks|2740 41st Ave|09j501fy4rbu
+Starbucks|6705 Camino Arroyo|0cp101jk4r4m
+Starbucks|2086 Newpark Mall|098t05lr4r7i
+Starbucks|127 Ranch Dr|09vb04uj4r6o
+Starbucks|801 Gravenstein Ave|02xy0cay4rbj
+Starbucks|2535 Pacific Ave|0en909204rc4
+Starbucks|7701 Laguna Blvd|0ds60cj34r3n
+Starbucks|2604 J St|0dc40dox4r9r
+Starbucks|10635 Folsom Blvd|0epp0dur4r8v
+Starbucks|3790 S El Camino Real|06zr05nu4ral
+Starbucks|47 42nd Avenue|070s05mk4ral
+Starbucks|1066 Foster City Blvd|07a105tj4r48
+Starbucks|79 Stanford Shopping Center Stanfo|07xm04yt4r84
+Starbucks|2410 Charleston Rd|08ij04so4r77
+Starbucks|863 El Camino Real|07va05154r6j
+Starbucks|2222 Fillmore St Fillmore|05wr07n24ra5
+Starbucks|1401 Van Ness Ave|060307mm4ra5
+Starbucks|222 Mason St|063k07lv4ra5
+Starbucks|1298 Howard St|062n07iw4ra5
+Starbucks|74 New Montgomery St|065x07md4ra5
+Starbucks|201 Spear St|068f07nc4ra5
+Starbucks|455 Market St 455 Market|066i07nc4ra5
+Starbucks|7290 Bollinger Rd|090h03yb4raf
+Starbucks|1685-87 Hollenbeck Ave|08xh045e4rc9
+Starbucks|5180 Stevens Creek Blvd|09az041a4raf
+Starbucks|330 E Hamilton Ave|09ot03ta4r1u
+Starbucks|41093 Fremont Blvd|09ko05n54r4g
+Starbucks|367 Cypress Dr Cypress & Bellew|09v804sr4r6o
+Starbucks|1 Stoneridge Mall Rd|09sy06wo4r8i
+Starbucks|247 Shoreline Hwy|057908cg4r6m
+Starbucks|110 E Strawberry Dr|05d308gy4r6m
+Starbucks|1200 Clay St|075f07qx4r7r
+Starbucks|801 Broadway|075b07pw4r7r
+Starbucks|1015 Santa Rosa Plz|03q40cnp4rbb
+Starbucks|700 Texas St|08xn0b6k4r3y
+Starbucks|623 2nd St|0b9h0dgc4r2x
+Starbucks|1896 A St|0ar809af4r0j
+Starbucks|980 9th St|0d5p0dqq4r9r
+Starbucks|431 I St|0d480drd4r9r
+Starbucks|1430 H St|0d840dqo4r9r
+Starbucks|2095 Golden Centre Ln|0exw0e3h4r4q
+Starbucks|689 Townsend St|065907hj4ra5
+Starbucks|1 Market Plz One Market Plz|067k07o64ra5
+Starbucks|11111 N Wolfe Rd|095d04594r2s
+Starbucks|150 S 1st St|0a4g04484raf
+Starbucks|5353 Almaden Expy|0a7b03hz4raf
+Starbucks|1847 E Capitol Expy|0aq603xw4raf
+Starbucks|420 W Grand Ave|077307t04r7r
+Starbucks|825 Russell Blvd|0b3x0dhi4r2x
+Starbucks|1420 65th St|0do90dj64r9r
+Starbucks|119 N Rollins Rd|06am066k4r6n
+Starbucks Coffee||0di80dzb4r9r
+Starbucks|1380 Pear Ave|08nx04qz4r77
+Starbucks|1100 4th St San Rafael/4th St|056k091w4raq
+Starbucks|12195 Tributary Point Dr|0f9y0e4w4r8v
+Starbucks||05mk06yb4r2t
+Starbucks|350 Parnassus Ave|05ql07fw4ra5
+Starbucks|1799 Fulton St|05td07j14ra5
+Starbucks|1690 Folsom St|061q07hg4ra5
+Starbucks|350 Rhode Island St|065h07g94ra5
+Starbucks|8450 Edgewater Dr|07qd078e4r7r
+Starbucks|14410 Big Basin Way|090a03jg4rbf
+Starbucks|1199 S De Anza Blvd|090b03vm4raf
+Starbucks|1432 W San Carlos St|09x7041d4raf
+Starbucks|1280 San Juan Rd|0dqa00ev4r53
+Starbucks|291 Mccray St|0dwo00er4r53
+Starbucks|1180 Harness Dr|09i807e84rar
+Starbucks|511 Main St|0a7s06n34r8i
+Starbucks|223 S Vasco Rd|0beu06yz4r60
+Starbucks|2550 Las Positas Rd|0b1206y24r60
+Starbucks|4300 Sonoma Blvd|07ad0aa04rcy
+Starbucks|2 Theatre Sq|07un08bq4r7z
+Starbucks|4000 MT Diablo Blvd|083v08eu4r5m
+Starbucks|1620 Mendocino Ave|03q60crw4rbb
+Starbucks|2755 Yulupa Ave|043n0cjs4rbb
+Starbucks|2355 California Blvd|06x30bmb4r7f
+Starbucks|1 Sun Valley Mall|08sh09084r2i
+Starbucks|790 Oak Grove Rd|092h08s64r2i
+Starbucks|111 N School St|0ev20ab14r63
+Starbucks|2345 Arden Way|0dtt0dv14r9r
+Starbucks|4700 College Oak Dr|0eae0e9m4r9r
+Starbucks|2401 Agnew Rd|09ht04kw4rb3~
+Starbucks Coffee Company|921 East Hillsdale Boulevard|074o05u84ral
+Starbucks Coffee Company|1150 El Camino Real|061j06gd4ra2
+Starbucks Coffee Company|2499 Whipple Rd|08rz068d4r4w
+Starbucks Coffee Company|2350 Noriega Street|05hk07d14ra5
+Starbucks Coffee Company|299 Fremont St|068007mi4ra5
+Starbucks Coffee Company|809 Bay Ave|09lm01e84r1y
+Starbucks Coffee Company|2341 Winchester Blvd|09n703pg4r1u
+Starbucks Coffee Company|2760 Homestead Road|09gb045i4rb3
+Starbucks Coffee Company|785 East El Camino Real|094e04at4rc9
+Starbucks Coffee Company|1790 Decoto Rd|093y062s4rcv
+Starbucks Coffee Company|2610 Bishop Drive|09j807f54rar
+Starbucks Coffee Company|1545 California Cir|09v505104r6o
+Starbucks Coffee Company|7499 Dublin Blvd|09ti06zf4r37
+Starbucks Coffee Company|15521 San Pablo Avenue|06ob096n4r96
+Starbucks Coffee Company|3540 Mount Diablo Boulevard|08c608fk4r5m
+Starbucks Coffee Company|4620 Sonoma Hwy|042i0csx4rbb
+Starbucks Coffee Company|2007 Redwood Rd|06v10bqc4r7f
+Starbucks Coffee Company|1871 N Main St|08rg08iu4rd7
+Starbucks Coffee Company|461 Skymaster Circle|09nn0bc94rcn
+Starbucks Coffee Company|974 Laurel Rd|0bh8094s4r7t
+Starbucks Coffee Company|1441 Meadowview Rd|0d3c0cz34r9r
+Starbucks Coffee Company|5021 Laguna Boulevard|0dj40cj64r3n
+Starbucks Coffee Company|8377 Elk Grove-Florin Rd|0e4a0crb4r9r
+Starbucks Coffee Company|3580 Northgate Blvd|0db50e584r9r
+Starbucks Coffee Company|2001 Stockton Boulevard|0dev0dkn4r9r
+Starbucks Coffee Company|2485 El Camino Real|07kp05794r90
+Starbucks Coffee Company|1 Old Bayshore Hwy|06cv06764r6n
+Starbucks Coffee Company|26201 Mission Blvd|08qq06k04r4w
+Starbucks Coffee Company|1800 Irving St|05kp07fp4ra5
+Starbucks Coffee Company|5455 Geary Blvd|05kj07ka4ra5
+Starbucks Coffee Company|1401 Tucker St|07zf078j4r7r
+Starbucks Coffee Company|5600 Scotts Valley Drive|097d020m4rbh
+Starbucks Coffee Company|1520 Soquel Dr|09dt01ga4rb5
+Starbucks Coffee Company|6009 Snell Ave|0akb03dp4raf
+Starbucks Coffee Company|2382 Evergreen Place|0aq9040d4raf
+Starbucks Coffee Company|3155 Silver Creek Road|0apa03wz4raf
+Starbucks Coffee Company|4200 Great America Parkway|09fp04kd4rb3
+Starbucks Coffee Company|43600 Mission Boulevard|09wj05m64r4g
+Starbucks Coffee Company|630 E 11th St|0drh078z4rcm
+Starbucks Coffee Company|1 Letterman Drive|05si07pk4ra5
+Starbucks Coffee Company|1355 Moraga Way|089m07zt4r70
+Starbucks Coffee Company|90 Solano Sq|082i09oe4r12
+Starbucks Coffee Company|4490 Central Way|089j0ayu4r3y
+Starbucks Coffee Company|4745 Old Redwood Highway|03gz0d464r5r
+Starbucks Coffee Company|969 A Golf Course Drive|03wt0c214r9g
+Starbucks Coffee Company|2980 Travis Blvd|08rl0b9a4r3y
+Starbucks Coffee Company|2311 W. Leland Rd|09ix09el4r8g
+Starbucks Coffee Company|505 Davis St|09d80bzh4rcx
+Starbucks Coffee Company|1415 Main St|0b0100w14rda
+Starbucks Coffee Company|450 North Capitol Avenue|0agf04fi4raf
+Starbucks Coffee Company|11060 Bollinger Canyon Rd|09uz07iq4rar
+Starbucks Coffee Company|4500 Macdonald Ave|06qf08ql4r96
+Starbucks Coffee Company|838 Sir Francis Drake Boulevard|04wl093y4ra0
+Starbucks Coffee Company|1980 Santa Rosa Avenue|03sb0ch94rbb
+Starbucks Coffee Company|600 S. Broadway|08tj08h14rd7
+Starbucks Coffee Company|1187 S Main St|0fag07m54r6a
+Starbucks Coffee Company|5306 Old Redwood Highway North|043r0bdz4r8d
+Starbucks Coffee Company|1701 Santa Rita Rd|0a8506r34r8i
+Starbucks Coffee Company|1799 Marlow Road|03g90cqv4rbb
+Starbucks Coffee Company|2155 Town Center Plaza|0ctj0dic4rdf
+Starbucks|1200 R St|0d5r0dnu4r9r
+Starbucks Coffee Company|270 Bon Air Center|057n08u84r4s
+Starbucks Coffee Company|2038 Lyndell Terrace|0b1j0dll4r2x
+Starbucks|79 Stanford Mall Stanford Shopping|07xa04ww4r84
+Starbucks|654 Los Altos Rancho Los Altos Ran|08bn04l04r66
+Starbucks|23948 Hesperian Blvd|08kf06qo4r4w
+Starbucks|1211 E Embarcadero Cv Estuary Cove|07dv07ke4r7r
+Starbucks|1335 S Winchester Blvd|09lg03ma4raf
+Starbucks|995 Saratoga Ave|09fj03xa4raf
+Starbucks|1601 Hollenbeck Ave|08xt04694rc9
+Starbucks|1751 N 1st St|09xa04dj4raf
+Starbucks|4440 Tassajara Rd|0a93075q4r37
+Starbucks|6050 Johnson Dr|09yf06yc4r8i
+Starbucks|7197 Village Pkwy|09z8071h4r37
+Starbucks|2459 Naglee Rd|0df907d24rcm
+Starbucks|133 Park Pl Park Place & Washingto|06ae08ow4r8m
+Starbucks|127 San Marin Dr|04ls0a774r7p
+Starbucks|700 Main St|08dk09794r6d
+Starbucks|1716 E Cotati Ave|03vm0by64r9g
+Starbucks|6277 Commerce Blvd|03ru0bzr4r9g
+Starbucks|389 S McDowell Blvd|040a0bes4r8d
+Starbucks|1235 Stratford Ave|0am60cs24r35
+Starbucks|8610 Brentwood Blvd|0c7708s54r1c
+Starbucks|1220 W Lathrop Rd|0em607wn4r6a
+Starbucks|4055 Lake Ct|0ch80di24rdf
+Starbucks|9289 Elk Grove Blvd|0e650cey4r3n
+Starbucks|2119 Fulton Ave|0dvh0dx34r9r
+Starbucks Coffee Company|1450 Howard Ave|06kn05zo4r1l
+Starbucks Coffee Company|699 Lewelling Boulevard|086x06u64rai
+Starbucks Coffee Company|1825 41st Ave|09i001cn4r1y
+Starbucks Coffee Company|879 Blossom Hill Road|0ac303hm4raf
+Starbucks Coffee Company|2077 Airport Boulevard|09t004e44raf
+Starbucks Coffee Company|4440 Tassajara|0a8d06zw4r37
+Starbucks Coffee Company|707 Contra Costa Blvd|08s9091c4r8h
+Starbucks Coffee Company|1235 Stratford Avenue|0ai20csa4r35
+Starbucks Coffee Company|4343 N Wilson Way|0eyo099c4rc4
+Starbucks Coffee Company|2121 Cowell Boulevard|0bdq0dfo4r2x
+Starbucks Coffee Company|1025 Alhambra Boulevard|0de00do54r9r
+Starbucks Reserve|201 Mission St|067l07nf4ra5
+Starbucks Crow Canyon Place|3110 Crow Canyon Pl|09gy07jj4rar
+Starbucks Coffee Company|16 Rancho Del Mar|09yr01dm4r0l
+Starbucks Coffee|680 E 3rd Ave|06tc05xo4ral~
+Starbucks|1218 W Hillsdale Blvd|06qp05nv4ral~
+Starbucks|3913 Oneill Dr|071z05om4ral~
+Starbucks|1515 Sloat Blvd|05hd07764ra5~
+Starbucks|903 Grandview Dr|069x06ll4rbw~
+Starbucks|3000 Hanover St|084o04rb4r84~
+Starbucks|2675 Coast Ave|08i404vc4r77~
+Starbucks|809A Cuesta Blvd|08ky04f84r77~
+Starbucks Coffee|26953 Mission Blvd|08rp06in4r4w~
+Starbucks|3251 20th St|062f07ec4ra5~
+Starbucks|299 2nd St|067507lu4ra5~
+Starbucks|14180 Blossom Hill Road|09x103d44r68~
+Starbucks|inside Barnes & Noble|09jj04174raf~
+Starbucks|1303 S Winchester Blvd Street Leve|09mp03v54raf~
+Starbucks|8375 Arroyo Cir|0cmh01py4r4m~
+Starbucks|1998 Tully Rd|0anh041n4raf~
+Starbucks|2700 Mission College Blvd|09gf04k24rdx~
+Starbucks|Oracle|09mk04kp4rb3~
+Starbucks|CSUMB Student Center|08v606wi4r7r~
+Starbucks|353 Jacklin Rd|0a0704zn4r6o~
+Starbucks|2151 Oakland Rd|09zn04lm4raf~
+Starbucks|5130-5350 Dublin Blvd Street Level|0a3o06zg4r37~
+Starbucks|333 bernal ave|0abh06o54r8i~
+Starbucks|872 S Tracy Blvd|0dm4075j4rcm~
+Starbucks|741 E. Blithedale Ave|057k08ic4r6m~
+Starbucks|Terminal 26|06x007ww4r7r~
+Starbucks|2200 Powell St|06xi080k4r3t~
+Starbucks|880 DE Long Ave|04v40a2r3i7p~
+Starbucks|3889 San Pablo Ave|073j07xz4r3t~
+Starbucks|3347 Lakeshore Ave|07dq07sw4r7r~
+Starbucks|3600 Broadway|079m07wb4r7r~
+Starbucks|3455 Sonoma Blvd|07a20a744rcy~
+Starbucks|3215 COFFEY LANE|03i00cv64rbb~
+Starbucks|C-130 stony point road|03ie0cnx4rbb~
+Starbucks Coffee|1511 Lynn Ct|04210cna4rbb~
+Starbucks|6560 Hembree Lane|03680dbv4rdk~
+Starbucks|1500 Oliver Rd|08q60b9g4r3y~
+Starbucks|1979 Peabody Rd|09i00but4rcx~
+Starbucks|1 Shields Ave|0b490dg24r2x~
+Starbucks|2323 Grand Canal Blvd|0edv09524rc4~
+Starbucks|901 President Drive|0el0094b4rc4~
+Starbucks|222 N El Dorado St|0eqi08ws4rc4~
+Starbucks|779 W Yosemite Ave|0ela08o24r6a~
+Starbucks|1761 N Wilson Way|0eu7091y4rc4~
+Starbucks|4422 Y St|0dgz0din4r9r~
+Starbucks Coffee|9160 E Stockton Blvd|0dw70cqt4r3n~
+Starbucks|7850 Stockton Blvd|0dqn0cx14r9r~
+Starbucks|1020 16th St|0d870dpq4r9r~
+Starbucks Coffee|3434 Broadway|0d9m0dl54r9r~
+Starbucks|508 Pavilions Ln|0dt30dp34r9r~
+Starbucks||0dzf0cz34r9r~
+Starbucks 2nd and Broadway|2 Broadway|074n07oq4r7r
+Starbucks|2224 Shattuck Ave|076x088v4r13~
+Dixon Safeway Starbucks 1258|1258 Stratford Ave|0ahz0csm9o35
+Starbucks|2121 Natomas Crossing Dr|0d1i0e784r9r~
+Starbucks|3511 Truxel Rd I-80 &|0d2u0e634r9r~
+Starbucks in Hilton Hotel|4949 Great America Pkwy|09fv04ng4rb3
+Starbucks Ruby Hill|40 Vineyard Ave|0aqx06jh4r8i~
+Starbucks Truck|Around 50 Fremont|066z07n54ra5~
+Starbucks||0a3r04r74r6o~
+Starbucks|4495 1st St|0b5606v24r60~
+Starbucks|901 President Drive|0em1099d4rc4~
+Starbucks|160 Promenade Cir|0d3y0e664r9r~
+Harsch/Starbucks Coffee Cart|6155 W Las Positas Blvd|09zl06t64r8i~
+Starbucks - Sheraton Grand|1230 J St|0d710dpx4r9r~
+Starbucks(Inside Safeway)|21600 Foothill Blvd|08ko06tb4r4w~
+Starbucks, 177 W El Camino Real, Mountain View, Ca|1003 W El Camino Real|08lf04iy4r77~
+Starbucks - Travis Air Force Base||09rz0bd74r3y~

@@ -1,0 +1,260 @@
+Lema city College|Rodda Hall North|0d6q0dfr4s9r
+Bank of America|4740 Freeport Blvd|0d5l0dd51q9r
+Chevron|4000 S Landpark Drive|0d320deo949r
+Dairy Queen|2426 Fruitridge Rd 2426 Fruitridge|0d980db17y9r
+Chevron|2400 Fruitridge|0d920db1949r
+Little Caesars Pizza|5301 Freeport Blvd|0d5a0dbmfy9r
+Wells Fargo|5660 Freeport Blvd|0d4p0dam1p9r
+Taco Bell|5641 Freeport Blvd|0d4x0dal7y9r
+Carl's Jr.|5501 Freeport Blvd|0d560dbc7y9r
+Wingstop|4720 Freeport Blvd|0d5g0dd8479r
+Philz Coffee|4680 Freeport Blvd|0d5j0ddc4r9r
+Cold Stone Creamery|4700 Freeport Blvd|0d590ddaba9r
+Habit Burger & Grill|4730 Freeport Blvd|0d5m0dd83c9r
+Five Guys|3660 Crocker Drive|0d930dfn3c9r
+Panda Express|3640 Crocker Drive|0d920dfp4d9r
+Chip Cookies|3590 Crocker Dr|0d910dfx1l9r
+SOMISOMI|3590 Crocker Dr|0d920dfxba9r
+Peet's Coffee|3700 Crocker Dr|0d960dfg4r9r
+Starbucks|2104 Sutterville Rd|0d6x0dex4r9r
+CVS Pharmacy|3710 Franklin Blvd|0dat0dfhfq9r
+Taco Bell|5550 Martin Luther King Blvd|0ddx0db87y9r
+Valero|5601 Franklin Blvd|0dc50db1949r
+Jimboy's Tacos|5551 Franklin Blvd|0dc60db97y9r
+Burger King|5610 Freeport Blvd|0d4s0daw3c9r
+Chipotle Mexican Grill|4001 Freeport Blvd|0d6d0desdo9r
+Falafel Corner|4001 Freeport Blvd|0d6c0der7y9r
+La Bou Bakery & Cafe|4400 Del Rio Rd|0d2x0deh1l9r
+Ono Hawaiian BBQ|3660 Crocker Dr|0d950dfoa29r
+Baskin-Robbins|3700 Crocker Dr|0d940dfhba9r
+Taqueria La Estrella|5408 Franklin Blvd|0dbt0dbjdo9r
+Mountain Mike's Pizza|4720 Freeport Blvd|0d5g0dd8fy9r
+Buckhorn BBQ & Grill|4720 Freeport Blvd|0d5b0dd81u9r
+Papa Murphy's|4424 Freeport Blvd|0d5t0ddwfy9r
+Safeway|3680 Crocker Dr|0d8q0dfj9o9r
+Chase|4680 Freeport Blvd|0d5m0dde1q9r
+Sinclair Gas Station|4516 Freeport Blvd|0d5r0ddn949r
+Starbucks|4424 Freeport Blvd|0d5r0ddv4r9r
+Shell|3701 Franklin Blvd|0db10dfl949r
+Sacramento Jet Centers|6133 Freeport Blvd|0d4b0d8b079r
+Carolina's Mexican Food|3840 Franklin Blvd|0dax0dfddo9r
+William Curtis Park|3349 W Curtis Dr|0d9y0dh3fa9r
+Maple Park|3200 37th Ave|0dbt0d9ofa9r
+Fairytale Town|1501 Sutterville Rd|0d840df3fa9r
+WPA Rock Garden|15th Ave|0d410dfhfa9r
+Starbucks Coffee Company|3680 Crocker Dr|0d8t0dfl4r9r
+Duck Lake|3859 W Land Park Dr|0d3z0dfqfa9r
+Plaza Cervantes Park|2115 11th Ave|0d6v0dgefa9r
+La Hacienda|3330 Fruitridge Rd|0dcb0db2h69r
+La Esperanza Bakery|5044 Franklin Blvd|0dbk0dcd9o9r
+Oak Park|2700-2798 I St|0db10dgzfa9r~
+Oak Park Joyland|Oak Park Joyland|0dc80dhcfa9r
+Student Center|Library Rd|0d710dfh4s9r
+AH Brands|5681 Franklin Blvd T|0dce0dapls9r
+Cathay Bank|4970 Freeport Blvd|0d590dcj1p9r
+76|5600 Freeport Blvd|0d4v0db0949r
+Marie Callender's|5622 Freeport Blvd|0d4r0dap0e9r
+Jack in the Box|5800 Freeport Blvd|0d4k0d9w7y9r
+East West Bank|4790 Freeport Boulevard|0d5j0dd21q9r
+BIMBO Bakeries USA|33rd St|0dc50dh51l9r
+KFC|2128 Sutterville Road|0d760dex479r
+La Esperanza|4875 Franklin Blvd|0dbr0dcx1l9r
+Mimosa House|2760 Sutterville Rd|0dae0dfh319r
+Tugboat Fish & Chips|1900 Fruitridge Rd|0d520db1879r
+Raley's|4690 Freeport Boulevard|0d590dde9o9r
+ARCO|1400 Sutterville Road|0d3a0dej949r
+Happy Lemon|3660 Crocker Ave|0d940dfn379r
+Sprouts Farmers Market|4408 Del Rio Rd Sacramento|0d2v0dedja9r
+Dollar Tree|4910 Freeport Blvd|0d550dck6b9r
+Jamba|4720 Freeport Blvd|0d5e0dd8iw9r
+Orangetheory Fitness|4710 Freeport Blvd|0d580dd89t9r
+Mendocino Farms|4730 Freeport Blvd|0d5l0ddaht9r
+La Superior Mercados|4604 Franklin Blvd|0dba0ddhja9r
+Yum Yum Donuts|3671 Franklin Blvd|0db10dfq6l9r
+Dona Mari Cocinita|4601 Franklin Blvd|0dbm0ddido9r
+Wushiland Boba Sacramento|2018 Sutterville Rd|0d6h0des379r
+Firehouse Subs|3700 Crocker Dr|0d950dfght9r
+El Gallo Giro Tacos Y Mariscos|4800 Franklin Blvd|0dbj0dczdo9r
+ATP Flight School|6133 Freeport Blvd|0d4j0d848f9r
+76|1400 Sutterville Rd|0d3a0dej949r
+Tapioca Express|5131 Freeport Blvd|0d590dbz379r
+Citibank|5618 Freeport Blvd|0d4s0dat1q9r
+Pizza Twist|4400 Freeport Blvd|0d5t0ddyfy9r
+Oportun|4604 Franklin Blvd|0dbi0ddcfq9r
+Nékter Juice Bar|3700 Crocker Drive|0d960dffiw9r
+La Michoacana Plus|4610 Franklin Blvd|0dbd0dde659r
+Sushi Cafe|4491 Freeport Blvd|0d5z0ddtk19r
+BBQ & Burgers|2114 Sutterville Rd|0d700dex1u9r
+El Michoacáno|5681 Franklin Blvd|0dcf0dapdo9r
+Los Inmortales Taqueria|3131 Fruitridge Rd|0dbx0db8do9r
+Kwik Serv|5960 24th St|0d8s0d8p949r
+Subway Restaurants|3835 Freeport Blvd|0d760dfi7y9r
+Plaza Del Sol|5127 Franklin Blvd|0dbw0dc7ih9r~
+Chicago's Pizza|5960 Freeport Blvd|0d470d91fy9r
+CosmoProf|5635 Freeport Blvd|0d500dap9v9r
+Pet Food Express|4710 Freeport Blvd|0d580dd6fn9r
+West Coast Sourdough|4720 Freeport Blvd|0d5j0dd8ht9r
+Far East Cafe|5014 Freeport Blvd|0d570dc04d9r
+Gai N Rice|4400 FREEPORT Blvd|0d5s0ddyf79r
+Mexico City Restaurant|4770 Franklin Blvd|0dbh0dd4h69r
+Self-Help Federal Credit Union|3924 Franklin Blvd|0daz0df35h9r
+On Stage Theatre Arts|4701 Joaquin Way|0d6z0dcxkm9r~
+Tiny Tot|1400 13th Ave|0d3c0dgn4s9r~
+Cervezalandia|4516 Freeport Blvd|0d5r0ddqh69r
+Tea Hub|4543 Freeport Blvd|0d5z0dds379r
+Tasty Dumpling|3700 Crocker Dr|0d960dff4d9r
+Espresso Metro|2104 11th Ave|0d6u0dg94r9r
+Union Stadium||0d7h0dfbjq9r
+Sutterville Elementary School|4967 Monterey Wy|0d3u0dc9779r
+Franklin Marathon|5601 Franklin Blvd|0dc60db2949r
+Sac City Web Professionals|3835 Freeport Blvd|0d7b0dfh4s9r
+New Lai Wah|5912 Freeport Blvd|0d4b0d9e4d9r
+Lalo's|5063 24th St|0d8x0dcbdo9r
+St Robert School|2251 Irvin Way|0d7t0dcg779r
+Tealicious|5101 Freeport Blvd|0d5c0dbv4d9r
+Won Won Seafood Market|5121 Freeport Blvd|0d5d0dbv9o9r
+J Crawford's Books|5301 Freeport Blvd|0d5b0dbm2r9r
+T Kee Cafe|1910 Fruitridge Rd|0d560db04d9r
+The Izakaya|5651 Freeport Blvd|0d4x0dajby9r
+Akebono|4960 Freeport Blvd|0d580dchby9r
+Meet & Eat|3445 Freeport Blvd|0d6u0dgi0e9r
+5 Sips Coffee and Tea|2104 11th Ave|0d6r0dgb4r9r
+Two Rivers Cider|4311 Attawa Ave|0d8l0de8329r
+Mother Natives|4421 24th St|0d8y0ddoeo9r
+Scott's Burger Shack|4127 Franklin Blvd|0dbb0deb3c9r
+Bret Harte Elementary School|2751 9th Ave|0dak0dgh779r
+Charan Budwal Grocery|4614 Martin Luther King Jr Blvd|0ddz0ddd9o9r
+Roma's Pizzeria|5743 Franklin Blvd|0dcc0dadbu9r
+Caballo Blanco|5604 Franklin Blvd|0dby0db3do9r
+Tortas Chilangas|6035 Franklin Blvd|0dcv0d8udo9r
+La Mexicana Bakery|5550 Franklin Blvd|0dbu0dbc1l9r
+El Patio Nica d' Lira|4112 Franklin Blvd|0db50dekej9r
+Land Park Academy|2751 Wilmington Ave|0dac0deu779r
+Zoológico de Sacramento||0d340df8ma9r~
+JP Thai Kitchen|6004 Freeport Blvd|0d460d8wkl9r
+Zazon Del Mar|2386 Fruitridge Rd|0d8r0db0do9r
+Molcajetes Apatzingan|5701 Franklin Blvd A|0dcc0damdo9r
+Kampala Cafe|3930 W Land Park Dr|0d340df80e9r
+Jade Fountain Cafe|5021 Freeport Blvd|0d5e0dc14d9r
+Boba Cafe|5131 Freeport Blvd|0d5d0dbuh69r
+Miyako Teriyaki|4585 Freeport Blvd|0d5y0ddqby9r
+Disco Azteca|4770 Franklin Blvd|0dbi0dd5do9r
+Taqueria Espinoza|2805 12th Ave|0db30dfrdo9r
+International Airport Sacramento|CA-99|0dbl0dd7079r
+International Airport Sacramento|CA-99|0dcr0dbz079r
+Wen S Food Inc|4406 Del Rio Rd|0d2w0defh69r
+Golden Virk Inc|4000 S Land Park Dr|0d330den9o9r
+Hkpk Management Inc|4960 Freeport Blvd|0d580dchh69r
+Oto's Japan Food|5770 Freeport Blvd|0d4h0da49o9r
+Vallarta Prime|1948 Sutterville Rd|0d5o0de0i29r
+Antojitos Inc|2114 Sutterville Rd|0d710devh69r
+Chb Inc|4444 Franklin Blvd|0db60dduh69r
+Flowers Fish Market|3224 Martin Luther King Jr Blvd|0ddx0dgni29r
+La Luna Sacramento|5550 Franklin Blvd|0dbu0dbc1l9r
+Ciudad Nezahualcóyotl|6035 Franklin Blvd|0dcw0d8th69r
+YogaSix Land Park|4700 Freeport Blvd|0d590ddam99r
+Movita Juice Bar|2018 Sutterville Rd|0d6g0deriw9r
+Pho Garden|5609 Freeport Blvd|0d520daylk9r~
+Dutch Bros Coffee|2128 Sutterville Rd|0d760dex4r9r~
+Doña Mari Cocinita|3200 Martin Luther King Jr Blvd|0ddy0dgsdo9r~
+Dona Mari Cocinita|4601 Franklin Blvd|0dd70ddrdo9r~
+Togo's Sandwiches|4421 Freeport Blvd|0d5z0ddwht9r
+New Hong Kong Wok|5019 Freeport Blvd|0d5e0dc34d9r
+Side Show|5770 Freeport Blvd|0d4i0da84r9r
+Ramendou|4001 Freeport Blvd|0d660derh69r
+Lions Hotdog Shack|4621 24th St|0d8z0ddjb29r
+Panaderia Los Arcos|2782 Fruitridge Rd|0dae0db4ka9r
+Eskaton Land Park|3225 Freeport Blvd|0d740dgwaf9r
+The Great Greek Mediterranean Grill|3700 Crocker Dr|0d950dfkdj9r
+South Land Park||0d5u0deffa9r~
+Pizza Takeout & Delivery||0d5r0ddx7y00
+Kmemo tacobar|4000 S Land Park Dr|0d330deoka9r
+Macau Cafe|4406 Del Rio Rd|0d2w0deg4d9r
+Airway Market|5960 Freeport Blvd|0d460d919o9r
+Rice Theory|5005 Freeport Blvd|0d5f0dc4by9r
+Freeport Asian Market|5008 Freeport Blvd|0d5a0dc2119r
+Ho Chin|5069 Freeport Blvd|0d5c0dby9o9r
+Hollywood Hardware|5303 Freeport Blvd|0d5f0dbna09r
+Mulligan's Cafe|1701 Sutterville Rd|0d4n0dea3i9r
+Delilah’s Market Cafe|4400 Freeport Blvd|0d5s0ddyi29r
+Ford's Real Hamburgers|1948 Sutterville Rd|0d5p0de03c9r
+Studio Laurus|3444 24th St|0d970dg9h69r
+Track 7 Brewing Co.|3747 W Pacific Ave|0d990df2329r
+Red's Plumbing Supply|4520 Franklin Blvd|0dbe0ddoa09r
+Mariscos Mazatzlan|4800 Franklin Blvd|0dbi0dcydo9r
+Fay Wong Tofu|4128 Franklin Blvd|0db50dejh69r
+Maggie's Table|2760 Sutterville Rd|0dae0dfh4v9r
+Casa Garden|2760 Sutterville Rd|0dac0dfh0e9r
+Leader Pharmacies|5385 Franklin Blvd|0dc50dbjfq9r
+Franklin Gas & Shop|4991 Franklin Blvd|0dbr0dcm949r
+Lakeside Scissor Sales|2495 Fruitridge Rd|0d9e0dbba09r
+La Flor De Guerrero|2782 Fruitridge Rd|0dad0db31l9r
+Sacramento New Technology High School|1400 Dickson St|0d360d9faa9r
+Mechanical-electrical Technology|3835 Freeport Blvd|0d760dfi4s9r
+7-Eleven|2401 Fruitridge Rd|0d900db7559r
+Roberta's Cocina Mexicana|5635 Freeport Blvd|0d4x0daodo9r
+Taqueria Ciudad Nezahualcoyotl|6035 Franklin Blvd|0dcw0d8th69r
+Spinners Cinnamon Rolls|1400 Sutterville Rd|0d3a0dej1l9r
+ampm|1400 Sutterville Road|0d3a0dej559r
+One Stop Market|5960 24th St|0d8u0d8o559r
+Leonardo Da Vinci K-8 School|4701 Joaquin Way|0d6t0dcx779r
+Walgreens|1919 Fruitridge Rd|0d5d0db96r9r
+YD Tofu House Restaurant|5609 Freeport Blvd|0d520dayce9r
+Valero|4011 Freeport Blvd|0d6a0deo559r
+City Sports Club|3580 Crocker Dr|0d8p0dfz9t9r
+The Sandwich Spot|2108 11th Ave|0d6s0dgbht9r
+Fountainhead Brewing Company|4621 24th St|0d8x0ddj329r
+El Novillero Restaurant|4216 Franklin Blvd|0db70decdo9r
+Rick's Hacienda Restaurant|3330 Fruitridge Rd|0dcb0db2do9r
+Los Arcos Taqueria y Panaderia|2782 Fruitridge Rd|0dae0db3ka9r
+J & J Bakery|5011 Freeport Blvd|0d5h0dc31l9r~
+Taco Exxpress|4601 Freeport Blvd|0d5y0ddlka9r~
+Good Eats Southern B-B-Q|2338 Fruitridge Rd|0d8i0daz0e9r
+Tai Pan Dim Sum & Bakery|4400 Freeport Blvd|0d5s0ddy679r
+Mommas Market|4421 24th St|0d8w0ddt9o9r
+Learning Tree Preschool|5600 Gilgunn Wy|0d2u0db1gg9r
+Lucky Bowler Pro Shop|5850 Freeport Blvd|0d4c0d9njh9r
+Pet's Paradise|4221 Freeport Blvd|0d630de7fn9r
+Faskicks|5681 Franklin Blvd|0dcd0dapie9r
+Jen Kitchen Chinese Restaurant|2362 Fruitridge Rd|0d8m0db14d9r
+Fortune Chinese Food Take-Out|2805 12th Ave|0db50dfq4d9r
+Fedex Staffed|4001 Freeport Blvd|0d690deqib9r
+Honey D Cafe|5635 Freeport Blvd|0d500daq3i9r~
+Discount Liquors|4631 Freeport Blvd|0d5v0dddcx9r
+Capital City Loan & Jewelry|2385 Fruitridge Rd|0d8o0db6fg9r
+T-Mobile|5383 Franklin Blvd|0dc10dbmdu9r
+Bendito Antojo|4804 Franklin Blvd|0dbi0dcxdo9r
+El Chante Fritanguero|5127 Franklin Blvd|0dbv0dc8ej9r
+Old Gui Lin|5131 Freeport Blvd|0d5c0dbt4d9r~
+Natomas Charter||0ddx0db2aa9r~
+Orowheat|2475 Fruitridge Rd|0d9e0db71l9r~
+Siam   Thai Restaurant|5100 Franklin Blvd|0dbq0dc4kl9r
+Sac City Pizza|4400 Freeport Blvd|0d5s0ddyfy9r
+The Dish and Spoon Cafe|Fairytale Town|0d3q0dfc3i9r
+RadioShack|4500 Freeport Blvd|0d5s0ddr769r
+Tuk Tuk Thai Street Food|4400 Freeport Blvd|0d5s0ddxkl9r
+Big Spoon Yogurt|4001 Freeport Blvd|0d6d0deq8y9r
+Capitol Builders Hardware|4699 24th St|0d8y0dd9a09r
+Oak Park Farmers Market|3500 5th Ave|0dcm0dhb7t9r
+Prime Time Nutrition|3312 Martin Luther King Jr Blvd|0ddz0dgkja9r
+St. Patrick SUCCEED Academy|5945 Franklin Blvd|0dco0d9g779r
+New Home Building Supply|5310 Franklin Blvd|0dbt0dbsa09r
+Maple Elementary School|3301 37th Ave|0dc20d9o779r
+Institute of Religion|2115 12th Ave|0d6u0dg8h29r
+Sacramento City Unified School District|2751 9th Ave|0dao0dgm779r
+Hidden Falls, Auburn||0dc70dgvfa9r
+Joe's Fitness Revolution|1250 Sutterville Rd|0d2r0det9t9r
+1 Only|4611 Franklin Blvd|0dbj0dde6b9r
+Boost Mobile|5604 24th St Sacramento|0d8r0db0du9r
+Metro by T-Mobile|3316 Martin Luther King Jr Blvd|0ddz0dgjdu9r
+Sacramento Police Department|5770 Freeport Blvd|0d4g0da9g49r
+Savannah Snacks|3930 W Land Park Dr|0d2w0des7y9r~
+Chefmak Noodle House|4406 Del Rio Rd|0d2w0deegx9r~
+New Canton|4406 Del Rio Rd|0d2v0deeh69r~
+Bee-Bee Asian Grill|6004 Freeport Blvd|0d470d8wlk9r~
+Tacos Rayo|5960 24th St|0d8s0d8oh69r~
+Don Jose’s Donuts|2394 Fruitridge Rd|0d8t0daz1l9r~
+Fortune Palace|2362 Fruitridge Rd|0d8n0db0129r~
+Futami|5609 Freeport Blvd|0d520dazby9r~
+Shabu Pub|4400 Freeport Blvd|0d5s0ddyby9r~
+Dali's Kitchen|1948 Sutterville Rd|0d5p0ddzdo9r~

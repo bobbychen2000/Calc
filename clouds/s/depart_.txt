@@ -1,0 +1,4 @@
+Harvey Milk Terminal 1- Departures|SFO Airport|06ac069o09a5
+110 Domestic Terminals Departures Level Gate F15|110 Domestic Terminals Departures|069906c207a5
+DepARTures|Harvey Milk Terminal 1|06a6069b55a5~
+San Francisco Departure Lounge||069k06bsd3a5~

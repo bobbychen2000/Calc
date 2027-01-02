@@ -1,0 +1,260 @@
+Bayshore Supply|225 Industrial St|064s078mlsa5
+Bank of America|2485 San Bruno Ave|064w076j1pa5
+Shell|3550 Mission St|05zn079794a5
+La Corneta Taqueria|2731 Mission St|061407ctdoa5
+Starbucks|3801 3rd Street Bayview Plaza|069m079g4ra5
+KFC|4285 Mission St|05xn07617ya5
+Shell|2380 San Bruno Ave|064k077194a5
+ARCO|2190 Carroll Ave|065f076i94a5
+Round Table Pizza|2660 San Bruno Ave|0655075sfya5
+Valero|2985 SAN BRUNO AVE|065o074q94a5
+McDonald's|2801 Mission St|061607ci7ya5
+Taqueria El Farolito|2950 24th St|063507codoa5
+Burger King|1690 Valencia Street|060m07ao3ca5
+Pizza Express|813 Cortland Ave|0628078ufya5
+Domino's Pizza|320 Bayshore Blvd|064n079wfya5
+McDonald's|345 Bayshore Blvd|064r079q7ya5
+Chevron|3750 Third Street|069j079z94a5
+Shell|2890 3 Rd St|069j07cr94a5
+Foods Co.|345 Williams Ave|066i076b9oa5
+Burger King|245 Bayshore Blvd|065307a97ya5
+Yosemite National Park|Yosemite National Park|061r07bbfaa5
+Taqueria Vallarta|3033 24th St|062q07cldoa5
+Pollo Campero|2740 Mission St|061007cr7ya5
+McDonald's|5411 3rd Street|068b075t7ya5
+Krispy Krunchy Chicken|4517 3rd St|069207877ya5
+City College of San Francisco|1800 Oakdale Ave|067v078b4sa5
+Krispy Krunchy Chicken|3550 Mission St|05zo07997ya5
+Safeway|3350 Mission St|060107a09oa5
+Whole Foods Market|3950 24th St|05xn07cf9oa5
+Walgreens|3400 Cesar Chavez St|061407bffqa5
+Wingstop|90 Charter Oak Ave|064t078847a5
+Hawaiian Drive Inn|2600 San Bruno Ave|0652075za2a5
+Snake Park|2816 24th St|063v07cqfaa5
+Pizza Hut|3349 Mission St|060c07a17ya5
+Little Caesars Pizza|90 Charter Oak Ave|064q0789fya5
+Chevron|101 Bay Shore Blvd|065b07b194a5
+Walgreens|1189 Potrero Ave|064j07ctfqa5
+Power Market|3800 3rd St|069f079u94a5
+Texaco|3800 3rd St|069g079v94a5
+Lowe's Home Improvement|491 Bayshore Blvd|064t07909za5
+El Buen Comer|3435 Mission St|0602079mdoa5
+Portola Branch Library|380 Bacon St|064e075icsa5
+Palou and Phelps|1801 Palou Ave|067m0780faa5
+Juri Commons Park|1343 Guerrero St|060207brfaa5
+Islais Creek Park|34 Quint St|069j07b0faa5
+CPMC Mission Bernal Campus & Orthopedic Institute|3555 Cesar Chavez St|060f07b7b0a5
+Burrows Pocket Park|1 Burrows St|06570762faa5
+Guerrero Park|618 San Jose Ave|060307aofaa5
+Hospital|3555 Cesar Chavez|060i07bab0a5
+Big Save Market|5001 3rd St|068o07769oa5
+Baby Blues BBQ|3149 Mission St|060z07b01ua5
+Seafood Station|803 Cortland Ave|0627078ui2a5
+El Rincon de Jorgito|1850 Cesar Chavez St|067b07bvfma5
+Alex Nieto Park|3450 Folsom St|061z079sfaa5
+Little Free Library|Burrows St|06560762csa5~
+Popeyes|90 Charter Oak Ave|064q07887ya5
+Pressed Juicery|90 Charter Oak Ave|064u078b7ya5
+Pritikin Museum|47 Chenery St|05za079f0ua5
+Peephole Cinema|280 Orange Alley|060o07boe7a5
+Field Kent Hospital|1640 Valencia St|060l07aub0a5
+Tony International Co|1683 Jerrold Ave|068q0790lsa5
+The Crumb|410 Cortland Ave|061d078uh6a5
+76|3420 Mission St|0600079p94a5
+76|319 Bayshore Blvd|064p079s94a5
+Exxon & Mobil Stations|3300 Cesar Chavez|061q07bg94a5~
+Hilltop High School|1325 Florida St|063j07c0aaa5
+DPH Human Resources|2789 25th St|064n07cbb0a5
+Garfield Square Park & Recreation Center|3100 26th St|062v07bxfaa5
+Shell|4298 Mission St|05xi076494a5
+McLaren Upper Reservoir|231 John F Shelley Dr|06040740faa5
+Walgreens Pharmacy|2494 San Bruno Ave|064v076dfqa5
+La Loma Produce|2695 San Bruno Ave|0658075q9oa5
+Bmo Bank N.a Branches|2675 San Bruno Ave|0659075t1pa5
+Walgreens|5300 3rd St|06840761fqa5
+Las Palmas|5251 3rd St|068e076ah6a5
+Mamahuhu|3991 24th St|05xi07c94da5
+Royal Gas|1298 Valencia St|060e07cj94a5
+Krispy Krunchy Chicken|3325 24th St|060x07ci47a5
+Bmo Bank N.a Branches|2812 Mission St|061107cd1pa5
+Taqueria Guadalajara|3146 24th St|062107cldoa5
+Double Shot Coffee|3077 24th St|062i07ck3ia5
+Speedway Express|3300 Cesar Chavez|061q07bi94a5
+Oportun|3038 Mission St|061407bifqa5
+Taqueria Cancun|3211 Mission St|060o07amdoa5
+Bernal Heights Branch Library|500 Cortland Ave|061r078scsa5
+National Petroleum|2831 Cesar Chavez|064h07bh94a5
+Jack in the Box|366 Bayshore Blvd|064l079n7ya5
+Five Guys|90 Charter Oak Ave|064w07893ca5
+Good Eggs|901 Rankin St|067k079d9oa5
+KFC|1610 Jerrold Ave|0694078w7ya5
+San Francisco Fire CU|3908 24th St|05xw07cb1pa5
+BAOZ|1750 Cesar Chavez St|067v07c44da5
+Mama Mia Pizza|3839 Mission St|05zg077vfya5
+UCSF||066l076e4sa5
+Candlestick Park||068z077afaa5
+Taquería El Farolito|2779 Mission St|061407cmdoa5
+Potrero del Sol Skatepark|1361 Potrero Ave|064u07c3faa5
+Tacos El Patron|1500 S Van Ness Ave|061r07bndoa5
+Vista Pointe Garden|Vista Pointe Garden|063g079zfaa5
+Laughing Monk Brewing|1439 Egbert Ave|0682074e32a5
+CAW Den|1598 Yosemite Ave|068l075h1la5
+Tataki South|1740 Church St|05yr079zk1a5
+Southern Glazer's Wine & Spirits|2211 Palou Ave|065n0797lsa5
+Hong Kong BBQ Restaurant|2728 San Bruno Ave|0658075j4da5
+The Futon Shop|2150 Cesar Chavez St|066s07bu92a5
+Pho Nation|2428 San Bruno Ave|064p076tlka5
+Nena's Restaurant|3459 Mission St|05zz079jhsa5
+Kama Sushi|1497 Church St|05yt07b2bya5
+Taqueria San Jose|2830 Mission St|061107cddoa5
+La Reyna Bakery|3114 24th St|062707cm1la5
+CoffeeShop|3139 Mission St|061007b34ra5
+Los Panchos Restaurant|3206 Mission St|060m07alhsa5
+Harvest|33 29th St|060807a6fqa5
+Chicano Nuevo|3355 Mission St|060a079ydoa5
+United Dumplings|525 Cortland Ave|061r078v4da5
+Dabao Singapore|1661 Tennessee St|069j07c5ika5
+Royal Gas|975 Bay Shore Blvd|0655076x94a5
+Urban Remedy|3870 24th St|05y607cdeua5
+Gus's Community Market|2200 Jerrold Ave|066j07ao9oa5
+Pizza Antica|3450 3rd St|069m07aph6a5
+Grocery Outlet|1390 Silver Ave|063r076n6ba5
+Happy Donuts|3801 24th St|05yk07cc6la5
+Valencia Farmers Market|1299 Valencia St|060i07ch7ta5
+Grocery Outlet|1245 S Van Ness Ave|061r07cs6ba5
+Sidewalk Juice|3100 24th St|062907cliwa5
+Martha and Bros Coffee Co|745 Cortland Ave|0624078u4ra5
+Grocery Outlet|355 Bay Shore Blvd|064r079k6ba5
+BevMo|201 Bayshore Blvd|065807ahcxa5
+Alsco Uniforms|1575 Indiana St|068x07c4l8a5
+Bakery la Mejor|3329 24th St|060w07ch1la5
+McLaren Park Terrace|McLaren Park Terrace|063p076hfaa5
+Pho|2571 San Bruno Ave|06520765lka5
+Playa Azul|3318 Mission St|060a07a5cka5
+Fairmont Plaza|Bemis Street &|05y5078pfaa5
+Manila Oriental Market|4175 Mission St|05y5076g9oa5
+Fox and Lion Bread|5273 3rd St|068c07681la5
+George's Market|3149 24th St|062107ck9oa5
+Golden Gate Market|2899 Mission St|061707c59oa5
+76|2400 San Bruno Ave|064m076y94a5
+Money Mart|3000 San Bruno Ave|065n074n1qa5
+Lunardi's Markets|2801 San Bruno Ave|065f075b9oa5
+Wingstop|5698 3rd St|067w075d48a5
+Canyon Cinema Foundation|1777 Yosemite Ave|067j075ye7a5
+Bank of America|5000 3rd St|068k07781pa5
+Toast Eatery|1748 Church St|05ys079y31a5
+Wfm Coffee Bar|3950 24th St|05xn07cg4ra5
+DAVIDsTEA|3870 24th St|05y607cc4ra5
+Peaches Patties|2948 Folsom St|062b07bxbwa5
+Shell|319 Bay Shore Blvd|064r079u94a5
+Smart & Final|355 Bay Shore Blvd|064j079n9oa5
+Vegan Mob|90 Charter Oak Ave|064r0789lda5
+Muscle Maker Grill|90 Charter Oak Ave|064s07893ca5
+Fatburger|90 Charter Oak Ave|064s07893ca5
+Mr Pizza Man|425 Barneveld Ave|06590798fya5
+San Francisco Unified Sch Dst|1000 Selby St|066i079faaa5
+Taco Bell|1610 Jerrold Ave|0695078x7ya5
+Subway|2599 San Bruno Ave|06540762hta5
+La Ciccia|291 30th St|05yu079nbua5
+St. James School|321 Fair Oaks St|05zl07c877a5
+Jasmine Tea House|3259 Mission St|060l07af4da5
+Taqueria La Altena|3346 Mission St|060907a2doa5
+Giant Burrito|353 Bayshore Blvd|064q079lh6a5
+The Lotus Method|3989 24th St|05xh07ca9ta5
+Songbird Studios|3823 24th St|05yg07cceba5
+Discount Fabrics|2170 Cesar Chavez St|066j07bv7pa5
+Star Market|4400 3rd St|0692078j55a5
+Martha and Bros Coffee Company|1551 Church St|05ys07at4ra5
+La Boulangerie de San Francisco|3898 24th St|05y007cc1la5
+Rinconcito Salvadoreno|3829 Mission St|05zf077xhsa5
+El Huarache Loco|100 Alemany Blvd|063h077ydoa5
+Ramen House|2623 San Bruno Ave|0655075ybya5
+Peking Wok Restaurant|4920 3rd St|068n077e4da5
+La Lucha Coffee Bar|1598 Sanchez St|05y507a44ra5
+Pho Day|59 30th St|05zt079ph6a5
+Henry's Hunan Restaurant|1708 Church St|05ys07a24da5
+Trad Bone Broth|3903 24th St|05xy07caa3a5
+Casa Mexicana|3917 24th St|05xu07cbdoa5
+La Boulange|3898 24th St|05y007cd1la5
+Funky Elephant|1270 Valencia St|060d07cmkla5
+El Taco Loco|3274 24th St|061907cjdoa5
+Basa Seafood Express|3064 24th St|062i07cni2a5
+La Mexicana Bakery|2804 24th St|063w07cp1la5
+A Girl Named Pinky|2948 Folsom St|062b07bx1la5
+Anthony's Cookies|1417 Valencia St|060l07by1la5
+Chome|3601 26th St|060907bjbya5
+Mi Lindo Peru|3226 Mission St|060l07aifma5
+El Paisa|3322 Mission St|060a07a4asa5
+Pizza Zone N Grill|4404 3rd St|0691078ifya5
+Flora Grubb Gardens|1634 Jerrold Ave|068y0790eoa5
+Taqueria Angelica's|1301 Cesar Chavez|068r07bsh6a5
+Man vs Fries|3115 Mission St|061507b8h6a5
+La Raza Park|25TH St|064w07c4faa5
+Burger Stack|2956 24th St|063307cp3ca5
+Luke's Local|1750 Cesar Chavez|068007c69oa5
+Chicos Grill|3771 Mission Street|05zj078431a5
+The Rabbit Hole|3472 Mission St|05zu079g12a5
+Sweet Basil Thai Cuisine|3221 Mission St|060o07akkla5
+Day Street Asylum|Day Street Asylum|05xu0797faa5
+Coso and Precita Mini Park|99-1 Coso Ave|061607avfaa5
+Cazuela Comida Mexicana|3771 Mission St|05zh0784doa5
+Balompié Cafe|3801 Mission St|05zh0780hsa5
+Cholo Soy|2801 Folsom St|062d07ckfma5
+La Laguna|3906 3rd St|069f079mdoa5
+Street Meet Taco Truck|2380 San Bruno Ave|064l0773h6a5
+Taqueria Gonzalez|2531 San Bruno Ave|0650076adoa5
+ABC Chicken|2891 San Bruno Ave|065j075347a5
+El Gran Taco Loco|3306 Mission St|060d07a7kaa5
+Burma Classic|90 Charter Oak Ave|064r07883da5
+Küsan Uyghur Cuisine|90 Charter Oak Ave|064s078912a5
+The Chairman|2723 Oakdale Ave|0653079r10a5
+Tea Plus|2541 San Bruno Ave|0650076937a5
+Foothill Market|3004 San Bruno Ave|065m074m9oa5
+Radio Africa & Kitchen|4800 3rd St|068q077o04a5
+Sake Bomb|2878 24th St|063h07cpk1a5
+Monroe Elementary School|260 Madrid St|05xq075477a5
+Sour Flour|2937 24th St|063807cl1la5
+Double Decker|2956 24th St|063407cp3ca5
+Delicias Latinas|3127 Mission St|061307b4h6a5
+Frjtz|90 Charter Oak Ave|064r07882ea5
+Sour Flour|1565 Kirkwood Ave|0698078f1la5
+Adam's Grub Truck|1465 Carroll Ave|068r074h10a5
+MOXIE yoga & fitness|3232 Mission St|060j07ahm9a5
+Arlington Triangle|501–565 Arlington St|05xw077mfaa5~
+The Flashlight Expert|172 University St|0623075qiha5~
+Noasis|159 29th Street|05zr07aafaa5~
+Avocado|1133 Shotwell St|062507bziha5~
+good stuff distributor|2000 McKinnon Ave|0676079blsa5~
+Islais Creek Promenade|Indiana St|068u07bdfaa5~
+Moos & Supply|1350 Marin St|069707bp62a5~
+Rosamunde Sausage Grill|2832 Mission St|061107cc9aa5
+BP|Carroll Ave 2190|065e076g94a5
+Umpqua Bank|3938 24th St|05xr07cb1qa5
+Crazy Sushi|3319 Mission St|060h07a5k1a5
+Il Pollaio|2859 Mission St|061707c9bua5
+El Patio Restaurant|3193 Mission St|060r07apdoa5
+Academy of Art University|2225 Jerrold Ave|065t07aa0va5
+Galls|2200 Jerrold Ave|066k07asl8a5
+DAAC SILVER|2400 SAN BRUNO AVE|064m076y94a5
+ART'S VALERO #7959|2985 SAN BRUNO AVE|065p074q94a5
+Snackería de la Mission|3325 24th St|060x07chh6a5
+Saigon BBQ|2623 San Bruno Ave|0655075y1ua5
+Pampa BBQ|5919 3rd St|067r074r1ua5
+Nia Soul|4618 3rd St|068u0782h6a5
+La Carne Asada|3515 Mission St|05zw079bcka5
+Shiso|3452 Mission St|05zw079jbya5
+Fresca|3945 24th St|05xp07c9fma5
+Prubechu|2847 Mission St|061407cc12a5
+Modern Times Bookstore|2919 24th St|063907cn2ra5
+Sushi Bistro|2809 24th St|063v07cpk1a5
+Pi Bar|1432 Valencia St|060i07bwfya5
+San Miguel Restaurant|3263 Mission St|060i07aecka5
+Bernal Bakery|45 Wright St|064m07b51la5
+Indian Bento|69 Dorman Ave|0659078ybga5
+Hawker Alley|2723 Oakdale Ave|0656079n4da5
+Bento|2200 Jerrold Ave|066j07aoh6a5
+Gilt Edge Creamery|1908 Innes Ave|067p07a09oa5
+Silver Cafe|4300 Mission St|05xh075z4ra5
+San Bruno Supermarket|2480 San Bruno Ave|064v076h9oa5
+B&J Burgers|6202 3rd St|067c07483ca5
+Bayview Linda Brooks-Burton Branch Library|5075 3rd St|068n0772csa5

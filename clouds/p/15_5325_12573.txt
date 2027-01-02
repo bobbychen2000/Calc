@@ -1,0 +1,213 @@
+Harry's Cafe Corp|2026 16th St|0d6u0dmnh69r
+Shabu Japanese Fondue|1730 16th St|0d7b0dnkby9r
+Yellowbill cafe bakery|1425 14th St|0d6z0don4r9r
+Curry Club|1401 O St|0d710doobg9r
+Arthouse on R|1021 R St|0d570do40t9r
+Tea Cozy|1021 R St|0d560do2kg9r
+Majka Pizzeria & Bakery|1704 15th St|0d6y0dnsfy9r
+William Land Elementary School|2120 12th St|0d570dms779r
+Ramen 101 + Hawaiian Bbq|1609 16th St|0d7k0dnygx9r
+Luna's Cafe & Juice Bar|1414 16th St|0d7o0dol3i9r
+Anthropologie|1610 R St|0d7g0dnfm69r
+Shoki Ramen House|1201 R St|0d5s0dnwgx9r~
+La Garnacha Mexican Food|2101 16th St|0d6x0dmhdo9r
+Bluemercury|1610 R St|0d7d0dnc289r
+The Roost|1409 R St|0d6n0dno4o9r
+Royal Market|1701 T St|0d7f0dmsa49r
+Funderland|1550 17th St|0d7v0do20g9r~
+Tecovas|1610 R St|0d7h0dnbie9r
+Nevada Pnp Incorporated|1815 10th St|0d510dnxh69r
+The Coconut River Park Inc|1110 T St|0d560dn9h69r
+Sunny Lee's Restaurant Inc|2031 12th St|0d5e0dn1h69r
+Pressed Juicery|1710 R St|0d7t0dnaiw9r
+Shipwrecked Paradise Island|1510 16th St|0d7k0do9kp9r
+Certified Farmers' Market|1615 9th St|0d500don7t9r~
+Milka Coffee Roasters|1104 R St|0d5g0dnv4r9r~
+Cheung Hing|2005 11th St|0d540dnb4d9r~
+Freemont Park Food Truck Mania|15th St|0d7a0do17t9r
+Society Bistro Sacramento|1330 O St|0d6w0don0e9r
+Mochinut|1714 15th St|0d6y0dns6l9r
+Sacramento Builders Exchange|1331 T St|0d670dn6a09r
+SideMark|1400 S St|0d6g0dnaeq9r
+FP Movement|1823 17th St|0d7k0dn6m69r
+SUBWAY|1905 16th St|0d760dn3ht9r
+Tea Amo|1610 R St|0d7f0dnc4p9r~
+CrossFit Anywhere Sacramento|1025 R Street|0d580do49t9r
+SP+|1515 R St|0d6z0dnmfb9r
+Good Luck Lounge|1421 R St|0d6t0dnn4o9r
+B-Side|1430 S St|0d6q0dn96d9r
+Frank|1610 R St|0d7c0dne4o9r
+Insight Coffee Roasters|1615 16th St|0d7j0dnw4r9r~
+United States Postal Service|1016 R St|0d560do1ge9r
+The Snug|1800 15th St|0d6p0dnj4o9r
+Zia's Delicatessen|1401 O St|0d710dooht9r
+Mud Pie|1331 O St|0d6w0doo1l9r~
+Casa Flores Cafe|1033 S St|0d540dnr3i9r~
+Takata-ya|1100 R St|0d5e0dnxby9r~
+Aji Dori Restaurant|1100 R St|0d5e0dnxby9r~
+Meow Me Cafe|1714½ 14th St|0d6j0dnv3i9r~
+BAWK! Fried Chicken|1409 R St|0d6n0dnp479r~
+Top This|1409 R St|0d6o0dnoba9r~
+Wah-Mei Co.|2018 16th St|0d6w0dmp9o9r~
+Wing Fa Market|2018 16th St|0d6v0dmp9o9r~
+J & J Company|2108 16th St|0d6s0dmi9o9r~
+Luccas Pizzeria|1610 R St|0d7k0dn8fy9r~
+Forever by 18 Grams|1725 S St|0d7n0dn3319r~
+Meza California|1415 16th St|0d7t0dojh69r~
+Orchid Wings|1609 9th St|0d7k0do1489r~
+Roasted Threads|1420 16th St|0d7n0doh3i9r~
+Coffee and More|1515 R St|0d720dnkh69r~
+Tupelo Coffee|1500 Q St|0d730dnu4r9r~
+Spicy Pickle|1401 O St|0d6z0domfy9r~
+R and M Framing|1200 S St|0d5n0dnj0t9r
+Hook and Ladder Manufacturing Company|1630 S St|0d7e0dn10e9r
+The Hunny Club|1104 R St|0d5g0dnv7x9r
+Warehouse Artist Lofts|1108 R St|0d5h0dnvaf9r
+WAL Public Market|1104 R St|0d5g0dny0x9r
+Rumpelstiltskin|1021 R St|0d570do20y9r
+Fremont Mews|1400 P St|0d6v0do8af9r
+1430 Q Apartments|1430 Q St|0d6w0dnwaf9r
+R15|1431 R St|0d6v0dnn1s9r
+Ace Of Spades|1417 R St|0d6r0dnmec9r
+DAD'S Sandwiches|1310 S St|0d650dneht9r
+Creation District|1219 S St|0d5t0dnk6z9r
+Alma Wine Bar & Shop|1200 S St|0d5n0dnim39r
+Nico Wine|1710 R St|0d7s0dn8m39r
+ARY Place Apartments|1717 S St|0d7r0dn1af9r
+Simon's Bar & Cafe|1415 16th St|0d7t0don1s9r
+Chicha Peruvian Kitchen Midtown|1501 16th St|0d7p0docfm9r
+Frog & Slim|1420 16th St|0d7n0dofjt9r
+Karma Brew|1530 16th St|0d7i0do4gm9r
+The Fremont Building|1501 16th St|0d7o0doaaf9r
+Fit Eats|1420 16th St|0d7n0doi2l9r
+Old Ironsides|1901 10th St|0d4v0dnr6d9r
+Roc and Sol Diner|1825 10th St|0d4x0dnt689r
+Casa de Espanol|1101 R St|0d5f0do2ch9r
+Dirty Delta|CA-12|0d5t0do1af9r
+The Shady Lady Saloon|1409 R St|0d6l0dnp4o9r
+Calfire|1300 U St|0d5x0dms839r
+Iron Roots Fitness|1409 16th St|0d7t0dok9t9r
+New World Bakery Fortune Cookies|1713 10th St|0d530do91l9r
+Anchor & Tree Coffee Roasting Co.|1412 16th St|0d7o0dol4r9r
+Sparrow Gallery|1021 R St|0d560do30t9r
+Bella Bloom Flowers|1012 S St|0d4y0dnn8j9r
+Design With Florae|1200 S St|0d5n0dni8j9r
+Lincoln Plaza|400 Q St|0d7u0dnl7m9r
+Sacramento Magazine|1610 R St|0d7f0dncei9r
+Modrow Bazett Inc|1630 S St|0d7f0dn1d19r
+AJHD Aaron Jimenez Hot Dogs|11th St|0d5a0dnub29r~
+Amber Hazel Vietnamese Kitchen|1712 15th St|0d6y0dnrlk9r~
+Dollar Tree|1235 S Street|0d5y0dnk6b9r~
+TOGO'S Sandwiches|1420 16th St|0d7n0doiht9r~
+All Good|1715 R St|0d7s0dnfdk9r
+Bagel Time|1607 10th St|0d5a0don1j9r
+MediumRare Records|1104 R St|0d5h0dnwi49r
+Kechmara Designs|1104 R St|0d5h0dnwhf9r
+Shop Old Gold|Inside The WAL Public Market|0d5h0dny7x9r
+Roc&sol Retail Store|1730 12th St|0d5o0dny0t9r
+Amaro Bistro & Bar|1100 R St|0d5d0dnz1s9r
+Delta Breeze Records|1715 10th St|0d530do8i49r
+Mark Vintage|1021 R St|0d550do3i59r
+Axelrad Art|1021 R St 2nd floor|0d560do20t9r
+Hi-line Electric Co|1119 R St|0d5m0do0759r
+Governors Terrace|1401 P St|0d6y0doaaf9r
+The Formula|1219 S St|0d5u0dnl9t9r
+Quinn|1103 T St|0d560dnf4m9r
+Black Diamond Boutique|1930 16th St|0d6y0dmy7x9r
+Kiyo's Floral Design|2030 16th St|0d6t0dmm8h9r
+Strapping Store|1715 R St|0d7u0dnf9b9r
+Fuller Poles|16th St & Q St|0d7g0dnqaf9r
+Pedal Hard|1703 T St|0d7e0dmp2h9r
+The Print|1610 R St|0d7d0dnb0t9r
+Daddy O's Logos|1924 16th St|0d730dn35o9r
+Side Hustle|1715 R St|0d7s0dneh69r~
+16 Powerhouse Apartments|1606 P St|0d7n0do1af9r
+Fox & Goose Public House|1001 R St|0d520do3gm9r
+The Constellation Marketplace|1021 R St|0d560do38j9r
+Betty Wine Bar + Bistro|1103 T St|0d560dnem39r
+Tomato Alley Free House|2020 16th St|0d6w0dmo959r
+Legado De Ravel Apartments|1510 16th St|0d7l0dobaf9r
+The Richmond Residences|1625 S St|0d7f0dn5af9r
+Secondhand Hustle Sacramento|1924 16th St|0d6z0dmy4m9r
+Creamy's By Cayla Jordan|1610 R St|0d7f0dnc659r
+Fremont Community Garden|14th St & Q Street|0d6t0do10x9r
+Good Neighbor by Urban Roots|1701 R St|0d7q0dnf959r
+Le Croissant Delicatessen Shop|1036 P St|0d5j0dol5y9r
+Fremont Park Playground|1515 Q St|0d770dnvg19r
+Metropolis|1515 R Stsacramento|0d740dnlfb9r
+Pacsat|1629 S St|0d7g0dn7769r
+Cap City Squeeze Juice Bar|1426 14th St|0d6x0doniw9r
+River City Office Supply|1230 T St|0d5s0dn3eq9r
+Roxie Deli & Barbeque|1800 15th St|0d6s0dni5y9r~
+Navy Federal Credit Union|1515 S St|0d6z0dnb5h9r~
+Navy Federal Credit Union|1430 N St|0d780doo5h9r~
+Raphael Delgado Art Studio|1200 S St|0d5n0dni0t9r
+Metro Kitchen + Drinkery|1104 R St|0d5h0dnxiw9r
+AirAligned aerial dance group|1108 R St|0d5i0dnxjb9r
+1400 Q Street Apartments|1400 Q St|0d6w0dnwaf9r
+Central Valley Driving School|1102 T St|0d550dnb6p9r
+Logosophy Cultural Center|2110 16th St|0d6t0dmh5k9r
+Recording Connection Audio Institute|1908 16th St|0d730dn2eb9r
+Constantly Growing Downtown Sacramento|1918 16th St|0d6z0dn0eo9r
+Sonrisa|1322 O St|0d6s0dokaf9r~
+Virga's Restaurant Bar and Catering|1501 14th St|0d6z0doih69r~
+Fire Marshal|1131 S St|0d5i0dnq839r~
+Medium Rare Vintage|1104 R St|0d5k0dnzi59r~
+Benjamins|1104 R St|0d5e0dnxie9r~
+New World Company Fortune Cookie Factory|1713 10th St|0d540do9129r~
+Anywherefit|1025 R St|0d580do49t9r~
+Stone Vintage Music|1409 R St|0d6p0dnoea9r~
+Hanai|1701 R St|0d7q0dneiw9r~
+Milk Money|1715 R St|0d7r0dne6l9r~
+The Silver Lining|1414 16th St|0d7t0dogft9r~
+The Blue Door|1610 R St|0d7f0dna1s9r~
+Day Tripper|1820 17th St|0d7i0dn74o9r~
+ARTHOUSE on R Gallery and Studios|1021 R St|0d570do40t9r
+Arareity Jewelers|1021 R St|0d560do3c19r
+Casillas Cigar Company|2031 16th St|0d6y0dmlkr9r
+Urban Roots Brewery & Smokehouse|1322 V St|0d5v0dmggm9r
+Fitness Court at Roosevelt Park|P St &|0d4w0dopji9r
+Bottle & Barlow - Bar|1120 R St|0d5n0dnv1s9r
+Sacramento City Unified School District|2120 12th St|0d4z0dmz779r~
+Simpligov|1724 10th St|0d4x0do6bn9r
+Priority Parking|10th & R|0d500dnzfb9r~
+Hook & Ladder VIP Lounge|1620 S St|0d7c0dn1d39r~
+Priority Parking|16th & L|0d780dnlfb9r~
+Fppc|1102 Q St|0d5m0do49l9r
+Community Martial Arts|2111 16th St|0d6w0dmgdb9r
+Mercury Cleaners|1420 16th St|0d7n0dohcm9r
+Bluelight|1610 R St|0d7f0dncbn9r
+Favsoftware|1610 R St|0d7f0dncbn9r
+A A United Martial Arts Clg|2111 16th St|0d6v0dmgdb9r
+State of California Parking Garage|1517 13th St|0d6m0dogfb9r
+Bachelor Kitchen Downtown Sacramento||0d6m0dnn0e9r
+California Air Resources Board|1927 13th St|0d610dn79l9r
+1515 R Street Garage-SP+ Parking|1515 R St|0d740dnlfb9r
+Montessori In The City, Inc.|400 Q St|0d7u0dnldx9r
+Goodyear Cobbler and Cleaners|1623 10th St|0d570doj6s9r
+Pure Land Buddhist Association|2116 16th St|0d6q0dme389r
+California Department of Corrections and Rehabilitation|1515 S St|0d720dn99l9r
+DWR Training Center|1721 13th St|0d6e0dns9l9r
+R Street Block Party|1104 R St|0d5h0dnw819r~
+Cal Fire OSFM|1131 S St|0d5i0dnp9l9r~
+Taquizas Las Grullas|1325 S Center St|0d6c0dnh8p9r~
+Kouklas Accessories|1510 16th St|0d7j0docc19r~
+California Community Colleges Chancellor's Office|1102 Q St|0d5m0do49l9r
+Saint Elizabeth Catholic Church|1817 12th St|0d5o0dnmhd9r
+California Department of Veterans Affairs|1227 O St|0d6h0dor9l9r
+Foundation for California Community Colleges|1102 Q St|0d5i0do8589r
+Northern California Koyasan Temple|1400 U St|0d660dmp389r
+Memorial Garage|801 14th St|0d660dmnfc9r~
+California Division of the State Architect|1102 Q St|0d5n0do79l9r
+Personnel Administration Department|1515 S St|0d730dnf9l9r
+California Green Ribbon Schools|1430 N St|0d7b0doq9l9r
+California Department of Fish and Wildlife|1807 13th St|0d680dnp9l9r~
+Speedy Auto Transports Sacramento|1822 11th St|0d560dnslg9r
+California Career Resource Net|1430 N St|0d790dor9l9r~
+Department Of Financial Institute|1810 13th St|0d610dnp9l9r
+1102 Q Street Garage-SP+ Parking|1102 Q St|0d5m0do5fb9r~
+CA Secretary of State (SOS)|1500 11th St|0d5d0dop9l9r~
+California Government Operations Agency|1304 O St|0d6n0dok9l9r~
+Fair Political Practices Commission|1102 Q St|0d5m0do49l9r~
+Sacramento Social Service Center Of Korea|2111 16th St|0d6w0dmgdb9r~
+Dept. of Corrections, Community Srvs.|1515 S St|0d6z0dnb9l9r~

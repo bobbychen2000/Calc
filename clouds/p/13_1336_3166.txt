@@ -1,0 +1,104 @@
+Burlington|2210 Daniels Street|0f0b07lr626a
+Kohl's|2360 Daniels St|0eze07ls626a
+ARCO|1904 Daniels St|0f1i07lx946a
+McDonald's|2050 Daniels Street|0f1807lw7y6a
+Taco Bell|1968 Daniels Street|0f1c07lx7y6a
+Round Table Pizza|2120 Daniels St|0f0w07lwfy6a
+Starbucks|2168 Daniels St|0f0k07lw4r6a
+Chick-fil-A|2187 W Atherton Dr|0f0p07kk7y6a
+Five Guys|2140 Daniels St|0f0v07lx3c6a
+Panda Express|2130 Daniels Street|0f0x07lt7y6a
+Ono Hawaiian BBQ|2152 Daniels St|0f0r07lxa26a
+Dutch Bros Coffee|1413 S Airport Way|0f0z07kh4r6a
+Maverik|2149 W ATHERTON DR|0f0x07k6l46a
+Menchie's|1445 S. Airport Way|0f0r07khba00
+Dutra Estates Park|2701 Ancestry St|0exx07jbfa6a
+Hot Dog on a Stick|2500 Daniels St|0ey807lpb26a
+Dunkin Donuts|2500 Daniels St|0ewt07lz7y6a
+Chevron|19492 Mckinley Ave|0ew707l2946a
+Dunkin'|2500 Daniels St|0exu07ln4r6a
+It's Just Wings|2262 Daniels St|0f0607lf486a
+Mountain Mike's Pizza|2235 West Atherton Drive|0f0g07kffy6a
+Ramen 101|2162 Daniels St|0f0n07lwby6a
+Chili's Grill & Bar|2262 Daniels St|0f0607lfh66a
+Staybridge Suites Manteca|1878 Daniels St|0f1p07ltb46a
+ampm|1904 Daniels St|0f1k07lz556a
+West Coast Sourdough|2126 Daniels St|0f0x07lu5y6a
+dd's DISCOUNTS|2200 Daniels St|0f0f07lt6b6a
+Ross Dress for Less|2220 Daniels St|0f0507lt6b6a
+Xfinity Store|2232 Daniels St|0f0207lskh6a
+Old Navy|2320 Daniels St|0ezn07lq4m6a
+Tillys|2250 Daniels St|0ezv07lr4m6a
+Petco|2184 Daniels St|0f0m07lmfn6a
+Sizzler|1890 Daniels St|0f1e07lnjt6a
+Jamba|2160 Daniels St|0f0o07lwiw6a
+Crumbl Cookies|2235 W. Atherton Dr|0f0e07kc656a
+Jersey Mike's Subs|1445 S Airport Way|0f0r07khht6a
+Maurices|2234 Daniels St|0f0107lsm66a
+See's Candies|2164 Daniels St|0f0m07lw3q6a
+Mattress Firm|2272 Daniels St|0f0507ljde6a
+Loma Brewing Company|1181 Milo Candini Dr|0ezj07m3326a
+Adventure Park|2500 Daniels St|0ey307ln0g6a~
+GWL Manteca|2500 Daniels St|0ey807lo7y6a
+Airport|1413 S Airport Way|0f0x07ki4r6a
+WG0293 Manteca|2235 W. Atherton Rd|0f0f07kf7y6a
+Indian Cafe Manteca CA|2128 Daniels St|0f0w07lubg6a
+Pokemoto Manteca|2235 W Atherton Dr|0f0f07kfg36a
+Great Wolf Lodge|19088 McKinley Ave|0ew507m2lu6a
+Hibbett|2236 Daniels St|0f0007lsjh6a
+Dutch Bros Coffee|1413 S Airport Way|0f0707lf4r6a~
+Food 4 Less|2149 W Atherton Dr|0f0607ko9o6a~
+Manteca Waterslide||0er307jx0g6a
+Chevron|2125 DANIELS STREET|0f0w07m7556a
+MAC Cosmetics|2292 Daniels St|0ezr07lg596a
+Barnwood|2500 Daniels St|0exv07loh66a
+Bath & Body Works|2238 Daniels St Space|0ezy07ls286a
+Verizon|2280 Daniels St|0f0607ltdu6a
+Ulta Beauty|2292 Daniels Street|0ezr07li286a
+Nation's Giant Hamburgers|1445 S Airport Way|0f0w07kf3c6a~
+Famous Footwear|2300 Daniels St|0f0v07lqie6a
+Payless ShoeSource|2232 Daniels St|0f0207ls7v6a
+Justice|2238 Daniels St|0ezy07lz4a6a
+rue21|2236 Daniels St|0ezz07lz646a
+dressbarn|2250 Daniels St|0f0907lzm66a
+AT&T Store|2124 Daniels St|0f0u07lzdu6a
+Chicago Bros Pizzeria|2160 Daniels St|0f0o07lxfy6a~
+Wood's End Creamery|2500 Daniels St|0exw07loba6a~
+Campfire Kitchen|2500 Daniels St|0exo07ln0e6a~
+Hungry As A Wolf|2500 Daniels St|0exx07lmh66a~
+Justice|2238 Daniels St|0f2i07lm4a6a
+Simply Trees|1121 Duomo Way|0esm07lk4h6a
+Tiger Stadium|1077 Milo Candini Dr|0ez407mb1x6a
+88 BaoBao - Manteca|2235 W Atherton Dr|0f0g07kfh66a
+Buckets Incredible Craveables|2500 Daniels St|0ext07lo7y6a~
+Bagri Produce Vegetables Truck|2050 W Woodward Ave|0f1k07iw9o6a~
+Buckhorn Emporium|2500 Daniels St|0exv07lp9b6a
+Randall's Ranch|4353 W Woodward Ave|0f0a07j17s6a
+Polo Grounds|1170 Milo Candini Dr|0ez507mc1x6a~
+Charlotte Tilbury|2292 Daniels Street|0ezp07lgig6a
+Sleep Train Mattress Centers|2272 Daniels St|0f0507lh926a~
+Gametime Gear|2164 Daniels St|0f0t07lxjh6a~
+Totem Towers|2500 Daniels St|0ey907lrlu6a~
+Rapid Racer|2500 Daniels St|0ey907lrlu6a~
+Whooping Hollow|2500 Daniels St|0ey907lqlu6a~
+River Canyon Run|2500 Daniels St|0eya07lrlu6a~
+Wolf Tail|2500 Daniels St|0eyb07lrlu6a~
+Crooked Creek|2500 Daniels St|0eya07lqlu6a~
+Otter Run|2500 Daniels St|0eyb07lqlu6a~
+Fort Mackenzie|2500 Daniels St|0ey807lplu6a~
+Northern Lights Arcade|2500 Daniels St|0ey207lp0n6a~
+Angels Stadium|Big League Dreams|0ez507mc1x6a~
+Wrigley Field|Big League Dreams|0ez507mc1x6a~
+Ten Paw Alley|2500 Daniels St|0ey207lk2v6a~
+Wiley’s Waterpark|2500 Daniels St|0exx07lmlu6a~
+Cub Paw Splash Pad|2500 Daniels St|0ey807lllu6a~
+Chinook Cove|2500 Daniels St|0eyb07lllu6a~
+Big Foot Pass|2500 Daniels St|0eyb07lklu6a~
+Great Wolf Candy Company|2500 Daniels St|0ey107lo3q6a~
+Slap Tail Pond Wave Pool|2500 Daniels St|0exu07lnk36a~
+GameStop_Daniels|2166 Daniels St|0f0m07lqig6a
+Sequoia Splash||0ey907lqlu6a~
+Gurdwara Sahib Sikh Temple|4640 E Woodward Ave|0f1j07ivij6a
+Gurdwara Gurmat Parkash Manteca|4640 E Woodward Ave|0f1j07iwij6a
+Great Wolf Lodge   Northern California|2500 Daniels St|0exu07lnh56a
+R & M Appliance Repair Service|2285 Capistrano St|0ezt07j70k6a~

@@ -1,0 +1,300 @@
+Walmart|1919 Davis St|07vy072262ai
+Bank of America|1925 Marina Blvd|07xp07091qai
+La Piñata|2699 Merced St|07yl06z3doai
+El Torito|5 San Leandro Marina|07sc06xtdoai
+Burger King|1934 Davis St|07us07333cai
+Mountain Mike's Pizza|2150 Marina Blvd|07vh06zdfyai
+Shell|2175 Marina Blvd|07vb06zh94ai
+Round Table Pizza|13700 Doolittle Dr|07wc06xwfyai
+KFC|2187 Merced Street|07xl070f7yai
+Speedway|2180 Merced St|07xw070k94ai
+IPM Medical Group Inc.|2410 Merced St|07yc0708b0ai
+McDonald's|1919 Davis St|07vz07227yai
+The Home Depot|1933 Davis St|07ve072pa0ai
+Chabot San Leandro Center|1448 Williams St|07y2071x4sai
+Shell|1944 Davis Street|07uw073394ai
+Hawaiian Airlines Oakland Office|103 Alan Shepard Way|07n2070i077r
+Oakland Airport Pick-up|Airport Dr|07no072u077r
+Flyers Energy CFN|1805 Doolittle Dr|07uo070794ai
+Mulford Park|13055 Aurora Dr|07th06z6faai
+Coffee Time|2105 Doolittle Dr|07v106zk4rai
+La Carreta Taqueria|2160 Marina Blvd|07vc06zbdoai
+Oakland Int'l-Terminal 2|Airport Dr|07ml071a097r
+United Wholesale|1937 Davis St|07v40729lsai
+Metro Poly Corporation|1651 Aurora Dr|07sr070clsai
+Silk Route|2501 Davis St|07sm071ilsai
+Drake's Barrel House|1933 Davis St|07vk072432ai
+The Meltdown|1803 Marina Blvd|07y4070bh6ai
+Banda Burrito|1803 Marina Blvd|07y9070idoai
+Denny's Restaurant|1803 Marina Blvd|07y9070hh6ai
+Exxon & Mobil Stations|2180 Merced St|07xv070k94ai~
+Ohana Hawaiian BBQ|1933 Davis St|07vp072f1uai
+Burlington|1933 Davis St|07vo07286bai
+Dollar Tree|1933 Davis Street|07vp072d6bai
+A&w Restaurant|2187 Merced St|07xo070h7yai
+Mulford-Marina Branch Library|13699 Aurora Dr|07uq06xfcsai
+It's A Grind Coffee House|1933 Davis St|07vn072h4rai
+Spring Sport Nutrition|1933 Davis St|07vl072lkzai
+Ross Dress for Less|1933 Davis St|07vn072i6bai
+Marina Bay Walk||07tu06vpfaai
+Taqueria El Gordo|2133 Marina Blvd|07vj06zih6ai
+Quick-Tag|1919 Davis St|07vw0724l2ai
+Friant & Associates|1980 W Ave 140th|07yo06xx92ai
+Umi|2108 Marina Blvd|07vr06zgbyai
+United States Postal Service|1777 Abram Ct|07xz070wgeai
+Park & Call||07nq072u077r
+Roofing Supply Group|1588 Doolittle Dr|07ue0710a0ai
+Horatio's|60 Monarch Bay Dr|07st06xii2ai
+Los Pericos Co Inc|2200 Marina Blvd|07v906z99oai
+Kigawa Bistro|2108 Marina Blvd|07vp06zibyai
+Porque No? Tacos|2014 Marina Blvd|07w006zk31ai
+Fast Gas & Propane|13700 Catalina St|07wq06y494ai
+Pearl Bay Tea House|13762 Doolittle Dr|07wm06xr67ai
+New Sang Chong Market|13756 Doolittle Dr|07wl06xu9oai
+Hanoi Chicken Noodle|13720 Doolittle Dr|07wi06xzlkai
+Mai Thai|13700 Doolittle Dr|07we06xyklai
+Saigon 2|2113 Marina Blvd|07vm06zklkai
+Poke star sushi|13700 Doolittle Dr|07wb06xwk1ai
+Marina Restaurant|2144 Marina Blvd|07vi06zfdoai
+21st Amendment Brewery|2010 Williams St|07vz071d32ai
+Kim Jun Inc|2108 Marina Blvd|07vr06zgh6ai
+La Castellon|2098 Merced St|07xp070sa0ai
+Rebel|1944 Davis St|07u8072sh6ai~
+Metro Taquero|1776 Marina Boulevard|07y1070mdoai~
+Taqueria El Chacho|1955 Marina Blvd|07xi0707kaai~
+Bear Republic Brewing Co.|1933 Davis St|07vk072l32ai
+La Pequeña Taqueria|2014 Marina Blvd|07w006zldoai
+ManDoor|1940 Fairway Dr|07xh06y3a0ai
+Aloha Kitchen|13898 Doolittle Dr|07wf06xia2ai
+Prime 1 Books|1960 Williams St|07w6071s2rai
+The Fusion Factory|1776 Marina Blvd|07y0070n10ai
+Glesby Wholesale Inc|2015 W Avenue 140th|07y606y0a0ai
+7-Eleven|1944 Davis St|07ut073455ai
+Uncle Wong Restaurant Inc|13780 Doolittle Dr|07wo06xph6ai
+7-Eleven|2180 Merced St|07xw070k55ai
+New Comback International 新東記|1981 W Avenue 140th|07yf06y49oai
+Delta Terminal - Oakland International Airport|1 Airport Dr|07mo072s087r
+InMotion|1 Airport Drive Terminal 2|07mk0717767r
+San Francisco Italian Foods|14054 Catalina St|07x306xnbuai
+Subway|13700 Doolittle Dr|07wc06xxhtai
+OneSource Distributors|2001 Marina Blvd|07wp06zh75ai
+Edges Electrical Group|1940 Fairway Dr|07xi06y675ai
+Giant Burgers|1 Airport Dr|07n7072z3c7r~
+Taqueria El Cruzero|2075 Doolittle Dr|07uz06zndoai~
+Dairy Belle|1776 Marina Blvd|07y1070nbaai~
+GBA Scaffold|1937 Davis St|07uz072ga0ai
+Office Depot|1933 Davis St|07vd072w76ai
+Frank's Saloon and Hofbrau|2014 Marina Blvd|07w006zlh6ai
+Lube Squad Of SFO|2375 Davis St|07t207241bai
+Challenge Dairy Products|14970 Catalina St|07y706vw5tai
+Boot Barn|1933 Davis Street|07vq072bieai
+Togo's Sandwiches|1933 Davis St|07vk072lhtai
+Public Storage|2011 Marina Blvd|07wi06zfi7ai
+Extra Space Storage|2000 Doolittle Dr|07vh06zui7ai
+Nikko Sushi|13805 Catalina St|07wp06xpk1ai~
+Hydro Garden Delight|13762 Doolittle Dr|07wn06xpeoai~
+Pistahan|967 Manor Blvd|07wk06xm82ai~
+Mums Bakehouse|1798 Timothy Dr|07xc071p1lai
+See's Candies|1933 Davis St|07vp072f3qai
+PaylessShoeSource|1933 Davis St|07vq072dieai
+Rebel|2175 Marina Blvd|07vd06zi55ai
+Tu Tai Vietnamese Restaurant|13898 Doolittle Dr|07wl06xolkai
+ABC Supply Co. Inc.|2378 Polvorosa Ave|07ti070o3aai
+Metro by T-Mobile|13700 Doolittle Dr|07we06xxduai
+R and R Family Laundry|2250 Marina Blvd|07v806z6clai
+Thrifty Medical Supply|2153 Doolittle Dr|07v306zgdiai
+Walmart Vision & Glasses|1919 Davis St|07vy07227oai
+Aryzta|14490 Catalina St|07xw06wd9oai~
+Verizon Business Services|1933 Davis St Suites 113a & 113b|07vk072jduai
+Oakland Intrn'l Airport- Southwest||07mh0716077r
+California Fancy Dogs|3099 Mulford Point Dr|07rh06x1b2ai~
+O'Scugnizzo Pizza|1782 Neptune Dr|07si06zmfyai~
+2Ơi|2705 Marina Blvd|07t906yq3iai~
+La Tia Tequila|2075 Doolittle Dr|07uz06zsdoai~
+Stan's Restaurant|2075 Doolittle Dr|07uz06zn0eai~
+Prime One Books|2050 Williams St|07vd07122rai~
+Los Cabos|2108 Marina Blvd|07vr06zfdoai~
+Jax Grill|13880 Catalina St|07x106xv0eai~
+Lolos Island Kitchen|13880 Catalina St|07x106xw3cai~
+Bavarian Bread Company|14226 Doolittle Dr|07x306x01lai~
+Everybody's Cafe|13876 Doolittle Dr|07wo06xp82ai~
+Baby Cafe Kitchen|13708 Doolittle Dr|07wj06xz4dai~
+Taste Memory Super BBQ|1798 Timothy Dr|07xc071p1uai~
+Ya Te La Sabes|1955 Marina Blvd|07xi0707kaai~
+Rellys Hot Dogs|1915 Fairway Dr|07yf06z1h6ai~
+Emser Tile|1489 Doolittle Dr|07sz071lkqai
+Maintenance Supply Hdquarters||07w9070ta0ai
+Carica Wines|1933 Davis St|07vg072km3ai
+Dream Fluff Donuts|2256 Marina Blvd|07v506z66lai
+American Medical Response|13992 Catalina St|07wx06xq0cai
+Ohlone Archery|2301 Verna Ct|07xa07030oai
+Dream Flowers|1666 Abram Ct|07yf070z8hai
+The Marina Inn on San Francisco Bay|68 Monarch Bay Dr|07sy06x9b4ai
+William's Brewing|2088 Burroughs Ave|07yb06x333ai
+CA Systems|1645 Neptune Dr|07rz06zzjhai
+Vern Waskom Co|1933 Davis St|07vk072l9jai
+Marina Liquor & Deli|2260 Marina Blvd|07v406z95yai
+Marina Wine & Spirits|13892 Doolittle Dr|07wo06xocxai
+Ming's Donuts|13996 Doolittle Dr|07wi06xl6lai
+Defensor Company Inc|1760 Timothy Dr|07xd071v7oai
+Daltile Stone & Slab Center|2303 Merced St|07y10706kqai
+Bay Area Installation|2481 Verna Ct|07x806znjhai
+Oakland International Airport (OAK) - Terminal 2|1 Airport Dr|07mo072s097r
+Alameda Co. JATC|14600 Catalina St|07xw06w4lnai
+Mobil|2180 Merced St|07xw070l94ai~
+Coyote Bar|2089 Doolittle Dr|07v006zn6dai
+Ronakers Coffee Shop|2123 Doolittle Dr|07v306zj68ai
+San Leandro Marina Inn|68 Monarch Bay Dr|07sx06x3d1ai
+The Playpen|1515 Aurora Dr|07sk070i4aai
+Ohana Hawaiin Barbecue San Leandro Inc|1933 Davis St|07vk072lh6ai
+Marina Dog Park|Marina Park|07ul06v56iai
+E Poly Star Inc|2085 Burroughs Ave|07y106x9g0ai
+Patterson 226, Inc|2187 Merced St|07xo070hh6ai
+Reprint Mint|14529 Griffith St|07ya06wl8uai
+Black Mountain Gold Coffee|1933 Davis St|07vl072fh6ai~
+East India Tea & Coffee|1933 Davis St|07vj072g9oai~
+Little Pi Express Cuisine|13876 Doolittle Dr|07wo06xph6ai~
+Ewing Irrigation|2462 Polvorosa Dr|07sv070feoai~
+Flower King|2555 W Ave 134th|07tz06y38jai
+Aldubai Motors|1515 Aurora Dr|07sj070h1bai
+Flamingo's Flooring|2543 Williams St|07sw06zm8gai
+Naturalezza Flowers|1501 Doolittle Dr|07tw071i8hai
+Argyle Apartments|2705 Marina Blvd|07t906yrafai
+Batle Studio|13304 Aurora Dr|07u506yg0tai
+Marina Apartments|2265 Marina Blvd|07v206zbafai
+Firelight Glass|2181 Williams St|07ut07090yai
+Woods Unlimited Inc|1937 Davis St|07v40729d5ai
+Sprinkle Confections|14001 Seagate Dr|07v006wp65ai
+CK SF Trading Inc.|2085 Burroughs Ave|07y206x9daai
+Team One Solutions|14729 Catalina St|07xk06vskhai
+C4c Company|14721 Catalina St|07xj06vt76ai
+Santos Agency Inc|14275 Catalina St|07x906wy8mai
+Regal Ballroom|13855 Catalina St|07wr06xp5vai
+Autotec Sales Inc|14074 Doolittle Dr|07wr06xd1bai
+On The Go Living|2096 Merced St|07xo070t92ai
+SinterClad|1965 Marina Blvd|07xh070292ai
+Cubicle Sales|2481 Verna Ct|07xc06zk92ai
+BAI Office|2481 Verna Ct|07xd06zieqai
+Baylife Athletics|14452 Griffith St|07y906x09tai
+Rick Sanford Machine Company|1965 West Avenue 140th|07yk06y6g0ai
+Gate 25 - Oakland International Airport||07pq06zf097r~
+Marina Breeze Apartments|13931 Doolittle Dr|07wf06xiafai
+San Leandro Adult School|1448 Williams St|07y0071vjbai
+NUG Wellness|1915 Fairway Dr|07yf06z23rai~
+Oceanic|2002 Davis St|07u0072qeyai
+Clayworth Healthcare|14183 Catalina St|07x606x4fqai~
+Ewing Outdoor Supply|2462 Polvorosa Ave|07sx070gigai
+Marina Haven Apartments|2712 Marina Blvd|07tc06yiafai
+Brannons Medical|2446 Verna Ct|07xl06zwdiai
+Mercy World 2|1349 Leonard Dr|07wp07354yai
+Alameda County Fire Department Station 10|2194 Williams St|07ux070g83ai
+Annex|1951 Fairway Dr|07xd06ykjuai
+Frank's Sports Bar and Grill|2014 Marina Blvd|07vz06zljjai
+Blindwood Cider Company|2547 Williams St|07sv06zmm5ai
+Fb Restaurant Group, Inc|1776 Marina Blvd|07y0070nh6ai
+Aaa Forklift Material Handling|1972 Republic Ave|07xh06z28sai
+CheaperFloors.com|2098 Merced St|07xq070taqai
+Paradise Teak|2787 Teagarden St|07yc06z392ai~
+Marina Registration Services|2139 Doolittle Dr|07v306zhh0ai
+QXO|1588 Doolittle Dr|07ud07153aai
+Anna W. Edwards Fine Arts|1933 Davis St|07vm07280tai
+Alameda County Fire Station 11|14903 Catalina St|07y606vq83ai
+Big D Floor Covering Supplies|1974 Williams St|07w6071k8gai~
+Ferguson Plumbing Supply|1936 Fairway Dr|07xq06yf0kai
+Mlb Scout Online Corporation|14355 Catalina St|07xe06wr9tai
+Intensive Nutrition Products|1972 Republic Ave|07xh06z2a5ai
+Home Depot|2456 Verna Ct|07xi06zz92ai~
+Sears Outlet|1936 W Avenue 140th|07yf06xz0kai
+Wild Wild Wings|1776 Marina Blvd|07y0070n48ai~
+Meleh Motors|1515 Aurora Dr|07sk070i1bai~
+Animal Relief Area|Terminal 2|07mh07126i7r~
+Wedges Bar And Grill|13800 Monarch Bay Dr|07tw06wmhtai~
+Indulgence Couture|1515 Aurora Dr|07sh070g4mai~
+Vertigo Interiors USA|1960 Williams St|07w4071s92ai~
+Nippers Marina Lounge|13880 Catalina St|07ww06xvd3ai~
+Crazy Charlies|13700 Catalina St|07wq06y28zai~
+Pulido's Services Presents La Crazy Torta|1900 Marina Blvd|07xe070lkaai~
+Pacific Bolt|1943 Fairway Dr|07y706yxaqai~
+New Concept Kitchen & Bath|14447 Griffith St|07y006x0c9ai
+SiteOne Landscape Supply|2100 Davis St|07tt0732igai
+21 Construction Depot|1958 Williams St|07we071q3yai
+Got2move|1611 Abram Ct|07yc0714i7ai
+Laurel Crown Furniture|2088 Burroughs Ave|07y906x7igai
+Superior Tile & Stone|2300 Polvorosa Ave|07tv070t58ai
+The Art School of Mulford Gardens|13055 Aurora Dr|07tb06z30vai
+Our Future Tots Learning Center|2060 Marina Blvd|07vy06ziggai
+Blüm San Leandro Cannabis Dispensary|1915 Fairway Dr|07yf06z13rai
+Accu-logistics|2031 Burroughs Ave|07yl06xiidai
+Cuberg|2020 Williams St|07vn071bh4ai~
+San Leandro Rifle & Pistol Range|3001 Davis St|07ri0721ifai
+Reliable Liquidation & Installation Inc|1251 Doolittle Dr|07t0072892ai
+Energy Recovery Inc|1717 Doolittle Dr|07ui070j58ai
+Hummus Heaven|1750 Doolittle Dr|07up070f58ai
+Learning Clock Montessori School|13305 Doolittle Dr|07vg06z0ggai
+Marina, San Leandro|I-238|07tt06z5d9ai
+Haulaway Storage Containers|1995 Republic Ave|07wz06z2i7ai
+Carpeteria Flooring Center|1933 Davis St|07v7072v3yai
+California Drapes|14433 Catalina St|07xj06wim2ai
+Northern California Healthcare Institute|2408 Merced St|07y80704epai
+Oyster Point Regional Park|Neptune Street|07ta070ejsai~
+Medallion Distributing|2434 Polvorosa Ave|07t2070k3yai
+Aris Export|1453 Doolittle Dr|07tu071nibai
+Davis Street Child Development Center at Garfield Elementary|13050 Aurora Dr|07tw06z5ggai
+Miniwarehouses|1937 Davis St|07v3072bi7ai
+M.A.MCGREGOR Office Furniture & Facilities Services|1937 Davis St|07uz072zeqai
+Empire Smoke Shop|2161 Doolittle Dr|07v606zgkrai
+Sharkroad|2160 Farallon Dr|07xf06w6igai
+Ebm Supply|14074 Doolittle Dr|07wr06xd3aai
+Central Bay Painting|14272 Doolittle Dr|07x406wu3aai
+Peerless Ace Hardware|13740 Doolittle Dr|07wd06xqigai
+Urban Edge|1734 Timothy Dr|07x30721igai
+US Superior Stone & Tile|2048 Williams St|07vo070t3aai
+Floor Covering Distributors|1976 Williams St|07wb071h8gai~
+Oberti Meat Co Inc|14471 Griffith St|07y906wr3gai~
+Oat Cuisine|1933 Davis St|07vk072ljaai~
+Yumsilog|Drake's brewing|07vl071z8pai~
+Ceramic Tile Design|1975 W Avenue 140th|07yg06y73aai~
+Life Change Baptist Church|13067 Aurora Dr|07tg06z11rai
+White Cap Construction Supply|1140 Beecher St|07ui07303aai
+Moore Newton Quality Hardwoods|2115 Williams St|07va070d3aai
+Oakland Airport Daily Parking|1 Airport Dr|07n20725fb7r
+Sheet Metal Training Center|1700 Marina Blvd|07y7070oigai
+Daltile, American Olean, Marazzi Sales Service Center|2311 Merced St|07xv070ekqai
+Sheet Metal Workers Local 104 Federal Credit Union|1750 Abram Ct|07y5070q1qai~
+Hollis|2002 Davis St|07u0072qhzai~
+Kirkpatrick Designs|1366 Doolittle Dr|07tv0728aoai~
+Ngy Group San Leandro|2300 Polvorosa Ave|07tv070tc9ai~
+Levin & Glass Bath Inc|14066 Doolittle Dr|07wo06xjc9ai~
+San Leandro Optimist Rifle and Pistol Range|3001 Davis St|07ra071yifai~
+Just Click Storage|1961 Davis St|07uk072njuai~
+Monarch Bay Golf Course Maintenance|2599 Fairway Dr|07ue06xb9iai~
+Liberty Moving|2120 W Avenue 136th|07wb06y9juai~
+Alice Appliance Inc|1501 Doolittle Dr|07td071d0kai~
+Bay Linen|2801 Merced St|07yj06yhcmai~
+UniFirst Uniforms - Oakland, CA|14266 Catalina St|07xc06x2l8ai
+Lowe's Pro Supply- San Francisco|2001 Williams St|07wa070q3aai
+Olson Properties, Lp|1941 Davis St|07uu072tjuai
+FC Flooring|1958 Williams St|07wc071q3yai~
+Alameda County Appliance|2039 Juneau St|07um06zr0kai~
+Home Services at The Home Depot|1933 Davis St|07vg072k3aai~
+Crystal Clear Plumbing & Drain|2040 W Avenue 135th|07wb06ym3aai~
+Bay Area Design Consultants|2069 Merced Street|07xo070r3aai~
+Closetbox Storage|1991 Fairway Dr|07x206ymi7ai~
+Bay Area Storage & Delivery Service|1941 Davis St|07ux072ljuai
+Specialty Apparel - San Francisco|14254 Catalina St|07xf06x3l8ai
+OE Federal Credit Union - San Leandro Branch|14429 Catalina Street|07xk06wj5hai
+Western Truck Center - San Leandro|1940 Fairway Dr|07xi06y6l3ai
+Mcgoldrick Milling Company|1850 Williams St|07xc071h3aai~
+Inter Global Logistics, Inc|1930 Fairway Dr|07yd06ypidai
+California Waterproofing Supply|2446 Verna Ct|07xo06zx3aai~
+San Leandro Water Treatment|3000 Davis St|07rs07259lai~
+Mobile Storage Group|1700 Neptune Dr|07se06zyi7ai~
+Dmg North|14451 Catalina St|07xm06wg0kai~
+Marina Wireless|13700 Doolittle Dr|07wc06xxduai~
+Napoliana|2098 Merced St|07xp070s3aai~
+California Restaurant Liquidators|2065 W Avenue 140th|07xy06xw0kai~
+San Leandro Carpet Cleaning Experts|1537 Wainwright Ave|07y5072w3yai~
+Budget Blinds of San Leandro / South Hayward|900 Doolittle Dr|07sn0734m2ai
+Portable Storage Bay Area|14183 Catalina St|07x606x4i7ai~
+Georgia Pacific - Gypsum Plant|1988 Marina Blvd|07wt0703juai~
+Coast Crane Company - San Leandro|14951 Catalina St|07yd06vq3aai~

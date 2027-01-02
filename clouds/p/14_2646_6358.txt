@@ -1,0 +1,230 @@
+Crawdaddy Restaurant|779 Story Rd|0acf0433i2af
+Viet Town Pharmacy|999 Story Rd|0ad7043mfqaf
+Hellenic Heritage Museum|1650 Senter Rd|0acu0409agaf~
+Dynasty Plaza Shopping Center|950 Story Rd|0ada043dihaf~
+T4 Tea For U|969 Story Rd|0acu043s3iaf~
+The Corner|929 Story Rd|0acj043slkaf~
+Kensho Social|919 Story Rd|0acp043hgxaf
+Fast Fresh Pizza|1130 Lucretia Ave|0ad70437fyaf
+Hienkhanh Dakao|1111 Story Rd|0adq043v12af
+Reina's Antojitos|920 Fair Ave|0aex041hdoaf
+Bon Beignet|779 Story Rd|0ach04343iaf
+Binh Dan|1130 Lucretia Ave|0ad60437lkaf
+Thanh Lan|1130 Lucretia Ave|0ad90436lkaf
+Gio Cha Ngon|1130 Lucretia Ave|0ad60435lkaf
+Lemongrass Restaurant|1143 Story Rd|0adt0440lkaf
+N & K Noodle|1111 Story Rd|0ada0445gxaf
+Chao Vit Thanh Da|1111 Story Rd|0ad30442lkaf
+Century Bakery|1111 Story Rd|0ad704411laf
+Com Tam Sai Gon|1111 Story Rd|0ad60440lkaf
+Lynda Sandwich|999 Story Rd|0ad9043plkaf
+Sf Pizza|999 Story Rd|0ad7043mfyaf
+Anam Cafe|929 Story Rd|0aco043o4raf
+Huong Duong|1111 Story Rd|0ad00444lkaf
+San Jose Asian Plaza|975 McLaughlin Ave|0ada044a12af
+Chinese American Historical Museum|635 Phelan Ave|0acq040eagaf
+Phúc Long Coffee and Tea|979 Story Rd|0ad1043i37af
+Quik Stop|1100 Lucretia Ave|0ad2043855af
+Banh Cuon Bun Moc Ong Ta|999 Story Rd|0ad2043qlkaf
+Arisan Tea & Coffee House|979 Story Rd|0acy043j3iaf
+Blue Monkey Cafe & Restaurant|989 Story Rd|0acv0441lkaf
+Lucy's Tamale Factory|974 Story Rd|0ade043bdoaf~
+Kitty Restaurant|1130 Lucretia Ave|0ad50436h6af
+Imperial Tea|1111 Story Rd|0ad704414raf
+Mini Putt Putt|1300 Senter Rd|0acv041k0gaf~
+7-Eleven|1173 Mclaughlin Ave|0ae4043p55af
+Oc 7ien|1130 Lucretia Ave D|0ad70436lkaf
+Nam Thanh Banh Canh 3 Mien|958 Story Rd|0ade043clkaf
+Ace Franklin Mckinley|1702 McLaughlin Ave|0ag7042fhvaf
+Grand Century Mall Food Court|1111 Story Rd|0ad40446h6af
+Public Storage|1500 Story Rd|0ag5044ni7af
+Wash Club|1080 McLaughlin Ave|0ae00445claf
+Subway|730 Story Rd|0acr042shtaf
+Phố Cổ Vietnamese Cuisine|979 Story Rd|0ad0043ilkaf
+Tran Specialty Foods Inc|930 Story Rd|0add043dh6af
+Nb Food Service Corporation|999 Story Rd|0ad7043mh6af
+Mona's Fruits|1539 Parkmoor Ave|0aco03zz7yaf~
+Sông Hương|1070 Story Rd|0adw043mh6af~
+Miền Tây|1111 Story Rd|0acx043dlkaf~
+RadioShack|779 Story Rd|0acf043376af
+Opportunity Business Loans|1576 Clemence Ave|0aez04281paf
+Saigon Seafood Restaurant|740 Story Rd|0acq042xlkaf
+Pho Thien Long Restaurant|1111 Story Rd|0ad70441h6af
+BAMBŪ Desserts and Drinks|949 McLaughlin Ave|0add044g65af
+Soyful Desserts|999 Story Rd|0ad4043u65af
+Le Crème|979 Story Rd|0acz043n4raf
+Tofu's Trading|969 Story Rd|0act043t9baf
+Powderface2|779 Story Rd|0acf04353kaf
+Nước Mía Ninh Kiều|1111 Story Rd|0ad60444iwaf
+Elan Beaute and Supplies|909 Story Rd|0acw043g9vaf
+Marco Polo Italian Ice Cream|999 Story Rd|0ad6043q97af
+Tohja Boba|1221 Story Rd|0ae5044b4raf~
+Crawfish Seafood Restaurant|1210 Story Rd|0aeb0441i2af
+Stephens Meat Products Neon Pig Sign|1650 Senter Rd|0acb040ee9af~
+Cafe Quan|779 Story Rd|0aci04343iaf~
+Tan Dinh|909 Story Rd|0acu043flkaf~
+168 Cafe|950A Story Rd|0adb043b4raf~
+An Nam Restaurant|930 Story Rd|0ad6043eh6af~
+Banh Canh 3 Mien|958 Story Rd|0ade043blkaf~
+Thoa Cafe|950 Story Rd|0add043b4raf~
+Taqueria Ortiz|1164 McLaughlin Ave|0ae8043uh6af~
+Pho Thanh|1210 Story Rd|0aeg0445lkaf~
+Rong Bien Togo|1154 Story Rd|0ae5043y7yaf~
+Lang Chay|1143 Story Rd|0adt0440ldaf~
+Vietnam Express|1143 Story Rd|0ads0441h6af~
+Thai Son Fast Foods|1111 Story Rd|0ad40446klaf~
+Banh khot Vung Tau|1111 Story Rd|0ad30445lkaf~
+Tp Banh Bao 5|999 Story Rd|0ad5043plkaf~
+Lang Nuong|979 Story Rd|0acx043mlkaf~
+Banh Cuon Saigon|979 Story Rd|0acy043mlkaf~
+Bep Vua|979 Story Rd|0ad1043jlkaf~
+Long Men Bay Hotpot|979 Story Rd|0acw043m12af~
+Ghien Banh Xeo|979 Story Rd|0acv043olkaf~
+Com Tam Thien Huong||0aco043qlkaf~
+Nem Nuong Nha Trang|1111 Story Rd|0ad10445lkaf~
+Mint & Basil Vietnam Town|969 Story Rd|0act043tlkaf
+Thanh Đa Restaurant|999 Story Rd|0ad7043mh6af~
+Co La Restauarant Incorporation|947 McLaughlin Ave|0ade044bh6af
+Tram Chim Restaurant|989 Story Rd|0acw0440lkaf~
+Summerwind Apartments|2055 Summerside Dr|0ah303zxafaf
+Happy Hollow Market|1704 Senter Rd|0acq03zy55af
+Grewal Food & Liquor|1711 McLaughlin Ave|0afu041wcxaf
+Cornerstone Academy Preparatory School|1598 Lucretia Ave|0aen041s77af
+Cali Sandwiches|972 Story Rd|0adg043ehtaf
+Fishery Supply|978 Story Rd|0adh043eb8af
+Queen Fresh Fruits|1111 Story Rd|0ad40445gkaf
+The Sweet Corner|989 Story Rd|0acs044065af
+Monte Alban Apartments|1324 Santee Dr|0aff043mafaf
+NaYa Dessert Cafe|919 Story Rd|0acs043m65af
+Lake Tahoe||0af4042ucgaf
+Mega Claws|979 Story Rd|0acx043m0naf
+Oche Desserts|989 Story Rd|0acx043w65af
+Schmahl Science Workshops|651 Phelan Ave|0acp0406hwaf~
+Eurasia Delight|1111 Story Rd|0ad20447jaaf
+Asia Bay Restaurant & Lounge|947 McLaughlin Ave|0adc044d10af~
+Lucky Tea Fan|956 Story Rd|0ad7043dkgaf
+Mi Mi 2000|1111 Story Rd|0ad70441d1af
+Chuan Inc. Dba Thanh Thanh Tea Shop|1111 Story Rd|0ad70441h6af
+TOGO'S Sandwiches|779 Story Rd|0ace0433htaf~
+Bamboo Cafe and Restaurant|779 Story Rd|0ace0433h6af~
+Rose Tea Lounge San Jose|1210 Story Rd|0aed044337af~
+Banh Xeo Dinh Cong Trang|1111 Story Rd|0ad30445lkaf~
+The Face Shop|1001 Story Rd|0ad5044259af~
+O Mai International Snacks|1111 Story Rd|0ad804437yaf~
+Lang Bun Cali Restaurant|1054 Story Rd|0adm043llkaf~
+Italian Family Festa|1650 Senter Rd|0acj040e81af
+Hill House|1650 Senter Rd|0acj040jafaf
+Fair Swim Center|1350 Bacchus Dr|0aha042ck3af
+Oak Circle Apartments|1410 Roberts Ave|0adh041wafaf
+Owsley|1093 Owsley Ave|0ae0043hafaf
+Ball Liquors|1068 Story Rd|0adr043l55af
+Pet Cater Raw Food|1170 Pipe Dream Ct|0ael043ofnaf
+Full House Goldfish|1126 Panoche Ct|0aet043v0laf
+J & B Liquors & Deli|1096 McLaughlin Ave|0ae00445cxaf
+Busy Cuts|1152 Story Rd|0ae5043z59af
+Wind water Gallery|1111 Story Rd|0ad504450taf
+Mobile Plus|1111 Story Rd|0ad4044376af
+Tan Banknest|1111 Story Rd|0ad40443a4af
+Kawaii Super Brother|1111 Story Rd|0ad5044292af
+Einstein Ville|919 Story Rd|0acr043k71af
+Green Choice|929 Story Rd|0acn043mjaaf
+Ao Dai Bridal & Beauty|969 Story Rd|0acq043r34af
+VaniLuu Accessories|989 Story Rd|0acx043w7oaf
+King Aquarium|1221 Story Rd|0ae2044e0laf
+Neri's Services Auto Boutique|1221 Story Rd|0ae5044c3uaf
+College Connection Academy|1855 Lucretia Ave|0afd040hhvaf
+Hubbard Media Arts Academy|1680 Foley Ave|0ai4043dgpaf
+Sweet Box|929 Story Rd|0aco043o65af
+Kelley Park Disc Golf Course|799 Phelan Ave|0ad7040t6aaf
+Villa Solera Apartments|1385 Lucretia Ave|0ady0423afaf
+Leininger Community Center|1300 Senter Rd|0acv041k4yaf
+Square Bar Cafe - San Jose|1154 Story Rd|0ae5043z3iaf
+Vua Kho Bo|979 Story Rd|0acu043ydaaf~
+Fresco Supermarket|1070 Story Rd|0adv043pbpaf~
+Da Thao Cafe|888 Story Rd|0acx04364raf~
+Jenny's Gifts|1111 Story Rd|0ad804439baf~
+Kandy Pop|989 Story Rd|0acw043xahaf~
+Thien Huong Sandwiches|1181 Story Rd|0ae30447htaf~
+Gym Strength Pro|1066 Story Rd|0adr043l9taf
+Angela Q. Vietnamese Food and Deli|953 McLaughlin Ave|0add044elkaf
+Community Church|1270 Lucretia Ave|0adn042m4gaf
+T-mobile|740 Story Rd|0acq042sduaf
+San Jose Flower Delivery|740 Story Rd|0aco042x8jaf
+AR Flooring and Construction|1040 Bellhurst Ave|0ady04328gaf
+New World Laundry & Water|963 McLaughlin Ave|0ade044bclaf
+Ballet San Jose School|909 Story Rd|0acw043g5waf
+Vinted Go Parcel Shop|730 Story Road|0acq042ridaf
+CON GA TRONG Restaurant|989 Story Rd|0adb043llkaf~
+Blue Sky Corner|999 Story Rd|0ad7043m4raf~
+Linh Nguyen|953 McLaughlin Ave|0ade044b1laf~
+Fruteria Ortiz|1164 McLaughlin Ave B|0ae7043t55af~
+La Chilanguita Tacos Y Mariscos|779 Story Rd|0ace042xh6af~
+Bistro Bites|919 Story Rd|0acp043j8maf~
+Dailoi Gift Shop|1111 Story Rd|0adg043b9baf~
+Thanh Van Shoes|1111 Story Rd|0ad70443ieaf~
+Angel's World|1111 Story Rd|0ad704444maf~
+Professional Karaoke|979 Story Rd|0ad0043o76af~
+Banh Mi Baguette|953 McLaughlin Ave|0adb044dhtaf~
+Thien Hy Gift Shop|969 McLaughlin Ave|0add044c9baf~
+Redeemer Bible Church|1970 McLaughlin Ave|0agw04134gaf
+Mobile City|1143 Story Rd|0adu043zduaf
+Thanh Tin Jewelry|1111 Story Rd|0ad50443c1af
+Livermon Lake|1488 Crucero Ct|0ah8042qcgaf~
+Little Saigon Plaza II|1156 Story Rd|0ae90440igaf
+Vinh Thanh Jewelry|1111 Story Rd|0ad50446c1af
+San José Fire Department|1661 Senter Rd|0ac804029laf
+Chua Quan The Am|1315 McLaughlin Ave|0aei043b38af
+AA Milano Smoke Shop|954 Story Rd|0adb043dkraf
+Tran Dac Jewelry|1111 Story Rd|0ad70443c1af
+Genting Karaoke(云顶ktv）|950 Story Rd|0add043dc6af
+Century Nail Supply|961 McLaughlin Ave|0ade044b28af
+Lumpia & BBQ, Fillipino Food|1154 Story Rd|0aec0442h6af~
+Chubby's Chickn|888 Story Rd|0acw04368paf
+Gà Nướng Ngũ Vị (Grill Chicken)|1154 Story Rd|0ae5043zlkaf
+Tony Jewelry|1111 Story Rd|0ad70441c1af
+Santi Stupa Society|1180 Roberts Ave|0ad2042938af
+Chua Tan Long|1283 Lucretia Ave|0adn042i38af
+Washtime|1130 Lucretia Ave|0ad604366saf
+Aly's Tree Trimming & Yard Clean-Up|1263 Mclaughlin Ave|0aei043f4haf
+Victory Jewelry|1111 Story Rd|0ad70441c1af
+Beu Cosmetics|1111 Story Rd|0ad7044128af
+Hung Phat Usa|1111 Story Rd|0ad70441c1af
+Hashtag Phone Repair|999 Story Rd|0adh043pduaf
+Thuy Anh Diamonds|1111 Story Rd|0ad20447c1af
+Bust Down and Company|1111 Story Rd|0ad3044dc1af
+Crew Point Logistics|970 McLaughlin Ave|0adq044b58af
+Kingdom Hall of Jehovah's Witnesses|1205 Lucretia Ave|0ad9042vc0af
+Tacos Montero Food Truck|1096 McLaughlin Ave|0ae004458paf
+Sweet Gelato   Tea Lounge|979 Story Rd|0ad0043l65af
+Kidango - Hubbard Center|1680 Foley Ave|0ai2043gggaf
+Queen Kho Bo|992 Story Rd|0adi043kgkaf~
+The Gift Shop|1111 Story Rd|0ad704418jaf~
+Jewelry & Fast Repair|1111 Story Rd|0ad40442c1af
+Cricket Wireless Authorized Retailer|1111 Story Rd|0acz0442dtaf
+Cukui Summer Fest|1650 Senter Rd|0acj040e81af~
+Lmp Italia|1111 Story Rd|0ad70441jxaf~
+Summerton Condominium Association|2239 Summerton Dr|0agv0409afaf~
+O'Brien's San Jose Candy Factory|History|0acs040h65af~
+Anne's Jade Jewelry|1111 Story Rd|0ad40446c1af~
+Mak's Juice and Desserts||0ad4044565af~
+Mobile Air Connection|1111 Story Rd|0ad30444duaf~
+Quang Kim Son Jewelry|1111 Story Rd|0ad70442c1af~
+Khai Toan Jewlery|1111 Story Rd|0ad80443c1af~
+M.V. Houseware Restaurant Supply|1111 Story Rd|0ada0444caaf~
+Iglesia de Dios Manantiales de Vida Eterna|1060 McLaughlin Ave|0adw04454gaf
+Lexor (san Jose)|979 Story Rd|0ad0043i28af
+N&l Jewelry|1111 Story Rd|0ad70441c1af~
+Holy Korean Martyrs Catholic Church|1523 McLaughlin Ave|0af3042phdaf
+The Buffalo Spot - San Jose|1070 Story Rd|0adv043p48af~
+4c Summerwind Preschool|2055 Summerside Dr|0ah103zxggaf~
+Tan Phat Watches Sale & Repair|1111 Story Rd|0ad60445c1af~
+New Beginnings Pentecostal Church of God|1775 McLaughlin Ave|0afy041t4gaf
+Kim Loan Healthcare and Cosmetics|1111 Story Rd|0ad4044b28af
+Wat Khmer Temple Dhammasammaki|1780 McLaughlin Ave|0ag9041r38af~
+San Jose Taco Festival Of Innovation|1650 Senter Rd|0acj040e81af~
+Silicon Valley March For Babies|1650 Senter Rd|0acj040e81af~
+Grace Image|919 Story Rd|0acr043k28af~
+Iglesia Ni Cristo - Locale of San Jose|1260 Story Rd|0aem04484gaf
+Birria y tacos Michoacan|1173 McLaughlin Ave|0ae4043q8paf~
+Elite Mobile Communications|964 Story Rd|0adf043bduaf~
+Parking Garage   Vietnam Town|949 Story Rd|0ack0442fcaf~

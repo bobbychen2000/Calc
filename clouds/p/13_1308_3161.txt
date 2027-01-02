@@ -1,0 +1,260 @@
+Target|125 Shoreline Pkwy San Rafael|05gt08wy62aq
+Nordstrom|1870 Redwood Hwy|05ah08q5622l
+Macy's|1400 Redwood Hwy|05an08pc622l
+Barnes & Noble|325 Corte Madera Town Center|059n08p22r2l
+Rustic Bakery|2017 Larkspur Landing Cir|05bq08uo1l5s
+Burger King|969 East Francisco Blvd|05cz08yl7yaq
+CVS Pharmacy|125 Shoreline Pkwy|05h008wxfqaq
+Nothing Bundt Cakes|47 Tamal Vista Blvd|059k08qv1l2l
+Starbucks|137 Corte Madera Town Center|059h08pc4r2l
+Pacific Catch|133 Corte Madera Town Center|059j08pii22l
+Boudin SF|1734 Redwood Hwy|05ai08q01l2l
+Souvla|1805 Larkspur Landing Cir|05bt08up9m5s
+Starbucks|1801 Larkspur Landing Cir Larkspur|05bu08ut4r5s
+Shake Shack|1401 Larkspur Landing Circle|05bt08ux3c5s
+El Pollo Loco|910 Andersen Dr|05cf08xadoaq
+Valero|108 BELLAM BLVD|05da08ye94aq
+Cardenas Markets|330 Bellam Blvd|05ed08ym9oaq
+The Cheesecake Factory|1736 Redwood Hwy|05al08py0e2l
+Extended Stay America|1775 Francisco Blvd E|05gp08uxb4aq
+Rent-A-Center|815 Francisco Blvd W|05bg08yl62aq
+Village at Corte Madera|1618 Redwood Hwy|05af08ppih2l
+Smart & Final|935 Andersen Drive|05cm08xf9oaq
+Pizza Hut Express|125 Shoreline Pkwy|05gy08wxfyaq
+The Home Depot|111 Shoreline Pkwy|05gg08wda0aq
+Safeway|137 Corte Madera Town Ctr|059i08pb9o2l
+ExtraMile|90 Madera Blvd|059t08pr942l
+Starbucks|209 Corte Madera Town Ctr Town Cen|05as08p84r2l
+Copperfield's Books|2419 Larkspur Landing Cir|05bx08uk2r5s
+Westamerica Bank|1177 Francisco Blvd E|05e608xf1qaq
+San Rafael Shoreline Path|San Rafael Shoreline Path|05gx08y6faaq
+Fieldwork Brewing Company|107 Corte Madera Town Center|059j08p6322l
+Oha Hawaiian BBQ|55 Bellam Blvd|05ce08xza2aq
+Marin Square|55 Bellam Blvd|05cf08y1e7aq
+ZENSHI Handcrafted Sushi|137 Corte Madera Town Center|059j08pck12l
+Starbucks Coffee Company|125 Shoreline Pkwy|05gv08ww4raq
+Teaspoon Corte Madera|132 Corte Madera Town Center|059l08pi372l
+Sushi Ko|1819 Larkspur Landing Cir|05bs08usk15s
+San Rafael Bay Park|2173 Francisco Blvd E|05it08uafaaq
+Peet's Coffee|1512 Redwood Hwy|05aj08pf4r2l
+Hog Island Larkspur|2401 Larkspur Landing Cir|05c208uki25s
+Wells Fargo Bank|427 Corte Madera Town Ctr|059i08p31q2l
+Little Caesars Pizza|55 Bellam Boulevard|05ce08xzfyaq
+M: 7680 City Electric Supply|60 Golden Gate Dr|05d408xilsaq
+Lampear Mountain|Lampear Mountain|05bs08whfaaq
+CinemaWest Larkspur Landing Cinema|500 Larkspur Landing Cir|05b308upe75s
+Starbird Chicken|205 Corte Madera Town Ctr|059q08p9472l
+Restoration Hardware|1816 Redwood Hwy|05b108q0a02l
+Wingstop|55 Bellam Blvd|05ch08xx48aq
+More For Less|141 Bellam Blvd|05dh08yl9oaq
+Krispy Krunchy Chicken|90 Madera Blvd|059t08pu472l
+Veggie Grill|147 Corte Madera Town Ctr|059g08p5ld2l
+Charles Schwab|1704 Redwood Highway|05ai08ps1q2l
+Larkspur Landing Cinema|500 Larkspur Landing Cir|05b308upe75s
+Miette|2009 Larkspur Landing Cir|05bt08uo1l5s
+Tom Duffy Wholesale Flooring Products|31 Simms St|05cr08xnlsaq
+Best Western Corte Madera Inn|56 Madera Blvd|059r08pyb42l
+Just Food For Dogs|139 Corte Madera Avenue|059g08p7fn2l
+Warby Parker|1628 Redwood Hwy. Space D017|05ad08pi7o2l
+Vuori|1640 Redwood Hwy|05ad08po4m2l
+Sunglass Hut|1534 Redwood Hwy Spc C016|05aj08pm7o2l
+Gap|1554 Redwood Hwy C-1|05aj08po4m2l
+Tommy Bahama|1720 Redwood Hwy|05ai08pwdk2l
+Williams Sonoma|1712 Redwood Hwy|05ah08ptap2l
+World Market|2040 Redwood Hwy|05ab08ryap4s
+Mattress Firm|2056 Redwood Hwy|05a808s3de4s
+Shorebird Marsh Vista Point|Shorebird Marsh Vista Point|05a308qwfa2l
+Big 5 Sporting Goods|110 Nellen Ave|059p08sbjh2l
+Total Wine & More|71 Tamal Vista Blvd|059q08qxcx2l
+BODYROK|47 Tamal Vista Blvd|059k08qvfx2l
+Il Fornaio Corte Madera|223 Corte Madera Town Center|059n08plbu2l
+The Container Store|219 Corte Madera Town Center|059s08piap2l
+REI|213 Corte Madera Town Ctr|059q08pcey2l
+Urban Outfitters|332 Corte Madera Town Center|059r08p64m2l
+See's Candies|348 Corte Madera Town Center|059u08p43q2l
+Banana Republic|1516 REDWOOD HIGHWAY|05al08ph4m2l
+J.Crew|1612 Redwood Hwy|05ah08pi4m2l
+Apple|1520 Redwood Highway|05aj08ph762l
+F45 Training|1508 Redwood Hwy|05ak08pf2s2l
+lululemon|1620 Redwood Hwy|05ac08pjjm2l
+Madewell|1718 Redwood Hwy Space A023|05ai08pv4m2l
+Free People|1820 Redwood Hwy Space B019|05ab08pum62l
+ALO|1806 Redwood Hwy|05ad08pr4m2l
+Anthropologie|1848 Redwood Hwy|05ab08q0m62l
+BevMo|2020 Redwood Hwy|05a108rtcx4s
+The Vitamin Shoppe|2062 Redwood Hwy|05a408s3lm4s
+Trader Joe's|2052 Redwood Hwy|05aa08s3ja4s
+Design Within Reach|2801 Larkspur Landing Cir|05cd08ub925s
+Birkenstock|1019 Larkspur Landing Cir|05bn08uoie5s
+Johnny Doughnuts|2257 Larkspur Landing Cir|05bx08us6l5s
+Dollar Tree|825 Francisco Blvd W|05bh08yf6baq
+SalonCentric|781 Andersen Dr|05bk08y69vaq
+Grocery Outlet|75 Bellam Blvd|05c708y76baq
+Ross Dress for Less|75 Bellam Blvd|05ce08y86baq
+Subway|55 Bellam Blvd|05cf08y0htaq
+Academy DeTurk|20 Hillview Ave|059208xrkmaq
+Century Cinema|41 Tamal Vista Blvd|059k08qje72l
+Pottery Barn|1822 Redwood Hwy|05ab08pv922l
+Hudson Grace|2403 Larkspur Landing Cir|05c208ujap5s
+Tully's Coffee|207 Corte Madera Town Ctr|059o08p94r2l
+Sbarro|1832 Redwood Hwy|05aa08pxfy2l
+Three Twins Ice Cream|2231 Larkspur Landing Cir|05bw08usba5s
+Bank of Marin|999 Andersen Dr|05cz08x31qaq
+Mi Pueblo Food Center|330 Bellam Blvd|05ec08yldoaq
+Juice Shop|221 Corte Madera Town Ctr|059o08phiw2l
+Fitness SF|10 Fifer Ave|059g08s89t2l
+The RealReal|1201 Larkspur Landing Cir|05bi08uri55s
+Chevron|2070 REDWOOD HIGHWAY|05a508sd555s
+Honda|2 Shoreline Pkwy|05g508vn1baq
+Pig In A Pickle BBQ|341 Corte Madera Town Center|059t08p81u2l
+El Huarache Loco|1803 Larkspur Landing Cir|05bt08usdo5s
+Taqueria Mi Familia|55 Bellam Blvd|05cd08xzdoaq
+Poppy Bank|137 Corte Madera Town Ctr|059j08pd1q2l
+La Maison De La Reine|346 Corte Madera Town Ctr|059u08p3lk2l
+Mikey's|783 Andersen Dr|05bk08y731aq
+Pho|75 Bellam Blvd|05ci08yalkaq
+Athleta|215 Corte Madera Town Center|059s08pem62l
+Five Little Monkeys|131 Corte Madera Town Center|059k08pikt2l
+Paper Source|327 Corte Madera Town Center|059n08p48j2l
+Sur La Table|425 Corte Madera Town Ctr|059n08p5922l
+Lovesac|1512 Redwood Hwy|05af08ph922l
+Bonobos|1630 Redwood Hwy|05ac08pmdk2l
+Lucky Brand|1812 Redwood Hwy|05ac08ps4m2l
+Johnny Was|1728 Redwood Hwy Space A011|05af08pzm62l
+Sally Beauty|75-F Bellam Blvd|05cc08y89vaq
+Golden State Lumber|1100 Andersen Dr|05dy08wcd5aq
+The Bay Cafe|2165 Francisco Blvd E|05ib08u64raq
+Tempur-Pedic Flagship Store|1518 Redwood Hwy Space C031|05aj08pide2l
+Faherty Brand|1629 Redwood Hwy|05ab08pl4m2l
+The New Wheel Electric Bikes|14 E Sir Francis Drake Blvd|05at08u02h5s
+Home Consignment Center|75 Bellam Blvd|05ck08y6i5aq
+Corte Madera State Ecological Reserve||05al08t1fa4s
+Crate and Barrel|320 Corte Madera Town Center|059q08p1922l
+The Market Place|47-71 Tamal Vista Blvd|059j08quih2l~
+Kinesys|150 Bellam Blvd|05do08yhlsaq~
+Vivaterra|2171 Francisco Blvd E|05it08uc62aq~
+TD Ameritrade|1704 Redwood Highway The Village S|059z08qt1q2l
+Vegan Bowls For All|147 Corte Madera Town Center|059g08p5ld2l
+Charles Schwab|1704 Redwood Hwy|05a008qu1q2l
+kate spade new york|1814 Redwood Hwy|05al08pq4m2l
+PETER'S STATION|108 BELLAM BLVD|05db08yd94aq
+Jason's Restaurant|300 Drakes Landing Rd|059b08tjh64s
+Ciao Bella Gelato|132 Corte Madera Town Ctr|059m08piba2l
+Belcampo Meat Co.|2405 Larkspur Landing Cir|05c208ulh65s
+Jason's Restaurant|783 Andersen Dr|05bn08y6buaq
+Crescent Builders|3070 Kerner Blvd|05et08xfb4aq
+Bank of America Mortgage|900 Larkspur Landing Cir|05bn08v31q5s
+Marin Suites Hotel|45 Tamal Vista Blvd|059g08qpb42l
+Boca Pizzeria|1544 Redwood Hwy|05al08pmfy2l
+Tacos La Lupita|2040 Redwood Hwy|05a708s4do5s
+Farmshop|2233 Larkspur Landing Cir|05c008uq0e5s
+Yu Shang|180 Bellam Blvd|05dv08ylk1aq
+Nova Rosti Coffee Co.|3095 Kerner Blvd|05ei08xa4raq
+The Naughty Dawg|1100 Andersen Dr|05dx08wah6aq
+West Brooklyn Pizza|900 Andersen Dr|05c508xjfyaq
+La Q Marin|2040 Redwood Hwy|05a608s3do4s
+Marin Brewing Company|1809 Larkspur Landing Cir|05br08ur325s
+Kamson Coffee|819 Francisco Blvd W|05bj08yh4raq
+Emma's Restaurant|817 Francisco Blvd W|05bi08yh4daq
+Jean and John Starkweather Shoreline Park|Jean @ Park|05gq08uyfaaq
+Bon Air Path||05a008tifa4s
+United States Postal Service|40 Bellam Blvd|05cw08xzgeaq
+Bean Crema Coffee|300 Drakes Landing Rd|059a08tj4r4s
+Stang's|1618 Redwood Hwy|05ah08ptb22l
+Upper Crust|1133 Francisco Blvd E|05dw08xk1laq
+Foodles|3140 Kerner Blvd|05ea08xxh6aq
+Glyka Sweets|1201 Andersen Dr|05em08wb1laq
+A Child's Delight|1600 Redwood Hwy|05aj08pdkt2l
+BMW of San Rafael|1599 Francisco Blvd E|05fu08vs1baq
+Brick & Bottle|55 Tamal Vista Blvd|059n08qwh62l
+Pacific East Co|1201 Andersen Dr|05en08wah6aq
+Tomatina Restaurant|150 Pelican Way|05h508vmh6aq
+La Ligne|1013 Larkspur Landing Cir|05bi08ut4a5s
+Asian Box|147 Corte Madera Town Center|059i08p5122l~
+Le Marais Bakery|2201 Larkspur Landing Circle|05c308um1l6m~
+Taqueria los perrones|933 Francisco Blvd E|05cq08ylh6aq~
+Kelly’s Deli|Shoreline Pkwy|05gi08wa7yaq~
+Ohana Acai Cafe|47 Tamal Vista Blvd|059i08qu3i2l
+Tortas Anacelis|136 Bellam Blvd|05dh08yh7yaq
+Tacos el Ramiron|151 Bellam Blvd|05dm08yndoaq
+Evereve|1724 Redwood Hwy|059z08qt4m00
+Spirit Halloween|431 Corte Madera Town Center|059t08p7fd2l
+MAC Cosmetics|1870 Redwood Highway|05a308ri592l
+SunLife Organics|1601 Larkspur Landing Cir|05bx08uviw5s
+Sakana Bistro|59 Tamal Vista Blvd|059p08qyby2l
+Super Love Cookies|38 Madera Blvd|059808pn1l2l
+Marin Pizza|107 Corte Madera Town Ctr|059o08p6fy2l
+Green Beans Coffee|900 Larkspur Landing Cir|05bn08v24r5s
+Sour Kid Cafe|999 Andersen Dr|05cy08x93iaq
+Tea-n-Crumpets|1105 Francisco Blvd E|05dr08xo1laq
+ecostucco®|3060 Kerner Blvd|05ew08xb9zaq
+Cable Car Coffee Co|3095 Kerner Blvd|05ei08x9h6aq
+Larkspur Landing Shopping Center|2257 Larkspur Landing Cir|05bu08urih5s
+Abercrombie & Fitch|1604 Redwood Hwy|05a808pc642l
+World Wrapps|208 Corte Madera Town Center|059r08p9ht2l
+Aritzia|1618 Redwood Hwy|05ab08pvm62l
+Bed Bath & Beyond|2601 Larkspur Landing Cir|05c908unc95s
+Office Depot|869 Francisco Blvd|05bc08yb76aq
+Circle K|981 Francisco Blvd|05d208yj55aq
+Luna de Xelaju Restaurant|180 Bellam Blvd|05dt08yk9paq
+Portside Bakery|100 Corte Madera Town Ctr|059j08p71l2l~
+Marin Gardens|20 Lucky Dr|059r08steo4s
+Airgas Store|123 Bellam Blvd|05dd08yilxaq
+Pressed Juicery|2247A Larkspur Landing Circle|05c308umiw5s
+Sun Valley Elementary School|74 Billou St|059408ym77aq
+SoulCycle Marin|1601 Larkspur Landing Cir|05by08uw5r5s
+Fisher's Cheese + Wine|2201 Larkspur Landing Cir|05c408ul455s
+Lark Shoes & Repair|2239 Larkspur Landing Cir|05c108uoie5s
+Clic Marin|2241 Larkspur Landing Cir|05c208uwm65s
+Demo Sport|1101 Francisco Blvd E|05do08xsipaq
+Le Croissant Restaurant|150 Bellam Blvd|05do08yj0eaq
+La Plaza Market|3255 Kerner Blvd|05du08ygjaaq
+Los Palillos Restaurant|3060 Kerner Blvd|05et08x8doaq
+The UPS Store|145 CORTE MADERA TOWN CTR|059i08p6ib2l
+Charlotte Tilbury|1870 Redwood Hwy Nordstrom|05ai08q4282l
+Intimissimi|1614 Redwood Hwy|05a708pg4m2l
+Giorgio’s Ristorante Italiano|300 Drakes Landing Rd|059308tfh64s
+Book Passage Cafe and Wine Bar|51 Tamal Vista Blvd|059n08qz2r2l
+Coogan Hardwood Floors Inc|1133 Francisco Blvd E|05dv08xjh6aq
+Easy Breezy Corte Madera|119 Corte Madera Town Center|059k08pc8y2l
+SEPHORA|347 CORTE MADERA TOWN CTR|059u08p3282l
+Verizon|1500 Redwood Hwy|05aq08pfdu2l
+SKIMS|1636 Redwood Highway|05ab08pu4m2l
+Ping's Mandarin Restaurant|817 Francisco Blvd W|05bi08yh10aq
+Andy's Local Market|195 Tamal Vista Blvd|059f08rd9o2l~
+Tamalpie|55 Tamal Vista Blvd|059o08qvfy2l~
+Best Lil' Porkhouse|60 Corte Madera Ave|059u08q31u2l~
+Teacake Bake Shop|119 Corte Madera Town Ctr|059n08pb1l2l~
+Mas Veggies Vegan Taqueria|147 Corte Madera Ave|059j08phdo2l~
+Loveski|1813 Larkspur Landing Cir|05bq08urc35s~
+Amazon 4-star|1702 Redwood Hwy|05ag08q82q2l
+Peter's Beacon|108 Bellam Blvd|05d908yd94aq
+Everything But Water|1726 Redwood Hwy|05a408pyk42l
+Corte Madera State Ecological Reserve||05bz08s7fa4s
+UPS Customer Center|2985 Kerner Blvd|05ez08wu5daq
+Eddie Bauer|214 Corte Madera Town Center|059t08pejm2l
+Z Gallerie|215 Corte Madera Town Ctr|059t08pfao2l
+The Counter Corte Madera|201 Corte Madera Town Ctr|059r08pa3c2l
+David's Finest Taqueria|341 Corte Madera Town Ctr|059r08p6do2l
+LensCrafters|329 Corte Madera Town Ctr|059p08p4jx2l
+Bluemercury|1624 Redwood Hwy|05ae08pj592l
+Brandy Melville|1608 Redwood Hwy|05af08pe7x2l
+Talbots|1604 Redwood Hwy Spc D038|05a808pcm62l
+J.Jill|1610 Redwood Hwy|05a808pem62l
+UNTUCKit|1608 Redwood Highway|05ae08pik72l
+Allbirds|1636 Redwood Highway|05ad08pnie2l
+Arc’teryx|1708 Redwood Hwy A035|05ag08pq4m2l
+Ann Taylor|1820 Redwood Hwy|05ab08pv4m2l
+Aerosoles|1710 Redwood Hwy A031|05a508prie2l
+Janie and Jack|1716 Redwood Hwy|05a408pu4a2l
+Papyrus|1726 Redwood Hwy|05a408py3w2l
+EVEREVE|1724 Redwood Hwy|05af08pxm62l
+Men's Wearhouse|2048 Redwood Hwy|05a808s1dk4s
+Tha Siam Thai Restaurant|1813 Larkspur Landing Cir|05bp08urkl5s
+24 Hour Fitness|1001 Larkspur Landing Cir|05bc08ur9t5s
+Payless ShoeSource|75 Bellam Blvd|05ce08y8ieaq
+TAP Plastics|900 Andersen Dr|05c208xk0yaq
+Viva Diva|111 Corte Madera Town Center|059n08p9m62l
+Malia Mills|2203 Larkspur Landing Cir|05c308ulk45s
+Daltile|25 Pelican Way|05ga08va3yaq
+James Perse|2007 Larkspur Landing Cir|05cw08utm65s

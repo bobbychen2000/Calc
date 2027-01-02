@@ -1,0 +1,260 @@
+Target|789 Mission St|065507li62a5
+Benjamin Moore|150 PENNSYLVANIA AVE|067w07fylsa5
+Dog Park|Duboce Avenue|05xg07h8faa5
+Mission Bay SF|701 Mission Bay Blvd N|067z07hpfaa5
+Academy of Art University|79 New Montgomery St|066207mf4sa5
+Neiman Marcus|150 Stockton St|064g07ma62a5
+Impark|3100 17th St|061y07fqfaa5
+Franklin Square Park|1800 Bryant St|063507ftfaa5
+AMC Metreon 16|135 4th St|065c07lge7a5
+Target|1690 Folsom St|061x07hf62a5
+Dolores Parkway|19 Dolores St|05yv07h2faa5
+AAU|180 New Montgomery St|066c07lz4sa5
+ICA San Francisco|345 Montgomery St|068u07em54a5
+Smitten Ice Cream|904 Valencia St|060a07e7baa5
+Little Sweet|790 Valencia St|060707er37a5
+Books Inc.|601 Van Ness Ave|060g07ko2ra5
+Courtyard By Marriott|1050 Van Ness Ave|060c07lrb4a5
+Carl's Jr.|1 Hallidie Plz|063u07lf7ya5
+Chevron|1601 Mission St|060z07i194a5
+Wells Fargo Bank|2300 16th St|063o07gh1qa5
+Peet's Coffee|2300 16th St|063r07gf4ra5
+Safeway|2300 16th St|064007gc9oa5
+Bank of America|1 Powell St|063z07li1qa5
+Little Sweet|75 O'Farrell St|064k07m137a5
+Super Duper Burgers|721 Market St|065307m53ca5
+Oasis Grill|711 Market St|065607m8dja5
+Shell|551 3 Rd St|067p07ke94a5
+Fremont Bank|200 Townsend St|068607jw1pa5
+Philz Coffee|425 Mission St|066l07mg4ra5
+Le Marais Bakery|498 Sanchez St|05xo07f01la5
+Limon|524 Valencia St|060407fxfma5
+Ritual Coffee Roasters|1026 Valencia St|060b07do4ra5
+Señor Sisig|990 Valencia St|060b07dvdoa5
+Tacolicious|741 Valencia St|060907eydoa5
+Souvla|758 Valencia St|060807ew9ma5
+Craftsman and Wolves|746 Valencia St|060707ex1la5
+Gus's Community Market|2111 Harrison St|062o07fr9oa5
+Starbucks|2727 Mariposa St|063c07fh3ia5
+Verve Coffee Roasters|2101 Market St|05y507go4ra5
+Starbucks|2020 Market St|05yb07h74ra5
+Ace Hardware|2075 Market St|05yb07gsa0a5
+Joyride Pizza|411 Valencia St|060507gffya5
+ARCO|1798 Mission St|060l07h194a5
+Burma Love|211 Valencia St|060207hc3da5
+Souvla|517 Hayes St|05zb07ja9ma5
+Blue Bottle Coffee|315 Linden St|05zs07j74ra5
+DragonEats|520 Gough St|05zs07jslka5
+Salt & Straw|586 Hayes St|05z007jabaa5
+Starbucks|1100 Van Ness Ave|060c07lv4ra5
+Burger King|819 Van Ness Avenue|060d07l33ca5
+CVS Pharmacy|701 Van Ness Ave|060f07ktfqa5
+KFC|691 Eddy Street|060y07l27ya5
+Elephant Sushi|705 Geary St|062207m0k1a5
+Domino's Pizza|728 Geary St|061b07lzfya5
+New India Bazar|1107 Polk St|060n07m69oa5
+The Melt|925 Market Street|063u07l63ca5
+Square Pie Guys|1077 Mission St|063c07k3fya5
+Philz Coffee|399 Golden Gate Ave|061i07kl4ra5
+Starbucks|1390 Market Street Fox Plaza|061f07je4ra5
+Blue Bottle Coffee|55 S Van Ness Ave|061107ij4ra5
+Shell|1201 Harrison St|063v07ie94a5
+Starbucks|2300 16th St|063l07gh4ra5
+McDonald's|302 Potrero Ave|064107g67ya5
+Chase Bank|2300 16th St|064007gc1qa5
+Chase|2300 16th St|064107gd1pa5
+Wells Fargo|655 8th St|064v07hr1pa5
+Extreme Pizza|1062 Folsom Street|064807jjfya5
+Burger King|35 Powell Street|064007lo3ca5
+Boudin Bakery Cafe|251 Geary Street Macy's|064707m41la5
+Caffe Central|133 O'Farrell St|064907lu3ia5
+Cole Hardware|70 4th St|064v07lka0a5
+Peet's Coffee|773 Market St|064s07lw4ra5
+Chevron|1000 Harrison St|064x07jh94a5
+Dinosaurs Sandwiches|18 Boardman Pl|065b07itlka5
+Wingstop|60 Morris St|065k07jc47a5
+Gyu-Kaku Japanese BBQ|855 Howard St|065507kubya5
+CVS Pharmacy|789 Mission St|065507lgfqa5
+Starbucks|789 Mission Street|065507lg4ra5
+Chipotle Mexican Grill|121 4th St|065707le7ya5
+Oasis Grill|200 4th St|065h07l3dja5
+Oren's Hummus|71 3rd St|065l07m2dja5
+Joyride Pizza|730 Howard St|065q07lgfya5
+Sherwin-Williams|320 4th St|065z07kna0a5
+Dunn-Edwards Paints|750 Bryant St|065t07jha0a5
+Dumpling Time|11 Division St|065k07hd12a5
+DragonEats|555 Folsom St|067i07m0lka5
+Insomnia Cookies|390 1st St|068207ly1la5
+Blue Bottle Coffee|2 South Park|068507kx4ra5
+Taco Bell|710 Third Street|068907ju7ya5
+Nirvana Soul Coffee|242 Townsend St|067x07jq4ra5
+Philz Coffee|201 Berry St|068207j04ra5
+Chase Bank|255 King St|068707je1qa5
+Street Taco|980 16th St|067b07gidoa5
+Starbucks|1375 3rd St|069607ht4ra5
+Blue Bottle Coffee|1385 4th St|068p07hr4ra5
+Happy Lemon|1320 4th St|068l07hv37a5
+Cafe Réveille|610 Long Bridge St|068k07if3ia5
+The Port of Peri Peri|737 3rd St|068f07jugda5
+SAJJ Mediterranean|636 2nd St|068k07kldpa5
+Yosemite National Park|Yosemite National Park|063307kafaa5
+Ritual Coffee Roasters|432 Octavia St B|05zi07j84ra5
+Andersen Bakery|1737 Post St|05xl07ln1la5
+Lee's Sandwiches|625 Larkin Street @ Willow St|061a07l97ya5
+Krispy Krunchy Chicken|496 Eddy St|061u07l97ya5
+Andersen Bakery|1390 Market St|061d07je1la5
+The Cheesecake Factory|251 Geary St|064507m90ea5
+Equator Coffees|222 2nd St|066p07m24ra5
+Philz Coffee|1 Warriors Way|069a07gp4ra5
+Peet's Coffee|601 Van Ness Ave|060g07kq4ra5
+Matcha Cafe Maiko|1581 Webster St|05xg07lm3ia5
+Round Table Pizza|801 Van Ness Ave|060d07l3fya5
+The Halal Guys|336 O'Farrell St|063c07ly9xa5
+El Capitan Taqueria|1198 Folsom St|063f07iwdoa5
+U.S. Bank|540 Van Ness Ave|060n07kf1qa5
+Street Taco|83 9th St|062207j9kaa5
+Peet's Coffee|625 8th St|064s07ht4ra5
+Walgreens|730 Market St|065207m9fqa5
+The Plant Cafe Organic|2335 3rd St|069h07eolea5
+Chipotle Mexican Grill|365 Toni Stone Xing|069e07iw7ya5
+Holiday Inn Express|235 O'Farrell St|063t07lzb4a5
+Shalimar Restaurant|532 Jones St|062m07lzbga5
+Foods Co.|1800 Folsom St|061r07gt9oa5
+Wetzel's Pretzels|170 O'Farrell St|064407m21la5
+Walgreens|116 New Montgomery St|066307m8fqa5
+Pakwan Restaurant|3182 16th St|05zm07g1bga5
+Sightglass Coffee|3014 20th St|063307eg4ra5
+Delarosa|37 Yerba Buena Ln|065007lsbua5
+I'a Poke|684 King St|065m07hig3a5
+Porcelanosa|78 Division St|065g07hg9za5
+Plentea|1515 3rd St|069b07h937a5
+Landmark's Opera Plaza Cinema|601 Van Ness Ave|060807kme7a5
+Mary Ellen Pleasant Memorial|1501-1699 Octavia St|05yq07mdfaa5
+Philz Coffee|1775 17th St|065w07g04ra5
+Blue Bottle Coffee|168 2nd Street|066k07m64ra5
+Safeway Pharmacy|298 King St|067w07jb9oa5
+Gott's Roadside|151 Warriors Wy|069b07gz3ca5
+Blue Bottle Coffee|300 Toni Stone Crossing|069e07j44ra5
+Huffaker Park|300 Channel St|067g07hzfaa5
+Icicles|829 Mission St|064u07l6baa5
+Whole Foods Market|399 4th St|066b07km9oa5
+Dumpling Time|191 Warriors Way|069b07gs12a5
+Gus's Community Market|1101 4th St|068l07in9oa5
+Safeway|2020 Market St|05yg07h49oa5
+Wells Fargo|655 8th St|063o07gk1qa5
+Souvla|2505 3rd St|069j07e19ma5
+Steep Ravine Trail|Steep Ravine Trail|05zq07mgfaa5
+Dolores Park|Dolores Park|062907lafaa5
+Mission Bay SF|701 Mission Bay Blvd N|066n07hcfaa5
+Halfmoonbay CA|State Highway 1|067o07ixfaa5
+Bay Area Ridge Trail|26 Ofarrell St|064o07m6faa5
+Heald College|875 Howard St|065307kp4sa5
+Nijiya Market|1737 Post St|05xl07lp9oa5
+Mayesh San Francisco|901 16th St|067h07gdlsa5
+Grand Chapiteau|24 Willie Mays Plz|069507jsfaa5
+Shell|400 Guerrero St|05zh07fx94a5
+Tselogs|518 S Van Ness Ave|061d07g082a5
+Chevron|501-505 South Van Ness Ave|061i07g094a5
+Walgreens|499 Haight St|05xr07hwfqa5
+Whole Foods Market|2001 Market Street|05yq07h39oa5
+Proposition Chicken|1750 Market St|05zu07i50ea5
+Shell|800 Turk St|05zx07kr94a5
+Pizza Hut|728 Geary St|061z07m37ya5
+The Flying Falafel|1051 Market St|063407kilea5
+Poke Bar|1355 Market St|061i07j8g3a5
+Shell|388 Potrero Ave|064307g094a5
+Oke Poke|60 Morris St|065m07j9g3a5
+Whole Foods Market|450 Rhode Island St|065h07fw9oa5
+Señor Sisig|Off the Grid|068407kk7ya5
+Taqueria Pancho Villa|3071 16th St|060d07g0doa5
+Farmhouse Kitchen Thai Cuisine|710 Florida St|063307epkla5
+King George Hotel|334 Mason St|063j07m4b4a5
+Amici's East Coast Pizzeria|1200 Market St|061z07jvfya5
+IMAX at AMC Metreon Theater|787 Mission St|065407li6na5
+Battery Godfrey|Battery Godfrey|063n07j9faa5
+Bao|590 Valencia St|060307fn67a5
+Chuy's Fiestas|2341 Folsom St|062607endoa5
+Gioia Pizzeria|579 Hayes St|05z207j9fya5
+The Italian Homemade Company|1 Franklin St|060f07iobua5
+El Super Burrito|1200 Polk St|060n07mfdoa5
+Gong Cha USA CA|272 O'Farrell St|063o07m037a5
+Pakwan|501 O'Farrell St|062k07ltbga5
+Goat Hill Pizza|300 Connecticut St|066v07fcfya5
+Moshi Moshi|2092 3rd St|069907fjbya5
+Public Library of Science|185 Berry St|068107j5csa5
+Marshall Beach|Marshall Beach|05xg07gifaa5
+California Pizza Kitchen|53 Third Street|065h07m5fya5
+Starbucks Coffee Company|1700 Owens St|067z07go4ra5
+California College Of The Arts|620 Jones St|062n07m84sa5
+Stonestown Mall||061j07lkiha5
+Bi-Rite Creamery|3692 18th St|05z207f3baa5
+Linea Caffe|3417 18th St|060o07f54ra5
+Slice House by Tony Gemignani|Oracle Park|068r07jph6a5
+Pizzeria Delfina|3621 18th St|05zh07f2fya5
+Proper Food|588 Mission Bay Blvd North|068r07hra3a5
+Randall Museum|775 Treat Ave|062i07e8e9a5
+City College of San Francisco|750 Eddy St|060o07l64sa5
+Make School|555 Post St|063607md4sa5
+Safehouse Arts|145 Eddy St|063g07ldkma5
+Urban University|870 Market St|064607ln4sa5
+Muir Redwood Forest|Muir Redwood Forest|065i07kjfaa5
+Hermary's|295 Kansas St|065807ggara5
+Boathouse|400 Berry St|066y07hy4sa5
+Pizzaoki|3242 22nd St|060s07dffya5
+Mission Campus|1125 Valencia St|060m07d94sa5
+555 Ninth Street|555 9th St|063z07hsiha5
+Formr|746 Natoma St|062l07j663a5
+Chantal Guillon|437 Hayes St|05zo07jb1la5
+Roxie Theater|3117 16th St|060007fye7a5
+Octavia Islands|355 Octavia Blvd|05zg07j7faa5
+Memorial Court|301-401 Van Ness Ave|060g07k0faa5
+Buchanan Street Mall|Buchanan &|05y807kdfaa5
+AMC Van Ness 14|1000 Van Ness Ave|060j07loe7a5
+CGV Cinema|1000 Van Ness Ave|060l07lne7a5
+Glide Memorial Fycc|434 Ellis St|062i07lm4sa5
+Prelinger Library|301 8th St|063j07iscsa5
+Koret Auditorium|100 Larkin St|061u07jzcsa5
+SFCM Bowes Center|200 Van Ness Ave|060v07jj4sa5
+SF VA Downtown Clinic|401 3rd St|066z07kxb0a5
+South Park|64 S Park St|067x07kufaa5
+Guy Place Mini Park|4 Guy Pl|067s07m3faa5
+Genentech Hall|600 16th St|068h07gr4sa5
+Mission Hall UCSF|550 16th St|068u07gq4sa5
+Mochica|1469 18th St|066z07fdfma5
+Waller Park|188 Buchanan St|05yw07hwfaa5
+San Francisco Public Library|Project Read-Main Library|061t07jzcsa5
+California Academy of Sciences|875 Howard St|065207kre9a5
+Proper Food|300 Toni Stone Xing|069a07j2a3a5
+Mussel Rock Park|Mussel Rock Park|060207hpfaa5
+Opera Plaza Dentistry|601 Van Ness Ave|060a07kme7a5
+Drakes Bay Point Reyes|Drakes Bay Point Reyes|063207m2faa5
+Sf General Hospital|1001 Potrero Ave|064v07dfb0a5
+Mt. Tallac|Mt Tallac Rd A|065f07m2faa5
+The Wikipedia Library|149 New Montgomery St|066c07m6csa5
+South Park SF|1 S Park St|067y07krfaa5
+San Francisco Public Library|1616 20th St|066w07eocsa5
+National Holistic Institute|1665 Market St|060907i94sa5
+Subway|1199 Sutter St|060o07md7ya5
+PicnicHealth|1300 Clay St|061307drb07r
+Amici's East Coast Pizzeria|216 King St|068d07jlfya5
+Inn at the Opera|333 Fulton St|060107jwb4a5
+Kimpton Hotel Enso|1800 Sutter St|05xu07m2b4a5
+CPMC|1100 Van Ness Ave|060c07lwfqa5
+The Donatello|441 Mason St|063d07meb4a5
+Hotel Abri|127 Ellis St|063v07lqb4a5
+Parc 55 San Francisco|55 Cyril Magnin St|063q07lkb4a5
+YOTEL San Francisco|1095 Market St|062w07kbb4a5
+W San Francisco|181 3rd St|066507lpb4a5
+Autograph Collection|299 Second Street|067307lvb4a5
+UCSF Madison Clinic for Pediatric Diabetes|1500 Owens St|067h07h5b0a5
+UCSF Pediatric Pharmacy|550 16th St Rm 1200|068w07gufqa5
+Spacious|20 Yerba Buena Ln|065007lxbqa5
+The Fruit Shelf|Church St|05yl07eafaa5
+17th & Folsom Park|17TH St|061y07fnfaa5
+Ammel Park|656 Grove St|05ym07jifaa5
+CCA Libraries|1111 8th St|066a07gocsa5
+Arepas Latin Cuisine|3198 16th St|05zl07g2cka5
+Tartine Bakery|600 Guerrero St|05zj07f21la5
+Beretta Valencia|1199 Valencia St|060h07cybua5
+Tadaima Mission|3515 20th St|060s07e93ia5
+Lolinda|2518 Mission St|060x07dr0ra5

@@ -1,0 +1,129 @@
+Stanford Health Care|7600 Gateway Blvd Level 3|08sh05pdb07i
+Bridgepointe Park|36111 Spruce St|08u605nwfa7i
+Half Moon Bay Beach|Half Moon Bay Bch|08un05qafa7i
+Aloft|8200 Gateway Boulevard|08rv05okb47i
+Bob's Discount Liquor|7000 Jarvis Ave|08tw05q59o7i
+La Cabana|7163 Rich Ave|08z405mqdo7i
+DeVry University|8000 Jarvis Ave|08sa05om4s7i
+Starbucks Coffee Company|7324 Thornton Ave|08yp05mp4r7i
+Mayhews Landings Park|36380 Cherry St|08xv05ozfa7i
+Coyote Hills|8000 Patterson Ranch Rd|08p405ncfa4g
+Don Edwards Wildlife Refuge|9500 Thornton Ave|08r505moef7i
+Gateway Cafe|7677 Gateway Blvd|08rv05pj3i7i
+Mademoiselle Colette|37700 Central Ct|08yg05kah67i
+Santa Fe Taqueria|7372 Thornton Ave|08yl05mph67i
+Jerry Raber Ash Street Park|37365 Ash St|08yi05lcfa7i
+Newark Junior High School|6201 Lafayette Ave|08y605q0dq7i
+New York Pizza|7084 Jarvis Ave|08ty05q4fy7i
+Subway|7388 Thornton Ave|08yf05moht7i
+Godfather's Pizza|7275 Thornton Ave|08yr05mtfy7i
+Worldpac|37137 Hickory St|08to05l11b7i
+Grubmarket|8371 Central Ave|08x405ji9o7i
+Z Grills|8620 Thornton Ave|08uq05l8ls7i~
+Ash St Park|37365 Ash St|08yh05lefa7i~
+PLUS Cafe|8200 Gateway Blvd|08rx05oj3i7i
+August Schilling|36901 Spruce St|08wg05mb777i
+Allstar Burger|6950 Thornton Ave|08z805my3c7i
+El Hornito Pan Pizza|7084 Jarvis Ave|08tx05q3fy7i
+Landsberg Oakland|8311 Central Ave|08xy05jy9o7i
+La Huasteca Taqueria|7673 Thornton Ave|08xr05mido7i
+New Ocean Restaurant|7179 Thornton Ave|08yv05mv4d7i
+Chef Wu Restaurant|36926 Sycamore St|08yk05mz127i
+New King Eggroll|7372 Thornton Ave|08yl05mp7y7i
+La Pinata #4|7383 Thornton Ave|08yf05mrdo7i
+Snow Elementary|6580 Mirabeau Dr|08vp05qi777i
+7-Eleven|7288 Thornton Ave|08yv05mr557i
+Three Brothers Tacos|36926 Sycamore St|08yk05myka7i~
+Pupuseria y Taqueria Rosita|7036 Thornton Ave|08z205mwhs7i
+James A. Graham Elementary|36270 Cherry St|08xn05p7777i
+Mexico Tortilla Factory|7015 Thornton Ave|08z005mydo7i
+W Xyz Bar|8200 Gateway Blvd|08rw05oi1s7i
+Taqueria Celaya|7036 Thornton Ave|08z205mvdo7i~
+Davinci Meeting Rooms|8407 Central Ave|08x005j97m7i
+Nextdish|8407 Central Ave|08wx05jgh67i~
+Easy Auto Sales|8407 Central Ave|08wz05ja1b7i
+Inner-city Express|8610 Thornton Ave|08uw05la5d7i
+Safety Training Seminars|8407 Central Ave|08ww05jejb7i
+Pacific Research Center 4|7677 Gateway Blvd|08rv05pdh67i
+Dat Q BBQ||08y805nf1u7i
+Shotgun's Barrel House|88 Jarvis Ave|08u605q8327i~
+Bioformx Nutr|37950 Central Ct|08yn05k79o7i~
+Taco Bar|7675 Thornton Ave|08xr05mjdo7i~
+Rice and Spoon Vietnamese Cuisine|7060 Jarvis Ave|08tx05q3lk7i
+Bridge Bay Apartments|35655 Haley St|08u205pyaf7i
+Atum|37950 Central Ct|08yo05k72j7i
+Abc Companies|7980 Enterprise Dr|08xm05kjgq7i
+Dyln|Leasing Office|08ui05pqaf7i
+Logitech Inc|7700 Gateway Blvd|08s005pg767i
+Fit at PRC|7677 Gateway Blvd|08rv05ph9t7i
+United Lift Service|37557 Enterprise Ct|08y005kg8s7i
+Cafe Jacques'|6991 Thornton Ave|08z405n0d17i
+Aspen Place Little Free Library|7623 Aspen Pl|08wf05o1cs7i~
+Don Edwards San Francisco Bay National Wildlife Refuge|1 Marshlands Rd|08p405nceg4g
+Woklife Chinese Express|7372 Thornton Ave|08yl05mp4d7i~
+Jarvis Coin Laundry|7012 Jarvis Ave|08tw05q6cl7i
+X2L Fitness|35359 Fircrest St|08u505qn9t7i
+Newark Slough Trail|Newark Slough Trail|08qt05jpab7i
+Newark Station Seniors|37433 Willow St|08vi05k6af7i
+Osborne Lumber Company|8100 Enterprise Dr|08xa05kid57i
+Protocafe|8445 Central Ave|08wr05jcg07i
+Sogood Auto Sales|8407 Central Ave|08wy05jb1b7i
+Highline Cars|8407 Central Ave|08ww05je1b7i
+Maykke|8407 Central Ave|08wx05jgap7i
+Capital J Homes|37600 Central Ct|08ye05kdaq7i
+Legacy Marble|7752 Enterprise Dr|08yc05kt927i
+Con-form Lumber|7910 Enterprise Dr|08xr05kmd57i
+ABC Tech Rentals|7910 Enterprise Dr|08xp05kp157i
+Dependable Motors|7679 Thornton Ave|08xp05mj1b7i
+Old Town Laundrymat|7198 Thornton Ave|08yv05mucl7i
+Tri-City Optometry|7320 Thornton Ave|08ym05mp7o4g
+The Meadow Apartments|35750 Bettencourt St|08uc05puaf7i
+Domestic Truck Driving School|7887 Enterprise Dr|08xq05kwln7i
+Sycamore Square Apartments|36777 Sycamore St|08xy05n4af7i
+Synarc Inc|7707 Gateway Blvd|08ry05pgfq7i~
+Dumbarton Bridge Toll Plaza|CA-84|08oe05oe354g
+Newark Portuguese Sport Club|7355 Thornton Ave|08yl05ms9t7i
+The Church of Jesus Christ of Latter-day Saints|36400 Haley St|08x605ob4g7i
+Victory Baptist Church|37371 Filbert St|08z305li1r7i
+Alameda County Fire Department Fire Station 28|7550 Thornton Ave|08y505mh837i
+AK Badminton & Tennis|37800 Central Ct|08yc05kcjh7i~
+Navy Federal Credit Union|7288 Thornton Ave|08yv05mr5h7i~
+MacGregor Fields|35725 Cedar Blvd|08vc05pkiy7i~
+Elegant Drapery Concepts|8212 Mandarin Ave|08wb05l3cv7i
+Jetway Computer Corporation|8058 Central Ave|08ym05ju537i
+Economic Packaging Corporation|48201 Fremont Blvd|08y205jgf14g
+Think Together|36901 Spruce St|08w505m9777i~
+Newark Christian Center|37371 Filbert St|08z505lj4g7i
+Bayshores Park|37701 Spring Tide Rd|08ve05jhg17i~
+Landru Chocolates|Rich Street|08z205mq657i~
+James A Graham Elementary School|36270 Cherry St|08xm05pb777i~
+Ignite Joy Church|180 Lewelling Blvd|08yk05kd4gaj
+Zephyr|7707 Gateway Blvd|08ry05pgbn7i
+Protagonist Therapeutics||08rd05ph2j7i
+Advanced Cell Diagnostics a Bio-Techne Brand|7707 Gateway Blvd|08ri05pd2j7i
+Faceautos|8407 Central Ave|08ww05jelb7i
+Economic Packaging & Cleanroom Supplies|8328 Central Ave|08y205jff17i
+Forever Quinceaneras and Bridal Studio|7155 Thornton Ave|08yx05mw347i
+Badr Auto Dealer|37600 Central Ct|08ya05kb1b7i~
+Visitor Center Nature Store|2 Marshlands Rd|08pe05nd9b4g~
+Cellscape Corporation|7979 Gateway Blvd|08rt05ow587i
+Sanchez Auto Sales|8407 Central Ave 2025|08x005j9lb7i
+Green Furniture|7180 Thornton Ave|08yv05muig7i
+Kidango - Coyote Hills Center|36270 Cherry St|08xv05pdgg7i
+New Pacific Direct|7411 Central Ave|08z705ke927i~
+Endocrine Technologies Inc|35325 Fircrest St|08to05qph47i~
+Kidango - Schilling Center|36901 Spruce St|08w505m9gg7i
+Silmi Auto Sales|8407 Central Ave|08ww05jelb7i~
+iPhone Repair Squad|7679 Thornton Ave|08xp05midu7i~
+Orbit Baby|8445 Central Ave|08wr05jc1h7i~
+Greenback Pawnbrokers|7102 Thornton Ave|08z305mufg7i~
+Dumbarton Quarry Campground on the Bay|9400 Quarry Rd|08oq05p33n4g~
+Ax Cars|7679 Thornton Ave|08xp05mllb7i~
+Newark American Little League Fields|Lafayette Ave|08yd05q31x7i~
+Ni Trading Inc|8407 Central Ave|08wx05jglb7i~
+Newark Little League - CA|6201 Lafayette Ave|08yf05q21x7i~
+San Francisco Bay National Wildlife Refuge Complex|1 Marshlands Rd|08oz05n89l4g
+Do it yourself carwash in Newark||08y305mmah7i~
+New Concept Cultured Marble, Inc.|7752 Enterprise Dr|08yc05ktaq7i
+Sports Plus Motor Group|8407 Central Ave|08wx05jglb7i~
+San Francisco Bay National Wildlife Refuge||08vk05k69l7i

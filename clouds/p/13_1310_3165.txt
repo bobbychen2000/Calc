@@ -1,0 +1,260 @@
+Presidio of San Francisco|201 Fort Mason|05ye07rcefa5
+The Cut Outdoor Cinema|250 Main St|068807mze7a5
+Target|225 Bush St|065z07nblsa5
+Nob Hill Adult Theatre|729 Bush St|063n07mzkma5
+Starbucks|2165 Polk St|060407ow4ra5
+Ace Hardware|1563 Polk St|060e07nea0a5
+CVS Pharmacy|1059 Hyde St|061a07n6fqa5
+Starbucks|462 Powell St|063w07mr4ra5
+Wells Fargo|1160 Grant Ave|064b07p61qa5
+Citibank|1000 Grant Ave|064e07op1qa5
+Ladle & Leaf|580 California St|065507nsj2a5
+Blue Bottle Coffee|199 Sutter Street|065707mx4ra5
+Bun Mee|650 Market St|065h07mklka5
+Chase Bank|555 Mission St|066k07mm1qa5
+Proper Food|525 Market St|066c07n6a3a5
+Proper Food|180 Howard St|068307n87ya5
+Citibank|245 Market St|067807ns1qa5
+Chase Mortgage|2 Embarcadero Ctr St Level|066k07oe1qa5
+Trader Joe's|401 Bay St|062f07rb9oa5
+Aquatic Park|900 Beach St|05zn07rkfaa5
+Starbucks|1899 Union Street|05xs07p54ra5
+Whole Foods Market|1765 California St|05zq07n19oa5
+Ace Hardware|2254 Polk St|060307p5a0a5
+Philz Coffee|2234 Polk St|060507p24ra5
+Royal Ground Coffee|2216 Polk St|060407p04ra5
+Teaspoon|2125 Polk St|060407os37a5
+Bank of America|1640 Van Ness Ave|060307na1qa5
+The Little Chihuahua|1431 Polk St|060h07n1doa5
+Chevron|1501 Van Ness Ave|05zz07mw94a5
+Haraz Coffee House|1452 Franklin St|05zq07mh4ra5
+Papa Johns|969 SUTTER ST|061p07mifya5
+Trader Joe's|1095 Hyde St|061707n79oa5
+Washington & Hyde Mini Park|1470 Washington St|061d07o5faa5
+Chase Bank|1040 Grant Ave|064d07ot1qa5
+Matcha Cafe Maiko|756 Grant Ave|064h07o63ia5
+Blue Bottle Coffee|909 Montgomery St|065507p14ra5
+Proper Food|655 Montgomery St|065a07oga3a5
+Mechanics Bank|343 Sansome St|065t07o21pa5
+Chase Bank|101 Montgomery St|065k07n31qa5
+Poke Bar|555 California St|065707nlg3a5
+Insomnia Cookies|362 Kearny St|065307ng1la5
+L&L Hawaiian Barbecue|312 Kearny St|065407naa2a5
+Chipotle Mexican Grill|211 Sutter St|065407mx7ya5
+Rooster & Rice|125 Kearny St|065407mrkla5
+McDonald's|609 Market St|065u07mp7ya5
+Chipotle Mexican Grill|400 Howard St|067b07mp7ya5
+Philz Coffee|300 Folsom St|068607mn4ra5
+Oasis Grill|100 First Plaza|067007mudja5
+Joe & The Juice|301 Howard St|067t07my3ia5
+Pokeworks|50 Fremont St R2A|066t07n3g3a5
+Blue Bottle Coffee|250 Howard St|067p07n44ra5
+Tender Greens|30 Fremont St|066x07n90ea5
+Philz Coffee|1 Front St|066g07nh4ra5
+Nick The Greek|121 Spear St|068507nj9ma5
+Ace Hardware|140 Pine St|066f07npa0a5
+Super Duper Burgers|98 Mission St|067w07ns3ca5
+Ladle & Leaf|275 Battery St|066507o3j2a5
+Chipotle Mexican Grill|50 California St|066w07o77ya5
+Philz Coffee|5 Embarcadero Ctr|067k07o94ra5
+Oasis Grill|47 Drumm St|067507o8dja5
+Cholita Linda|1 Ferry|068407ojcka5
+Chase|2 Embarcadero Ctr|067x07on1qa5
+Humphry Slocombe|One Ferry Building|067v07onbaa5
+Safeway|145 Jackson St|066l07ox9oa5
+Chevron|1790 Lombard St|05xn07pz94a5
+Shell|1800 Lombard St|05xh07py94a5
+Roam Artisan Burgers|1785 Union St|05ya07p73ca5
+Square Pie Guys|845 Beach St|05zx07rjfya5
+Ben & Jerry's|475 Jefferson St|060m07rvbaa5
+Elephant Sushi|1916 Hyde St|060z07pek1a5
+U.S. Bank|1435 Stockton St|063o07pj1qa5
+Bank of America|1455 Stockton St|063o07pm1qa5
+Sherwin-Williams|333 Bay St|062m07rca0a5
+IHOP|200 Beach St|062p07rykna5
+Applebee's|2770 Taylor St|061v07s00ea5
+Starbucks|499 Bay St|062107r94ra5
+Peet's Coffee|160 Jefferson St|062307s44ra5
+Hard Rock Cafe|39 Pier|063i07s63ia5
+Boudin Bakery Cafe|Pier 39 Level|063i07s91la5
+Ace Hardware|627 Vallejo St|063y07pea0a5
+SAJJ Mediterranean|485 Pine St|065607nhdpa5
+The Melt|455 Market St at First|066j07nb3ca5
+ExtraMile|1790 Lombard St|05xm07q094a5
+Grocery Outlet|350 Bay St|062j07rf9oa5
+Walgreens|2801 Jones St|061e07rvfqa5
+Gardens Of Alcatraz|Alcatraz Island|063707sumaa5
+Le Marais Bakery|1138 Sutter St|060v07mh1la5
+Red Bay Coffee|220 Montgomery St|065l07nc4ra5
+Blue Bottle Coffee|1 Ferry Building|067w07op4ra5
+Joyride Pizza|1 Ferry Plz|067n07ovfya5
+In-N-Out Burger|333 Jefferson|061307ry3ca5
+North Beach Pizza|1462 Grant Ave|064507pxfya5
+McDonald's|441 Sutter St|064307mt7ya5
+Peet's Coffee|155 Montgomery St|065j07n94ra5
+U.S. Bank|350 California St|066007nw1pa5
+Walgreens|33 Drumm St|067407o5fqa5
+Peet's Coffee|Two Embarcadero Ctr|066k07oa4ra5
+Boudin Bakery Cafe|4 Embarcadero Ctr|067d07oe1la5
+Fort Point National Historic Site|201 Fort Mason|05yc07rbe9a5
+Saint Frank Coffee|2340 Polk St|060207pd4ra5
+Walgreens|320 Bay St|062o07rffqa5
+Cold Stone Creamery|2737 Taylor St|061t07rxbaa5
+Bi-Rite Market|2140 Polk St|060707ou9oa5
+Bluestone Lane|562 Sutter St|063i07mr4ra5
+Home Coffee Roasters|455 Grant Ave|064m07nd4ra5
+Asha Tea House|17 Kearny St|065707mi37a5
+Avotoasty|101 California St|066t07nt3ia5
+Hog Island Oyster Co.|Ferry Building|068107oli2a5
+Avotoasty|1796 Union St|05y807p73ia5
+Cafe de Casa|2701 Leavenworth St|060m07rm3ia5
+Pollo Campero|155 Jefferson St|062107s147a5
+Golden Boy Pizza|542 Green St|063z07ppfya5
+Caffe Trieste|601 Vallejo St|064707pf4ra5
+Taco Bell|333 Jefferson Street|061a07rv7ya5
+City College of San Francisco|808 Kearny St|064w07oi4sa5
+Marina Greens|Fort Mason|05z207q4faa5
+Washington Square|Filbert St & Stockton Street|063d07q0faa5
+Plentea|341 Kearny St|065107ne37a5
+Golden Gate National Recreation Area|201 Fort Mason|05yd07rbefa5
+SFCarousel BayPlunge|39 Pier 39|063907sv0ga5
+Woodlands Market|203 Folsom St|068f07mr9oa5
+Aquatic Park Cove|Aquatic Park Pier|05yv07sjfaa5
+Pier 39|2 Embarcadero Ctr|066n07o8iha5
+Pier 39|225 Jefferson St|061207rz0ga5
+Apple Park|2350 Taylor St|062307qzfaa5
+Great Meadow Park|Bay St|05xs07r4faa5
+Wells Fargo|601 Market St|065v07mq1qa5
+J.P. Morgan Private Bank|560 Mission St|066d07mo1qa5
+SPRO|201 Spear St|068d07nd4ra5
+California Bank & Trust|100 Pine St|066k07nr1qa5
+Capital One Café|101 Post St|065507mo3ia5
+Buckhorn|4 Embarcadero Ctr|067c07of0ea5
+Bank of the West|295 Bush St|065l07n91pa5
+The Flying Falafel|211 Sutter St|065407mylea5
+Rodeo Beach|Rodeo Beach|05zt07oxfaa5
+The Italian Homemade Company|1919 Union St|05xm07p4bua5
+Bonita Taqueria y Rotisserie|2227 Polk St|060207p1doa5
+Hot Cookie|1817 Polk St|060a07o01la5
+Hinodeya Ramen & Bar|680 Clay St|064z07oabya5
+Yank Sing|49 Stevenson St|066e07mz67a5
+Andytown Coffee Roasters|181 Fremont St|067h07mw4ra5
+Yank Sing|101 Spear St|068b07np67a5
+El Porteño Empanadas|1 Ferry|068007oi0ra5
+The Italian Homemade Company|716 Columbus Ave|062y07q8bua5
+Hillstone|1800 Montgomery St|064s07rf0ea5
+Buckhorn Grill|4 Perry St|065o07msh6a5
+Alcatraz Island|201 Fort Mason|05yg07rae9a5
+Plaza Unin|Plaza Unin|064507mhfaa5
+Señor Sisig|Ferry Building|068107oj82a5
+Craftsman and Wolves|1 Ferry|068007oo1la5
+Escape From New York Pizza|333 Bush St|065f07n7fya5
+Creperie Saint-Germain|555 California St|065907nm8wa5
+Sipbie Caffe|700 Columbus Ave|063207q53ia5
+Burgermeister|759 Columbus Ave|062t07q83ca5
+Presidio Tunnel Tops|103 Montgomery St|065k07n1faa5
+North Baker Beach|Grant @ Union|064307pxfaa5
+Mehfil Indian Cuisine|88 2nd St|066607mibga5
+ZENSHI Handcrafted Sushi|145 Jackson St|066m07oxk1a5
+ABS Seafood|45 Pier|060z07spi2a5
+Bothin Burn Center|900 Hyde St|061l07mzb0a5
+Raising Cane's Chicken Fingers|211 Jefferson St|061t07s17ya5
+Woh Hei Yuen Park|John St & Powell St|063d07onfaa5
+Mechanics' Institute|57 Post St|065e07mpcsa5
+Ferry Park|100-178 Clay St|066y07onfaa5
+Onigilly|545 Sansome St|065p07ojbya5
+Justin Herman Plaza|1 Market St|067n07odfaa5
+Sutter Care At Home SF|2800 Leavenworth St|061007rxb0a5
+Ross Alley|32 Ross Aly|064507oke9a5
+Russian Hill Park|Russian Hill Park|060g07r3faa5
+Victorian Park|750 Beach St|060407rjfaa5
+North Beach Branch Library|850 Columbus Ave|062k07qicsa5
+Wetzel's Pretzels|2660 Mason St|062e07ru7ya5
+Acme Bread Company|Bay Trail|068107ok1la5
+Roots|466 Bush St|064r07n80ea5
+Babson San Francisco|135 Main St|067v07nf4sa5
+Sausalito Park|2210 Stockton St|063807rkfaa5
+Levi's Park|1010 The Embarcadero|065x07qkfaa5
+Cartwright Hotel|524 Sutter St|063o07mtb4a5
+Gusto Pinsa Romana|1000 Bush St|062d07mwbua5
+iKU Sushi & Bento|120 Montgomery St|065m07n4k1a5
+Hotel Griffon|155 Steuart St|068c07nrb4a5
+1 Hotel|8 Mission St|068507o0b4a5
+Comfort Inn By the Bay|2775 Van Ness Ave|05zc07q2b4a5
+The Buena Vista|2765 Hyde St|060h07rm3ia5
+Steps Of Rome|348 Columbus Ave|064707pdbua5
+Yosemati National Park|Yosemati National Park|063407miefa5
+Aquatic Cove|499 Jefferson St|05zo07rkfaa5
+Perry's on Union|1944 Union St|05xj07p54va5
+Sacred Taco|1875 Union St|05xv07p5kaa5
+Bellissimo Pizza|920 Sutter St|061w07mkfya5
+The Huntington Hotel|1075 California St|062v07neb4a5
+Clay Medical Pharmacy|929 Clay St|063w07o2fqa5
+Bombay Brasserie|340 Stockton St|064e07mrbga5
+Café de la Presse|352 Grant Ave|064q07n58wa5
+Boba Guys Union Square|429 Stockton St|064807n037a5
+Nam Yuen Restaurant|742 Washington St|064l07oh4da5
+Brioche Bakery & Cafe|210 Columbus Ave|064n07p11la5
+R & G Lounge|631 Kearny St|064u07o54da5
+Dim Sum Corner|601 Grant Ave|064k07nq67a5
+Roka Akor|801 Montgomery St|065707otbya5
+Yo Yo's|318 Pacific Ave|065w07p5bya5
+Leo's Oyster Bar|568 Sacramento St|065j07o3i2a5
+Cafe Venue Montgomery|218 Montgomery St|065k07nc3ia5
+Uno Dos Tacos|595 Market St|066007mrdoa5
+Perry's Embarcadero|155 Steuart St|068e07ns0ea5
+Boulevard|1 Mission St|068707ny0ea5
+A16 La Pala|1 Ferry|067y07ohfya5
+Pizza Zone|555 Beach St|061707rpfya5
+RJ's Market|1425 Sansome St|065a07qq9oa5
+Muir Woods California|Muir Woods|061r07nlfaa5
+Santa Cruz Boarwalk|400 Beach St|062z07rvfaa5
+Starbucks||065107ns4ra5
+Luke's Lobster SoMa|92 2nd St|066807mhi2a5
+The Vault|1155 Battery St|065l07qdaga5~
+Fishersman's Beach|Fishersman's Beach|05zl07rnfaa5
+Russian Hill Cemetary|1019 Vallejo St|062a07p8faa5
+Vallejo Street Steps|1698 Taylor St|062l07p9faa5
+Anchor's Landing|500 Beach St|061a07rue7a5
+Kapari Restaurant|668 Sacramento St|065307o2l5a5
+SF State Paralegal Studies Certificate Program|160 Spear St 5th Floor|067w07nc4sa5
+Bistro Boudin|160 Jefferson St|062307s41la5
+Chevron|490 BAY ST|062307rd94a5
+Peet's Coffee|Pier 39 Space 5-Q|063z07pz4ra5
+Gough Street Playhouse|1620 Gough St|05za07mlkma5
+Flash Forward Improv|533 Sutter St|063o07mrkma5
+Geary Theater|415 Geary St|063g07mjkma5
+Miriwa Center|728 Pacific Ave|064507oziha5
+San Francisco Museum|654 Sacramento St|065507o2e9a5
+Pacific Heritage Museum|608 Commercial St|065a07o8aga5
+Pacific Bell Park|44 Montgomery St|065p07mwfaa5
+University 365|548 Market St|066007n04sa5
+USF Data Institute|101 Howard St|068a07n94sa5
+123 Mission Plaza|123 Mission St|067u07nkfaa5
+Green Power Link|101 California St|066v07nslsa5
+Furtherpin Wholesale|101 California St|066y07nxlsa5
+42nd Street Moon|215 Jackson St|066907ovkma5
+The Mexican Museum|Fort Mason Center|05xs07rb0ua5
+Lisa Eddy Skincare|1626 Union St|05yy07pdb0a5
+Beach Blanket Babylon|678 Green St|063d07pmkma5
+NorthPoint Centre|320 Bay St|062m07riiha5
+Golden Gate Bridge Hawk Hill|Jones St|061a07rvfaa5
+Museum Of Failure|145 Jefferson St|061n07s2e9a5
+San Francisco Bay Conc|4 Pier 45|061y07s20ga5
+Advanced Male Medical|1700 Montgomery St|064s07r7b0a5
+GG Pizza|333 Jefferson St|061a07rvfya5
+First Republic Bank|1699 Van Ness Ave|05zv07na1pa5
+Wells Fargo Bank|460 Sutter St|064207mx1pa5
+Bank of America|701 Grant Ave|064h07nz1qa5
+HSBC Bank|601 Montgomery St|065907oc1qa5
+Wells Fargo Bank|464 California St|065k07nw1pa5
+U.s. Bank Branch|300 Montgomery St|065k07nm1pa5
+Proper Food|555 California St|065607nmh6a5
+Wells Fargo Bank|1900 Union St|05xo07p71pa5
+Flywheel Coffee|22 Battery St|066d07nf4ra5
+Fuzio Universal Pasta|1 Embarcadero Ctr|066h07oabua5
+Bubba Gump Shrimp Co.|Pier 39 Box M-211|063c07svi2a5
+Walgreens Pharmacy|2120 Polk St|060707orfqa5
+Peet's Coffee|2139 Polk St|060307ot4ra5
+Cafe Reveille|1998 Polk St|060a07oe3ia5
+Wells Fargo Bank|1560 Van Ness Ave|060607n21pa5

@@ -1,0 +1,83 @@
+Taco Bell|1001 Willow Pass Court|099i09dh7y2i
+Chevron|1001 Willow Pass Court|099g09dg942i
+Frito-Lay Inc|5045 Forni Dr|08zx09ed9o2i
+Jack in the Box|1051 Willow Pass Ct|098x09de7y2i
+Heald College|5130 Commercial Cir|090v09el4s2i~
+Grainger Industrial Supply|2288 Pike Ct|08zq09c8a02i
+Flyers Energy|2560 Bates Ave|091y09dg7d2i
+Patterson Dental|5087 Commercial Cir|090f09etdi2i
+Sunshine House Concord|3585 Port Chicago Hwy|091t099kgg2i
+Sunlife Farming|3951 Industrial Way|090609bsb92i
+Innersense Organic Beauty|2301 Arnold Industrial Way|090a09bveu2i
+Subway|1001 Willow Pass Ct|099g09dght2i
+Vestis|5000 Forni Dr|090c09del82i
+The Moulding Company|5117 Commercial Cir|091309exaq2i
+Alsco Uniforms|5159 Commerce Circle|091n09e5l82i
+Teak Wholesalers|2455 Bates Ave|090109dbls2i~
+RadioShack|1790 Willow Pass Rd|099n09df762i
+Ashby Lumber|2295 Arnold Industrial Way|08zq09bnd52i
+Aramark Uniform Services|5000 Forni Dr|090d09dem62i
+Be. Workplace Design|5159 Commercial Cir|091n09e6922i
+Standard Plumbing Supply|5101 Port Chicago Hwy|092a09dkaq2i
+United Sportsmen Inc.|4700 Evora Rd|09b109fbif2i
+Black Diamond Brewing|2470 Bates Ave|090u09d5322i~
+Brickyard Building Materials|2449 Bates Ave|08zv09db3a2i
+Cintas Fire Protection|4090 Pike Lane|090009cjhm2i
+Diablo Rod & Gun Club|4700 Evora Rd|09am09fqif2j
+Floor Broker|2455 Bates Ave|090109dbd52i
+Pacific Coast Farmers' Market Association|5060 Commercial Cir|090k09ea7t2i
+The Foundation|2430 Sprig Ct|090s09cu9t2i
+American Insulation and Scaffolding|5056 Commercial Cir b|090v09e9a02i
+Vallen|5102 Port Chicago Hwy|092a09dy752i
+Paper-Net|2490 Arnold Industrial Way|092m09ceeq2i
+Bear Attack USA|2490 Arnold Industrial Way|092n09cckt2i
+Cox Floor Covering|1124 Willow Pass Ct|098p09ds8g2i
+Diablo Action Pistol|AP Range|09b809f4if2i
+First Student, Inc|2368 Bates Ave|08zd09d3gq2i
+USI Public Rifle Pistol Range|4700 Evora Rd|09b609exif2i
+Advanced Office Systems Inc|4060 Pike Ln|090i09cpeq2i
+Melody Lighting|5040 Commercial Cir|090o09dwcu2i~
+Budget Blinds|5056 Commercial Cir|090q09ec922i~
+Cynch|4051 Port Chicago Highway|092j09d2ey2i~
+Re-Bath|5114 Port Chicago Highway|092909e0c92i
+Purely Driven Collection|5013 Forni Dr|090209dk1b2i
+Legends at Diablo Creek|4050 Port Chicago Hwy|092r09d3jj2i
+Bay Point Rod & Gun Club|4700 Evora Rd|09bc09f4if2i
+Walnut Creek Sportsmen's Club|4700 Evora Rd|09bc09f4if2i
+United Rentals - Trench Safety|5151 Port Chicago Hwy|091x09e94m2i
+Concord Masonry Supply|2449 Bates Ave|08zq09dt9z2i~
+La Primavera Restaurant And Lunch Truck|5017 Forni Dr|08zx09dmdo2i~
+Mavericks Barbecue Catering Co.|5017 Forni Dr|090109dm1u2i~
+MOTCO Police Department|Military Ocean TRML Concord|092309evg42i
+Capo Fireside|3953 Industrial Way|090209bv0k2i
+American Wire & Specialty Company|5046 Commercial Cir|090k09e0752i
+Cool Box Portable Storage|4000 Industrial Way|08zq09cvi72i
+KB Carpet Cleaners|2207 Greenbrier St|08zn09a73y2i
+Concrete Exchange|5027 Commercial Cir|090i09dr3a2i
+Green Air|4050 Pike Ln|090o09co3a2i
+Central Contra Costa Transit Authority|2477 Arnold Industrial Way|091e09ca3e2i
+Sixteen Seventeen Candle Supply Boutique|2430 Sprig Ct|090v09cy3p2i
+Vivint Solar|2510 Dean Lesher Dr|091009fd3a2i
+Clean Quest Products|2490 Arnold Industrial Way|092n09ce3y2i
+Employment Development Department|4071 Port Chicago Hwy|092909de9l2i
+American Remnant Mission|1700 Willow Pass Ct|098c09dm4g2i
+Wesco Distribution, Inc|2500 Dean Lesher Dr|091209f6752i
+Container Solutions Inc.|2449 Bates Ave|08zo09dmju2i
+Fire Detection Unlimited, Inc.|3975 Industrial Way|08zv09c4hm2i
+Fitness Innovations & Tae Kwon|3975 Industrial Way|08zy09c3db2i
+Golden Gate Moving & Storage|5024 Forni Dr|090609dwju2i
+Kaiser Permanente Fremont Farmers' Market|5060 Commercial Cir|090m09ea7t2i~
+Clyde Clubhouse||091o09fs4y2i~
+George's Iron Works|180 Medburn St|092e09ff3a2i~
+Industrial Finishes & Systems, Inc.|5159 Commercial Circle|091n09e5f32i
+Brit Hadasha Fellowship|1700 Willow Pass Ct|098c09dm4g2i~
+Workforce Development Board of Contra Costa County|4071 Port Chicago Hwy|092b09df9l2i
+Gamble's Flooring, Inc|3955 Industrial Way|08zy09bt8g2i~
+Amerex Instruments, Inc.|3951 Industrial Way|090609bsdi2i~
+Taqueria Mexi-cali|5017 Forni Dr|08zw09dm8p2i~
+Steve's Appliance Installations|2396 Panoramic Dr|092f09aq0k2i~
+Seeno Albert D Construction Co.|4021 Port Chicago Hwy|092809cs3a2i~
+U-Haul Moving & Storage of Pinnacle Peak|7300 E Adobe Dr|097n09dyju2i~
+U-Box Moving & Storage Concord||098c09d4ju2i~
+Federal Fire Department Concord-US Army, MOTCO F&ES|410 Norman Ave|090p09hs9l2i
+Opening Technologies, Inc. - Contractor Services (concord)|5016 Forni Dr|090809do3a2i~

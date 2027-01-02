@@ -1,0 +1,260 @@
+Rexel|540 Martin Ave|09p004dalsb3
+Marshalls|535 Coleman Ave|09zh045p62af
+Target|533 Coleman Ave|09zu045o62af
+San Jose Jet Center|1250 Aviation Ave|09s704b807af
+The Club SJC|1661 Airport Blvd|09t904dw08af
+San Jose Airport|1659 Airport Blvd|09uh04cu07af
+Amtrak|1001 Railroad Ave|09qs049rkzb3
+U.S. Bank Branch|1700 The Alameda|09vz045b1paf
+The Home Depot|2435 Lafayette St|09nq04d1a0b3
+Bank of America|485 El Camino Real|09qz049a1qb3
+Shell|2090 The Alameda|09tb047094af
+Starbucks|2077 Airport Blvd Terminal A Post|09tz04d84raf
+Chick-fil-A|1701 Airport Blvd|09uq04b47yaf
+SpringHill Suites|10 Skyport Drive|09xa04dab4af
+Residence Inn|10 Skyport Drive|09xd04dab4af
+World Market|555 Coleman Ave|09ze045s9zaf
+San Francisco Bay|San Francisco Bay|09sh048nfab3
+Rotten Robbie|25 Washington St|09qm045j94b3
+Mountain Mike's Pizza|1290 Franklin Mall|09nu048dfyb3
+Safeway|2605 The Alameda Ave|09qy047h9ob3
+Taco Bell|2555 The Alameda|09r8047h7yb3
+McDonald's|1451 Coleman Ave|09qy04ap7yb3
+Domino's|2245 The Alameda|09ry047afyb3
+Bill's Cafe|2089 The Alameda|09t8046v3iaf
+Smashburger|1701 Airport Blvd|09tz04d73caf
+Chick-fil-A|1701 Airport Blvd|09u704d27yaf
+Smashburger|1701 Airport Blvd|09uq04b43caf
+Chevron|510 NEWHALL DR|09up049294af
+Chipotle Mexican Grill|540 Newhall Dr|09uy048ydoaf
+Starbucks|540 Newhall Drive 20|09uz048x4raf
+In-N-Out Burger|550 Newhall Drive|09v2048u3caf
+Starbucks|1759 Technology Dr Concourse Retai|09vg04e54raf
+Starbucks|695 Coleman Ave San Jose Marketcen|09xx046e4raf
+La Victoria Taqueria|1415 N 4th St|09z604cjdoaf
+Smashburger|579 Coleman Ave|09z6045x3caf
+Chase|595 Coleman Ave|09z604651qaf
+L&L Hawaiian Barbecue|579 Coleman Ave|09z7045xa2af
+Panda Express|567 Coleman Ave|09zc04634daf
+Pizza My Heart|700 Bellomy St|09ql047rfyb3
+Round Table Pizza|2615 The Alameda|09qw047ifyb3
+Peet's Coffee|1701 Airport Blvd|09u404d74raf
+Carl's Jr.|655 Coleman Ave|09yc046c7yaf
+El Pollo Loco|665 Coleman Ave|09y7046d7yaf
+Starbucks|533 Coleman Ave|09zt045q4raf
+Propel Fuels|1002 N First St|09zt04ab94af
+Starbucks|495 El Camino Real|09qz049c4rb3
+SAJJ Mediterranean|579 Coleman Ave|09z5045ydjaf
+Happy Lemon|567 Coleman Ave|09zd046537af
+SureStay Plus|859 El Camino Real|09ok04abb4b3
+Hilton Garden Inn|101 E Gish Rd|09yu04ceb4af
+Washington Park|270 Washington St|09pd046nfab3
+Pizza Hut Express|533 Coleman Ave|09zv045nfyaf
+1 Oz Coffee|549 Benton St|09q7049m4rb3
+Kusan Uyghur Cuisine|1516 N 4th St|09yx04d49xaf
+Voyager Craft Coffee|2221 The Alameda|09s104794rb3
+San Jose Jet Center|1250 Aviation Ave|09tg04a707af
+San Jose Airport USO|1701 Airport Blvd|09uy04ca07af
+International Arrivals|San Jose Mineta International Airp|09tb04dx09af
+San Jose Airport USO|1701 Airport Blvd|09uq04b407af
+Delta Gamma Zeta Epsilon|901 Poplar St|09py04734sb3
+Chevron|1002 N 1st St|09zr04ac94af
+Aeropuerto De San José||09u504cy07af
+Holiday Inn San Jose|1350 N First St|09yq04c0b4af
+Amici's East Coast Pizzeria|949 Ruff Dr|09xr048nfyaf
+Lenzen Park|458 N Morrison Ave|09yi0450faaf
+San José Mineta International Airport|1701 Airport Blvd|09uq04b407af
+Guadalupe River Park|715 Spring St|09yk0477faaf~
+Mission Branch Library|1098 Lexington St|09on0480csb3
+Transit Center|1001 Railroad Avenue|09qy049okzb3
+Gurnick Academy|1641 N 1st St|09xi04cr4saf
+University of San Jose|1631 N First St|09xq04cq4saf
+Townsend Field|1111 Bellomy St|09ox0475fab3
+Terminal A|1661 Airport Blvd|09sz04ea07af
+Pacific Technical College|1754 Technology Dr|09vu04e54saf
+Men-Bei Ramen|1349 Coleman Ave|09r404ambyb3
+Gordon Biersch Brewing Company|1701 Airport Blvd|09uq04b432af
+La cantina del Rio|630 Coleman Ave|09yo046f4taf
+Historic Orchard|438 Coleman Ave|09zc046ufaaf
+Santa Clara University|1155 McKendrie St|09u3046e4saf~
+Sj Intl Airport|2065 Airport Blvd|09sq04ec07af
+Pressed Juicery|949 Ruff Dr|09xr048q7yaf
+SCU Wellness Center|852 Market St|09pw047t4sb3
+Goda Gardens|500 El Camino Real|09qg04984sb3
+TacoMania|672 Coleman Ave|09y9046kkaaf
+Cvs Pharmacy|533 Coleman Ave|09zv045rfqaf
+Union Bank|1700 The Alameda|09vz045a1paf
+76|2495 De La Cruz Blvd|09pp04d994b3
+Reed And Grant Sports Park|750 Reed St|09of04b6fab3
+Jack in the Box|911 El Camino Real|09o704a47yb3
+The Hut|3200 The Alameda|09pw04961ub3
+Santa Clara Caltrain Station|1001 Railroad Ave|09r0049okzb3
+Dunkin'|1659 Airport Blvd|09up04cv4raf
+Wells Fargo Bank|1705 N 1st St|09xg04d21paf
+Chili's Grill & Bar|543 Coleman Avenue|09zi0464h6af
+Fred's Burger|1759 Technology Dr|09vi04e7h6af
+Noodles and Company|949 Ruff Drive|09xq048ngxaf
+Rocketship Education|2001 Gateway Pl|09us04ea77af
+College Park San Jose California|College Park San Jose|09vq0469faaf
+Provident Credit Union|1757 Technology Dr|09vf04e35haf
+GameStop|579 Coleman Ave|09z6045xljaf
+Sally Beauty|579-30 Coleman Ave|09z8045w9vaf
+Michaels|561 Coleman Ave San Jose Marketcen|09za045u0yaf
+Michaels Stores|San Jose Market Center|09zb045w0yaf
+Chikin Drip|530 Newhall Dr|09uu048z47af
+Avidbank|1732 N First St 6th floor|09x904dt1qaf
+The Pasta Market|579 Coleman Ave|09z4045zbuaf
+Peet's Coffee|1661 Airport Blvd|09sx04e84raf
+Umami Express|949 Ruff Dr|09xq048n12af
+Togo's Sandwiches|1000 Lafayette St A|09ox048thtb3
+Buy Sell Loan Inc|2211 The Alameda|09s50478fgb3
+Jamba|1661 Airport Blvd|09u204d7iwaf
+ExtraMile|510 Newhall St|09us049355af
+Togo's Sandwiches|540 Newhall Dr|09uz048yhtaf
+City Sports Club|610 Newhall Dr|09v9048l9taf
+Bagel Street Cafe|1757 Technology Dr|09vg04e21jaf
+GNC|695 Coleman Ave|09xx046flmaf
+Sprouts Farmers Market|615 Coleman Ave|09yu0462jaaf
+PetSmart|607 Coleman Ave|09z00460fnaf
+Uptown Oasis San Jose Airport|1355 N 4th St|09zd04c5b4af
+Torrid|579 Coleman Ave|09z3045zm6af
+ZENSHI Handcrafted Sushi|2605 The Alameda|09qx047hk1b3
+ExtraMile|1002 N 1st St|09zr04ab94af
+Jamba|695 Coleman Ave|09xx046fiwaf
+Trader Joe's|635 Coleman Ave|09yf046ajaaf
+AG Appliances|1945 Grant St|09om04bp62b3~
+OMG Tea|1171 Homestead Rd|09od048b37b3
+Trader Vic's San Jose Airport|1701 Airport Blvd|09uq04b4h6af
+The Coffee House|894 Emory St|09w904664raf
+Heafey Law Library|500 El Camino Real|09q5048icsb3
+La Ceiba Event Center|610 Coleman Ave|09yp046f0gaf
+Burger King|1305 N Bascom Ave|09qh045bh6af
+First Republic Bank|1625 The Alameda|09w9044s1qaf
+Jackson University Plaza|1171 Homestead Rd|09o9048dihb3
+Tea Villa|2215 The Alameda|09s404783ib3
+City National Bank|224 Airport Pkwy|09v004ea1qaf
+Comerica Bank|226 Airport Pkwy|09uz04dv1qaf
+76|890 Coleman Ave|09wz047p94af
+Sonoma Chicken Coop|90 Skyport Dr|09wn04d047af
+Dickey's Barbecue Pit|949 Ruff Dr|09xt048p1uaf
+Bonchon|949 Ruff Dr|09xq048o10af
+Sweet Tomatoes|625 Coleman Ave|09yo046939af
+Asqew Grill|579 Coleman Ave|09z2045yh6af
+76|1271 N 1st St|09yt04be94af
+It's Just Wings|543 Coleman Avenue|09zi046448af
+Washington Elementary School|270 Washington St|09pt046o77b3
+Gate 26||09ub04cv07af~
+Gate 27||09ue04cs07af~
+SCU Campus Recreation|500 El Camino Real|09qs04984sb3
+Cake Expressions|2325 De La Cruz Blvd|09pp04cn1lb3
+Kenny's Cafe|2315 De La Cruz Blvd|09pn04cl3ib3
+Caffein|2421 The Alameda|09rk047e37b3
+Heritage Bank Of Commerce|224 Airport Pkwy|09v804e51paf
+Blue Mango|635 Coleman Ave|09yj0469klaf
+Executive Inn|1310 N 1st St|09yz04brb4af
+Holiday Inn San Jose|1740 N 1st St|09x304e7b4af
+Manakish Oven & Grill|670 Stockton Ave|09xk0463djaf
+Tacos Los 3 Reyes|1610 Old Bayshore Hwy|09zs04e0kaaf
+Mio Vicino|1290 Benton St|09nq048nbub3
+SJC||09t004cc07af
+Sushi Boat|1701 Airport Blvd|09u004d9k1af
+Donut Den|2482 De La Cruz Blvd|09ph04da6lb3
+Trader Vic's|1701 Airport Blvd|09u104d8kpaf
+Gordon Biersch Brewery Restaurant|1701 Airport Blvd|09uy04ca32af
+Deedee's|341 Lafayette St|09pt0472bgb3
+Shawarmaji|2281 The Alameda|09ru047bdpb3
+Ike's Love & Sandwiches|2235 The Alameda|09rz047ahtb3
+360 Gourmet Burrito|2077 Airport Blvd|09sx04e7h6af
+Kaizoku Sushi|949 Ruff DrSan Jose|09xq048ok1af
+Biryani House|949 Ruff Dr|09xq048nbgaf
+Gabriella's Pizza|949 Ruff Dr|09xq048nfyaf
+Ike's Love and Sandwiches|90 Skyport Dr|09wn04d2htaf
+Courtyard by Marriott San Jose Airport|1471 N 4th St|09yv04cwb4af
+Einstein Bros. Bagels|Opportunity Youth Academy|09su04ea1jaf
+Hudson|1701 Airport Blvd|09ue04cv2raf
+Once Upon a Dosa|949 Ruff Dr|09xq048nbgaf
+Louis Meyer Theater|549 Benton St|09qc049mkmb3~
+Santa Clara Law|500 El Camino Real|09qe048o4sb3~
+University Center|The Alameda|09qx047hihb3~
+Avbase|1144 Coleman Ave|09ty049w07af~
+Mindful Ways|967 W. Hedding St|09va046ob0af~
+Sobrato Theatre|960 W Hedding St|09vw046rkmaf~
+Cal Train|65 Cahill St|09yf045wkzaf~
+Atkinson & Mullen|115 E Gish Rd|09yz04cfe9af~
+Starbucks|1751 N 1st St|09xa04dj4raf
+The Happy Hooligans|1686 Lafayette St|09o504amldb3
+Suggi Oota|949 Ruff Dr|09xq048nbgaf
+SEI 37953|890 COLEMAN AVE|09x2047q94af
+Kiraku|20 Washington St|09qf045hbyb3
+La Costa Del Sol|1290 Coleman Ave|09ro04ashsb3
+Mi Casa|1759 Technology Dr|09v704e5doaf
+Egghead|949 Ruff Dr|09xq048n4raf
+Lulubowls|949 Ruff Dr|09xq048nh6af
+Angkor Chef|949 Ruff Dr|09xp048n3laf
+Karlita's Taco Place|1415 N 4th St|09z604cjdoaf
+Starbucks Coffee Company|2077 Airport Boulevard|09t004e44raf
+White Elephant Thai Cuisine|930 El Camino Real|09oa04a010b3
+TGI's Sushi Too|1759 Technology Dr|09ve04e5k1af
+Izaka-ya|1335 N First St|09yn04bobyaf
+Jasmine Thai Cuisine|1211 Franklin Mall|09nz048iklb3
+Taplands|1171 Homestead Rd|09oa048b32b3
+Hungry Hound|1000 Lafayette St|09ow048v0eb3
+Abadir Grocery|1065 Lafayette St|09p304909ob3
+Akita Sushi Gourmet|2251 The Alameda|09rx047bk1b3
+Ramen Taka|2219 The Alameda|09s20479byb3
+Mango's Mexican Grill|1860 The Alameda|09v20466doaf
+Hotel Rose Garden|1860 The Alameda|09v30464b4af
+Teaqueria|894 Emory St|09w70467doaf
+House of Genji|1335 N First St|09yn04bobyaf
+Jade Cathay|1339 N First St|09yl04bq4daf
+Mi Quang Co Thao|1560 N 4th St|09yt04dalkaf
+LeYou Ethiopian|1100 N 1st St|09zn04al7jaf
+Danbi Korean Restaurant|1092 N 1st St|09zp04agceaf
+Karimi Restaurant|1086 N First St|09zr04aebgaf
+SJC Terminal A|1701 Airport Blvd|09sw04e709af~
+Zaza Grill|1086 N 1st St|09zr04agdjaf
+Greens N Grills|949 Ruff Dr|09xq048odjaf
+Jashn|1285 Homestead Rd|09nx0488h6b3
+Bakenstein|1370 Homestead Rd|09nq04801lb3
+Sushikansj|1305 N 1st St|09yp04bmk1af
+Gateway Office Park|2001 Gateway Pl|09ur04ebfaaf~
+Adobe Lodge at Santa Clara University|500 El Camino Real|09rb048l4sb3
+Guadalupe Gardens Heritage Rose Garden|438 Coleman Ave|09z204742taf
+Rojas Mexican Food|540 Martin Ave|09ow04dbdob3
+Casa en el Aire|2323 The Alameda|09rr047b4tb3
+Aeropuerto de San Jose California|1701 Airport Blvd|09uq04b407af
+Ruff Food Pickup|949 Ruff Dr|09xq048nh6af
+Upper Floor Studio|508 Madison St|09o30470ebb3
+At Home|750 Newhall Dr|09uq048j92af
+Ignatian Center For Jesuit Education||09oq048z4sb3
+Superuvian|949 Ruff Dr|09xt048pfmaf
+Best Western Plus Airport Plaza|2118 The Alameda|09t50473b4af
+SpringHill Suites by Marriott San Jose Airport|10 Skyport Drive|09xe04d9b4af
+Chaus Global Inc|1305 N Bascom Ave|09qh045bh6af
+Kurumaya|380 Martin Ave|09py04cth6b3
+Mt Specialties Inc|2359 De la Cruz Blvd|09pr04cqh6b3
+Euro Grill|980 El Camino Real|09o4049y6wb3
+Fuelgood Meal Prep|1171 Homestead Rd|09o8048dh6b3
+Krusti Pizza & Pasta|341 Lafayette St|09ps0473fyb3
+S&m Food Inc|57 Washington St|09qi045th6b3
+Prime Works Usa Inc|2219 The Alameda|09s30479h6b3
+Nv Hospitality Inc|50 Skyport Dr|09wz04d8h6af
+Indian Street Food|50 Skyport Dr|09x104cxbgaf
+Peruvian Wok|949 Ruff Dr|09xt048pfmaf
+K's Crepes|949 Ruff Dr|09xt048ph6af
+Well Bowlls|949 Ruff Dr|09xr048nleaf
+Poorboy's Kitchen|949 Ruff Dr|09xq048ni2af
+Vixen Ultra Lounge|640 Coleman Ave|09yq046fh6af
+Yolda Inc|1516 N 4th St|09yy04d6h6af
+Pho No.2|1560 N 4th St|09ys04dblkaf
+Hangar Bar and Grill|1471 N 4th St|09yw04cv1taf
+Leyou L.l.c|1100 N 1st St|09zn04amh6af
+American Family Care|594 El Camino Real|09q2049r7ab3
+Coast Counties Peterbilt|1740 N 4th St|09yg04ds4xaf
+Club Rodeo Rio|610 Coleman Ave|09ys046d5vaf
+Pia's Thai Kitchen|949 Ruff Dr|09xq048nh6af
+PeopleSpace Bay Area|1731 Technology Dr|09vw04db92af
+American football field||09w7046x8raf~
+Home Eat|638 El Camino Real|09pc049y4db3~
+Stuft Pizza|700 Bellomy St|09qk047rfyb3~
+Kirk's Steakburgers|2565 The Alameda|09r2047f3cb3~

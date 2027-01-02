@@ -1,0 +1,260 @@
+Macy's|2210 Eastridge Loop|0aou042462af
+JCPenney|2230 Eastridge Loop|0apd042962af
+Target|3155 Silver Creek Rd|0ap603wx62af
+AMC Eastridge 15|2190 Eastridge Loop|0aoq041ue7af
+Evergreen Branch Library|2635 Aborn Rd|0au103ypcsaf
+U.S. Bank|2980 E Capitol Expy|0apv043i1qaf
+Starbucks|2990 E Capitol Expy Evergreen Comm|0apl043i4raf
+Round Table Pizza|3212 S White Rd|0av803z6fyaf
+CVS Pharmacy|3220 S White Rd|0ava03z4fqaf
+Krispy Krunchy Chicken|3303 San Felipe Rd|0av403yn7yaf
+Bank Of America|4075 Evergreen Village Sq|0b0903yw1paf
+Village Square Branch Library|4001 Evergreen Village Square|0b0103yocsaf
+Raising Cane's|2398 Evergreen Place|0aqi04097yaf
+Citibank|2189 Quimby Rd|0apm041e1qaf
+Auntie Anne's|2200 Eastridge Mall Dr Space 1096|0ap1041w1laf
+Olive Garden|2226 Eastridge Loop|0apw0420buaf
+ARCO|2375 Quimby Rd|0aqd041j94af
+Cinnabon|359 Eastridge Mall|0ap604291laf
+Chipotle Mexican Grill|2990 E Capitol Expy|0apk043kdoaf
+In-N-Out Burger|2950 E Capitol Expy|0apq043a3caf
+Carl's Jr.|2802 S White Rd|0atw041o7yaf
+Tastea|3247 S White Rd|0aur03z537af
+McDonald's|3221 S White Rd|0aun03zd7yaf
+Nothing Bundt Cakes|2721 Aborn Rd|0auh03ys1laf
+Starbucks|2721 Aborn Rd|0auj03ys4raf
+Taco Bell|2779 Aborn Rd|0auv03yu7yaf
+KFC|3288 South White Road|0avd03yw7yaf
+Valero|3303 San Felipe Rd|0av503yo94af
+Wingstop|2752 Aborn Road|0aus03yl47af
+Popeyes|1783 E Capitol Expy|0aq303xl7yaf
+Little Caesars Pizza|1809 E Capitol Expy|0aq303xsfyaf
+Baskin-Robbins|2968 Aborn Square Rd|0aq703y3baaf
+Mountain Mike's Pizza|2938 Aborn Square Rd|0aq703yafyaf
+Chavez Supermarket|2926 Aborn Square Rd|0aq603yg9oaf
+Red Lobster|2040 Aborn Rd|0aqr03xyi2af
+Wendy's|1845 E Capitol Expy|0aqd03xx7yaf
+Bank of America|1707 E Capitol Expy|0aq803xk1qaf
+The Boiling Crab|1631 E Capitol Expy|0apf03wpi2af
+Chevron|3197 Silver Creek Rd|0apo03ww94af
+Chase Bank|1705 E Capitol Expy|0apw03x41paf
+Chase Bank|4055 Evergreen Village Sq|0b0d03ys1qaf
+McDonald's|2200 Eastridge Loop|0aou041x7yaf
+Lucky Supermarkets|3270 S. White Rd|0avj03z69oaf
+Chick-fil-A|3123 Silver Creek Rd|0apk03x17yaf
+Starbucks|2200 Eastridge Loop|0ap2041x4raf
+Domino's|2766 Aborn Road|0aux03ymfyaf
+Sprouts Farmers Market|1771 E Capitol Expressway|0apz03xgeuaf
+Pizza Hut|3155 Silver Creek Road Santa Clara|0ap603wxfyaf
+Paris Baguette|1650 E Capitol Expy|0apw03wj1laf
+Villa Italian Kitchen|2200 Eastridge Loop|0aov041wfyaf
+Safeway|2980 E Capitol Expy|0apu043m9oaf
+BP America|2375 Quimby Rd|0aqc041l94af
+Chevron|2801 S White Rd|0atm041q94af
+Pizza Hut|3227 S White Rd|0auo03za7yaf
+Shell|3290 S White Rd|0av903yv94af
+Red Robin Gourmet Burgers|2200 Eastridge Loop|0ape04213caf
+Chinese Gourmet Express|2200 Eastridge Loop|0aot041x4daf
+Outdoor Supply Hardware|1751 E Capitol Expy|0apm03xia0af
+iniBurger|2200 Eastridge Loop|0ap104203caf
+Wetzel's Pretzels|2200 Eastridge Loop|0apc04211laf
+Kickin' Crab|1735 E Capitol Expy|0apz03x6i2af
+Evergreen|3303 San Felipe Road|0av603yo94af
+Macaroni Grill|2226 Eastridge Loop|0apw04210eaf
+Tram Cream Coffee 1|3005 Silver Creek Rd|0ap003xb4raf
+Chevron|1825 E. CAPITAL EXPRESS|0aqe03xu94af
+Good Neighbor Pharmacy|1569 Lexann Avenue|0aot03x3fqaf
+California Fish Grill|2394 Evergreen Pl|0aqb040ekaaf
+Chili's Grill & Bar|2185 Eastridge Loop|0apf041eh6af
+Gong Cha|2200 Eastridge Loop|0ap304234raf
+Panda Express|2980 E Capitol Expressway|0apu043p10af
+Wells Fargo|3331 San Felipe Rd|0avd03yg1qaf
+Com Tam Thien Huong|1759 E Capitol Expy|0apq03xglkaf
+Walgreens Pharmacy|1795 E Capitol Expy|0aq403xpfqaf
+i-Tea|2936 Aborn Sq|0aq703yb37af
+Cvs Pharmacy|3155 Silver Creek Rd|0ap403wvfqaf
+Quickly|2200 Eastridge Loop|0ap3042337af
+Papas and Eggs|2780 Aborn Rd|0av003yph6af
+SATNAM PETROLEUM INC|3295 S WHITE RD|0av103yv94af
+TacoMania|2762 Aborn Rd|0auv03ypkaaf
+Happy Lemon|3005 Silver Creek Rd|0ap903xe37af
+L&L|1805 E Capitol Expy|0aq403xta2af
+Cake Boutique SJ|3005 Silver Creek Rd|0aoz03xa1laf
+Laurelwood Elementary School|4280 Partridge Dr|0ays03vi77af
+It's Just Wings|2185 Eastridge Loop|0apf041e48af
+Starbucks|1847 E Capitol Expy|0aq603xw4raf
+Shoe Palace|2200 Eastridge Loop Spc 2091|0ap5041wieaf
+H&M|2200 Eastridge Loop|0aoy041y4maf
+TOGO'S|2990 E Capitol Expy|0apl043jhtaf
+Manila Oriental Market|2812 S White Rd|0aua041l9oaf
+dd's DISCOUNTS|2816 S White Rd|0aub041h6baf
+New India Bazar|2850 Quimby Rd|0ate041ljaaf
+Planet Fitness|3251 S White Rd|0auo03z09taf
+Dollar Tree|3251 S White Rd|0aup03z26baf
+Yogurtland San Jose|2742 Aborn Rd|0auq03yl8yaf
+Namaste Plaza|1763 E Capitol Expy|0aps03xfjaaf
+Pet Food Express|1787 E Capitol Expy|0aq403xnfnaf
+Ross Dress for Less|2950 Aborn Square Rd|0aq603y96baf
+Sizzler|2910 Aborn Square Rd|0aqj03ynjtaf
+Trung Nguyên Legend Coffee|1631 E Capitol Expy|0api03wq4raf
+Provident Credit Union|1705 E Capitol Expy|0apv03x35haf
+Dollar Tree|4095 Evrgrn Village Sq|0b0303yy6baf
+Club Pilates|4055 Evergreen Village Square|0b0d03yofxaf
+Cellular Sales|2200 Eastridge Loop|0ap4041w76af
+Subway|2200 Eastridge Loop|0aos041vhtaf
+Jamba|2990 E Capitol Expy|0apk043kiwaf
+Subway|1803 E Capitol Expressway|0aq503xshtaf
+Exploratorium, San Francisco|The Embarcadero & Green St|0avg042bhwa5
+Sansei|2200 Eastridge Loop|0aor041wbyaf
+Tea Villa|2200 Eastridge Loop|0aot041u37af
+Lucky|2980 E Capitol Expy|0aps043k9oaf
+Johnny Rockets|2333 S White Rd|0ass044ih6af
+Tandoori Pizza|3227 S White Rd|0aun03zafyaf
+76|3295 S White Rd|0av203yv94af
+Cool Tea Bar|3005 Silver Creek Rd|0ap303xk37af
+Goldilocks|1900 Aborn Rd|0apk03xq82af
+Tapioca Express|3005 Silver Creek Rd|0ap303xb37af
+Dance Theatre International|4075 Evergreen Village Sq|0b0a03yxkmaf
+Walmart Pharmacy|4055 Evergreen Village Sq|0b0c03yofqaf
+Charleys Cheesesteaks|2200 Eastridge Loop|0aop041xhtaf
+R&B Tea|1757 E Capitol Expy|0app03xf37af
+CEFCU|2980 E Capitol Expy|0apv043j5haf
+Starbucks Coffee Company|2382 Evergreen Place|0aq9040d4raf
+The Pizza Press|2200 Eastridge Loop|0ap30423fyaf
+Evergreen Pharmacy|2365 Quimby Rd|0aq8041vfqaf
+Tisane|2980 E Capitol Expy|0apw043g37af
+Pekoe|3276 S White Rd|0avn03yy37af
+Pho Tau Bay|3005 Silver Creek Rd|0aox03xdlkaf
+N7 Draft Tea + Coffee|3005 Silver Creek Rd|0ap203xj37af
+Terdi Art Bakery|3005 Silver Creek Rd|0aoz03xj1laf
+Maxim Market|1930 Aborn Rd|0apr03xo9oaf
+New Sam Kee Restaurant|1942 Aborn Rd|0apv03xr4daf
+Teasociety|1658 E Capitol Expy|0apx03wl37af
+Starbucks Coffee Company|3155 Silver Creek Road|0apa03wz4raf
+Thien Huong Sandwiches|1611 E Capitol Expy|0apj03wrh6af
+Subway|3295 S White Rd|0av003yuhtaf
+Tasty Pizza|2850 Quimby Rd|0atb041s7yaf
+Walmart Neighborhood Market|4055 Evergreen Village Sq|0b0d03yo9oaf
+Hot Topic|1 Eastridge Mall Space|0ap4041y4maf
+Hollister Co.|2200 Eastridge Loop|0ap104214maf
+Aéropostale|2200 Eastridge Loop|0ap104224maf
+Zumiez|2200 Eastridge Mall|0ap10423imaf
+G by Guess|2200 Eastridge Loop|0ap204234maf
+Vans|2200 Eastridge Loop Spc 2083|0ap704204maf
+Victoria's Secret|2200 Eastridge Loop|0ap80420cwaf
+Hollister|2200 Eastridge Loop|0aoc042l4maf
+Mancini's Sleepworld|1789 E Capitol Expy|0aq503xn92af
+Fish and Things Poke Bar|1849 E Capitol Expy|0aq603xxg3af
+United States Postal Service|2200 Eastridge Loop|0ap70429geaf
+Goodwill of Silicon Valley|1640 E Capitol Expy|0apt03wgi5af
+Famous Lao Papaya|57 N White Rd|0aoy03xdh6af
+Oceancrest|Eastridge Mall|0aou04220gaf~
+Pho Hanoi|1759 E Capitol Expy|0apq03xflkaf
+Sizzler|2910 Aborn Square Rd|0auy03yr39af
+The Camp Transformation Center|2230 Quimby Rd|0apv04199taf
+San Jose-Eastridge|2189 Quimby Rd|0apn041e1paf
+Todai Restaurant|2200 Eastridge Loop|0ap80420h6af
+Evergreen Pharmacy|2690 S White Rd|0atj0430fqaf
+Claw Shack|2847 S White Rd|0ato041ji2af
+Pho Monsoon|4035 Evergreen Village Sq|0b0703yllkaf
+DiLac Vegetarian Cuisine|2850 Quimby Rd|0atd041qlkaf
+Carter's|2200 Eastridge Loop|0ap104204aaf
+Tomi Sushi & Seafood Buffet|2200 Eastridge Loop|0apd042039af
+Raj Palace|2860 Quimby Rd|0atf041ibgaf
+The Crab Bay|3210 S White Rd|0av303z73kaf
+Evergreen Inn & Pub|3273 S White Rd|0aug03yv31af
+Truya Sushi Sv|3255 S White Rd|0auj03yvh6af
+Lk Tea & Grill|2780 Aborn Rd|0aus03yl31af
+Peacock Indian Cafe|2760 Aborn Rd|0aus03ykbgaf
+LeyVa Middle School|1865 Monrovia Dr|0apg03yzdqaf
+Hue Restaurant Inc|3005 Silver Creek Rd|0ap403xjlkaf
+Fish Me Poke|3005 Silver Creek Rd|0ap303xjg3af
+Cajun Bistro 7|3005 Silver Creek Rd|0ap703xd3kaf
+8Elements|1781 E Capitol Expy|0aq303xkbgaf
+Ốc Cây Dừa|1924 Aborn Rd|0apm03xolkaf
+Miyuki Japanese Restaurant|1815 E Capitol Expy|0aq103xubyaf
+Coffee Lovers|1855 Aborn Rd|0aqi03y73iaf
+IceyPoki|1630 E Capitol Expy|0aps03weg3af
+Pho Papa|1611 E Capitol Expy|0apd03wnlkaf
+New Hoa Dang|3005 Silver Creek Rd|0ap303x7lkaf
+Thien Long Restaurant|3005 Silver Creek Rd|0ap203x9lkaf
+Le Creme Cafe|3005 Silver Creek Rd|0ap303xa3iaf
+Linda Rx Pharmacy|1569 Lexann Ave|0aor03x6fqaf
+RAMEN OSAKA|4035 Evergreen Village Square|0b0603ykbyaf
+Surf City Squeeze|2200 Eastridge Loop|0ap5041uiwaf
+Great Khan's Mongolian|2200 Eastridge Loop|0aop041wdwaf
+Surya Indian Cuisine|2846 S White Rd|0au1041dbgaf
+Fast Pizza|2840 S White Rd|0au6041cfyaf
+Super India|2772 Aborn Rd|0auz03ym9oaf
+Village Grill|4075 Evergreen Village Square|0b0c03yu0eaf
+Runaros|2200 Eastridge Loop|0ap904224raf
+Leung Noodle|3005 Silver Creek Rd|0ap403xcgxaf
+Whispering Hills Mobile Home Park|2780 E Capitol Expy|0aqv040kfaaf
+Elma’s Taqueria|2217 Quimby Rd|0aq4041ldoaf
+New Hwong Kok|2854 S White Rd|0au0041d4daf
+Evergreen Panda|3230 S White Rd|0avf03z74daf
+Bun Mam Ha Tien|3005 Silver Creek Rd|0ap403xjlkaf
+Evergreen Coffee Co|4075 Evergreen Village Square|0b0803yu4raf
+Kumon Math and Reading Center|3235 S White Rd|0aup03z8hvaf
+Royal Haveli Cuisine|3227 S White Rd|0aun03zabgaf
+Sam's BBQ Diner|3309 San Felipe Rd|0av803yg1uaf
+Tacos A La Parrilla|2980 Aborn Square Rd|0aq303y4doaf
+Q Baking Corner|1631 E Capitol Expy|0aph03wq1laf
+Nousa' Cakes & Sweets|2180 Charmglow Ct|0au003wc1laf
+Dragonfly Restaurant|2847 S White Rd|0ato041jh6af
+Abc Snacks & Drinks|2844 S White Rd|0au6041ch6af
+Evergreen Lenguyen Inc|3274 S White Rd|0avp03yyh6af
+Rajjot Evergreen|3327 San Felipe Rd|0ava03ygbgaf
+Godavari Investments|2760 Aborn Rd|0aus03ykh6af
+Hyderabad Cafe|2760 Aborn Rd|0aus03ykh6af
+Banh Xeo Ngon|3005 Silver Creek Rd|0aov03xelkaf
+Quoc Duong Real Estate|3005 Silver Creek Rd|0aoz03xjh6af
+Weun Chan Inc|2968 Aborn Square Rd|0aqa03yb9oaf
+Seadrift Seafood Inc|1631 E Capitol Expy|0api03wph6af
+Huynh Dining|3005 Silver Creek Rd|0ap803xclkaf
+Prem's Curry|3005 Silver Creek Rd|0ap703xcbgaf
+Doses Coffee & Tea|3005 Silver Creek Rd|0ap703xc4raf
+Mojo’s Grill|4095 Evergreen Village Sq|0b0403yzh6af
+Curry Pizza House San Jose Evergreen|4035 Evergreen Village Sq|0b0403ymfyaf
+Sonoma Chicken Coop|1735 E Capitol Expy|0apz03x647af~
+Andersen Bakery|2200 Eastridge Loop|0ap90422h6af~
+Gloria Jean's Coffees|344 Eastridge Mall|0ap3042y4raf~
+Citibank|2805 White Rd|0atc041s1paf~
+Save Mart|3251 S. White Road|0aun03z29oaf~
+Chase Bank|2801-2837 S White Rd|0att03zx1paf~
+BOBO Drinks|3005 Silver Creek Rd|0ap803xc37af~
+Walmart Bakery|4055 Evergreen Village Sq|0b0903ys1laf~
+Round Table Pizza|3300 Quimby Rd|0ays041lfyaf~
+Crumbl Cookies|2382 Evergreen Place|0aq7040b65af
+MAC Cosmetics|2210 Tully Road|0ap6042559af
+Goodwill|1640 E. Capitol Express Way|0ari03vhi5af
+An Vat San Jose|2684 Mozart Ave|0aog040ch6af
+Mrs.Fields Cookies|2200 Eastridge Loop|0aoy041w1laf
+Klondike's Pizza|2850 Quimby Rd|0atc041ofyaf
+Aota House|2847 S White Rd|0atm041jlkaf
+Cayda Restaurant|3210 S White Rd|0av303z6lkaf
+Don Jose Mexican Food|3303 San Felipe Rd|0av503yn7yaf
+Aborn Oriental Market|3321 San Felipe Rd|0avb03yh9oaf
+LifePlus Pharmacy|2764 Aborn Rd|0aux03ylfqaf
+Huong Que|3005 Silver Creek Rd|0aow03xelkaf
+Simply Boba|3005 Silver Creek Rd|0ap503xi37af
+Hai Nam Restaurant|3005 Silver Creek Rd|0aoz03xjlkaf
+Duc Phuong Tofu|Parking lot|0ap703xklkaf
+Oooh|1783 E Capitol Expy|0aq203xl37af
+AJ's Kitchen|1815 E Capitol Expy|0aq103xuk1af
+KC Pharmacy|2060 Aborn Rd|0aqw03y0fqaf
+Pedro's Restaurant & Cantina|1610 E Capitol Expy|0apt03wedoaf
+Trà|1631 E Capitol Expy|0apk03wr37af
+Sweet Basil|3005 Silver Creek Rd|0aox03xbklaf
+BFresh Drinks & Snacks|3005 Silver Creek Rd|0aov03xd37af
+Lexann Pharmacy|1569 Lexann Ave|0aov03x4fqaf
+Dove Hill Elementary|1460 Colt Way|0aq503v277af
+Millbrook Elementary School|3200 Millbrook Dr|0aw9040a77af
+Circle K|3303 San Felipe Rd|0av603yo55af
+Q Pot Korean BBQ & Hotpot|1610 E Capitol Expy|0apk03wg4daf
+Champion Nishikigoi|3395 Keaton Loop|0avi03yafnaf
+24 Hour Fitness|2200 Eastridge Loop|0ap7041u9taf
+Chili's Grill & Bar|2185 Eastridge Loop|0apc04321saf
+Ernie's Liquor|2808 S White Rd|0au9041ocxaf
+Walgreens|2799 S White Rd|0ath04206raf
+Teddy Bear Wash & Dry|2822 S White Rd|0aua041gclaf
