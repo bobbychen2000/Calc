@@ -7,6 +7,8 @@ while [ "$(date +%s)" -lt "$quit" ]; do
   # the last good set of pictures is kept, so that a source that fails doesn't take the other files with it
   timeout 240 python3 update.py && cp sat.json fc.json wide.json meta.json good/ && maps=1
   timeout 120 python3 now.py && now=1
+  # ten days for every town, once an hour; the last good file stays
+  if [ -z "$(find good/days.json -mmin -55 2>/dev/null)" ]; then timeout 150 python3 days.py && [ -s days.json ] && cp days.json good/; fi
   # measured values older than two hours are dropped, and the page does without them
   find now.json now.bin -mmin +120 -delete 2>/dev/null
   if [ -n "$maps$now" ] && [ -s good/meta.json ]; then
