@@ -35,9 +35,9 @@ def main():
         for k in range(10):
             A=ok&(h>=E[k])&(h<E[k+1]); L=A&(h+1>now)
             if not L.any() or k and A.sum()<20: break
-            Yd=L&day; dy=Yd.sum()>=2; Sd=Yd if dy else L; K=L&w; mm=float(R[K].sum()); avg=float(cc[Sd].mean()); fog=int((Sd&~w&(np.nan_to_num(v[:-1],nan=9e9)<1200)).sum()); snow=float(f[K&sn].sum()); dy=dy or k>0
+            Yd=L&day; dy=Yd.sum()>=2; Sd=Yd if dy else L; N_=L&(h>=E[k]+6)&(h<E[k]+22); N_=N_ if N_.sum()>2 else L; K=N_&w; mm=float(R[K].sum()); avg=float(cc[Sd].mean()); fog=int((Sd&~w&(np.nan_to_num(v[:-1],nan=9e9)<1200)).sum()); snow=float(f[K&sn].sum()); dy=dy or k>0
             ic='snow' if snow>=.5 and (K&sn).sum()*2>=K.sum() else 'thunder' if (K&(s>=25)).any() else 'heavy' if mm>=20 else 'rain' if mm>=2 else 'drizzle' if mm>=.3 or (K&(P0>=50)).any() else 'fog' if fog>=4 else ('sun' if dy else 'moon') if avg<25 else ('pday' if dy else 'pnight') if avg<68 else 'cloudy'
-            dd.append([IC.index(ic),round(float(T[A].max()),1),round(float(T[A].min()),1),round(float(P0[L].max()))])
+            dd.append([IC.index(ic),round(float(T[A].max()),1),round(float(T[A].min()),1),round(float(P0[N_].max()))])
         O.append([q[0],q[1],q[2],dd])
     if sum(len(o[3])>=5 for o in O)<len(O)*.8 or not all(-40<d[2]<=d[1]<55 for o in O for d in o[3]): raise SystemExit('the days make no sense')
     json.dump({'at':int(t_),'run':M['last_run_initialisation_time'],'d':[str(d) for d in D[:10]],'ic':IC,'p':O},open('days.json','w'),ensure_ascii=False,separators=(',',':')); print('days',len(O),os.path.getsize('days.json')//1000,'kB',round(time.time()-t_),'s',flush=True)
