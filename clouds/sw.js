@@ -1,0 +1,8 @@
+// keeps this page working without a connection: the page itself always comes fresh when it can, its own files are kept until they change
+const V='796dbd16',A='bayweather-'+V,T='bayweather-tiles-'+V,IDX=new URL('./',self.registration.scope).href;
+self.addEventListener('install',e=>{e.waitUntil(caches.open(A).then(c=>c.addAll([IDX,'familjen.woff2','om_file_format.web.wasm','app.webmanifest','icon-180.png',...['om.js','maplibre-gl.js','geo.json','roads.json','cover.json','base.webp','find.json','far.json'].map(f=>f+'?v='+V)])).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(K=>Promise.all(K.filter(k=>k.startsWith('bayweather-')&&k!==A&&k!==T).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+const trim=async c=>{const K=await c.keys();if(K.length>500)for(const k of K.slice(0,120))await c.delete(k)};
+self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin||!u.href.startsWith(IDX))return;
+if(q.mode==='navigate'){if(!/\/(index\.html)?$/.test(u.pathname))return;e.respondWith((async()=>{const c=await caches.open(A),a=new AbortController(),z=setTimeout(()=>a.abort(),6e3);try{const r=await fetch(q.url,{cache:'no-cache',signal:a.signal});if(r.ok){c.put(IDX,r.clone());return r}throw 0}catch(x){return await c.match(IDX)||fetch(q)}finally{clearTimeout(z)}})());return}
+e.respondWith((async()=>{const tile=u.pathname.includes('/t/'),c=await caches.open(tile?T:A),h=await c.match(q);if(h)return h;const r=await fetch(q);if(r.ok&&r.status===200){c.put(q,r.clone());if(tile&&Math.random()<.03)trim(c)}return r})())});
