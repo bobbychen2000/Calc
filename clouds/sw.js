@@ -1,6 +1,6 @@
 // keeps this page working without a connection: the page itself always comes fresh when it can, its own files are kept until they change
-const V='53e72de2',A='bayweather-'+V,T='bayweather-tiles-'+V,Q='bayweather-pieces-'+V,IDX=new URL('./',self.registration.scope).href;
-self.addEventListener('install',e=>{e.waitUntil(caches.open(A).then(c=>c.addAll([IDX,'om_file_format.web.wasm','app.webmanifest','icon-180.png',...['om.js','maplibre-gl.js','geo.json','roads.json','cover.json','base.webp','find.json','far.json','hoods.json','pi.json'].map(f=>f+'?v='+V)])).then(()=>self.skipWaiting()))});
+const V='d0703d22',A='bayweather-'+V,T='bayweather-tiles-'+V,Q='bayweather-pieces-'+V,IDX=new URL('./',self.registration.scope).href;
+self.addEventListener('install',e=>{e.waitUntil(caches.open(A).then(c=>c.addAll([IDX,'om_file_format.web.wasm','app.webmanifest','icon-180.png',...['om.js','maplibre-gl.js','geo.json','roads.json','cover.json','find.json','far.json','hoods.json','pi.json'].map(f=>f+'?v='+V)])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(K=>Promise.all(K.filter(k=>k.startsWith('bayweather-')&&k!==A&&k!==T&&k!==Q).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const trim=async(c,n)=>{const K=await c.keys();if(K.length>n)for(const k of K.slice(0,Math.round(n/4)))await c.delete(k)};
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin||!u.href.startsWith(IDX))return;
