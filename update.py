@@ -1,18 +1,18 @@
 """Makes the picture files of the clouds map: sat.json (real satellite clouds and radar, the last hour), fc.json (the next 12 hours, or until END,
-a time such as 2026-12-25T04:00+00:00), wide.json (both, for the map around the close view; clouds and rain only, see-through) and meta.json
+a time such as 2027-01-03T04:00+00:00), wide.json (both, for the map around the close view; clouds and rain only, see-through) and meta.json
 (when it ran). Every picture also carries the rain as numbers on two grids, so the page can read it at any spot. Run it in the folder that holds
 base.webp:  python3 update.py"""
 import sys,io,os,re,json,gzip,zlib,struct,base64,time,datetime as dt
 import numpy as np, requests
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
-GO,MR,HR=('https://%s.s3.amazonaws.com/'%b for b in('noaa-goes19','noaa-mrms-pds','noaa-hrrr-bdp-pds'))
+GO,MR,HR=('https://%s.s3.amazonaws.com/'%b for b in('noaa-goes18','noaa-mrms-pds','noaa-hrrr-bdp-pds'))
 S=requests.Session(); S.mount('https://',requests.adapters.HTTPAdapter(pool_maxsize=24,max_retries=4))
-W,E,B,N=-83.4,-79.4,26.6,30.2; PW,PH=840,860; QW,QH=300,308
-XW,XE,XB,XN=-81.80,-81.24,28.12,28.66; XPW,XPH=288,316; HPW,HPH=128,140  # the close view
-PLACES=[(-81.5790,28.4165),(-81.487,28.392),(-81.476,28.447),(-81.505,28.384),(-81.5494,28.3747),(-81.5583,28.3575),(-81.5906,28.3579)]  # seven fixed spots, only for pages opened before the grids came
+W,E,B,N=-124.6,-120.6,35.95,39.2; PW,PH=840,860; QW,QH=300,308
+XW,XE,XB,XN=-122.56,-121.84,37.20,37.826; XPW,XPH=288,316; HPW,HPH=128,140  # the close view
+PLACES=[(-122.42,37.77),(-122.27,37.80),(-122.32,37.56),(-122.18,37.45),(-122.43,37.46),(-121.99,37.55),(-121.89,37.33)]  # seven towns around the Bay, only for pages that don't read the grids
 UT=dt.timezone.utc; END=dt.datetime.fromisoformat(os.environ['END']) if os.environ.get('END') else dt.datetime.now(dt.timezone.utc)+dt.timedelta(hours=12,minutes=14)  # 12 hours ahead, in 15-minute steps
-D00=dt.datetime(2026,12,24,12,tzinfo=UT)
+D00=dt.datetime(2027,1,1,12,tzinfo=UT)
 iso=lambda t:t.strftime('%Y-%m-%dT%H:%MZ')
 def grid(w,h,m=0.):
     dx,dy=(E-W)/(w-1),(N-B)/(h-1); a,b=int(m/dx),int(m/dy)
@@ -84,12 +84,12 @@ class H5:
             so=tuple(slice(max(o,a)-a,min(o+c,b)-a) for o,c,(a,b) in zip(of,ch,box)); si=tuple(slice(max(o,a)-o,min(o+c,b)-o) for o,c,(a,b) in zip(of,ch,box)); out[so]=x[si]
         return out
 def scan():
-    rq,rp,H,e2=6378137.,6356752.31414,42164160.,0.00669438002290; p,l,l0=np.radians(LA),np.radians(LO),np.radians(-75.)
+    rq,rp,H,e2=6378137.,6356752.31414,42164160.,0.00669438002290; p,l,l0=np.radians(LA),np.radians(LO),np.radians(-137.)
     pc=np.arctan((rp/rq)**2*np.tan(p)); rc=rp/np.sqrt(1-e2*np.cos(pc)**2); x=H-rc*np.cos(pc)*np.cos(l-l0); y=-rc*np.cos(pc)*np.sin(l-l0); z=rc*np.sin(pc)
     return np.arcsin(-y/np.sqrt(x*x+y*y+z*z)),np.arctan(z/x)
 SX,SY=scan()
 # channel: grid step, first x, first y, value scale, value offset
-CH={'01':(2.8e-5,-.101346,.128226,.00031746,0),'02':(1.4e-5,-.101353,.128233,.00031746,0),'03':(2.8e-5,-.101346,.128226,.00031746,0),'07':(5.6e-5,-.101332,.128212,.01309618,197.31),'13':(5.6e-5,-.101332,.128212,.06145332,89.62)}
+CH={'01':(2.8e-5,-.069986,.128226,.00031746,0),'02':(1.4e-5,-.069993,.128233,.00031746,0),'03':(2.8e-5,-.069986,.128226,.00031746,0),'07':(5.6e-5,-.069972,.128212,.01309618,197.31),'13':(5.6e-5,-.069972,.128212,.06145332,89.62)}
 def chan(c,key,size):
     st,x0,y0,sc,of=CH[c]; q=(SX-x0)/st; r=(y0-SY)/st; r0,r1,c0,c1=int(r.min())-1,int(r.max())+3,int(q.min())-1,int(q.max())+3
     v=H5(key,size).read('CMI','<i2',[(r0,r1),(c0,c1)]).astype(np.float32); bad=v<0; v=v*sc+of
@@ -145,9 +145,9 @@ def places(f):
     """rain in mm an hour at each place, and the most within about 5 km; f(lon,lat) gives rain"""
     o=[[],[]]; g=np.linspace(-1,1,9); gx,gy=np.meshgrid(g,g); q=gx**2+gy**2<=1
     for lo,la in PLACES:
-        o[0].append(round(float(f(lo+gx[q]*.010,la+gy[q]*.009).mean()),1)); o[1].append(round(float(f(lo+gx[q]*.051,la+gy[q]*.045).max()),1))
+        o[0].append(round(float(f(lo+gx[q]*.011,la+gy[q]*.009).mean()),1)); o[1].append(round(float(f(lo+gx[q]*.057,la+gy[q]*.045).max()),1))
     return o
-GRID={'s':[-81.90,28.80,.01,150,70],'f':[-81.90,28.80,.02,75,35],'w':[-83.40,30.20,.03,134,120]}  # the rain grids, from Disney to Cape Canaveral for real (s) and forecast (f) pictures, and a rougher one (w) of the whole picture: west and north edge, cell size in degrees, columns, rows
+GRID={'s':[-122.70,38.00,.01,110,110],'f':[-122.70,38.00,.02,55,55],'w':[-124.60,39.20,.03,134,109]}  # the rain grids, from San Francisco to Santa Cruz for real (s) and forecast (f) pictures, and a rougher one (w) of the whole picture: west and north edge, cell size in degrees, columns, rows
 def cells(f,k):
     """rain over the area of a grid as text, so the page can read it at any spot: one letter a cell, row by row
     from the north west; A is dry, the letter with code 65+n is .05*2000**((n-1)/56) mm an hour; a number before a letter repeats it"""
@@ -227,16 +227,16 @@ def satellite(now):
         if v:
             for x in F: x['v']=[round(v[0]*5,4),round(v[1]*5,4)]
     return F
-R0,R1,C0,C1=int((54.995-31.2)/.01),int((54.995-25.6)/.01),int((-84.4+129.995)/.01),int((-78.4+129.995)/.01); NOW={}
+R0,R1,C0,C1=int((54.995-40.4)/.01),int((54.995-34.8)/.01),int((-125.8+129.995)/.01),int((-119.4+129.995)/.01); NOW={}
 def inside(lo,la,w=0,e=0): return ((lo>W-w)&(lo<E+e)&(la>B)&(la<N)).astype(np.float32)
 def atll(z,lo,la): return bil(z,54.995/.01-la/.01-R0,(lo+129.995)/.01-C0)
-def sunny(t): return round(float(ss(cosz(t,-81.55,28.4),-.09,.2)),2)
+def sunny(t): return round(float(ss(cosz(t,-122.2,37.5),-.09,.2)),2)
 def motion(olds,z1):
     # little rain close by: look at a wider area before giving up (the forecast's own wind is used then)
     return drift(olds,z1) or drift(olds,z1,200)
 def drift(olds,z1,h=128):
-    """how the rain around Disney moves, degrees a minute east and north, from the radar's own last half hour"""
-    i0,j0=int((54.995-28.4)/.01)-R0,int((-81.55+129.995)/.01)-C0; h=min(h,i0,z1.shape[0]-i0,j0,z1.shape[1]-j0); win=np.outer(np.hanning(2*h),np.hanning(2*h)); cut=lambda z:np.log1p(z[i0-h:i0+h,j0-h:j0+h])*win; b=np.fft.rfft2(cut(z1)); out=[]
+    """how the rain around the Bay moves, degrees a minute east and north, from the radar's own last half hour"""
+    i0,j0=int((54.995-37.5)/.01)-R0,int((-122.2+129.995)/.01)-C0; h=min(h,i0,z1.shape[0]-i0,j0,z1.shape[1]-j0); win=np.outer(np.hanning(2*h),np.hanning(2*h)); cut=lambda z:np.log1p(z[i0-h:i0+h,j0-h:j0+h])*win; b=np.fft.rfft2(cut(z1)); out=[]
     for z,m in olds:
         c=np.fft.fftshift(np.fft.irfft2(b*np.conj(np.fft.rfft2(cut(z))))); M=int(m*1.6)+2; w=c[h-M:h+M+1,h-M:h+M+1]; n=np.sqrt((cut(z)**2).sum()*(cut(z1)**2).sum())
         if n<=0: continue
@@ -275,7 +275,7 @@ def forecast(now):
     f0=int((now-run).total_seconds()//3600); hs=list(range(f0,last+1))
     hq=[f for f in hs[:-1] if f<18]
     with ThreadPoolExecutor(6) as ex: a1=[ex.submit(hour,f) for f in hs]; a2=[ex.submit(quarter,f) for f in hq]; Q={f:x.result() for f,x in zip(hs,a1)}; SUB={f:x.result() for f,x in zip(hq,a2)}
-    dx,dy=(E-W)/(QW-1),(N-B)/(QH-1); I,J=np.mgrid[0:lo.shape[0],0:lo.shape[1]].astype(np.float32); mx,my=1/(111320*np.cos(np.radians(la))*dx),1/(110900*dy); out=[]
+    dx,dy=(E-W)/(QW-1),(N-B)/(QH-1); I,J=np.mgrid[0:lo.shape[0],0:lo.shape[1]].astype(np.float32); mx,my=1/(111320*np.cos(np.radians(la))*dx),1/(110990*dy); out=[]
     def mk(a_):
         f,q=a_; A=Q[f]; w=q/4; G=Q[f] if q==0 else Q[f+1]; t=run+dt.timedelta(hours=f,minutes=15*q)
         def mv(n,lv):
@@ -284,7 +284,7 @@ def forecast(now):
             return bil(A[n],I-Y*w,J-X*w)*(1-w)+bil(G[n],I+Y*(1-w),J+X*(1-w))*w
         l,m,h=mv('LCDC',('850',))/100,mv('MCDC',('700','500'))/100,mv('HCDC',('300',))/100; T=mv('SBT124',('500',)); sub=SUB.get(f,{}).get(q); z=(mv('PRATE',('850','700','500')) if sub is None else sub)*3600; cr=(slice(b,b+QH),slice(a,a+QW)); l,m,h,T,z=(x[cr] for x in(l,m,h,T,z))
         tx=np.clip((292-T)/70,0,1); k=1-(1-.72*l)*(1-.62*m*(.35+.65*np.clip(tx*2,0,1)))*(1-.5*h*(.2+.8*tx)); k=np.clip(k,0,.96)[...,None]; co=np.array([.95,.96,.98])*(.8+.2*tx[...,None])
-        k=k[...,0]; bb=.84+.16*(1-tx*.3); u,v=(sum(float((A[d+p]*(1-w)+G[d+p]*w)[cr][100:205,95:200].mean()) for p in('850','700','500'))/3 for d in'UV'); wv=[u*60/97950,v*60/110900]; rec={}
+        k=k[...,0]; bb=.84+.16*(1-tx*.3); u,v=(sum(float((A[d+p]*(1-w)+G[d+p]*w)[cr][108:213,127:232].mean()) for p in('850','700','500'))/3 for d in'UV'); wv=[u*60/88320,v*60/110990]; rec={}
         ahead=(t-NOW['rt']).total_seconds()/60 if NOW else 999
         dv=NOW.get('v') or wv; nw=float(np.clip((90-ahead)/45,0,1)) if NOW and ahead>=0 else 0.; zn=lambda lo,la:close(z,lo,la)
         if nw>0:
